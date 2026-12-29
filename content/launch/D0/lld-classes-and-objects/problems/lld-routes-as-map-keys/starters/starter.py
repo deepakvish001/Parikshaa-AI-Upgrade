@@ -1,14 +1,19 @@
 class Route:
     def __init__(self, stops):
         pass  # TODO
+
     def stops(self):
         return []
+
     def with_stop(self, stop):
         return self
+
     def reversed(self):
         return self
+
     def __eq__(self, other):
         return False
+
     def __hash__(self):
         return 0
 

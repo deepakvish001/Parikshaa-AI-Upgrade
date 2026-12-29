@@ -34,28 +34,37 @@ class Issuer:
 
 class DeskAdapter(OldDesk):
     """The old desk of today: it keeps books of its own."""
+
     def __init__(self, counter, receiver, issuer):
         self.books = {}
+
     def stock_of(self, item):
         return self.books.get(item, 0)
+
     def add_stock(self, item, n):
         self.books[item] = self.stock_of(item) + n
         return self.books[item]
+
     def sell(self, item, n):
         if self.stock_of(item) < n:
             return -1
         self.books[item] -= n
         return self.books[item]
+
     def exchange(self, back, out, n):
         if self.sell(out, n) < 0:
             return False
         self.add_stock(back, n)
         return True
+
     def clear(self, item):
         return self.books.pop(item, 0)
+
+
 class RefillClerk:
     def __init__(self, counter, receiver, least):
         pass  # TODO
+
     def refill(self, item):
         return 0
 

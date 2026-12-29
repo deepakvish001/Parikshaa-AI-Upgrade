@@ -60,6 +60,7 @@ public:
     void add(shared_ptr<Item> item) {}
     void visit(Visitor& visitor) const {}
 };
+
 class TaxVisitor : public Visitor {
 public:
     void visitBook(const Book& book) override {}
@@ -67,6 +68,7 @@ public:
     void visitLamp(const Lamp& lamp) override {}
     long long total() const { return 0; }
 };
+
 class WeightVisitor : public Visitor {
 public:
     void visitBook(const Book& book) override {}
@@ -74,6 +76,7 @@ public:
     void visitLamp(const Lamp& lamp) override {}
     long long total() const { return 0; }
 };
+
 class LabelVisitor : public Visitor {
 public:
     void visitBook(const Book& book) override {}

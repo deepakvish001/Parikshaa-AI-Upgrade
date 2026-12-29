@@ -8,16 +8,24 @@ interface Repeat {
 class Once implements Repeat {
     public List<Integer> days(int first) { return new ArrayList<>(); }
 }
+
 class Every implements Repeat {
     Every(int gap, int times) {} // TODO
+
     public List<Integer> days(int first) { return new ArrayList<>(); }
 }
+
 class RoomBooker {
     boolean addRoom(String room) { return false; }
+
     int book(String room, Repeat repeat, int first, int start, int end) { return 0; }
+
     boolean skipDay(int number, int day) { return false; }
+
     int cancel(int number) { return 0; }
+
     List<String> busy(String room, int day) { return new ArrayList<>(); }
+
     List<String> free(int day, int start, int end) { return new ArrayList<>(); }
 }
 

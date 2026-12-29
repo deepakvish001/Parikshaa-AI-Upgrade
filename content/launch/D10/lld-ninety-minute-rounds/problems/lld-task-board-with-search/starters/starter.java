@@ -7,28 +7,43 @@ interface Filter {
 
 class Task {
     String id() { return ""; }
+
     String title() { return ""; }
+
     String column() { return ""; }
 }
+
 class HasWord implements Filter {
     HasWord(String word) {} // TODO
+
     public boolean matches(Task task) { return false; }
 }
+
 class InColumn implements Filter {
     InColumn(String column) {}
+
     public boolean matches(Task task) { return false; }
 }
+
 class Both implements Filter {
     Both(Filter first, Filter second) {}
+
     public boolean matches(Task task) { return false; }
 }
+
 class TaskBoard {
     boolean addColumn(String name, int limit) { return false; }
+
     boolean setLimit(String name, int limit) { return false; }
+
     boolean add(String id, String column, String title) { return false; }
+
     boolean move(String id, String column) { return false; }
+
     List<String> tasks(String column) { return new ArrayList<>(); }
+
     List<String> history(String id) { return new ArrayList<>(); }
+
     List<String> search(Filter filter) { return new ArrayList<>(); }
 }
 

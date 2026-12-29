@@ -46,6 +46,7 @@ class OldBookings {
     return `${id} cancelled`;
   }
 }
+
 class MemoryStore extends BookingStore {
   add(booking) {} // TODO
   remove(id) {}
@@ -53,6 +54,7 @@ class MemoryStore extends BookingStore {
     return [];
   }
 }
+
 class BookingDesk {
   constructor(store) {}
   book(id, room, start, end) {
@@ -68,6 +70,7 @@ class BookingDesk {
     return [];
   }
 }
+
 class BookingScreen {
   constructor(desk, output) {}
   book(id, room, start, end) {}

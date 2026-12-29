@@ -16,20 +16,30 @@ class Filter:
 class Pipeline(Handler):
     def __init__(self, end):
         pass  # TODO
+
     def use(self, filter):
         pass
+
     def handle(self, request):
         return ""
+
+
 class Guard(Filter):
     def __init__(self, start):
         pass
+
     def apply(self, request, next):
         return ""
+
+
 class Rename(Filter):
     def __init__(self, old, new):
         pass
+
     def apply(self, request, next):
         return ""
+
+
 class Memory(Filter):
     def apply(self, request, next):
         return ""

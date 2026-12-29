@@ -5,6 +5,7 @@ class DeliveryDesk {
     boolean openCity(String name, int base, int perKm, int maxKm, int freeFrom) {
         return false; // TODO
     }
+
     int fee(String city, int total, int km) {
         if (total >= 99) {
             if (city.equals("pune")) {

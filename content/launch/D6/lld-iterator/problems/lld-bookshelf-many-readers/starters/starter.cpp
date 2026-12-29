@@ -8,6 +8,7 @@ public:
     void restart() {}
     shared_ptr<BookWalk> fork() const { return make_shared<BookWalk>(); }
 };
+
 class Bookshelf {
 public:
     void add(const string& title) {} // TODO

@@ -17,27 +17,40 @@ class Shape:
 class TextPainter(Painter):
     def __init__(self, mark):
         pass  # TODO
+
     def row(self, gap, length):
         return ""
+
+
 class CodePainter(Painter):
     def row(self, gap, length):
         return ""
+
+
 class Box(Shape):
     def __init__(self, painter, width, height):
         pass
+
     def draw(self):
         return []
+
     def grow(self, factor):
         return False
+
     def cells(self):
         return 0
+
+
 class Stairs(Shape):
     def __init__(self, painter, steps):
         pass
+
     def draw(self):
         return []
+
     def grow(self, factor):
         return False
+
     def cells(self):
         return 0
 

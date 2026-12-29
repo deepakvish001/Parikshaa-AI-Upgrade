@@ -20,6 +20,7 @@ class PluginRegistry {
     return [];
   }
 }
+
 class RunningTotal extends Plugin {
   constructor(start) {
     super();
@@ -31,6 +32,7 @@ class RunningTotal extends Plugin {
     return false;
   }
 }
+
 class UpperLimit extends Plugin {
   constructor(limit) {
     super();

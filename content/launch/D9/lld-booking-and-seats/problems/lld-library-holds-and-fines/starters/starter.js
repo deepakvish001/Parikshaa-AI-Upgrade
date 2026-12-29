@@ -12,6 +12,7 @@ class DailyFine extends FinePolicy {
     return 0;
   }
 }
+
 class Library {
   constructor(policy, loanDays, limit) {}
   addCopies(title, count) {}

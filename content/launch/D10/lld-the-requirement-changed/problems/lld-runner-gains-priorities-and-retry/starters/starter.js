@@ -18,6 +18,7 @@ class FixedRetry extends RetryPlan {
     return -1;
   }
 }
+
 class DoublingRetry extends RetryPlan {
   constructor(times, first) {
     super(); // new
@@ -26,6 +27,7 @@ class DoublingRetry extends RetryPlan {
     return -1;
   }
 }
+
 // Today: jobs run in the order they came, and each has one attempt.
 class Runner {
   constructor() {

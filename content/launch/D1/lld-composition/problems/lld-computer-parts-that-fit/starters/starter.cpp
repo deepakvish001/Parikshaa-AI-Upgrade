@@ -22,6 +22,7 @@ public:
     long long powerNeed() const { return 0; }
     vector<string> names() const { return {}; }
 };
+
 class Processor : public Part {
 public:
     Processor(const string& name, long long watts, const string& socket) {}
@@ -30,6 +31,7 @@ public:
     long long watts() const override { return 0; }
     string refusal(const Computer& computer) const override { return ""; }
 };
+
 class Memory : public Part {
 public:
     Memory(const string& name, long long watts) {}

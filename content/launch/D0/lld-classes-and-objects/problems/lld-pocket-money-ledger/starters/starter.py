@@ -1,16 +1,22 @@
 class Ledger:
     def __init__(self, owner):
         pass  # TODO
+
     def owner(self):
         return ""
+
     def earn(self, amount, note):
         pass
+
     def spend(self, amount, note):
         return False
+
     def send_to(self, other, amount):
         return False
+
     def balance(self):
         return 0
+
     def history(self):
         return []
 

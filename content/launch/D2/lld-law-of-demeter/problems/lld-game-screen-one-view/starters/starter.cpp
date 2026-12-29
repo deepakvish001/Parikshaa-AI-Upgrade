@@ -17,11 +17,13 @@ struct Room {
     set<string> doors;
     vector<int> foes;
 };
+
 struct Player {
     string room;
     int health = 20;
     multiset<string> bag;
 };
+
 class Game : public GameView {
 public:
     map<string, Room> rooms;
@@ -73,8 +75,10 @@ public:
     int carried(const string& item) const override { return 0; }
     int freePockets() const override { return 0; }
 };
+
 class Screen {
     shared_ptr<GameView> view;
+
 public:
     explicit Screen(shared_ptr<GameView> view) : view(move(view)) {}
     string top() const {

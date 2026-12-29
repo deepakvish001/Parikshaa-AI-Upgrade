@@ -20,6 +20,7 @@ public:
     int now() const override { return 0; }
     void advance(int minutes) override {}
 };
+
 class AlarmClock : public Clock, public Alarm {
 public:
     explicit AlarmClock(int start) {}
@@ -29,6 +30,7 @@ public:
     void off() override {}
     int takeRings() override { return 0; }
 };
+
 class House {
 public:
     void addClock(shared_ptr<Clock> clock) {}

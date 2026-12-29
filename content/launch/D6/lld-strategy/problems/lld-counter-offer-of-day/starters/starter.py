@@ -6,23 +6,34 @@ class Offer:
 class NoOffer(Offer):
     def price_after(self, total):
         return 0  # TODO
+
+
 class FlatOff(Offer):
     def __init__(self, amount):
         pass
+
     def price_after(self, total):
         return 0
+
+
 class PercentOff(Offer):
     def __init__(self, percent):
         pass
+
     def price_after(self, total):
         return 0
+
+
 class Counter:
     def __init__(self, offer):
         pass
+
     def set_offer(self, offer):
         pass
+
     def bill(self, total):
         return 0
+
     def earned(self):
         return 0
 

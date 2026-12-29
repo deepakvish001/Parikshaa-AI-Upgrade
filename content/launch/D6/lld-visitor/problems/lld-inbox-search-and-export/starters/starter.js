@@ -38,6 +38,7 @@ class Inbox {
   add(message) {} // TODO
   visit(visitor) {}
 }
+
 class CountVisitor extends MessageVisitor {
   visitText(message) {}
   visitVoice(message) {}
@@ -52,6 +53,7 @@ class CountVisitor extends MessageVisitor {
     return 0;
   }
 }
+
 class SearchVisitor extends MessageVisitor {
   constructor(word) {
     super();
@@ -63,6 +65,7 @@ class SearchVisitor extends MessageVisitor {
     return [];
   }
 }
+
 class ExportVisitor extends MessageVisitor {
   visitText(message) {}
   visitVoice(message) {}

@@ -18,39 +18,58 @@ class Device:
 class Tv(Device):
     def is_on(self):
         return False  # TODO
+
     def power(self, on):
         pass
+
     def level(self):
         return 0
+
     def set_level(self, level):
         pass
+
     def top_level(self):
         return 0
+
+
 class Fan(Device):
     def is_on(self):
         return False
+
     def power(self, on):
         pass
+
     def level(self):
         return 0
+
     def set_level(self, level):
         pass
+
     def top_level(self):
         return 0
+
+
 class Remote:
     def __init__(self, device):
         pass
+
     def press(self):
         return False
+
     def up(self):
         return 0
+
     def down(self):
         return 0
+
+
 class SmartRemote(Remote):
     def mute(self):
         return 0
+
     def jump(self, level):
         return 0
+
     def connect(self, device):
         pass
 

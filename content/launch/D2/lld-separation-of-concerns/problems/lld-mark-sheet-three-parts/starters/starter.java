@@ -20,19 +20,27 @@ class OldMarkSheet {
         return words[0] + " total " + total + " percent " + percent + " " + result;
     }
 }
+
 class MarkSheet {
     MarkSheet(String name, List<Integer> marks) {} // TODO
+
     String name() { return ""; }
+
     int total() { return 0; }
+
     int percent() { return 0; }
+
     boolean passed() { return false; }
 }
+
 class SheetReader {
     MarkSheet read(String row) { return new MarkSheet("", new ArrayList<>()); }
 }
+
 class LongPrinter implements SheetPrinter {
     public String show(MarkSheet sheet) { return ""; }
 }
+
 class ShortPrinter implements SheetPrinter {
     public String show(MarkSheet sheet) { return ""; }
 }

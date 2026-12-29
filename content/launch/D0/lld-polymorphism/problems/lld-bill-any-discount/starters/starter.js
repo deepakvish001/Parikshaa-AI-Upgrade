@@ -12,6 +12,7 @@ class FlatOff extends Discount {
     return 0;
   }
 }
+
 class PercentOff extends Discount {
   constructor(percent, cap) {
     super(); // TODO
@@ -20,6 +21,7 @@ class PercentOff extends Discount {
     return 0;
   }
 }
+
 class Bill {
   addItem(price, quantity) {} // TODO
   addDiscount(discount) {}

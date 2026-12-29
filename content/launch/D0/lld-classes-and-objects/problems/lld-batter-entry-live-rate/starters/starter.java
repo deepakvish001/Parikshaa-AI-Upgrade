@@ -3,13 +3,21 @@ import java.util.*;
 
 class BatterEntry {
     BatterEntry(String name) {} // TODO
+
     String name() { return ""; }
+
     void addBall(int runs) {}
+
     boolean correctBall(int number, int runs) { return false; }
+
     int runs() { return 0; }
+
     int balls() { return 0; }
+
     int boundaries() { return 0; }
+
     int strikeRate() { return 0; }
+
     boolean isFasterThan(BatterEntry other) { return false; }
 }
 

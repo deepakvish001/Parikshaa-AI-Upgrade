@@ -28,24 +28,35 @@ interface Rule {
 
 class HigherMarks implements Rule {
     HigherMarks(String subject) {} // TODO
+
     public int compare(Student a, Student b) { return 0; }
 }
+
 class ByName implements Rule {
     public int compare(Student a, Student b) { return 0; }
 }
+
 class Reversed implements Rule {
     Reversed(Rule rule) {}
+
     public int compare(Student a, Student b) { return 0; }
 }
+
 class InOrder implements Rule {
     InOrder(List<Rule> rules) {}
+
     public int compare(Student a, Student b) { return 0; }
 }
+
 class MeritList {
     MeritList(Rule rule) {}
+
     void add(Student student) {}
+
     void setRule(Rule rule) {}
+
     List<String> names() { return new ArrayList<>(); }
+
     int rank(String name) { return 0; }
 }
 

@@ -20,3 +20,5 @@
 Call ke waqt ka role aur rules gine jaate hain, guard banne ke waqt ke nahi. Role ke naam kuch bhi ho sakte hain: tumhari classes unme se kisi ko na jaanein.
 
 `real` koi bhi `Report` ho sakti hai, aisi kism bhi jo tumne dekhi nahi, ya ek aur guard.
+
+Python mein method ka naam `set_role` hai.

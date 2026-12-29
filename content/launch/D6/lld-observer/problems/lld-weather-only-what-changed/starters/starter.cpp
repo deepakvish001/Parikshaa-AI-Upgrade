@@ -17,6 +17,7 @@ public:
     void update(vector<Change>& changes) override {} // TODO
     vector<string> lines() const { return {}; }
 };
+
 class Station {
 public:
     void subscribe(Display* display, const vector<string>& parts) {}

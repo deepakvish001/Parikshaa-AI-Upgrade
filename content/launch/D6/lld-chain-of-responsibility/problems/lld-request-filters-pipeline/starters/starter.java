@@ -20,17 +20,24 @@ interface Filter {
 
 class Pipeline implements Handler {
     Pipeline(Handler end) {} // TODO
+
     void use(Filter filter) {}
+
     public String handle(Request request) { return ""; }
 }
+
 class Guard implements Filter {
     Guard(String start) {}
+
     public String apply(Request request, Handler next) { return ""; }
 }
+
 class Rename implements Filter {
     Rename(String from, String to) {}
+
     public String apply(Request request, Handler next) { return ""; }
 }
+
 class Memory implements Filter {
     public String apply(Request request, Handler next) { return ""; }
 }

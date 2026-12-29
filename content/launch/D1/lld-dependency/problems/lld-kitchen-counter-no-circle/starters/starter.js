@@ -13,6 +13,7 @@ class Kitchen {
     return [];
   }
 }
+
 class Counter extends ReadyListener {
   constructor(kitchen) {
     super();

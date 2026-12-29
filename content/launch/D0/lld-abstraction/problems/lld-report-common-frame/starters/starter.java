@@ -3,18 +3,27 @@ import java.util.*;
 
 abstract class Report {
     abstract String title();
+
     abstract List<String> body();
+
     List<String> render() { return new ArrayList<>(); } // TODO
 }
+
 class SalesReport extends Report {
     String title() { return ""; }
+
     List<String> body() { return new ArrayList<>(); }
+
     void addSale(String item, long amount) {}
 }
+
 class AbsentReport extends Report {
     AbsentReport(List<String> names) {}
+
     String title() { return ""; }
+
     List<String> body() { return new ArrayList<>(); }
+
     void present(String name) {}
 }
 

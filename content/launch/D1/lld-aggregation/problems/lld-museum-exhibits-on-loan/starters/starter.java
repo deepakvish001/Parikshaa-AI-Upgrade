@@ -10,10 +10,15 @@ interface Exhibit {
 class Museum {
     // TODO: a class of your own for a room may help
     boolean openRoom(String name, int places) { return false; }
+
     boolean show(Exhibit exhibit, String room, int lastDay) { return false; }
+
     boolean move(String exhibitName, String room) { return false; }
+
     long value(String room) { return 0; }
+
     List<Exhibit> endDay(int day) { return new ArrayList<>(); }
+
     List<Exhibit> closeRoom(String name) { return new ArrayList<>(); }
 }
 

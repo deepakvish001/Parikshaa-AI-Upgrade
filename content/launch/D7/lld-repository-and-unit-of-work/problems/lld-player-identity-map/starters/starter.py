@@ -19,10 +19,13 @@ class PlayerTable:
 class PlayerRepository:
     def __init__(self, table):
         pass  # TODO
+
     def by_id(self, id):
         return None
+
     def of_team(self, team):
         return []
+
     def forget(self):
         pass
 

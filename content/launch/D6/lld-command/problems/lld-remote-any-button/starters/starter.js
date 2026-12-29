@@ -19,12 +19,14 @@ class TurnOn extends Command {
   }
   run() {}
 }
+
 class TurnOff extends Command {
   constructor(lamp) {
     super();
   }
   run() {}
 }
+
 class Remote {
   constructor(size) {}
   program(button, command) {

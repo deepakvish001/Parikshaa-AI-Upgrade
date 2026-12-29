@@ -12,14 +12,18 @@ class RateBook:
     @classmethod
     def get_instance(cls):
         return cls()  # TODO
+
     @classmethod
     def is_made(cls):
         return False
+
     @classmethod
     def reset_for_tests(cls):
         pass
+
     def rate(self, item):
         return 0
+
     def change(self, item, rate):
         pass
 

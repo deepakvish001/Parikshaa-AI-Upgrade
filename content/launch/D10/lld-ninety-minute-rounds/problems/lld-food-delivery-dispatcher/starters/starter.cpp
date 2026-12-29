@@ -15,10 +15,12 @@ class Nearest : public RiderRule {
 public:
     int cost(int steps, int done) const override { return 0; } // TODO
 };
+
 class FewestDone : public RiderRule {
 public:
     int cost(int steps, int done) const override { return 0; }
 };
+
 class Dispatcher {
 public:
     Dispatcher(shared_ptr<RiderRule> rule, shared_ptr<Log> log) {}

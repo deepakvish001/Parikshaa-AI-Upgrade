@@ -24,10 +24,12 @@ class OldQuiz {
     private final String key;
     private int lives, at = 0, score = 0;
     private String last = "";
+
     OldQuiz(String key, int lives) {
         this.key = key;
         this.lives = lives;
     }
+
     String answer(String letter) {
         if (at == key.length() || lives == 0) return "the quiz is over, score " + score;
         if (key.substring(at, at + 1).equals(letter)) {
@@ -43,13 +45,17 @@ class OldQuiz {
         return last;
     }
 }
+
 class Quiz {
     Quiz(String key, int lives) {} // TODO
+
     Result answer(String letter) { return new Result("closed", 0, 0, 0, true); }
 }
+
 class EnglishPresenter implements Presenter {
     public String show(Result result) { return ""; }
 }
+
 class HinglishPresenter implements Presenter {
     public String show(Result result) { return ""; }
 }

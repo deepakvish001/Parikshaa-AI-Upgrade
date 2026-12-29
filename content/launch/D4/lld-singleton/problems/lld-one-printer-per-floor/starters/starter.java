@@ -3,12 +3,19 @@ import java.util.*;
 
 class Printer {
     static Printer forFloor(int floor) { return new Printer(); } // TODO
+
     static boolean share(int floor, int other) { return false; }
+
     static List<Integer> floors() { return new ArrayList<>(); }
+
     static int made() { return 0; }
+
     int home() { return 0; }
+
     void add(String paper) {}
+
     String printNext() { return ""; }
+
     int waiting() { return 0; }
 }
 

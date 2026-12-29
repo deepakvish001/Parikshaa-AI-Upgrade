@@ -6,20 +6,29 @@ class Discount:
 class FlatOff(Discount):
     def __init__(self, amount, least):
         pass  # TODO
+
     def amount_off(self, total):
         return 0
+
+
 class PercentOff(Discount):
     def __init__(self, percent, cap):
         pass  # TODO
+
     def amount_off(self, total):
         return 0
+
+
 class Bill:
     def add_item(self, price, quantity):
         pass  # TODO
+
     def add_discount(self, discount):
         pass
+
     def total(self):
         return 0
+
     def payable(self):
         return 0
 

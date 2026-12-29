@@ -14,21 +14,25 @@ public:
     string title() const { return ""; }
     string column() const { return ""; }
 };
+
 class HasWord : public Filter {
 public:
     explicit HasWord(const string& word) {} // TODO
     bool matches(const Task& task) const override { return false; }
 };
+
 class InColumn : public Filter {
 public:
     explicit InColumn(const string& column) {}
     bool matches(const Task& task) const override { return false; }
 };
+
 class Both : public Filter {
 public:
     Both(shared_ptr<Filter> first, shared_ptr<Filter> second) {}
     bool matches(const Task& task) const override { return false; }
 };
+
 class TaskBoard {
 public:
     bool addColumn(const string& name, int limit) { return false; }

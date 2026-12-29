@@ -12,21 +12,28 @@ class AttendanceStore:
 class MemoryStore(AttendanceStore):
     def save(self, day, roll):
         pass  # TODO
+
     def has(self, day, roll):
         return False
+
     def rolls(self, day):
         return []
+
+
 class AttendanceApp:
     def __init__(self, store):
         self._rows = {}  # the app's own database: day -> rolls
+
     def mark(self, day, roll):
         rolls = self._rows.setdefault(day, [])
         if roll in rolls:
             return False
         rolls.append(roll)
         return True
+
     def present(self, day):
         return len(self._rows.get(day, []))
+
     def absent(self, day, size):
         rolls = self._rows.get(day, [])
         return [r for r in range(1, size + 1) if r not in rolls]

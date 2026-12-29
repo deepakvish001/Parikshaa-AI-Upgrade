@@ -14,10 +14,15 @@ interface Plugin {
 class PluginHost {
     // TODO
     boolean add(Plugin plugin) { return false; }
+
     List<String> startAll() { return new ArrayList<>(); }
+
     List<String> stop(String name) { return new ArrayList<>(); }
+
     List<String> stopAll() { return new ArrayList<>(); }
+
     String state(String name) { return ""; }
+
     List<String> running() { return new ArrayList<>(); }
 }
 

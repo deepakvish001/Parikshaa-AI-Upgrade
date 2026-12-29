@@ -18,44 +18,65 @@ class Effect:
 class Steady(Effect):
     def __init__(self, begin, end, level):
         pass  # TODO
+
     def begin(self):
         return 0
+
     def end(self):
         return 0
+
     def level_at(self, second):
         return 0
+
     def raise_(self, by):
         pass
+
     def piece(self, start, stop):
         return None
+
+
 class Fade(Effect):
     def __init__(self, begin, end, level, step):
         pass
+
     def begin(self):
         return 0
+
     def end(self):
         return 0
+
     def level_at(self, second):
         return 0
+
     def raise_(self, by):
         pass
+
     def piece(self, start, stop):
         return None
+
+
 class Timeline:
     def add_clip(self, name, length):
         return False
+
     def add_effect(self, clip, effect):
         return False
+
     def split(self, name, at, second):
         return False
+
     def boost(self, name, by):
         return False
+
     def remove(self, name):
         return False
+
     def level_at(self, second):
         return 0
+
     def clips(self):
         return []
+
     def effects(self, name):
         return []
 

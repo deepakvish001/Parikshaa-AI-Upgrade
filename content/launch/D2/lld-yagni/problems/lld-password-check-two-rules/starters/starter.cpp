@@ -6,14 +6,17 @@ struct PasswordRule {
     int priority;
     function<bool(const string&)> test;
 };
+
 class RuleEngine {
     // Every rule by its name, for all the checkers.
     static map<string, PasswordRule>& rules() {
         static map<string, PasswordRule> all;
         return all;
     }
+
 public:
     void add(const PasswordRule& rule) { rules()[rule.name] = rule; }
+
     string firstFailure(const string& password) const {
         vector<PasswordRule> sorted;
         for (const auto& entry : rules()) sorted.push_back(entry.second);
@@ -24,9 +27,11 @@ public:
         return "";
     }
 };
+
 class PasswordChecker {
     // TODO: name every problem, and let each checker have its own least
     RuleEngine engine;
+
 public:
     explicit PasswordChecker(int least) {
         engine.add({"short", 1, [least](const string& p) { return (int)p.size() >= least; }});
@@ -34,11 +39,13 @@ public:
             return any_of(p.begin(), p.end(), [](char c) { return c >= '0' && c <= '9'; });
         }});
     }
+
     vector<string> problems(const string& password) const {
         string failure = engine.firstFailure(password);
         if (failure.empty()) return {};
         return {failure};
     }
+
     bool isGood(const string& password) const { return engine.firstFailure(password).empty(); }
 };
 

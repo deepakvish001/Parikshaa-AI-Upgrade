@@ -26,14 +26,17 @@ public:
     int rate;
     vector<string> plates; // slot -> plate or "", slot 0 is not used
     vector<int> since;
+
     CarPark(int slots, const vector<int>& charging, int rate, int unitPrice)
         : rate(rate), plates(slots + 1), since(slots + 1) {}
+
     int slotOf(const string& plate) const {
         for (int slot = 1; slot < (int)plates.size(); slot++) {
             if (plates[slot] == plate) return slot;
         }
         return 0;
     }
+
     int enter(const string& plate, bool needsCharger, int now) {
         if (slotOf(plate) != 0) return 0;
         for (int slot = 1; slot < (int)plates.size(); slot++) {
@@ -45,8 +48,11 @@ public:
         }
         return 0;
     }
+
     bool charge(const string& plate, int units) { return false; } // new
+
     void setPass(const string& plate, shared_ptr<Pass> pass) {} // new
+
     int fee(const string& plate, int now) const {
         int slot = slotOf(plate);
         if (slot == 0) return -1;
@@ -55,6 +61,7 @@ public:
         if (minutes % 60 > 0) hours++;
         return hours * rate;
     }
+
     int leave(const string& plate, int now) {
         int slot = slotOf(plate);
         if (slot == 0) return -1;
@@ -64,6 +71,7 @@ public:
         plates[slot] = "";
         return hours * rate;
     }
+
     vector<int> free() const {
         vector<int> out;
         for (int slot = 1; slot < (int)plates.size(); slot++) {

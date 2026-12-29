@@ -24,28 +24,43 @@ interface Rule {
 
 class AtLeast implements Rule {
     AtLeast(String field, int n) {} // TODO
+
     public boolean accepts(Kit kit) { return false; }
+
     public void lift(Kit kit) {}
 }
+
 class AtMost implements Rule {
     AtMost(String field, int n) {}
+
     public boolean accepts(Kit kit) { return false; }
+
     public void lift(Kit kit) {}
 }
+
 class Every implements Rule {
     Every(List<Rule> rules) {}
+
     public boolean accepts(Kit kit) { return false; }
+
     public void lift(Kit kit) {}
 }
+
 class When implements Rule {
     When(String field, int n, Rule rule) {}
+
     public boolean accepts(Kit kit) { return false; }
+
     public void lift(Kit kit) {}
 }
+
 class KitDesk {
     KitDesk(Rule rule) {}
+
     boolean check(Kit kit) { return false; }
+
     List<Kit> filter(List<Kit> kits) { return new ArrayList<>(); }
+
     Kit build() { return null; }
 }
 

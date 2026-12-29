@@ -9,10 +9,13 @@ class Document:
 class Printer:
     def __init__(self, lines_per_sheet):
         pass  # TODO
+
     def print_document(self, document):
         return 0
+
     def sheets_used(self):
         return 0
+
     def last_title(self):
         return ""
 

@@ -7,16 +7,25 @@ interface ReadyListener {
 
 class Kitchen {
     Kitchen(int stoves) {} // TODO
+
     void setListener(ReadyListener listener) {}
+
     void cook(int number, int minutes) {}
+
     void passTime(int minutes) {}
+
     List<Integer> cooking() { return new ArrayList<>(); }
 }
+
 class Counter implements ReadyListener {
     Counter(Kitchen kitchen) {}
+
     int order(String table, int minutes) { return 0; }
+
     public void ready(int number) {}
+
     List<Integer> served() { return new ArrayList<>(); }
+
     int waiting(String table) { return 0; }
 }
 

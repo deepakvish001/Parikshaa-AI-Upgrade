@@ -22,24 +22,28 @@ public:
     long long price(const string& item) const override { return 0; }
     long long total() const override { return 0; }
 };
+
 class FreeUnits : public Offer {
 public:
     FreeUnits(const string& name, const string& item, long long buy, long long free) {}
     string name() const override { return ""; }
     long long saving(const BasketView& basket) const override { return 0; }
 };
+
 class ItemPercent : public Offer {
 public:
     ItemPercent(const string& name, const string& item, long long percent) {}
     string name() const override { return ""; }
     long long saving(const BasketView& basket) const override { return 0; }
 };
+
 class PairPrice : public Offer {
 public:
     PairPrice(const string& name, const string& first, const string& second, long long price) {}
     string name() const override { return ""; }
     long long saving(const BasketView& basket) const override { return 0; }
 };
+
 class OfferDesk {
 public:
     void addOffer(const string& group, shared_ptr<Offer> offer) {}

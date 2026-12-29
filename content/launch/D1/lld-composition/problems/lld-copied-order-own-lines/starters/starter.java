@@ -14,9 +14,13 @@ class Line {
 
 class Order {
     void addItem(String item, long price, long quantity) {} // TODO
+
     boolean setQuantity(String item, long quantity) { return false; }
+
     long total() { return 0; }
+
     List<Line> lines() { return new ArrayList<>(); }
+
     Order copy() { return new Order(); }
 }
 

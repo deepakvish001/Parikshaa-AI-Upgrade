@@ -7,12 +7,17 @@ interface Listener {
 
 class Channel {
     boolean join(Listener listener) { return false; } // TODO
+
     boolean leave(Listener listener) { return false; }
+
     int size() { return 0; }
+
     void say(String message) {}
 }
+
 class OnceListener implements Listener {
     OnceListener(Channel channel, Listener inner) {}
+
     public void hear(String message) {}
 }
 

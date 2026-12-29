@@ -13,6 +13,7 @@ class SquareTile extends Tile {
     return 0;
   }
 }
+
 class RectTile extends Tile {
   constructor(length, width) {
     super();
@@ -21,6 +22,7 @@ class RectTile extends Tile {
     return 0;
   }
 }
+
 class Estimate {
   add(tile, count) {}
   totalArea() {

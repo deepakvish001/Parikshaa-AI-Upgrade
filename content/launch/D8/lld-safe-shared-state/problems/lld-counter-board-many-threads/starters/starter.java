@@ -10,8 +10,11 @@ interface Rule {
 
 class CounterBoard {
     CounterBoard(List<String> names) {} // TODO
+
     long value(String name) { return 0; }
+
     long change(String name, Rule rule) { return 0; }
+
     long take(String name) { return 0; }
 }
 

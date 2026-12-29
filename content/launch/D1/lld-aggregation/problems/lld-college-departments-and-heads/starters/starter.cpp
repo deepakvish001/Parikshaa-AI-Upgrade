@@ -7,6 +7,7 @@ public:
     string name() const { return ""; }
     int hours() const { return 0; }
 };
+
 class Department {
 public:
     explicit Department(string name) {}

@@ -19,6 +19,7 @@ public:
     bool replace(const PageNode* old, const PageNode& fresh) override { return false; }
     shared_ptr<PageNode> copy() const override { return nullptr; }
 };
+
 class Element : public PageNode {
 public:
     Element(string tag, const vector<string>& classes) {}

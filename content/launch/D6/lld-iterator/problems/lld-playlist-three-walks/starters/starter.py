@@ -19,15 +19,21 @@ class SongWalk:
 class PlaylistWalk(SongWalk):
     def has_next(self):
         return False  # TODO
+
     def next(self):
         return "none"
+
+
 class Playlist:
     def add(self, song):
         pass  # TODO
+
     def forward(self):
         return PlaylistWalk()
+
     def backward(self):
         return PlaylistWalk()
+
     def matching(self, song_filter):
         return PlaylistWalk()
 

@@ -3,17 +3,27 @@ import java.util.*;
 
 class Doctor {
     Doctor(String name, int limit) {} // TODO
+
     String name() { return ""; }
+
     List<Patient> patients() { return new ArrayList<>(); }
+
     String accept(Patient patient) { return ""; }
+
     boolean release(Patient patient) { return false; }
+
     int handOver(Doctor other) { return 0; }
 }
+
 class Patient {
     Patient(String name) {}
+
     String name() { return ""; }
+
     Doctor doctor() { return null; }
+
     String moveTo(Doctor doctor) { return ""; }
+
     boolean leave() { return false; }
 }
 

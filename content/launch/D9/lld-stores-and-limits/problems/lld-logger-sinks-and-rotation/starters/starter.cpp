@@ -15,15 +15,18 @@ class PlainFormat : public LineFormat {
 public:
     string format(const string& level, const string& text) override { return ""; } // TODO
 };
+
 class ShortFormat : public LineFormat {
 public:
     string format(const string& level, const string& text) override { return ""; }
 };
+
 class Logger {
 public:
     void attach(shared_ptr<Sink> sink, shared_ptr<LineFormat> format, const string& least) {}
     int log(const string& level, const string& text) { return 0; }
 };
+
 class RollingFile : public Sink {
 public:
     RollingFile(int limit, int keep) {}

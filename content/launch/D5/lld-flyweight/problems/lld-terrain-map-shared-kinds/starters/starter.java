@@ -23,14 +23,21 @@ class TileKind {
 
 class Kinds {
     boolean define(String name, String symbol, int cost) { return false; } // TODO
+
     boolean derive(String name, String from) { return false; }
+
     TileKind get(String name) { return null; }
 }
+
 class TerrainMap {
     TerrainMap(Kinds kinds, int rows, int cols, String name) {}
+
     boolean set(int row, int col, String name) { return false; }
+
     String row(int number) { return ""; }
+
     int cost(int row, int col) { return 0; }
+
     int total() { return 0; }
 }
 

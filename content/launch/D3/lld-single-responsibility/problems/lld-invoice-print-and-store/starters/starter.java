@@ -20,29 +20,41 @@ interface Printer {
 class Invoice {
     private final int number;
     private final List<Item> items = new ArrayList<>();
+
     Invoice(int number) { this.number = number; }
+
     void addItem(String name, long price, long quantity) { items.add(new Item(name, price, quantity)); }
+
     int number() { return number; }
+
     List<Item> items() { return new ArrayList<>(items); }
+
     long total() {
         long sum = 0;
         for (Item i : items) sum += i.price * i.quantity;
         return sum;
     }
+
     private static final Map<Integer, String> shelf = new HashMap<>();
+
     String paperText() {
         List<String> rows = new ArrayList<>();
         for (Item i : items) rows.add(i.name + " " + i.quantity + "x" + i.price);
         return "bill " + number + ": " + (rows.isEmpty() ? "empty" : String.join(", ", rows)) + " = " + total();
     }
+
     void savePaper() { shelf.put(number, paperText()); }
 }
+
 class PaperPrinter implements Printer {
     public String text(Invoice invoice) { return ""; } // TODO: the text belongs here
 }
+
 class InvoiceStore {
     InvoiceStore(Printer printer) {}
+
     void save(Invoice invoice) {}
+
     String find(int number) { return "none"; }
 }
 

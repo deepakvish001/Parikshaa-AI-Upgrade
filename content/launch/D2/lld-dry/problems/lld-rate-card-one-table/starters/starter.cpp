@@ -4,14 +4,18 @@ using namespace std;
 class RateCard {
 public:
     void setSlab(int upto, int fee) {} // TODO
+
     bool dropSlab(int upto) { return false; }
+
     int fee(int weight) const {
         if (weight <= 500) return 40;
         if (weight <= 1000) return 70;
         if (weight <= 2000) return 120;
         return -1;
     }
+
     vector<string> table() const { return {"1-500:40", "501-1000:70", "1001-2000:120"}; }
+
     int heaviest(int money) const {
         if (money >= 120) return 2000;
         if (money >= 70) return 1000;

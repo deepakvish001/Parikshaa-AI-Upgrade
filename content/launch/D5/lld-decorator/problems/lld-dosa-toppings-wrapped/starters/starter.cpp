@@ -13,12 +13,14 @@ public:
     long long price() const override { return 0; }
     string label() const override { return ""; }
 };
+
 class Topping : public Dish {
 public:
     Topping(shared_ptr<Dish> inside, string word, long long cost) {}
     long long price() const override { return 0; }
     string label() const override { return ""; }
 };
+
 class Family : public Dish {
 public:
     explicit Family(shared_ptr<Dish> inside) {}

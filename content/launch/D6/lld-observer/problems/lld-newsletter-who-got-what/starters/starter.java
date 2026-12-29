@@ -7,11 +7,15 @@ interface Subscriber {
 
 class Inbox implements Subscriber {
     public void receive(String issue) {} // TODO
+
     List<String> received() { return new ArrayList<>(); }
 }
+
 class Newsletter {
     boolean join(Subscriber subscriber) { return false; }
+
     boolean leave(Subscriber subscriber) { return false; }
+
     int publish(String issue) { return 0; }
 }
 

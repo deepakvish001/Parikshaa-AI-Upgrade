@@ -27,3 +27,5 @@ Sawaal lists dete hain, jo naam na ho uske liye khaali:
 - `hasAlbum(title)` true ya false deta hai, compilations ke liye bhi.
 
 Program ek saath do catalogues ke saath kaam karta hai.
+
+Python mein methods ke naam `add_artist`, `add_album`, `add_compilation`, `add_track`, `add_guest`, `delete_album`, `delete_artist`, `all_tracks` aur `has_album` hain.

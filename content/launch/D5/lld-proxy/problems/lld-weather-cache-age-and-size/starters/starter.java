@@ -11,8 +11,11 @@ interface Clock {
 
 class CachedWeather implements Weather {
     CachedWeather(Weather real, Clock clock, int maxAge, int maxSize) {} // TODO
+
     public String report(String city) { return ""; }
+
     boolean forget(String city) { return false; }
+
     List<String> cities() { return new ArrayList<>(); }
 }
 

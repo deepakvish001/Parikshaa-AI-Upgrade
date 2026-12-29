@@ -13,11 +13,13 @@ class Node {
     return "";
   }
 }
+
 class File extends Node {
   constructor(name, kb) {
     super(name);
   }
 }
+
 class Folder extends Node {
   names() {
     return [];

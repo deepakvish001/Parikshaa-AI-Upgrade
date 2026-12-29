@@ -12,6 +12,7 @@ class Nearest extends Player {
     return 0;
   }
 }
+
 class Game {
   constructor(size, need, marks) {}
   seat(mark, player) {}

@@ -11,6 +11,7 @@ class FactBook {
     return 0;
   }
 }
+
 class AllTrue extends Rule {
   constructor(names) {
     super();

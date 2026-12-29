@@ -23,12 +23,14 @@ class OrderDesk {
     return 0;
   }
 }
+
 class RefundDesk {
   constructor(ledger, messenger) {}
   refund(customer, amount) {
     return false;
   }
 }
+
 function wireShop(catalog, messenger) {
   return new Shop(new OrderDesk(catalog, new Ledger(), messenger), new RefundDesk(new Ledger(), messenger), new Ledger());
 }

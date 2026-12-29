@@ -3,16 +3,25 @@ import java.util.*;
 
 class Student {
     Student(String name) {} // TODO
+
     String name() { return ""; }
+
     boolean enrol(Course course) { return false; }
+
     boolean drop(Course course) { return false; }
+
     List<Course> courses() { return new ArrayList<>(); }
 }
+
 class Course {
     Course(String name) {}
+
     String name() { return ""; }
+
     boolean enrol(Student student) { return false; }
+
     boolean drop(Student student) { return false; }
+
     List<Student> students() { return new ArrayList<>(); }
 }
 

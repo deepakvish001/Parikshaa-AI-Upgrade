@@ -7,12 +7,17 @@ interface RandomSource {
 
 class SeededSource implements RandomSource {
     SeededSource(int seed) {} // TODO
+
     public int next(int limit) { return 0; }
 }
+
 class LuckyDraw {
     LuckyDraw(RandomSource source) {}
+
     int enter(String name, int coupons) { return 0; }
+
     String draw() { return ""; }
+
     List<String> winners() { return new ArrayList<>(); }
 }
 

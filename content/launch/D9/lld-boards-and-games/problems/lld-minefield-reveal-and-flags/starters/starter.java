@@ -15,17 +15,26 @@ interface Watcher {
 class AllAround implements Neighbours {
     public List<int[]> near(int row, int col) { return new ArrayList<>(); } // TODO
 }
+
 class Sides implements Neighbours {
     public List<int[]> near(int row, int col) { return new ArrayList<>(); }
 }
+
 class MineBoard {
     MineBoard(int rows, int cols, List<int[]> mines, Neighbours neighbours) {}
+
     String reveal(int row, int col) { return ""; }
+
     String flag(int row, int col) { return ""; }
+
     String revealAround(int row, int col) { return ""; }
+
     String state() { return ""; }
+
     int minesLeft() { return 0; }
+
     List<String> show() { return new ArrayList<>(); }
+
     void addWatcher(Watcher watcher) {}
 }
 

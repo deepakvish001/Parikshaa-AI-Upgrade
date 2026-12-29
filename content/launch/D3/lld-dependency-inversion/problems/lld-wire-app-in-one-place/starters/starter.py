@@ -15,9 +15,11 @@ class Wiring:
     def __init__(self):
         self._recipes = []
         self._made = {}
+
     def add(self, name, needs, maker):
         self._recipes.append((name, needs, maker))
         return True
+
     def get(self, name):
         # TODO: this trusts the order in which the parts were added
         for known, needs, maker in self._recipes:
@@ -26,6 +28,7 @@ class Wiring:
             if known == name:
                 return self._made[known]
         raise ValueError("missing " + name)
+
     def close_all(self):
         for part in self._made.values():
             part.close()

@@ -15,19 +15,27 @@ class TileKind:
 class Kinds:
     def define(self, name, symbol, cost):
         return False  # TODO
+
     def derive(self, name, from_name):
         return False
+
     def get(self, name):
         return None
+
+
 class TerrainMap:
     def __init__(self, kinds, rows, cols, name):
         pass
+
     def set(self, row, col, name):
         return False
+
     def row(self, number):
         return ""
+
     def cost(self, row, col):
         return 0
+
     def total(self):
         return 0
 

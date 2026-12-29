@@ -18,13 +18,21 @@ class Move {
 
 class ExamForm {
     ExamForm(String student) {} // TODO
+
     Result setCentre(String who, String centre) { return Result.WRONG_STATE; }
+
     Result submit(String who) { return Result.WRONG_STATE; }
+
     Result correct(String who, String centre) { return Result.WRONG_STATE; }
+
     Result lock(String who) { return Result.WRONG_STATE; }
+
     Result unlock(String who) { return Result.WRONG_STATE; }
+
     State state() { return State.DRAFT; }
+
     String centre() { return ""; }
+
     List<Move> history() { return new ArrayList<>(); }
 }
 

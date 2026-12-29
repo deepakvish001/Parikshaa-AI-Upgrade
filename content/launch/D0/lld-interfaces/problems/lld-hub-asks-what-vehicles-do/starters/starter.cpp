@@ -27,12 +27,14 @@ public:
     string name() const override { return ""; }
     int board(int people) override { return 0; }
 };
+
 class Truck : public Vehicle, public Cargo {
 public:
     Truck(string name, int kilos) {}
     string name() const override { return ""; }
     int load(int kilos) override { return 0; }
 };
+
 class Van : public Vehicle, public Seats, public Cargo, public Charges {
 public:
     Van(string name, int places, int units) {}
@@ -41,6 +43,7 @@ public:
     int load(int kilos) override { return 0; }
     int charge(int units) override { return 0; }
 };
+
 class Hub {
 public:
     bool arrive(shared_ptr<Vehicle> vehicle) { return false; }

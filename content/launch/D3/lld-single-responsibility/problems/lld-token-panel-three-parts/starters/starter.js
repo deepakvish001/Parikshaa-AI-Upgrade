@@ -31,6 +31,7 @@ class ArrivalLine extends Line {
     return 0;
   }
 }
+
 class LastCallsBoard extends Board {
   constructor(size) {
     super();
@@ -40,12 +41,14 @@ class LastCallsBoard extends Board {
     return "-";
   }
 }
+
 class CounterTally extends Tally {
   add(counter) {}
   count(counter) {
     return 0;
   }
 }
+
 // The old panel: it does the three jobs itself and does not use the parts yet.
 class CounterPanel {
   #last = 0;

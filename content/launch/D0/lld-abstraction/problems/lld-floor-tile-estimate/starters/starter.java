@@ -8,15 +8,21 @@ abstract class Tile {
 
 class SquareTile extends Tile {
     SquareTile(long side) {} // TODO
+
     long area() { return 0; }
 }
+
 class RectTile extends Tile {
     RectTile(long length, long width) {}
+
     long area() { return 0; }
 }
+
 class Estimate {
     void add(Tile tile, long count) {}
+
     long totalArea() { return 0; }
+
     long cost(long price) { return 0; }
 }
 

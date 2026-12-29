@@ -4,17 +4,29 @@ import java.util.*;
 class Catalogue {
     // TODO: add classes of your own where they help
     boolean addArtist(String name) { return false; }
+
     boolean addAlbum(String title, String artist) { return false; }
+
     boolean addCompilation(String title) { return false; }
+
     boolean addTrack(String track, String album) { return false; }
+
     boolean addGuest(String track, String artist) { return false; }
+
     boolean include(String track, String compilation) { return false; }
+
     boolean deleteAlbum(String title) { return false; }
+
     boolean deleteArtist(String name) { return false; }
+
     List<String> tracks(String title) { return new ArrayList<>(); }
+
     List<String> artists(String track) { return new ArrayList<>(); }
+
     List<String> albums(String artist) { return new ArrayList<>(); }
+
     List<String> allTracks() { return new ArrayList<>(); }
+
     boolean hasAlbum(String title) { return false; }
 }
 

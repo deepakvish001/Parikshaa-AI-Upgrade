@@ -13,18 +13,21 @@ class OrdinaryTicket extends Ticket {
     return 0;
   }
 }
+
 class ExpressTicket extends Ticket {
   ride(km) {}
   fare() {
     return 0;
   }
 }
+
 class DayTicket extends Ticket {
   ride(km) {}
   fare() {
     return 0;
   }
 }
+
 class TicketFactory {
   create(kind) {
     return null;

@@ -11,12 +11,16 @@ class Clock:
 class LimitedAnswers(Answers):
     def __init__(self, real, clock, limit):
         pass  # TODO
+
     def ask(self, user, question):
         return ""
+
     def used(self, user):
         return 0
+
     def refused(self, user):
         return 0
+
     def top_users(self, k):
         return []
 

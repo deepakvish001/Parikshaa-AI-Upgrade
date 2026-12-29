@@ -9,6 +9,7 @@ class ReportQuery {
     return new QueryBuilder("");
   }
 }
+
 class QueryBuilder {
   constructor(table) {}
   column(name) {

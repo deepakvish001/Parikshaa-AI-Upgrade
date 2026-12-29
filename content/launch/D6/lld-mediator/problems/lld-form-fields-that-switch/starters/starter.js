@@ -27,6 +27,7 @@ class Field {
   }
   setEnabled(on) {}
 }
+
 class Form extends Mediator {
   addField(name) {
     return false;

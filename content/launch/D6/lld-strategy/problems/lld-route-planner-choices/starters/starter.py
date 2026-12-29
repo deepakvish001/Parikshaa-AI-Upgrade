@@ -12,21 +12,31 @@ class RouteChoice:
 class Fastest(RouteChoice):
     def pick(self, routes):
         return None  # TODO
+
+
 class Cheapest(RouteChoice):
     def pick(self, routes):
         return None
+
+
 class FewestChanges(RouteChoice):
     def pick(self, routes):
         return None
+
+
 class Planner:
     def __init__(self, choice):
         pass
+
     def add_route(self, route):
         return False
+
     def close_route(self, name):
         return False
+
     def set_choice(self, choice):
         pass
+
     def best(self):
         return ""
 

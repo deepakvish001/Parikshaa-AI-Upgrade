@@ -14,21 +14,31 @@ class Rule:
 class AtMost(Rule):
     def __init__(self, field, limit, reason):
         pass  # TODO
+
     def reasons(self, parcel):
         return []
+
+
 class Every(Rule):
     def __init__(self, rules):
         pass
+
     def reasons(self, parcel):
         return []
+
+
 class OneOf(Rule):
     def __init__(self, rules):
         pass
+
     def reasons(self, parcel):
         return []
+
+
 class Not(Rule):
     def __init__(self, rule, reason):
         pass
+
     def reasons(self, parcel):
         return []
 

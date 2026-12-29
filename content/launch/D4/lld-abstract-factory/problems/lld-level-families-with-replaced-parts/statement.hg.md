@@ -25,3 +25,5 @@ Chaar interfaces diye hue hain:
 - `coins()` is room mein jeete gaye saare prizes ke coins ka jod return karta hai.
 
 Program ke paas apna ek `WorldKit` bhi hai. Python mein methods ke naam `make_enemy`, `replace_enemy`, `restore_enemy` waghera hain.
+
+Python mein methods ke naam `make_ground`, `make_prize`, `replace_ground`, `replace_prize`, `restore_ground` aur `restore_prize` hain.

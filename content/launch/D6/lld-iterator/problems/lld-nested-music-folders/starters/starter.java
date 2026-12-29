@@ -13,14 +13,19 @@ interface Entry {
 
 class FolderWalk implements SongWalk {
     public boolean hasNext() { return false; } // TODO
+
     public String next() { return "none"; }
 }
+
 class Song implements Entry {
     Song(String name) {} // TODO
+
     public SongWalk walk() { return new FolderWalk(); }
 }
+
 class Folder implements Entry {
     void add(Entry entry) {} // TODO
+
     public SongWalk walk() { return new FolderWalk(); }
 }
 

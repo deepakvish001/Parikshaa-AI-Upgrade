@@ -30,8 +30,11 @@ interface PlayerTable {
 
 class PlayerRepository {
     PlayerRepository(PlayerTable table) {} // TODO
+
     Player byId(String id) { return null; }
+
     List<Player> ofTeam(String team) { return new ArrayList<>(); }
+
     void forget() {}
 }
 

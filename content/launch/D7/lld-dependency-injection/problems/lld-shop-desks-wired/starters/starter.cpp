@@ -33,11 +33,13 @@ public:
     OrderDesk(shared_ptr<Catalog> catalog, shared_ptr<Ledger> ledger, shared_ptr<Messenger> messenger) {} // TODO
     int order(const string& customer, const string& item, int count) { return 0; }
 };
+
 class RefundDesk {
 public:
     RefundDesk(shared_ptr<Ledger> ledger, shared_ptr<Messenger> messenger) {}
     bool refund(const string& customer, int amount) { return false; }
 };
+
 Shop wireShop(shared_ptr<Catalog> catalog, shared_ptr<Messenger> messenger) {
     return Shop{make_shared<OrderDesk>(catalog, make_shared<Ledger>(), messenger),
                 make_shared<RefundDesk>(make_shared<Ledger>(), messenger), make_shared<Ledger>()};

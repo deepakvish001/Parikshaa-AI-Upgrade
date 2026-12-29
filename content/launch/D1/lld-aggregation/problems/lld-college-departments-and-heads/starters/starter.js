@@ -7,6 +7,7 @@ class Teacher {
     return 0;
   }
 }
+
 class Department {
   constructor(name) {}
   open(name) {

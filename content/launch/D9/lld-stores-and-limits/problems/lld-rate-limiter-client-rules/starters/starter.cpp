@@ -14,21 +14,25 @@ struct Rule {
 struct Closed : Meter {
     bool tryTake(long long now) override { return false; }
 };
+
 class FixedWindow : public Rule {
 public:
     FixedWindow(int limit, long long length) {} // TODO
     unique_ptr<Meter> newMeter() const override { return make_unique<Closed>(); }
 };
+
 class SlidingLog : public Rule {
 public:
     SlidingLog(int limit, long long length) {}
     unique_ptr<Meter> newMeter() const override { return make_unique<Closed>(); }
 };
+
 class TokenBucket : public Rule {
 public:
     TokenBucket(int size, long long every) {}
     unique_ptr<Meter> newMeter() const override { return make_unique<Closed>(); }
 };
+
 class RateLimiter {
 public:
     explicit RateLimiter(shared_ptr<Rule> defaultRule) {}

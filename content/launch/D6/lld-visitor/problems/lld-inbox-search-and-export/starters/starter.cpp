@@ -55,6 +55,7 @@ public:
     void add(shared_ptr<const Message> message) {} // TODO
     void visit(MessageVisitor& visitor) const {}
 };
+
 class CountVisitor : public MessageVisitor {
 public:
     void visitText(const TextMessage& message) override {}
@@ -64,6 +65,7 @@ public:
     int voices() const { return 0; }
     int forwards() const { return 0; }
 };
+
 class SearchVisitor : public MessageVisitor {
 public:
     explicit SearchVisitor(string word) {}
@@ -72,6 +74,7 @@ public:
     void visitForward(const ForwardMessage& message) override {}
     vector<int> found() const { return {}; }
 };
+
 class ExportVisitor : public MessageVisitor {
 public:
     void visitText(const TextMessage& message) override {}

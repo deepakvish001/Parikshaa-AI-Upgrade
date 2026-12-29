@@ -7,13 +7,21 @@ interface Clock {
 
 class Store {
     Store(Clock clock) {} // TODO
+
     void set(String key, String value) {}
+
     void setFor(String key, String value, long seconds) {}
+
     String get(String key) { return ""; }
+
     boolean remove(String key) { return false; }
+
     List<String> keys() { return new ArrayList<>(); }
+
     void begin() {}
+
     boolean commit() { return false; }
+
     boolean rollback() { return false; }
 }
 

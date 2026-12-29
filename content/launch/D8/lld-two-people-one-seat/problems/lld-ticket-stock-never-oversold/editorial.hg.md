@@ -26,7 +26,7 @@ Jab tak bahut tickets hain, ek 10 ka hai. 4 aur 100 tickets 40 aur 1000 mein bik
 
 ## Hal tak pahuncho
 
-### Example 1: `fair` ke 3 tickets, aur do kharidaar jinhe 2-2 chahiye
+### Example 1: `fair` ke 3 tickets, aur do kharidaar jinme har ek ko 2 chahiye
 
 Bina lock ke dono 3 padhte hain aur dono sochte hain ki kaafi hain. Dono 497 ke hisaab se dete hain, aur ginti -1 par khatam hoti hai. Lock ke saath pehla 994 deta hai aur 1 bachta hai. Phir doosra 1 padhta hai aur use `-1` milta hai.
 

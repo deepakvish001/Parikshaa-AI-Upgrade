@@ -35,6 +35,7 @@ class Cart {
   add(item) {}
   visit(visitor) {}
 }
+
 class TaxVisitor extends Visitor {
   visitBook(book) {}
   visitFruit(fruit) {}
@@ -43,6 +44,7 @@ class TaxVisitor extends Visitor {
     return 0;
   }
 }
+
 class WeightVisitor extends Visitor {
   visitBook(book) {}
   visitFruit(fruit) {}
@@ -51,6 +53,7 @@ class WeightVisitor extends Visitor {
     return 0;
   }
 }
+
 class LabelVisitor extends Visitor {
   visitBook(book) {}
   visitFruit(fruit) {}

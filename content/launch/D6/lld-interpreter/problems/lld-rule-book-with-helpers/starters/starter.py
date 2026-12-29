@@ -20,6 +20,7 @@ class Rule:
 class RuleBook:
     def add_helper(self, name, helper):
         pass  # TODO
+
     def read(self, text):
         raise RuleError(1, "unexpected")
 

@@ -6,8 +6,10 @@ class Rule:
 class Club:
     def __init__(self):
         self._members = []
+
     def add_rule(self, rule):
         pass  # TODO: one rule for all three desks
+
     def player(self, name, age):
         if len(name) < 3:
             return "short"
@@ -17,6 +19,7 @@ class Club:
             return "young"
         self._members.append(name)
         return "ok"
+
     def coach(self, name, years):
         if len(name) < 3:
             return "short"
@@ -26,6 +29,7 @@ class Club:
             return "fresh"
         self._members.append(name)
         return "ok"
+
     def guest(self, name, days):
         if len(name) < 3:
             return "short"
@@ -35,6 +39,7 @@ class Club:
             return "long"
         self._members.append(name)
         return "ok"
+
     def members(self):
         return list(self._members)
 

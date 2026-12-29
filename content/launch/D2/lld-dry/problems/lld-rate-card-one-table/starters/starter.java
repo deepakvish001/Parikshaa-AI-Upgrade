@@ -3,14 +3,18 @@ import java.util.*;
 
 class RateCard {
     void setSlab(int upto, int fee) {} // TODO
+
     boolean dropSlab(int upto) { return false; }
+
     int fee(int weight) {
         if (weight <= 500) return 40;
         if (weight <= 1000) return 70;
         if (weight <= 2000) return 120;
         return -1;
     }
+
     List<String> table() { return new ArrayList<>(List.of("1-500:40", "501-1000:70", "1001-2000:120")); }
+
     int heaviest(int money) {
         if (money >= 120) return 2000;
         if (money >= 70) return 1000;

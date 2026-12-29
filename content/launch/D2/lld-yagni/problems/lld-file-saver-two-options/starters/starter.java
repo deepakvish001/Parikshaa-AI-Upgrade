@@ -13,11 +13,15 @@ class FileSaver {
     private final String folder, separator, ending, header, footer;
     private final boolean replace, upper, backup;
     private final int copies, longest;
+
     FileSaver(Drive drive) { this(drive, "docs"); }
+
     FileSaver(Drive drive, String folder) { this(drive, folder, true); }
+
     FileSaver(Drive drive, String folder, boolean replace) {
         this(drive, folder, replace, "/", "", "", "", false, false, 1, 0);
     }
+
     FileSaver(Drive drive, String folder, boolean replace, String separator, String ending,
               String header, String footer, boolean upper, boolean backup, int copies, int longest) {
         this.drive = drive;
@@ -32,6 +36,7 @@ class FileSaver {
         this.copies = copies;
         this.longest = longest;
     }
+
     String save(String name, String text) {
         String path = folder + separator + name + ending;
         if (longest > 0 && text.length() > longest) text = text.substring(0, longest);

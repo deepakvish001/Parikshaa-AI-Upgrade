@@ -24,6 +24,7 @@ public:
     bool tell(const string& to, const string& text) { return false; }
     vector<string> inbox() const { return {}; }
 };
+
 class ChatRoom : public Room {
 public:
     bool join(shared_ptr<Member> member) override { return false; }

@@ -3,15 +3,21 @@ import java.util.*;
 
 abstract class Drink {
     final List<String> prepare(int cups) { return new ArrayList<>(); } // TODO
+
     protected abstract String brew(int cups);
+
     protected abstract String finish(int cups);
 }
+
 class Tea extends Drink {
     protected String brew(int cups) { return ""; }
+
     protected String finish(int cups) { return ""; }
 }
+
 class Coffee extends Drink {
     protected String brew(int cups) { return ""; }
+
     protected String finish(int cups) { return ""; }
 }
 

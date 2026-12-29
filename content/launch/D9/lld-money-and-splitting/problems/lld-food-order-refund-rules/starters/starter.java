@@ -11,33 +11,55 @@ interface RefundRule {
 
 class DistanceFee implements DeliveryFee {
     DistanceFee(long perKm, long freeFrom) {} // TODO
+
     public long fee(long food, long km) { return 0; }
 }
+
 class StageRefund implements RefundRule {
     StageRefund(long percent) {}
+
     public long refund(String stage, long food, long fee) { return 0; }
 }
+
 class Restaurant {
     Restaurant(String name, long km) {}
+
     void setDish(String dish, long price) {}
+
     boolean removeDish(String dish) { return false; }
 }
+
 class FoodApp {
     FoodApp(DeliveryFee fee, RefundRule rule) {}
+
     boolean addRestaurant(Restaurant restaurant) { return false; }
+
     boolean addRider(String name) { return false; }
+
     void setFee(DeliveryFee fee) {}
+
     void setRule(RefundRule rule) {}
+
     String addToCart(String customer, String restaurant, String dish, long quantity) { return ""; }
+
     long cartTotal(String customer) { return 0; }
+
     void clearCart(String customer) {}
+
     int place(String customer) { return 0; }
+
     boolean cook(int id) { return false; }
+
     String pickUp(int id) { return ""; }
+
     boolean deliver(int id) { return false; }
+
     long cancel(int id) { return 0; }
+
     String status(int id) { return ""; }
+
     long bill(int id) { return 0; }
+
     long earned() { return 0; }
 }
 

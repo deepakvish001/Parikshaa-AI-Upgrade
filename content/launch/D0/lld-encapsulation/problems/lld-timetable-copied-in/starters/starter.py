@@ -6,10 +6,13 @@ class Period:
 class Timetable:
     def __init__(self, periods):
         pass  # TODO
+
     def at(self, minute):
         return ""
+
     def busy(self):
         return 0
+
     def periods(self):
         return []
 

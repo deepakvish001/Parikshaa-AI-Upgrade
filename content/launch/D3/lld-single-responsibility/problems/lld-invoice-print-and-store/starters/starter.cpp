@@ -17,6 +17,7 @@ struct Printer {
 class Invoice {
     int no;
     vector<Item> list;
+
 public:
     explicit Invoice(int number) : no(number) {}
     void addItem(const string& name, long long price, long long quantity) { list.push_back({name, price, quantity}); }
@@ -38,10 +39,12 @@ public:
     }
     void savePaper() const { shelf[no] = paperText(); }
 };
+
 class PaperPrinter : public Printer {
 public:
     string text(const Invoice& invoice) const override { return ""; } // TODO: the text belongs here
 };
+
 class InvoiceStore {
 public:
     explicit InvoiceStore(shared_ptr<Printer> printer) {}

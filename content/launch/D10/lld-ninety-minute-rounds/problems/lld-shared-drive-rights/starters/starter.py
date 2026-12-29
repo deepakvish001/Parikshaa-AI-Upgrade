@@ -6,26 +6,37 @@ class Clock:
 class Drive:
     def __init__(self, clock):
         pass  # TODO
+
     def open_space(self, user, folder):
         return False
+
     def add_folder(self, user, item, folder):
         return False
+
     def add_file(self, user, item, folder):
         return False
+
     def share(self, user, item, other, right):
         return False
+
     def move(self, user, item, folder):
         return False
+
     def remove(self, user, item):
         return False
+
     def can(self, user, item, right):
         return False
+
     def names_in(self, user, folder):
         return []
+
     def make_link(self, user, item, right, minutes):
         return ""
+
     def cut_link(self, user, link):
         return False
+
     def can_by_link(self, link, item, right):
         return False
 

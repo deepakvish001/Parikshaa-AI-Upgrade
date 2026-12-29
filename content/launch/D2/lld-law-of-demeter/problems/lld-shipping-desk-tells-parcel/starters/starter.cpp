@@ -19,9 +19,11 @@ public:
     bool moveOn() override { return false; } // TODO
     string place() const override { return (*route)[position]; }
 };
+
 class Desk {
     vector<pair<string, shared_ptr<Movable>>> items;
     int count = 0;
+
 public:
     bool take(const string& name, shared_ptr<Movable> item) {
         for (auto& i : items) if (i.first == name) return false;

@@ -13,12 +13,14 @@ public:
     bool allows(int day, long long amount) const override { return false; }
     void spent(int day, long long amount) override {}
 };
+
 class CountLimit : public Limit {
 public:
     explicit CountLimit(long long most) {}
     bool allows(int day, long long amount) const override { return false; }
     void spent(int day, long long amount) override {}
 };
+
 class Wallet {
 public:
     explicit Wallet(long long most) {}

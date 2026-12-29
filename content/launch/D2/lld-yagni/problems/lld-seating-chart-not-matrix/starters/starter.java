@@ -4,18 +4,26 @@ import java.util.*;
 class Matrix<T> {
     private final List<List<T>> cells = new ArrayList<>();
     private final int cols;
+
     Matrix(int rows, int cols, T empty) {
         this.cols = cols;
         for (int r = 0; r < rows; r++) cells.add(new ArrayList<>(Collections.nCopies(cols, empty)));
     }
+
     int rows() { return cells.size(); }
+
     int cols() { return cols; }
+
     T get(int r, int c) { return cells.get(r).get(c); }
+
     void set(int r, int c, T value) { cells.get(r).set(c, value); }
+
     void fill(T value) {
         for (List<T> row : cells) Collections.fill(row, value);
     }
+
     void swapRows(int a, int b) { Collections.swap(cells, a, b); }
+
     Matrix<T> transposed() {
         Matrix<T> turned = new Matrix<>(cols, rows(), null);
         for (int r = 0; r < rows(); r++) {
@@ -24,10 +32,13 @@ class Matrix<T> {
         return turned;
     }
 }
+
 class SeatingChart {
     // TODO: one seat for each person, and halls of a million rows
     private final Matrix<String> seats;
+
     SeatingChart(int rows, int places) { seats = new Matrix<>(rows, places, ""); }
+
     String seat(String name, int row, int place) {
         if (row > seats.rows() || place > seats.cols()) return "outside";
         String there = seats.get(row - 1, place - 1);
@@ -35,6 +46,7 @@ class SeatingChart {
         seats.set(row - 1, place - 1, name);
         return "ok";
     }
+
     String placeOf(String name) {
         for (int r = 0; r < seats.rows(); r++) {
             for (int c = 0; c < seats.cols(); c++) {
@@ -43,6 +55,7 @@ class SeatingChart {
         }
         return "none";
     }
+
     boolean leave(String name) {
         for (int r = 0; r < seats.rows(); r++) {
             for (int c = 0; c < seats.cols(); c++) {
@@ -54,6 +67,7 @@ class SeatingChart {
         }
         return false;
     }
+
     List<String> row(int row) {
         List<String> names = new ArrayList<>();
         if (row > seats.rows()) return names;

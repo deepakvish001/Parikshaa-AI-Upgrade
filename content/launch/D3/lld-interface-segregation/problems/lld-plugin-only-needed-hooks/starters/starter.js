@@ -21,11 +21,13 @@ class FullPlugin {
   onSave(file) {}
   onStop() {}
 }
+
 class Greeter extends FullPlugin {
   onStart() {
     this.log.write(`${this.myName} hello`);
   }
 }
+
 class SaveCounter extends FullPlugin {
   #count = 0;
   onSave(file) {
@@ -36,6 +38,7 @@ class SaveCounter extends FullPlugin {
     this.#count = 0;
   }
 }
+
 class PluginHost {
   #plugins = [];
   #running = false;

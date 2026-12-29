@@ -11,13 +11,18 @@ class Source:
 class CatalogueWalk:
     def peek(self):
         return "end"  # TODO
+
     def next(self):
         return "end"
+
     def resume(self):
         return False
+
+
 class Catalogue:
     def __init__(self, source):
         pass  # TODO
+
     def walk(self, limit):
         return CatalogueWalk()
 

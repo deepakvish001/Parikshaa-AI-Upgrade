@@ -16,16 +16,22 @@ class Ticket {
 class FromStep {
     ToStep leaveFrom(String city) { return new ToStep(); } // TODO
 }
+
 class ToStep {
     DateStep goTo(String city) { return new DateStep(); }
 }
+
 class DateStep {
     OptionStep onDay(int day) { return new OptionStep(); }
 }
+
 class OptionStep {
     OptionStep seat(String kind) { return this; }
+
     OptionStep meal(String kind) { return this; }
+
     OptionStep passenger(String name) { return this; }
+
     Ticket build() { return new Ticket("", "", 0, "", "", List.of()); }
 }
 

@@ -9,6 +9,7 @@ class EqualSplit extends Split {
     return []; // TODO
   }
 }
+
 class ExactSplit extends Split {
   constructor(amounts) {
     super();
@@ -17,6 +18,7 @@ class ExactSplit extends Split {
     return [];
   }
 }
+
 class PercentSplit extends Split {
   constructor(percents) {
     super();
@@ -25,6 +27,7 @@ class PercentSplit extends Split {
     return [];
   }
 }
+
 class ExpenseBook {
   addMember(name) {
     return false;

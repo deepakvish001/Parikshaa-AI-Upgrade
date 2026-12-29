@@ -1,23 +1,33 @@
 class Teacher:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def room(self):
         return None
+
     def take(self, room):
         return False
+
     def leave(self):
         return False
+
+
 class Room:
     def __init__(self, name):
         pass
+
     def name(self):
         return ""
+
     def teacher(self):
         return None
+
     def assign(self, teacher):
         return False
+
     def clear(self):
         return False
 

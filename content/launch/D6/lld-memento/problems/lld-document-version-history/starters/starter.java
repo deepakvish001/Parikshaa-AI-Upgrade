@@ -22,12 +22,19 @@ interface Vault {
 
 class History {
     History(Vault vault) {} // TODO
+
     void write(String section, String text) {}
+
     boolean erase(String section) { return false; }
+
     List<String> now() { return new ArrayList<>(); }
+
     int commit() { return 0; }
+
     List<String> rebuild(int version) { return new ArrayList<>(); }
+
     boolean goTo(int version) { return false; }
+
     boolean drop(int version) { return false; }
 }
 

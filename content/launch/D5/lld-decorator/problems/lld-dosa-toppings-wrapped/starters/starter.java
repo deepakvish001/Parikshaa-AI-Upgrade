@@ -9,17 +9,25 @@ interface Dish {
 
 class Dosa implements Dish {
     Dosa(String kind, long cost) {} // TODO
+
     public long price() { return 0; }
+
     public String label() { return ""; }
 }
+
 class Topping implements Dish {
     Topping(Dish inside, String word, long cost) {}
+
     public long price() { return 0; }
+
     public String label() { return ""; }
 }
+
 class Family implements Dish {
     Family(Dish inside) {}
+
     public long price() { return 0; }
+
     public String label() { return ""; }
 }
 

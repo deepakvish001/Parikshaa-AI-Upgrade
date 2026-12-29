@@ -27,11 +27,13 @@ class MatchDay {
   }
   announce(result) {}
 }
+
 class LeagueDay extends MatchDay {
   winPoints() {
     return 0;
   }
 }
+
 class KnockoutDay extends MatchDay {
   winPoints() {
     return 0;

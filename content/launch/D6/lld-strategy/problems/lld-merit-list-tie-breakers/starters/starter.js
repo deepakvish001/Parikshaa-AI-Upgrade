@@ -24,11 +24,13 @@ class HigherMarks extends Rule {
     return 0;
   }
 }
+
 class ByName extends Rule {
   compare(a, b) {
     return 0;
   }
 }
+
 class Reversed extends Rule {
   constructor(rule) {
     super();
@@ -37,6 +39,7 @@ class Reversed extends Rule {
     return 0;
   }
 }
+
 class InOrder extends Rule {
   constructor(rules) {
     super();
@@ -45,6 +48,7 @@ class InOrder extends Rule {
     return 0;
   }
 }
+
 class MeritList {
   constructor(rule) {}
   add(student) {}

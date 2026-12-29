@@ -20,14 +20,21 @@ interface Report {
 
 class AccessRules {
     void allow(String role, String action) {} // TODO
+
     void forbid(String role, String action) {}
+
     boolean can(String role, String action) { return false; }
 }
+
 class GuardedReport implements Report {
     GuardedReport(Report real, User user, AccessRules rules) {}
+
     public String title() { return ""; }
+
     public String read(String section) { return ""; }
+
     public String write(String section, String text) { return ""; }
+
     public String clear(String section) { return ""; }
 }
 

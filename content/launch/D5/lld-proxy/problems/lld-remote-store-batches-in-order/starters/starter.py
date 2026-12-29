@@ -33,17 +33,24 @@ class Store:
 class WaitingReply(Later):
     def ready(self):
         return False  # TODO
+
     def value(self):
         return ""
+
+
 class BatchedStore(Store):
     def __init__(self, remote, max_batch):
         pass
+
     def put(self, key, value):
         pass
+
     def get(self, key):
         return WaitingReply()
+
     def flush(self):
         pass
+
     def waiting(self):
         return 0
 

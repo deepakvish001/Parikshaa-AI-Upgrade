@@ -19,6 +19,7 @@ class MemoryStore extends AttendanceStore {
     return [];
   }
 }
+
 class AttendanceApp {
   #rows = new Map(); // the app's own database: day -> rolls
   constructor(store) {}

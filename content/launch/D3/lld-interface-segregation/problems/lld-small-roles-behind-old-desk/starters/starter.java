@@ -29,26 +29,34 @@ interface Issuer {
 /** The old desk of today: it keeps books of its own. */
 class DeskAdapter implements OldDesk {
     private final Map<String, Integer> books = new HashMap<>();
+
     DeskAdapter(Counter counter, Receiver receiver, Issuer issuer) {}
+
     public int stockOf(String item) { return books.getOrDefault(item, 0); }
+
     public int addStock(String item, int n) { return books.merge(item, n, Integer::sum); }
+
     public int sell(String item, int n) {
         if (stockOf(item) < n) return -1;
         return books.merge(item, -n, Integer::sum);
     }
+
     public boolean exchange(String back, String out, int n) {
         if (sell(out, n) < 0) return false;
         addStock(back, n);
         return true;
     }
+
     public int clear(String item) {
         int there = stockOf(item);
         books.remove(item);
         return there;
     }
 }
+
 class RefillClerk {
     RefillClerk(Counter counter, Receiver receiver, int least) {} // TODO
+
     int refill(String item) { return 0; }
 }
 

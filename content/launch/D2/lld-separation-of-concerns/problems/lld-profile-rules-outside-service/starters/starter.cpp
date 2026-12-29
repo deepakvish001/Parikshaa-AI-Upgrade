@@ -22,14 +22,17 @@ public:
     NameRule(int least, int most) {} // TODO
     string problem(const Profile& profile) const override { return ""; }
 };
+
 class AgeRule : public Rule {
 public:
     explicit AgeRule(int least) {}
     string problem(const Profile& profile) const override { return ""; }
 };
+
 class ProfileService {
     // The old service: its rules are written inside save.
     shared_ptr<ProfileStore> store;
+
 public:
     ProfileService(const vector<shared_ptr<Rule>>& rules, shared_ptr<ProfileStore> store) : store(store) {}
     vector<string> check(const Profile& profile) const { return {}; }

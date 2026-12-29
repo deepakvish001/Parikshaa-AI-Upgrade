@@ -24,6 +24,7 @@ class SetLevel extends Command {
   run() {}
   undo() {}
 }
+
 class Macro extends Command {
   add(command) {}
   run() {}

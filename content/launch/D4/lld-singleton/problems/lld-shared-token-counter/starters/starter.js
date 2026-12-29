@@ -9,6 +9,7 @@ class TokenCounter {
     return 0;
   }
 }
+
 class Desk {
   constructor(name) {}
   callNext() {

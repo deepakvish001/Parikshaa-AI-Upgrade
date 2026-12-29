@@ -20,31 +20,38 @@ struct Node {
 
 class Section : public Node {
     string title_;
+
 public:
     explicit Section(string title) : title_(title) {} // TODO
     const string& title() const { return title_; }
     void add(shared_ptr<Node> node) {}
     void accept(DocVisitor& visitor) const override {}
 };
+
 class Paragraph : public Node {
     int words_;
+
 public:
     explicit Paragraph(int words) : words_(words) {}
     int words() const { return words_; }
     void accept(DocVisitor& visitor) const override {}
 };
+
 class Picture : public Node {
     string name_;
+
 public:
     explicit Picture(string name) : name_(name) {}
     const string& name() const { return name_; }
     void accept(DocVisitor& visitor) const override {}
 };
+
 class Outline : public DocVisitor {
 public:
     explicit Outline(int depth) {}
     vector<string> lines() const { return {}; }
 };
+
 class WordCount : public DocVisitor {
 public:
     vector<string> counts() const { return {}; }

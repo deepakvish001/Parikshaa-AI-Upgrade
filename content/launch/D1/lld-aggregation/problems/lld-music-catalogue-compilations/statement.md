@@ -27,3 +27,5 @@ The questions return lists, empty for a name that is not there:
 - `hasAlbum(title)` returns true or false, also for compilations.
 
 The program works with two catalogues at once.
+
+In Python the methods are `add_artist`, `add_album`, `add_compilation`, `add_track`, `add_guest`, `delete_album`, `delete_artist`, `all_tracks` and `has_album`.

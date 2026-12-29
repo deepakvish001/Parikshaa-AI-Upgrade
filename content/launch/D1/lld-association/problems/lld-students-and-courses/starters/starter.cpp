@@ -11,6 +11,7 @@ public:
     bool drop(Course* course) { return false; }
     vector<Course*> courses() const { return {}; }
 };
+
 class Course {
 public:
     explicit Course(const string& name) {}

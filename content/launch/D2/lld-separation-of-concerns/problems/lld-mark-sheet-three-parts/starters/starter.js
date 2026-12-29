@@ -16,6 +16,7 @@ function oldMarkSheet(row) {
   const percent = Math.floor(total / (words.length - 1));
   return `${words[0]} total ${total} percent ${percent} ${result}`;
 }
+
 class MarkSheet {
   constructor(name, marks) {} // TODO
   name() {
@@ -31,16 +32,19 @@ class MarkSheet {
     return false;
   }
 }
+
 class SheetReader {
   read(row) {
     return new MarkSheet("", []);
   }
 }
+
 class LongPrinter extends SheetPrinter {
   show(sheet) {
     return "";
   }
 }
+
 class ShortPrinter extends SheetPrinter {
   show(sheet) {
     return "";

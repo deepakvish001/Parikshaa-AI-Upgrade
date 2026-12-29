@@ -9,29 +9,43 @@ class Weighed:
 class Parcel(Weighed):
     def __init__(self, name, grams):
         pass  # TODO
+
     def name(self):
         return ""
+
     def grams(self):
         return 0
+
+
 class Sack(Weighed):
     def __init__(self, name, kilos):
         pass
+
     def name(self):
         return ""
+
     def grams(self):
         return 0
+
+
 class Crate(Weighed):
     def __init__(self, name, bottles, each):
         pass
+
     def name(self):
         return ""
+
     def grams(self):
         return 0
+
+
 class Shelf:
     def add(self, item):
         pass
+
     def names(self):
         return []
+
     def heaviest(self):
         return ""
 

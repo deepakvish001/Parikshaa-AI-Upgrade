@@ -17,29 +17,45 @@ interface Offer {
 
 class Basket implements BasketView {
     void put(String item, long price, long count) {} // TODO
+
     boolean take(String item, long count) { return false; }
+
     public long count(String item) { return 0; }
+
     public long price(String item) { return 0; }
+
     public long total() { return 0; }
 }
+
 class FreeUnits implements Offer {
     FreeUnits(String name, String item, long buy, long free) {}
+
     public String name() { return ""; }
+
     public long saving(BasketView basket) { return 0; }
 }
+
 class ItemPercent implements Offer {
     ItemPercent(String name, String item, long percent) {}
+
     public String name() { return ""; }
+
     public long saving(BasketView basket) { return 0; }
 }
+
 class PairPrice implements Offer {
     PairPrice(String name, String first, String second, long price) {}
+
     public String name() { return ""; }
+
     public long saving(BasketView basket) { return 0; }
 }
+
 class OfferDesk {
     void addOffer(String group, Offer offer) {}
+
     boolean endOffer(String name) { return false; }
+
     List<String> bill(BasketView basket) { return new ArrayList<>(); }
 }
 

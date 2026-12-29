@@ -10,19 +10,28 @@ interface HouseRule {
 class StartWith implements HouseRule {
     StartWith(int number) {} // TODO
 }
+
 class Bounce implements HouseRule {
     Bounce(int last) {}
 }
+
 class RollAgain implements HouseRule {
     RollAgain(int number) {}
 }
+
 class Game {
     Game(int last, List<String> names) {}
+
     boolean addJump(int start, int end) { return false; }
+
     void addRule(HouseRule rule) {}
+
     int roll(int number) { return 0; }
+
     int where(String name) { return 0; }
+
     String turn() { return ""; }
+
     String winner() { return ""; }
 }
 

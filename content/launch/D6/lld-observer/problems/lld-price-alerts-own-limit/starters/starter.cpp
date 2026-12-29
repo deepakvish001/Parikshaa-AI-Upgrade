@@ -17,6 +17,7 @@ public:
     LimitAlert(string name, int limit, Outbox& outbox) {} // TODO
     void priceChanged(const string& item, int price) override {}
 };
+
 class PriceBoard {
 public:
     bool watch(const string& item, PriceWatcher* watcher) { return false; }

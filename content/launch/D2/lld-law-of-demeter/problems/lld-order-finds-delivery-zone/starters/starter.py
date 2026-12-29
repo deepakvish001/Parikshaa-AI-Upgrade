@@ -6,36 +6,50 @@ class Zoned:
 class City(Zoned):
     def __init__(self, zone):
         self._zone = zone
+
     def set_zone(self, zone):
         self._zone = zone
+
     def zone(self):
         return self._zone
+
+
 class CityHome(Zoned):
     def __init__(self, city):
         self.city = city
+
     def zone(self):
         return 0  # TODO
+
+
 class Customer(Zoned):
     def __init__(self):
         self.home = None
+
     def move_to(self, home):
         self.home = home
+
     def zone(self):
         return 0
+
+
 class Order:
     def __init__(self, buyer, price):
         self._buyer, self._price = buyer, price
+
     def zone(self):
         if not isinstance(self._buyer, Customer):
             return 0
         if not isinstance(self._buyer.home, CityHome):
             return 0
         return self._buyer.home.city.zone()
+
     def fee(self):
         zone = self.zone()
         if zone == 0:
             return -1
         return 0 if self._price >= 1000 and zone <= 2 else 30 * zone
+
     def ship(self):
         return False
 

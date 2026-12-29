@@ -12,6 +12,7 @@ class Item extends Packable {
     return 0;
   }
 }
+
 class Box extends Packable {
   constructor(grams) {
     super();

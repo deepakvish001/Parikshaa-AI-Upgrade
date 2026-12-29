@@ -23,6 +23,7 @@ class Above extends Condition {
     return false;
   }
 }
+
 class Below extends Condition {
   constructor(name, limit) {
     super();
@@ -31,6 +32,7 @@ class Below extends Condition {
     return false;
   }
 }
+
 class Marked extends Condition {
   constructor(mark) {
     super();
@@ -39,6 +41,7 @@ class Marked extends Condition {
     return false;
   }
 }
+
 class Both extends Condition {
   constructor(first, second) {
     super();
@@ -47,6 +50,7 @@ class Both extends Condition {
     return false;
   }
 }
+
 class ConditionReader {
   read(text) {
     return new Marked(text);

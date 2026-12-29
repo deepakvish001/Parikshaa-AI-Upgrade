@@ -14,32 +14,47 @@ class Watcher:
 class BaseDrink(Drink):
     def __init__(self, name, needs):
         pass  # TODO
+
     def name(self):
         return ""
+
     def needs(self):
         return {}
+
+
 class WithExtra(Drink):
     def __init__(self, drink, ingredient, amount):
         pass
+
     def name(self):
         return ""
+
     def needs(self):
         return {}
+
+
 class CoffeeMachine:
     def __init__(self, capacity, low_level, watcher):
         pass
+
     def add_drink(self, drink):
         pass
+
     def menu(self):
         return []
+
     def refill(self, ingredient, amount):
         return 0
+
     def left(self, ingredient):
         return 0
+
     def missing(self, name):
         return []
+
     def cups(self, name):
         return 0
+
     def make(self, name):
         return ""
 

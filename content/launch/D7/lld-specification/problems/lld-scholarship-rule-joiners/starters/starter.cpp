@@ -20,16 +20,19 @@ public:
     AtLeast(const string& field, int least) {} // TODO
     bool passes(const Student& student) const override { return false; }
 };
+
 class AllOf : public Rule {
 public:
     AllOf(const vector<shared_ptr<Rule>>& rules) {}
     bool passes(const Student& student) const override { return false; }
 };
+
 class AnyOf : public Rule {
 public:
     AnyOf(const vector<shared_ptr<Rule>>& rules) {}
     bool passes(const Student& student) const override { return false; }
 };
+
 class Not : public Rule {
 public:
     Not(shared_ptr<Rule> rule) {}

@@ -16,6 +16,7 @@ class LimitAlert extends PriceWatcher {
   }
   priceChanged(item, price) {}
 }
+
 class PriceBoard {
   watch(item, watcher) {
     return false;

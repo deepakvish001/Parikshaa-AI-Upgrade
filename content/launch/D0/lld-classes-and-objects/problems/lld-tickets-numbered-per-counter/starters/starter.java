@@ -3,16 +3,25 @@ import java.util.*;
 
 class Ticket {
     // TODO: the constructor is yours
+
     static int madeSoFar() { return 0; }
+
     String passenger() { return ""; }
+
     String label() { return ""; }
+
     int number() { return 0; }
 }
+
 class BookingCounter {
     BookingCounter(String code) {}
+
     Ticket issue(String passenger) { return new Ticket(); }
+
     boolean cancel(Ticket ticket) { return false; }
+
     int issued() { return 0; }
+
     int active() { return 0; }
 }
 

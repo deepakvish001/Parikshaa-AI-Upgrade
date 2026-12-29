@@ -26,6 +26,7 @@ class Hero extends Game {
   }
   load(memo) {}
 }
+
 class SaveShelf {
   constructor(limit) {}
   save(slot, game) {

@@ -18,6 +18,7 @@ class Dosa extends Dish {
     return "";
   }
 }
+
 class Topping extends Dish {
   constructor(inside, word, cost) {
     super();
@@ -29,6 +30,7 @@ class Topping extends Dish {
     return "";
   }
 }
+
 class Family extends Dish {
   constructor(inside) {
     super();

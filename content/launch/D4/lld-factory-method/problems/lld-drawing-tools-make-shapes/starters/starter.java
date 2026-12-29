@@ -32,18 +32,25 @@ class Square implements Shape {
 
 abstract class Tool {
     abstract Shape makeShape(int left, int top, int width, int height);
+
     Shape drag(int x1, int y1, int x2, int y2) { return null; } // TODO
 }
+
 class RectangleTool extends Tool {
     Shape makeShape(int left, int top, int width, int height) { return null; }
 }
+
 class SquareTool extends Tool {
     Shape makeShape(int left, int top, int width, int height) { return null; }
 }
+
 class Canvas {
     void use(Tool tool) {}
+
     boolean drag(int x1, int y1, int x2, int y2) { return false; }
+
     List<String> labels() { return new ArrayList<>(); }
+
     long totalArea() { return 0; }
 }
 

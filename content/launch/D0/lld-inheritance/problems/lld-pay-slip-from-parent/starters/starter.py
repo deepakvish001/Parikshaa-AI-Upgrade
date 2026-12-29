@@ -1,22 +1,32 @@
 class Employee:
     def __init__(self, basic):
         pass  # TODO
+
     def take_leave(self, days):
         pass
+
     def parts(self):
         return []
+
     def pay(self):
         return 0
+
     def slip(self):
         return ""
+
+
 class Manager(Employee):
     def __init__(self, basic, team):
         pass
+
     def parts(self):
         return []
+
+
 class Salesperson(Employee):
     def __init__(self, basic, sales):
         pass
+
     def parts(self):
         return []
 

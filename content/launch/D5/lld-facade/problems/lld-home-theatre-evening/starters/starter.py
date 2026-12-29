@@ -40,8 +40,10 @@ class Player:
 class HomeTheatre:
     def __init__(self, lights, projector, sound, player):
         pass  # TODO
+
     def start(self, film):
         return False
+
     def stop(self):
         return False
 

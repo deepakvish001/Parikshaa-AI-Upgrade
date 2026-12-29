@@ -12,25 +12,36 @@ class Step:
 class Patient(Step):
     def __init__(self, step, tries):
         pass  # TODO
+
     def name(self):
         return ""
+
     def act(self):
         return False
+
     def undo(self):
         return False
+
+
 class Saga:
     def add(self, step):
         return False
+
     def run(self):
         return ""
+
     def cancel(self):
         return False
+
     def retry(self):
         return 0
+
     def state(self):
         return ""
+
     def failed_at(self):
         return ""
+
     def stuck(self):
         return []
 

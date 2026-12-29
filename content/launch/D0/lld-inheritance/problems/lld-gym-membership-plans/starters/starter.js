@@ -11,7 +11,9 @@ class Plan {
     return "";
   }
 }
+
 class StudentPlan extends Plan {}
+
 class YearlyPlan extends Plan {}
 
 // ---- The program around your classes. ----

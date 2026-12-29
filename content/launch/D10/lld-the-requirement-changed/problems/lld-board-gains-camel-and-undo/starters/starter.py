@@ -17,32 +17,45 @@ class Piece:
 class Elephant(Piece):
     def letter(self):
         return "e"
+
     def reaches(self, squares, from_row, from_col, to_row, to_col):
         return False  # TODO: new, today the board holds the rule
+
+
 class Horse(Piece):
     def letter(self):
         return "h"
+
     def reaches(self, squares, from_row, from_col, to_row, to_col):
         return False  # new, today the board holds the rule
+
+
 class Camel(Piece):
     def letter(self):
         return "c"
+
     def reaches(self, squares, from_row, from_col, to_row, to_col):
         return False  # new
+
+
 class Board(Squares):
     def __init__(self, size):
         self.grid = [["."] * size for _ in range(size)]
         self.turn = "white"
+
     def is_free(self, row, col):
         return self.grid[row][col] == "."
+
     def at(self, row, col):
         return self.grid[row][col]
+
     def place(self, row, col, side, piece):
         if not self.is_free(row, col):
             return False
         letter = piece.letter()
         self.grid[row][col] = letter.upper() if side == "white" else letter
         return True
+
     def move(self, from_row, from_col, to_row, to_col):
         piece = self.grid[from_row][from_col]
         target = self.grid[to_row][to_col]
@@ -71,10 +84,13 @@ class Board(Squares):
         self.grid[to_row][to_col] = piece
         self.turn = "black" if white else "white"
         return "ok" if target == "." else "took"
+
     def undo(self):
         return False  # new
+
     def redo(self):
         return False  # new
+
     def taken(self, side):
         return []  # new
 

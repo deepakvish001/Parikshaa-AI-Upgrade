@@ -5,8 +5,10 @@ class LoginGuard {
     bool firstWrong = false, secondWrong = false, thirdWrong = false;
     bool isLocked = false, timeKnown = false, justOpened = false;
     int lockTime = 0;
+
 public:
     LoginGuard(int limit, int wait) {}
+
     string tryLogin(bool right, int now) {
         if (isLocked && timeKnown) {
             if (now - lockTime < 30) return "locked";
@@ -32,6 +34,7 @@ public:
         }
         return "wrong";
     }
+
     int secondsLeft(int now) const {
         return 0; // TODO
     }

@@ -3,8 +3,10 @@ using namespace std;
 
 class LeaveDesk {
     int b;
+
 public:
     explicit LeaveDesk(int balance) : b(balance) {}
+
     string ask(const string& kind, int days, int notice) {
         int k = string("cse").find(kind[0]) << 2;
         int m = (days > b) | (notice < (0x702 >> k & 15)) << 1 | (days > 3) << 2;
@@ -12,9 +14,11 @@ public:
         const char* words[] = {"approved", "manager"};
         return m & 3 ? "no" : words[m >> 2];
     }
+
     string settle(bool agreed) {
         return "none"; // TODO
     }
+
     int left() const { return 0; }
 };
 

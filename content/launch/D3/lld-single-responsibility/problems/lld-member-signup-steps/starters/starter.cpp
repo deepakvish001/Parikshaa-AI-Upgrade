@@ -28,22 +28,26 @@ public:
     explicit NameRule(int least) {} // TODO
     string problem(const Form& form) const override { return ""; }
 };
+
 class AgeRule : public Rule {
 public:
     AgeRule(int least, int most) {}
     string problem(const Form& form) const override { return ""; }
 };
+
 class MemberBook {
 public:
     bool has(const string& name) const { return false; }
     int add(const Form& form) { return 0; }
     int count() const { return 0; }
 };
+
 // The old sign-up: rules, members, steps and audit in one place.
 class SignUp {
     shared_ptr<Audit> audit;
     vector<Form> members;
     vector<shared_ptr<Step>> steps;
+
 public:
     SignUp(shared_ptr<MemberBook> book, shared_ptr<Audit> audit) : audit(move(audit)) {}
     void addRule(shared_ptr<Rule> rule) {} // the rules are still written into join

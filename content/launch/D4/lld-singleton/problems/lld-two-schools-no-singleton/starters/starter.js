@@ -27,6 +27,7 @@ class Book {
     return [...this.#dues.keys()].filter((name) => this.due(name) > 0);
   }
 }
+
 class Admissions {
   #fee;
   constructor(book, fee) {
@@ -36,6 +37,7 @@ class Admissions {
     return Book.getInstance().enrol(name, this.#fee);
   }
 }
+
 class FeeDesk {
   #taken = 0;
   constructor(book) {}
@@ -49,6 +51,7 @@ class FeeDesk {
     return this.#taken;
   }
 }
+
 class Report {
   constructor(book) {}
   owing() {
@@ -58,6 +61,7 @@ class Report {
     return this.owing().reduce((sum, name) => sum + Book.getInstance().due(name), 0);
   }
 }
+
 class School {
   #fee;
   constructor(fee) {

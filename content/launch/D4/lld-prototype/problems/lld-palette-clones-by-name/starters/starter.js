@@ -22,6 +22,7 @@ class Button extends Widget {
     return "";
   }
 }
+
 class Slider extends Widget {
   constructor(low, high, width) {
     super(); // TODO
@@ -34,6 +35,7 @@ class Slider extends Widget {
     return "";
   }
 }
+
 class Palette {
   save(name, widget) {} // TODO
   create(name) {

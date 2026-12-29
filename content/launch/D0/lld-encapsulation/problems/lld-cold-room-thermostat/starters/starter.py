@@ -1,12 +1,16 @@
 class Thermostat:
     def __init__(self, low, high):
         pass  # TODO
+
     def read(self, degrees):
         return False
+
     def set_limits(self, low, high):
         return False
+
     def current(self):
         return 0
+
     def bad_readings(self):
         return 0
 

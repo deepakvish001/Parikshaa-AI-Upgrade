@@ -20,20 +20,24 @@ public:
     explicit HigherMarks(const string& subject) {} // TODO
     int compare(const Student& a, const Student& b) const override { return 0; }
 };
+
 class ByName : public Rule {
 public:
     int compare(const Student& a, const Student& b) const override { return 0; }
 };
+
 class Reversed : public Rule {
 public:
     explicit Reversed(shared_ptr<Rule> rule) {}
     int compare(const Student& a, const Student& b) const override { return 0; }
 };
+
 class InOrder : public Rule {
 public:
     explicit InOrder(const vector<shared_ptr<Rule>>& rules) {}
     int compare(const Student& a, const Student& b) const override { return 0; }
 };
+
 class MeritList {
 public:
     explicit MeritList(shared_ptr<Rule> rule) {}

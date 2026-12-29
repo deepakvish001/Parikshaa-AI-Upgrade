@@ -11,6 +11,7 @@ public:
     int goals() const { return 0; }
     Team* team() const { return nullptr; }
 };
+
 class Team {
 public:
     Team(string name, int places) {}

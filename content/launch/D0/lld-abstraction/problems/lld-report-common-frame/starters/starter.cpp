@@ -8,12 +8,14 @@ public:
     virtual vector<string> body() = 0;
     vector<string> render() { return {}; } // TODO
 };
+
 class SalesReport : public Report {
 public:
     string title() override { return ""; }
     vector<string> body() override { return {}; }
     void addSale(const string& item, long long amount) {}
 };
+
 class AbsentReport : public Report {
 public:
     explicit AbsentReport(const vector<string>& names) {}

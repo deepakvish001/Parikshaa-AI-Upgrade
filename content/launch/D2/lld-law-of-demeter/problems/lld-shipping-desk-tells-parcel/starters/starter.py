@@ -12,26 +12,35 @@ class Parcel(Movable):
         self.position = 0
         self.label = False
         self.closed = False
+
     def stick_label(self):
         self.label = True
+
     def close(self):
         self.closed = self.label
         return self.closed
+
     def open(self):
         self.closed = False
+
     def move_on(self):
         return False  # TODO
+
     def place(self):
         return self.route[self.position]
+
+
 class Desk:
     def __init__(self):
         self._items = {}
         self._moved = 0
+
     def take(self, name, item):
         if name in self._items:
             return False
         self._items[name] = item
         return True
+
     def send(self, name):
         item = self._items.get(name)
         if isinstance(item, Parcel) and item.label and item.closed:
@@ -40,6 +49,7 @@ class Desk:
                 self._moved += 1
                 return True
         return False
+
     def send_all(self):
         names = []
         for name, item in self._items.items():
@@ -49,8 +59,10 @@ class Desk:
                     self._moved += 1
                     names.append(name)
         return names
+
     def moved(self):
         return self._moved
+
     def where(self, name):
         return self._items[name].place() if name in self._items else "unknown"
 

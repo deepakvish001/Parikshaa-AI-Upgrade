@@ -14,12 +14,14 @@ public:
     int change(int amount) override { return 0; }
     void told(int paid) override {}
 };
+
 class Slot {
 public:
     shared_ptr<Plugin> put(shared_ptr<Plugin> plugin) { return make_shared<NoPlugin>(); }
     shared_ptr<Plugin> take() { return make_shared<NoPlugin>(); }
     shared_ptr<Plugin> current() const { return make_shared<NoPlugin>(); }
 };
+
 class Till {
 public:
     explicit Till(Slot& slot) {}

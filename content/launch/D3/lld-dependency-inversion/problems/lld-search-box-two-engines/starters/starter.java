@@ -17,28 +17,36 @@ interface PageServer {
 
 class IndexTitles implements TitleSource {
     private final WordIndex index;
+
     IndexTitles(WordIndex index) { this.index = index; }
+
     public List<String> titles(String word, int limit) {
         List<String> found = new ArrayList<>();
         for (int id : index.lookup(word)) found.add(index.titleOf(id));
         return found;
     }
 }
+
 class ServerTitles implements TitleSource {
     ServerTitles(PageServer server) {} // TODO
+
     public List<String> titles(String word, int limit) { return new ArrayList<>(); }
 }
+
 class SearchBox {
     private TitleSource source;
     private final int limit;
+
     SearchBox(TitleSource source, int limit) {
         this.source = source;
         this.limit = limit;
     }
+
     List<String> type(String word) {
         List<String> all = source.titles(word, 1000);
         return new ArrayList<>(all.subList(0, Math.min(limit, all.size())));
     }
+
     void switchTo(TitleSource source) { this.source = source; }
 }
 

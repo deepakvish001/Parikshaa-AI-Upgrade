@@ -15,6 +15,7 @@ public:
     shared_ptr<Part> get(const string& name) { return nullptr; } // TODO
     void close() {}
 };
+
 class Container {
 public:
     void put(const string& name, const string& lifetime, Maker maker) {}

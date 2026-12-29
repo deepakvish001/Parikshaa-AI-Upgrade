@@ -34,6 +34,7 @@ class Basket extends BasketView {
     return 0;
   }
 }
+
 class FreeUnits extends Offer {
   constructor(name, item, buy, free) {
     super();
@@ -45,6 +46,7 @@ class FreeUnits extends Offer {
     return 0;
   }
 }
+
 class ItemPercent extends Offer {
   constructor(name, item, percent) {
     super();
@@ -56,6 +58,7 @@ class ItemPercent extends Offer {
     return 0;
   }
 }
+
 class PairPrice extends Offer {
   constructor(name, first, second, price) {
     super();
@@ -67,6 +70,7 @@ class PairPrice extends Offer {
     return 0;
   }
 }
+
 class OfferDesk {
   addOffer(group, offer) {}
   endOffer(name) {

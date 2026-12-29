@@ -1,14 +1,19 @@
 class SavingsAccount:
     def __init__(self, opening, floor):
         pass  # TODO
+
     def deposit(self, amount):
         return False
+
     def withdraw(self, amount):
         return False
+
     def set_floor(self, new_floor):
         return False
+
     def balance(self):
         return 0
+
     def available(self):
         return 0
 

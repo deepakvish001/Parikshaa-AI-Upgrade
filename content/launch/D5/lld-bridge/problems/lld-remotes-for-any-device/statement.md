@@ -19,3 +19,5 @@ The interface `Device` is given: `isOn()`, `power(on)`, `level()`, `setLevel(lev
 - `connect(device)`: when muted, first sends the kept level to the old device, on or off, and ends the mute. From then on the remote works with the new device.
 
 **Two remotes may hold the same device**, so ask the device how things stand. The program has its own device, `Heater`, that writes down every `power` and `setLevel`. Asking it is free.
+
+In Python the methods are `is_on`, `set_level` and `top_level`.

@@ -3,11 +3,17 @@ import java.util.*;
 
 class Ledger {
     Ledger(String owner) {} // TODO
+
     String owner() { return ""; }
+
     void earn(int amount, String note) {}
+
     boolean spend(int amount, String note) { return false; }
+
     boolean sendTo(Ledger other, int amount) { return false; }
+
     int balance() { return 0; }
+
     List<String> history() { return new ArrayList<>(); }
 }
 

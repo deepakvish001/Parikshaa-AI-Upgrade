@@ -21,6 +21,7 @@ class FolderWalk extends SongWalk {
     return "none";
   }
 }
+
 class Song extends Entry {
   constructor(name) {
     super(); // TODO
@@ -29,6 +30,7 @@ class Song extends Entry {
     return new FolderWalk();
   }
 }
+
 class Folder extends Entry {
   add(entry) {} // TODO
   walk() {

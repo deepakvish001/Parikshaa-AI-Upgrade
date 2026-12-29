@@ -26,6 +26,7 @@ public:
     bool finish(const string& id) override { return false; }
     int load() const { return 0; }
 };
+
 class Waiting : public Desk {
 public:
     explicit Waiting(string name) {}
@@ -34,6 +35,7 @@ public:
     bool finish(const string& id) override { return false; }
     vector<string> ids() const { return {}; }
 };
+
 class Router {
 public:
     explicit Router(shared_ptr<Waiting> waiting) {}

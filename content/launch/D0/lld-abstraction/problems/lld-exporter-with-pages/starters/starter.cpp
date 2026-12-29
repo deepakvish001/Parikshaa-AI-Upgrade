@@ -16,6 +16,7 @@ public:
     virtual bool keeps(const string& name, long long amount) const { return true; }
     vector<string> exportRows(const vector<Row>& rows) const { return {}; }
 };
+
 class CsvExporter : public Exporter {
 public:
     explicit CsvExporter(int perPage) : Exporter(perPage) {}
@@ -23,6 +24,7 @@ public:
     string row(int number, const string& name, long long amount) const override { return ""; }
     string footer(int count, long long sum) const override { return ""; }
 };
+
 class TextExporter : public Exporter {
 public:
     TextExporter(int perPage, long long least) : Exporter(perPage) {}

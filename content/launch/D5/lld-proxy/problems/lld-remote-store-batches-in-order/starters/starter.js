@@ -44,6 +44,7 @@ class WaitingReply extends Later {
     return "";
   }
 }
+
 class BatchedStore extends Store {
   constructor(remote, maxBatch) {
     super();

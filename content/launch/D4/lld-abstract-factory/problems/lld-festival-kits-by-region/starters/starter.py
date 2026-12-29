@@ -36,26 +36,38 @@ class KitFactory:
 class NorthKits(KitFactory):
     def make_lamp(self):
         return None  # TODO: also write the lamps, sweets and cards
+
     def make_sweet(self, pieces):
         return None
+
     def make_card(self, name):
         return None
+
+
 class SouthKits(KitFactory):
     def make_lamp(self):
         return None
+
     def make_sweet(self, pieces):
         return None
+
     def make_card(self, name):
         return None
+
+
 class KitShop:
     def add_region(self, region, factory):
         pass
+
     def pack(self, region, name, pieces):
         return 0
+
     def add_sweets(self, number, pieces):
         return False
+
     def price(self, number):
         return 0
+
     def open(self, number):
         return []
 

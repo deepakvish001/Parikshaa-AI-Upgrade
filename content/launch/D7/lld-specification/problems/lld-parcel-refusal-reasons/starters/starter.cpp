@@ -20,16 +20,19 @@ public:
     AtMost(const string& field, int limit, const string& reason) {} // TODO
     vector<string> reasons(const Parcel& parcel) const override { return {}; }
 };
+
 class Every : public Rule {
 public:
     Every(const vector<shared_ptr<Rule>>& rules) {}
     vector<string> reasons(const Parcel& parcel) const override { return {}; }
 };
+
 class OneOf : public Rule {
 public:
     OneOf(const vector<shared_ptr<Rule>>& rules) {}
     vector<string> reasons(const Parcel& parcel) const override { return {}; }
 };
+
 class Not : public Rule {
 public:
     Not(shared_ptr<Rule> rule, const string& reason) {}

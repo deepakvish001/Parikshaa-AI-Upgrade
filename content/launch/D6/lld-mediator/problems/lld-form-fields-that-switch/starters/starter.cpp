@@ -20,6 +20,7 @@ public:
     bool setValue(const string& value) { return false; }
     void setEnabled(bool on) {}
 };
+
 class Form : public Mediator {
 public:
     bool addField(const string& name) { return false; }

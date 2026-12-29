@@ -28,6 +28,7 @@ class User extends Member {
     return [];
   }
 }
+
 class ChatRoom extends Room {
   join(member) {
     return false;

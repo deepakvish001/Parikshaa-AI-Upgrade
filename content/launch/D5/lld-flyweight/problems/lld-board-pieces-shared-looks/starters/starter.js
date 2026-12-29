@@ -20,6 +20,7 @@ class LookBook {
     return null;
   }
 }
+
 class Board {
   constructor(book) {}
   place(id, kind, colour, square) {

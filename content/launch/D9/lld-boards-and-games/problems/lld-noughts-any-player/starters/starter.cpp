@@ -11,6 +11,7 @@ public:
     explicit Nearest(int target) {} // TODO
     int choose(vector<string> cells) override { return 0; }
 };
+
 class Game {
 public:
     Game(int size, int need, vector<string> marks) {}

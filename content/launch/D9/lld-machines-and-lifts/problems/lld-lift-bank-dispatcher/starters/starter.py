@@ -11,22 +11,32 @@ class Dispatcher:
 class NearestLift(Dispatcher):
     def choose(self, floor, views):
         return 0  # TODO
+
+
 class LeastBusy(Dispatcher):
     def choose(self, floor, views):
         return 0
+
+
 class LiftBank:
     def __init__(self, count, top, dispatcher):
         pass
+
     def set_dispatcher(self, dispatcher):
         pass
+
     def call(self, floor):
         return 0
+
     def tick(self):
         return []
+
     def take_out(self, id):
         return []
+
     def put_back(self, id):
         return False
+
     def views(self):
         return []
 

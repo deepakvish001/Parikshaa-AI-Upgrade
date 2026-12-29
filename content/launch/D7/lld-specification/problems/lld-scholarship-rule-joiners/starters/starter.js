@@ -22,6 +22,7 @@ class AtLeast extends Rule {
     return false;
   }
 }
+
 class AllOf extends Rule {
   constructor(rules) {
     super();
@@ -30,6 +31,7 @@ class AllOf extends Rule {
     return false;
   }
 }
+
 class AnyOf extends Rule {
   constructor(rules) {
     super();
@@ -38,6 +40,7 @@ class AnyOf extends Rule {
     return false;
   }
 }
+
 class Not extends Rule {
   constructor(rule) {
     super();

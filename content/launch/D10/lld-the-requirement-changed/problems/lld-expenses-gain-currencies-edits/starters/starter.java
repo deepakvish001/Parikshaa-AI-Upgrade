@@ -9,17 +9,20 @@ class RateTable implements Rates {
     void setRate(String currency, int day, long rate) {} // TODO: new, the rates from a day on
     public long rateOn(String currency, int day) { return 1; }
 }
+
 // Today: every expense is in rupees, and nothing is ever corrected.
 class ExpenseBook {
     private final List<String> people;
     private final Rates rates; // new: not used yet
     private final Map<String, Long> balance = new HashMap<>();
     private final Set<String> ids = new HashSet<>();
+
     ExpenseBook(List<String> people, Rates rates) {
         this.people = people;
         this.rates = rates;
         for (String person : people) balance.put(person, 0L);
     }
+
     boolean add(String id, int day, String payer, long amount, String currency, List<String> sharers) {
         if (!ids.add(id)) return false;
         balance.merge(payer, amount, Long::sum);
@@ -31,11 +34,13 @@ class ExpenseBook {
         }
         return true;
     }
+
     List<Long> balances(int day) {
         List<Long> answer = new ArrayList<>();
         for (String person : people) answer.add(balance.get(person));
         return answer;
     }
+
     // new
     boolean edit(String id, int day, long amount, List<String> sharers) { return false; }
     boolean remove(String id) { return false; }

@@ -19,8 +19,11 @@ class Report {
 class EventBus {
     // TODO
     int subscribe(Handler handler, int priority) { return 0; }
+
     boolean cancel(int id) { return false; }
+
     Report publish(String event) { return new Report(0, 0, false); }
+
     List<Integer> failures() { return new ArrayList<>(); }
 }
 

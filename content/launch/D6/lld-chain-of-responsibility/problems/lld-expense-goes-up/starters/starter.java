@@ -7,9 +7,13 @@ interface Approver {
 
 class Officer implements Approver {
     Officer(String name, long limit) {} // TODO
+
     void setNext(Approver next) {}
+
     void setAway(boolean away) {}
+
     public String approve(long amount) { return ""; }
+
     long total() { return 0; }
 }
 

@@ -14,25 +14,34 @@ class OldestFirst implements EvictionRule {
     public void removed(String key) {}
     public String choose() { return ""; }
 }
+
 class LeastRecent implements EvictionRule {
     public void added(String key) {}
     public void used(String key) {}
     public void removed(String key) {}
     public String choose() { return ""; }
 }
+
 class LeastUsed implements EvictionRule {
     public void added(String key) {}
     public void used(String key) {}
     public void removed(String key) {}
     public String choose() { return ""; }
 }
+
 class Cache {
     Cache(int capacity, EvictionRule rule) {}
+
     String get(String key) { return ""; }
+
     String put(String key, String value) { return ""; }
+
     boolean remove(String key) { return false; }
+
     List<String> keys() { return new ArrayList<>(); }
+
     List<String> resize(int capacity) { return new ArrayList<>(); }
+
     void setRule(EvictionRule rule) {}
 }
 

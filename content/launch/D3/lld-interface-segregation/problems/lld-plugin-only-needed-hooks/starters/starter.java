@@ -27,31 +27,44 @@ interface StopHook {
 abstract class FullPlugin implements Plugin, StartHook, SaveHook, StopHook {
     protected final String name;
     protected final Log log;
+
     FullPlugin(String name, Log log) {
         this.name = name;
         this.log = log;
     }
+
     public String name() { return name; }
+
     public void onStart() {}
+
     public void onSave(String file) {}
+
     public void onStop() {}
 }
+
 class Greeter extends FullPlugin {
     Greeter(String name, Log log) { super(name, log); }
+
     public void onStart() { log.write(name + " hello"); }
 }
+
 class SaveCounter extends FullPlugin {
     private int count = 0;
+
     SaveCounter(String name, Log log) { super(name, log); }
+
     public void onSave(String file) { count++; }
+
     public void onStop() {
         log.write(name + " saved " + count);
         count = 0;
     }
 }
+
 class PluginHost {
     private final List<FullPlugin> plugins = new ArrayList<>();
     private boolean running = false;
+
     boolean add(Plugin plugin) {
         if (!(plugin instanceof FullPlugin full)) return false;
         for (FullPlugin p : plugins) if (p.name().equals(full.name())) return false;
@@ -59,16 +72,19 @@ class PluginHost {
         if (running) full.onStart();
         return true;
     }
+
     boolean start() {
         if (running) return false;
         running = true;
         for (FullPlugin p : plugins) p.onStart();
         return true;
     }
+
     boolean save(String file) {
         if (running) for (FullPlugin p : plugins) p.onSave(file);
         return running;
     }
+
     boolean stop() {
         if (!running) return false;
         running = false;

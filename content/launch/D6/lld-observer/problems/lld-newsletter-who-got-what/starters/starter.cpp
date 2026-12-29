@@ -12,6 +12,7 @@ public:
     void receive(const string& issue) override {} // TODO
     vector<string> received() const { return {}; }
 };
+
 class Newsletter {
 public:
     bool join(Subscriber* subscriber) { return false; }

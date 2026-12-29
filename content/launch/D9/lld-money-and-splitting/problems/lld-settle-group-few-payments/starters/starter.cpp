@@ -15,6 +15,7 @@ class FewPayments : public Planner {
 public:
     vector<Payment> plan(map<string, long long>& balances) override { return {}; } // TODO
 };
+
 class Group {
 public:
     explicit Group(shared_ptr<Planner> planner) {}

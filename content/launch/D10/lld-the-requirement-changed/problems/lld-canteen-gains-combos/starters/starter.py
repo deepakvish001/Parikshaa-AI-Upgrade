@@ -12,10 +12,13 @@ class Deal:
 class Combo(Deal):
     def __init__(self, name, needs, price):
         pass  # TODO: a deal with a fixed price
+
     def name(self):
         return ""
+
     def needs(self):
         return {}
+
     def cost(self, separate):
         return 0
 
@@ -26,10 +29,13 @@ class Canteen:
         self.orders = {}  # order -> {item: plates}
         self.closed_totals = {}
         self.closed_receipts = {}
+
     def set_price(self, item, price):
         self.prices[item] = price
+
     def add_deal(self, deal):
         pass  # new: not known to the canteen yet
+
     def add(self, order, item, count):
         if order in self.closed_totals or item not in self.prices:
             return False
@@ -38,6 +44,7 @@ class Canteen:
         plates = self.orders[order]
         plates[item] = plates.get(item, 0) + count
         return True
+
     def remove(self, order, item, count):
         if order in self.closed_totals or order not in self.orders:
             return False
@@ -48,6 +55,7 @@ class Canteen:
         if plates[item] == 0:
             del plates[item]
         return True
+
     def total(self, order):
         if order in self.closed_totals:
             return self.closed_totals[order]
@@ -57,6 +65,7 @@ class Canteen:
         for item, count in self.orders[order].items():
             amount += self.prices[item] * count
         return amount
+
     def receipt(self, order):
         if order in self.closed_receipts:
             return list(self.closed_receipts[order])
@@ -66,6 +75,7 @@ class Canteen:
         for item, count in self.orders[order].items():
             lines.append(f"{item}:{count}:{self.prices[item] * count}")
         return lines
+
     def close(self, order):
         if order in self.closed_totals or order not in self.orders:
             return False

@@ -13,6 +13,7 @@ class Parcel {
     return 0;
   }
 }
+
 class FragileParcel extends Parcel {
   constructor(desk, weight, layers) {
     super(desk, weight);
@@ -21,6 +22,7 @@ class FragileParcel extends Parcel {
     return 0;
   }
 }
+
 class ColdParcel extends Parcel {
   constructor(desk, weight, hours) {
     super(desk, weight);

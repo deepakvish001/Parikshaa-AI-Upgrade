@@ -3,16 +3,25 @@ import java.util.*;
 
 enum Day {
     MON, TUE, WED, THU, FRI, SAT, SUN;
+
     int opens() { return 0; } // TODO
+
     int closes() { return 0; }
+
     int hoursOpen() { return 0; }
+
     boolean isOpenAt(int hour) { return false; }
+
     Day next() { return this; }
 }
+
 class Shop {
     void holiday(Day day) {}
+
     boolean isOpen(Day day, int hour) { return false; }
+
     int hoursAWeek() { return 0; }
+
     int waitFrom(Day day, int hour) { return 0; }
 }
 

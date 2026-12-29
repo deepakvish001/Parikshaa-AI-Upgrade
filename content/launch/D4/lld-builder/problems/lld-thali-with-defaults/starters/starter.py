@@ -13,16 +13,22 @@ class Thali:
 class ThaliBuilder:
     def __init__(self, sabzi):
         pass  # TODO
+
     def rotis(self, count):
         return self
+
     def rice(self, kind):
         return self
+
     def spice(self, level):
         return self
+
     def curd(self, wanted):
         return self
+
     def extra(self, name):
         return self
+
     def build(self):
         return Thali("", 0, "", 0, False, [])
 

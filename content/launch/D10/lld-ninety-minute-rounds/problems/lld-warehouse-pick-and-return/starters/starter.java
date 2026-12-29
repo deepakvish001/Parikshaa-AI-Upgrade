@@ -7,14 +7,23 @@ interface Walk {
 
 class Warehouse {
     Warehouse(Walk walk) {} // TODO
+
     boolean addRack(String rack, int room) { return false; }
+
     List<String> putAway(String item, int quantity) { return new ArrayList<>(); }
+
     int available(String item) { return 0; }
+
     boolean reserve(String order, String item, int quantity) { return false; }
+
     List<String> pick(String order) { return new ArrayList<>(); }
+
     boolean cancel(String order) { return false; }
+
     String takeBack(String order, String item, int quantity, boolean good) { return ""; }
+
     int damaged(String item) { return 0; }
+
     List<String> show(String rack) { return new ArrayList<>(); }
 }
 

@@ -8,18 +8,23 @@ interface MoneyFormat {
 class RupeeFormat implements MoneyFormat {
     public String text(long paise, long parts) { return ""; } // TODO
 }
+
 class Labels {
     // the four methods below do not use the format yet
     Labels(MoneyFormat format) {}
+
     String shelf(long paise) { return "Rs " + paise / 100 + "." + paise % 100; }
+
     String pack(long paise, long pieces) {
         long total = paise * pieces;
         return String.format("Rs %d.%02d", total / 100, total % 100);
     }
+
     String each(long paise, long pieces) {
         long one = paise / pieces;
         return String.format("Rs %d.%02d", one / 100, one % 100);
     }
+
     String sale(long paise, long percent) {
         long left = paise - paise * percent / 100;
         return "Rs " + (left + 50) / 100;

@@ -7,12 +7,19 @@ interface Route {
 
 class Wizard {
     Wizard(Route route, String first) {} // TODO
+
     String page() { return ""; }
+
     boolean fill(String field, String value) { return false; }
+
     List<String> form() { return new ArrayList<>(); }
+
     boolean forward() { return false; }
+
     void mark(String name) {}
+
     boolean goBack(String name) { return false; }
+
     List<String> marks() { return new ArrayList<>(); }
 }
 

@@ -23,13 +23,21 @@ interface NewAddress {
 
 class TwoWayAddress implements OldAddress, NewAddress {
     TwoWayAddress(OldAddress card) {} // TODO
+
     public String line1() { return ""; }
+
     public String line2() { return ""; }
+
     public void setLines(String line1, String line2) {}
+
     public String house() { return ""; }
+
     public String street() { return ""; }
+
     public String town() { return ""; }
+
     public int pin() { return 0; }
+
     public boolean change(String field, String value) { return false; }
 }
 

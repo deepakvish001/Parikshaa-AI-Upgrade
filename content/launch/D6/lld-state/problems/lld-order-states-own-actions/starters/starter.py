@@ -12,23 +12,33 @@ class OrderState:
 class PlacedState(OrderState):
     def name(self):
         return "placed"
+
     def actions(self):
         return []  # TODO: this state, the states after it, and the order
+
     def perform(self, action, order):
         return ""
+
+
 class Order:
     def __init__(self, amount, start):
         pass
+
     def amount(self):
         return 0
+
     def state(self):
         return None
+
     def move_to(self, state):
         pass
+
     def actions(self):
         return []
+
     def act(self, action):
         return ""
+
     def history(self):
         return []
 

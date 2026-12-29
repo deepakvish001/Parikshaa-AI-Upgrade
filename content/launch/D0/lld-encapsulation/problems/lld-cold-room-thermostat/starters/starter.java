@@ -3,9 +3,13 @@ import java.util.*;
 
 class Thermostat {
     Thermostat(int low, int high) {} // TODO
+
     boolean read(int degrees) { return false; }
+
     boolean setLimits(int low, int high) { return false; }
+
     int current() { return 0; }
+
     int badReadings() { return 0; }
 }
 

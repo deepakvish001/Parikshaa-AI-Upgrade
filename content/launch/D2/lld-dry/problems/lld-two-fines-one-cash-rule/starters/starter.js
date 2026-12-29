@@ -13,12 +13,14 @@ class RoundUp extends CashRule {
     return 0;
   }
 }
+
 // 3 days free, then 2 rupees a day: used by the library and the mess.
 class LateFee {
   amount(days) {
     return Math.max(0, days - 3) * 2;
   }
 }
+
 class LibraryDesk {
   #fee = new LateFee();
   constructor(cash) {}
@@ -28,6 +30,7 @@ class LibraryDesk {
     return Math.ceil(amount / 5) * 5;
   }
 }
+
 class MessDesk {
   #fee = new LateFee();
   constructor(cash) {}

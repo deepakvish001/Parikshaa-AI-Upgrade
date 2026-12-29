@@ -15,16 +15,19 @@ class FromStep {
     return new ToStep(); // TODO
   }
 }
+
 class ToStep {
   goTo(city) {
     return new DateStep();
   }
 }
+
 class DateStep {
   onDay(day) {
     return new OptionStep();
   }
 }
+
 class OptionStep {
   seat(kind) {
     return this;

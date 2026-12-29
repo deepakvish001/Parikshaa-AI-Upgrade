@@ -11,14 +11,17 @@ class StartWith : public HouseRule {
 public:
     explicit StartWith(int number) {} // TODO
 };
+
 class Bounce : public HouseRule {
 public:
     explicit Bounce(int last) {}
 };
+
 class RollAgain : public HouseRule {
 public:
     explicit RollAgain(int number) {}
 };
+
 class Game {
 public:
     Game(int last, vector<string> names) {}

@@ -55,7 +55,9 @@ class Cpu {
 
 class Computer {
     Computer(Power power, Memory memory, Disk disk, Cpu cpu, int need) {} // TODO
+
     String boot() { return ""; }
+
     boolean shutDown() { return false; }
 }
 

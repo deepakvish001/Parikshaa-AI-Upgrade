@@ -6,12 +6,16 @@ class Snapshot:
 class Pad:
     def draw(self, shape, color):
         pass  # TODO
+
     def recolor(self, place, color):
         return False
+
     def picture(self):
         return []
+
     def save(self, title):
         return None  # a Snapshot
+
     def restore(self, snapshot):
         return False
 

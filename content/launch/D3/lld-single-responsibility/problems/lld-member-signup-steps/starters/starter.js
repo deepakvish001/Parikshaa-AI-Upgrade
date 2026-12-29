@@ -35,6 +35,7 @@ class NameRule extends Rule {
     return "";
   }
 }
+
 class AgeRule extends Rule {
   constructor(least, most) {
     super();
@@ -43,6 +44,7 @@ class AgeRule extends Rule {
     return "";
   }
 }
+
 class MemberBook {
   has(name) {
     return false;
@@ -54,6 +56,7 @@ class MemberBook {
     return 0;
   }
 }
+
 // The old sign-up: rules, members, steps and audit in one place.
 class SignUp {
   #audit;

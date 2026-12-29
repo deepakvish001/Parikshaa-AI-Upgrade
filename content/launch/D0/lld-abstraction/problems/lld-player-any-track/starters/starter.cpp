@@ -13,18 +13,21 @@ public:
     int seconds() const override { return 0; }
     int noteAt(int second) const override { return 0; }
 };
+
 class RunTrack : public Track {
 public:
     explicit RunTrack(const vector<int>& packed) {}
     int seconds() const override { return 0; }
     int noteAt(int second) const override { return 0; }
 };
+
 class StepTrack : public Track {
 public:
     StepTrack(int first, const vector<int>& steps) {}
     int seconds() const override { return 0; }
     int noteAt(int second) const override { return 0; }
 };
+
 class Player {
 public:
     void load(shared_ptr<Track> track) {}

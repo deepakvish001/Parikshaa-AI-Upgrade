@@ -41,6 +41,7 @@ class Agent extends Desk {
     return 0;
   }
 }
+
 class Waiting extends Desk {
   constructor(name) {
     super();
@@ -58,6 +59,7 @@ class Waiting extends Desk {
     return [];
   }
 }
+
 class Router {
   constructor(waiting) {}
   add(desk) {}

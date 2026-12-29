@@ -23,18 +23,25 @@ class Counts {
 
 class Retry implements Service {
     Retry(Service inner, int tries, long wait, Clock clock, Counts counts) {} // TODO
+
     public long call(String key) { return 0; }
 }
+
 class Cache implements Service {
     Cache(Service inner, long life, Clock clock, Counts counts) {}
+
     public long call(String key) { return 0; }
 }
+
 class Timing implements Service {
     Timing(Service inner, Clock clock, Counts counts) {}
+
     public long call(String key) { return 0; }
 }
+
 class Client implements Service {
     Client(Service service, int tries, long wait, long life, Clock clock, Counts counts) {}
+
     public long call(String key) { return 0; }
 }
 

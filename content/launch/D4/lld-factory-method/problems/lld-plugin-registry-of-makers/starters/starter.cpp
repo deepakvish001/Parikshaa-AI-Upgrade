@@ -15,12 +15,14 @@ public:
     shared_ptr<Plugin> create(const string& name, int setting) const { return nullptr; }
     vector<string> names() const { return {}; }
 };
+
 class RunningTotal : public Plugin {
 public:
     explicit RunningTotal(int start) {}
     long long handle(int number) override { return 0; }
     static bool install(PluginRegistry& registry) { return false; }
 };
+
 class UpperLimit : public Plugin {
 public:
     explicit UpperLimit(int limit) {}

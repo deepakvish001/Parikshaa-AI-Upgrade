@@ -18,29 +18,39 @@ interface Tally {
 
 class ArrivalLine implements Line {
     public void join(int token, String kind) {} // TODO
+
     public int next() { return 0; }
 }
+
 class LastCallsBoard implements Board {
     LastCallsBoard(int size) {}
+
     public void show(int counter, int token) {}
+
     public String text() { return "-"; }
 }
+
 class CounterTally implements Tally {
     public void add(int counter) {}
+
     public int count(int counter) { return 0; }
 }
+
 // The old panel: it does the three jobs itself and does not use the parts yet.
 class CounterPanel {
     private int last = 0;
     private final Deque<Integer> waiting = new ArrayDeque<>();
     private final List<int[]> calls = new ArrayList<>();
     private final Map<Integer, Integer> served = new HashMap<>();
+
     CounterPanel(Line line, Board board, Tally tally) {}
+
     int take(String kind) {
         last++;
         waiting.add(last);
         return last;
     }
+
     int call(int counter) {
         if (waiting.isEmpty()) return 0;
         int token = waiting.poll();
@@ -50,11 +60,13 @@ class CounterPanel {
         served.merge(counter, 1, Integer::sum);
         return token;
     }
+
     String board() {
         List<String> parts = new ArrayList<>();
         for (int[] c : calls) parts.add(c[0] + ":" + c[1]);
         return parts.isEmpty() ? "-" : String.join(" ", parts);
     }
+
     int served(int counter) { return served.getOrDefault(counter, 0); }
 }
 

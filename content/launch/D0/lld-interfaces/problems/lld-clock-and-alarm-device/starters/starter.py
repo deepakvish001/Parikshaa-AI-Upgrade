@@ -20,32 +20,47 @@ class Alarm:
 class WallClock(Clock):
     def __init__(self, start):
         pass  # TODO
+
     def now(self):
         return 0
+
     def advance(self, minutes):
         pass
+
+
 class AlarmClock(Clock, Alarm):
     def __init__(self, start):
         pass
+
     def now(self):
         return 0
+
     def advance(self, minutes):
         pass
+
     def wake_at(self, minute):
         pass
+
     def off(self):
         pass
+
     def take_rings(self):
         return 0
+
+
 class House:
     def add_clock(self, clock):
         pass
+
     def add_alarm(self, alarm):
         pass
+
     def advance(self, minutes):
         pass
+
     def times(self):
         return []
+
     def rings(self):
         return 0
 

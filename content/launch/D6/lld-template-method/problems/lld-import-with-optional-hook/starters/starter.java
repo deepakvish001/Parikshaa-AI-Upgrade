@@ -9,16 +9,23 @@ interface Store {
 
 abstract class Importer {
     Importer(Store store) {} // TODO
+
     final int run(List<String> rows) { return 0; }
+
     protected abstract String parse(String row);
+
     protected String change(String record) { return ""; }
 }
+
 class PlainImporter extends Importer {
     PlainImporter(Store store) { super(store); }
+
     protected String parse(String row) { return ""; }
 }
+
 class PairImporter extends Importer {
     PairImporter(Store store) { super(store); }
+
     protected String parse(String row) { return ""; }
 }
 

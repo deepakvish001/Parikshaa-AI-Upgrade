@@ -19,6 +19,7 @@ class ModelStore {
     return 0;
   }
 }
+
 class Forest {
   constructor(store) {}
   plant(x, y, species, colour, height) {

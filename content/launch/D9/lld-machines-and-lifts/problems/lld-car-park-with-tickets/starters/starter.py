@@ -9,25 +9,36 @@ class FeeRule:
 class HourlyFee(FeeRule):
     def __init__(self, free_minutes, rates):
         pass  # TODO
+
     def fee(self, size, minutes):
         return 0
+
+
 class CarPark:
     def __init__(self, fee_rule):
         pass
+
     def add_level(self, bikes, cars, trucks):
         return 0
+
     def close_level(self, level):
         return False
+
     def open_level(self, level):
         return False
+
     def set_fee_rule(self, rule):
         pass
+
     def park(self, plate, size, minute):
         return 0
+
     def leave(self, ticket, minute):
         return 0
+
     def where(self, plate):
         return ""
+
     def free(self, size):
         return 0
 

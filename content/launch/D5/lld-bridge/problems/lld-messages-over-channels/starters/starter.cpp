@@ -22,21 +22,25 @@ public:
     explicit SmsChannel(shared_ptr<Wire> wire) {} // TODO
     bool send(const string& to, const string& text) override { return false; }
 };
+
 class MailChannel : public Channel {
 public:
     explicit MailChannel(shared_ptr<Wire> wire) {}
     bool send(const string& to, const string& text) override { return false; }
 };
+
 class PlainMessage : public Message {
 public:
     explicit PlainMessage(shared_ptr<Channel> channel) {}
     bool send(const string& to, const string& text) override { return false; }
 };
+
 class UrgentMessage : public Message {
 public:
     UrgentMessage(shared_ptr<Channel> channel, int tries) {}
     bool send(const string& to, const string& text) override { return false; }
 };
+
 class DigestMessage : public Message {
 public:
     DigestMessage(shared_ptr<Channel> channel, int size) {}

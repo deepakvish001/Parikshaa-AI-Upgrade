@@ -43,8 +43,10 @@ class Cpu:
 class Computer:
     def __init__(self, power, memory, disk, cpu, need):
         pass  # TODO
+
     def boot(self):
         return ""
+
     def shut_down(self):
         return False
 

@@ -19,6 +19,7 @@ class StylePool {
     return 0;
   }
 }
+
 class StyledText {
   constructor(pool) {}
   append(text, font, size) {}

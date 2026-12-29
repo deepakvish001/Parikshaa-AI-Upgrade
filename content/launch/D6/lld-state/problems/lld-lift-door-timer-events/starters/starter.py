@@ -17,18 +17,25 @@ class Timer:
 class LiftDoor:
     def __init__(self, motor, timer, travel, hold):
         pass  # TODO: the door, and a class for each state
+
     def call(self):
         pass
+
     def close(self):
         pass
+
     def block(self):
         pass
+
     def clear(self):
         pass
+
     def reset(self):
         pass
+
     def time_up(self, number):
         pass
+
     def state(self):
         return ""
 

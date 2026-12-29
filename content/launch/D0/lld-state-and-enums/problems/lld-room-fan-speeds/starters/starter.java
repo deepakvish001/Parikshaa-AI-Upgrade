@@ -5,8 +5,11 @@ enum Speed { OFF, LOW, MEDIUM, HIGH }
 
 class Fan {
     Speed speed() { return Speed.OFF; } // TODO
+
     boolean next() { return false; }
+
     boolean previous() { return false; }
+
     boolean off() { return false; }
 }
 

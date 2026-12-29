@@ -7,8 +7,11 @@ interface Job {
 
 class Scheduler {
     boolean add(String name, int priority, long start, long every, Job job) { return false; } // TODO
+
     boolean runAfter(String name, String other) { return false; }
+
     boolean cancel(String name) { return false; }
+
     List<String> runDue(long now) { return new ArrayList<>(); }
 }
 

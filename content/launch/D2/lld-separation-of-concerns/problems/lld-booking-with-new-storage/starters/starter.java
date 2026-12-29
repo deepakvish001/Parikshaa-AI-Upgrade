@@ -28,6 +28,7 @@ interface Output {
 class OldBookings {
     // The old script. It works, but rules, list and sentences are one piece.
     private final List<Booking> bookings = new ArrayList<>();
+
     String book(String id, String room, int start, int end) {
         if (start >= end) return id + " bad-time";
         for (Booking b : bookings) if (b.id.equals(id)) return id + " same-id";
@@ -37,27 +38,41 @@ class OldBookings {
         bookings.add(new Booking(id, room, start, end));
         return id + " booked";
     }
+
     String cancel(String id) {
         return bookings.removeIf(b -> b.id.equals(id)) ? id + " cancelled" : id + " unknown";
     }
 }
+
 class MemoryStore implements BookingStore {
     public void add(Booking booking) {} // TODO
+
     public void remove(String id) {}
+
     public List<Booking> all() { return new ArrayList<>(); }
 }
+
 class BookingDesk {
     BookingDesk(BookingStore store) {}
+
     String book(String id, String room, int start, int end) { return ""; }
+
     String move(String id, int start, int end) { return ""; }
+
     String cancel(String id) { return ""; }
+
     List<Booking> day(String room) { return new ArrayList<>(); }
 }
+
 class BookingScreen {
     BookingScreen(BookingDesk desk, Output output) {}
+
     void book(String id, String room, int start, int end) {}
+
     void move(String id, int start, int end) {}
+
     void cancel(String id) {}
+
     void day(String room) {}
 }
 

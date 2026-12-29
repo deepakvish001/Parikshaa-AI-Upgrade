@@ -25,3 +25,5 @@ Four interfaces are given:
 - `coins()` returns the sum of the coins of all prizes won in this room.
 
 The program also has a `WorldKit` of its own. In Python the methods are `make_enemy`, `replace_enemy`, `restore_enemy` and so on.
+
+In Python the methods are `make_ground`, `make_prize`, `replace_ground`, `replace_prize`, `restore_ground` and `restore_prize`.

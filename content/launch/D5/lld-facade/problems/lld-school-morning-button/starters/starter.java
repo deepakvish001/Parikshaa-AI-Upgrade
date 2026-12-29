@@ -39,6 +39,7 @@ class Bell {
 
 class SchoolMorning {
     SchoolMorning(Gates gates, Lights lights, Bell bell, int rooms) {} // TODO
+
     int start() { return 0; }
 }
 

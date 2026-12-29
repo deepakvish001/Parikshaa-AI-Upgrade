@@ -9,6 +9,7 @@ class WallClock {
   }
   advance(minutes) {}
 }
+
 // a Clock and an Alarm
 class AlarmClock {
   constructor(start) {}
@@ -22,6 +23,7 @@ class AlarmClock {
     return 0;
   }
 }
+
 class House {
   addClock(clock) {}
   addAlarm(alarm) {}

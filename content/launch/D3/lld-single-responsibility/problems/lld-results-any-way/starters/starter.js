@@ -28,6 +28,7 @@ class Student {
     return phone.deliver(`${this.#name} ${this.average()} ${this.passed() ? "pass" : "fail"}`);
   }
 }
+
 class ResultOffice {
   #phone = null;
   addWay(way) {

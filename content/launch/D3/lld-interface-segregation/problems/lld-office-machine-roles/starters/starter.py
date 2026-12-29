@@ -15,27 +15,39 @@ class CanFax:
 
 class Machine(CanPrint, CanScan, CanFax):
     """The old wide interface: print, scan and fax."""
+
+
 class SimplePrinter(Machine):
     def __init__(self, name):
         self.name = name
+
     def print_page(self, page):
         return f"{self.name} printed {page}"
+
     def scan_page(self, page):
         return ""  # this machine cannot scan
+
     def fax_page(self, page, number):
         return ""  # this machine cannot fax
+
+
 class CopyMachine(Machine):
     def __init__(self, name):
         self.name = name  # TODO
+
+
 class OfficeMachine(Machine):
     def __init__(self, name):
         self.name = name
         self.scans = 0
+
     def print_page(self, page):
         return f"{self.name} printed {page}"
+
     def scan_page(self, page):
         self.scans += 1
         return f"{self.name} scan {self.scans} {page}"
+
     def fax_page(self, page, number):
         return f"{self.name} sent {page} to {number}"
 

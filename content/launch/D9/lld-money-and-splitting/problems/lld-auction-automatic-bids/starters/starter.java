@@ -19,14 +19,23 @@ interface Watcher {
 
 class AuctionHouse {
     AuctionHouse(Clock clock, Watcher watcher, long extra) {} // TODO
+
     boolean open(String item, long start, long reserve, long minutes, StepRule rule) { return false; }
+
     long next(String item) { return 0; }
+
     long price(String item) { return 0; }
+
     String leader(String item) { return ""; }
+
     long ends(String item) { return 0; }
+
     String bid(String item, String name, long amount) { return ""; }
+
     String autoBid(String item, String name, long limit) { return ""; }
+
     boolean stop(String item, String name) { return false; }
+
     int closeEnded() { return 0; }
 }
 

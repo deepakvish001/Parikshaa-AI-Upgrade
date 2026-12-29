@@ -13,18 +13,29 @@ interface PageNode {
 
 class Text implements PageNode {
     Text(String words) {} // TODO
+
     public String render() { return ""; }
+
     public List<Element> select(String tag, String cls) { return new ArrayList<>(); }
+
     public boolean replace(PageNode old, PageNode fresh) { return false; }
+
     public PageNode copy() { return this; }
 }
+
 class Element implements PageNode {
     Element(String tag, List<String> classes) {}
+
     void append(PageNode node) {}
+
     void addClass(String cls) {}
+
     public String render() { return ""; }
+
     public List<Element> select(String tag, String cls) { return new ArrayList<>(); }
+
     public boolean replace(PageNode old, PageNode fresh) { return false; }
+
     public PageNode copy() { return this; }
 }
 

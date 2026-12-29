@@ -9,15 +9,22 @@ class Store:
 class Importer:
     def __init__(self, store):
         pass  # TODO
+
     def run(self, rows):
         return 0
+
     def parse(self, row):
         raise NotImplementedError
+
     def change(self, record):
         return ""
+
+
 class PlainImporter(Importer):
     def parse(self, row):
         return ""
+
+
 class PairImporter(Importer):
     def parse(self, row):
         return ""

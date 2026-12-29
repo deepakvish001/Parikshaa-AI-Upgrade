@@ -25,6 +25,7 @@ class NorthKits extends KitFactory {
     return null;
   }
 }
+
 class SouthKits extends KitFactory {
   makeLamp() {
     return null;
@@ -36,6 +37,7 @@ class SouthKits extends KitFactory {
     return null;
   }
 }
+
 class KitShop {
   addRegion(region, factory) {}
   pack(region, name, pieces) {

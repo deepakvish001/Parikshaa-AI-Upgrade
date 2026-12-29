@@ -7,6 +7,7 @@ public:
     int nextToken() { return 0; }
     int given() const { return 0; }
 };
+
 class Desk {
 public:
     explicit Desk(const string& name) {}

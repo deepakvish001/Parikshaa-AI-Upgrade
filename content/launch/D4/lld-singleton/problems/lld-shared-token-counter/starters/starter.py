@@ -2,15 +2,21 @@ class TokenCounter:
     @classmethod
     def get_instance(cls):
         return cls()  # TODO
+
     def next_token(self):
         return 0
+
     def given(self):
         return 0
+
+
 class Desk:
     def __init__(self, name):
         pass
+
     def call_next(self):
         return ""
+
     def last_token(self):
         return 0
 

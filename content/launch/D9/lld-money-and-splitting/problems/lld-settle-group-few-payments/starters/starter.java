@@ -19,15 +19,24 @@ interface Planner {
 class FewPayments implements Planner {
     public List<Payment> plan(Map<String, Long> balances) { return new ArrayList<>(); } // TODO
 }
+
 class Group {
     Group(Planner planner) {}
+
     boolean join(String name) { return false; }
+
     boolean spend(String payer, long amount, List<String> names) { return false; }
+
     boolean pay(String payer, String receiver, long amount) { return false; }
+
     boolean leave(String name) { return false; }
+
     long balance(String name) { return 0; }
+
     void usePlanner(Planner planner) {}
+
     List<Payment> suggest() { return new ArrayList<>(); }
+
     List<Payment> settle() { return new ArrayList<>(); }
 }
 

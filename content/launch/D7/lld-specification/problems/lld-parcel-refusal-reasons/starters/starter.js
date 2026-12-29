@@ -22,6 +22,7 @@ class AtMost extends Rule {
     return [];
   }
 }
+
 class Every extends Rule {
   constructor(rules) {
     super();
@@ -30,6 +31,7 @@ class Every extends Rule {
     return [];
   }
 }
+
 class OneOf extends Rule {
   constructor(rules) {
     super();
@@ -38,6 +40,7 @@ class OneOf extends Rule {
     return [];
   }
 }
+
 class Not extends Rule {
   constructor(rule, reason) {
     super();

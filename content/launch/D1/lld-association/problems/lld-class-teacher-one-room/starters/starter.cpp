@@ -11,6 +11,7 @@ public:
     bool take(Room* room) { return false; }
     bool leave() { return false; }
 };
+
 class Room {
 public:
     explicit Room(const string& name) {}

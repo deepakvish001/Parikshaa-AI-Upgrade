@@ -13,22 +13,35 @@ class Row {
 
 abstract class Exporter {
     Exporter(int perPage) {} // TODO
+
     abstract String header(int page);
+
     abstract String row(int number, String name, long amount);
+
     abstract String footer(int count, long sum);
+
     boolean keeps(String name, long amount) { return true; }
+
     List<String> exportRows(List<Row> rows) { return new ArrayList<>(); }
 }
+
 class CsvExporter extends Exporter {
     CsvExporter(int perPage) { super(perPage); }
+
     String header(int page) { return ""; }
+
     String row(int number, String name, long amount) { return ""; }
+
     String footer(int count, long sum) { return ""; }
 }
+
 class TextExporter extends Exporter {
     TextExporter(int perPage, long least) { super(perPage); }
+
     String header(int page) { return ""; }
+
     String row(int number, String name, long amount) { return ""; }
+
     String footer(int count, long sum) { return ""; }
 }
 

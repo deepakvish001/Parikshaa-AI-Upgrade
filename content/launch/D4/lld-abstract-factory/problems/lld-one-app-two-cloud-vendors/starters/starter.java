@@ -27,21 +27,33 @@ interface Cloud {
 class NimbusCloud implements Cloud {
     // TODO: also write the classes that the clouds make
     NimbusCloud(String app) {}
+
     public Store makeStore(String purpose) { return null; }
+
     public Queue makeQueue(String purpose) { return null; }
+
     public Mail makeMail(String purpose) { return null; }
 }
+
 class StratusCloud implements Cloud {
     StratusCloud(String app) {}
+
     public Store makeStore(String purpose) { return null; }
+
     public Queue makeQueue(String purpose) { return null; }
+
     public Mail makeMail(String purpose) { return null; }
 }
+
 class OrderApp {
     OrderApp(Cloud cloud, String area) {}
+
     String place(String buyer, int size) { return ""; }
+
     String work() { return ""; }
+
     List<String> names() { return new ArrayList<>(); }
+
     int used() { return 0; }
 }
 

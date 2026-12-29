@@ -11,24 +11,31 @@ public:
     BulkRule(long long least, long long percent) {} // TODO
     long long amountOff(long long goods) const override { return 0; }
 };
+
 struct Line {
     string item;
     long long rupees;
 };
+
 class Shop {
     vector<Line> cart;
     vector<vector<Line>> billLines;
     vector<long long> billPaid;
+
 public:
     explicit Shop(shared_ptr<DiscountRule> rule) {}
+
     void changeRule(shared_ptr<DiscountRule> rule) {} // the rule is still written into the methods below
+
     void add(const string& item, long long cost, long long pieces) { cart.push_back({item, cost * pieces}); }
+
     long long cartTotal() const {
         long long goods = 0;
         for (const Line& line : cart) goods += line.rupees;
         if (goods >= 500) goods -= goods * 10 / 100;
         return goods;
     }
+
     int checkout() {
         if (cart.empty()) return 0;
         long long goods = 0;
@@ -39,7 +46,9 @@ public:
         cart.clear();
         return billLines.size();
     }
+
     long long paid(int number) const { return number <= (int)billPaid.size() ? billPaid[number - 1] : 0; }
+
     long long refund(int number, const string& item) {
         if (number > (int)billLines.size()) return 0;
         vector<Line> rest;

@@ -10,14 +10,19 @@ class Museum:
     # TODO: a class of your own for a room may help
     def open_room(self, name, places):
         return False
+
     def show(self, exhibit, room, last_day):
         return False
+
     def move(self, exhibit_name, room):
         return False
+
     def value(self, room):
         return 0
+
     def end_day(self, day):
         return []
+
     def close_room(self, name):
         return []
 

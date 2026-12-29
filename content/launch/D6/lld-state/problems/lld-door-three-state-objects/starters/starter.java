@@ -16,18 +16,26 @@ interface DoorState {
 class OpenState implements DoorState {
     public String name() { return ""; } // TODO: the name and the allowed actions
 }
+
 class ClosedState implements DoorState {
     public String name() { return ""; }
 }
+
 class LockedState implements DoorState {
     public String name() { return ""; }
 }
+
 class Door {
     Door(DoorState start) {}
+
     boolean open() { return false; }
+
     boolean close() { return false; }
+
     boolean lock() { return false; }
+
     boolean unlock() { return false; }
+
     String state() { return ""; }
 }
 

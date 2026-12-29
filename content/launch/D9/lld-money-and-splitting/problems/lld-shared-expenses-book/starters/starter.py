@@ -6,23 +6,34 @@ class Split:
 class EqualSplit(Split):
     def shares(self, total, count):
         return []  # TODO
+
+
 class ExactSplit(Split):
     def __init__(self, amounts):
         pass
+
     def shares(self, total, count):
         return []
+
+
 class PercentSplit(Split):
     def __init__(self, percents):
         pass
+
     def shares(self, total, count):
         return []
+
+
 class ExpenseBook:
     def add_member(self, name):
         return False
+
     def add_expense(self, payer, amount, names, split):
         return False
+
     def balance(self, name):
         return 0
+
     def owes(self, from_name, to_name):
         return 0
 

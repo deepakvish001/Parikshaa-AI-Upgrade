@@ -6,22 +6,31 @@ class MatchRule:
 class CabService:
     def __init__(self, rule):
         pass  # TODO
+
     def add_cab(self, cab, x, y):
         return False
+
     def request(self, rider, x, y, now):
         return 0
+
     def arrive(self, trip):
         return False
+
     def start(self, trip):
         return False
+
     def finish(self, trip, x, y):
         return 0
+
     def cancel(self, trip, now):
         return 0
+
     def give_up(self, trip, now):
         return False
+
     def show(self, trip):
         return ""
+
     def owes(self, rider):
         return 0
 

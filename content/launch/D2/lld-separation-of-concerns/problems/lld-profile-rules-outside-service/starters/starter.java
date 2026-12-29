@@ -22,17 +22,24 @@ interface ProfileStore {
 
 class NameRule implements Rule {
     NameRule(int least, int most) {} // TODO
+
     public String problem(Profile profile) { return ""; }
 }
+
 class AgeRule implements Rule {
     AgeRule(int least) {}
+
     public String problem(Profile profile) { return ""; }
 }
+
 class ProfileService {
     // The old service: its rules are written inside save.
     private final ProfileStore store;
+
     ProfileService(List<Rule> rules, ProfileStore store) { this.store = store; }
+
     List<String> check(Profile profile) { return new ArrayList<>(); }
+
     List<String> save(Profile profile) {
         if (profile.name.length() < 4) return List.of("short-name");
         if (profile.name.length() > 12) return List.of("long-name");

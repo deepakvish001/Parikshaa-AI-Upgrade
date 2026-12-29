@@ -14,6 +14,7 @@ public:
     int size() const { return 0; }
     void say(const string& message) {}
 };
+
 class OnceListener : public Listener {
 public:
     OnceListener(Channel& channel, Listener* inner) {}

@@ -13,18 +13,21 @@ public:
     string name() const override { return ""; }
     long long grams() const override { return 0; }
 };
+
 class Sack : public Weighed {
 public:
     Sack(string name, long long kilos) {}
     string name() const override { return ""; }
     long long grams() const override { return 0; }
 };
+
 class Crate : public Weighed {
 public:
     Crate(string name, long long bottles, long long each) {}
     string name() const override { return ""; }
     long long grams() const override { return 0; }
 };
+
 class Shelf {
 public:
     void add(shared_ptr<Weighed> item) {}

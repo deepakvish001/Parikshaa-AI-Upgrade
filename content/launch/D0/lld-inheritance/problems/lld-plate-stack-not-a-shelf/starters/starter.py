@@ -21,22 +21,31 @@ class Shelf:
 class PlateStack:
     def __init__(self, limit):
         pass  # TODO
+
     def push(self, plate):
         return False
+
     def push_all(self, plates):
         return False
+
     def pop(self):
         return 0
+
     def top(self):
         return 0
+
     def size(self):
         return 0
+
     def room(self):
         return 0
+
     def pushed(self):
         return 0
+
     def from_top(self):
         return []
+
     def move_to(self, other, count):
         return False
 

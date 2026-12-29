@@ -19,6 +19,7 @@ class NoPlugin extends Plugin {
   }
   told(paid) {}
 }
+
 class Slot {
   put(plugin) {
     return new NoPlugin();
@@ -30,6 +31,7 @@ class Slot {
     return new NoPlugin();
   }
 }
+
 class Till {
   constructor(slot) {}
   sell(amount) {

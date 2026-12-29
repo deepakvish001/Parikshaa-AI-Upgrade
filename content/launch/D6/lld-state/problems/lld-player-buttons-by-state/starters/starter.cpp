@@ -24,6 +24,7 @@ public:
     void setState(shared_ptr<PlayerState> state) {}
     string show() const { return ""; }
 };
+
 class HeldState : public PlayerState {
 public:
     explicit HeldState(shared_ptr<PlayerState> before) {}
@@ -32,6 +33,7 @@ public:
     void skip(Player& player) override {}
     void hold(Player& player) override {}
 };
+
 class StoppedState : public PlayerState {
 public:
     string name() const override { return "stopped"; }
@@ -39,6 +41,7 @@ public:
     void skip(Player& player) override {}
     void hold(Player& player) override {}
 };
+
 class PausedState : public PlayerState {
 public:
     string name() const override { return "paused"; }
@@ -46,6 +49,7 @@ public:
     void skip(Player& player) override {}
     void hold(Player& player) override {}
 };
+
 class PlayingState : public PlayerState {
 public:
     string name() const override { return "playing"; }
@@ -53,6 +57,7 @@ public:
     void skip(Player& player) override {}
     void hold(Player& player) override {}
 };
+
 void StoppedState::press(Player& player) {}
 void PausedState::press(Player& player) {}
 Player::Player(int tracks) {}

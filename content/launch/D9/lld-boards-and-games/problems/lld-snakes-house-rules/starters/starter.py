@@ -9,25 +9,37 @@ class HouseRule:
 class StartWith(HouseRule):
     def __init__(self, number):
         pass  # TODO
+
+
 class Bounce(HouseRule):
     def __init__(self, last):
         pass
+
+
 class RollAgain(HouseRule):
     def __init__(self, number):
         pass
+
+
 class Game:
     def __init__(self, last, names):
         pass
+
     def add_jump(self, start, end):
         return False
+
     def add_rule(self, rule):
         pass
+
     def roll(self, number):
         return 0
+
     def where(self, name):
         return 0
+
     def turn(self):
         return ""
+
     def winner(self):
         return ""
 

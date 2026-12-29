@@ -9,6 +9,7 @@ class RupeeFormat extends MoneyFormat {
     return ""; // TODO
   }
 }
+
 class Labels {
   // the four methods below do not use the format yet
   constructor(format) {}

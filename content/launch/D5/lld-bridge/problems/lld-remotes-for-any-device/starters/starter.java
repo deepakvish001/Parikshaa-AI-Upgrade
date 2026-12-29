@@ -15,28 +15,45 @@ interface Device {
 
 class Tv implements Device {
     public boolean isOn() { return false; } // TODO
+
     public void power(boolean on) {}
+
     public int level() { return 0; }
+
     public void setLevel(int level) {}
+
     public int topLevel() { return 0; }
 }
+
 class Fan implements Device {
     public boolean isOn() { return false; }
+
     public void power(boolean on) {}
+
     public int level() { return 0; }
+
     public void setLevel(int level) {}
+
     public int topLevel() { return 0; }
 }
+
 class Remote {
     Remote(Device device) {}
+
     boolean press() { return false; }
+
     int up() { return 0; }
+
     int down() { return 0; }
 }
+
 class SmartRemote extends Remote {
     SmartRemote(Device device) { super(device); }
+
     int mute() { return 0; }
+
     int jump(int level) { return 0; }
+
     void connect(Device device) {}
 }
 

@@ -10,6 +10,7 @@ class Build {
 public:
     virtual ~Build() = default;
     string run() { return ""; } // TODO
+
 protected:
     virtual bool skips(const string& step) { return false; }
     virtual void fetch() {}
@@ -18,13 +19,16 @@ protected:
     virtual void pack() = 0;
     virtual void clean() {}
 };
+
 class LibraryBuild : public Build {
 public:
     explicit LibraryBuild(Log& log) {}
+
 protected:
     void compile() override {}
     void pack() override {}
 };
+
 class QuickBuild : public LibraryBuild {
 public:
     using LibraryBuild::LibraryBuild;

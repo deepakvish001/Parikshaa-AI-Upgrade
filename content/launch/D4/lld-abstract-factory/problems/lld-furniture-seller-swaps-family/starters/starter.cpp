@@ -22,6 +22,7 @@ public:
     shared_ptr<Piece> makeTable() override { return nullptr; }
     shared_ptr<Piece> makeSofa() override { return nullptr; }
 };
+
 class SteelCollection : public Collection {
 public:
     explicit SteelCollection(int percent) {}
@@ -29,6 +30,7 @@ public:
     shared_ptr<Piece> makeTable() override { return nullptr; }
     shared_ptr<Piece> makeSofa() override { return nullptr; }
 };
+
 class Seller {
 public:
     explicit Seller(shared_ptr<Collection> collection) {}

@@ -16,12 +16,17 @@ interface Command {
 
 class SetLevel implements Command {
     SetLevel(Board board, String lamp, int level) {} // TODO
+
     public void run() {}
+
     public void undo() {}
 }
+
 class Macro implements Command {
     void add(Command command) {}
+
     public void run() {}
+
     public void undo() {}
 }
 

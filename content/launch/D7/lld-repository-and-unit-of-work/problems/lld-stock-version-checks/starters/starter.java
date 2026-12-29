@@ -24,11 +24,15 @@ interface Step {
 
 class StockStore implements Store {
     public boolean add(String name, int amount) { return false; } // TODO
+
     public Snapshot read(String name) { return null; }
+
     public boolean write(Snapshot snapshot, int amount) { return false; }
 }
+
 class StockEditor {
     StockEditor(Store store, int tries) {}
+
     String change(String name, Step step) { return ""; }
 }
 

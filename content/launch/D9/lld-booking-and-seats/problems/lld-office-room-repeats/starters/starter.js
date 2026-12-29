@@ -9,6 +9,7 @@ class Once extends Repeat {
     return [];
   }
 }
+
 class Every extends Repeat {
   constructor(gap, times) {
     super(); // TODO
@@ -17,6 +18,7 @@ class Every extends Repeat {
     return [];
   }
 }
+
 class RoomBooker {
   addRoom(room) {
     return false;

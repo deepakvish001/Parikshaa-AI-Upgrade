@@ -16,6 +16,7 @@ class Doctor {
     return 0;
   }
 }
+
 class Patient {
   constructor(name) {}
   name() {

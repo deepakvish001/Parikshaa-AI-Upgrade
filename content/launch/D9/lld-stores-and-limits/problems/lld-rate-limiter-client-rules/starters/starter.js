@@ -18,6 +18,7 @@ class FixedWindow extends Rule {
     return new Meter();
   }
 }
+
 class SlidingLog extends Rule {
   constructor(limit, length) {
     super();
@@ -26,6 +27,7 @@ class SlidingLog extends Rule {
     return new Meter();
   }
 }
+
 class TokenBucket extends Rule {
   constructor(size, every) {
     super();
@@ -34,6 +36,7 @@ class TokenBucket extends Rule {
     return new Meter();
   }
 }
+
 class RateLimiter {
   constructor(defaultRule) {}
   allow(client, now) {

@@ -24,6 +24,7 @@ public:
     bool remove(const string& key) override { return false; }
     vector<string> keys() const override { return {}; }
 };
+
 class FileStore : public Store {
 public:
     explicit FileStore(LineFile& file) {}

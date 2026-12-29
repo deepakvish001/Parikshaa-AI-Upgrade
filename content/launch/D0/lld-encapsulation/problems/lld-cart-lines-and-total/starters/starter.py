@@ -6,14 +6,19 @@ class Line:
 class Cart:
     def __init__(self):
         pass  # TODO
+
     def add(self, name, price, quantity):
         return False
+
     def change(self, name, quantity):
         return False
+
     def remove(self, name):
         return False
+
     def total(self):
         return 0
+
     def lines(self):
         return []
 

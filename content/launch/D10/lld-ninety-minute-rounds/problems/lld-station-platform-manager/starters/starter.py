@@ -6,20 +6,28 @@ class Listener:
 class Station:
     def __init__(self, gap):
         pass  # TODO
+
     def add_platform(self, name, coaches):
         return False
+
     def add_listener(self, listener):
         pass
+
     def plan(self, train, coaches, arrival, departure):
         return ""
+
     def delay(self, train, minutes):
         return ""
+
     def cancel(self, train):
         return False
+
     def platform_of(self, train):
         return ""
+
     def board(self, platform):
         return []
+
     def conflicts(self, platform, arrival, departure):
         return []
 

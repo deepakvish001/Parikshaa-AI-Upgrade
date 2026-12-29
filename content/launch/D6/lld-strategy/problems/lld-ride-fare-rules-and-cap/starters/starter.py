@@ -16,42 +16,64 @@ class Condition:
 class PerKm(Fare):
     def __init__(self, base, per_km):
         pass  # TODO
+
     def price(self, ride):
         return 0
+
+
 class PerMinute(Fare):
     def __init__(self, per_minute, least):
         pass
+
     def price(self, ride):
         return 0
+
+
 class Surge(Fare):
     def __init__(self, fare, percent):
         pass
+
     def price(self, ride):
         return 0
+
+
 class Capped(Fare):
     def __init__(self, fare, most):
         pass
+
     def price(self, ride):
         return 0
+
+
 class HoursBetween(Condition):
     def __init__(self, start, end):
         pass
+
     def matches(self, ride):
         return False
+
+
 class LongerThan(Condition):
     def __init__(self, km):
         pass
+
     def matches(self, ride):
         return False
+
+
 class FareDesk:
     def __init__(self, usual):
         pass
+
     def add_rule(self, name, condition, fare):
         pass
+
     def drop_rule(self, name):
         return False
+
     def cap_rule(self, name, most):
         return False
+
     def charge(self, ride):
         return ""
 

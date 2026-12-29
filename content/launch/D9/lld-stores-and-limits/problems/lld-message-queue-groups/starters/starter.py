@@ -16,16 +16,22 @@ class DeadBox:
 class Broker:
     def __init__(self, max_tries, retry_rule, dead_box):
         pass  # TODO
+
     def subscribe(self, topic, group):
         return False
+
     def publish(self, topic, text):
         return 0
+
     def poll(self, topic, group, now):
         return None
+
     def ack(self, topic, group, id):
         return False
+
     def fail(self, topic, group, id, now):
         return False
+
     def pending(self, topic, group):
         return 0
 

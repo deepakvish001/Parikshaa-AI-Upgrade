@@ -3,12 +3,17 @@ import java.util.*;
 
 class TokenCounter {
     static TokenCounter getInstance() { return new TokenCounter(); } // TODO
+
     int nextToken() { return 0; }
+
     int given() { return 0; }
 }
+
 class Desk {
     Desk(String name) {}
+
     String callNext() { return ""; }
+
     int lastToken() { return 0; }
 }
 

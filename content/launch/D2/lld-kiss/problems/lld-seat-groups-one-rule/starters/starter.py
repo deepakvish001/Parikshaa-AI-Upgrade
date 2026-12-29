@@ -1,6 +1,7 @@
 class SeatFinder:
     def __init__(self, lengths):
         self.rows = [[True] * n for n in lengths]
+
     def seat(self, size):
         for r, row in enumerate(self.rows):
             n = len(row)
@@ -29,11 +30,13 @@ class SeatFinder:
                     self.rows[r] = [False] * n
                     return [r + 1, 1, n]
         return []  # TODO
+
     def give_back(self, row, seat):
         if row > len(self.rows) or seat > len(self.rows[row - 1]) or self.rows[row - 1][seat - 1]:
             return False
         self.rows[row - 1][seat - 1] = True
         return True
+
     def free_seats(self):
         return [sum(row) for row in self.rows]
 

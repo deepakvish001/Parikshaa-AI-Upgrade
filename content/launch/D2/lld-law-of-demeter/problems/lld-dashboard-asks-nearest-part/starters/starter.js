@@ -29,6 +29,7 @@ class Task extends Part {
     return 0;
   }
 }
+
 class Member extends Part {
   tasks = [];
   add(part) {
@@ -44,6 +45,7 @@ class Member extends Part {
     return 0;
   }
 }
+
 class Team extends Part {
   members = [];
   add(part) {
@@ -59,6 +61,7 @@ class Team extends Part {
     return 0;
   }
 }
+
 class Project extends Part {
   teams = [];
   constructor(reserve) {
@@ -78,6 +81,7 @@ class Project extends Part {
     return 0;
   }
 }
+
 class Dashboard {
   #projects = new Map();
   watch(name, part) {

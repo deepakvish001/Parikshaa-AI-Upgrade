@@ -11,16 +11,25 @@ interface Rule {
 
 class Field {
     Field(String name, Mediator mediator) {} // TODO
+
     String name() { return ""; }
+
     String value() { return ""; }
+
     boolean enabled() { return false; }
+
     boolean setValue(String value) { return false; }
+
     void setEnabled(boolean on) {}
 }
+
 class Form implements Mediator {
     boolean addField(String name) { return false; }
+
     Field field(String name) { return new Field(name, this); }
+
     boolean addRule(String target, String source, Rule rule) { return false; }
+
     public void changed(String name) {}
 }
 

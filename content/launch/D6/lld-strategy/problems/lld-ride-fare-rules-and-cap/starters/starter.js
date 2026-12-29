@@ -27,6 +27,7 @@ class PerKm extends Fare {
     return 0;
   }
 }
+
 class PerMinute extends Fare {
   constructor(perMinute, least) {
     super();
@@ -35,6 +36,7 @@ class PerMinute extends Fare {
     return 0;
   }
 }
+
 class Surge extends Fare {
   constructor(fare, percent) {
     super();
@@ -43,6 +45,7 @@ class Surge extends Fare {
     return 0;
   }
 }
+
 class Capped extends Fare {
   constructor(fare, most) {
     super();
@@ -51,6 +54,7 @@ class Capped extends Fare {
     return 0;
   }
 }
+
 class HoursBetween extends Condition {
   constructor(start, end) {
     super();
@@ -59,6 +63,7 @@ class HoursBetween extends Condition {
     return false;
   }
 }
+
 class LongerThan extends Condition {
   constructor(km) {
     super();
@@ -67,6 +72,7 @@ class LongerThan extends Condition {
     return false;
   }
 }
+
 class FareDesk {
   constructor(usual) {}
   addRule(name, condition, fare) {}

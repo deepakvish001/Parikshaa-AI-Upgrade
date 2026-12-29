@@ -11,19 +11,28 @@ class LineFormat:
 class PlainFormat(LineFormat):
     def format(self, level, text):
         return ""  # TODO
+
+
 class ShortFormat(LineFormat):
     def format(self, level, text):
         return ""
+
+
 class Logger:
     def attach(self, sink, line_format, least):
         pass
+
     def log(self, level, text):
         return 0
+
+
 class RollingFile(Sink):
     def __init__(self, limit, keep):
         pass
+
     def write(self, line):
         pass
+
     def files(self):
         return []
 

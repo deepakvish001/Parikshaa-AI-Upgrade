@@ -21,15 +21,23 @@ class LineFile {
 
 class MemoryStore implements Store {
     public boolean put(String key, String value) { return false; } // TODO
+
     public String get(String key, String fallback) { return ""; }
+
     public boolean remove(String key) { return false; }
+
     public List<String> keys() { return new ArrayList<>(); }
 }
+
 class FileStore implements Store {
     FileStore(LineFile file) {}
+
     public boolean put(String key, String value) { return false; }
+
     public String get(String key, String fallback) { return ""; }
+
     public boolean remove(String key) { return false; }
+
     public List<String> keys() { return new ArrayList<>(); }
 }
 

@@ -31,12 +31,14 @@ public:
     void run(Page& page) override {}
     void undo(Page& page) override {}
 };
+
 class Erase : public Command {
 public:
     Erase(int at, int count) {}
     void run(Page& page) override {}
     void undo(Page& page) override {}
 };
+
 class Editor {
 public:
     Editor(Page& page, int limit) {}

@@ -7,17 +7,23 @@ interface Validator {
 
 class MinLength implements Validator {
     MinLength(int least) {} // TODO
+
     public String problem(String text) { return ""; }
 }
+
 class OnlyDigits implements Validator {
     public String problem(String text) { return ""; }
 }
+
 class OneOf implements Validator {
     OneOf(List<String> words) {}
+
     public String problem(String text) { return ""; }
 }
+
 class Form {
     void addRule(String field, Validator validator) {}
+
     List<String> check(Map<String, String> values) { return new ArrayList<>(); }
 }
 

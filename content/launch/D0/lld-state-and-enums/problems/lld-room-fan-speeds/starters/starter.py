@@ -11,12 +11,16 @@ class Speed(Enum):
 class Fan:
     def __init__(self):
         pass  # TODO
+
     def speed(self):
         return Speed.OFF
+
     def next(self):
         return False
+
     def previous(self):
         return False
+
     def off(self):
         return False
 

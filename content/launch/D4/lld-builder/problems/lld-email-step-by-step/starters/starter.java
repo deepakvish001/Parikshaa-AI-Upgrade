@@ -21,9 +21,13 @@ class Email {
 
 class EmailBuilder {
     EmailBuilder to(String name) { return this; } // TODO
+
     EmailBuilder cc(String name) { return this; }
+
     EmailBuilder subject(String word) { return this; }
+
     EmailBuilder line(String word) { return this; }
+
     Email build() { return new Email(List.of(), List.of(), "", List.of()); }
 }
 

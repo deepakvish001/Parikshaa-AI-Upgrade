@@ -19,6 +19,7 @@ struct PageServer {
 
 class IndexTitles : public TitleSource {
     shared_ptr<WordIndex> index;
+
 public:
     explicit IndexTitles(shared_ptr<WordIndex> index) : index(move(index)) {}
     vector<string> titles(const string& word, int limit) override {
@@ -27,14 +28,17 @@ public:
         return found;
     }
 };
+
 class ServerTitles : public TitleSource {
 public:
     explicit ServerTitles(shared_ptr<PageServer> server) {} // TODO
     vector<string> titles(const string& word, int limit) override { return {}; }
 };
+
 class SearchBox {
     shared_ptr<TitleSource> source;
     int limit;
+
 public:
     SearchBox(shared_ptr<TitleSource> source, int limit) : source(move(source)), limit(limit) {}
     vector<string> type(const string& word) {

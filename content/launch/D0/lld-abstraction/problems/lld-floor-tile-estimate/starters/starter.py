@@ -10,18 +10,26 @@ class Tile(ABC):
 class SquareTile(Tile):
     def __init__(self, side):
         pass  # TODO
+
     def area(self):
         return 0
+
+
 class RectTile(Tile):
     def __init__(self, length, width):
         pass
+
     def area(self):
         return 0
+
+
 class Estimate:
     def add(self, tile, count):
         pass
+
     def total_area(self):
         return 0
+
     def cost(self, price):
         return 0
 

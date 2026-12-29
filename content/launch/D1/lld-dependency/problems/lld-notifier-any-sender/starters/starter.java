@@ -7,9 +7,13 @@ interface Sender {
 
 class OrderNotifier {
     OrderNotifier(Sender sender) {} // TODO
+
     boolean follow(String order, String person) { return false; }
+
     int change(String order, String status) { return 0; }
+
     int retry() { return 0; }
+
     int waiting() { return 0; }
 }
 

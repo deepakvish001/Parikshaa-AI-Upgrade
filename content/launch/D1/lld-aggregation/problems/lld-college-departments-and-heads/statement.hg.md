@@ -14,3 +14,5 @@
 - `close()` is department ko aur iske neeche ke har department ko band karta hai. Har ek ka head aur teachers chhoot jaate hain; wo log rehte hain aur unke wo ghante khaali ho jaate hain. Phir har ek naye `Department(name)` jaisa hai: upar kuch nahi, neeche kuch nahi.
 
 Alag teachers ke naam hamesha alag hote hain. Tum apne methods bhi jod sakte ho.
+
+Python mein method ka naam `set_head` hai.

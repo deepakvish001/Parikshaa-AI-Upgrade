@@ -21,6 +21,7 @@ class Stay extends Terms {
     return false;
   }
 }
+
 class NowOnly extends Terms {
   mayStart(wanted, available) {
     return false;
@@ -29,6 +30,7 @@ class NowOnly extends Terms {
     return false;
   }
 }
+
 class AllNow extends Terms {
   mayStart(wanted, available) {
     return false;
@@ -37,6 +39,7 @@ class AllNow extends Terms {
     return false;
   }
 }
+
 class OrderBook {
   constructor(tape) {}
   buy(id, price, quantity, terms) {

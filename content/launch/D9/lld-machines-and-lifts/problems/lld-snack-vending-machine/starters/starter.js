@@ -10,6 +10,7 @@ class LargestFirst extends ChangeMaker {
     return []; // TODO
   }
 }
+
 class SnackMachine {
   constructor(changeMaker) {}
   openService() {

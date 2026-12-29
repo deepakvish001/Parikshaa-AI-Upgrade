@@ -17,6 +17,7 @@ public:
     explicit LookBook(shared_ptr<Artist> artist) {} // TODO
     shared_ptr<Look> look(const string& kind, const string& colour) { return nullptr; }
 };
+
 class Board {
 public:
     explicit Board(shared_ptr<LookBook> book) {}

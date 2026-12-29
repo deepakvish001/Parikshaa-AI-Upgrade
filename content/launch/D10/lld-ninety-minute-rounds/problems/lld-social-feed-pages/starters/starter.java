@@ -29,16 +29,27 @@ interface Filter {
 
 class Network {
     boolean join(String name) { return false; } // TODO
+
     boolean follow(String name, String other) { return false; }
+
     boolean unfollow(String name, String other) { return false; }
+
     boolean block(String name, String other) { return false; }
+
     boolean unblock(String name, String other) { return false; }
+
     int post(String name, String text) { return 0; }
+
     boolean editPost(String name, int id, String text) { return false; }
+
     boolean deletePost(String name, int id) { return false; }
+
     boolean hide(String name, int id) { return false; }
+
     boolean addFilter(String name, Filter filter) { return false; }
+
     Page page(String name, int before, int size) { return new Page(new ArrayList<>(), 0); }
+
     int newer(String name, int after) { return 0; }
 }
 

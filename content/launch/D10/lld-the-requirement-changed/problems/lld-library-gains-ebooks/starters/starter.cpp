@@ -16,24 +16,29 @@ struct Item {
 
 class PaperBook : public Item {
     string name;
+
 public:
     int copies;
     PaperBook(const string& title, int copies) : name(title), copies(copies) {}
     string title() const override { return name; }
     shared_ptr<Loan> lend(int day) override { return nullptr; } // TODO: new, today the library does this
 };
+
 class Ebook : public Item {
     string name;
+
 public:
     Ebook(const string& title, int seats, int total) : name(title) {} // new
     string title() const override { return name; }
     shared_ptr<Loan> lend(int day) override { return nullptr; } // new
 };
+
 // Today: every item is a paper book, and the library counts its copies.
 class Library {
     int limit;
     map<string, shared_ptr<PaperBook>> books;
     map<string, vector<pair<string, int>>> dueDays; // member -> (title, due day)
+
 public:
     explicit Library(int limit) : limit(limit) {}
     bool addItem(shared_ptr<Item> item) {

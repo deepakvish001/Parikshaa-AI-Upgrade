@@ -24,11 +24,13 @@ class TextPainter extends Painter {
     return "";
   }
 }
+
 class CodePainter extends Painter {
   row(gap, length) {
     return "";
   }
 }
+
 class Box extends Shape {
   constructor(painter, width, height) {
     super();
@@ -43,6 +45,7 @@ class Box extends Shape {
     return 0;
   }
 }
+
 class Stairs extends Shape {
   constructor(painter, steps) {
     super();

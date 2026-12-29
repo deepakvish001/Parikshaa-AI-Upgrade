@@ -11,10 +11,12 @@ public:
     explicit SplitParser(char separator) {} // TODO
     vector<string> parse(const string& content) const override { return {}; }
 };
+
 class WholeParser : public Parser {
 public:
     vector<string> parse(const string& content) const override { return {}; }
 };
+
 class Importer {
 public:
     virtual ~Importer() = default;
@@ -23,6 +25,7 @@ public:
     int load(const string& fileName, const string& content) { return 0; }
     vector<string> fields(const string& fileName) const { return {}; }
 };
+
 class OfficeImporter : public Importer {
 };
 

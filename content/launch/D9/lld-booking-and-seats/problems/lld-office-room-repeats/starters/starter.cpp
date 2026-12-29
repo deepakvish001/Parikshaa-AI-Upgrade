@@ -10,11 +10,13 @@ class Once : public Repeat {
 public:
     vector<int> days(int first) override { return {}; }
 };
+
 class Every : public Repeat {
 public:
     Every(int gap, int times) {} // TODO
     vector<int> days(int first) override { return {}; }
 };
+
 class RoomBooker {
 public:
     bool addRoom(const string& room) { return false; }

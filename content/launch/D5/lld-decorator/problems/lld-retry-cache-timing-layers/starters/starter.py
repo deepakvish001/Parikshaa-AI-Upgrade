@@ -28,21 +28,31 @@ class Counts:
 class Retry(Service):
     def __init__(self, inner, tries, wait, clock, counts):
         pass  # TODO
+
     def call(self, key):
         return 0
+
+
 class Cache(Service):
     def __init__(self, inner, life, clock, counts):
         pass
+
     def call(self, key):
         return 0
+
+
 class Timing(Service):
     def __init__(self, inner, clock, counts):
         pass
+
     def call(self, key):
         return 0
+
+
 class Client(Service):
     def __init__(self, service, tries, wait, life, clock, counts):
         pass
+
     def call(self, key):
         return 0
 

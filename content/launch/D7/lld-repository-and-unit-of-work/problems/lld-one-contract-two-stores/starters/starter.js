@@ -34,6 +34,7 @@ class MapRepository extends MemberRepository {
     return [];
   }
 }
+
 class LogRepository extends MemberRepository {
   constructor(log) {
     super();
@@ -49,6 +50,7 @@ class LogRepository extends MemberRepository {
     return [];
   }
 }
+
 class RepositoryContract {
   firstBroken(repository) {
     return "";

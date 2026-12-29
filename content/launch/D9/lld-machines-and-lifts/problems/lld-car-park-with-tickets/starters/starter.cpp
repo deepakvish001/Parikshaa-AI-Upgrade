@@ -11,6 +11,7 @@ public:
     HourlyFee(int freeMinutes, const map<string, int>& rates) {} // TODO
     int fee(const string& size, int minutes) const override { return 0; }
 };
+
 class CarPark {
 public:
     explicit CarPark(shared_ptr<FeeRule> feeRule) {}

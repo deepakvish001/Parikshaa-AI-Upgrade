@@ -6,19 +6,28 @@ class Validator:
 class MinLength(Validator):
     def __init__(self, least):
         pass  # TODO
+
     def problem(self, text):
         return ""
+
+
 class OnlyDigits(Validator):
     def problem(self, text):
         return ""
+
+
 class OneOf(Validator):
     def __init__(self, words):
         pass
+
     def problem(self, text):
         return ""
+
+
 class Form:
     def add_rule(self, field, validator):
         pass
+
     def check(self, values):
         return []
 

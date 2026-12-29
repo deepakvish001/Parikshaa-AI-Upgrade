@@ -18,6 +18,7 @@ class SimplePrinter {
     return ""; // this machine cannot fax
   }
 }
+
 class CopyMachine {
   constructor(name) {} // TODO
   printPage(page) {
@@ -30,6 +31,7 @@ class CopyMachine {
     return "";
   }
 }
+
 class OfficeMachine {
   #name;
   #scans = 0;

@@ -12,3 +12,5 @@ The interface `Exhibit` is given: `name()` and `value()`, its value today in rup
 - `closeRoom(name)` closes the room for good and gives back all exhibits in it, whatever their last day. The list is empty if the room is not open.
 
 Both lists hold the **same objects** that `show` got: rooms in order of opening, and in a room in order of coming into it. An exhibit given back may be shown again later. A name of a closed room may be used for a new room.
+
+In Python the methods are `open_room`, `end_day` and `close_room`.

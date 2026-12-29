@@ -7,11 +7,15 @@ interface Packable {
 
 class Item implements Packable {
     Item(long grams) {} // TODO
+
     public long weight() { return 0; }
 }
+
 class Box implements Packable {
     Box(long grams) {}
+
     void put(Packable thing) {}
+
     public long weight() { return 0; }
 }
 

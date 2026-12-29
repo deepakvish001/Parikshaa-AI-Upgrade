@@ -11,15 +11,23 @@ interface Entry {
 
 class Dish implements Entry {
     Dish(String name, int price) {} // TODO
+
     public String name() { return ""; }
+
     public List<String> lines(int depth) { return new ArrayList<>(); }
+
     public Entry find(List<String> path) { return null; }
 }
+
 class Menu implements Entry {
     Menu(String name) {}
+
     boolean add(Entry entry) { return false; }
+
     public String name() { return ""; }
+
     public List<String> lines(int depth) { return new ArrayList<>(); }
+
     public Entry find(List<String> path) { return null; }
 }
 

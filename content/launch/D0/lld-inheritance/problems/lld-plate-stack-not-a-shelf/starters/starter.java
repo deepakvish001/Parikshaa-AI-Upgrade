@@ -17,14 +17,23 @@ class Shelf {
 
 class PlateStack {
     PlateStack(int limit) {} // TODO
+
     boolean push(int plate) { return false; }
+
     boolean pushAll(List<Integer> plates) { return false; }
+
     int pop() { return 0; }
+
     int top() { return 0; }
+
     int size() { return 0; }
+
     int room() { return 0; }
+
     int pushed() { return 0; }
+
     List<Integer> fromTop() { return new ArrayList<>(); }
+
     boolean moveTo(PlateStack other, int count) { return false; }
 }
 

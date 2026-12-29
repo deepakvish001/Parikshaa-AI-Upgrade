@@ -13,18 +13,21 @@ public:
     bool pay(long long amount) override { return false; }
     long long left() const override { return 0; }
 };
+
 class Upi : public PayMethod {
 public:
     Upi(long long balance, long long limit) {}
     bool pay(long long amount) override { return false; }
     long long left() const override { return 0; }
 };
+
 class Khata : public PayMethod {
 public:
     explicit Khata(long long limit) {}
     bool pay(long long amount) override { return false; }
     long long left() const override { return 0; }
 };
+
 class Counter {
 public:
     bool collect(long long amount, PayMethod& method) { return false; }

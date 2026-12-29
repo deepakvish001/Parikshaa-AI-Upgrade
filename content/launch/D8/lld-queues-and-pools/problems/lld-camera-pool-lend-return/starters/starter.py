@@ -8,13 +8,17 @@ from contextlib import contextmanager
 class CameraPool:
     def __init__(self, cameras, cond):
         pass  # TODO
+
     def lend(self, person):
         return ""
+
     def give_back(self, person, camera):
         return False
+
     @contextmanager
     def lent(self, person):
         yield ""
+
     def free(self):
         return []
 

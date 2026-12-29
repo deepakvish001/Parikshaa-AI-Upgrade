@@ -22,13 +22,18 @@ class Step:
 class StockStore(Store):
     def add(self, name, amount):
         return False  # TODO
+
     def read(self, name):
         return None
+
     def write(self, snapshot, amount):
         return False
+
+
 class StockEditor:
     def __init__(self, store, tries):
         pass
+
     def change(self, name, step):
         return ""
 

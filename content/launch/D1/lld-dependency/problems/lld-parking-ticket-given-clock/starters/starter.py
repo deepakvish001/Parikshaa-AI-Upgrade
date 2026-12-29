@@ -6,10 +6,13 @@ class Clock:
 class ParkingTicket:
     def __init__(self, clock):
         pass  # TODO
+
     def fee(self):
         return 0
+
     def pay(self):
         return 0
+
     def leave(self):
         return False
 

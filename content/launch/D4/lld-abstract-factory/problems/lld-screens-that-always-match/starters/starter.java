@@ -19,18 +19,27 @@ interface Theme {
 class LightTheme implements Theme {
     // TODO: also write the classes that the themes make
     public Button makeButton(String label) { return null; }
+
     public Menu makeMenu() { return null; }
 }
+
 class DarkTheme implements Theme {
     public Button makeButton(String label) { return null; }
+
     public Menu makeMenu() { return null; }
 }
+
 class Screen {
     Screen(Theme theme) {}
+
     void addButton(String label) {}
+
     void addMenu() {}
+
     boolean addItem(String item) { return false; }
+
     boolean press(String label) { return false; }
+
     List<String> show() { return new ArrayList<>(); }
 }
 

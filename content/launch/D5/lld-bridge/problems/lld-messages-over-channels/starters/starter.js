@@ -27,6 +27,7 @@ class SmsChannel extends Channel {
     return false;
   }
 }
+
 class MailChannel extends Channel {
   constructor(wire) {
     super();
@@ -35,6 +36,7 @@ class MailChannel extends Channel {
     return false;
   }
 }
+
 class PlainMessage extends Message {
   constructor(channel) {
     super();
@@ -43,6 +45,7 @@ class PlainMessage extends Message {
     return false;
   }
 }
+
 class UrgentMessage extends Message {
   constructor(channel, tries) {
     super();
@@ -51,6 +54,7 @@ class UrgentMessage extends Message {
     return false;
   }
 }
+
 class DigestMessage extends Message {
   constructor(channel, size) {
     super();

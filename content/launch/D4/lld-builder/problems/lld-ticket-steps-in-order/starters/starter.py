@@ -10,19 +10,28 @@ class Ticket:
 class FromStep:
     def leave_from(self, city):
         return ToStep()  # TODO
+
+
 class ToStep:
     def go_to(self, city):
         return DateStep()
+
+
 class DateStep:
     def on_day(self, day):
         return OptionStep()
+
+
 class OptionStep:
     def seat(self, kind):
         return self
+
     def meal(self, kind):
         return self
+
     def passenger(self, name):
         return self
+
     def build(self):
         return Ticket("", "", 0, "", "", [])
 

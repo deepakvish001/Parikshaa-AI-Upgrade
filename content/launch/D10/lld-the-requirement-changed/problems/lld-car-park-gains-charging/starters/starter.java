@@ -8,13 +8,17 @@ interface Pass {
 
 class PeriodPass implements Pass {
     PeriodPass(int first, int last) {} // TODO: a pass for some days
+
     public int minutesToPay(int from, int to) { return to - from; }
+
     public void stayed(int from, int to) {}
 }
 
 class MinutesPass implements Pass {
     MinutesPass(int minutes) {} // new: a pass with prepaid minutes
+
     public int minutesToPay(int from, int to) { return to - from; }
+
     public void stayed(int from, int to) {}
 }
 
@@ -22,17 +26,20 @@ class CarPark {
     int rate;
     String[] plates; // slot -> plate, slot 0 is not used
     int[] since;
+
     CarPark(int slots, List<Integer> charging, int rate, int unitPrice) {
         this.rate = rate;
         this.plates = new String[slots + 1];
         this.since = new int[slots + 1];
     }
+
     int slotOf(String plate) {
         for (int slot = 1; slot < plates.length; slot++) {
             if (plate.equals(plates[slot])) return slot;
         }
         return 0;
     }
+
     int enter(String plate, boolean needsCharger, int now) {
         if (slotOf(plate) != 0) return 0;
         for (int slot = 1; slot < plates.length; slot++) {
@@ -44,8 +51,11 @@ class CarPark {
         }
         return 0;
     }
+
     boolean charge(String plate, int units) { return false; } // new
+
     void setPass(String plate, Pass pass) {} // new
+
     int fee(String plate, int now) {
         int slot = slotOf(plate);
         if (slot == 0) return -1;
@@ -54,6 +64,7 @@ class CarPark {
         if (minutes % 60 > 0) hours++;
         return hours * rate;
     }
+
     int leave(String plate, int now) {
         int slot = slotOf(plate);
         if (slot == 0) return -1;
@@ -63,6 +74,7 @@ class CarPark {
         plates[slot] = null;
         return hours * rate;
     }
+
     List<Integer> free() {
         List<Integer> out = new ArrayList<>();
         for (int slot = 1; slot < plates.length; slot++) {

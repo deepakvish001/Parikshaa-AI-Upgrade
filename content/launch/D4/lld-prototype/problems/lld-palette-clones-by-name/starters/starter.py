@@ -12,28 +12,41 @@ class Widget:
 class Button(Widget):
     def __init__(self, label, width):
         pass  # TODO
+
     def clone(self):
         return None
+
     def resize(self, width):
         pass
+
     def show(self):
         return ""
+
+
 class Slider(Widget):
     def __init__(self, low, high, width):
         pass  # TODO
+
     def clone(self):
         return None
+
     def resize(self, width):
         pass
+
     def show(self):
         return ""
+
+
 class Palette:
     def save(self, name, widget):
         pass  # TODO
+
     def create(self, name):
         return None
+
     def remove(self, name):
         return False
+
     def names(self):
         return []
 

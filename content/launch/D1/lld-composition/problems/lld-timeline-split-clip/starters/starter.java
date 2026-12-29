@@ -15,28 +15,47 @@ interface Effect {
 
 class Steady implements Effect {
     Steady(long begin, long end, long level) {} // TODO
+
     public long begin() { return 0; }
+
     public long end() { return 0; }
+
     public long levelAt(long second) { return 0; }
+
     public void raise(long by) {}
+
     public Effect piece(long from, long to) { return null; }
 }
+
 class Fade implements Effect {
     Fade(long begin, long end, long level, long step) {}
+
     public long begin() { return 0; }
+
     public long end() { return 0; }
+
     public long levelAt(long second) { return 0; }
+
     public void raise(long by) {}
+
     public Effect piece(long from, long to) { return null; }
 }
+
 class Timeline {
     boolean addClip(String name, long length) { return false; }
+
     boolean addEffect(String clip, Effect effect) { return false; }
+
     boolean split(String name, long at, String second) { return false; }
+
     boolean boost(String name, long by) { return false; }
+
     boolean remove(String name) { return false; }
+
     long levelAt(long second) { return 0; }
+
     List<String> clips() { return new ArrayList<>(); }
+
     List<String> effects(String name) { return new ArrayList<>(); }
 }
 

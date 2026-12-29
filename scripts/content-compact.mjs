@@ -214,7 +214,8 @@ export function split(lang, code, where) {
       if (open) bad(`${where}: "${mark}>" inside an open part`);
       open = true;
       parts++;
-      for (const stub of start[2].split(" ~ ")) if (stub.trim() !== "") starter.push(start[1] + stub.trimEnd());
+      // An empty line between two classes of a stub stays: the starter is read by a learner.
+      if (start[2].trim() !== "") for (const stub of start[2].split(" ~ ")) starter.push(stub.trim() === "" ? "" : start[1] + stub.trimEnd());
       continue;
     }
     if (new RegExp(`^\\s*${mark}<\\s*$`).test(text)) {

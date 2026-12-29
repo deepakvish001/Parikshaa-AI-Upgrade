@@ -11,13 +11,18 @@ class Display:
 class Screen(Display):
     def update(self, changes):
         pass  # TODO
+
     def lines(self):
         return []
+
+
 class Station:
     def subscribe(self, display, parts):
         pass
+
     def unsubscribe(self, display, parts):
         pass
+
     def measure(self, readings):
         return 0
 

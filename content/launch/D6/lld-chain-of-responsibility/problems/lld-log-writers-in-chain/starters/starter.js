@@ -20,6 +20,7 @@ class LogHandler {
     return false;
   }
 }
+
 class AreaLogger extends LogHandler {
   constructor(area, level, page, last) {
     super();

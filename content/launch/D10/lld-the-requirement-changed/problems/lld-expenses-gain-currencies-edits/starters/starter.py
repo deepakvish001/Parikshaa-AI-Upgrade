@@ -6,10 +6,14 @@ class Rates:
 class RateTable(Rates):
     def set_rate(self, currency, day, rate):
         pass  # TODO: new, the rates from a day on
+
     def rate_on(self, currency, day):
         return 1
+
+
 class ExpenseBook:
     """Today: every expense is in rupees, and nothing is ever corrected."""
+
     def __init__(self, people, rates):
         self.people = people
         self.rates = rates  # new: not used yet
@@ -17,6 +21,7 @@ class ExpenseBook:
         for person in people:
             self.balance[person] = 0
         self.ids = set()
+
     def add(self, id, day, payer, amount, currency, sharers):
         if id in self.ids:
             return False
@@ -29,12 +34,16 @@ class ExpenseBook:
             if i < extra:
                 self.balance[person] -= 1
         return True
+
     def balances(self, day):
         return [self.balance[person] for person in self.people]
+
     def edit(self, id, day, amount, sharers):
         return False  # new
+
     def remove(self, id):
         return False  # new
+
     def history(self, id):
         return []  # new
 

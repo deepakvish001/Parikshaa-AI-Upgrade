@@ -13,39 +13,65 @@ interface PlayerState {
 
 class StoppedState implements PlayerState {
     public String name() { return "stopped"; }
+
     public void press(Player player) {} // TODO: the buttons of every state, and the player
+
     public void skip(Player player) {}
+
     public void hold(Player player) {}
 }
+
 class PlayingState implements PlayerState {
     public String name() { return "playing"; }
+
     public void press(Player player) {}
+
     public void skip(Player player) {}
+
     public void hold(Player player) {}
 }
+
 class PausedState implements PlayerState {
     public String name() { return "paused"; }
+
     public void press(Player player) {}
+
     public void skip(Player player) {}
+
     public void hold(Player player) {}
 }
+
 class HeldState implements PlayerState {
     HeldState(PlayerState before) {}
+
     public String name() { return "held"; }
+
     public void press(Player player) {}
+
     public void skip(Player player) {}
+
     public void hold(Player player) {}
 }
+
 class Player {
     Player(int tracks) {}
+
     void press() {}
+
     void skip() {}
+
     void hold() {}
+
     int tracks() { return 0; }
+
     int track() { return 0; }
+
     void setTrack(int number) {}
+
     PlayerState state() { return null; }
+
     void setState(PlayerState state) {}
+
     String show() { return ""; }
 }
 

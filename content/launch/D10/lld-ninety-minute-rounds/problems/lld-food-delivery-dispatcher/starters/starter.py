@@ -11,26 +11,38 @@ class Log:
 class Nearest(RiderRule):
     def cost(self, steps, done):
         return 0  # TODO
+
+
 class FewestDone(RiderRule):
     def cost(self, steps, done):
         return 0
+
+
 class Dispatcher:
     def __init__(self, rule, log):
         pass
+
     def add_rider(self, rider, x, y):
         return False
+
     def order(self, id, from_x, from_y, to_x, to_y):
         return ""
+
     def delivered(self, id):
         return False
+
     def cancel(self, id):
         return False
+
     def rest(self, rider):
         return False
+
     def back(self, rider):
         return False
+
     def set_rule(self, rule):
         pass
+
     def status(self, id):
         return ""
 

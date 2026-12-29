@@ -7,6 +7,7 @@ import threading
 class Pipeline:
     def __init__(self, stages, room):
         pass  # TODO
+
     def run(self, items):
         return []
 

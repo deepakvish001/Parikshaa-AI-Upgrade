@@ -27,24 +27,28 @@ public:
     bool accepts(const Kit& kit) const override { return false; }
     void lift(Kit& kit) const override {}
 };
+
 class AtMost : public Rule {
 public:
     AtMost(const string& field, int n) {}
     bool accepts(const Kit& kit) const override { return false; }
     void lift(Kit& kit) const override {}
 };
+
 class Every : public Rule {
 public:
     Every(const vector<shared_ptr<Rule>>& rules) {}
     bool accepts(const Kit& kit) const override { return false; }
     void lift(Kit& kit) const override {}
 };
+
 class When : public Rule {
 public:
     When(const string& field, int n, shared_ptr<Rule> rule) {}
     bool accepts(const Kit& kit) const override { return false; }
     void lift(Kit& kit) const override {}
 };
+
 class KitDesk {
 public:
     KitDesk(shared_ptr<Rule> rule) {}

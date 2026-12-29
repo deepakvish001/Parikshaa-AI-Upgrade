@@ -11,6 +11,7 @@ public:
     DailyFine(int perDay, int cap) {} // TODO
     int fine(int daysLate) const override { return 0; }
 };
+
 class Library {
 public:
     Library(shared_ptr<FinePolicy> policy, int loanDays, int limit) {}

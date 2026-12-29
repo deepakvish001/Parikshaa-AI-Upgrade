@@ -23,3 +23,5 @@ Do interfaces diye hue hain: `DeliveryFee` jisme `fee(food, km)` hai, aur `Refun
 - `earned()`: saare bills minus saare refunds.
 
 Anjaan number ko galat stage ki tarah hi mana kiya jaata hai. Python mein: `set_dish`, `add_to_cart`, `pick_up` waghairah.
+
+Python mein methods ke naam `remove_dish`, `add_restaurant`, `add_rider`, `set_fee`, `set_rule`, `cart_total` aur `clear_cart` hain.

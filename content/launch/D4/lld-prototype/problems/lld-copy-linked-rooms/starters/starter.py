@@ -18,16 +18,23 @@ class Part:
 class Room(Part):
     def __init__(self, name):
         pass  # TODO
+
     def label(self):
         return ""
+
     def rename(self, name):
         pass
+
     def links(self):
         return []
+
     def link(self, part):
         pass
+
     def blank(self):
         return None
+
+
 class Copier:
     def copy(self, part):
         return None  # TODO

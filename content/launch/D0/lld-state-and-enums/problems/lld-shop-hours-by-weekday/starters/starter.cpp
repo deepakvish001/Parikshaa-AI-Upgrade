@@ -4,6 +4,7 @@ using namespace std;
 class Day {
     string label;
     explicit Day(string label) : label(label) {} // TODO: give each day its hours
+
 public:
     static const vector<Day>& all() {
         static const vector<Day> days = {Day("MON"), Day("TUE"), Day("WED"), Day("THU"), Day("FRI"), Day("SAT"), Day("SUN")};
@@ -16,6 +17,7 @@ public:
     bool isOpenAt(int hour) const { return false; }
     const Day& next() const { return *this; }
 };
+
 class Shop {
 public:
     void holiday(const Day& day) {}

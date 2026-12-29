@@ -19,11 +19,15 @@ interface Source {
 
 class CatalogueWalk {
     String peek() { return "end"; } // TODO
+
     String next() { return "end"; }
+
     boolean resume() { return false; }
 }
+
 class Catalogue {
     Catalogue(Source source) {} // TODO
+
     CatalogueWalk walk(int limit) { return new CatalogueWalk(); }
 }
 

@@ -15,25 +15,36 @@ class Unit:
 class Person(Unit):
     def __init__(self, pay, most):
         pass  # TODO
+
     def cost(self):
         return 0
+
     def raise_cost(self, percent):
         return 0
+
     def can_raise(self, percent):
         return False
+
     def give_raise(self, percent):
         return False
+
+
 class Team(Unit):
     def __init__(self, budget):
         pass
+
     def add(self, unit):
         return False
+
     def cost(self):
         return 0
+
     def raise_cost(self, percent):
         return 0
+
     def can_raise(self, percent):
         return False
+
     def give_raise(self, percent):
         return False
 

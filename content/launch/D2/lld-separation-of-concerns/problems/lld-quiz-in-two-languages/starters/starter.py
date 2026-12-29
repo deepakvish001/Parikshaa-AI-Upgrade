@@ -16,6 +16,7 @@ class OldQuiz:
         self.key, self.lives = key, lives
         self.at = self.score = 0
         self.last = ""
+
     def answer(self, letter):
         if self.at == len(self.key) or self.lives == 0:
             return f"the quiz is over, score {self.score}"
@@ -30,14 +31,21 @@ class OldQuiz:
         if self.at == len(self.key) or self.lives == 0:
             self.last += f" - the end, score {self.score}"
         return self.last
+
+
 class Quiz:
     def __init__(self, key, lives):
         pass  # TODO
+
     def answer(self, letter):
         return Result("closed", 0, 0, 0, True)
+
+
 class EnglishPresenter(Presenter):
     def show(self, result):
         return ""
+
+
 class HinglishPresenter(Presenter):
     def show(self, result):
         return ""

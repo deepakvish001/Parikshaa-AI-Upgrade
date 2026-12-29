@@ -11,18 +11,27 @@ interface Maker {
 
 class PluginRegistry {
     boolean register(String name, Maker maker) { return false; } // TODO
+
     boolean unregister(String name) { return false; }
+
     Plugin create(String name, int setting) { return null; }
+
     List<String> names() { return new ArrayList<>(); }
 }
+
 class RunningTotal implements Plugin {
     RunningTotal(int start) {}
+
     public long handle(int number) { return 0; }
+
     static boolean install(PluginRegistry registry) { return false; }
 }
+
 class UpperLimit implements Plugin {
     UpperLimit(int limit) {}
+
     public long handle(int number) { return 0; }
+
     static boolean install(PluginRegistry registry) { return false; }
 }
 

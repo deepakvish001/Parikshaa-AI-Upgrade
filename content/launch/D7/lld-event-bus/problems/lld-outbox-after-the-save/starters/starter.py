@@ -11,25 +11,36 @@ class Listener:
 class Store:
     def __init__(self, sender):
         pass  # TODO
+
     def begin(self):
         return False
+
     def set(self, key, value):
         return False
+
     def note(self, text):
         return False
+
     def save(self):
         return False
+
     def cancel(self):
         return False
+
     def get(self, key):
         return 0
+
     def deliver(self):
         return 0
+
     def waiting(self):
         return []
+
+
 class Inbox:
     def __init__(self, listener):
         pass
+
     def receive(self, id, text):
         return False
 

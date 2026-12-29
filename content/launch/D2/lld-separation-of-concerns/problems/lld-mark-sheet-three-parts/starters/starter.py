@@ -14,23 +14,35 @@ def old_mark_sheet(row):
             result = "fail"
     percent = total // (len(words) - 1)
     return f"{words[0]} total {total} percent {percent} {result}"
+
+
 class MarkSheet:
     def __init__(self, name, marks):
         pass  # TODO
+
     def name(self):
         return ""
+
     def total(self):
         return 0
+
     def percent(self):
         return 0
+
     def passed(self):
         return False
+
+
 class SheetReader:
     def read(self, row):
         return MarkSheet("", [])
+
+
 class LongPrinter(SheetPrinter):
     def show(self, sheet):
         return ""
+
+
 class ShortPrinter(SheetPrinter):
     def show(self, sheet):
         return ""

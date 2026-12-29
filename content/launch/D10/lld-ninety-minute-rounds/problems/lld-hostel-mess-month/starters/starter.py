@@ -6,26 +6,37 @@ class Plan:
 class Mess:
     def __init__(self, days, least):
         pass  # TODO
+
     def add_dish(self, dish, price):
         return False
+
     def set_price(self, dish, price):
         return False
+
     def join(self, student, plan):
         return False
+
     def set_menu(self, day, dish):
         return False
+
     def vote(self, student, day, dish):
         return False
+
     def close_vote(self, day):
         return ""
+
     def apply_leave(self, student, first, last):
         return ""
+
     def come_back(self, student):
         return False
+
     def end_day(self):
         return 0
+
     def sheet(self, student):
         return []
+
     def bill(self, student):
         return 0
 

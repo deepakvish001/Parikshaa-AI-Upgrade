@@ -36,39 +36,58 @@ class ForwardMessage:
 class Inbox:
     def add(self, message):
         pass  # TODO
+
     def visit(self, visitor):
         pass
+
+
 class CountVisitor(MessageVisitor):
     def visit_text(self, message):
         pass
+
     def visit_voice(self, message):
         pass
+
     def visit_forward(self, message):
         pass
+
     def texts(self):
         return 0
+
     def voices(self):
         return 0
+
     def forwards(self):
         return 0
+
+
 class SearchVisitor(MessageVisitor):
     def __init__(self, word):
         pass
+
     def visit_text(self, message):
         pass
+
     def visit_voice(self, message):
         pass
+
     def visit_forward(self, message):
         pass
+
     def found(self):
         return []
+
+
 class ExportVisitor(MessageVisitor):
     def visit_text(self, message):
         pass
+
     def visit_voice(self, message):
         pass
+
     def visit_forward(self, message):
         pass
+
     def lines(self):
         return []
 

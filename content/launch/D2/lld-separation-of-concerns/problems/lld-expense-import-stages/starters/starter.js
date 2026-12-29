@@ -46,6 +46,7 @@ class RowParser {
     return Parsed.bad("columns"); // TODO
   }
 }
+
 class LimitCheck extends Check {
   constructor(most) {
     super();
@@ -54,6 +55,7 @@ class LimitCheck extends Check {
     return "";
   }
 }
+
 class LineReport extends Report {
   saved(row, expense) {}
   failed(row, stage, why) {}
@@ -64,6 +66,7 @@ class LineReport extends Report {
     return "";
   }
 }
+
 class Importer {
   #store;
   #report;

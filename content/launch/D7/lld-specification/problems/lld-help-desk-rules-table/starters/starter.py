@@ -17,10 +17,13 @@ class Operator:
 class RuleTable:
     def __init__(self):
         pass  # TODO
+
     def add_operator(self, word, operator):
         pass
+
     def load(self, text):
         return ""
+
     def decide(self, ticket):
         return ""
 

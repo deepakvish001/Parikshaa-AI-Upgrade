@@ -15,14 +15,17 @@ class Fastest : public RouteChoice {
 public:
     Route pick(vector<Route>& routes) const override { return {}; } // TODO
 };
+
 class Cheapest : public RouteChoice {
 public:
     Route pick(vector<Route>& routes) const override { return {}; }
 };
+
 class FewestChanges : public RouteChoice {
 public:
     Route pick(vector<Route>& routes) const override { return {}; }
 };
+
 class Planner {
 public:
     explicit Planner(shared_ptr<RouteChoice> choice) {}

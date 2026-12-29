@@ -12,21 +12,31 @@ class Table:
 class MatchDay:
     def __init__(self, table):
         pass  # TODO
+
     def play(self, home, away, goals):
         return ""
+
     def win_points(self):
         raise NotImplementedError
+
     def may_start(self, home, away):
         return True
+
     def may_go_on(self, part, home_goals, away_goals):
         return True
+
     def accepts(self, home_goals, away_goals):
         return True
+
     def announce(self, result):
         pass
+
+
 class LeagueDay(MatchDay):
     def win_points(self):
         return 0
+
+
 class KnockoutDay(MatchDay):
     def win_points(self):
         return 0

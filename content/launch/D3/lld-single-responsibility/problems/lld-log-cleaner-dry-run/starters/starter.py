@@ -11,20 +11,29 @@ class Remover:
 class LogChooser:
     def __init__(self, days, keep):
         self.days, self.keep = days, keep
+
     def choose(self, files):
         return []  # TODO: the choosing belongs here
+
+
 class DryRemover(Remover):
     def remove(self, file):
         return False
+
+
 class CleanReport:
     def __init__(self, words):
         self._words = words
+
     def text(self):
         return self._words
+
+
 # The old cleaner: one loop that chooses, removes and reports.
 class LogCleaner:
     def __init__(self, chooser):
         self._chooser = chooser
+
     def run(self, files, remover):
         removed, freed, failed = 0, 0, ""
         for file in files:

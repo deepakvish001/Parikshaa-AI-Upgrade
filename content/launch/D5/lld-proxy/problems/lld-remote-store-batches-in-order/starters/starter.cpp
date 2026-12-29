@@ -31,6 +31,7 @@ public:
     bool ready() const override { return false; } // TODO
     string value() override { return ""; }
 };
+
 class BatchedStore : public Store {
 public:
     BatchedStore(shared_ptr<Remote> remote, int maxBatch) {}

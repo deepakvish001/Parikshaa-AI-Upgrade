@@ -1,25 +1,37 @@
 class Build:
     def run(self):
         return ""  # TODO
+
     def skips(self, step):
         return False
+
     def fetch(self):
         pass
+
     def compile(self):
         raise NotImplementedError
+
     def test(self):
         pass
+
     def pack(self):
         raise NotImplementedError
+
     def clean(self):
         pass
+
+
 class LibraryBuild(Build):
     def __init__(self, log):
         pass
+
     def compile(self):
         pass
+
     def pack(self):
         pass
+
+
 class QuickBuild(LibraryBuild):
     pass
 

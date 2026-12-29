@@ -32,12 +32,15 @@ public:
     map<string, shared_ptr<Question>> questions;
     map<pair<string, string>, int> points; // student and id -> points of the last answer
     map<string, int> totals;               // student -> running total
+
     bool addQuestion(const string& id, shared_ptr<Question> question, int penalty) {
         if (questions.count(id)) return false;
         questions[id] = question; // new: the penalty
         return true;
     }
+
     bool replaceQuestion(const string& id, shared_ptr<Question> question) { return false; } // new
+
     int mark(const Question* question, const string& text) const {
         if (auto one = dynamic_cast<const OneChoice*>(question)) {
             return text == one->right ? one->marks : 0;
@@ -49,6 +52,7 @@ public:
         }
         return 0;
     }
+
     bool answer(const string& student, const string& id, const string& text) {
         if (!questions.count(id)) return false;
         int got = mark(questions[id].get(), text);
@@ -57,11 +61,14 @@ public:
         points[{student, id}] = got;
         return true;
     }
+
     bool clear(const string& student, const string& id) { return false; } // new
+
     int score(const string& student) const {
         auto it = totals.find(student);
         return it == totals.end() ? 0 : it->second;
     }
+
     vector<string> ranking() const {
         vector<string> names;
         for (const auto& entry : totals) names.push_back(entry.first);

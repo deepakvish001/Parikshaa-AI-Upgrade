@@ -23,20 +23,29 @@ class Driver:
 class Report:
     def __init__(self, driver):
         pass  # TODO
+
     def record(self, day, item, amount):
         pass
+
     def rows_between(self, first, last):
         return []
+
     def total_between(self, first, last):
         return 0
+
     def lines(self, first, last):
         raise NotImplementedError
+
+
 class TotalReport(Report):
     def lines(self, first, last):
         return []
+
+
 class TopReport(Report):
     def __init__(self, driver, count):
         super().__init__(driver)
+
     def lines(self, first, last):
         return []
 

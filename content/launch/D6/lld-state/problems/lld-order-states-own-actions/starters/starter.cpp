@@ -20,6 +20,7 @@ public:
     string act(const string& action) { return ""; }
     vector<string> history() const { return {}; }
 };
+
 class PlacedState : public OrderState {
 public:
     string name() const override { return "placed"; }

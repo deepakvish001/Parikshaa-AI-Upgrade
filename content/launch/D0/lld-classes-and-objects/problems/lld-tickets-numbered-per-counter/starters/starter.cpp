@@ -9,6 +9,7 @@ public:
     string label() const { return ""; }
     int number() const { return 0; }
 };
+
 class BookingCounter {
 public:
     explicit BookingCounter(string code) {}

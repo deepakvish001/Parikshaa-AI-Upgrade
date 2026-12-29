@@ -17,10 +17,15 @@ class Note {
 
 class NoteRepository {
     void save(Note note) {} // TODO
+
     Note byId(String id) { return null; }
+
     boolean remove(String id) { return false; }
+
     List<Note> writtenBy(String author) { return new ArrayList<>(); }
+
     List<Note> aboutTopic(String topic) { return new ArrayList<>(); }
+
     List<Note> starredAtLeast(int stars) { return new ArrayList<>(); }
 }
 

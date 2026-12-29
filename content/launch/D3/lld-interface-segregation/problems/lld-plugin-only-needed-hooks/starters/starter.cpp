@@ -30,6 +30,7 @@ class FullPlugin : public Plugin, public StartHook, public SaveHook, public Stop
 protected:
     string myName;
     Log& log;
+
 public:
     FullPlugin(string name, Log& log) : myName(move(name)), log(log) {}
     string name() const override { return myName; }
@@ -37,13 +38,16 @@ public:
     void onSave(const string& file) override {}
     void onStop() override {}
 };
+
 class Greeter : public FullPlugin {
 public:
     using FullPlugin::FullPlugin;
     void onStart() override { log.write(myName + " hello"); }
 };
+
 class SaveCounter : public FullPlugin {
     int saves = 0;
+
 public:
     using FullPlugin::FullPlugin;
     void onSave(const string& file) override { saves++; }
@@ -52,9 +56,11 @@ public:
         saves = 0;
     }
 };
+
 class PluginHost {
     vector<shared_ptr<FullPlugin>> plugins;
     bool running = false;
+
 public:
     bool add(shared_ptr<Plugin> plugin) {
         auto full = dynamic_pointer_cast<FullPlugin>(plugin);

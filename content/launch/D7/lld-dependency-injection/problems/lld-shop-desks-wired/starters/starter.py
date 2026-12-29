@@ -18,13 +18,19 @@ class Shop:
 class OrderDesk:
     def __init__(self, catalog, ledger, messenger):
         pass  # TODO
+
     def order(self, customer, item, count):
         return 0
+
+
 class RefundDesk:
     def __init__(self, ledger, messenger):
         pass
+
     def refund(self, customer, amount):
         return False
+
+
 def wire_shop(catalog, messenger):
     return Shop(OrderDesk(catalog, Ledger(), messenger), RefundDesk(Ledger(), messenger), Ledger())
 

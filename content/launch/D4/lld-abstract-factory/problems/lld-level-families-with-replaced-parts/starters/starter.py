@@ -36,45 +36,67 @@ class WorldKit:
 class ForestKit(WorldKit):
     def make_enemy(self):
         return None  # TODO: also write the enemies, grounds and prizes
+
     def make_ground(self):
         return None
+
     def make_prize(self):
         return None
+
+
 class SnowKit(WorldKit):
     def make_enemy(self):
         return None
+
     def make_ground(self):
         return None
+
     def make_prize(self):
         return None
+
+
 class LevelKit(WorldKit):
     def __init__(self, parent):
         pass
+
     def make_enemy(self):
         return None
+
     def make_ground(self):
         return None
+
     def make_prize(self):
         return None
+
     def replace_enemy(self, kit):
         pass
+
     def replace_ground(self, kit):
         pass
+
     def replace_prize(self, kit):
         pass
+
     def restore_enemy(self):
         pass
+
     def restore_ground(self):
         pass
+
     def restore_prize(self):
         pass
+
+
 class Room:
     def __init__(self, kit):
         pass
+
     def look(self):
         return []
+
     def hit(self, damage):
         return ""
+
     def coins(self):
         return 0
 

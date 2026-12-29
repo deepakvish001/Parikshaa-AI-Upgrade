@@ -11,17 +11,25 @@ interface Plugin {
 
 class NoPlugin implements Plugin {
     public String name() { return ""; } // TODO
+
     public int change(int amount) { return 0; }
+
     public void told(int paid) {}
 }
+
 class Slot {
     Plugin put(Plugin plugin) { return new NoPlugin(); }
+
     Plugin take() { return new NoPlugin(); }
+
     Plugin current() { return new NoPlugin(); }
 }
+
 class Till {
     Till(Slot slot) {}
+
     int sell(int amount) { return 0; }
+
     int takings() { return 0; }
 }
 

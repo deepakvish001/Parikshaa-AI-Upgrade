@@ -2,10 +2,13 @@
 class Container:
     def put(self, name, maker):
         return False  # TODO
+
     def get(self, name):
         return None
+
     def has(self, name):
         return False
+
     def names(self):
         return []
 

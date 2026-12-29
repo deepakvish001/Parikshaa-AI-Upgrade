@@ -7,6 +7,7 @@ class OneChoice(Question):
     def __init__(self, marks, right):
         self.marks = marks
         self.right = right
+
     def points_for(self, text):
         return 0  # TODO: the marking still sits in Quiz.mark
 
@@ -16,6 +17,7 @@ class NumberAnswer(Question):
         self.marks = marks
         self.low = low
         self.high = high
+
     def points_for(self, text):
         return 0
 
@@ -23,6 +25,7 @@ class NumberAnswer(Question):
 class ManyChoice(Question):
     def __init__(self, marks, right):
         pass  # new
+
     def points_for(self, text):
         return 0
 
@@ -32,13 +35,16 @@ class Quiz:
         self.questions = {}
         self.points = {}  # (student, id) -> points of the last answer
         self.totals = {}  # student -> running total
+
     def add_question(self, id, question, penalty):
         if id in self.questions:
             return False
         self.questions[id] = question  # new: the penalty
         return True
+
     def replace_question(self, id, question):
         return False  # new
+
     def mark(self, question, text):
         if isinstance(question, OneChoice):
             return question.marks if text == question.right else 0
@@ -46,6 +52,7 @@ class Quiz:
             if text.isdigit() and question.low <= int(text) <= question.high:
                 return question.marks
         return 0
+
     def answer(self, student, id, text):
         if id not in self.questions:
             return False
@@ -54,10 +61,13 @@ class Quiz:
         self.totals[student] = self.totals.get(student, 0) - before + got
         self.points[(student, id)] = got
         return True
+
     def clear(self, student, id):
         return False  # new
+
     def score(self, student):
         return self.totals.get(student, 0)
+
     def ranking(self):
         return sorted(self.totals, key=lambda name: (-self.totals[name], name))
 

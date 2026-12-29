@@ -12,16 +12,19 @@ class StartWith extends HouseRule {
     super(); // TODO
   }
 }
+
 class Bounce extends HouseRule {
   constructor(last) {
     super();
   }
 }
+
 class RollAgain extends HouseRule {
   constructor(number) {
     super();
   }
 }
+
 class Game {
   constructor(last, names) {}
   addJump(start, end) {

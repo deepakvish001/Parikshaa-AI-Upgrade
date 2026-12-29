@@ -7,12 +7,17 @@ interface TaxTable {
 
 class RateTable implements TaxTable {
     void setRate(String category, int percent) {} // TODO
+
     public int rate(String category) { return 0; }
 }
+
 class BillCalculator {
     BillCalculator(TaxTable table) {}
+
     boolean add(String category, int price) { return false; }
+
     int tax() { return 0; }
+
     int total() { return 0; }
 }
 

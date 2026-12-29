@@ -6,18 +6,25 @@ class Board:
 class QueueDesk:
     def __init__(self, board):
         pass  # TODO
+
     def add_department(self, name):
         return False
+
     def arrive(self, department, patient):
         return ""
+
     def emergency(self, patient):
         return False
+
     def move(self, patient, department):
         return ""
+
     def leave(self, patient):
         return False
+
     def call_next(self, department):
         return ""
+
     def waiting(self, department):
         return []
 

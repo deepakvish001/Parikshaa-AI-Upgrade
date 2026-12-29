@@ -33,6 +33,7 @@ class Bell:
 class SchoolMorning:
     def __init__(self, gates, lights, bell, rooms):
         pass  # TODO
+
     def start(self):
         return 0
 

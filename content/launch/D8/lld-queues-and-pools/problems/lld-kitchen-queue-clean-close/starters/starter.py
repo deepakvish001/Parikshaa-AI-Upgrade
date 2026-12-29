@@ -7,10 +7,13 @@ from collections import deque
 class OrderQueue:
     def __init__(self, limit, cond):
         pass  # TODO
+
     def put(self, order):
         return False
+
     def take(self):
         return None
+
     def close(self):
         pass
 

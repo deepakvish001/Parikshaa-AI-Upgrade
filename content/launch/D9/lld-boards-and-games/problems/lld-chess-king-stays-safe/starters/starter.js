@@ -21,21 +21,25 @@ class King extends Piece {
     return false; // TODO
   }
 }
+
 class Rook extends Piece {
   reaches(squares, row, col, toRow, toCol) {
     return false;
   }
 }
+
 class Bishop extends Piece {
   reaches(squares, row, col, toRow, toCol) {
     return false;
   }
 }
+
 class Knight extends Piece {
   reaches(squares, row, col, toRow, toCol) {
     return false;
   }
 }
+
 class Board extends Squares {
   constructor(size) {
     super();

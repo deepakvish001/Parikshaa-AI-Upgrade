@@ -15,31 +15,47 @@ abstract class Ball {
 
 class Hit extends Ball {
     Hit(int runs) {} // TODO
+
     int teamRuns() { return 0; }
 }
+
 class Wide extends Ball {
     Wide(int ran) {}
+
     int teamRuns() { return 0; }
 }
+
 class NoBall extends Ball {
     NoBall(int runs) {}
+
     int teamRuns() { return 0; }
 }
+
 class Byes extends Ball {
     Byes(int ran) {}
+
     int teamRuns() { return 0; }
 }
+
 class Out extends Ball {
     int teamRuns() { return 0; }
 }
+
 class Innings {
     Innings(List<String> players, int overs, int target) {}
+
     boolean bowl(Ball ball) { return false; }
+
     boolean undo() { return false; }
+
     String result() { return ""; }
+
     String score() { return ""; }
+
     List<String> batting() { return new ArrayList<>(); }
+
     int runsOf(String player) { return 0; }
+
     int extras() { return 0; }
 }
 

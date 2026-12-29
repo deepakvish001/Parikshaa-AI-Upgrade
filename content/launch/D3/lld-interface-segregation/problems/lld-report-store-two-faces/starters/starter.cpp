@@ -19,6 +19,7 @@ class BothRoles : public ReportReader, public ReportWriter {
     vector<string> order;
     map<string, vector<string>> reports;
     map<string, string> authors;
+
 public:
     string author = "-";
     vector<string> titles() const override { return order; }
@@ -44,8 +45,10 @@ public:
         return true;
     }
 };
+
 class ReportStore {
     shared_ptr<BothRoles> all = make_shared<BothRoles>();
+
 public:
     shared_ptr<ReportReader> reader() { return all; }
     shared_ptr<ReportWriter> writer(const string& author) {

@@ -13,10 +13,13 @@ interface Maker {
 
 class Request {
     Part get(String name) { return null; } // TODO
+
     void close() {}
 }
+
 class Container {
     void put(String name, String lifetime, Maker maker) {}
+
     Request openRequest() { return new Request(); }
 }
 

@@ -3,10 +3,13 @@
 class Wiring:
     def provide(self, name, maker):
         pass  # TODO
+
     def wrap(self, name, wrapper):
         pass
+
     def replace(self, name, maker):
         return Wiring()
+
     def build(self, name):
         return None
 

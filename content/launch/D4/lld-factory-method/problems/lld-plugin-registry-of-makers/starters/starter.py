@@ -8,25 +8,36 @@ class Plugin:
 class PluginRegistry:
     def register(self, name, maker):
         return False  # TODO
+
     def unregister(self, name):
         return False
+
     def create(self, name, setting):
         return None
+
     def names(self):
         return []
+
+
 class RunningTotal(Plugin):
     def __init__(self, start):
         pass
+
     def handle(self, number):
         return 0
+
     @staticmethod
     def install(registry):
         return False
+
+
 class UpperLimit(Plugin):
     def __init__(self, limit):
         pass
+
     def handle(self, number):
         return 0
+
     @staticmethod
     def install(registry):
         return False

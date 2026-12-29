@@ -6,22 +6,31 @@ class Walk:
 class Warehouse:
     def __init__(self, walk):
         pass  # TODO
+
     def add_rack(self, rack, room):
         return False
+
     def put_away(self, item, quantity):
         return []
+
     def available(self, item):
         return 0
+
     def reserve(self, order, item, quantity):
         return False
+
     def pick(self, order):
         return []
+
     def cancel(self, order):
         return False
+
     def take_back(self, order, item, quantity, good):
         return ""
+
     def damaged(self, item):
         return 0
+
     def show(self, rack):
         return []
 

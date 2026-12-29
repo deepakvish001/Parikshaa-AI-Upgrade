@@ -11,11 +11,17 @@ interface Feeder {
 
 class CashMachine {
     CashMachine(Feeder feeder, int room, int perSlip, int perDay) {} // TODO
+
     int load(int value, int count) { return 0; }
+
     String withdraw(String card, int amount) { return ""; }
+
     int notesLeft(int value) { return 0; }
+
     int total() { return 0; }
+
     int leftToday(String card) { return 0; }
+
     void newDay() {}
 }
 

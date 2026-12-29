@@ -17,26 +17,39 @@ class Piece:
 class King(Piece):
     def reaches(self, squares, row, col, to_row, to_col):
         return False  # TODO
+
+
 class Rook(Piece):
     def reaches(self, squares, row, col, to_row, to_col):
         return False
+
+
 class Bishop(Piece):
     def reaches(self, squares, row, col, to_row, to_col):
         return False
+
+
 class Knight(Piece):
     def reaches(self, squares, row, col, to_row, to_col):
         return False
+
+
 class Board(Squares):
     def __init__(self, size):
         pass
+
     def is_empty(self, row, col):
         return False
+
     def place(self, piece, row, col):
         return False
+
     def move(self, side, row, col, to_row, to_col):
         return ""
+
     def moves_from(self, row, col):
         return []
+
     def state(self, side):
         return ""
 

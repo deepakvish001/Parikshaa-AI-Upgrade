@@ -21,6 +21,7 @@ struct Output {
 class OldBookings {
     // The old script. It works, but rules, list and sentences are one piece.
     vector<Booking> bookings;
+
 public:
     string book(const string& id, const string& room, int start, int end) {
         if (start >= end) return id + " bad-time";
@@ -40,12 +41,14 @@ public:
         return id + " unknown";
     }
 };
+
 class MemoryStore : public BookingStore {
 public:
     void add(const Booking& booking) override {} // TODO
     void remove(const string& id) override {}
     vector<Booking> all() const override { return {}; }
 };
+
 class BookingDesk {
 public:
     explicit BookingDesk(shared_ptr<BookingStore> store) {}
@@ -54,6 +57,7 @@ public:
     string cancel(const string& id) { return ""; }
     vector<Booking> day(const string& room) const { return {}; }
 };
+
 class BookingScreen {
 public:
     BookingScreen(shared_ptr<BookingDesk> desk, shared_ptr<Output> output) {}

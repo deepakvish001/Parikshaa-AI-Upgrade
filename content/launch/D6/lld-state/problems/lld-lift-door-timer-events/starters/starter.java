@@ -15,12 +15,19 @@ interface Timer {
 
 class LiftDoor {
     LiftDoor(Motor motor, Timer timer, int travel, int hold) {} // TODO: the door, and a class for each state
+
     void call() {}
+
     void close() {}
+
     void block() {}
+
     void clear() {}
+
     void reset() {}
+
     void timeUp(int number) {}
+
     String state() { return ""; }
 }
 

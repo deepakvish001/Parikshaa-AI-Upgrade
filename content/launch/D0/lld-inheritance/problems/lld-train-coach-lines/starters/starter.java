@@ -3,21 +3,30 @@ import java.util.*;
 
 class Coach {
     Coach(String name, int seats) {} // TODO
+
     List<String> describe() { return new ArrayList<>(); }
+
     String card() { return ""; }
+
     boolean change(String key, int value) { return false; }
 }
+
 class SleeperCoach extends Coach {
     SleeperCoach(String name, int seats, int berths) { super(name, seats); }
+
     @Override
     List<String> describe() { return new ArrayList<>(); }
+
     @Override
     boolean change(String key, int value) { return false; }
 }
+
 class AcCoach extends SleeperCoach {
     AcCoach(String name, int seats, int berths, int degrees) { super(name, seats, berths); }
+
     @Override
     List<String> describe() { return new ArrayList<>(); }
+
     @Override
     boolean change(String key, int value) { return false; }
 }

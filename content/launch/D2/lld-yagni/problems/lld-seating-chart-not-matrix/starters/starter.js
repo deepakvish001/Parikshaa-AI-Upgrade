@@ -27,6 +27,7 @@ class Matrix {
     return turned;
   }
 }
+
 class SeatingChart {
   // TODO: one seat for each person, and halls of a million rows
   #seats;

@@ -29,6 +29,7 @@ class DeskAdapter {
     return there;
   }
 }
+
 class RefillClerk {
   constructor(counter, receiver, least) {} // TODO
   refill(item) {

@@ -5,13 +5,21 @@ enum Status { SCHEDULED, PLAYING, EXTRA_TIME, SHOOTOUT, FINISHED, ABANDONED }
 
 class Match {
     Match(String home, String away, boolean knockout) {} // TODO
+
     Status status() { return Status.SCHEDULED; }
+
     List<Status> allowed() { return new ArrayList<>(); }
+
     boolean moveTo(Status status) { return false; }
+
     boolean goal(String team) { return false; }
+
     boolean cancelGoal(String team) { return false; }
+
     String score() { return "0-0"; }
+
     String shootout() { return "0-0"; }
+
     String winner() { return "-"; }
 }
 

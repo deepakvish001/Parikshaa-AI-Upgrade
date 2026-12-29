@@ -17,6 +17,7 @@ class City extends Zoned {
     return this.#zone;
   }
 }
+
 class CityHome extends Zoned {
   constructor(city) {
     super();
@@ -26,6 +27,7 @@ class CityHome extends Zoned {
     return 0; // TODO
   }
 }
+
 class Customer extends Zoned {
   home = null;
   moveTo(home) {
@@ -35,6 +37,7 @@ class Customer extends Zoned {
     return 0;
   }
 }
+
 class Order {
   #buyer;
   #price;

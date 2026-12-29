@@ -16,11 +16,13 @@ public:
     ChoiceQuestion(string right, int marks, int penalty) {} // TODO
     int check(const string& answer) const override { return 0; }
 };
+
 class RangeQuestion : public Question {
 public:
     RangeQuestion(int low, int high, int marks) {}
     int check(const string& answer) const override { return 0; }
 };
+
 class Exam {
 public:
     explicit Exam(const Clock& clock) {}

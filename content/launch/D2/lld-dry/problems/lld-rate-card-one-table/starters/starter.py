@@ -1,8 +1,10 @@
 class RateCard:
     def set_slab(self, upto, fee):
         pass  # TODO
+
     def drop_slab(self, upto):
         return False
+
     def fee(self, weight):
         if weight <= 500:
             return 40
@@ -11,8 +13,10 @@ class RateCard:
         if weight <= 2000:
             return 120
         return -1
+
     def table(self):
         return ["1-500:40", "501-1000:70", "1001-2000:120"]
+
     def heaviest(self, money):
         if money >= 120:
             return 2000

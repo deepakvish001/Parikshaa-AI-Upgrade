@@ -22,34 +22,50 @@ class Desk:
 class Agent(Desk):
     def __init__(self, name, topics, start, end, limit, clock):
         pass  # TODO
+
     def name(self):
         return ""
+
     def offer(self, ticket):
         return False
+
     def finish(self, id):
         return False
+
     def load(self):
         return 0
+
+
 class Waiting(Desk):
     def __init__(self, name):
         pass
+
     def name(self):
         return ""
+
     def offer(self, ticket):
         return False
+
     def finish(self, id):
         return False
+
     def ids(self):
         return []
+
+
 class Router:
     def __init__(self, waiting):
         pass
+
     def add(self, desk):
         pass
+
     def route(self, ticket):
         return ""
+
     def close(self, id):
         return ""
+
     def retry(self):
         return []
 

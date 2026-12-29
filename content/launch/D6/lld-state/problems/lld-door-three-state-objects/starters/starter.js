@@ -21,16 +21,19 @@ class OpenState extends DoorState {
     return ""; // TODO: the name and the allowed actions
   }
 }
+
 class ClosedState extends DoorState {
   name() {
     return "";
   }
 }
+
 class LockedState extends DoorState {
   name() {
     return "";
   }
 }
+
 class Door {
   constructor(start) {}
   open() {

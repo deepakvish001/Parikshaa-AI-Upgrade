@@ -59,14 +59,19 @@ class ChatVendor {
 
 class SmsNotifier implements Notifier {
     SmsNotifier(SmsVendor vendor) {} // TODO
+
     public String send(String to, String text) { return ""; }
 }
+
 class ChatNotifier implements Notifier {
     ChatNotifier(ChatVendor vendor) {}
+
     public String send(String to, String text) { return ""; }
 }
+
 class AlertDesk {
     void addNotifier(Notifier notifier) {}
+
     String alert(String to, String text) { return ""; }
 }
 

@@ -6,18 +6,26 @@ class Desk:
 class Parcel:
     def __init__(self, desk, weight):
         pass  # TODO
+
     def number(self):
         return 0
+
     def charge(self):
         return 0
+
+
 class FragileParcel(Parcel):
     def __init__(self, desk, weight, layers):
         pass
+
     def charge(self):
         return 0
+
+
 class ColdParcel(Parcel):
     def __init__(self, desk, weight, hours):
         pass
+
     def charge(self):
         return 0
 

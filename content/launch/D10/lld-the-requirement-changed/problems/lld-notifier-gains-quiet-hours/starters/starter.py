@@ -11,6 +11,7 @@ class Rule:
 class QuietHours(Rule):
     def __init__(self, frm, to):
         pass  # TODO: messages wait from minute frm to minute to
+
     def release_at(self, now):
         return now
 
@@ -18,6 +19,7 @@ class QuietHours(Rule):
 class DailyDigest(Rule):
     def __init__(self, at):
         pass  # new: messages wait for minute at
+
     def release_at(self, now):
         return now
 
@@ -26,6 +28,7 @@ class Notifier:
     def __init__(self, sender):
         self.sender = sender
         self.topics = {}  # user -> the topics followed
+
     def follow(self, user, topic):
         if user not in self.topics:
             self.topics[user] = set()
@@ -33,19 +36,24 @@ class Notifier:
             return False
         self.topics[user].add(topic)
         return True
+
     def unfollow(self, user, topic):
         if user not in self.topics or topic not in self.topics[user]:
             return False
         self.topics[user].remove(topic)
         return True
+
     def publish(self, now, topic, text, urgent):
         for user in self.topics:
             if topic in self.topics[user]:
                 self.sender.send(user, [text])
+
     def add_rule(self, user, rule):
         pass  # new
+
     def tick(self, now):
         pass  # new
+
     def waiting(self, user):
         return 0  # new
 

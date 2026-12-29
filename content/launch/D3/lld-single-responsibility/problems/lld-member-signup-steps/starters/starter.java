@@ -27,25 +27,36 @@ interface Audit {
 
 class NameRule implements Rule {
     NameRule(int least) {} // TODO
+
     public String problem(Form form) { return ""; }
 }
+
 class AgeRule implements Rule {
     AgeRule(int least, int most) {}
+
     public String problem(Form form) { return ""; }
 }
+
 class MemberBook {
     boolean has(String name) { return false; }
+
     int add(Form form) { return 0; }
+
     int count() { return 0; }
 }
+
 // The old sign-up: rules, members, steps and audit in one place.
 class SignUp {
     private final Audit audit;
     private final List<Form> members = new ArrayList<>();
     private final List<Step> steps = new ArrayList<>();
+
     SignUp(MemberBook book, Audit audit) { this.audit = audit; }
+
     void addRule(Rule rule) {} // the rules are still written into join
+
     void addStep(Step step) { steps.add(step); }
+
     String join(Form form) {
         // rules
         if (form.name.length() < 3) {
@@ -74,6 +85,7 @@ class SignUp {
         for (Step step : steps) step.run(number, form);
         return "member " + number;
     }
+
     int retry() { return 0; }
 }
 

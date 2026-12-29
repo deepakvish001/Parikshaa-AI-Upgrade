@@ -3,18 +3,29 @@ import java.util.*;
 
 class Player {
     Player(String name) {} // TODO
+
     String name() { return ""; }
+
     void score(int n) {}
+
     int goals() { return 0; }
+
     Team team() { return null; }
 }
+
 class Team {
     Team(String name, int places) {}
+
     String name() { return ""; }
+
     boolean sign(Player player) { return false; }
+
     boolean release(Player player) { return false; }
+
     List<String> players() { return new ArrayList<>(); }
+
     int goals() { return 0; }
+
     void disband() {}
 }
 

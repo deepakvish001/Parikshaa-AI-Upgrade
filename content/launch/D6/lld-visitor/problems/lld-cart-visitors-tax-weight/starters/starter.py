@@ -41,33 +41,49 @@ class Lamp(Item):
 class Cart:
     def add(self, item):
         pass
+
     def visit(self, visitor):
         pass
+
+
 class TaxVisitor(Visitor):
     def visit_book(self, book):
         pass
+
     def visit_fruit(self, fruit):
         pass
+
     def visit_lamp(self, lamp):
         pass
+
     def total(self):
         return 0
+
+
 class WeightVisitor(Visitor):
     def visit_book(self, book):
         pass
+
     def visit_fruit(self, fruit):
         pass
+
     def visit_lamp(self, lamp):
         pass
+
     def total(self):
         return 0
+
+
 class LabelVisitor(Visitor):
     def visit_book(self, book):
         pass
+
     def visit_fruit(self, fruit):
         pass
+
     def visit_lamp(self, lamp):
         pass
+
     def labels(self):
         return []
 

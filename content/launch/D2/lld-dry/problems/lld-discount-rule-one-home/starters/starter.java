@@ -7,29 +7,38 @@ interface DiscountRule {
 
 class BulkRule implements DiscountRule {
     BulkRule(long least, long percent) {} // TODO
+
     public long amountOff(long goods) { return 0; }
 }
+
 class Line {
     final String item;
     final long rupees;
+
     Line(String item, long rupees) {
         this.item = item;
         this.rupees = rupees;
     }
 }
+
 class Shop {
     private List<Line> cart = new ArrayList<>();
     private final List<List<Line>> billLines = new ArrayList<>();
     private final List<Long> billPaid = new ArrayList<>();
+
     Shop(DiscountRule rule) {}
+
     void changeRule(DiscountRule rule) {} // the rule is still written into the methods below
+
     void add(String item, long cost, long pieces) { cart.add(new Line(item, cost * pieces)); }
+
     long cartTotal() {
         long goods = 0;
         for (Line line : cart) goods += line.rupees;
         if (goods >= 500) goods -= goods * 10 / 100;
         return goods;
     }
+
     int checkout() {
         if (cart.isEmpty()) return 0;
         long goods = 0;
@@ -40,7 +49,9 @@ class Shop {
         cart = new ArrayList<>();
         return billLines.size();
     }
+
     long paid(int number) { return number <= billPaid.size() ? billPaid.get(number - 1) : 0; }
+
     long refund(int number, String item) {
         if (number > billLines.size()) return 0;
         if (!billLines.get(number - 1).removeIf(line -> line.item.equals(item))) return 0;

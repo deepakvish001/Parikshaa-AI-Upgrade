@@ -18,6 +18,7 @@ class FewPayments extends Planner {
     return []; // TODO
   }
 }
+
 class Group {
   constructor(planner) {}
   join(name) {

@@ -16,28 +16,40 @@ class Filter:
 class Network:
     def __init__(self):
         pass  # TODO
+
     def join(self, name):
         return False
+
     def follow(self, name, other):
         return False
+
     def unfollow(self, name, other):
         return False
+
     def block(self, name, other):
         return False
+
     def unblock(self, name, other):
         return False
+
     def post(self, name, text):
         return 0
+
     def edit_post(self, name, id, text):
         return False
+
     def delete_post(self, name, id):
         return False
+
     def hide(self, name, id):
         return False
+
     def add_filter(self, name, filter):
         return False
+
     def page(self, name, before, size):
         return Page([], 0)
+
     def newer(self, name, after):
         return 0
 

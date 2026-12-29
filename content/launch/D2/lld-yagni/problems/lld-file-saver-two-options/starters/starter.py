@@ -16,6 +16,7 @@ class FileSaver:
         self._header, self._footer = header, footer
         self._upper, self._backup = upper, backup
         self._copies, self._longest = copies, longest
+
     def save(self, name, text):
         path = self._folder + self._separator + name + self._ending
         if self._longest > 0:

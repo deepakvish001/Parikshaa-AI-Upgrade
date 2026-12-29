@@ -1,25 +1,36 @@
 class Doctor:
     def __init__(self, name, limit):
         pass  # TODO
+
     def name(self):
         return ""
+
     def patients(self):
         return []
+
     def accept(self, patient):
         return ""
+
     def release(self, patient):
         return False
+
     def hand_over(self, other):
         return 0
+
+
 class Patient:
     def __init__(self, name):
         pass
+
     def name(self):
         return ""
+
     def doctor(self):
         return None
+
     def move_to(self, doctor):
         return ""
+
     def leave(self):
         return False
 

@@ -12,22 +12,32 @@ class Plugin:
 class NoPlugin(Plugin):
     def name(self):
         return ""  # TODO
+
     def change(self, amount):
         return 0
+
     def told(self, paid):
         pass
+
+
 class Slot:
     def put(self, plugin):
         return NoPlugin()
+
     def take(self):
         return NoPlugin()
+
     def current(self):
         return NoPlugin()
+
+
 class Till:
     def __init__(self, slot):
         pass
+
     def sell(self, amount):
         return 0
+
     def takings(self):
         return 0
 

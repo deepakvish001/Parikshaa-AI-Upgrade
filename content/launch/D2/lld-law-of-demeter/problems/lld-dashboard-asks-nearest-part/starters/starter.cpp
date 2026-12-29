@@ -17,6 +17,7 @@ public:
     int hoursLeft() const override { return 0; }
     int lastDay() const override { return 0; }
 };
+
 class Member : public Part {
 public:
     vector<shared_ptr<Part>> tasks;
@@ -25,6 +26,7 @@ public:
     int hoursLeft() const override { return 0; }
     int lastDay() const override { return 0; }
 };
+
 class Team : public Part {
 public:
     vector<shared_ptr<Part>> members;
@@ -33,6 +35,7 @@ public:
     int hoursLeft() const override { return 0; }
     int lastDay() const override { return 0; }
 };
+
 class Project : public Part {
 public:
     int reserve;
@@ -43,11 +46,13 @@ public:
     int hoursLeft() const override { return 0; }
     int lastDay() const override { return 0; }
 };
+
 class Dashboard {
     struct Numbers {
         int count = 0, hours = 0, day = 0;
     };
     vector<pair<string, shared_ptr<Part>>> projects;
+
     static Numbers numbers(const shared_ptr<Part>& watched) {
         Numbers n;
         auto project = dynamic_pointer_cast<Project>(watched);
@@ -70,6 +75,7 @@ class Dashboard {
         if (n.count) n.hours += project->reserve;
         return n;
     }
+
 public:
     bool watch(const string& name, shared_ptr<Part> part) {
         for (auto& p : projects) if (p.first == name) return false;

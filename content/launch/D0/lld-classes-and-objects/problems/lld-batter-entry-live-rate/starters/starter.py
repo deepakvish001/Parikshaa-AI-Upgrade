@@ -1,20 +1,28 @@
 class BatterEntry:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def add_ball(self, runs):
         pass
+
     def correct_ball(self, number, runs):
         return False
+
     def runs(self):
         return 0
+
     def balls(self):
         return 0
+
     def boundaries(self):
         return 0
+
     def strike_rate(self):
         return 0
+
     def is_faster_than(self, other):
         return False
 

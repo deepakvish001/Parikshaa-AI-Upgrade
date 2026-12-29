@@ -13,6 +13,7 @@ class Ticket {
     return 0;
   }
 }
+
 class BookingCounter {
   constructor(code) {}
   issue(passenger) {

@@ -9,15 +9,21 @@ class Listener:
 class Channel:
     def join(self, listener):
         return False  # TODO
+
     def leave(self, listener):
         return False
+
     def size(self):
         return 0
+
     def say(self, message):
         pass
+
+
 class OnceListener(Listener):
     def __init__(self, channel, inner):
         pass
+
     def hear(self, message):
         pass
 

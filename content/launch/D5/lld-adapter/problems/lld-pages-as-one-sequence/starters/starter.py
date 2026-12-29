@@ -37,10 +37,13 @@ class Rows:
 class PagedRows(PageReader, Rows):
     def __init__(self, server):
         super().__init__(server)  # TODO
+
     def size(self):
         return 0
+
     def get(self, index):
         return ""
+
     def take(self, start, count):
         return []
 

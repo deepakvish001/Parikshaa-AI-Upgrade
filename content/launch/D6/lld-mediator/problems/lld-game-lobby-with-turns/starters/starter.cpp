@@ -26,6 +26,7 @@ public:
     string play(int points) { return ""; }
     string leave() { return ""; }
 };
+
 // The program keeps every guest alive to the end.
 class Lobby : public Table {
 public:

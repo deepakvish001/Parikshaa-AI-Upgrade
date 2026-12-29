@@ -5,6 +5,7 @@ class Request {
   }
   close() {}
 }
+
 class Container {
   put(name, lifetime, maker) {}
   openRequest() {

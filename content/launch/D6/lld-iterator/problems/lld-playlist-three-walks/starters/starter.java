@@ -23,12 +23,17 @@ interface SongWalk {
 
 class PlaylistWalk implements SongWalk {
     public boolean hasNext() { return false; } // TODO
+
     public String next() { return "none"; }
 }
+
 class Playlist {
     void add(Song song) {} // TODO
+
     SongWalk forward() { return new PlaylistWalk(); }
+
     SongWalk backward() { return new PlaylistWalk(); }
+
     SongWalk matching(SongFilter filter) { return new PlaylistWalk(); }
 }
 

@@ -7,21 +7,26 @@ interface Screen {
 
 class Event {
     final String topic, text;
+
     Event(String topic, String text) {
         this.topic = topic;
         this.text = text;
     }
 }
+
 interface Listener {
     void on(Event event);
 }
+
 class EventBus {
     private final Map<String, List<Listener>> listeners = new HashMap<>();
     private final Deque<Event> queue = new ArrayDeque<>();
     private boolean busy = false;
+
     void subscribe(String topic, Listener listener) {
         listeners.computeIfAbsent(topic, t -> new ArrayList<>()).add(listener);
     }
+
     void publish(Event event) {
         queue.add(event);
         if (busy) return;
@@ -33,19 +38,23 @@ class EventBus {
         busy = false;
     }
 }
+
 class Kitchen {
     private static final String[] TOPICS = {"order.new", "order.ready", "order.cancel", "kitchen.clear"};
     private final EventBus bus = new EventBus();
     private final TreeMap<Integer, String> dishes = new TreeMap<>();
     private int last = 0;
+
     Kitchen(Screen screen) {
         for (String topic : TOPICS) bus.subscribe(topic, event -> screen.show(event.text));
     }
+
     int order(String dish) {
         dishes.put(++last, dish);
         bus.publish(new Event("order.new", "new " + last + " " + dish));
         return last;
     }
+
     String ready(int number) {
         if (!dishes.containsKey(number)) return "none";
         String dish = dishes.remove(number);
@@ -53,6 +62,7 @@ class Kitchen {
         if (dishes.isEmpty()) bus.publish(new Event("kitchen.clear", "all clear"));
         return "served"; // TODO: the screen may answer false
     }
+
     String cancel(int number) {
         if (!dishes.containsKey(number)) return "none";
         String dish = dishes.remove(number);
@@ -60,6 +70,7 @@ class Kitchen {
         if (dishes.isEmpty()) bus.publish(new Event("kitchen.clear", "all clear"));
         return "cancelled";
     }
+
     List<Integer> openOrders() { return new ArrayList<>(dishes.keySet()); }
 }
 

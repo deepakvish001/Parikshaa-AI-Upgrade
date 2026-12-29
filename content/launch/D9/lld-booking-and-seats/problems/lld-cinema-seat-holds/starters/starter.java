@@ -7,11 +7,17 @@ interface Till {
 
 class Cinema {
     Cinema(Till till, int holdFor) {} // TODO
+
     boolean addShow(String show) { return false; }
+
     int addSeats(String show, String kind, int price, int count) { return 0; }
+
     int hold(String show, String who, List<Integer> seats, int now) { return 0; }
+
     String pay(int number, int now) { return ""; }
+
     boolean release(int number, int now) { return false; }
+
     List<Integer> free(String show, String kind, int now) { return new ArrayList<>(); }
 }
 

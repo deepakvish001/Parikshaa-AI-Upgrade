@@ -1,18 +1,26 @@
 class Drink:
     def prepare(self, cups):
         return []  # TODO
+
     def brew(self, cups):
         raise NotImplementedError
+
     def finish(self, cups):
         raise NotImplementedError
+
+
 class Tea(Drink):
     def brew(self, cups):
         return ""
+
     def finish(self, cups):
         return ""
+
+
 class Coffee(Drink):
     def brew(self, cups):
         return ""
+
     def finish(self, cups):
         return ""
 

@@ -32,6 +32,7 @@ class Retry extends Service {
     return 0;
   }
 }
+
 class Cache extends Service {
   constructor(inner, life, clock, counts) {
     super();
@@ -40,6 +41,7 @@ class Cache extends Service {
     return 0;
   }
 }
+
 class Timing extends Service {
   constructor(inner, clock, counts) {
     super();
@@ -48,6 +50,7 @@ class Timing extends Service {
     return 0;
   }
 }
+
 class Client extends Service {
   constructor(service, tries, wait, life, clock, counts) {
     super();

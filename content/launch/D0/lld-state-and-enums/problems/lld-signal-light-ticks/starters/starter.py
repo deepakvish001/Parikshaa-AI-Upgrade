@@ -10,12 +10,16 @@ class Colour(Enum):
 class Signal:
     def __init__(self, red, green, yellow):
         pass  # TODO
+
     def colour(self):
         return Colour.RED
+
     def left(self):
         return 0
+
     def tick(self):
         pass
+
     def jump(self, colour):
         pass
 

@@ -38,6 +38,7 @@ class Plane extends Aircraft {
     return "";
   }
 }
+
 class ControlTower extends Tower {
   request(aircraft) {
     return "";

@@ -11,9 +11,13 @@ interface Clock {
 
 class LimitedAnswers implements Answers {
     LimitedAnswers(Answers real, Clock clock, int limit) {} // TODO
+
     public String ask(String user, String question) { return ""; }
+
     int used(String user) { return 0; }
+
     int refused(String user) { return 0; }
+
     List<String> topUsers(int k) { return new ArrayList<>(); }
 }
 

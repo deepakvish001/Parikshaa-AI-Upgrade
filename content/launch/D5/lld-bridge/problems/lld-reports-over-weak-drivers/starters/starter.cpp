@@ -25,11 +25,13 @@ public:
     int totalBetween(int from, int to) { return 0; }
     virtual vector<string> lines(int from, int to) = 0;
 };
+
 class TotalReport : public Report {
 public:
     explicit TotalReport(shared_ptr<Driver> driver) : Report(driver) {}
     vector<string> lines(int from, int to) override { return {}; }
 };
+
 class TopReport : public Report {
 public:
     TopReport(shared_ptr<Driver> driver, int count) : Report(driver) {}

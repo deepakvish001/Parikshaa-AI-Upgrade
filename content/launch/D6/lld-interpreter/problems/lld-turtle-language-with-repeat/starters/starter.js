@@ -22,6 +22,7 @@ class Repeat extends Step {
   }
   run(turtle) {}
 }
+
 class TurtleReader {
   read(text) {
     return new Repeat(0, null);

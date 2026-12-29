@@ -24,6 +24,7 @@ class Patient extends Step {
     return false;
   }
 }
+
 class Saga {
   add(step) {
     return false;

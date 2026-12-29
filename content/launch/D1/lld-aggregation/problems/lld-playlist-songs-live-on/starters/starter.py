@@ -1,19 +1,27 @@
 class Song:
     def __init__(self, title, seconds):
         pass  # TODO
+
     def title(self):
         return ""
+
     def seconds(self):
         return 0
+
     def play(self):
         pass
+
     def plays(self):
         return 0
+
+
 class Playlist:
     def add(self, song):
         pass
+
     def length(self):
         return 0
+
     def play_all(self):
         pass
 

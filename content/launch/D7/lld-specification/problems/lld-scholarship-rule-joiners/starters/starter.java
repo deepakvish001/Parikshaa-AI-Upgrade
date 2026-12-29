@@ -17,18 +17,25 @@ interface Rule {
 
 class AtLeast implements Rule {
     AtLeast(String field, int least) {} // TODO
+
     public boolean passes(Student student) { return false; }
 }
+
 class AllOf implements Rule {
     AllOf(List<Rule> rules) {}
+
     public boolean passes(Student student) { return false; }
 }
+
 class AnyOf implements Rule {
     AnyOf(List<Rule> rules) {}
+
     public boolean passes(Student student) { return false; }
 }
+
 class Not implements Rule {
     Not(Rule rule) {}
+
     public boolean passes(Student student) { return false; }
 }
 

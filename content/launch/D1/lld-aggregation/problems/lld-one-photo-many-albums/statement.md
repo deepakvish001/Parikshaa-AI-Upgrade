@@ -15,3 +15,5 @@ Two photos may have the same caption and are still two photos: compare the objec
 - `setCover(photo)` chooses the cover and returns true; false if the photo is not in this album.
 - `cover()` returns the `Photo` object that was chosen. If none was chosen, or the chosen one was removed since, it is the first photo. It is null (`None` in Python) for an empty album.
 - `copy()` returns a new album with the same photos, order, notes and chosen cover. The photos are the **same objects**, not copies. After that the two albums go their own ways: adding, removing, a note or a cover in one does not touch the other.
+
+In Python the methods are `set_caption`, `set_note` and `set_cover`.

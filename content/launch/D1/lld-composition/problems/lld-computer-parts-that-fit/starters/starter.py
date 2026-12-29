@@ -15,40 +15,59 @@ class Part:
 class Computer:
     def __init__(self, socket, slots, supply):
         pass  # TODO
+
     def socket(self):
         return ""
+
     def slots(self):
         return 0
+
     def add(self, part):
         return ""
+
     def remove(self, name):
         return False
+
     def count_of(self, kind):
         return 0
+
     def power_need(self):
         return 0
+
     def names(self):
         return []
+
+
 class Processor(Part):
     def __init__(self, name, watts, socket):
         pass
+
     def name(self):
         return ""
+
     def kind(self):
         return "processor"
+
     def watts(self):
         return 0
+
     def refusal(self, computer):
         return ""
+
+
 class Memory(Part):
     def __init__(self, name, watts):
         pass
+
     def name(self):
         return ""
+
     def kind(self):
         return "memory"
+
     def watts(self):
         return 0
+
     def refusal(self, computer):
         return ""
 

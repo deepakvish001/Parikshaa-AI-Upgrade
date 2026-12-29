@@ -23,22 +23,34 @@ interface Filter {
 
 class And implements Filter {
     And(Filter left, Filter right) {} // TODO
+
     public boolean matches(Photo photo) { return false; }
+
     public String show() { return ""; }
+
     public int strength() { return 0; }
 }
+
 class Or implements Filter {
     Or(Filter left, Filter right) {}
+
     public boolean matches(Photo photo) { return false; }
+
     public String show() { return ""; }
+
     public int strength() { return 0; }
 }
+
 class Not implements Filter {
     Not(Filter inner) {}
+
     public boolean matches(Photo photo) { return false; }
+
     public String show() { return ""; }
+
     public int strength() { return 0; }
 }
+
 class FilterReader {
     Filter read(String text) { return new Not(null); }
 }

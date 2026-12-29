@@ -29,20 +29,28 @@ class NewAddress:
 class TwoWayAddress(OldAddress, NewAddress):
     def __init__(self, card):
         pass  # TODO
+
     def line1(self):
         return ""
+
     def line2(self):
         return ""
+
     def set_lines(self, line1, line2):
         pass
+
     def house(self):
         return ""
+
     def street(self):
         return ""
+
     def town(self):
         return ""
+
     def pin(self):
         return 0
+
     def change(self, field, value):
         return False
 

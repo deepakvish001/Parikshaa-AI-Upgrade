@@ -25,20 +25,28 @@ class Move(NamedTuple):
 class ExamForm:
     def __init__(self, student):
         pass  # TODO
+
     def set_centre(self, who, centre):
         return Result.WRONG_STATE
+
     def submit(self, who):
         return Result.WRONG_STATE
+
     def correct(self, who, centre):
         return Result.WRONG_STATE
+
     def lock(self, who):
         return Result.WRONG_STATE
+
     def unlock(self, who):
         return Result.WRONG_STATE
+
     def state(self):
         return State.DRAFT
+
     def centre(self):
         return ""
+
     def history(self):
         return []
 

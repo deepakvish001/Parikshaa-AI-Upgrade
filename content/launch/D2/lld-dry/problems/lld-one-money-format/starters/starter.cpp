@@ -10,20 +10,26 @@ class RupeeFormat : public MoneyFormat {
 public:
     string text(long long paise, long long parts) const override { return ""; } // TODO
 };
+
 class Labels {
     static string twoDigits(long long n) { return (n < 10 ? "0" : "") + to_string(n); }
+
 public:
     // the four methods below do not use the format yet
     explicit Labels(shared_ptr<MoneyFormat> format) {}
+
     string shelf(long long paise) const { return "Rs " + to_string(paise / 100) + "." + to_string(paise % 100); }
+
     string pack(long long paise, long long pieces) const {
         long long total = paise * pieces;
         return "Rs " + to_string(total / 100) + "." + twoDigits(total % 100);
     }
+
     string each(long long paise, long long pieces) const {
         long long one = paise / pieces;
         return "Rs " + to_string(one / 100) + "." + twoDigits(one % 100);
     }
+
     string sale(long long paise, long long percent) const {
         long long left = paise - paise * percent / 100;
         return "Rs " + to_string((left + 50) / 100);

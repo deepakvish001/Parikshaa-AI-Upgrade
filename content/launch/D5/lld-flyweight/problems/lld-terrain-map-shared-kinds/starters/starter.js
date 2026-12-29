@@ -28,6 +28,7 @@ class Kinds {
     return null;
   }
 }
+
 class TerrainMap {
   constructor(kinds, rows, cols, name) {}
   set(row, col, name) {

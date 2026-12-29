@@ -10,6 +10,7 @@ class RateTable extends TaxTable {
     return 0;
   }
 }
+
 class BillCalculator {
   constructor(table) {}
   add(category, price) {

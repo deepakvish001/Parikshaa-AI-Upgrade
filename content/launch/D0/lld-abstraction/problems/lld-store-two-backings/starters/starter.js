@@ -37,6 +37,7 @@ class MemoryStore extends Store {
     return [];
   }
 }
+
 class FileStore extends Store {
   constructor(file) {
     super();

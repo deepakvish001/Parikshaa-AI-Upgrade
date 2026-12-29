@@ -17,18 +17,25 @@ interface Rule {
 
 class AtMost implements Rule {
     AtMost(String field, int limit, String reason) {} // TODO
+
     public List<String> reasons(Parcel parcel) { return new ArrayList<>(); }
 }
+
 class Every implements Rule {
     Every(List<Rule> rules) {}
+
     public List<String> reasons(Parcel parcel) { return new ArrayList<>(); }
 }
+
 class OneOf implements Rule {
     OneOf(List<Rule> rules) {}
+
     public List<String> reasons(Parcel parcel) { return new ArrayList<>(); }
 }
+
 class Not implements Rule {
     Not(Rule rule, String reason) {}
+
     public List<String> reasons(Parcel parcel) { return new ArrayList<>(); }
 }
 

@@ -17,11 +17,15 @@ interface Display {
 
 class Screen implements Display {
     public void update(List<Change> changes) {} // TODO
+
     List<String> lines() { return new ArrayList<>(); }
 }
+
 class Station {
     void subscribe(Display display, List<String> parts) {}
+
     void unsubscribe(Display display, List<String> parts) {}
+
     int measure(Map<String, Integer> readings) { return 0; }
 }
 

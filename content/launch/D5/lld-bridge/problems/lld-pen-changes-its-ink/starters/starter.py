@@ -9,26 +9,38 @@ class Ink:
 class BottleInk(Ink):
     def __init__(self, colour, amount):
         pass  # TODO
+
     def flow(self, wanted):
         return 0
+
     def colour(self):
         return ""
+
+
 class GelInk(Ink):
     def __init__(self, colour, amount):
         pass
+
     def flow(self, wanted):
         return 0
+
     def colour(self):
         return ""
+
+
 class Pen:
     def __init__(self, ink):
         pass
+
     def write(self, word):
         return 0
+
     def change(self, ink):
         return ink
+
     def page(self):
         return []
+
     def used(self):
         return 0
 

@@ -12,3 +12,5 @@
 - `closeRoom(name)` room ko hamesha ke liye band karta hai aur uske saare exhibits wapas deta hai, unka aakhri din jo bhi ho. Room khula na ho to list khaali hai.
 
 Dono lists mein **wahi objects** hote hain jo `show` ko mile the: rooms khulne ke kram mein, aur room ke andar us kram mein jisme wo us room mein aaye. Wapas diya hua exhibit baad mein phir dikhaya ja sakta hai. Band room ka naam naye room ko mil sakta hai.
+
+Python mein methods ke naam `open_room`, `end_day` aur `close_room` hain.

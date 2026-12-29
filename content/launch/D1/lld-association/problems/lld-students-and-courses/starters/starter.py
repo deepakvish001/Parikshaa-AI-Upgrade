@@ -1,23 +1,33 @@
 class Student:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def enrol(self, course):
         return False
+
     def drop(self, course):
         return False
+
     def courses(self):
         return []
+
+
 class Course:
     def __init__(self, name):
         pass
+
     def name(self):
         return ""
+
     def enrol(self, student):
         return False
+
     def drop(self, student):
         return False
+
     def students(self):
         return []
 

@@ -28,6 +28,7 @@ class PlaylistWalk extends SongWalk {
     return "none";
   }
 }
+
 class Playlist {
   add(song) {} // TODO
   forward() {

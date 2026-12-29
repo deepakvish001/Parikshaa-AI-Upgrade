@@ -31,14 +31,17 @@ public:
     virtual unique_ptr<Shape> makeShape(int left, int top, int width, int height) const = 0;
     unique_ptr<Shape> drag(int x1, int y1, int x2, int y2) const { return nullptr; } // TODO
 };
+
 class RectangleTool : public Tool {
 public:
     unique_ptr<Shape> makeShape(int left, int top, int width, int height) const override { return nullptr; }
 };
+
 class SquareTool : public Tool {
 public:
     unique_ptr<Shape> makeShape(int left, int top, int width, int height) const override { return nullptr; }
 };
+
 class Canvas {
 public:
     void use(shared_ptr<Tool> tool) {}

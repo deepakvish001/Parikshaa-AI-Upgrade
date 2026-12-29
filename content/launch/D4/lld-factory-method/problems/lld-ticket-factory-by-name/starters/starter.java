@@ -9,16 +9,22 @@ interface Ticket {
 
 class OrdinaryTicket implements Ticket {
     public void ride(int km) {} // TODO
+
     public long fare() { return 0; }
 }
+
 class ExpressTicket implements Ticket {
     public void ride(int km) {}
+
     public long fare() { return 0; }
 }
+
 class DayTicket implements Ticket {
     public void ride(int km) {}
+
     public long fare() { return 0; }
 }
+
 class TicketFactory {
     Ticket create(String kind) { return null; }
 }

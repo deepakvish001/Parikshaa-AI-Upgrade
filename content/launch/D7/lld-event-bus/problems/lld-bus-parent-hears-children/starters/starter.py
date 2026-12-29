@@ -11,12 +11,16 @@ class Handler:
 class EventBus:
     def __init__(self):
         pass  # TODO
+
     def add_type(self, name, parent):
         return False
+
     def subscribe(self, type, handler):
         return 0
+
     def unsubscribe(self, id):
         return False
+
     def publish(self, event):
         return 0
 

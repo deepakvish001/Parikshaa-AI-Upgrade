@@ -3,16 +3,25 @@ import java.util.*;
 
 class Photo {
     Photo(String caption) {} // TODO
+
     String caption() { return ""; }
+
     void setCaption(String text) {}
 }
+
 class Album {
     boolean add(Photo photo) { return false; }
+
     boolean remove(Photo photo) { return false; }
+
     boolean setNote(Photo photo, String text) { return false; }
+
     List<String> captions() { return new ArrayList<>(); }
+
     boolean setCover(Photo photo) { return false; }
+
     Photo cover() { return null; }
+
     Album copy() { return new Album(); }
 }
 

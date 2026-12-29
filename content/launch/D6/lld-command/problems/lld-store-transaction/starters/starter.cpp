@@ -26,12 +26,14 @@ public:
     bool apply(Store& store) override { return false; }
     void undo(Store& store) override {}
 };
+
 class Take : public Change {
 public:
     Take(string key, int amount) {}
     bool apply(Store& store) override { return false; }
     void undo(Store& store) override {}
 };
+
 class Transaction {
 public:
     explicit Transaction(Store& store) {}

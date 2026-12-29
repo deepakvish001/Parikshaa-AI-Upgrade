@@ -3,10 +3,15 @@ import java.util.*;
 
 class Document {
     boolean addSection(String name, String under) { return false; } // TODO
+
     boolean addParagraph(String name, String under) { return false; }
+
     boolean move(String name, String under, int place) { return false; }
+
     boolean remove(String name) { return false; }
+
     String numberOf(String name) { return ""; }
+
     List<String> outline() { return new ArrayList<>(); }
 }
 

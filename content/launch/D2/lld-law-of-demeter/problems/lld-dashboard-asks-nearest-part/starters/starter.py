@@ -12,56 +12,82 @@ class Part:
 class Task(Part):
     def __init__(self, hours, day):
         self.hours, self.day = hours, day
+
     def work(self, hours):
         self.hours = max(0, self.hours - hours)
+
     def open_tasks(self):
         return 0  # TODO
+
     def hours_left(self):
         return 0
+
     def last_day(self):
         return 0
+
+
 class Member(Part):
     def __init__(self):
         self.tasks = []
+
     def add(self, part):
         self.tasks.append(part)
+
     def open_tasks(self):
         return 0
+
     def hours_left(self):
         return 0
+
     def last_day(self):
         return 0
+
+
 class Team(Part):
     def __init__(self):
         self.members = []
+
     def add(self, part):
         self.members.append(part)
+
     def open_tasks(self):
         return 0
+
     def hours_left(self):
         return 0
+
     def last_day(self):
         return 0
+
+
 class Project(Part):
     def __init__(self, reserve):
         self.reserve = reserve
         self.teams = []
+
     def add(self, part):
         self.teams.append(part)
+
     def open_tasks(self):
         return 0
+
     def hours_left(self):
         return 0
+
     def last_day(self):
         return 0
+
+
 class Dashboard:
     def __init__(self):
         self._projects = {}
+
     def watch(self, name, part):
         if name in self._projects:
             return False
         self._projects[name] = part
         return True
+
     def _numbers(self, project):
         count = hours = day = 0
         if isinstance(project, Project):
@@ -75,11 +101,13 @@ class Dashboard:
                                     hours += task.hours
                                     day = max(day, task.day)
         return count, hours + (project.reserve if count else 0), day
+
     def line(self, name):
         if name not in self._projects:
             return "unknown"
         count, hours, day = self._numbers(self._projects[name])
         return f"{name} {count} open {hours} h day {day}" if count else f"{name} done"
+
     def busiest(self):
         best, most = "-", 0
         for name, project in self._projects.items():

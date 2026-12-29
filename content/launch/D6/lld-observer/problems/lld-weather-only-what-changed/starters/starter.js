@@ -18,6 +18,7 @@ class Screen extends Display {
     return [];
   }
 }
+
 class Station {
   subscribe(display, parts) {}
   unsubscribe(display, parts) {}

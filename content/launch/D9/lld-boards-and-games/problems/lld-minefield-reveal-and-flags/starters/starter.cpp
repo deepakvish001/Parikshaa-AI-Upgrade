@@ -18,10 +18,12 @@ class AllAround : public Neighbours {
 public:
     vector<Cell> near(int row, int col) const override { return {}; } // TODO
 };
+
 class Sides : public Neighbours {
 public:
     vector<Cell> near(int row, int col) const override { return {}; }
 };
+
 class MineBoard {
 public:
     MineBoard(int rows, int cols, const vector<Cell>& mines, shared_ptr<Neighbours> neighbours) {}

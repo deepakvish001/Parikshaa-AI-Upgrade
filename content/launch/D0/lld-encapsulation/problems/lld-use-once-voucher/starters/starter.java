@@ -3,9 +3,13 @@ import java.util.*;
 
 class Voucher {
     Voucher(String code, int worth) {} // TODO
+
     int redeem(String attempt) { return 0; }
+
     String state() { return ""; }
+
     String label() { return ""; }
+
     boolean sameCode(Voucher other) { return false; }
 }
 

@@ -18,6 +18,7 @@ class PlainTrack extends Track {
     return 0;
   }
 }
+
 class RunTrack extends Track {
   constructor(packed) {
     super();
@@ -29,6 +30,7 @@ class RunTrack extends Track {
     return 0;
   }
 }
+
 class StepTrack extends Track {
   constructor(first, steps) {
     super();
@@ -40,6 +42,7 @@ class StepTrack extends Track {
     return 0;
   }
 }
+
 class Player {
   load(track) {}
   play(count) {

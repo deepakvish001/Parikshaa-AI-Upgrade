@@ -38,7 +38,9 @@ class OldGateway {
 
 class GatewayPayments implements Payments {
     GatewayPayments(OldGateway gateway) {} // TODO
+
     public String pay(String order, int rupees) { return ""; }
+
     public int collected() { return 0; }
 }
 

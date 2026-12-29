@@ -9,23 +9,33 @@ class Day(Enum):
     FRI = 4
     SAT = 5
     SUN = 6
+
     def opens(self):
         return 0  # TODO
+
     def closes(self):
         return 0
+
     def hours_open(self):
         return 0
+
     def is_open_at(self, hour):
         return False
+
     def next(self):
         return self
+
+
 class Shop:
     def holiday(self, day):
         pass
+
     def is_open(self, day, hour):
         return False
+
     def hours_a_week(self):
         return 0
+
     def wait_from(self, day, hour):
         return 0
 

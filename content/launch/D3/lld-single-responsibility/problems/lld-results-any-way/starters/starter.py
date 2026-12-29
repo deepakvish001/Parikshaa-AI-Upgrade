@@ -8,22 +8,31 @@ class Student:
     def __init__(self, name):
         self._name = name
         self._marks = {}
+
     def name(self):
         return self._name
+
     def add_mark(self, subject, mark):
         self._marks[subject] = mark
+
     def average(self):
         return sum(self._marks.values()) // len(self._marks) if self._marks else 0
+
     def passed(self):
         return bool(self._marks) and min(self._marks.values()) >= 35
+
     def send_sms(self, phone):
         word = "pass" if self.passed() else "fail"
         return phone.deliver(f"{self._name} {self.average()} {word}")
+
+
 class ResultOffice:
     def __init__(self):
         self._phone = None
+
     def add_way(self, way):
         self._phone = way  # TODO: there may be many ways now
+
     def send(self, student):
         if self._phone is None:
             return 0

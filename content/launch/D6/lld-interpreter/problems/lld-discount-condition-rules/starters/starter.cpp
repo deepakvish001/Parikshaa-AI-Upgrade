@@ -23,21 +23,25 @@ public:
     Above(string name, long long limit) {} // TODO
     bool holds(const Order& order) const override { return false; }
 };
+
 class Below : public Condition {
 public:
     Below(string name, long long limit) {}
     bool holds(const Order& order) const override { return false; }
 };
+
 class Marked : public Condition {
 public:
     explicit Marked(string mark) {}
     bool holds(const Order& order) const override { return false; }
 };
+
 class Both : public Condition {
 public:
     Both(shared_ptr<Condition> first, shared_ptr<Condition> second) {}
     bool holds(const Order& order) const override { return false; }
 };
+
 class ConditionReader {
 public:
     shared_ptr<Condition> read(const string& text) const { return make_shared<Marked>(text); }

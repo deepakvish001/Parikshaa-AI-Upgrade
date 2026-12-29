@@ -27,18 +27,27 @@ interface Command {
 
 class Insert implements Command {
     Insert(int at, String text) {} // TODO
+
     public void run(Page page) {}
+
     public void undo(Page page) {}
 }
+
 class Erase implements Command {
     Erase(int at, int count) {}
+
     public void run(Page page) {}
+
     public void undo(Page page) {}
 }
+
 class Editor {
     Editor(Page page, int limit) {}
+
     void run(Command command) {}
+
     boolean undo() { return false; }
+
     boolean redo() { return false; }
 }
 

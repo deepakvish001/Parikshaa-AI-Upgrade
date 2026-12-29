@@ -20,30 +20,45 @@ class Filter:
 class And(Filter):
     def __init__(self, left, right):
         pass  # TODO
+
     def matches(self, photo):
         return False
+
     def show(self):
         return ""
+
     def strength(self):
         return 0
+
+
 class Or(Filter):
     def __init__(self, left, right):
         pass
+
     def matches(self, photo):
         return False
+
     def show(self):
         return ""
+
     def strength(self):
         return 0
+
+
 class Not(Filter):
     def __init__(self, inner):
         pass
+
     def matches(self, photo):
         return False
+
     def show(self):
         return ""
+
     def strength(self):
         return 0
+
+
 class FilterReader:
     def read(self, text):
         return Not(None)

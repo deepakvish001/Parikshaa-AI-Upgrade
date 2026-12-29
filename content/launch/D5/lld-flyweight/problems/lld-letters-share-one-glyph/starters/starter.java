@@ -18,12 +18,17 @@ interface Foundry {
 
 class GlyphShelf {
     GlyphShelf(Foundry foundry) {} // TODO
+
     Glyph get(String letter, String font) { return null; }
 }
+
 class Page {
     Page(GlyphShelf shelf) {}
+
     void type(String letter, String font) {}
+
     Glyph glyphAt(int place) { return null; }
+
     List<String> draw() { return new ArrayList<>(); }
 }
 

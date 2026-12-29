@@ -22,13 +22,19 @@ abstract class Ability implements Fighter {
 class Strong extends Ability {
     Strong(long add) {} // TODO
 }
+
 class Rage extends Ability {
 }
+
 class Player {
     Player(Fighter body) {}
+
     boolean gain(Ability ability) { return false; }
+
     boolean lose(Ability ability) { return false; }
+
     long power() { return 0; }
+
     long shield() { return 0; }
 }
 

@@ -14,8 +14,10 @@ public:
     bool has(int day, int roll) const override { return false; }
     vector<int> rolls(int day) const override { return {}; }
 };
+
 class AttendanceApp {
     map<int, set<int>> rows;  // the app's own database: day -> rolls
+
 public:
     explicit AttendanceApp(shared_ptr<AttendanceStore> store) {}
     bool mark(int day, int roll) { return rows[day].insert(roll).second; }

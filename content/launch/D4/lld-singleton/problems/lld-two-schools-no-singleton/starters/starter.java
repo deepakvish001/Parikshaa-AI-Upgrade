@@ -5,56 +5,79 @@ class Book {
     private static Book one;
     private final Map<String, Integer> dues = new LinkedHashMap<>();
     private int lastRoll = 0, lastReceipt = 0;
+
     static Book getInstance() {
         if (one == null) one = new Book();
         return one;
     }
+
     int enrol(String name, int fee) {
         if (dues.containsKey(name)) return 0;
         dues.put(name, fee);
         return ++lastRoll;
     }
+
     int due(String name) { return dues.getOrDefault(name, 0); }
+
     void lowerDue(String name, int amount) { dues.put(name, due(name) - amount); }
+
     int nextReceipt() { return ++lastReceipt; }
+
     List<String> owing() {
         List<String> names = new ArrayList<>();
         for (String name : dues.keySet()) if (due(name) > 0) names.add(name);
         return names;
     }
 }
+
 class Admissions {
     private final int fee;
+
     Admissions(Book book, int fee) { this.fee = fee; } // TODO: the book is not used yet
+
     int admit(String name) { return Book.getInstance().enrol(name, fee); }
 }
+
 class FeeDesk {
     private int taken = 0;
+
     FeeDesk(Book book) {}
+
     int pay(String name, int amount) {
         if (amount > Book.getInstance().due(name)) return 0;
         Book.getInstance().lowerDue(name, amount);
         taken += amount;
         return Book.getInstance().nextReceipt();
     }
+
     int taken() { return taken; }
 }
+
 class Report {
     Report(Book book) {}
+
     List<String> owing() { return Book.getInstance().owing(); }
+
     int totalDue() {
         int sum = 0;
         for (String name : owing()) sum += Book.getInstance().due(name);
         return sum;
     }
 }
+
 class School {
     private final int fee;
+
     School(int fee) { this.fee = fee; }
+
     Book book() { return Book.getInstance(); }
+
     Admissions admissions() { return new Admissions(book(), fee); }
+
     FeeDesk feeDesk(int number) { return new FeeDesk(book()); }
+
     Report report() { return new Report(book()); }
+
     int transfer(String name, School other) { return 0; }
 }
 

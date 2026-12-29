@@ -7,8 +7,11 @@ interface Clock {
 
 class ParkingTicket {
     ParkingTicket(Clock clock) {} // TODO
+
     int fee() { return 0; }
+
     int pay() { return 0; }
+
     boolean leave() { return false; }
 }
 

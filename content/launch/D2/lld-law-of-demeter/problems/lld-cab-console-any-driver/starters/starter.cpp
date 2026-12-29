@@ -10,10 +10,12 @@ struct Driver {
 struct Card {
     long long balance;
 };
+
 struct Wallet {
     Card card;
     long long cash;
 };
+
 class CardDriver : public Driver {
 public:
     Wallet wallet;
@@ -21,9 +23,11 @@ public:
     bool pay(long long amount) override { return false; } // TODO
     long long left() const override { return wallet.card.balance + wallet.cash; }
 };
+
 class Console {
     long long sum = 0;
     int missed = 0;
+
 public:
     bool collect(Driver& driver, long long amount) {
         auto* known = dynamic_cast<CardDriver*>(&driver);

@@ -10,6 +10,7 @@ struct Carrier {
 };
 
 // TODO: write the carriers Truck, Boat and Plane, each a Carrier
+
 class Dispatch {
 public:
     virtual ~Dispatch() = default;
@@ -18,14 +19,17 @@ public:
     int orders() const { return 0; }
     long long spent() const { return 0; }
 };
+
 class RoadDispatch : public Dispatch {
 public:
     unique_ptr<Carrier> createCarrier() override { return nullptr; }
 };
+
 class WaterDispatch : public Dispatch {
 public:
     unique_ptr<Carrier> createCarrier() override { return nullptr; }
 };
+
 class AirDispatch : public Dispatch {
 public:
     unique_ptr<Carrier> createCarrier() override { return nullptr; }

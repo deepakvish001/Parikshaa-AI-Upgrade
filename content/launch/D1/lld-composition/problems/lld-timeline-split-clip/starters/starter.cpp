@@ -19,6 +19,7 @@ public:
     void raise(long long by) override {}
     unique_ptr<Effect> piece(long long from, long long to) const override { return nullptr; }
 };
+
 class Fade : public Effect {
 public:
     Fade(long long begin, long long end, long long level, long long step) {}
@@ -28,6 +29,7 @@ public:
     void raise(long long by) override {}
     unique_ptr<Effect> piece(long long from, long long to) const override { return nullptr; }
 };
+
 class Timeline {
 public:
     bool addClip(const string& name, long long length) { return false; }

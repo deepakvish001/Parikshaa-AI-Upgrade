@@ -16,6 +16,7 @@ class DayLimit extends Limit {
   }
   spent(day, amount) {}
 }
+
 class CountLimit extends Limit {
   constructor(most) {
     super();
@@ -25,6 +26,7 @@ class CountLimit extends Limit {
   }
   spent(day, amount) {}
 }
+
 class Wallet {
   constructor(most) {}
   addLimit(limit) {}

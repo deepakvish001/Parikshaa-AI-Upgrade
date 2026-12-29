@@ -10,23 +10,29 @@ class PriceBook {
     interface Hook {
         void changed(String action, String name);
     }
+
     private final Disk disk;
     private final Map<String, Integer> prices = new HashMap<>();
     private final List<String> queue = new ArrayList<>();
     private final List<Hook> hooks = new ArrayList<>();
+
     PriceBook(Disk disk) { this.disk = disk; }
+
     void set(String name, int price) {
         prices.put(name, price);
         disk.write("set " + name + " " + price);
         changed("set", name);
     }
+
     int get(String name) { return prices.getOrDefault(name, -1); }
+
     boolean remove(String name) {
         boolean known = prices.remove(name) != null;
         disk.write("remove " + name);
         changed("remove", name);
         return known;
     }
+
     // Reads lines like "tea 10" from another program.
     void importLines(List<String> lines) {
         for (String line : lines) {
@@ -34,6 +40,7 @@ class PriceBook {
             set(words[0], Integer.parseInt(words[1]));
         }
     }
+
     // Copies everything that changed into another book.
     void sync(PriceBook other) {
         for (String name : queue) {
@@ -42,8 +49,10 @@ class PriceBook {
         }
         queue.clear();
     }
+
     // A hook hears about every change.
     void addHook(Hook hook) { hooks.add(hook); }
+
     private void changed(String action, String name) {
         queue.add(name);
         disk.write("queue " + name);

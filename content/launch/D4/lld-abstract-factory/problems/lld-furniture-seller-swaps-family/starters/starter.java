@@ -15,23 +15,37 @@ interface Collection {
 class WoodCollection implements Collection {
     // TODO: also write the class of the pieces
     WoodCollection(int polish) {}
+
     public Piece makeChair() { return null; }
+
     public Piece makeTable() { return null; }
+
     public Piece makeSofa() { return null; }
 }
+
 class SteelCollection implements Collection {
     SteelCollection(int percent) {}
+
     public Piece makeChair() { return null; }
+
     public Piece makeTable() { return null; }
+
     public Piece makeSofa() { return null; }
 }
+
 class Seller {
     Seller(Collection collection) {}
+
     boolean want(String kind) { return false; }
+
     boolean changeTo(Collection collection) { return false; }
+
     List<String> order() { return new ArrayList<>(); }
+
     int total() { return 0; }
+
     int close() { return 0; }
+
     List<String> closed(int k) { return new ArrayList<>(); }
 }
 

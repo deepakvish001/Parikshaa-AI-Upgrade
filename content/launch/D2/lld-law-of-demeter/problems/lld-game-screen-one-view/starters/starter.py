@@ -26,44 +26,55 @@ class Room:
         self.name = name
         self.doors = []
         self.foes = []
+
+
 class Player:
     def __init__(self, room):
         self.room = room
         self.health = 20
         self.bag = []
+
+
 class Game(GameView):
     def __init__(self, start, pockets, size):
         self.rooms = {start: Room(start)}
         self.player = Player(self.rooms[start])
+
     def add_room(self, name):
         if name in self.rooms:
             return False
         self.rooms[name] = Room(name)
         return True
+
     def link(self, a, b):
         if a not in self.rooms or b not in self.rooms or a == b or b in self.rooms[a].doors:
             return False
         self.rooms[a].doors.append(b)
         self.rooms[b].doors.append(a)
         return True
+
     def add_foe(self, room, power):
         if room not in self.rooms:
             return False
         self.rooms[room].foes.append(power)
         return True
+
     def walk(self, room):
         if self.player.health == 0 or room not in self.player.room.doors:
             return False
         self.player.room = self.rooms[room]
         return True
+
     def pick(self, item, count):
         self.player.bag.extend([item] * count)
         return count
+
     def drop(self, item):
         if item not in self.player.bag:
             return False
         self.player.bag.remove(item)
         return True
+
     def fight(self):
         if self.player.health == 0 or not self.player.room.foes:
             return False
@@ -71,39 +82,52 @@ class Game(GameView):
         if not self.drop("shield"):
             self.player.health = max(0, self.player.health - power)
         return True
+
     # TODO
     def place(self):
         return ""
+
     def health(self):
         return 0
+
     def foes(self):
         return 0
+
     def exits(self):
         return []
+
     def items(self):
         return []
+
     def carried(self, item):
         return 0
+
     def free_pockets(self):
         return 0
+
+
 class Screen:
     def __init__(self, view):
         self.game = view
+
     def top(self):
         if not isinstance(self.game, Game):
             return "?"
         player = self.game.player
         return f"{player.room.name} {player.health} hp {len(player.room.foes)} foes"
+
     def bag(self):
         if not isinstance(self.game, Game):
             return "?"
         pieces = self.game.player.bag
         parts = [f"{item} {pieces.count(item)}" for item in sorted(set(pieces))]
         return ", ".join(parts + ["free 0"])
+
     def doors(self):
         if not isinstance(self.game, Game):
             return "?"
         return " ".join(sorted(self.game.player.room.doors)) or "-"
+
     def advice(self):
         if not isinstance(self.game, Game):
             return "?"

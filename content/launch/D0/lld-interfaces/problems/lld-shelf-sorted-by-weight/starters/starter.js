@@ -18,6 +18,7 @@ class Parcel extends Weighed {
     return 0;
   }
 }
+
 class Sack extends Weighed {
   constructor(name, kilos) {
     super();
@@ -29,6 +30,7 @@ class Sack extends Weighed {
     return 0;
   }
 }
+
 class Crate extends Weighed {
   constructor(name, bottles, each) {
     super();
@@ -40,6 +42,7 @@ class Crate extends Weighed {
     return 0;
   }
 }
+
 class Shelf {
   add(item) {}
   names() {

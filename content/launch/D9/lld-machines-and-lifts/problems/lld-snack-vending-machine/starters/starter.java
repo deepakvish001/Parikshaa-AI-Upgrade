@@ -8,17 +8,28 @@ interface ChangeMaker {
 class LargestFirst implements ChangeMaker {
     public List<Integer> pick(int amount, Map<Integer, Integer> coins) { return new ArrayList<>(); } // TODO
 }
+
 class SnackMachine {
     SnackMachine(ChangeMaker changeMaker) {}
+
     boolean openService() { return false; }
+
     boolean closeService() { return false; }
+
     boolean load(String slot, int price, int count) { return false; }
+
     boolean addCoins(int value, int count) { return false; }
+
     boolean insert(int value) { return false; }
+
     int credit() { return 0; }
+
     String buy(String slot) { return ""; }
+
     int cancel() { return 0; }
+
     List<Integer> takeTray() { return new ArrayList<>(); }
+
     int cash() { return 0; }
 }
 

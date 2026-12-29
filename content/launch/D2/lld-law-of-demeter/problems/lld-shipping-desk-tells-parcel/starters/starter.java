@@ -11,20 +11,29 @@ class Parcel implements Movable {
     final List<String> route;
     int position = 0;
     boolean label = false, closed = false;
+
     Parcel(List<String> route) { this.route = route; }
+
     void stickLabel() { label = true; }
+
     boolean close() {
         closed = label;
         return closed;
     }
+
     void open() { closed = false; }
+
     public boolean moveOn() { return false; } // TODO
+
     public String place() { return route.get(position); }
 }
+
 class Desk {
     private final Map<String, Movable> items = new LinkedHashMap<>();
     private int moved = 0;
+
     boolean take(String name, Movable item) { return items.putIfAbsent(name, item) == null; }
+
     boolean send(String name) {
         if (items.get(name) instanceof Parcel) {
             Parcel parcel = (Parcel) items.get(name);
@@ -36,6 +45,7 @@ class Desk {
         }
         return false;
     }
+
     List<String> sendAll() {
         List<String> names = new ArrayList<>();
         for (String name : items.keySet()) {
@@ -50,7 +60,9 @@ class Desk {
         }
         return names;
     }
+
     int moved() { return moved; }
+
     String where(String name) { return items.containsKey(name) ? items.get(name).place() : "unknown"; }
 }
 

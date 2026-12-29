@@ -14,14 +14,19 @@ class Status(Enum):
 class Parcel:
     def __init__(self):
         pass  # TODO
+
     def status(self):
         return Status.BOOKED
+
     def move_to(self, status):
         return False
+
     def moves(self):
         return 0
+
     def next_statuses(self):
         return []
+
     def is_closed(self):
         return False
 

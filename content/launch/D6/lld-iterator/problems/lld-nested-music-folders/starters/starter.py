@@ -14,16 +14,23 @@ class Entry:
 class FolderWalk(SongWalk):
     def has_next(self):
         return False  # TODO
+
     def next(self):
         return "none"
+
+
 class Song(Entry):
     def __init__(self, name):
         pass  # TODO
+
     def walk(self):
         return FolderWalk()
+
+
 class Folder(Entry):
     def add(self, entry):
         pass  # TODO
+
     def walk(self):
         return FolderWalk()
 

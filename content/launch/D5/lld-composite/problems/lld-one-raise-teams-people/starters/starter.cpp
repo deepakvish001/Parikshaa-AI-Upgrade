@@ -17,6 +17,7 @@ public:
     bool canRaise(int percent) const override { return false; }
     bool giveRaise(int percent) override { return false; }
 };
+
 class Team : public Unit {
 public:
     explicit Team(long long budget) {}

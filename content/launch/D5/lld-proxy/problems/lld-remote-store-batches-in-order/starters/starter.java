@@ -29,13 +29,19 @@ interface Store {
 
 class WaitingReply implements Later {
     public boolean ready() { return false; } // TODO
+
     public String value() { return ""; }
 }
+
 class BatchedStore implements Store {
     BatchedStore(Remote remote, int maxBatch) {}
+
     public void put(String key, String value) {}
+
     public Later get(String key) { return new WaitingReply(); }
+
     public void flush() {}
+
     public int waiting() { return 0; }
 }
 

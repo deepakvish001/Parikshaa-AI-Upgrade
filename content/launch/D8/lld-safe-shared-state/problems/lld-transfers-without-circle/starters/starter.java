@@ -29,7 +29,9 @@ class Move {
 
 class TransferDesk {
     boolean transfer(Account from, Account to, long amount) { return false; } // TODO
+
     boolean settle(List<Move> moves) { return false; }
+
     long total(List<Account> accounts) { return 0; }
 }
 

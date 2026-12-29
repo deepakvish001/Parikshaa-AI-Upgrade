@@ -31,6 +31,7 @@ class Insert extends Command {
   run(page) {}
   undo(page) {}
 }
+
 class Erase extends Command {
   constructor(at, count) {
     super();
@@ -38,6 +39,7 @@ class Erase extends Command {
   run(page) {}
   undo(page) {}
 }
+
 class Editor {
   constructor(page, limit) {}
   run(command) {}

@@ -13,21 +13,25 @@ public:
     Tagged(shared_ptr<Log> next, string tag) {} // TODO
     void write(const string& text) override {}
 };
+
 class Numbered : public Log {
 public:
     explicit Numbered(shared_ptr<Log> next) {}
     void write(const string& text) override {}
 };
+
 class Short : public Log {
 public:
     Short(shared_ptr<Log> next, int limit) {}
     void write(const string& text) override {}
 };
+
 class Skipping : public Log {
 public:
     Skipping(shared_ptr<Log> next, string word) {}
     void write(const string& text) override {}
 };
+
 class LogPlan {
 public:
     void add(Step step) {}

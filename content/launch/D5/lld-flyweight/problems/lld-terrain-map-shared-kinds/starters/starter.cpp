@@ -22,6 +22,7 @@ public:
     bool derive(const string& name, const string& from) { return false; }
     shared_ptr<TileKind> get(const string& name) const { return nullptr; }
 };
+
 class TerrainMap {
 public:
     TerrainMap(shared_ptr<Kinds> kinds, int rows, int cols, const string& name) {}

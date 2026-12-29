@@ -15,16 +15,22 @@ class Plugin:
 class PluginHost:
     def __init__(self):
         pass  # TODO
+
     def add(self, plugin):
         return False
+
     def start_all(self):
         return []
+
     def stop(self, name):
         return []
+
     def stop_all(self):
         return []
+
     def state(self, name):
         return ""
+
     def running(self):
         return []
 

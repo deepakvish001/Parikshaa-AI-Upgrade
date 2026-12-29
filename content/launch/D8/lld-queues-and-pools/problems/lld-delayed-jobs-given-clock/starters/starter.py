@@ -7,14 +7,19 @@ import threading
 class Scheduler:
     def __init__(self, clock):
         pass  # TODO
+
     def after(self, delay, job):
         return 0
+
     def every(self, period, job):
         return 0
+
     def cancel(self, ticket):
         return False
+
     def next_due(self):
         return None
+
     def run_due(self):
         return 0
 

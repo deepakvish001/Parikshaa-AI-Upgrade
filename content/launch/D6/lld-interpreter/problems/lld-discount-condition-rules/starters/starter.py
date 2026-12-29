@@ -18,23 +18,35 @@ class Condition:
 class Above(Condition):
     def __init__(self, name, limit):
         pass  # TODO
+
     def holds(self, order):
         return False
+
+
 class Below(Condition):
     def __init__(self, name, limit):
         pass
+
     def holds(self, order):
         return False
+
+
 class Marked(Condition):
     def __init__(self, mark):
         pass
+
     def holds(self, order):
         return False
+
+
 class Both(Condition):
     def __init__(self, first, second):
         pass
+
     def holds(self, order):
         return False
+
+
 class ConditionReader:
     def read(self, text):
         return Marked(text)

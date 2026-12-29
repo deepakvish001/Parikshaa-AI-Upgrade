@@ -17,8 +17,11 @@ interface Handler {
 class EventBus {
     // TODO
     boolean addType(String name, String parent) { return false; }
+
     int subscribe(String type, Handler handler) { return 0; }
+
     boolean unsubscribe(int id) { return false; }
+
     int publish(Event event) { return 0; }
 }
 

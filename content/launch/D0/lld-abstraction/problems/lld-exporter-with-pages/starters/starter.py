@@ -9,33 +9,47 @@ class Row:
 class Exporter(ABC):
     def __init__(self, per_page):
         pass  # TODO
+
     @abstractmethod
     def header(self, page):
         """The first line of a page."""
+
     @abstractmethod
     def row(self, number, name, amount):
         """The line of one row."""
+
     @abstractmethod
     def footer(self, count, sum):
         """The last line of a page."""
+
     def keeps(self, name, amount):
         return True
+
     def export_rows(self, rows):
         return []
+
+
 class CsvExporter(Exporter):
     def header(self, page):
         return ""
+
     def row(self, number, name, amount):
         return ""
+
     def footer(self, count, sum):
         return ""
+
+
 class TextExporter(Exporter):
     def __init__(self, per_page, least):
         super().__init__(per_page)
+
     def header(self, page):
         return ""
+
     def row(self, number, name, amount):
         return ""
+
     def footer(self, count, sum):
         return ""
 

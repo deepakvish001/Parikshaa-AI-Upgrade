@@ -21,11 +21,13 @@ class LogChooser {
     return []; // TODO: the choosing belongs here
   }
 }
+
 class DryRemover extends Remover {
   remove(file) {
     return false;
   }
 }
+
 class CleanReport {
   #words;
   constructor(words) {
@@ -35,6 +37,7 @@ class CleanReport {
     return this.#words;
   }
 }
+
 // The old cleaner: one loop that chooses, removes and reports.
 class LogCleaner {
   #chooser;

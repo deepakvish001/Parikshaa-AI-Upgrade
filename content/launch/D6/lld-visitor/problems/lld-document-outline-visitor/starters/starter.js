@@ -21,6 +21,7 @@ class Section extends Node {
   add(node) {}
   accept(visitor) {}
 }
+
 class Paragraph extends Node {
   constructor(words) {
     super();
@@ -28,6 +29,7 @@ class Paragraph extends Node {
   }
   accept(visitor) {}
 }
+
 class Picture extends Node {
   constructor(name) {
     super();
@@ -35,6 +37,7 @@ class Picture extends Node {
   }
   accept(visitor) {}
 }
+
 class Outline extends DocVisitor {
   constructor(depth) {
     super();
@@ -43,6 +46,7 @@ class Outline extends DocVisitor {
     return [];
   }
 }
+
 class WordCount extends DocVisitor {
   counts() {
     return [];

@@ -24,6 +24,7 @@ class Hit extends Ball {
     return 0;
   }
 }
+
 class Wide extends Ball {
   constructor(ran) {
     super();
@@ -32,6 +33,7 @@ class Wide extends Ball {
     return 0;
   }
 }
+
 class NoBall extends Ball {
   constructor(runs) {
     super();
@@ -40,6 +42,7 @@ class NoBall extends Ball {
     return 0;
   }
 }
+
 class Byes extends Ball {
   constructor(ran) {
     super();
@@ -48,11 +51,13 @@ class Byes extends Ball {
     return 0;
   }
 }
+
 class Out extends Ball {
   teamRuns() {
     return 0;
   }
 }
+
 class Innings {
   constructor(players, overs, target) {}
   bowl(ball) {

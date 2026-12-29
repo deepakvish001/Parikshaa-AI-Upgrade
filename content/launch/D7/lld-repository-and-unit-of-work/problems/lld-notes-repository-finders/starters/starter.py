@@ -9,14 +9,19 @@ class Note:
 class NoteRepository:
     def save(self, note):
         pass  # TODO
+
     def by_id(self, id):
         return None
+
     def remove(self, id):
         return False
+
     def written_by(self, author):
         return []
+
     def about_topic(self, topic):
         return []
+
     def starred_at_least(self, stars):
         return []
 

@@ -5,7 +5,9 @@ class LoginGuard {
     private boolean firstWrong, secondWrong, thirdWrong;
     private boolean isLocked, timeKnown, justOpened;
     private int lockTime;
+
     LoginGuard(int limit, int wait) {}
+
     String tryLogin(boolean right, int now) {
         if (isLocked && timeKnown) {
             if (now - lockTime < 30) return "locked";
@@ -31,6 +33,7 @@ class LoginGuard {
         }
         return "wrong";
     }
+
     int secondsLeft(int now) {
         return 0; // TODO
     }

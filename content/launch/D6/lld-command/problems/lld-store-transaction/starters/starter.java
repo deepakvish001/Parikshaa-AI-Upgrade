@@ -20,19 +20,29 @@ interface Change {
 
 class Put implements Change {
     Put(String key, int value) {} // TODO
+
     public boolean apply(Store store) { return false; }
+
     public void undo(Store store) {}
 }
+
 class Take implements Change {
     Take(String key, int amount) {}
+
     public boolean apply(Store store) { return false; }
+
     public void undo(Store store) {}
 }
+
 class Transaction {
     Transaction(Store store) {}
+
     boolean add(Change change) { return false; }
+
     boolean commit() { return false; }
+
     boolean rollback() { return false; }
+
     String state() { return ""; }
 }
 

@@ -1,23 +1,33 @@
 class Ticket:
     # TODO: the constructor is yours
+
     @staticmethod
     def made_so_far():
         return 0
+
     def passenger(self):
         return ""
+
     def label(self):
         return ""
+
     def number(self):
         return 0
+
+
 class BookingCounter:
     def __init__(self, code):
         pass
+
     def issue(self, passenger):
         return Ticket()
+
     def cancel(self, ticket):
         return False
+
     def issued(self):
         return 0
+
     def active(self):
         return 0
 

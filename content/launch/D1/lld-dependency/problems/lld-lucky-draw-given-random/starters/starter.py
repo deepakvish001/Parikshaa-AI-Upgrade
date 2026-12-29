@@ -6,15 +6,21 @@ class RandomSource:
 class SeededSource(RandomSource):
     def __init__(self, seed):
         pass  # TODO
+
     def next(self, limit):
         return 0
+
+
 class LuckyDraw:
     def __init__(self, source):
         pass
+
     def enter(self, name, coupons):
         return 0
+
     def draw(self):
         return ""
+
     def winners(self):
         return []
 

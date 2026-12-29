@@ -23,6 +23,7 @@ public:
     int deliver() { return 0; }
     vector<int> waiting() const { return {}; }
 };
+
 class Inbox {
 public:
     explicit Inbox(Listener& listener) {}

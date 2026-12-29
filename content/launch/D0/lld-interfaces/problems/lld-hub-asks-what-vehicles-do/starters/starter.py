@@ -21,39 +21,58 @@ class Charges:
 class Bus(Vehicle, Seats):
     def __init__(self, name, seats):
         pass  # TODO
+
     def name(self):
         return ""
+
     def board(self, people):
         return 0
+
+
 class Truck(Vehicle, Cargo):
     def __init__(self, name, kilos):
         pass
+
     def name(self):
         return ""
+
     def load(self, kilos):
         return 0
+
+
 class Van(Vehicle, Seats, Cargo, Charges):
     def __init__(self, name, places, units):
         pass
+
     def name(self):
         return ""
+
     def board(self, people):
         return 0
+
     def load(self, kilos):
         return 0
+
     def charge(self, units):
         return 0
+
+
 class Hub:
     def arrive(self, vehicle):
         return False
+
     def leave(self, name):
         return False
+
     def seat_people(self, n):
         return n
+
     def load_goods(self, n):
         return n
+
     def give_power(self, n):
         return n
+
     def who_can(self, what):
         return []
 

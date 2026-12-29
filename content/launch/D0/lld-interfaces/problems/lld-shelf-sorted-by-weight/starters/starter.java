@@ -9,22 +9,33 @@ interface Weighed {
 
 class Parcel implements Weighed {
     Parcel(String name, long grams) {} // TODO
+
     public String name() { return ""; }
+
     public long grams() { return 0; }
 }
+
 class Sack implements Weighed {
     Sack(String name, long kilos) {}
+
     public String name() { return ""; }
+
     public long grams() { return 0; }
 }
+
 class Crate implements Weighed {
     Crate(String name, long bottles, long each) {}
+
     public String name() { return ""; }
+
     public long grams() { return 0; }
 }
+
 class Shelf {
     void add(Weighed item) {}
+
     List<String> names() { return new ArrayList<>(); }
+
     String heaviest() { return ""; }
 }
 

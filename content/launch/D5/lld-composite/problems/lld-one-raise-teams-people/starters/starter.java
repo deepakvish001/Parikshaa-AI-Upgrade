@@ -13,17 +13,27 @@ interface Unit {
 
 class Person implements Unit {
     Person(long pay, long most) {} // TODO
+
     public long cost() { return 0; }
+
     public long raiseCost(int percent) { return 0; }
+
     public boolean canRaise(int percent) { return false; }
+
     public boolean giveRaise(int percent) { return false; }
 }
+
 class Team implements Unit {
     Team(long budget) {}
+
     boolean add(Unit unit) { return false; }
+
     public long cost() { return 0; }
+
     public long raiseCost(int percent) { return 0; }
+
     public boolean canRaise(int percent) { return false; }
+
     public boolean giveRaise(int percent) { return false; }
 }
 

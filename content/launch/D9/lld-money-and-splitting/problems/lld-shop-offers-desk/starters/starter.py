@@ -20,40 +20,60 @@ class Offer:
 class Basket(BasketView):
     def put(self, item, price, count):
         pass  # TODO
+
     def take(self, item, count):
         return False
+
     def count(self, item):
         return 0
+
     def price(self, item):
         return 0
+
     def total(self):
         return 0
+
+
 class FreeUnits(Offer):
     def __init__(self, name, item, buy, free):
         pass
+
     def name(self):
         return ""
+
     def saving(self, basket):
         return 0
+
+
 class ItemPercent(Offer):
     def __init__(self, name, item, percent):
         pass
+
     def name(self):
         return ""
+
     def saving(self, basket):
         return 0
+
+
 class PairPrice(Offer):
     def __init__(self, name, first, second, price):
         pass
+
     def name(self):
         return ""
+
     def saving(self, basket):
         return 0
+
+
 class OfferDesk:
     def add_offer(self, group, offer):
         pass
+
     def end_offer(self, name):
         return False
+
     def bill(self, basket):
         return []
 

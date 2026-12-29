@@ -6,31 +6,45 @@ class Change:
 class Enemy:
     def __init__(self, origin, health, speed):
         pass  # TODO
+
     def origin(self):
         return ""
+
     def title(self):
         return ""
+
     def health(self):
         return 0
+
     def speed(self):
         return 0
+
     def rename(self, title):
         pass
+
     def set_speed(self, speed):
         pass
+
     def hurt(self, damage):
         pass
+
     def clone(self):
         return None
+
+
 class Spawner:
     def add_wave(self, prototype):
         return False  # TODO
+
     def spawn(self, origin, change):
         return None
+
     def split(self, enemy):
         return None
+
     def made(self, origin):
         return 0
+
     def alive(self, origin):
         return 0
 

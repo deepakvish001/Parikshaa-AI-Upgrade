@@ -35,8 +35,10 @@ class OldGateway:
 class GatewayPayments(Payments):
     def __init__(self, gateway):
         pass  # TODO
+
     def pay(self, order, rupees):
         return ""
+
     def collected(self):
         return 0
 

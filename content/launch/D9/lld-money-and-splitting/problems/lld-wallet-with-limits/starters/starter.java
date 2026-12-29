@@ -9,21 +9,33 @@ interface Limit {
 
 class DayLimit implements Limit {
     DayLimit(long most) {} // TODO
+
     public boolean allows(int day, long amount) { return false; }
+
     public void spent(int day, long amount) {}
 }
+
 class CountLimit implements Limit {
     CountLimit(long most) {}
+
     public boolean allows(int day, long amount) { return false; }
+
     public void spent(int day, long amount) {}
 }
+
 class Wallet {
     Wallet(long most) {}
+
     void addLimit(Limit limit) {}
+
     String add(int day, long amount) { return ""; }
+
     String pay(int day, long amount) { return ""; }
+
     String send(int day, long amount, Wallet other) { return ""; }
+
     long balance() { return 0; }
+
     List<String> statement(int count) { return new ArrayList<>(); }
 }
 

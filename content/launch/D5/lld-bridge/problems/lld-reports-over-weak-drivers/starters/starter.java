@@ -27,17 +27,25 @@ interface Driver {
 
 abstract class Report {
     Report(Driver driver) {} // TODO
+
     void record(int day, String item, int amount) {}
+
     List<Row> rowsBetween(int from, int to) { return new ArrayList<>(); }
+
     int totalBetween(int from, int to) { return 0; }
+
     abstract List<String> lines(int from, int to);
 }
+
 class TotalReport extends Report {
     TotalReport(Driver driver) { super(driver); }
+
     List<String> lines(int from, int to) { return new ArrayList<>(); }
 }
+
 class TopReport extends Report {
     TopReport(Driver driver, int count) { super(driver); }
+
     List<String> lines(int from, int to) { return new ArrayList<>(); }
 }
 

@@ -3,9 +3,13 @@ import java.util.*;
 
 class WaterTank {
     WaterTank(int capacity) {} // TODO
+
     int fill(int litres) { return 0; }
+
     int drain(int litres) { return 0; }
+
     int level() { return 0; }
+
     int space() { return 0; }
 }
 

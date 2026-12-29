@@ -11,23 +11,37 @@ interface Question {
 
 class ChoiceQuestion implements Question {
     ChoiceQuestion(String right, int marks, int penalty) {} // TODO
+
     public int check(String answer) { return 0; }
 }
+
 class RangeQuestion implements Question {
     RangeQuestion(int low, int high, int marks) {}
+
     public int check(String answer) { return 0; }
 }
+
 class Exam {
     Exam(Clock clock) {}
+
     boolean addSection(String name, int minutes) { return false; }
+
     boolean addQuestion(String section, String id, Question question) { return false; }
+
     boolean start(String student) { return false; }
+
     boolean answer(String student, String id, String text) { return false; }
+
     boolean next(String student) { return false; }
+
     boolean replaceQuestion(String id, Question question) { return false; }
+
     String openSection(String student) { return ""; }
+
     int minutesLeft(String student) { return 0; }
+
     List<Integer> report(String student) { return new ArrayList<>(); }
+
     List<String> ranking() { return new ArrayList<>(); }
 }
 

@@ -30,6 +30,7 @@ class Text extends PageNode {
     return this;
   }
 }
+
 class Element extends PageNode {
   constructor(tag, classes) {
     super();

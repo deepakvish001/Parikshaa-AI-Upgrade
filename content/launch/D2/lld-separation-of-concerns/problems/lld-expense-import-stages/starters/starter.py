@@ -38,23 +38,34 @@ class Report:
 class RowParser:
     def parse(self, row):
         return Parsed.bad("columns")  # TODO
+
+
 class LimitCheck(Check):
     def __init__(self, most):
         pass
+
     def problem(self, expense):
         return ""
+
+
 class LineReport(Report):
     def saved(self, row, expense):
         pass
+
     def failed(self, row, stage, why):
         pass
+
     def lines(self):
         return []
+
     def summary(self):
         return ""
+
+
 class Importer:
     def __init__(self, parser, check, store, report):
         self._store, self._report = store, report
+
     # The old run: everything in one loop, and one word for every mistake.
     def run(self, rows):
         done = 0

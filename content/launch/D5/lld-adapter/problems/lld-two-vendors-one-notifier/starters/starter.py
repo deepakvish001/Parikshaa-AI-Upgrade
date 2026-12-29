@@ -48,16 +48,23 @@ class ChatVendor:
 class SmsNotifier(Notifier):
     def __init__(self, vendor):
         pass  # TODO
+
     def send(self, to, text):
         return ""
+
+
 class ChatNotifier(Notifier):
     def __init__(self, vendor):
         pass
+
     def send(self, to, text):
         return ""
+
+
 class AlertDesk:
     def add_notifier(self, notifier):
         pass
+
     def alert(self, to, text):
         return ""
 

@@ -22,21 +22,25 @@ public:
     using Piece::Piece;
     bool reaches(const Squares& squares, int row, int col, int toRow, int toCol) const override { return false; } // TODO
 };
+
 class Rook : public Piece {
 public:
     using Piece::Piece;
     bool reaches(const Squares& squares, int row, int col, int toRow, int toCol) const override { return false; }
 };
+
 class Bishop : public Piece {
 public:
     using Piece::Piece;
     bool reaches(const Squares& squares, int row, int col, int toRow, int toCol) const override { return false; }
 };
+
 class Knight : public Piece {
 public:
     using Piece::Piece;
     bool reaches(const Squares& squares, int row, int col, int toRow, int toCol) const override { return false; }
 };
+
 class Board : public Squares {
 public:
     explicit Board(int size) {}

@@ -27,6 +27,7 @@ class NimbusCloud extends Cloud {
     return null;
   }
 }
+
 class StratusCloud extends Cloud {
   constructor(app) {
     super();
@@ -41,6 +42,7 @@ class StratusCloud extends Cloud {
     return null;
   }
 }
+
 class OrderApp {
   constructor(cloud, area) {}
   place(buyer, size) {

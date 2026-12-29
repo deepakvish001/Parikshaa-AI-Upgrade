@@ -14,33 +14,49 @@ class Tape:
 class Stay(Terms):
     def may_start(self, wanted, available):
         return False  # TODO
+
     def rest_waits(self):
         return False
+
+
 class NowOnly(Terms):
     def may_start(self, wanted, available):
         return False
+
     def rest_waits(self):
         return False
+
+
 class AllNow(Terms):
     def may_start(self, wanted, available):
         return False
+
     def rest_waits(self):
         return False
+
+
 class OrderBook:
     def __init__(self, tape):
         pass
+
     def buy(self, id, price, quantity, terms):
         return 0
+
     def sell(self, id, price, quantity, terms):
         return 0
+
     def left(self, id):
         return 0
+
     def cancel(self, id):
         return 0
+
     def change(self, id, quantity):
         return False
+
     def bids(self):
         return []
+
     def asks(self):
         return []
 

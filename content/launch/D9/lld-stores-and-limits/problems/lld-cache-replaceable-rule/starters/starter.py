@@ -15,43 +15,64 @@ class EvictionRule:
 class OldestFirst(EvictionRule):
     def added(self, key):
         pass  # TODO
+
     def used(self, key):
         pass
+
     def removed(self, key):
         pass
+
     def choose(self):
         return ""
+
+
 class LeastRecent(EvictionRule):
     def added(self, key):
         pass
+
     def used(self, key):
         pass
+
     def removed(self, key):
         pass
+
     def choose(self):
         return ""
+
+
 class LeastUsed(EvictionRule):
     def added(self, key):
         pass
+
     def used(self, key):
         pass
+
     def removed(self, key):
         pass
+
     def choose(self):
         return ""
+
+
 class Cache:
     def __init__(self, capacity, rule):
         pass
+
     def get(self, key):
         return ""
+
     def put(self, key, value):
         return ""
+
     def remove(self, key):
         return False
+
     def keys(self):
         return []
+
     def resize(self, capacity):
         return []
+
     def set_rule(self, rule):
         pass
 

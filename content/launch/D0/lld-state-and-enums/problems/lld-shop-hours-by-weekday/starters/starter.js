@@ -32,6 +32,7 @@ class Day {
     return this;
   }
 }
+
 class Shop {
   holiday(day) {}
   isOpen(day, hour) {

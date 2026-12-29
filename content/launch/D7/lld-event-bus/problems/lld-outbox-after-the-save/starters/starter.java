@@ -11,17 +11,27 @@ interface Listener {
 
 class Store {
     Store(Sender sender) {} // TODO
+
     boolean begin() { return false; }
+
     boolean set(String key, int value) { return false; }
+
     boolean note(String text) { return false; }
+
     boolean save() { return false; }
+
     boolean cancel() { return false; }
+
     int get(String key) { return 0; }
+
     int deliver() { return 0; }
+
     List<Integer> waiting() { return new ArrayList<>(); }
 }
+
 class Inbox {
     Inbox(Listener listener) {}
+
     boolean receive(int id, String text) { return false; }
 }
 

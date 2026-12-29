@@ -24,6 +24,7 @@ class Elephant extends Piece {
     return false; // TODO: new, today the board holds the rule
   }
 }
+
 class Horse extends Piece {
   letter() {
     return "h";
@@ -32,6 +33,7 @@ class Horse extends Piece {
     return false; // new, today the board holds the rule
   }
 }
+
 class Camel extends Piece {
   letter() {
     return "c";
@@ -40,6 +42,7 @@ class Camel extends Piece {
     return false; // new
   }
 }
+
 class Board extends Squares {
   constructor(size) {
     super();

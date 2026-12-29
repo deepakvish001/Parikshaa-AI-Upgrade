@@ -6,26 +6,39 @@ class Log:
 class Tagged(Log):
     def __init__(self, next_log, tag):
         pass  # TODO
+
     def write(self, text):
         pass
+
+
 class Numbered(Log):
     def __init__(self, next_log):
         pass
+
     def write(self, text):
         pass
+
+
 class Short(Log):
     def __init__(self, next_log, limit):
         pass
+
     def write(self, text):
         pass
+
+
 class Skipping(Log):
     def __init__(self, next_log, word):
         pass
+
     def write(self, text):
         pass
+
+
 class LogPlan:
     def add(self, step):
         pass
+
     def build(self, screen):
         return screen
 

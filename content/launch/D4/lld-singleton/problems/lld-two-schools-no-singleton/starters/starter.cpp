@@ -4,10 +4,12 @@ using namespace std;
 class Book {
     vector<pair<string, int>> dues;
     int lastRoll = 0, lastReceipt = 0;
+
     int place(const string& name) const {
         for (size_t i = 0; i < dues.size(); i++) if (dues[i].first == name) return (int)i;
         return -1;
     }
+
 public:
     static shared_ptr<Book> getInstance() {
         static shared_ptr<Book> one = make_shared<Book>();
@@ -30,14 +32,18 @@ public:
         return names;
     }
 };
+
 class Admissions {
     int fee;
+
 public:
     Admissions(shared_ptr<Book> book, int fee) : fee(fee) {} // TODO: the book is not used yet
     int admit(const string& name) { return Book::getInstance()->enrol(name, fee); }
 };
+
 class FeeDesk {
     int sum = 0;
+
 public:
     explicit FeeDesk(shared_ptr<Book> book) {}
     int pay(const string& name, int amount) {
@@ -48,6 +54,7 @@ public:
     }
     int taken() const { return sum; }
 };
+
 class Report {
 public:
     explicit Report(shared_ptr<Book> book) {}
@@ -58,8 +65,10 @@ public:
         return sum;
     }
 };
+
 class School {
     int fee;
+
 public:
     explicit School(int fee) : fee(fee) {}
     shared_ptr<Book> book() const { return Book::getInstance(); }

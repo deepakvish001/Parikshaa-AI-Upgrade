@@ -36,6 +36,7 @@ class StockStore extends Store {
     return false;
   }
 }
+
 class StockEditor {
   constructor(store, tries) {}
   change(name, step) {

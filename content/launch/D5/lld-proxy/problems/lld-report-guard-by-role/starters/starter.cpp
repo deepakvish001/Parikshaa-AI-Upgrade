@@ -24,6 +24,7 @@ public:
     void forbid(const string& role, const string& action) {}
     bool can(const string& role, const string& action) const { return false; }
 };
+
 class GuardedReport : public Report {
 public:
     GuardedReport(shared_ptr<Report> real, shared_ptr<User> user, shared_ptr<AccessRules> rules) {}

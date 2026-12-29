@@ -24,6 +24,7 @@ interface Rule {
 
 class RuleBook {
     void addHelper(String name, Helper helper) {} // TODO
+
     Rule read(String text) { throw new RuleError(1, "unexpected"); }
 }
 

@@ -10,10 +10,12 @@ public:
     virtual int price(int months) const { return 0; }
     string describe(int months) const { return ""; }
 };
+
 class StudentPlan : public Plan {
 public:
     using Plan::Plan;
 };
+
 class YearlyPlan : public Plan {
 public:
     using Plan::Plan;

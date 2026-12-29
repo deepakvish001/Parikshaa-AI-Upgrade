@@ -19,11 +19,13 @@ class AllAround extends Neighbours {
     return []; // TODO
   }
 }
+
 class Sides extends Neighbours {
   near(row, col) {
     return [];
   }
 }
+
 class MineBoard {
   constructor(rows, cols, mines, neighbours) {}
   reveal(row, col) {

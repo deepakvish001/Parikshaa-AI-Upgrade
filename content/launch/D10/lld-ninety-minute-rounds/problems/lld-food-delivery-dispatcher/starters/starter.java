@@ -12,18 +12,28 @@ interface Log {
 class Nearest implements RiderRule {
     public int cost(int steps, int done) { return 0; } // TODO
 }
+
 class FewestDone implements RiderRule {
     public int cost(int steps, int done) { return 0; }
 }
+
 class Dispatcher {
     Dispatcher(RiderRule rule, Log log) {}
+
     boolean addRider(String rider, int x, int y) { return false; }
+
     String order(String id, int fromX, int fromY, int toX, int toY) { return ""; }
+
     boolean delivered(String id) { return false; }
+
     boolean cancel(String id) { return false; }
+
     boolean rest(String rider) { return false; }
+
     boolean back(String rider) { return false; }
+
     void setRule(RiderRule rule) {}
+
     String status(String id) { return ""; }
 }
 

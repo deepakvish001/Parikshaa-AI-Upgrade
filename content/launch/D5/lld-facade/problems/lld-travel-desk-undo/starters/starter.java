@@ -67,7 +67,9 @@ class Cabs {
 
 class TravelDesk {
     TravelDesk(Trains trains, Hotel hotel, Cabs cabs) {} // TODO
+
     String book(int people) { return ""; }
+
     boolean cancel(int trip) { return false; }
 }
 

@@ -23,15 +23,18 @@ struct SwiftPayGate : PaymentGate {
     explicit SwiftPayGate(shared_ptr<SwiftPay> api) : api(move(api)) {}
     PayResult pay(const string& bill, long long amount) override { return PayResult::REFUSED; } // TODO
 };
+
 struct BankPostGate : PaymentGate {
     shared_ptr<BankPost> api;
     explicit BankPostGate(shared_ptr<BankPost> api) : api(move(api)) {}
     PayResult pay(const string& bill, long long amount) override { return PayResult::REFUSED; }
 };
+
 class Billing {
     shared_ptr<PaymentGate> gate;
     set<string> paid;
     long long sum = 0;
+
 public:
     explicit Billing(shared_ptr<PaymentGate> gate) : gate(move(gate)) {}
     string charge(const string& bill, long long amount) {

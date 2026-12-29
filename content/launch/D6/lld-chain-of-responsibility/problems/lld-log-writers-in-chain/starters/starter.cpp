@@ -11,15 +11,18 @@ public:
     virtual ~LogHandler() = default;
     shared_ptr<LogHandler> setNext(shared_ptr<LogHandler> next) { return next; } // TODO
     int log(int level, const string& area, const string& text) { return 0; }
+
 protected:
     virtual bool accepts(int level, const string& area) = 0;
     virtual void write(const string& area, const string& text) = 0;
     virtual bool stops() const { return false; }
 };
+
 class AreaLogger : public LogHandler {
 public:
     AreaLogger(string area, int level, shared_ptr<Page> page, bool last) {}
     void setLevel(int level) {}
+
 protected:
     bool accepts(int level, const string& area) override { return false; }
     void write(const string& area, const string& text) override {}

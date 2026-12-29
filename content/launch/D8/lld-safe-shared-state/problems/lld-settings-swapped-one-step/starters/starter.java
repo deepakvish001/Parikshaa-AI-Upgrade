@@ -10,13 +10,19 @@ interface Edit {
 
 final class Settings {
     Settings(long version, Map<String, Integer> values) {} // TODO
+
     long version() { return 0; }
+
     int get(String key) { return 0; }
+
     Map<String, Integer> asMap() { return new HashMap<>(); }
 }
+
 class SettingsBox {
     SettingsBox(Map<String, Integer> first) {} // TODO
+
     Settings current() { return new Settings(0, new HashMap<>()); }
+
     Settings update(Edit edit) { return current(); }
 }
 

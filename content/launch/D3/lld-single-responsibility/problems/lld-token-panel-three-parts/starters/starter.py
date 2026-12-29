@@ -25,20 +25,30 @@ class Tally:
 class ArrivalLine(Line):
     def join(self, token, kind):
         pass  # TODO
+
     def next(self):
         return 0
+
+
 class LastCallsBoard(Board):
     def __init__(self, size):
         pass
+
     def show(self, counter, token):
         pass
+
     def text(self):
         return "-"
+
+
 class CounterTally(Tally):
     def add(self, counter):
         pass
+
     def count(self, counter):
         return 0
+
+
 # The old panel: it does the three jobs itself and does not use the parts yet.
 class CounterPanel:
     def __init__(self, line, board, tally):
@@ -46,10 +56,12 @@ class CounterPanel:
         self._waiting = []
         self._calls = []
         self._served = {}
+
     def take(self, kind):
         self._last += 1
         self._waiting.append(self._last)
         return self._last
+
     def call(self, counter):
         if not self._waiting:
             return 0
@@ -60,8 +72,10 @@ class CounterPanel:
             self._calls.pop()
         self._served[counter] = self._served.get(counter, 0) + 1
         return token
+
     def board(self):
         return " ".join(f"{c}:{t}" for c, t in self._calls) or "-"
+
     def served(self, counter):
         return self._served.get(counter, 0)
 

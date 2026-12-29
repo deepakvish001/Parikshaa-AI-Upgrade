@@ -18,6 +18,7 @@ class DistanceFee extends DeliveryFee {
     return 0;
   }
 }
+
 class StageRefund extends RefundRule {
   constructor(percent) {
     super();
@@ -26,6 +27,7 @@ class StageRefund extends RefundRule {
     return 0;
   }
 }
+
 class Restaurant {
   constructor(name, km) {}
   setDish(dish, price) {}
@@ -33,6 +35,7 @@ class Restaurant {
     return false;
   }
 }
+
 class FoodApp {
   constructor(fee, rule) {}
   addRestaurant(restaurant) {

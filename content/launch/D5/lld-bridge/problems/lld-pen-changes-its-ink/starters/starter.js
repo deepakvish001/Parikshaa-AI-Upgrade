@@ -18,6 +18,7 @@ class BottleInk extends Ink {
     return "";
   }
 }
+
 class GelInk extends Ink {
   constructor(colour, amount) {
     super();
@@ -29,6 +30,7 @@ class GelInk extends Ink {
     return "";
   }
 }
+
 class Pen {
   constructor(ink) {}
   write(word) {

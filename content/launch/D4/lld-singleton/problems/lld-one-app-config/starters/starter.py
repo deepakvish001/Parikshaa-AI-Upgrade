@@ -2,10 +2,13 @@ class AppConfig:
     @classmethod
     def get_instance(cls):
         return cls()  # TODO
+
     def set(self, key, value):
         pass
+
     def get(self, key):
         return ""
+
     def count(self):
         return 0
 

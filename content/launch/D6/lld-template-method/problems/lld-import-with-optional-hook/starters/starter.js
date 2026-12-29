@@ -19,11 +19,13 @@ class Importer {
     return "";
   }
 }
+
 class PlainImporter extends Importer {
   parse(row) {
     return "";
   }
 }
+
 class PairImporter extends Importer {
   parse(row) {
     return "";

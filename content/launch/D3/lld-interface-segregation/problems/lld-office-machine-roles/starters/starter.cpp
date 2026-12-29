@@ -18,14 +18,17 @@ struct CanFax {
 
 // The old wide interface: print, scan and fax.
 struct Machine : CanPrint, CanScan, CanFax {};
+
 class SimplePrinter : public Machine {
     string name;
+
 public:
     explicit SimplePrinter(string name) : name(move(name)) {}
     string printPage(const string& page) override { return name + " printed " + page; }
     string scanPage(const string& page) override { return ""; }  // this machine cannot scan
     string faxPage(const string& page, const string& number) override { return ""; }  // cannot fax
 };
+
 class CopyMachine : public Machine {
 public:
     explicit CopyMachine(string name) {}  // TODO
@@ -33,9 +36,11 @@ public:
     string scanPage(const string& page) override { return ""; }
     string faxPage(const string& page, const string& number) override { return ""; }
 };
+
 class OfficeMachine : public Machine {
     string name;
     int scans = 0;
+
 public:
     explicit OfficeMachine(string name) : name(move(name)) {}
     string printPage(const string& page) override { return name + " printed " + page; }

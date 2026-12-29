@@ -46,7 +46,9 @@ class Player {
 
 class HomeTheatre {
     HomeTheatre(Lights lights, Machine projector, Machine sound, Player player) {} // TODO
+
     boolean start(String film) { return false; }
+
     boolean stop() { return false; }
 }
 

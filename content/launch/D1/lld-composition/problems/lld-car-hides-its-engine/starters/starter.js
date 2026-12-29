@@ -26,6 +26,7 @@ class PetrolEngine extends Engine {
     return 0;
   }
 }
+
 class Gearbox {
   constructor(top) {}
   gear() {
@@ -39,6 +40,7 @@ class Gearbox {
   }
   neutral() {}
 }
+
 class Car {
   constructor(engine, top) {}
   start() {

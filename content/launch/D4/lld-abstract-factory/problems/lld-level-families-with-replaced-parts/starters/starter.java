@@ -25,30 +25,49 @@ interface WorldKit {
 class ForestKit implements WorldKit {
     // TODO: also write the enemies, grounds and prizes
     public Enemy makeEnemy() { return null; }
+
     public Ground makeGround() { return null; }
+
     public Prize makePrize() { return null; }
 }
+
 class SnowKit implements WorldKit {
     public Enemy makeEnemy() { return null; }
+
     public Ground makeGround() { return null; }
+
     public Prize makePrize() { return null; }
 }
+
 class LevelKit implements WorldKit {
     LevelKit(WorldKit parent) {}
+
     public Enemy makeEnemy() { return null; }
+
     public Ground makeGround() { return null; }
+
     public Prize makePrize() { return null; }
+
     void replaceEnemy(WorldKit kit) {}
+
     void replaceGround(WorldKit kit) {}
+
     void replacePrize(WorldKit kit) {}
+
     void restoreEnemy() {}
+
     void restoreGround() {}
+
     void restorePrize() {}
 }
+
 class Room {
     Room(WorldKit kit) {}
+
     List<String> look() { return new ArrayList<>(); }
+
     String hit(int damage) { return ""; }
+
     int coins() { return 0; }
 }
 

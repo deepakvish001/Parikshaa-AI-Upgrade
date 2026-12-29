@@ -14,15 +14,21 @@ class Foundry:
 class GlyphShelf:
     def __init__(self, foundry):
         pass  # TODO
+
     def get(self, letter, font):
         return None
+
+
 class Page:
     def __init__(self, shelf):
         pass
+
     def type(self, letter, font):
         pass
+
     def glyph_at(self, place):
         return None
+
     def draw(self):
         return []
 

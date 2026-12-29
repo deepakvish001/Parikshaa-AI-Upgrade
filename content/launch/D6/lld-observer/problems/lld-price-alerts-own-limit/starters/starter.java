@@ -11,11 +11,15 @@ interface Outbox {
 
 class LimitAlert implements PriceWatcher {
     LimitAlert(String name, int limit, Outbox outbox) {} // TODO
+
     public void priceChanged(String item, int price) {}
 }
+
 class PriceBoard {
     boolean watch(String item, PriceWatcher watcher) { return false; }
+
     boolean unwatch(String item, PriceWatcher watcher) { return false; }
+
     boolean setPrice(String item, int price) { return false; }
 }
 

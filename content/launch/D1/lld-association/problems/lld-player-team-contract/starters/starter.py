@@ -1,40 +1,59 @@
 class Contract:
     def __init__(self, player, team, season, fee):
         pass  # TODO
+
     def player(self):
         return None
+
     def team(self):
         return None
+
     def season(self):
         return 0
+
     def fee(self):
         return 0
+
     def change_fee(self, fee):
         return False
+
+
 class Player:
     def __init__(self, name):
         pass
+
     def name(self):
         return ""
+
     def contract_in(self, season):
         return None
+
     def contracts(self):
         return []
+
     def earned(self):
         return 0
+
+
 class Team:
     def __init__(self, name, budget):
         pass
+
     def name(self):
         return ""
+
     def budget(self):
         return 0
+
     def sign(self, player, season, fee):
         return ""
+
     def cancel(self, player, season):
         return False
+
     def contracts(self, season):
         return []
+
     def spent(self, season):
         return 0
 

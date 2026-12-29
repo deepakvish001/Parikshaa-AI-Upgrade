@@ -45,10 +45,13 @@ class Papers:
 class ExamDesk:
     def __init__(self, students, fees, seating, papers):
         pass  # TODO
+
     def arrive(self, roll):
         return ""
+
     def arrive_group(self, rolls):
         return False
+
     def leave(self, roll):
         return False
 

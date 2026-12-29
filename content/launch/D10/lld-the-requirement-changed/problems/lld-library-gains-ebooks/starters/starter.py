@@ -21,28 +21,39 @@ class PaperBook(Item):
     def __init__(self, title, copies):
         self.name = title
         self.copies = copies
+
     def title(self):
         return self.name
+
     def lend(self, day):
         return None  # TODO: new, today the library does this
+
+
 class Ebook(Item):
     def __init__(self, title, seats, total):
         self.name = title  # new
+
     def title(self):
         return self.name
+
     def lend(self, day):
         return None  # new
+
+
 class Library:
     """Today: every item is a paper book, and the library counts its copies."""
+
     def __init__(self, limit):
         self.limit = limit
         self.books = {}
         self.due_days = {}  # member -> {title: due day}
+
     def add_item(self, item):
         if item.title() in self.books or not isinstance(item, PaperBook):
             return False
         self.books[item.title()] = item
         return True
+
     def lend(self, member, title, day):
         if title not in self.books:
             return "unknown"
@@ -61,6 +72,7 @@ class Library:
         self.books[title].copies -= 1
         mine[title] = day + 14
         return "ok"
+
     def give_back(self, member, title, day):
         if member not in self.due_days or title not in self.due_days[member]:
             return -1
@@ -69,6 +81,7 @@ class Library:
         if day > due:
             return 2 * (day - due)
         return 0
+
     def loans(self, member, day):
         if member not in self.due_days:
             return []

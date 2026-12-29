@@ -13,11 +13,13 @@ public:
     int number() const { return 0; }
     virtual int charge() const { return 0; }
 };
+
 class FragileParcel : public Parcel {
 public:
     FragileParcel(Desk& desk, int weight, int layers) : Parcel(desk, weight) {}
     int charge() const override { return 0; }
 };
+
 class ColdParcel : public Parcel {
 public:
     ColdParcel(Desk& desk, int weight, int hours) : Parcel(desk, weight) {}

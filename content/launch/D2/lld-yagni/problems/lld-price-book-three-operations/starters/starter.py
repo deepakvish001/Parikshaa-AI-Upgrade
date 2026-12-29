@@ -10,22 +10,27 @@ class PriceBook:
         self._prices = {}
         self._queue = []
         self._hooks = []
+
     def set(self, name, price):
         self._prices[name] = price
         self._disk.write(f"set {name} {price}")
         self._changed("set", name)
+
     def get(self, name):
         return self._prices.get(name, -1)
+
     def remove(self, name):
         known = self._prices.pop(name, None) is not None
         self._disk.write(f"remove {name}")
         self._changed("remove", name)
         return known
+
     # Reads lines like "tea 10" from another program.
     def import_lines(self, lines):
         for line in lines:
             name, price = line.split()
             self.set(name, int(price))
+
     # Copies everything that changed into another book.
     def sync(self, other):
         for name in self._queue:
@@ -34,9 +39,11 @@ class PriceBook:
             else:
                 other.remove(name)
         self._queue = []
+
     # A hook is a function that hears about every change.
     def add_hook(self, hook):
         self._hooks.append(hook)
+
     def _changed(self, action, name):
         self._queue.append(name)
         self._disk.write(f"queue {name}")

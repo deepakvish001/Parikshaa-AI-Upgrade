@@ -6,17 +6,23 @@ class MoneyFormat:
 class RupeeFormat(MoneyFormat):
     def text(self, paise, parts):
         return ""  # TODO
+
+
 class Labels:
     def __init__(self, format):
         pass  # the four methods below do not use the format yet
+
     def shelf(self, paise):
         return f"Rs {paise // 100}.{paise % 100}"
+
     def pack(self, paise, pieces):
         total = paise * pieces
         return f"Rs {total // 100}.{total % 100:02d}"
+
     def each(self, paise, pieces):
         one = paise // pieces
         return f"Rs {one // 100}.{one % 100:02d}"
+
     def sale(self, paise, percent):
         left = paise - paise * percent // 100
         return f"Rs {(left + 50) // 100}"

@@ -22,6 +22,7 @@ class StoppedState extends PlayerState {
   skip(player) {}
   hold(player) {}
 }
+
 class PlayingState extends PlayerState {
   name() {
     return "playing";
@@ -30,6 +31,7 @@ class PlayingState extends PlayerState {
   skip(player) {}
   hold(player) {}
 }
+
 class PausedState extends PlayerState {
   name() {
     return "paused";
@@ -38,6 +40,7 @@ class PausedState extends PlayerState {
   skip(player) {}
   hold(player) {}
 }
+
 class HeldState extends PlayerState {
   constructor(before) {
     super();
@@ -49,6 +52,7 @@ class HeldState extends PlayerState {
   skip(player) {}
   hold(player) {}
 }
+
 class Player {
   constructor(tracks) {}
   press() {}

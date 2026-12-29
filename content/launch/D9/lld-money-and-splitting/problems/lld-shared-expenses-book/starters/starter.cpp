@@ -10,16 +10,19 @@ class EqualSplit : public Split {
 public:
     vector<long long> shares(long long total, int count) const override { return {}; } // TODO
 };
+
 class ExactSplit : public Split {
 public:
     explicit ExactSplit(const vector<long long>& amounts) {}
     vector<long long> shares(long long total, int count) const override { return {}; }
 };
+
 class PercentSplit : public Split {
 public:
     explicit PercentSplit(const vector<long long>& percents) {}
     vector<long long> shares(long long total, int count) const override { return {}; }
 };
+
 class ExpenseBook {
 public:
     bool addMember(const string& name) { return false; }

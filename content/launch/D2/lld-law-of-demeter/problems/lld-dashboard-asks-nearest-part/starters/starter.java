@@ -12,41 +12,65 @@ interface Part {
 class Task implements Part {
     int hours;
     final int day;
+
     Task(int hours, int day) {
         this.hours = hours;
         this.day = day;
     }
+
     void work(int hours) { this.hours = Math.max(0, this.hours - hours); }
+
     public int openTasks() { return 0; } // TODO
+
     public int hoursLeft() { return 0; }
+
     public int lastDay() { return 0; }
 }
+
 class Member implements Part {
     final List<Part> tasks = new ArrayList<>();
+
     void add(Part part) { tasks.add(part); }
+
     public int openTasks() { return 0; }
+
     public int hoursLeft() { return 0; }
+
     public int lastDay() { return 0; }
 }
+
 class Team implements Part {
     final List<Part> members = new ArrayList<>();
+
     void add(Part part) { members.add(part); }
+
     public int openTasks() { return 0; }
+
     public int hoursLeft() { return 0; }
+
     public int lastDay() { return 0; }
 }
+
 class Project implements Part {
     final int reserve;
     final List<Part> teams = new ArrayList<>();
+
     Project(int reserve) { this.reserve = reserve; }
+
     void add(Part part) { teams.add(part); }
+
     public int openTasks() { return 0; }
+
     public int hoursLeft() { return 0; }
+
     public int lastDay() { return 0; }
 }
+
 class Dashboard {
     private final Map<String, Part> projects = new LinkedHashMap<>();
+
     boolean watch(String name, Part part) { return projects.putIfAbsent(name, part) == null; }
+
     private int[] numbers(Part watched) {
         int count = 0, hours = 0, day = 0;
         if (!(watched instanceof Project)) return new int[] {0, 0, 0};
@@ -66,11 +90,13 @@ class Dashboard {
         }
         return new int[] {count, count > 0 ? hours + project.reserve : 0, day};
     }
+
     String line(String name) {
         if (!projects.containsKey(name)) return "unknown";
         int[] n = numbers(projects.get(name));
         return n[0] == 0 ? name + " done" : name + " " + n[0] + " open " + n[1] + " h day " + n[2];
     }
+
     String busiest() {
         String best = "-";
         int most = 0;

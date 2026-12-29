@@ -19,28 +19,42 @@ class Message:
 class SmsChannel(Channel):
     def __init__(self, wire):
         pass  # TODO
+
     def send(self, to, text):
         return False
+
+
 class MailChannel(Channel):
     def __init__(self, wire):
         pass
+
     def send(self, to, text):
         return False
+
+
 class PlainMessage(Message):
     def __init__(self, channel):
         pass
+
     def send(self, to, text):
         return False
+
+
 class UrgentMessage(Message):
     def __init__(self, channel, tries):
         pass
+
     def send(self, to, text):
         return False
+
+
 class DigestMessage(Message):
     def __init__(self, channel, size):
         pass
+
     def send(self, to, text):
         return False
+
     def waiting(self, to):
         return 0
 

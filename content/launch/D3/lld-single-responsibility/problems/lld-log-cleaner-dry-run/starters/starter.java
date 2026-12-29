@@ -18,24 +18,33 @@ interface Remover {
 
 class LogChooser {
     final int days, keep;
+
     LogChooser(int days, int keep) {
         this.days = days;
         this.keep = keep;
     }
+
     List<LogFile> choose(List<LogFile> files) { return new ArrayList<>(); } // TODO: the choosing belongs here
 }
+
 class DryRemover implements Remover {
     public boolean remove(LogFile file) { return false; }
 }
+
 class CleanReport {
     private final String words;
+
     CleanReport(String words) { this.words = words; }
+
     String text() { return words; }
 }
+
 // The old cleaner: one loop that chooses, removes and reports.
 class LogCleaner {
     private final LogChooser chooser;
+
     LogCleaner(LogChooser chooser) { this.chooser = chooser; }
+
     CleanReport run(List<LogFile> files, Remover remover) {
         int removed = 0;
         long freed = 0;

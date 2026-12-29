@@ -6,20 +6,30 @@ class Parser:
 class SplitParser(Parser):
     def __init__(self, separator):
         pass  # TODO
+
     def parse(self, content):
         return []
+
+
 class WholeParser(Parser):
     def parse(self, content):
         return []
+
+
 class Importer:
     def create_parser(self, file_name):
         return None
+
     def default_parser(self):
         return None
+
     def load(self, file_name, content):
         return 0
+
     def fields(self, file_name):
         return []
+
+
 class OfficeImporter(Importer):
     pass
 

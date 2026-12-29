@@ -11,12 +11,16 @@ class Email:
 class EmailBuilder:
     def to(self, name):
         return self  # TODO
+
     def cc(self, name):
         return self
+
     def subject(self, word):
         return self
+
     def line(self, word):
         return self
+
     def build(self):
         return Email([], [], "", [])
 

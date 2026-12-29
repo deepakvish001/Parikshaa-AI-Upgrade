@@ -22,6 +22,7 @@ class Append extends EditorCommand {
     return text; // TODO
   }
 }
+
 class Cut extends EditorCommand {
   name() {
     return "cut";
@@ -30,6 +31,7 @@ class Cut extends EditorCommand {
     return text;
   }
 }
+
 class Editor {
   install(command) {
     return false;

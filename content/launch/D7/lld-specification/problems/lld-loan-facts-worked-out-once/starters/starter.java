@@ -7,11 +7,15 @@ interface Rule {
 
 class FactBook {
     void give(String name, int value) {} // TODO
+
     void define(String name, Rule rule) {}
+
     int get(String name) { return 0; }
 }
+
 class AllTrue implements Rule {
     AllTrue(List<String> names) {}
+
     public int work(FactBook book) { return 0; }
 }
 

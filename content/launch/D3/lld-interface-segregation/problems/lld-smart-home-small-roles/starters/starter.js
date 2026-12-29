@@ -20,6 +20,7 @@ class Device {
   }
   setLevel(level) {}
 }
+
 class Thermometer extends Device {
   #degrees;
   constructor(degrees) {
@@ -30,7 +31,9 @@ class Thermometer extends Device {
     return this.#degrees;
   }
 }
+
 class Plug extends Device {}
+
 class DimLight extends Device {
   #level = 100;
   read() {
@@ -41,6 +44,7 @@ class DimLight extends Device {
     if (level > 0) this.#level = level;
   }
 }
+
 class SwitchPanel {
   #devices = [];
   attach(device) {

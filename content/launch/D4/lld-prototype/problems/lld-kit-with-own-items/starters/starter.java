@@ -19,11 +19,17 @@ class Item {
 
 class Kit {
     Kit(String name) {} // TODO
+
     String name() { return ""; }
+
     boolean add(Item item) { return false; }
+
     Item find(String name) { return null; }
+
     boolean remove(String name) { return false; }
+
     List<Item> items() { return new ArrayList<>(); }
+
     Kit clone(String name) { return new Kit(name); }
 }
 

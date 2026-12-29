@@ -9,25 +9,34 @@ interface Driver {
 
 class Card {
     long balance;
+
     Card(long balance) { this.balance = balance; }
 }
+
 class Wallet {
     final Card card;
     long cash;
+
     Wallet(Card card, long cash) {
         this.card = card;
         this.cash = cash;
     }
 }
+
 class CardDriver implements Driver {
     final Wallet wallet;
+
     CardDriver(long card, long cash) { wallet = new Wallet(new Card(card), cash); }
+
     public boolean pay(long amount) { return false; } // TODO
+
     public long left() { return wallet.card.balance + wallet.cash; }
 }
+
 class Console {
     private long collected = 0;
     private int refused = 0;
+
     boolean collect(Driver driver, long amount) {
         if (driver instanceof CardDriver) {
             Card card = ((CardDriver) driver).wallet.card;
@@ -40,7 +49,9 @@ class Console {
         refused++;
         return false;
     }
+
     long collected() { return collected; }
+
     int refused() { return refused; }
 }
 

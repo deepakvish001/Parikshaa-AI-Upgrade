@@ -21,11 +21,17 @@ interface DeadBox {
 
 class Broker {
     Broker(int maxTries, RetryRule retryRule, DeadBox deadBox) {} // TODO
+
     boolean subscribe(String topic, String group) { return false; }
+
     int publish(String topic, String text) { return 0; }
+
     Message poll(String topic, String group, long now) { return null; }
+
     boolean ack(String topic, String group, int id) { return false; }
+
     boolean fail(String topic, String group, int id, long now) { return false; }
+
     int pending(String topic, String group) { return 0; }
 }
 

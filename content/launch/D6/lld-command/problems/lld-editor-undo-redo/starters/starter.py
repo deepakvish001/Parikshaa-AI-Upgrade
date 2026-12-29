@@ -27,24 +27,35 @@ class Command:
 class Insert(Command):
     def __init__(self, at, text):
         pass  # TODO
+
     def run(self, page):
         pass
+
     def undo(self, page):
         pass
+
+
 class Erase(Command):
     def __init__(self, at, count):
         pass
+
     def run(self, page):
         pass
+
     def undo(self, page):
         pass
+
+
 class Editor:
     def __init__(self, page, limit):
         pass
+
     def run(self, command):
         pass
+
     def undo(self):
         return False
+
     def redo(self):
         return False
 

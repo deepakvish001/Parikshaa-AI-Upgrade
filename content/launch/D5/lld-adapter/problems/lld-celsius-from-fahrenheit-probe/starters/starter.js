@@ -24,6 +24,7 @@ class ProbeAdapter extends Thermometer {
     return 0;
   }
 }
+
 class HeatAlarm {
   constructor(thermometer, limit) {}
   tooHot() {

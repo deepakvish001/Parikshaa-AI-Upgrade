@@ -15,6 +15,7 @@ public:
     bool act() override { return false; }
     bool undo() override { return false; }
 };
+
 class Saga {
 public:
     bool add(shared_ptr<Step> step) { return false; }

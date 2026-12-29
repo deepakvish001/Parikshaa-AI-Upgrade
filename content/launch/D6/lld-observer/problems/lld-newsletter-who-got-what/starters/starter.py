@@ -6,13 +6,18 @@ class Subscriber:
 class Inbox(Subscriber):
     def receive(self, issue):
         pass  # TODO
+
     def received(self):
         return []
+
+
 class Newsletter:
     def join(self, subscriber):
         return False
+
     def leave(self, subscriber):
         return False
+
     def publish(self, issue):
         return 0
 

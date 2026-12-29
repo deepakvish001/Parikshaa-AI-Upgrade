@@ -12,6 +12,7 @@ class BulkRule extends DiscountRule {
     return 0;
   }
 }
+
 class Shop {
   #cart = [];
   #bills = [];

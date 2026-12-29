@@ -7,16 +7,22 @@ interface Desk {
 
 class Parcel {
     Parcel(Desk desk, int weight) {} // TODO
+
     int number() { return 0; }
+
     int charge() { return 0; }
 }
+
 class FragileParcel extends Parcel {
     FragileParcel(Desk desk, int weight, int layers) { super(desk, weight); }
+
     @Override
     int charge() { return 0; }
 }
+
 class ColdParcel extends Parcel {
     ColdParcel(Desk desk, int weight, int hours) { super(desk, weight); }
+
     @Override
     int charge() { return 0; }
 }

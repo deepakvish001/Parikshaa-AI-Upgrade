@@ -32,6 +32,7 @@ class Parcel extends Movable {
     return this.route[this.position];
   }
 }
+
 class Desk {
   #items = new Map();
   #moved = 0;

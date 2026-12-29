@@ -6,23 +6,33 @@ class ReadyListener:
 class Kitchen:
     def __init__(self, stoves):
         pass  # TODO
+
     def set_listener(self, listener):
         pass
+
     def cook(self, number, minutes):
         pass
+
     def pass_time(self, minutes):
         pass
+
     def cooking(self):
         return []
+
+
 class Counter(ReadyListener):
     def __init__(self, kitchen):
         pass
+
     def order(self, table, minutes):
         return 0
+
     def ready(self, number):
         pass
+
     def served(self):
         return []
+
     def waiting(self, table):
         return 0
 

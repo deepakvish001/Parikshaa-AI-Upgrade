@@ -2,11 +2,15 @@
 class Request:
     def get(self, name):
         return None  # TODO
+
     def close(self):
         pass
+
+
 class Container:
     def put(self, name, lifetime, maker):
         pass
+
     def open_request(self):
         return Request()
 

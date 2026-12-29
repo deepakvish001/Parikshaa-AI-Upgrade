@@ -24,23 +24,27 @@ public:
     void join(int token, const string& kind) override {} // TODO
     int next() override { return 0; }
 };
+
 class LastCallsBoard : public Board {
 public:
     explicit LastCallsBoard(int size) {}
     void show(int counter, int token) override {}
     string text() const override { return "-"; }
 };
+
 class CounterTally : public Tally {
 public:
     void add(int counter) override {}
     int count(int counter) const override { return 0; }
 };
+
 // The old panel: it does the three jobs itself and does not use the parts yet.
 class CounterPanel {
     int last = 0;
     deque<int> waiting;
     vector<pair<int, int>> calls;
     map<int, int> counts;
+
 public:
     CounterPanel(unique_ptr<Line> line, unique_ptr<Board> board, unique_ptr<Tally> tally) {}
     int take(const string& kind) {

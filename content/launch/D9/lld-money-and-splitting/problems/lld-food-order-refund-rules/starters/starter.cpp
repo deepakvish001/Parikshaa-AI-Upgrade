@@ -16,17 +16,20 @@ public:
     DistanceFee(long long perKm, long long freeFrom) {} // TODO
     long long fee(long long food, long long km) const override { return 0; }
 };
+
 class StageRefund : public RefundRule {
 public:
     explicit StageRefund(long long percent) {}
     long long refund(const string& stage, long long food, long long fee) const override { return 0; }
 };
+
 class Restaurant {
 public:
     Restaurant(string name, long long km) {}
     void setDish(const string& dish, long long price) {}
     bool removeDish(const string& dish) { return false; }
 };
+
 class FoodApp {
 public:
     FoodApp(shared_ptr<DeliveryFee> fee, shared_ptr<RefundRule> rule) {}

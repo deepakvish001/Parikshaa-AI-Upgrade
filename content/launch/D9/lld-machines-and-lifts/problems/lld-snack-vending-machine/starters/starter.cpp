@@ -10,6 +10,7 @@ class LargestFirst : public ChangeMaker {
 public:
     vector<int> pick(int amount, map<int, int>& coins) const override { return {}; } // TODO
 };
+
 class SnackMachine {
 public:
     explicit SnackMachine(shared_ptr<ChangeMaker> changeMaker) {}

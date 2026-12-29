@@ -7,16 +7,23 @@ interface Discount {
 
 class FlatOff implements Discount {
     FlatOff(long amount, long least) {} // TODO
+
     public long amountOff(long total) { return 0; }
 }
+
 class PercentOff implements Discount {
     PercentOff(long percent, long cap) {} // TODO
+
     public long amountOff(long total) { return 0; }
 }
+
 class Bill {
     void addItem(long price, long quantity) {} // TODO
+
     void addDiscount(Discount discount) {}
+
     long total() { return 0; }
+
     long payable() { return 0; }
 }
 

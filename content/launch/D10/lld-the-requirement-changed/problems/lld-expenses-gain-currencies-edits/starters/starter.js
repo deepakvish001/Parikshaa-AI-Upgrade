@@ -10,6 +10,7 @@ class RateTable extends Rates {
     return 1;
   }
 }
+
 // Today: every expense is in rupees, and nothing is ever corrected.
 class ExpenseBook {
   constructor(people, rates) {

@@ -11,23 +11,33 @@ class Planner:
 class FewPayments(Planner):
     def plan(self, balances):
         return []  # TODO
+
+
 class Group:
     def __init__(self, planner):
         pass
+
     def join(self, name):
         return False
+
     def spend(self, payer, amount, names):
         return False
+
     def pay(self, payer, receiver, amount):
         return False
+
     def leave(self, name):
         return False
+
     def balance(self, name):
         return 0
+
     def use_planner(self, planner):
         pass
+
     def suggest(self):
         return []
+
     def settle(self):
         return []
 

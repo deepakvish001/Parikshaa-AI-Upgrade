@@ -7,12 +7,19 @@ interface Tariff {
 
 class Hotel {
     Hotel(Tariff tariff) {} // TODO
+
     boolean addType(String type, int rooms, long base) { return false; }
+
     void setTariff(Tariff tariff) {}
+
     int free(String type, int arrive, int leave) { return 0; }
+
     int book(String type, int arrive, int leave) { return 0; }
+
     boolean change(int number, int arrive, int leave) { return false; }
+
     boolean cancel(int number) { return false; }
+
     List<Long> prices(int number) { return new ArrayList<>(); }
 }
 

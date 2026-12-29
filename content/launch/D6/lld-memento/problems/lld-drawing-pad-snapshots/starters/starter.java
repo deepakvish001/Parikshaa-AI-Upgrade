@@ -7,9 +7,13 @@ interface Snapshot {
 
 class Pad {
     void draw(String shape, String color) {} // TODO
+
     boolean recolor(int place, String color) { return false; }
+
     List<String> picture() { return new ArrayList<>(); }
+
     Snapshot save(String title) { return null; }
+
     boolean restore(Snapshot snapshot) { return false; }
 }
 

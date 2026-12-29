@@ -7,7 +7,9 @@ interface Rule {
 
 class Club {
     private final List<String> members = new ArrayList<>();
+
     void addRule(Rule rule) {} // TODO: one rule for all three desks
+
     String player(String name, int age) {
         if (name.length() < 3) return "short";
         if (members.contains(name)) return "taken";
@@ -15,6 +17,7 @@ class Club {
         members.add(name);
         return "ok";
     }
+
     String coach(String name, int years) {
         if (name.length() < 3) return "short";
         if (members.contains(name)) return "taken";
@@ -22,6 +25,7 @@ class Club {
         members.add(name);
         return "ok";
     }
+
     String guest(String name, int days) {
         if (name.length() < 3) return "short";
         if (members.contains(name)) return "taken";
@@ -29,6 +33,7 @@ class Club {
         members.add(name);
         return "ok";
     }
+
     List<String> members() { return new ArrayList<>(members); }
 }
 

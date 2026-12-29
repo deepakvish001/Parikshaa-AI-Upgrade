@@ -19,6 +19,7 @@ public:
     explicit GlyphShelf(shared_ptr<Foundry> foundry) {} // TODO
     shared_ptr<Glyph> get(const string& letter, const string& font) { return nullptr; }
 };
+
 class Page {
 public:
     explicit Page(shared_ptr<GlyphShelf> shelf) {}

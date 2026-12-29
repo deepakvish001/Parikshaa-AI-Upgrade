@@ -9,31 +9,46 @@ class Track:
 class PlainTrack(Track):
     def __init__(self, notes):
         pass  # TODO
+
     def seconds(self):
         return 0
+
     def note_at(self, second):
         return 0
+
+
 class RunTrack(Track):
     def __init__(self, packed):
         pass
+
     def seconds(self):
         return 0
+
     def note_at(self, second):
         return 0
+
+
 class StepTrack(Track):
     def __init__(self, first, steps):
         pass
+
     def seconds(self):
         return 0
+
     def note_at(self, second):
         return 0
+
+
 class Player:
     def load(self, track):
         pass
+
     def play(self, count):
         return []
+
     def left(self):
         return 0
+
     def rewind(self):
         pass
 

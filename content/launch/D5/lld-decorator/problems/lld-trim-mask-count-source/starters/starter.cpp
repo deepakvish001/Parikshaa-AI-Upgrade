@@ -11,11 +11,13 @@ public:
     Trimmed(shared_ptr<Source> inner, int limit) {} // TODO
     string read(const string& key) override { return ""; }
 };
+
 class Masked : public Source {
 public:
     Masked(shared_ptr<Source> inner, int keep) {}
     string read(const string& key) override { return ""; }
 };
+
 class Counted : public Source {
 public:
     explicit Counted(shared_ptr<Source> inner) {}

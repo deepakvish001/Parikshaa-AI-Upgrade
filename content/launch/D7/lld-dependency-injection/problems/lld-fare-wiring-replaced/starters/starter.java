@@ -19,8 +19,11 @@ interface Wrapper {
 
 class Wiring {
     void provide(String name, Maker maker) {} // TODO
+
     void wrap(String name, Wrapper wrapper) {}
+
     Wiring replace(String name, Maker maker) { return new Wiring(); }
+
     Fare build(String name) { return null; }
 }
 

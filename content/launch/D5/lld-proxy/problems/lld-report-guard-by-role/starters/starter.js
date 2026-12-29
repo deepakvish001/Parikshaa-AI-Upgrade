@@ -33,6 +33,7 @@ class AccessRules {
     return false;
   }
 }
+
 class GuardedReport extends Report {
   constructor(real, user, rules) {
     super();

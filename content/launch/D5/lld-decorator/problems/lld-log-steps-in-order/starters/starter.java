@@ -11,22 +11,31 @@ interface Step {
 
 class Tagged implements Log {
     Tagged(Log next, String tag) {} // TODO
+
     public void write(String text) {}
 }
+
 class Numbered implements Log {
     Numbered(Log next) {}
+
     public void write(String text) {}
 }
+
 class Short implements Log {
     Short(Log next, int limit) {}
+
     public void write(String text) {}
 }
+
 class Skipping implements Log {
     Skipping(Log next, String word) {}
+
     public void write(String text) {}
 }
+
 class LogPlan {
     void add(Step step) {}
+
     Log build(Log screen) { return screen; }
 }
 

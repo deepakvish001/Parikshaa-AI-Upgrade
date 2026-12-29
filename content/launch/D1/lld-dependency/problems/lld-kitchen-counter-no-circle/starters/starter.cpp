@@ -15,6 +15,7 @@ public:
     void passTime(int minutes) {}
     vector<int> cooking() const { return {}; }
 };
+
 class Counter : public ReadyListener {
 public:
     explicit Counter(Kitchen& kitchen) {}

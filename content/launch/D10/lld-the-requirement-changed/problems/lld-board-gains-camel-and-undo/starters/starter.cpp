@@ -19,21 +19,25 @@ public:
     // TODO: new, today the board holds the rule
     bool reaches(const Squares& squares, int fromRow, int fromCol, int toRow, int toCol) const override { return false; }
 };
+
 class Horse : public Piece {
 public:
     char letter() const override { return 'h'; }
     // new, today the board holds the rule
     bool reaches(const Squares& squares, int fromRow, int fromCol, int toRow, int toCol) const override { return false; }
 };
+
 class Camel : public Piece {
 public:
     char letter() const override { return 'c'; }
     // new
     bool reaches(const Squares& squares, int fromRow, int fromCol, int toRow, int toCol) const override { return false; }
 };
+
 class Board : public Squares {
     vector<string> grid;
     string turn = "white";
+
 public:
     explicit Board(int size) : grid(size, string(size, '.')) {}
     bool isFree(int row, int col) const override { return grid[row][col] == '.'; }

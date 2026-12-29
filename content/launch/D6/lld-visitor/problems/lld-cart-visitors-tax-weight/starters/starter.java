@@ -66,20 +66,24 @@ class Lamp implements Item {
 
 class Cart {
     void add(Item item) {}
+
     void visit(Visitor visitor) {}
 }
+
 class TaxVisitor implements Visitor {
     public void visitBook(Book book) {}
     public void visitFruit(Fruit fruit) {}
     public void visitLamp(Lamp lamp) {}
     long total() { return 0; }
 }
+
 class WeightVisitor implements Visitor {
     public void visitBook(Book book) {}
     public void visitFruit(Fruit fruit) {}
     public void visitLamp(Lamp lamp) {}
     long total() { return 0; }
 }
+
 class LabelVisitor implements Visitor {
     public void visitBook(Book book) {}
     public void visitFruit(Fruit fruit) {}

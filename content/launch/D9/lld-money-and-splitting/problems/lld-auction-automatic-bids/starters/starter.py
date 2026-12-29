@@ -22,22 +22,31 @@ class Watcher:
 class AuctionHouse:
     def __init__(self, clock, watcher, extra):
         pass  # TODO
+
     def open(self, item, start, reserve, minutes, rule):
         return False
+
     def next(self, item):
         return 0
+
     def price(self, item):
         return 0
+
     def leader(self, item):
         return ""
+
     def ends(self, item):
         return 0
+
     def bid(self, item, name, amount):
         return ""
+
     def auto_bid(self, item, name, limit):
         return ""
+
     def stop(self, item, name):
         return False
+
     def close_ended(self):
         return 0
 

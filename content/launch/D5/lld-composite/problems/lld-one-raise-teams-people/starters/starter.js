@@ -30,6 +30,7 @@ class Person extends Unit {
     return false;
   }
 }
+
 class Team extends Unit {
   constructor(budget) {
     super();

@@ -19,6 +19,7 @@ public:
     void link(shared_ptr<Part> part) override {}
     shared_ptr<Part> blank() const override { return nullptr; }
 };
+
 class Copier {
 public:
     shared_ptr<Part> copy(shared_ptr<Part> part) { return nullptr; } // TODO

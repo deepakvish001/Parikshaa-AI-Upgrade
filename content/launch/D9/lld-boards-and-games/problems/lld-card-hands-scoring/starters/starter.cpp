@@ -18,6 +18,7 @@ public:
     void putUnder(const Card& card) {}
     int left() const { return 0; }
 };
+
 class Table {
 public:
     Table(const vector<string>& names, shared_ptr<Deck> deck) {}
@@ -27,15 +28,18 @@ public:
     int score(const string& name, const Scoring& scoring) const { return 0; }
     vector<string> best(const Scoring& scoring) const { return {}; }
 };
+
 class Pips : public Scoring {
 public:
     explicit Pips(int limit) {}
     int score(vector<Card>& cards) const override { return 0; }
 };
+
 class BestSuit : public Scoring {
 public:
     int score(vector<Card>& cards) const override { return 0; }
 };
+
 class WithPairs : public Scoring {
 public:
     WithPairs(shared_ptr<Scoring> inner, int bonus) {}

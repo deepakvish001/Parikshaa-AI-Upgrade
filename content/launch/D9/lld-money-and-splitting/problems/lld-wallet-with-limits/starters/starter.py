@@ -9,30 +9,44 @@ class Limit:
 class DayLimit(Limit):
     def __init__(self, most):
         pass  # TODO
+
     def allows(self, day, amount):
         return False
+
     def spent(self, day, amount):
         pass
+
+
 class CountLimit(Limit):
     def __init__(self, most):
         pass
+
     def allows(self, day, amount):
         return False
+
     def spent(self, day, amount):
         pass
+
+
 class Wallet:
     def __init__(self, most):
         pass
+
     def add_limit(self, limit):
         pass
+
     def add(self, day, amount):
         return ""
+
     def pay(self, day, amount):
         return ""
+
     def send(self, day, amount, other):
         return ""
+
     def balance(self):
         return 0
+
     def statement(self, count):
         return []
 

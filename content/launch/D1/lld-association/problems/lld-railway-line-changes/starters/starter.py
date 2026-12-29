@@ -6,24 +6,35 @@ class Ticket:
 class Station:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def lines(self):
         return []
+
+
 class Line:
     def __init__(self, name):
         pass
+
     def name(self):
         return ""
+
     def add_station(self, station):
         return False
+
     def remove_station(self, station):
         return False
+
     def stations(self):
         return []
+
+
 class Planner:
     def route(self, start, end, ticket):
         return []
+
     def reach(self, start, changes, ticket):
         return []
 

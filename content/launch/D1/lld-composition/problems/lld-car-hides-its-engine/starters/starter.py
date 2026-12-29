@@ -15,44 +15,65 @@ class Engine:
 class PetrolEngine(Engine):
     def __init__(self, per_km):
         pass  # TODO
+
     def start(self):
         pass
+
     def stop(self):
         pass
+
     def is_running(self):
         return False
+
     def pull(self, km, gear):
         return 0
+
+
 class Gearbox:
     def __init__(self, top):
         pass
+
     def gear(self):
         return 0
+
     def up(self):
         return False
+
     def down(self):
         return False
+
     def neutral(self):
         pass
+
+
 class Car:
     def __init__(self, engine, top):
         pass
+
     def start(self):
         return False
+
     def stop(self):
         return False
+
     def shift_up(self):
         return False
+
     def shift_down(self):
         return False
+
     def drive(self, km):
         return 0
+
     def change_engine(self, engine):
         return False
+
     def is_running(self):
         return False
+
     def gear(self):
         return 0
+
     def fuel_used(self):
         return 0
 

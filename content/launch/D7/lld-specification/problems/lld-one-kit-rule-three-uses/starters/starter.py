@@ -29,38 +29,57 @@ class Rule:
 class AtLeast(Rule):
     def __init__(self, field, n):
         pass  # TODO
+
     def accepts(self, kit):
         return False
+
     def lift(self, kit):
         pass
+
+
 class AtMost(Rule):
     def __init__(self, field, n):
         pass
+
     def accepts(self, kit):
         return False
+
     def lift(self, kit):
         pass
+
+
 class Every(Rule):
     def __init__(self, rules):
         pass
+
     def accepts(self, kit):
         return False
+
     def lift(self, kit):
         pass
+
+
 class When(Rule):
     def __init__(self, field, n, rule):
         pass
+
     def accepts(self, kit):
         return False
+
     def lift(self, kit):
         pass
+
+
 class KitDesk:
     def __init__(self, rule):
         pass
+
     def check(self, kit):
         return False
+
     def filter(self, kits):
         return []
+
     def build(self):
         return None
 

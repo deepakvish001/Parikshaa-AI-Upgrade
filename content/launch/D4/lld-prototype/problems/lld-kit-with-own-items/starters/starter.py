@@ -13,16 +13,22 @@ class Item:
 class Kit:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def add(self, item):
         return False
+
     def find(self, name):
         return None
+
     def remove(self, name):
         return False
+
     def items(self):
         return []
+
     def clone(self, name):
         return Kit(name)
 

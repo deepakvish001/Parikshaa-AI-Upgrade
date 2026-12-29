@@ -17,11 +17,13 @@ public:
     explicit TurnOn(shared_ptr<Lamp> lamp) {} // TODO
     void run() override {}
 };
+
 class TurnOff : public Command {
 public:
     explicit TurnOff(shared_ptr<Lamp> lamp) {}
     void run() override {}
 };
+
 class Remote {
 public:
     explicit Remote(int size) {}

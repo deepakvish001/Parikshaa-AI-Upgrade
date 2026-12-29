@@ -21,8 +21,10 @@ class Strong : public Ability {
 public:
     explicit Strong(long long add) {} // TODO
 };
+
 class Rage : public Ability {
 };
+
 class Player {
 public:
     explicit Player(shared_ptr<Fighter> body) {}

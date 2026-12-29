@@ -6,6 +6,7 @@ public:
     bool openCity(const string& name, int base, int perKm, int maxKm, int freeFrom) {
         return false; // TODO
     }
+
     int fee(const string& city, int total, int km) const {
         if (total >= 99) {
             if (city == "pune") {

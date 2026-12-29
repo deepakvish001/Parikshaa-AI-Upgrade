@@ -37,6 +37,7 @@ class Store {
     return [];
   }
 }
+
 class Inbox {
   constructor(listener) {}
   receive(id, text) {

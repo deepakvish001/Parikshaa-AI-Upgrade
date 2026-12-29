@@ -13,21 +13,32 @@ class Carrier:
 
 
 # TODO: write the carriers Truck, Boat and Plane, each a Carrier
+
+
 class Dispatch:
     def create_carrier(self):
         raise NotImplementedError
+
     def send(self, kg, km):
         return 0
+
     def orders(self):
         return 0
+
     def spent(self):
         return 0
+
+
 class RoadDispatch(Dispatch):
     def create_carrier(self):
         return None
+
+
 class WaterDispatch(Dispatch):
     def create_carrier(self):
         return None
+
+
 class AirDispatch(Dispatch):
     def create_carrier(self):
         return None

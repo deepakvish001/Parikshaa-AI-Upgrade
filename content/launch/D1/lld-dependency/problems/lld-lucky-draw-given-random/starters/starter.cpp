@@ -11,6 +11,7 @@ public:
     explicit SeededSource(int seed) {} // TODO
     int next(int limit) override { return 0; }
 };
+
 class LuckyDraw {
 public:
     explicit LuckyDraw(shared_ptr<RandomSource> source) {}

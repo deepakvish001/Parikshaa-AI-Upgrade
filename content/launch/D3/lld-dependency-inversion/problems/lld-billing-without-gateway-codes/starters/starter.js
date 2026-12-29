@@ -27,6 +27,7 @@ class SwiftPayGate extends PaymentGate {
     return PayResult.REFUSED; // TODO
   }
 }
+
 class BankPostGate extends PaymentGate {
   constructor(api) {
     super();
@@ -36,6 +37,7 @@ class BankPostGate extends PaymentGate {
     return PayResult.REFUSED;
   }
 }
+
 class Billing {
   #gate;
   #paid = new Set();

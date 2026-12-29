@@ -13,6 +13,7 @@ class Teacher {
     return false;
   }
 }
+
 class Room {
   constructor(name) {}
   name() {

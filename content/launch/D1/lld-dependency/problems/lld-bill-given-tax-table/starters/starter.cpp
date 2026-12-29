@@ -11,6 +11,7 @@ public:
     void setRate(const string& category, int percent) {} // TODO
     int rate(const string& category) const override { return 0; }
 };
+
 class BillCalculator {
 public:
     explicit BillCalculator(shared_ptr<TaxTable> table) {}

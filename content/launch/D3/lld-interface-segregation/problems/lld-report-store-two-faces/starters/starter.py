@@ -19,26 +19,34 @@ class ReportWriter:
 
 class ReportStore(ReportReader, ReportWriter):
     """Today the store plays both roles itself."""
+
     def __init__(self):
         self.reports = {}  # title -> its lines
         self.authors = {}  # title -> its author
         self.author = "-"
+
     def reader(self):
         return self
+
     def writer(self, author):
         self.author = author
         return self
+
     def titles(self):
         return list(self.reports)
+
     def lines(self, title):
         return self.reports.get(title, [])
+
     def author_of(self, title):
         return self.authors.get(title, "-")
+
     def write(self, title, line):
         if self.authors.setdefault(title, self.author) != self.author:
             return False
         self.reports.setdefault(title, []).append(line)
         return True
+
     def erase(self, title):
         if self.authors.get(title) != self.author:
             return False

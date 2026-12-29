@@ -19,6 +19,7 @@ class StockGateway {
     this.#stock.change(item, by);
   }
 }
+
 class StockService {
   static MOST_IN_ONE_SALE = 10;
   #gateway;
@@ -38,6 +39,7 @@ class StockService {
     this.#gateway.change(item, by);
   }
 }
+
 class Counter {
   // TODO: talk to the stock directly, and make useStock work
   #stock;

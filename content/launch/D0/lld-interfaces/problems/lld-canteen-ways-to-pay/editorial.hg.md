@@ -18,7 +18,7 @@ Asha apne 100 mein se 70 deti hai aur 40 aur nahi de sakti. Ravi ka khata 40 let
 
 ## Samasya samjho
 
-- Interface vaadon ki list hai. `pay` jawab ka vaada karta hai, aur ye ki jawab na ho to kuch nahi badlega.
+- Interface vaadon ki list hai. `pay` jawab ka vaada karta hai, aur ye ki mana karne par kuch nahi badlega.
 - `Upi` ki limit sirf `Upi` ko pata hai. Counter use kabhi nahi dekhta.
 - `taken` aur `refused` counter ke hain, paise dene ke tareeke ke nahi.
 

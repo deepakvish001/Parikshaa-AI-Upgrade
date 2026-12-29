@@ -32,6 +32,7 @@ class Room extends Part {
     return null;
   }
 }
+
 class Copier {
   copy(part) {
     return null; // TODO

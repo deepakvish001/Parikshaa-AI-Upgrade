@@ -17,12 +17,14 @@ public:
     bool hasNext() override { return false; } // TODO
     string next() override { return "none"; }
 };
+
 // The library lives longer than its walks.
 class Song : public Entry {
 public:
     explicit Song(const string& name) {} // TODO
     unique_ptr<SongWalk> walk() const override { return make_unique<FolderWalk>(); }
 };
+
 class Folder : public Entry {
 public:
     void add(shared_ptr<Entry> entry) {} // TODO

@@ -4,20 +4,25 @@ import java.util.*;
 interface PasswordTest {
     boolean passes(String password);
 }
+
 class PasswordRule {
     final String name;
     final int priority;
     final PasswordTest test;
+
     PasswordRule(String name, int priority, PasswordTest test) {
         this.name = name;
         this.priority = priority;
         this.test = test;
     }
 }
+
 class RuleEngine {
     // Every rule by its name, for all the checkers.
     private static final Map<String, PasswordRule> RULES = new HashMap<>();
+
     void register(PasswordRule rule) { RULES.put(rule.name, rule); }
+
     String firstFailure(String password) {
         List<PasswordRule> sorted = new ArrayList<>(RULES.values());
         sorted.sort((a, b) -> a.priority - b.priority);
@@ -27,19 +32,23 @@ class RuleEngine {
         return null;
     }
 }
+
 class PasswordChecker {
     // TODO: name every problem, and let each checker have its own least
     private final RuleEngine engine = new RuleEngine();
+
     PasswordChecker(int least) {
         engine.register(new PasswordRule("short", 1, p -> p.length() >= least));
         engine.register(new PasswordRule("no-digit", 2, p -> p.chars().anyMatch(Character::isDigit)));
     }
+
     List<String> problems(String password) {
         List<String> found = new ArrayList<>();
         String failure = engine.firstFailure(password);
         if (failure != null) found.add(failure);
         return found;
     }
+
     boolean isGood(String password) { return engine.firstFailure(password) == null; }
 }
 

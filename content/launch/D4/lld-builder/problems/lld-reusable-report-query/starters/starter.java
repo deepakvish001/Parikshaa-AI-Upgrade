@@ -3,15 +3,23 @@ import java.util.*;
 
 class ReportQuery {
     String text() { return ""; } // TODO
+
     List<String> columns() { return new ArrayList<>(); }
+
     QueryBuilder toBuilder() { return new QueryBuilder(""); }
 }
+
 class QueryBuilder {
     QueryBuilder(String table) {}
+
     QueryBuilder column(String name) { return this; }
+
     QueryBuilder where(String column, String value) { return this; }
+
     QueryBuilder orderBy(String column) { return this; }
+
     QueryBuilder limit(int count) { return this; }
+
     ReportQuery build() { return new ReportQuery(); }
 }
 

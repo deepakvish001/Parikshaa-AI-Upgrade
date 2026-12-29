@@ -21,6 +21,7 @@ string oldMarkSheet(const string& row) {
     }
     return name + " total " + to_string(total) + " percent " + to_string(total / papers) + " " + result;
 }
+
 class MarkSheet {
 public:
     MarkSheet(const string& name, const vector<int>& marks) {} // TODO
@@ -29,14 +30,17 @@ public:
     int percent() const { return 0; }
     bool passed() const { return false; }
 };
+
 class SheetReader {
 public:
     MarkSheet read(const string& row) const { return MarkSheet("", {}); }
 };
+
 class LongPrinter : public SheetPrinter {
 public:
     string show(const MarkSheet& sheet) const override { return ""; }
 };
+
 class ShortPrinter : public SheetPrinter {
 public:
     string show(const MarkSheet& sheet) const override { return ""; }

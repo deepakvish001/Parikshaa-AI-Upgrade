@@ -6,12 +6,16 @@ class Line:
 class Order:
     def add_item(self, item, price, quantity):
         pass  # TODO
+
     def set_quantity(self, item, quantity):
         return False
+
     def total(self):
         return 0
+
     def lines(self):
         return []
+
     def copy(self):
         return Order()
 

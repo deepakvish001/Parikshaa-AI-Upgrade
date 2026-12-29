@@ -9,6 +9,7 @@ public:
     void play() {}
     int plays() const { return 0; }
 };
+
 class Playlist {
 public:
     void add(shared_ptr<Song> song) {}

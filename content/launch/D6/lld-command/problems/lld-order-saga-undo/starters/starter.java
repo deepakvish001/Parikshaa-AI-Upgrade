@@ -9,17 +9,27 @@ interface Step {
 
 class Patient implements Step {
     Patient(Step step, int tries) {} // TODO
+
     public String name() { return ""; }
+
     public boolean act() { return false; }
+
     public boolean undo() { return false; }
 }
+
 class Saga {
     boolean add(Step step) { return false; }
+
     String run() { return ""; }
+
     boolean cancel() { return false; }
+
     int retry() { return 0; }
+
     String state() { return ""; }
+
     String failedAt() { return ""; }
+
     List<String> stuck() { return new ArrayList<>(); }
 }
 

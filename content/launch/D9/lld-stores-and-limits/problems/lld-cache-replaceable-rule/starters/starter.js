@@ -21,6 +21,7 @@ class OldestFirst extends EvictionRule {
     return "";
   }
 }
+
 class LeastRecent extends EvictionRule {
   added(key) {}
   used(key) {}
@@ -29,6 +30,7 @@ class LeastRecent extends EvictionRule {
     return "";
   }
 }
+
 class LeastUsed extends EvictionRule {
   added(key) {}
   used(key) {}
@@ -37,6 +39,7 @@ class LeastUsed extends EvictionRule {
     return "";
   }
 }
+
 class Cache {
   constructor(capacity, rule) {}
   get(key) {

@@ -18,6 +18,7 @@ public:
     string next() { return "end"; }
     bool resume() { return false; }
 };
+
 class Catalogue {
 public:
     explicit Catalogue(shared_ptr<Source> source) {} // TODO

@@ -20,17 +20,24 @@ interface RouteChoice {
 class Fastest implements RouteChoice {
     public Route pick(List<Route> routes) { return null; } // TODO
 }
+
 class Cheapest implements RouteChoice {
     public Route pick(List<Route> routes) { return null; }
 }
+
 class FewestChanges implements RouteChoice {
     public Route pick(List<Route> routes) { return null; }
 }
+
 class Planner {
     Planner(RouteChoice choice) {}
+
     boolean addRoute(Route route) { return false; }
+
     boolean closeRoute(String name) { return false; }
+
     void setChoice(RouteChoice choice) {}
+
     String best() { return ""; }
 }
 

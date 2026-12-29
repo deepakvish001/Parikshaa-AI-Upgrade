@@ -45,16 +45,19 @@ class Tool {
     return null; // TODO
   }
 }
+
 class RectangleTool extends Tool {
   makeShape(left, top, width, height) {
     return null;
   }
 }
+
 class SquareTool extends Tool {
   makeShape(left, top, width, height) {
     return null;
   }
 }
+
 class Canvas {
   use(tool) {}
   drag(x1, y1, x2, y2) {

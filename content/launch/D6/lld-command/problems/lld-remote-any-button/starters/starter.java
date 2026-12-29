@@ -12,15 +12,21 @@ interface Command {
 
 class TurnOn implements Command {
     TurnOn(Lamp lamp) {} // TODO
+
     public void run() {}
 }
+
 class TurnOff implements Command {
     TurnOff(Lamp lamp) {}
+
     public void run() {}
 }
+
 class Remote {
     Remote(int size) {}
+
     boolean program(int button, Command command) { return false; }
+
     boolean press(int button) { return false; }
 }
 

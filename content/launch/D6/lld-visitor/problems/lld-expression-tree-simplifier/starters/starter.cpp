@@ -77,10 +77,12 @@ public:
     ExprPtr visitAdd(shared_ptr<const Add> node) override { return node; }
     ExprPtr visitMul(shared_ptr<const Mul> node) override { return node; }
 };
+
 class Replace : public Rebuild {
 public:
     Replace(string name, ExprPtr expr) {}
 };
+
 class Simplify : public Rebuild {
 };
 

@@ -13,22 +13,35 @@ interface Watcher {
 
 class BaseDrink implements Drink {
     BaseDrink(String name, Map<String, Integer> needs) {} // TODO
+
     public String name() { return ""; }
+
     public Map<String, Integer> needs() { return new HashMap<>(); }
 }
+
 class WithExtra implements Drink {
     WithExtra(Drink drink, String ingredient, int amount) {}
+
     public String name() { return ""; }
+
     public Map<String, Integer> needs() { return new HashMap<>(); }
 }
+
 class CoffeeMachine {
     CoffeeMachine(int capacity, int lowLevel, Watcher watcher) {}
+
     void addDrink(Drink drink) {}
+
     List<String> menu() { return new ArrayList<>(); }
+
     int refill(String ingredient, int amount) { return 0; }
+
     int left(String ingredient) { return 0; }
+
     List<String> missing(String name) { return new ArrayList<>(); }
+
     int cups(String name) { return 0; }
+
     String make(String name) { return ""; }
 }
 

@@ -13,26 +13,43 @@ interface Part {
 
 class Computer {
     Computer(String socket, int slots, long supply) {} // TODO
+
     String socket() { return ""; }
+
     int slots() { return 0; }
+
     String add(Part part) { return ""; }
+
     boolean remove(String name) { return false; }
+
     int countOf(String kind) { return 0; }
+
     long powerNeed() { return 0; }
+
     List<String> names() { return new ArrayList<>(); }
 }
+
 class Processor implements Part {
     Processor(String name, long watts, String socket) {}
+
     public String name() { return ""; }
+
     public String kind() { return "processor"; }
+
     public long watts() { return 0; }
+
     public String refusal(Computer computer) { return ""; }
 }
+
 class Memory implements Part {
     Memory(String name, long watts) {}
+
     public String name() { return ""; }
+
     public String kind() { return "memory"; }
+
     public long watts() { return 0; }
+
     public String refusal(Computer computer) { return ""; }
 }
 

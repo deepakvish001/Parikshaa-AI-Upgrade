@@ -11,23 +11,33 @@ class Rule:
 class Field:
     def __init__(self, name, mediator):
         pass  # TODO
+
     def name(self):
         return ""
+
     def value(self):
         return ""
+
     def enabled(self):
         return False
+
     def set_value(self, value):
         return False
+
     def set_enabled(self, on):
         pass
+
+
 class Form(Mediator):
     def add_field(self, name):
         return False
+
     def field(self, name):
         return Field(name, self)
+
     def add_rule(self, target, source, rule):
         return False
+
     def changed(self, name):
         pass
 

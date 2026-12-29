@@ -7,14 +7,23 @@ interface MatchRule {
 
 class CabService {
     CabService(MatchRule rule) {} // TODO
+
     boolean addCab(String cab, int x, int y) { return false; }
+
     int request(String rider, int x, int y, int now) { return 0; }
+
     boolean arrive(int trip) { return false; }
+
     boolean start(int trip) { return false; }
+
     long finish(int trip, int x, int y) { return 0; }
+
     long cancel(int trip, int now) { return 0; }
+
     boolean giveUp(int trip, int now) { return false; }
+
     String show(int trip) { return ""; }
+
     long owes(String rider) { return 0; }
 }
 

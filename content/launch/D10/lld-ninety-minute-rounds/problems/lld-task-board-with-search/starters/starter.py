@@ -6,38 +6,57 @@ class Filter:
 class Task:
     def id(self):
         return ""
+
     def title(self):
         return ""
+
     def column(self):
         return ""
+
+
 class HasWord(Filter):
     def __init__(self, word):
         pass  # TODO
+
     def matches(self, task):
         return False
+
+
 class InColumn(Filter):
     def __init__(self, column):
         pass
+
     def matches(self, task):
         return False
+
+
 class Both(Filter):
     def __init__(self, first, second):
         pass
+
     def matches(self, task):
         return False
+
+
 class TaskBoard:
     def add_column(self, name, limit):
         return False
+
     def set_limit(self, name, limit):
         return False
+
     def add(self, id, column, title):
         return False
+
     def move(self, id, column):
         return False
+
     def tasks(self, column):
         return []
+
     def history(self, id):
         return []
+
     def search(self, filter):
         return []
 

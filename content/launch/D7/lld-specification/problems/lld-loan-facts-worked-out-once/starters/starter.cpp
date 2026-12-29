@@ -14,6 +14,7 @@ public:
     void define(const string& name, shared_ptr<Rule> rule) {}
     int get(const string& name) { return 0; }
 };
+
 class AllTrue : public Rule {
 public:
     AllTrue(const vector<string>& names) {}

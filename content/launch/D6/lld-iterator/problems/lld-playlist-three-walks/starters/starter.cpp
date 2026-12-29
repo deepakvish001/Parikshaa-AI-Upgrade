@@ -22,6 +22,7 @@ public:
     bool hasNext() override { return false; } // TODO
     string next() override { return "none"; }
 };
+
 // The playlist lives longer than its walks.
 class Playlist {
 public:

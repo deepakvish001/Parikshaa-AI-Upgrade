@@ -15,21 +15,31 @@ interface Shape {
 
 class TextPainter implements Painter {
     TextPainter(String mark) {} // TODO
+
     public String row(int gap, int length) { return ""; }
 }
+
 class CodePainter implements Painter {
     public String row(int gap, int length) { return ""; }
 }
+
 class Box implements Shape {
     Box(Painter painter, int width, int height) {}
+
     public List<String> draw() { return new ArrayList<>(); }
+
     public boolean grow(int factor) { return false; }
+
     public int cells() { return 0; }
 }
+
 class Stairs implements Shape {
     Stairs(Painter painter, int steps) {}
+
     public List<String> draw() { return new ArrayList<>(); }
+
     public boolean grow(int factor) { return false; }
+
     public int cells() { return 0; }
 }
 

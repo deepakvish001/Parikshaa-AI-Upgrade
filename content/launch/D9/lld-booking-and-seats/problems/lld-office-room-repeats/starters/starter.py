@@ -6,22 +6,32 @@ class Repeat:
 class Once(Repeat):
     def days(self, first):
         return []
+
+
 class Every(Repeat):
     def __init__(self, gap, times):
         pass  # TODO
+
     def days(self, first):
         return []
+
+
 class RoomBooker:
     def add_room(self, room):
         return False
+
     def book(self, room, repeat, first, start, end):
         return 0
+
     def skip_day(self, number, day):
         return False
+
     def cancel(self, number):
         return 0
+
     def busy(self, room, day):
         return []
+
     def free(self, day, start, end):
         return []
 

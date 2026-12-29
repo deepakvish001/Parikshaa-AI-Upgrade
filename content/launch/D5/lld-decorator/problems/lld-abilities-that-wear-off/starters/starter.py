@@ -26,17 +26,25 @@ class Ability(Fighter):
 class Strong(Ability):
     def __init__(self, add):
         super().__init__()  # TODO
+
+
 class Rage(Ability):
     pass
+
+
 class Player:
     def __init__(self, body):
         pass
+
     def gain(self, ability):
         return False
+
     def lose(self, ability):
         return False
+
     def power(self):
         return 0
+
     def shield(self):
         return 0
 

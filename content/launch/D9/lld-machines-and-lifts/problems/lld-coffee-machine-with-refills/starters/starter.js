@@ -25,6 +25,7 @@ class BaseDrink extends Drink {
     return new Map();
   }
 }
+
 class WithExtra extends Drink {
   constructor(drink, ingredient, amount) {
     super();
@@ -36,6 +37,7 @@ class WithExtra extends Drink {
     return new Map();
   }
 }
+
 class CoffeeMachine {
   constructor(capacity, lowLevel, watcher) {}
   addDrink(drink) {}

@@ -15,18 +15,22 @@ public:
     string name() const override { return ""; } // TODO: the name and the allowed actions
     shared_ptr<DoorState> close() override;
 };
+
 class LockedState : public DoorState {
 public:
     string name() const override { return ""; }
     shared_ptr<DoorState> unlock() override;
 };
+
 class ClosedState : public DoorState {
 public:
     string name() const override { return ""; }
 };
+
 // Written here, because ClosedState is known only now.
 shared_ptr<DoorState> OpenState::close() { return nullptr; }
 shared_ptr<DoorState> LockedState::unlock() { return nullptr; }
+
 class Door {
 public:
     explicit Door(shared_ptr<DoorState> start) {}

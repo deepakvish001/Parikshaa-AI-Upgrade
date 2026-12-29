@@ -7,12 +7,19 @@ interface Panel {
 
 class Lift {
     Lift(int top, int start) {} // TODO
+
     int floor() { return 0; }
+
     String direction() { return ""; }
+
     List<Integer> waiting() { return new ArrayList<>(); }
+
     void addPanel(Panel panel) {}
+
     boolean press(int floor) { return false; }
+
     boolean call(int floor, String direction) { return false; }
+
     String step() { return ""; }
 }
 

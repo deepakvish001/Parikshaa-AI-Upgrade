@@ -24,6 +24,7 @@ public:
     optional<Snapshot> read(const string& name) override { return nullopt; }
     bool write(const Snapshot& snapshot, int amount) override { return false; }
 };
+
 class StockEditor {
 public:
     StockEditor(Store& store, int tries) {}

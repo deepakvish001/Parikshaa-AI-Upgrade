@@ -28,15 +28,19 @@ public:
     Sender& sender;
     vector<string> users;            // in the order they came
     map<string, set<string>> topics; // user -> the topics followed
+
     explicit Notifier(Sender& sender) : sender(sender) {}
+
     bool follow(const string& user, const string& topic) {
         if (!topics.count(user)) users.push_back(user);
         return topics[user].insert(topic).second;
     }
+
     bool unfollow(const string& user, const string& topic) {
         if (!topics.count(user)) return false;
         return topics[user].erase(topic) > 0;
     }
+
     void publish(int now, const string& topic, const string& text, bool urgent) {
         for (const string& user : users) {
             if (topics[user].count(topic)) {
@@ -44,8 +48,11 @@ public:
             }
         }
     }
+
     void addRule(const string& user, shared_ptr<Rule> rule) {} // new
+
     void tick(int now) {} // new
+
     int waiting(const string& user) const { return 0; } // new
 };
 

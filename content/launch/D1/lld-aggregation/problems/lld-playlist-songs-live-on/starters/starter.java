@@ -3,14 +3,21 @@ import java.util.*;
 
 class Song {
     Song(String title, int seconds) {} // TODO
+
     String title() { return ""; }
+
     int seconds() { return 0; }
+
     void play() {}
+
     int plays() { return 0; }
 }
+
 class Playlist {
     void add(Song song) {}
+
     int length() { return 0; }
+
     void playAll() {}
 }
 

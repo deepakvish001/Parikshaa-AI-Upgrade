@@ -36,6 +36,7 @@ public:
     unique_ptr<Queue> makeQueue(const string& purpose) override { return nullptr; }
     unique_ptr<Mail> makeMail(const string& purpose) override { return nullptr; }
 };
+
 class StratusCloud : public Cloud {
 public:
     explicit StratusCloud(const string& app) {}
@@ -43,6 +44,7 @@ public:
     unique_ptr<Queue> makeQueue(const string& purpose) override { return nullptr; }
     unique_ptr<Mail> makeMail(const string& purpose) override { return nullptr; }
 };
+
 class OrderApp {
 public:
     OrderApp(Cloud& cloud, const string& area) {}

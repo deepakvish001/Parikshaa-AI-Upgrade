@@ -9,6 +9,7 @@ class Drink {
     throw new Error("write finish in your class");
   }
 }
+
 class Tea extends Drink {
   brew(cups) {
     return "";
@@ -17,6 +18,7 @@ class Tea extends Drink {
     return "";
   }
 }
+
 class Coffee extends Drink {
   brew(cups) {
     return "";

@@ -5,9 +5,13 @@ enum Status { BOOKED, PICKED, HUB, OUT, DELIVERED, RETURNED, CANCELLED }
 
 class Parcel {
     Status status() { return Status.BOOKED; } // TODO
+
     boolean moveTo(Status status) { return false; }
+
     int moves() { return 0; }
+
     List<Status> nextStatuses() { return new ArrayList<>(); }
+
     boolean isClosed() { return false; }
 }
 

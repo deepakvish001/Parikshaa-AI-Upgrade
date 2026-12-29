@@ -23,10 +23,13 @@ class FahrenheitProbe {
 
 class ProbeAdapter implements Thermometer {
     ProbeAdapter(FahrenheitProbe probe) {} // TODO
+
     public int read() { return 0; }
 }
+
 class HeatAlarm {
     HeatAlarm(Thermometer thermometer, int limit) {}
+
     boolean tooHot() { return false; }
 }
 

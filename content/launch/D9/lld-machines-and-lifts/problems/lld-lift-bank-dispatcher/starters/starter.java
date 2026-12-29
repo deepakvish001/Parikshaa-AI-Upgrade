@@ -19,16 +19,24 @@ interface Dispatcher {
 class NearestLift implements Dispatcher {
     public int choose(int floor, List<LiftView> views) { return 0; } // TODO
 }
+
 class LeastBusy implements Dispatcher {
     public int choose(int floor, List<LiftView> views) { return 0; }
 }
+
 class LiftBank {
     LiftBank(int count, int top, Dispatcher dispatcher) {}
+
     void setDispatcher(Dispatcher dispatcher) {}
+
     int call(int floor) { return 0; }
+
     List<Integer> tick() { return new ArrayList<>(); }
+
     List<Integer> takeOut(int id) { return new ArrayList<>(); }
+
     boolean putBack(int id) { return false; }
+
     List<LiftView> views() { return new ArrayList<>(); }
 }
 

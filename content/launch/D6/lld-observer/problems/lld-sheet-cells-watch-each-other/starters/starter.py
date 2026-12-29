@@ -14,10 +14,13 @@ class CellWatcher:
 class Sheet:
     def value(self, cell):
         return 0  # TODO
+
     def set_number(self, cell, number):
         pass
+
     def set_formula(self, cell, formula):
         return False
+
     def watch(self, cell, watcher):
         pass
 

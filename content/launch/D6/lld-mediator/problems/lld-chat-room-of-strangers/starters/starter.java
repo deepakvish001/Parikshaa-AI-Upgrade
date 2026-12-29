@@ -15,16 +15,25 @@ interface Room {
 
 class User implements Member {
     User(String name, Room room) {} // TODO
+
     public String name() { return ""; }
+
     public void receive(String from, String text) {}
+
     int say(String text) { return 0; }
+
     boolean tell(String to, String text) { return false; }
+
     List<String> inbox() { return new ArrayList<>(); }
 }
+
 class ChatRoom implements Room {
     public boolean join(Member member) { return false; }
+
     public boolean leave(String name) { return false; }
+
     public int broadcast(String from, String text) { return 0; }
+
     public boolean whisper(String from, String to, String text) { return false; }
 }
 

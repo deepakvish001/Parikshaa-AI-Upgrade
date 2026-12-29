@@ -1,12 +1,16 @@
 class WaterTank:
     def __init__(self, capacity):
         pass  # TODO
+
     def fill(self, litres):
         return 0
+
     def drain(self, litres):
         return 0
+
     def level(self):
         return 0
+
     def space(self):
         return 0
 

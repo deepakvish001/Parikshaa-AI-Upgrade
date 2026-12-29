@@ -10,24 +10,28 @@ class Tagged extends Log {
   }
   write(text) {}
 }
+
 class Numbered extends Log {
   constructor(next) {
     super();
   }
   write(text) {}
 }
+
 class Short extends Log {
   constructor(next, limit) {
     super();
   }
   write(text) {}
 }
+
 class Skipping extends Log {
   constructor(next, word) {
     super();
   }
   write(text) {}
 }
+
 class LogPlan {
   add(step) {}
   build(screen) {

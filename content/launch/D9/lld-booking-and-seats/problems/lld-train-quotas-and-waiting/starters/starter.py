@@ -11,16 +11,22 @@ class Notice:
 class Train:
     def __init__(self, notice):
         pass  # TODO
+
     def add_quota(self, name, seats, longest, rule):
         return False
+
     def book(self, quota, age, woman):
         return 0
+
     def cancel(self, ticket):
         return False
+
     def make_chart(self):
         return False
+
     def status(self, ticket):
         return ""
+
     def seats(self):
         return []
 

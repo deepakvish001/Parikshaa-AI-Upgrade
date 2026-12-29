@@ -15,25 +15,30 @@ public:
     explicit Hit(int runs) {} // TODO
     int teamRuns() const override { return 0; }
 };
+
 class Wide : public Ball {
 public:
     explicit Wide(int ran) {}
     int teamRuns() const override { return 0; }
 };
+
 class NoBall : public Ball {
 public:
     explicit NoBall(int runs) {}
     int teamRuns() const override { return 0; }
 };
+
 class Byes : public Ball {
 public:
     explicit Byes(int ran) {}
     int teamRuns() const override { return 0; }
 };
+
 class Out : public Ball {
 public:
     int teamRuns() const override { return 0; }
 };
+
 class Innings {
 public:
     Innings(const vector<string>& players, int overs, int target) {}

@@ -3,11 +3,16 @@ import java.util.*;
 
 class Route {
     Route(List<String> stops) {} // TODO
+
     List<String> stops() { return new ArrayList<>(); }
+
     Route withStop(String stop) { return this; }
+
     Route reversed() { return this; }
+
     @Override
     public boolean equals(Object other) { return false; }
+
     @Override
     public int hashCode() { return 0; }
 }

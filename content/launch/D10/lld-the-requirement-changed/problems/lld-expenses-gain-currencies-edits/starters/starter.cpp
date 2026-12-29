@@ -11,12 +11,14 @@ public:
     void setRate(const string& currency, int day, long long rate) {} // TODO: new, the rates from a day on
     long long rateOn(const string& currency, int day) const override { return 1; }
 };
+
 // Today: every expense is in rupees, and nothing is ever corrected.
 class ExpenseBook {
     vector<string> people;
     shared_ptr<Rates> rates; // new: not used yet
     map<string, long long> balance;
     set<string> ids;
+
 public:
     ExpenseBook(const vector<string>& people, shared_ptr<Rates> rates) : people(people), rates(rates) {
         for (const string& person : people) balance[person] = 0;

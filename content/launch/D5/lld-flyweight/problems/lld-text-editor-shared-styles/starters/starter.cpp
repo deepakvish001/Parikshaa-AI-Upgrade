@@ -17,6 +17,7 @@ public:
     explicit StylePool(shared_ptr<StyleMaker> maker) {} // TODO
     int size() const { return 0; }
 };
+
 class StyledText {
 public:
     explicit StyledText(shared_ptr<StylePool> pool) {}

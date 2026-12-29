@@ -16,6 +16,7 @@ class OldQuiz {
     // The old quiz. It works, but its rules read the words of the screen.
     string key, last;
     int lives, at = 0, score = 0;
+
 public:
     OldQuiz(const string& key, int lives) : key(key), lives(lives) {}
     string answer(char letter) {
@@ -33,15 +34,18 @@ public:
         return last;
     }
 };
+
 class Quiz {
 public:
     Quiz(const string& key, int lives) {} // TODO
     Result answer(char letter) { return {"closed", 0, 0, 0, true}; }
 };
+
 class EnglishPresenter : public Presenter {
 public:
     string show(const Result& result) const override { return ""; }
 };
+
 class HinglishPresenter : public Presenter {
 public:
     string show(const Result& result) const override { return ""; }

@@ -20,11 +20,13 @@ public:
     PayPerUse(int perMinute, int perGig) {} // TODO
     optional<Quote> quote(const Usage& usage) override { return nullopt; }
 };
+
 class Pack : public Plan {
 public:
     Pack(int price, int minutes, int gigs) {}
     optional<Quote> quote(const Usage& usage) override { return nullopt; }
 };
+
 class Adviser {
 public:
     bool add(const string& name, shared_ptr<Plan> plan) { return false; }

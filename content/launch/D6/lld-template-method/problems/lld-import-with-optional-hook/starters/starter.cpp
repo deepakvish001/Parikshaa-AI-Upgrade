@@ -12,19 +12,24 @@ public:
     explicit Importer(Store& store) {} // TODO
     virtual ~Importer() = default;
     int run(const vector<string>& rows) { return 0; }
+
 protected:
     virtual string parse(const string& row) = 0;
     virtual string change(const string& record) { return ""; }
 };
+
 class PlainImporter : public Importer {
 public:
     using Importer::Importer;
+
 protected:
     string parse(const string& row) override { return ""; }
 };
+
 class PairImporter : public Importer {
 public:
     using Importer::Importer;
+
 protected:
     string parse(const string& row) override { return ""; }
 };

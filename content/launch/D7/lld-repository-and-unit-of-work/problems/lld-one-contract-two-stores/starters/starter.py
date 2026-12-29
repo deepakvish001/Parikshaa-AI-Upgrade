@@ -23,23 +23,34 @@ class Log:
 class MapRepository(MemberRepository):
     def save(self, name, balance):
         pass  # TODO
+
     def find(self, name):
         return 0
+
     def remove(self, name):
         return False
+
     def names(self):
         return []
+
+
 class LogRepository(MemberRepository):
     def __init__(self, log):
         pass
+
     def save(self, name, balance):
         pass
+
     def find(self, name):
         return 0
+
     def remove(self, name):
         return False
+
     def names(self):
         return []
+
+
 class RepositoryContract:
     def first_broken(self, repository):
         return ""

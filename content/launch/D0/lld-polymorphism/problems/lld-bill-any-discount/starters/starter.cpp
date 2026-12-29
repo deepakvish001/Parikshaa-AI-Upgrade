@@ -11,11 +11,13 @@ public:
     FlatOff(long long amount, long long least) {} // TODO
     long long amountOff(long long total) const override { return 0; }
 };
+
 class PercentOff : public Discount {
 public:
     PercentOff(long long percent, long long cap) {} // TODO
     long long amountOff(long long total) const override { return 0; }
 };
+
 class Bill {
 public:
     void addItem(long long price, long long quantity) {} // TODO

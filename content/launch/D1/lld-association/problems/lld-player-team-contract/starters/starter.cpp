@@ -13,6 +13,7 @@ public:
     int fee() const { return 0; }
     bool changeFee(int fee) { return false; }
 };
+
 class Player {
 public:
     explicit Player(const string& name) {}
@@ -21,6 +22,7 @@ public:
     vector<shared_ptr<Contract>> contracts() const { return {}; }
     int earned() const { return 0; }
 };
+
 class Team {
 public:
     Team(const string& name, int budget) {}

@@ -1,16 +1,24 @@
 class Plan:
     def __init__(self, name, monthly_fee):
         pass  # TODO
+
     def monthly_fee(self):
         return 0
+
     def set_monthly_fee(self, fee):
         pass
+
     def price(self, months):
         return 0
+
     def describe(self, months):
         return ""
+
+
 class StudentPlan(Plan):
     pass
+
+
 class YearlyPlan(Plan):
     pass
 

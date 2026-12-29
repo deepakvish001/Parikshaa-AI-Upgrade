@@ -15,3 +15,5 @@ Do photos ka caption ek jaisa ho sakta hai aur phir bhi wo do photos hain: objec
 - `setCover(photo)` cover chunta hai aur true deta hai; photo is album mein na ho to false.
 - `cover()` chuna hua `Photo` object deta hai. Koi chuna na ho, ya chuna hua baad mein nikal gaya ho, to pehli photo. Khaali album ke liye null (Python mein `None`).
 - `copy()` naya album deta hai jisme wahi photos, kram, notes aur chuna hua cover hai. Photos **wahi objects** hain, copies nahi. Uske baad dono album apne raaste jaate hain: ek mein add, remove, note ya cover doosre ko nahi chhoota.
+
+Python mein methods ke naam `set_caption`, `set_note` aur `set_cover` hain.

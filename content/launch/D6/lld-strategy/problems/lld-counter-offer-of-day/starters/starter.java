@@ -8,18 +8,26 @@ interface Offer {
 class NoOffer implements Offer {
     public long priceAfter(long total) { return 0; } // TODO
 }
+
 class FlatOff implements Offer {
     FlatOff(long amount) {}
+
     public long priceAfter(long total) { return 0; }
 }
+
 class PercentOff implements Offer {
     PercentOff(long percent) {}
+
     public long priceAfter(long total) { return 0; }
 }
+
 class Counter {
     Counter(Offer offer) {}
+
     void setOffer(Offer offer) {}
+
     long bill(long total) { return 0; }
+
     long earned() { return 0; }
 }
 

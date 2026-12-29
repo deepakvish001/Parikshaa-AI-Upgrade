@@ -13,6 +13,7 @@ class Student {
     return [];
   }
 }
+
 class Course {
   constructor(name) {}
   name() {

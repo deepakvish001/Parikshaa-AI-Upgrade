@@ -14,17 +14,24 @@ class StyleMaker:
 class StylePool:
     def __init__(self, maker):
         pass  # TODO
+
     def size(self):
         return 0
+
+
 class StyledText:
     def __init__(self, pool):
         pass
+
     def append(self, text, font, size):
         pass
+
     def format(self, first, last, font, size):
         return False
+
     def erase(self, first, last):
         return False
+
     def runs(self):
         return []
 

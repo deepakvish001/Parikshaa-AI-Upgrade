@@ -9,23 +9,35 @@ interface Track {
 
 class PlainTrack implements Track {
     PlainTrack(List<Integer> notes) {} // TODO
+
     public int seconds() { return 0; }
+
     public int noteAt(int second) { return 0; }
 }
+
 class RunTrack implements Track {
     RunTrack(List<Integer> packed) {}
+
     public int seconds() { return 0; }
+
     public int noteAt(int second) { return 0; }
 }
+
 class StepTrack implements Track {
     StepTrack(int first, List<Integer> steps) {}
+
     public int seconds() { return 0; }
+
     public int noteAt(int second) { return 0; }
 }
+
 class Player {
     void load(Track track) {}
+
     List<Integer> play(int count) { return new ArrayList<>(); }
+
     int left() { return 0; }
+
     void rewind() {}
 }
 

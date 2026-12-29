@@ -20,18 +20,25 @@ class Vault:
 class History:
     def __init__(self, vault):
         pass  # TODO
+
     def write(self, section, text):
         pass
+
     def erase(self, section):
         return False
+
     def now(self):
         return []
+
     def commit(self):
         return 0
+
     def rebuild(self, version):
         return []
+
     def go_to(self, version):
         return False
+
     def drop(self, version):
         return False
 

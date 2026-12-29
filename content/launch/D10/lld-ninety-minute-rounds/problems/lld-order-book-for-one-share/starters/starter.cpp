@@ -17,16 +17,19 @@ public:
     bool mayStart(int wanted, int available) const override { return false; } // TODO
     bool restWaits() const override { return false; }
 };
+
 class NowOnly : public Terms {
 public:
     bool mayStart(int wanted, int available) const override { return false; }
     bool restWaits() const override { return false; }
 };
+
 class AllNow : public Terms {
 public:
     bool mayStart(int wanted, int available) const override { return false; }
     bool restWaits() const override { return false; }
 };
+
 class OrderBook {
 public:
     explicit OrderBook(shared_ptr<Tape> tape) {}

@@ -6,13 +6,18 @@ class Packable:
 class Item(Packable):
     def __init__(self, grams):
         pass  # TODO
+
     def weight(self):
         return 0
+
+
 class Box(Packable):
     def __init__(self, grams):
         pass
+
     def put(self, thing):
         pass
+
     def weight(self):
         return 0
 

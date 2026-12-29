@@ -2,12 +2,14 @@
 using namespace std;
 
 class QueryBuilder;
+
 class ReportQuery {
 public:
     string text() const { return ""; } // TODO
     vector<string> columns() const { return {}; }
     QueryBuilder toBuilder() const;
 };
+
 class QueryBuilder {
 public:
     explicit QueryBuilder(const string& table) {}
@@ -17,6 +19,7 @@ public:
     QueryBuilder& limit(int count) { return *this; }
     ReportQuery build() const { return ReportQuery(); }
 };
+
 QueryBuilder ReportQuery::toBuilder() const { return QueryBuilder(""); }
 
 // ---- The program around your classes. ----

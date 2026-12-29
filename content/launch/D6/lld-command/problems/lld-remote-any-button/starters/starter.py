@@ -14,18 +14,26 @@ class Command:
 class TurnOn(Command):
     def __init__(self, lamp):
         pass  # TODO
+
     def run(self):
         pass
+
+
 class TurnOff(Command):
     def __init__(self, lamp):
         pass
+
     def run(self):
         pass
+
+
 class Remote:
     def __init__(self, size):
         pass
+
     def program(self, button, command):
         return False
+
     def press(self, button):
         return False
 

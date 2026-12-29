@@ -32,6 +32,7 @@ class PaperBook extends Item {
     return null; // TODO: new, today the library does this
   }
 }
+
 class Ebook extends Item {
   constructor(title, seats, total) {
     super();
@@ -44,6 +45,7 @@ class Ebook extends Item {
     return null; // new
   }
 }
+
 // Today: every item is a paper book, and the library counts its copies.
 class Library {
   constructor(limit) {

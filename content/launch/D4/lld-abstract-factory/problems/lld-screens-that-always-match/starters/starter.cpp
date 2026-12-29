@@ -25,11 +25,13 @@ public:
     shared_ptr<Button> makeButton(const string& label) override { return nullptr; }
     shared_ptr<Menu> makeMenu() override { return nullptr; }
 };
+
 class DarkTheme : public Theme {
 public:
     shared_ptr<Button> makeButton(const string& label) override { return nullptr; }
     shared_ptr<Menu> makeMenu() override { return nullptr; }
 };
+
 class Screen {
 public:
     explicit Screen(shared_ptr<Theme> theme) {}

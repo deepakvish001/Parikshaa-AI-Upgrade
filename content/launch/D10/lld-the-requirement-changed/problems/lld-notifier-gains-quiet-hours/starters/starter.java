@@ -11,26 +11,32 @@ interface Rule {
 
 class QuietHours implements Rule {
     QuietHours(int from, int to) {} // TODO: messages wait from minute from to minute to
+
     public int releaseAt(int now) { return now; }
 }
 
 class DailyDigest implements Rule {
     DailyDigest(int at) {} // new: messages wait for minute at
+
     public int releaseAt(int now) { return now; }
 }
 
 class Notifier {
     Sender sender;
     Map<String, Set<String>> topics = new LinkedHashMap<>(); // user -> the topics followed
+
     Notifier(Sender sender) { this.sender = sender; }
+
     boolean follow(String user, String topic) {
         if (!topics.containsKey(user)) topics.put(user, new HashSet<>());
         return topics.get(user).add(topic);
     }
+
     boolean unfollow(String user, String topic) {
         if (!topics.containsKey(user)) return false;
         return topics.get(user).remove(topic);
     }
+
     void publish(int now, String topic, String text, boolean urgent) {
         for (String user : topics.keySet()) {
             if (topics.get(user).contains(topic)) {
@@ -38,8 +44,11 @@ class Notifier {
             }
         }
     }
+
     void addRule(String user, Rule rule) {} // new
+
     void tick(int now) {} // new
+
     int waiting(String user) { return 0; } // new
 }
 

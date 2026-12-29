@@ -9,16 +9,25 @@ class Page {
 
 abstract class LogHandler {
     LogHandler setNext(LogHandler next) { return next; } // TODO
+
     int log(int level, String area, String text) { return 0; }
+
     protected abstract boolean accepts(int level, String area);
+
     protected abstract void write(String area, String text);
+
     protected boolean stops() { return false; }
 }
+
 class AreaLogger extends LogHandler {
     AreaLogger(String area, int level, Page page, boolean last) {}
+
     void setLevel(int level) {}
+
     protected boolean accepts(int level, String area) { return false; }
+
     protected void write(String area, String text) {}
+
     protected boolean stops() { return false; }
 }
 

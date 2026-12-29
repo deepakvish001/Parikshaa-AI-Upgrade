@@ -13,28 +13,34 @@ class PriceBook {
     map<string, int> prices;
     vector<string> queued;
     vector<Hook> hooks;
+
     void changed(const string& action, const string& name) {
         queued.push_back(name);
         disk->write("queue " + name);
         for (const auto& hook : hooks) hook(action, name);
     }
+
 public:
     explicit PriceBook(shared_ptr<Disk> disk) : disk(move(disk)) {}
+
     void set(const string& name, int price) {
         prices[name] = price;
         disk->write("set " + name + " " + to_string(price));
         changed("set", name);
     }
+
     int get(const string& name) const {
         auto it = prices.find(name);
         return it == prices.end() ? -1 : it->second;
     }
+
     bool remove(const string& name) {
         bool known = prices.erase(name) > 0;
         disk->write("remove " + name);
         changed("remove", name);
         return known;
     }
+
     // Reads lines like "tea 10" from another program.
     void importLines(const vector<string>& lines) {
         for (const auto& line : lines) {
@@ -42,6 +48,7 @@ public:
             set(line.substr(0, space), stoi(line.substr(space + 1)));
         }
     }
+
     // Copies everything that changed into another book.
     void sync(PriceBook& other) {
         for (const auto& name : queued) {
@@ -50,6 +57,7 @@ public:
         }
         queued.clear();
     }
+
     // A hook is a function that hears about every change.
     void addHook(Hook hook) { hooks.push_back(move(hook)); }
 };

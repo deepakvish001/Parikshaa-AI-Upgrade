@@ -43,23 +43,32 @@ interface Report {
 class RowParser {
     Parsed parse(String row) { return Parsed.bad("columns"); } // TODO
 }
+
 class LimitCheck implements Check {
     LimitCheck(int most) {}
+
     public String problem(Expense expense) { return ""; }
 }
+
 class LineReport implements Report {
     public void saved(int row, Expense expense) {}
+
     public void failed(int row, String stage, String why) {}
+
     List<String> lines() { return new ArrayList<>(); }
+
     String summary() { return ""; }
 }
+
 class Importer {
     private final ExpenseStore store;
     private final Report report;
+
     Importer(RowParser parser, Check check, ExpenseStore store, Report report) {
         this.store = store;
         this.report = report;
     }
+
     // The old run: everything in one loop, and one word for every mistake.
     int run(List<String> rows) {
         int done = 0, number = 0;

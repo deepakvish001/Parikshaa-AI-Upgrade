@@ -24,6 +24,7 @@ class Dish extends Entry {
     return null;
   }
 }
+
 class Menu extends Entry {
   constructor(name) {
     super();

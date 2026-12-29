@@ -13,8 +13,11 @@ interface Loader {
 
 class LazyPicture implements Picture {
     LazyPicture(String name, Loader loader) {} // TODO
+
     public String name() { return ""; }
+
     public String show() { return ""; }
+
     public boolean isReady() { return false; }
 }
 

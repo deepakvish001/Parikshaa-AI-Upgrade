@@ -32,6 +32,7 @@ class Put extends Change {
   }
   undo(store) {}
 }
+
 class Take extends Change {
   constructor(key, amount) {
     super();
@@ -41,6 +42,7 @@ class Take extends Change {
   }
   undo(store) {}
 }
+
 class Transaction {
   constructor(store) {}
   add(change) {

@@ -20,34 +20,50 @@ class Collection:
 class WoodCollection(Collection):
     def __init__(self, polish):
         pass  # TODO: also write the class of the pieces
+
     def make_chair(self):
         return None
+
     def make_table(self):
         return None
+
     def make_sofa(self):
         return None
+
+
 class SteelCollection(Collection):
     def __init__(self, percent):
         pass
+
     def make_chair(self):
         return None
+
     def make_table(self):
         return None
+
     def make_sofa(self):
         return None
+
+
 class Seller:
     def __init__(self, collection):
         pass
+
     def want(self, kind):
         return False
+
     def change_to(self, collection):
         return False
+
     def order(self):
         return []
+
     def total(self):
         return 0
+
     def close(self):
         return 0
+
     def closed(self, k):
         return []
 

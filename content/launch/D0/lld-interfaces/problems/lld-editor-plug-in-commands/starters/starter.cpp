@@ -16,11 +16,13 @@ public:
     string name() const override { return "append"; }
     string run(const string& text, const string& word) override { return text; } // TODO
 };
+
 class Cut : public EditorCommand {
 public:
     string name() const override { return "cut"; }
     string run(const string& text, const string& word) override { return text; }
 };
+
 class Editor {
 public:
     bool install(shared_ptr<EditorCommand> command) { return false; }

@@ -1,21 +1,30 @@
 class ReportQuery:
     def text(self):
         return ""  # TODO
+
     def columns(self):
         return []
+
     def to_builder(self):
         return QueryBuilder("")
+
+
 class QueryBuilder:
     def __init__(self, table):
         pass
+
     def column(self, name):
         return self
+
     def where(self, column, value):
         return self
+
     def order_by(self, column):
         return self
+
     def limit(self, count):
         return self
+
     def build(self):
         return ReportQuery()
 

@@ -13,9 +13,13 @@ class Disk {
 
 class RateBook {
     static RateBook getInstance() { return new RateBook(); } // TODO
+
     static boolean isMade() { return false; }
+
     static void resetForTests() {}
+
     int rate(String item) { return 0; }
+
     void change(String item, int rate) {}
 }
 

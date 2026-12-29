@@ -27,16 +27,19 @@ public:
     Retry(shared_ptr<Service> inner, int tries, long long wait, Clock& clock, Counts& counts) {} // TODO
     long long call(const string& key) override { return 0; }
 };
+
 class Cache : public Service {
 public:
     Cache(shared_ptr<Service> inner, long long life, Clock& clock, Counts& counts) {}
     long long call(const string& key) override { return 0; }
 };
+
 class Timing : public Service {
 public:
     Timing(shared_ptr<Service> inner, Clock& clock, Counts& counts) {}
     long long call(const string& key) override { return 0; }
 };
+
 class Client : public Service {
 public:
     Client(shared_ptr<Service> service, int tries, long long wait, long long life, Clock& clock, Counts& counts) {}

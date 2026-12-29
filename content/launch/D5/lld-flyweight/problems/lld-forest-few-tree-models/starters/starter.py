@@ -11,21 +11,30 @@ class Loader:
 class ModelStore:
     def __init__(self, loader):
         pass  # TODO
+
     def get(self, species, colour):
         return None
+
     def made(self):
         return 0
+
+
 class Forest:
     def __init__(self, store):
         pass
+
     def plant(self, x, y, species, colour, height):
         return False
+
     def cut(self, x, y):
         return False
+
     def grow(self, by):
         pass
+
     def draw(self, x1, y1, x2, y2):
         return []
+
     def drawn(self):
         return 0
 

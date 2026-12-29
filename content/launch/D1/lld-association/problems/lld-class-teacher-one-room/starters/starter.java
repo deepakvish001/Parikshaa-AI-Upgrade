@@ -3,16 +3,25 @@ import java.util.*;
 
 class Teacher {
     Teacher(String name) {} // TODO
+
     String name() { return ""; }
+
     Room room() { return null; }
+
     boolean take(Room room) { return false; }
+
     boolean leave() { return false; }
 }
+
 class Room {
     Room(String name) {}
+
     String name() { return ""; }
+
     Teacher teacher() { return null; }
+
     boolean assign(Teacher teacher) { return false; }
+
     boolean clear() { return false; }
 }
 

@@ -6,20 +6,28 @@ class Clock:
 class Store:
     def __init__(self, clock):
         pass  # TODO
+
     def set(self, key, value):
         pass
+
     def set_for(self, key, value, seconds):
         pass
+
     def get(self, key):
         return ""
+
     def remove(self, key):
         return False
+
     def keys(self):
         return []
+
     def begin(self):
         pass
+
     def commit(self):
         return False
+
     def rollback(self):
         return False
 

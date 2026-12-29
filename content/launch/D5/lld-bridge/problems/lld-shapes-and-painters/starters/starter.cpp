@@ -18,10 +18,12 @@ public:
     explicit TextPainter(char mark) {} // TODO
     string row(int gap, int length) override { return ""; }
 };
+
 class CodePainter : public Painter {
 public:
     string row(int gap, int length) override { return ""; }
 };
+
 class Box : public Shape {
 public:
     Box(shared_ptr<Painter> painter, int width, int height) {}
@@ -29,6 +31,7 @@ public:
     bool grow(int factor) override { return false; }
     int cells() const override { return 0; }
 };
+
 class Stairs : public Shape {
 public:
     Stairs(shared_ptr<Painter> painter, int steps) {}

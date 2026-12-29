@@ -29,6 +29,7 @@ class IndexTitles extends TitleSource {
     return this.#index.lookup(word).map((id) => this.#index.titleOf(id));
   }
 }
+
 class ServerTitles extends TitleSource {
   constructor(server) {
     super(); // TODO
@@ -37,6 +38,7 @@ class ServerTitles extends TitleSource {
     return [];
   }
 }
+
 class SearchBox {
   #source;
   #limit;

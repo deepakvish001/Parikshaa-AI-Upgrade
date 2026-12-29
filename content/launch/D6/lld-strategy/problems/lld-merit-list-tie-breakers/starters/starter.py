@@ -15,30 +15,45 @@ class Rule:
 class HigherMarks(Rule):
     def __init__(self, subject):
         pass  # TODO
+
     def compare(self, a, b):
         return 0
+
+
 class ByName(Rule):
     def compare(self, a, b):
         return 0
+
+
 class Reversed(Rule):
     def __init__(self, rule):
         pass
+
     def compare(self, a, b):
         return 0
+
+
 class InOrder(Rule):
     def __init__(self, rules):
         pass
+
     def compare(self, a, b):
         return 0
+
+
 class MeritList:
     def __init__(self, rule):
         pass
+
     def add(self, student):
         pass
+
     def set_rule(self, rule):
         pass
+
     def names(self):
         return []
+
     def rank(self, name):
         return 0
 

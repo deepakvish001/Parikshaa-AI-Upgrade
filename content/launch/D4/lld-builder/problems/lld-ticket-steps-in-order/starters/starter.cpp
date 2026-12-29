@@ -23,14 +23,17 @@ public:
     OptionStep passenger(const string& name) const { return *this; }
     Ticket build() const { return Ticket("", "", 0, "", "", {}); }
 };
+
 class DateStep {
 public:
     OptionStep onDay(int day) const { return OptionStep(); }
 };
+
 class ToStep {
 public:
     DateStep goTo(const string& city) const { return DateStep(); }
 };
+
 class FromStep {
 public:
     ToStep leaveFrom(const string& city) const { return ToStep(); }

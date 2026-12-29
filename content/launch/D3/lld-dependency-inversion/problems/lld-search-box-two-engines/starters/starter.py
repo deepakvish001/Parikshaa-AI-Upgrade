@@ -19,19 +19,27 @@ class PageServer:
 class IndexTitles(TitleSource):
     def __init__(self, index):
         self._index = index
+
     def titles(self, word, limit):
         return [self._index.title_of(i) for i in self._index.lookup(word)]
+
+
 class ServerTitles(TitleSource):
     def __init__(self, server):
         pass  # TODO
+
     def titles(self, word, limit):
         return []
+
+
 class SearchBox:
     def __init__(self, source, limit):
         self._source = source
         self._limit = limit
+
     def type(self, word):
         return self._source.titles(word, 1000)[:self._limit]
+
     def switch_to(self, source):
         self._source = source
 

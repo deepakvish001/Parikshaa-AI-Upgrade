@@ -14,6 +14,7 @@ public:
     explicit MatchDay(Table& table) {} // TODO
     virtual ~MatchDay() = default;
     string play(const string& home, const string& away, const vector<int>& goals) { return ""; }
+
 protected:
     virtual int winPoints() = 0;
     virtual bool mayStart(const string& home, const string& away) { return true; }
@@ -21,15 +22,19 @@ protected:
     virtual bool accepts(int homeGoals, int awayGoals) { return true; }
     virtual void announce(const string& result) {}
 };
+
 class LeagueDay : public MatchDay {
 public:
     using MatchDay::MatchDay;
+
 protected:
     int winPoints() override { return 0; }
 };
+
 class KnockoutDay : public MatchDay {
 public:
     using MatchDay::MatchDay;
+
 protected:
     int winPoints() override { return 0; }
 };

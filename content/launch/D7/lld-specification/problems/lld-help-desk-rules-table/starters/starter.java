@@ -17,7 +17,9 @@ interface Operator {
 
 class RuleTable {
     void addOperator(String word, Operator operator) {} // TODO
+
     String load(String text) { return ""; }
+
     String decide(Ticket ticket) { return ""; }
 }
 

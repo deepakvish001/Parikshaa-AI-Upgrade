@@ -6,16 +6,22 @@ class Till:
 class Cinema:
     def __init__(self, till, hold_for):
         pass  # TODO
+
     def add_show(self, show):
         return False
+
     def add_seats(self, show, kind, price, count):
         return 0
+
     def hold(self, show, who, seats, now):
         return 0
+
     def pay(self, number, now):
         return ""
+
     def release(self, number, now):
         return False
+
     def free(self, show, kind, now):
         return []
 

@@ -9,20 +9,31 @@ interface Widget {
 
 class Button implements Widget {
     Button(String label, int width) {} // TODO
+
     public Widget clone() { return null; }
+
     public void resize(int width) {}
+
     public String show() { return ""; }
 }
+
 class Slider implements Widget {
     Slider(int low, int high, int width) {} // TODO
+
     public Widget clone() { return null; }
+
     public void resize(int width) {}
+
     public String show() { return ""; }
 }
+
 class Palette {
     void save(String name, Widget widget) {} // TODO
+
     Widget create(String name) { return null; }
+
     boolean remove(String name) { return false; }
+
     List<String> names() { return new ArrayList<>(); }
 }
 

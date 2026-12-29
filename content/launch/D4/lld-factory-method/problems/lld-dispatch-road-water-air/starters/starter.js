@@ -14,6 +14,7 @@ class Carrier {
 }
 
 // TODO: write the carriers Truck, Boat and Plane, each a Carrier
+
 class Dispatch {
   createCarrier() {
     throw new Error("write createCarrier in your class");
@@ -28,16 +29,19 @@ class Dispatch {
     return 0;
   }
 }
+
 class RoadDispatch extends Dispatch {
   createCarrier() {
     return null;
   }
 }
+
 class WaterDispatch extends Dispatch {
   createCarrier() {
     return null;
   }
 }
+
 class AirDispatch extends Dispatch {
   createCarrier() {
     return null;

@@ -18,12 +18,14 @@ public:
     string name() const override { return ""; }
     map<string, int> needs() const override { return {}; }
 };
+
 class WithExtra : public Drink {
 public:
     WithExtra(shared_ptr<Drink> drink, const string& ingredient, int amount) {}
     string name() const override { return ""; }
     map<string, int> needs() const override { return {}; }
 };
+
 class CoffeeMachine {
 public:
     CoffeeMachine(int capacity, int lowLevel, shared_ptr<Watcher> watcher) {}

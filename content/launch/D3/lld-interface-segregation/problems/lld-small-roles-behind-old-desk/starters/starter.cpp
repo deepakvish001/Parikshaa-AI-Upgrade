@@ -29,6 +29,7 @@ struct Issuer {
 // The old desk of today: it keeps books of its own.
 class DeskAdapter : public OldDesk {
     map<string, int> books;
+
 public:
     DeskAdapter(shared_ptr<Counter> counter, shared_ptr<Receiver> receiver, shared_ptr<Issuer> issuer) {}
     int stockOf(const string& item) override { return books[item]; }
@@ -48,6 +49,7 @@ public:
         return there;
     }
 };
+
 class RefillClerk {
 public:
     RefillClerk(shared_ptr<Counter> counter, shared_ptr<Receiver> receiver, int least) {}  // TODO

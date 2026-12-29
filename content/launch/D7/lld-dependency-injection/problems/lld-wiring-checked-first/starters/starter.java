@@ -11,8 +11,11 @@ interface Maker {
 
 class Container {
     boolean put(String name, String lifetime, List<String> needs, Maker maker) { return false; } // TODO
+
     List<String> check() { return new ArrayList<>(); }
+
     boolean start() { return false; }
+
     Part serve(String name) { return null; }
 }
 

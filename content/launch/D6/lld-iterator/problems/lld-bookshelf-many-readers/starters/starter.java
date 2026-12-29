@@ -3,12 +3,17 @@ import java.util.*;
 
 class BookWalk {
     boolean hasNext() { return false; } // TODO
+
     String next() { return "none"; }
+
     void restart() {}
+
     BookWalk fork() { return new BookWalk(); }
 }
+
 class Bookshelf {
     void add(String title) {} // TODO
+
     BookWalk walk() { return new BookWalk(); }
 }
 

@@ -8,8 +8,10 @@ import time
 class WorkerPool:
     def __init__(self, workers):
         pass  # TODO
+
     def run(self, jobs):
         return []
+
     def close(self):
         pass
 

@@ -34,11 +34,13 @@ class RowParser {
 public:
     Parsed parse(const string& row) const { return Parsed::bad("columns"); } // TODO
 };
+
 class LimitCheck : public Check {
 public:
     explicit LimitCheck(int most) {}
     string problem(const Expense& expense) const override { return ""; }
 };
+
 class LineReport : public Report {
 public:
     void saved(int row, const Expense& expense) override {}
@@ -46,13 +48,16 @@ public:
     vector<string> lines() const { return {}; }
     string summary() const { return ""; }
 };
+
 class Importer {
     shared_ptr<ExpenseStore> store;
     shared_ptr<Report> report;
+
 public:
     Importer(shared_ptr<RowParser> parser, shared_ptr<Check> check, shared_ptr<ExpenseStore> store,
              shared_ptr<Report> report)
         : store(store), report(report) {}
+
     // The old run: everything in one loop, and one word for every mistake.
     int run(const vector<string>& rows) {
         int done = 0, number = 0;

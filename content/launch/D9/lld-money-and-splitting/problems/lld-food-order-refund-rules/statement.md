@@ -23,3 +23,5 @@ Given interfaces: `DeliveryFee` with `fee(food, km)`, and `RefundRule` with `ref
 - `earned()`: all bills less all refunds.
 
 An unknown number is refused like a wrong stage. In Python: `set_dish`, `add_to_cart`, `pick_up` and so on.
+
+In Python the methods are `remove_dish`, `add_restaurant`, `add_rider`, `set_fee`, `set_rule`, `cart_total` and `clear_cart`.

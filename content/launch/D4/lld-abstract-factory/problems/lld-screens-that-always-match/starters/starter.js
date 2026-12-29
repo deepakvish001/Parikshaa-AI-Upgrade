@@ -34,6 +34,7 @@ class LightTheme extends Theme {
     return null;
   }
 }
+
 class DarkTheme extends Theme {
   makeButton(label) {
     return null;
@@ -42,6 +43,7 @@ class DarkTheme extends Theme {
     return null;
   }
 }
+
 class Screen {
   constructor(theme) {}
   addButton(label) {}

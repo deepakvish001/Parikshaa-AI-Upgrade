@@ -25,30 +25,44 @@ class StopHook:
 
 class FullPlugin(Plugin, StartHook, SaveHook, StopHook):
     """The old base class: all hooks, all empty."""
+
     def __init__(self, name, log):
         self._name, self.log = name, log
+
     def name(self):
         return self._name
+
     def on_start(self):
         pass
+
     def on_save(self, file):
         pass
+
     def on_stop(self):
         pass
+
+
 class Greeter(FullPlugin):
     def on_start(self):
         self.log.write(f"{self._name} hello")
+
+
 class SaveCounter(FullPlugin):
     count = 0
+
     def on_save(self, file):
         self.count += 1
+
     def on_stop(self):
         self.log.write(f"{self._name} saved {self.count}")
         self.count = 0
+
+
 class PluginHost:
     def __init__(self):
         self.plugins = []
         self.running = False
+
     def add(self, plugin):
         if not isinstance(plugin, FullPlugin) or any(p.name() == plugin.name() for p in self.plugins):
             return False
@@ -56,6 +70,7 @@ class PluginHost:
         if self.running:
             plugin.on_start()
         return True
+
     def start(self):
         if self.running:
             return False
@@ -63,11 +78,13 @@ class PluginHost:
         for p in self.plugins:
             p.on_start()
         return True
+
     def save(self, file):
         for p in self.plugins:
             if self.running:
                 p.on_save(file)
         return self.running
+
     def stop(self):
         if not self.running:
             return False

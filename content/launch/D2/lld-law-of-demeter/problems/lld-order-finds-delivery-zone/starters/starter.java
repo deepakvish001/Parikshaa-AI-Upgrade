@@ -7,38 +7,52 @@ interface Zoned {
 
 class City implements Zoned {
     private int zone;
+
     City(int zone) { this.zone = zone; }
+
     void setZone(int zone) { this.zone = zone; }
+
     public int zone() { return zone; }
 }
+
 class CityHome implements Zoned {
     final City city;
+
     CityHome(City city) { this.city = city; }
+
     public int zone() { return 0; } // TODO
 }
+
 class Customer implements Zoned {
     Zoned home;
+
     void moveTo(Zoned home) { this.home = home; }
+
     public int zone() { return 0; }
 }
+
 class Order {
     private final Zoned buyer;
     private final int price;
+
     Order(Zoned buyer, int price) {
         this.buyer = buyer;
         this.price = price;
     }
+
     int zone() {
         if (!(buyer instanceof Customer)) return 0;
         Zoned home = ((Customer) buyer).home;
         if (!(home instanceof CityHome)) return 0;
         return ((CityHome) home).city.zone();
     }
+
     int fee() {
         int zone = zone();
         if (zone == 0) return -1;
         return price >= 1000 && zone <= 2 ? 0 : 30 * zone;
     }
+
     boolean ship() { return false; }
 }
 

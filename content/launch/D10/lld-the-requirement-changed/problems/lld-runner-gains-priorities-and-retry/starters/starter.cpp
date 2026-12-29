@@ -16,15 +16,18 @@ public:
     FixedRetry(int times, int wait) {} // TODO: new
     int waitAfter(int attempt) const override { return -1; }
 };
+
 class DoublingRetry : public RetryPlan {
 public:
     DoublingRetry(int times, int first) {} // new
     int waitAfter(int attempt) const override { return -1; }
 };
+
 // Today: jobs run in the order they came, and each has one attempt.
 class Runner {
     vector<pair<string, shared_ptr<Job>>> queue;
     map<string, string> states;
+
 public:
     // new: priority and plan are not used yet
     bool submit(const string& id, shared_ptr<Job> job, int priority, shared_ptr<RetryPlan> plan) {

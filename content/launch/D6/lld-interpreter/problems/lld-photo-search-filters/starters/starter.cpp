@@ -21,6 +21,7 @@ public:
     string show() const override { return ""; }
     int strength() const override { return 0; }
 };
+
 class Or : public Filter {
 public:
     Or(shared_ptr<Filter> left, shared_ptr<Filter> right) {}
@@ -28,6 +29,7 @@ public:
     string show() const override { return ""; }
     int strength() const override { return 0; }
 };
+
 class Not : public Filter {
 public:
     explicit Not(shared_ptr<Filter> inner) {}
@@ -35,6 +37,7 @@ public:
     string show() const override { return ""; }
     int strength() const override { return 0; }
 };
+
 class FilterReader {
 public:
     shared_ptr<Filter> read(const string& text) { return make_shared<Not>(nullptr); }

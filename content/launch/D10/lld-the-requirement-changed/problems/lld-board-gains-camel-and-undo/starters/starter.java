@@ -18,31 +18,40 @@ class Elephant implements Piece {
     // TODO: new, today the board holds the rule
     public boolean reaches(Squares squares, int fromRow, int fromCol, int toRow, int toCol) { return false; }
 }
+
 class Horse implements Piece {
     public String letter() { return "h"; }
     // new, today the board holds the rule
     public boolean reaches(Squares squares, int fromRow, int fromCol, int toRow, int toCol) { return false; }
 }
+
 class Camel implements Piece {
     public String letter() { return "c"; }
     // new
     public boolean reaches(Squares squares, int fromRow, int fromCol, int toRow, int toCol) { return false; }
 }
+
 class Board implements Squares {
     private final String[][] grid;
     private String turn = "white";
+
     Board(int size) {
         grid = new String[size][size];
         for (String[] row : grid) Arrays.fill(row, ".");
     }
+
     public boolean isFree(int row, int col) { return grid[row][col].equals("."); }
+
     String at(int row, int col) { return grid[row][col]; }
+
     boolean place(int row, int col, String side, Piece piece) {
         if (!isFree(row, col)) return false;
         grid[row][col] = side.equals("white") ? piece.letter().toUpperCase() : piece.letter();
         return true;
     }
+
     private static boolean isWhite(String piece) { return Character.isUpperCase(piece.charAt(0)); }
+
     String move(int fromRow, int fromCol, int toRow, int toCol) {
         String piece = grid[fromRow][fromCol];
         String target = grid[toRow][toCol];
@@ -68,6 +77,7 @@ class Board implements Squares {
         turn = white ? "black" : "white";
         return target.equals(".") ? "ok" : "took";
     }
+
     // new
     boolean undo() { return false; }
     boolean redo() { return false; }

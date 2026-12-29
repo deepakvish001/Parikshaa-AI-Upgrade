@@ -18,14 +18,21 @@ interface Artist {
 
 class LookBook {
     LookBook(Artist artist) {} // TODO
+
     Look look(String kind, String colour) { return null; }
 }
+
 class Board {
     Board(LookBook book) {}
+
     boolean place(String id, String kind, String colour, int square) { return false; }
+
     String move(String id, int square) { return ""; }
+
     boolean promote(String id, String kind) { return false; }
+
     String at(int square) { return "-"; }
+
     Look lookOf(String id) { return null; }
 }
 

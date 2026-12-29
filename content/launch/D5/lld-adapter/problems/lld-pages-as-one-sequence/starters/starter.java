@@ -43,8 +43,11 @@ class PagedRows extends PageReader implements Rows {
     PagedRows(PageServer server) {
         super(server); // TODO
     }
+
     public int size() { return 0; }
+
     public String get(int index) { return ""; }
+
     public List<String> take(int start, int count) { return new ArrayList<>(); }
 }
 

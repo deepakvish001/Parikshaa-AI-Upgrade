@@ -25,6 +25,7 @@ class ForestKit extends WorldKit {
     return null;
   }
 }
+
 class SnowKit extends WorldKit {
   makeEnemy() {
     return null;
@@ -36,6 +37,7 @@ class SnowKit extends WorldKit {
     return null;
   }
 }
+
 class LevelKit extends WorldKit {
   constructor(parent) {
     super();
@@ -56,6 +58,7 @@ class LevelKit extends WorldKit {
   restoreGround() {}
   restorePrize() {}
 }
+
 class Room {
   constructor(kit) {}
   look() {

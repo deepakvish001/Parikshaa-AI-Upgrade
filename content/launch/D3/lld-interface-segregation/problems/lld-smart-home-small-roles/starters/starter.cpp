@@ -22,6 +22,7 @@ struct Dimmable {
 class Device : public Readable, public Switchable, public Dimmable {
 protected:
     bool lit = false;
+
 public:
     int read() const override { return 0; }
     void turnOn() override { lit = true; }
@@ -29,15 +30,20 @@ public:
     bool isOn() const override { return lit; }
     void setLevel(int level) override {}
 };
+
 class Thermometer : public Device {
     int degrees;
+
 public:
     explicit Thermometer(int degrees) : degrees(degrees) {}
     int read() const override { return degrees; }
 };
+
 class Plug : public Device {};
+
 class DimLight : public Device {
     int level = 100;
+
 public:
     int read() const override { return lit ? level : 0; }
     void setLevel(int to) override {
@@ -45,8 +51,10 @@ public:
         if (to > 0) level = to;
     }
 };
+
 class SwitchPanel {
     vector<shared_ptr<Device>> devices;
+
 public:
     int attach(shared_ptr<Switchable> device) {
         auto known = dynamic_pointer_cast<Device>(device);

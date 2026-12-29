@@ -9,18 +9,27 @@ class Ticket:
 class OrdinaryTicket(Ticket):
     def ride(self, km):
         pass  # TODO
+
     def fare(self):
         return 0
+
+
 class ExpressTicket(Ticket):
     def ride(self, km):
         pass
+
     def fare(self):
         return 0
+
+
 class DayTicket(Ticket):
     def ride(self, km):
         pass
+
     def fare(self):
         return 0
+
+
 class TicketFactory:
     def create(self, kind):
         return None

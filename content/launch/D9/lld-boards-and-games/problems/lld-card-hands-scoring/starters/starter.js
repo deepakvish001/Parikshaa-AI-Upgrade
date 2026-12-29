@@ -21,6 +21,7 @@ class Deck {
     return 0;
   }
 }
+
 class Table {
   constructor(names, deck) {}
   deal(count) {
@@ -39,6 +40,7 @@ class Table {
     return [];
   }
 }
+
 class Pips extends Scoring {
   constructor(limit) {
     super();
@@ -47,11 +49,13 @@ class Pips extends Scoring {
     return 0;
   }
 }
+
 class BestSuit extends Scoring {
   score(cards) {
     return 0;
   }
 }
+
 class WithPairs extends Scoring {
   constructor(inner, bonus) {
     super();

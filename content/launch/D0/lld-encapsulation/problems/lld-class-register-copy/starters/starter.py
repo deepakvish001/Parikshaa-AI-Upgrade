@@ -1,12 +1,16 @@
 class ClassRegister:
     def __init__(self):
         pass  # TODO
+
     def add(self, name):
         return False
+
     def remove(self, name):
         return False
+
     def roll_number(self, name):
         return 0
+
     def names(self):
         return []
 

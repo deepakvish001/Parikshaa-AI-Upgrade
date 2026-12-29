@@ -22,6 +22,7 @@ class Build {
   }
   clean() {}
 }
+
 class LibraryBuild extends Build {
   constructor(log) {
     super();
@@ -29,6 +30,7 @@ class LibraryBuild extends Build {
   compile() {}
   pack() {}
 }
+
 class QuickBuild extends LibraryBuild {}
 
 // ---- The program around your classes. ----

@@ -9,14 +9,17 @@ struct Stock {
 
 class StockGateway {
     shared_ptr<Stock> stock;
+
 public:
     explicit StockGateway(shared_ptr<Stock> stock) : stock(stock) {}
     int count(const string& item) { return stock->count(item); }
     void change(const string& item, int by) { stock->change(item, by); }
 };
+
 class StockService {
     static const int MOST_IN_ONE_SALE = 10;
     StockGateway gateway;
+
 public:
     explicit StockService(shared_ptr<Stock> stock) : gateway(stock) {}
     bool allows(int n) const { return n <= MOST_IN_ONE_SALE; }
@@ -24,13 +27,17 @@ public:
     int left(const string& item) { return knows(item) ? gateway.count(item) : 0; }
     void change(const string& item, int by) { gateway.change(item, by); }
 };
+
 class Counter {
     // TODO: talk to the stock directly, and make useStock work
     shared_ptr<Stock> stock;
     StockService service;
+
 public:
     explicit Counter(shared_ptr<Stock> stock) : stock(stock), service(stock) {}
+
     int left(const string& item) { return service.left(item); }
+
     string sell(const string& item, int n) {
         if (!service.allows(n)) return "limit";
         if (!service.knows(item)) return "unknown";
@@ -38,11 +45,13 @@ public:
         service.change(item, -n);
         return "sold";
     }
+
     string restock(const string& item, int n) {
         if (!service.knows(item)) return "unknown";
         service.change(item, n);
         return "ok";
     }
+
     void useStock(shared_ptr<Stock> other) { stock = other; }
 };
 

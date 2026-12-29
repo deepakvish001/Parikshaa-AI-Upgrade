@@ -26,15 +26,21 @@ interface Plan {
 
 class PayPerUse implements Plan {
     PayPerUse(int perMinute, int perGig) {} // TODO
+
     public Quote quote(Usage usage) { return null; }
 }
+
 class Pack implements Plan {
     Pack(int price, int minutes, int gigs) {}
+
     public Quote quote(Usage usage) { return null; }
 }
+
 class Adviser {
     boolean add(String name, Plan plan) { return false; }
+
     boolean remove(String name) { return false; }
+
     String advise(Usage usage) { return ""; }
 }
 

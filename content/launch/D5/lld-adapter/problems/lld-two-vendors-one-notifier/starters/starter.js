@@ -54,6 +54,7 @@ class SmsNotifier extends Notifier {
     return "";
   }
 }
+
 class ChatNotifier extends Notifier {
   constructor(vendor) {
     super();
@@ -62,6 +63,7 @@ class ChatNotifier extends Notifier {
     return "";
   }
 }
+
 class AlertDesk {
   addNotifier(notifier) {}
   alert(to, text) {

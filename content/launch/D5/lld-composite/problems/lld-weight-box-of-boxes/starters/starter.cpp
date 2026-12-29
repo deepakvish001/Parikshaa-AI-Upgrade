@@ -11,6 +11,7 @@ public:
     explicit Item(long long grams) {} // TODO
     long long weight() const override { return 0; }
 };
+
 class Box : public Packable {
 public:
     explicit Box(long long grams) {}

@@ -15,60 +15,90 @@ class PlayerState:
 class StoppedState(PlayerState):
     def name(self):
         return "stopped"
+
     def press(self, player):
         pass  # TODO: the buttons of every state, and the player
+
     def skip(self, player):
         pass
+
     def hold(self, player):
         pass
+
+
 class PlayingState(PlayerState):
     def name(self):
         return "playing"
+
     def press(self, player):
         pass
+
     def skip(self, player):
         pass
+
     def hold(self, player):
         pass
+
+
 class PausedState(PlayerState):
     def name(self):
         return "paused"
+
     def press(self, player):
         pass
+
     def skip(self, player):
         pass
+
     def hold(self, player):
         pass
+
+
 class HeldState(PlayerState):
     def __init__(self, before):
         pass
+
     def name(self):
         return "held"
+
     def press(self, player):
         pass
+
     def skip(self, player):
         pass
+
     def hold(self, player):
         pass
+
+
 class Player:
     def __init__(self, tracks):
         pass
+
     def press(self):
         pass
+
     def skip(self):
         pass
+
     def hold(self):
         pass
+
     def tracks(self):
         return 0
+
     def track(self):
         return 0
+
     def set_track(self, number):
         pass
+
     def state(self):
         return None
+
     def set_state(self, state):
         pass
+
     def show(self):
         return ""
 

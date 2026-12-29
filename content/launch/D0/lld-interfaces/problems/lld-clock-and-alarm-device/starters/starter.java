@@ -17,22 +17,35 @@ interface Alarm {
 
 class WallClock implements Clock {
     WallClock(int start) {} // TODO
+
     public int now() { return 0; }
+
     public void advance(int minutes) {}
 }
+
 class AlarmClock implements Clock, Alarm {
     AlarmClock(int start) {}
+
     public int now() { return 0; }
+
     public void advance(int minutes) {}
+
     public void wakeAt(int minute) {}
+
     public void off() {}
+
     public int takeRings() { return 0; }
 }
+
 class House {
     void addClock(Clock clock) {}
+
     void addAlarm(Alarm alarm) {}
+
     void advance(int minutes) {}
+
     List<Integer> times() { return new ArrayList<>(); }
+
     int rings() { return 0; }
 }
 

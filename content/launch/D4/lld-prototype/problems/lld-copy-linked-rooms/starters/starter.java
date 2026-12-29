@@ -11,12 +11,18 @@ interface Part {
 
 class Room implements Part {
     Room(String name) {} // TODO
+
     public String label() { return ""; }
+
     public void rename(String name) {}
+
     public List<Part> links() { return new ArrayList<>(); }
+
     public void link(Part part) {}
+
     public Part blank() { return null; }
 }
+
 class Copier {
     Part copy(Part part) { return null; } // TODO
 }

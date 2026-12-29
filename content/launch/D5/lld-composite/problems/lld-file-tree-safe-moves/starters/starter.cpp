@@ -2,6 +2,7 @@
 using namespace std;
 
 class Folder;
+
 class Node {
 public:
     explicit Node(string name) {} // TODO
@@ -11,11 +12,13 @@ public:
     string path() const { return ""; }
     string moveTo(Folder* folder) { return ""; }
 };
+
 class File : public Node {
 public:
     File(string name, long long kb) : Node(name) {}
     long long size() const override { return 0; }
 };
+
 class Folder : public Node {
 public:
     explicit Folder(string name) : Node(name) {}

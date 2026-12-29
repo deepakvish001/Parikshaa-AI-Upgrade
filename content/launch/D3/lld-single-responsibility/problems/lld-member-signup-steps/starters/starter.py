@@ -24,30 +24,43 @@ class Audit:
 class NameRule(Rule):
     def __init__(self, least):
         pass  # TODO
+
     def problem(self, form):
         return ""
+
+
 class AgeRule(Rule):
     def __init__(self, least, most):
         pass
+
     def problem(self, form):
         return ""
+
+
 class MemberBook:
     def has(self, name):
         return False
+
     def add(self, form):
         return 0
+
     def count(self):
         return 0
+
+
 # The old sign-up: rules, members, steps and audit in one place.
 class SignUp:
     def __init__(self, book, audit):
         self._audit = audit
         self._members = []
         self._steps = []
+
     def add_rule(self, rule):
         pass  # the rules are still written into join
+
     def add_step(self, step):
         self._steps.append(step)
+
     def join(self, form):
         # rules
         if len(form.name) < 3:
@@ -71,6 +84,7 @@ class SignUp:
         for step in self._steps:
             step.run(number, form)
         return f"member {number}"
+
     def retry(self):
         return 0
 

@@ -10,6 +10,7 @@ class BookWalk {
     return new BookWalk();
   }
 }
+
 class Bookshelf {
   add(title) {} // TODO
   walk() {

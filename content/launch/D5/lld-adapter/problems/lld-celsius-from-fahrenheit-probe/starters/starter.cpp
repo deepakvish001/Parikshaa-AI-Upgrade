@@ -25,6 +25,7 @@ public:
     explicit ProbeAdapter(shared_ptr<FahrenheitProbe> probe) {} // TODO
     int read() override { return 0; }
 };
+
 class HeatAlarm {
 public:
     HeatAlarm(shared_ptr<Thermometer> thermometer, int limit) {}

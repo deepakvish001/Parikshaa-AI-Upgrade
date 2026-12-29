@@ -16,20 +16,28 @@ interface Condition {
 
 class Above implements Condition {
     Above(String name, long limit) {} // TODO
+
     public boolean holds(Order order) { return false; }
 }
+
 class Below implements Condition {
     Below(String name, long limit) {}
+
     public boolean holds(Order order) { return false; }
 }
+
 class Marked implements Condition {
     Marked(String mark) {}
+
     public boolean holds(Order order) { return false; }
 }
+
 class Both implements Condition {
     Both(Condition first, Condition second) {}
+
     public boolean holds(Order order) { return false; }
 }
+
 class ConditionReader {
     Condition read(String text) { return new Marked(text); }
 }

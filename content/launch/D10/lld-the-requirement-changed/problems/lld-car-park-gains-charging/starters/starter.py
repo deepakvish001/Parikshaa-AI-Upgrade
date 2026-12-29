@@ -9,8 +9,10 @@ class Pass:
 class PeriodPass(Pass):
     def __init__(self, first, last):
         pass  # TODO: a pass for some days
+
     def minutes_to_pay(self, start, end):
         return end - start
+
     def stayed(self, start, end):
         pass
 
@@ -18,8 +20,10 @@ class PeriodPass(Pass):
 class MinutesPass(Pass):
     def __init__(self, minutes):
         pass  # new: a pass with prepaid minutes
+
     def minutes_to_pay(self, start, end):
         return end - start
+
     def stayed(self, start, end):
         pass
 
@@ -29,6 +33,7 @@ class CarPark:
         self.rate = rate
         self.plates = [None] * (slots + 1)  # slot -> plate, slot 0 is not used
         self.since = [0] * (slots + 1)
+
     def enter(self, plate, needs_charger, now):
         if plate in self.plates:
             return 0
@@ -38,10 +43,13 @@ class CarPark:
                 self.since[slot] = now
                 return slot
         return 0
+
     def charge(self, plate, units):
         return False  # new
+
     def set_pass(self, plate, card):
         pass  # new
+
     def fee(self, plate, now):
         if plate not in self.plates:
             return -1
@@ -51,6 +59,7 @@ class CarPark:
         if minutes % 60 > 0:
             hours += 1
         return hours * self.rate
+
     def leave(self, plate, now):
         if plate not in self.plates:
             return -1
@@ -61,6 +70,7 @@ class CarPark:
             hours += 1
         self.plates[slot] = None
         return hours * self.rate
+
     def free(self):
         return [slot for slot in range(1, len(self.plates)) if self.plates[slot] is None]
 

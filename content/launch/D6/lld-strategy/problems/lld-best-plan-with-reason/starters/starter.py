@@ -16,18 +16,26 @@ class Plan:
 class PayPerUse(Plan):
     def __init__(self, per_minute, per_gig):
         pass  # TODO
+
     def quote(self, usage):
         return None
+
+
 class Pack(Plan):
     def __init__(self, price, minutes, gigs):
         pass
+
     def quote(self, usage):
         return None
+
+
 class Adviser:
     def add(self, name, plan):
         return False
+
     def remove(self, name):
         return False
+
     def advise(self, usage):
         return ""
 

@@ -11,10 +11,13 @@ class Clock:
 class CachedWeather(Weather):
     def __init__(self, real, clock, max_age, max_size):
         pass  # TODO
+
     def report(self, city):
         return ""
+
     def forget(self, city):
         return False
+
     def cities(self):
         return []
 

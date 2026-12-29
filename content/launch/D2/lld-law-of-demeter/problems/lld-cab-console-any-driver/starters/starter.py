@@ -9,20 +9,29 @@ class Driver:
 class Card:
     def __init__(self, balance):
         self.balance = balance
+
+
 class Wallet:
     def __init__(self, card, cash):
         self.card, self.cash = card, cash
+
+
 class CardDriver(Driver):
     def __init__(self, card, cash):
         self.wallet = Wallet(Card(card), cash)
+
     def pay(self, amount):
         return False  # TODO
+
     def left(self):
         return self.wallet.card.balance + self.wallet.cash
+
+
 class Console:
     def __init__(self):
         self._collected = 0
         self._refused = 0
+
     def collect(self, driver, amount):
         if isinstance(driver, CardDriver) and driver.wallet.card.balance >= amount:
             driver.wallet.card.balance -= amount
@@ -30,8 +39,10 @@ class Console:
             return True
         self._refused += 1
         return False
+
     def collected(self):
         return self._collected
+
     def refused(self):
         return self._refused
 

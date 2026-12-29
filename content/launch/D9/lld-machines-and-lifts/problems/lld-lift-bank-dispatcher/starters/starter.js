@@ -17,11 +17,13 @@ class NearestLift extends Dispatcher {
     return 0; // TODO
   }
 }
+
 class LeastBusy extends Dispatcher {
   choose(floor, views) {
     return 0;
   }
 }
+
 class LiftBank {
   constructor(count, top, dispatcher) {}
   setDispatcher(dispatcher) {}

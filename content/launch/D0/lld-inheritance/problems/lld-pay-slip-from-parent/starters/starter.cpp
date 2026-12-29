@@ -10,11 +10,13 @@ public:
     int pay() const { return 0; }
     string slip() const { return ""; }
 };
+
 class Manager : public Employee {
 public:
     Manager(int basic, int team) : Employee(basic) {}
     vector<int> parts() const override { return {}; }
 };
+
 class Salesperson : public Employee {
 public:
     Salesperson(int basic, int sales) : Employee(basic) {}

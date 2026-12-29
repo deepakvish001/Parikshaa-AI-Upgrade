@@ -1,6 +1,7 @@
 class DeliveryDesk:
     def open_city(self, name, base, per_km, max_km, free_from):
         return False  # TODO
+
     def fee(self, city, total, km):
         if total >= 99:
             if city == "pune":

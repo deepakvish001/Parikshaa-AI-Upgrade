@@ -57,8 +57,10 @@ class Cabs:
 class TravelDesk:
     def __init__(self, trains, hotel, cabs):
         pass  # TODO
+
     def book(self, people):
         return ""
+
     def cancel(self, trip):
         return False
 

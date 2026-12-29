@@ -64,13 +64,18 @@ class Mul implements Expr {
 
 class Rebuild implements ExprVisitor {
     public Expr visitNum(Num node) { return node; } // TODO
+
     public Expr visitVar(Var node) { return node; }
+
     public Expr visitAdd(Add node) { return node; }
+
     public Expr visitMul(Mul node) { return node; }
 }
+
 class Replace extends Rebuild {
     Replace(String name, Expr expr) {}
 }
+
 class Simplify extends Rebuild {
 }
 

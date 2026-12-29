@@ -9,17 +9,24 @@ class Page:
 class LogHandler:
     def set_next(self, next):
         return next  # TODO
+
     def log(self, level, area, text):
         return 0
+
     def accepts(self, level, area):
         return False
+
     def write(self, area, text):
         pass
+
     def stops(self):
         return False
+
+
 class AreaLogger(LogHandler):
     def __init__(self, area, level, page, last):
         pass
+
     def set_level(self, level):
         pass
 

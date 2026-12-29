@@ -42,30 +42,44 @@ class Cloud:
 class NimbusCloud(Cloud):
     def __init__(self, app):
         pass  # TODO: also write the classes that the clouds make
+
     def make_store(self, purpose):
         return None
+
     def make_queue(self, purpose):
         return None
+
     def make_mail(self, purpose):
         return None
+
+
 class StratusCloud(Cloud):
     def __init__(self, app):
         pass
+
     def make_store(self, purpose):
         return None
+
     def make_queue(self, purpose):
         return None
+
     def make_mail(self, purpose):
         return None
+
+
 class OrderApp:
     def __init__(self, cloud, area):
         pass
+
     def place(self, buyer, size):
         return ""
+
     def work(self):
         return ""
+
     def names(self):
         return []
+
     def used(self):
         return 0
 

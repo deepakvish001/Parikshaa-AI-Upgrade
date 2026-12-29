@@ -5,9 +5,13 @@ enum Colour { RED, GREEN, YELLOW }
 
 class Signal {
     Signal(int red, int green, int yellow) {} // TODO
+
     Colour colour() { return Colour.RED; }
+
     int left() { return 0; }
+
     void tick() {}
+
     void jump(Colour colour) {}
 }
 

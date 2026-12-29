@@ -6,15 +6,21 @@ class TaxTable:
 class RateTable(TaxTable):
     def set_rate(self, category, percent):
         pass  # TODO
+
     def rate(self, category):
         return 0
+
+
 class BillCalculator:
     def __init__(self, table):
         pass
+
     def add(self, category, price):
         return False
+
     def tax(self):
         return 0
+
     def total(self):
         return 0
 

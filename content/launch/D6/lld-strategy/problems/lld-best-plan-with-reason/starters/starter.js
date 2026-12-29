@@ -26,6 +26,7 @@ class PayPerUse extends Plan {
     return null;
   }
 }
+
 class Pack extends Plan {
   constructor(price, minutes, gigs) {
     super();
@@ -34,6 +35,7 @@ class Pack extends Plan {
     return null;
   }
 }
+
 class Adviser {
   add(name, plan) {
     return false;

@@ -39,17 +39,20 @@ class OldQuiz {
     return this.last;
   }
 }
+
 class Quiz {
   constructor(key, lives) {} // TODO
   answer(letter) {
     return new Result("closed", 0, 0, 0, true);
   }
 }
+
 class EnglishPresenter extends Presenter {
   show(result) {
     return "";
   }
 }
+
 class HinglishPresenter extends Presenter {
   show(result) {
     return "";

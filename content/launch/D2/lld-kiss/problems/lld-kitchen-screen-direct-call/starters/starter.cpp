@@ -9,14 +9,17 @@ struct Screen {
 struct Event {
     string topic, text;
 };
+
 class EventBus {
     map<string, vector<function<void(const Event&)>>> listeners;
     deque<Event> waiting;
     bool busy = false;
+
 public:
     void subscribe(const string& topic, function<void(const Event&)> listener) {
         listeners[topic].push_back(listener);
     }
+
     void publish(const Event& event) {
         waiting.push_back(event);
         if (busy) return;
@@ -29,20 +32,24 @@ public:
         busy = false;
     }
 };
+
 class Kitchen {
     EventBus bus;
     map<int, string> dishes;
     int last = 0;
+
 public:
     explicit Kitchen(shared_ptr<Screen> screen) {
         for (string topic : {"order.new", "order.ready", "order.cancel", "kitchen.clear"})
             bus.subscribe(topic, [screen](const Event& event) { screen->show(event.text); });
     }
+
     int order(const string& dish) {
         dishes[++last] = dish;
         bus.publish({"order.new", "new " + to_string(last) + " " + dish});
         return last;
     }
+
     string ready(int number) {
         if (!dishes.count(number)) return "none";
         string dish = dishes[number];
@@ -51,6 +58,7 @@ public:
         if (dishes.empty()) bus.publish({"kitchen.clear", "all clear"});
         return "served"; // TODO: the screen may answer false
     }
+
     string cancel(int number) {
         if (!dishes.count(number)) return "none";
         string dish = dishes[number];
@@ -59,6 +67,7 @@ public:
         if (dishes.empty()) bus.publish({"kitchen.clear", "all clear"});
         return "cancelled";
     }
+
     vector<int> openOrders() const {
         vector<int> numbers;
         for (const auto& entry : dishes) numbers.push_back(entry.first);

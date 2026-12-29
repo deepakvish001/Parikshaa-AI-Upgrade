@@ -8,9 +8,12 @@ struct Rule {
 
 class Club {
     vector<string> names;
+
     bool isMember(const string& name) const { return find(names.begin(), names.end(), name) != names.end(); }
+
 public:
     void addRule(shared_ptr<Rule> rule) {} // TODO: one rule for all three desks
+
     string player(const string& name, int age) {
         if (name.size() < 3) return "short";
         if (isMember(name)) return "taken";
@@ -18,6 +21,7 @@ public:
         names.push_back(name);
         return "ok";
     }
+
     string coach(const string& name, int years) {
         if (name.size() < 3) return "short";
         if (isMember(name)) return "taken";
@@ -25,6 +29,7 @@ public:
         names.push_back(name);
         return "ok";
     }
+
     string guest(const string& name, int days) {
         if (name.size() < 3) return "short";
         if (isMember(name)) return "taken";
@@ -32,6 +37,7 @@ public:
         names.push_back(name);
         return "ok";
     }
+
     vector<string> members() const { return names; }
 };
 

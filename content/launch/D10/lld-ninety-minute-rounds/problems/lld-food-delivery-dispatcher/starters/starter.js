@@ -15,11 +15,13 @@ class Nearest extends RiderRule {
     return 0; // TODO
   }
 }
+
 class FewestDone extends RiderRule {
   cost(steps, done) {
     return 0;
   }
 }
+
 class Dispatcher {
   constructor(rule, log) {}
   addRider(rider, x, y) {

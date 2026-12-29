@@ -6,12 +6,16 @@ class Sender:
 class OrderNotifier:
     def __init__(self, sender):
         pass  # TODO
+
     def follow(self, order, person):
         return False
+
     def change(self, order, status):
         return 0
+
     def retry(self):
         return 0
+
     def waiting(self):
         return 0
 

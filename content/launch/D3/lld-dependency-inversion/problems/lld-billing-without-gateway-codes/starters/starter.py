@@ -25,18 +25,25 @@ class BankPost:
 class SwiftPayGate(PaymentGate):
     def __init__(self, api):
         self.api = api
+
     def pay(self, bill, amount):
         return PayResult.REFUSED  # TODO
+
+
 class BankPostGate(PaymentGate):
     def __init__(self, api):
         self.api = api
+
     def pay(self, bill, amount):
         return PayResult.REFUSED
+
+
 class Billing:
     def __init__(self, gate):
         self._gate = gate
         self._paid = set()
         self._collected = 0
+
     def charge(self, bill, amount):
         if bill in self._paid:
             return "already"
@@ -51,6 +58,7 @@ class Billing:
                     return "refused"
             return "later"
         return "refused"
+
     def collected(self):
         return self._collected
 

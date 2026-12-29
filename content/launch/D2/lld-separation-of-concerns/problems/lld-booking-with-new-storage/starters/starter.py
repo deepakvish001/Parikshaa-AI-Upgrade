@@ -23,6 +23,7 @@ class OldBookings:
     # The old script. It works, but rules, list and sentences are one piece.
     def __init__(self):
         self.bookings = []
+
     def book(self, id, room, start, end):
         if start >= end:
             return f"{id} bad-time"
@@ -34,39 +35,56 @@ class OldBookings:
                 return f"{id} clash"
         self.bookings.append(Booking(id, room, start, end))
         return f"{id} booked"
+
     def cancel(self, id):
         for b in self.bookings:
             if b.id == id:
                 self.bookings.remove(b)
                 return f"{id} cancelled"
         return f"{id} unknown"
+
+
 class MemoryStore(BookingStore):
     def add(self, booking):
         pass  # TODO
+
     def remove(self, id):
         pass
+
     def all(self):
         return []
+
+
 class BookingDesk:
     def __init__(self, store):
         pass
+
     def book(self, id, room, start, end):
         return ""
+
     def move(self, id, start, end):
         return ""
+
     def cancel(self, id):
         return ""
+
     def day(self, room):
         return []
+
+
 class BookingScreen:
     def __init__(self, desk, output):
         pass
+
     def book(self, id, room, start, end):
         pass
+
     def move(self, id, start, end):
         pass
+
     def cancel(self, id):
         pass
+
     def day(self, room):
         pass
 

@@ -12,16 +12,22 @@ interface LineFormat {
 class PlainFormat implements LineFormat {
     public String format(String level, String text) { return ""; } // TODO
 }
+
 class ShortFormat implements LineFormat {
     public String format(String level, String text) { return ""; }
 }
+
 class Logger {
     void attach(Sink sink, LineFormat format, String least) {}
+
     int log(String level, String text) { return 0; }
 }
+
 class RollingFile implements Sink {
     RollingFile(int limit, int keep) {}
+
     public void write(String line) {}
+
     List<List<String>> files() { return new ArrayList<>(); }
 }
 

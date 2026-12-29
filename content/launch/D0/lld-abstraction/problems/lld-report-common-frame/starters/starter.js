@@ -9,6 +9,7 @@ class Report {
     return []; // TODO
   }
 }
+
 class SalesReport extends Report {
   title() {
     return "";
@@ -18,6 +19,7 @@ class SalesReport extends Report {
   }
   addSale(item, amount) {}
 }
+
 class AbsentReport extends Report {
   constructor(names) {
     super();

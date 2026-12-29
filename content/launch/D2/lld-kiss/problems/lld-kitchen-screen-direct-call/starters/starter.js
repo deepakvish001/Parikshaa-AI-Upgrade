@@ -23,6 +23,7 @@ class EventBus {
     this.#busy = false;
   }
 }
+
 class Kitchen {
   #bus = new EventBus();
   #dishes = new Map();

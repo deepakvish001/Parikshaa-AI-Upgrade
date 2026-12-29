@@ -1,27 +1,39 @@
 class Teacher:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def hours(self):
         return 0
+
+
 class Department:
     def __init__(self, name):
         pass
+
     def open(self, name):
         return Department(name)
+
     def path(self):
         return ""
+
     def set_head(self, teacher):
         pass
+
     def head(self):
         return None
+
     def engage(self, teacher, hours):
         return False
+
     def hours(self):
         return 0
+
     def people(self):
         return []
+
     def close(self):
         pass
 

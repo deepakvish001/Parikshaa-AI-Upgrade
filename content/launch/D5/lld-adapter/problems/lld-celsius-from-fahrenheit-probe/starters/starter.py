@@ -17,11 +17,15 @@ class FahrenheitProbe:
 class ProbeAdapter(Thermometer):
     def __init__(self, probe):
         pass  # TODO
+
     def read(self):
         return 0
+
+
 class HeatAlarm:
     def __init__(self, thermometer, limit):
         pass
+
     def too_hot(self):
         return False
 

@@ -16,12 +16,14 @@ class Wiring {
     private final Map<String, List<String>> needs = new HashMap<>();
     private final Map<String, Maker> makers = new HashMap<>();
     private final Map<String, Part> made = new LinkedHashMap<>();
+
     boolean add(String name, List<String> itsNeeds, Maker maker) {
         names.add(name);
         needs.put(name, itsNeeds);
         makers.put(name, maker);
         return true;
     }
+
     Part get(String name) {
         // TODO: this trusts the order in which the parts were added
         for (String known : names) {
@@ -34,6 +36,7 @@ class Wiring {
         }
         throw new IllegalArgumentException("missing " + name);
     }
+
     void closeAll() {
         for (Part part : made.values()) part.close();
         made.clear();

@@ -1,14 +1,19 @@
 class Document:
     def add_section(self, name, under):
         return False  # TODO
+
     def add_paragraph(self, name, under):
         return False
+
     def move(self, name, under, place):
         return False
+
     def remove(self, name):
         return False
+
     def number_of(self, name):
         return ""
+
     def outline(self):
         return []
 

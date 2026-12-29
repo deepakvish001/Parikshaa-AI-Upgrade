@@ -1,23 +1,33 @@
 class Photo:
     def __init__(self, caption):
         pass  # TODO
+
     def caption(self):
         return ""
+
     def set_caption(self, text):
         pass
+
+
 class Album:
     def add(self, photo):
         return False
+
     def remove(self, photo):
         return False
+
     def set_note(self, photo, text):
         return False
+
     def captions(self):
         return []
+
     def set_cover(self, photo):
         return False
+
     def cover(self):
         return None
+
     def copy(self):
         return Album()
 

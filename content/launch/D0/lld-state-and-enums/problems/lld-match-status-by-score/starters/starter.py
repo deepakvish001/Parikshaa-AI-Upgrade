@@ -13,20 +13,28 @@ class Status(Enum):
 class Match:
     def __init__(self, home, away, knockout):
         pass  # TODO
+
     def status(self):
         return Status.SCHEDULED
+
     def allowed(self):
         return []
+
     def move_to(self, status):
         return False
+
     def goal(self, team):
         return False
+
     def cancel_goal(self, team):
         return False
+
     def score(self):
         return "0-0"
+
     def shootout(self):
         return "0-0"
+
     def winner(self):
         return "-"
 

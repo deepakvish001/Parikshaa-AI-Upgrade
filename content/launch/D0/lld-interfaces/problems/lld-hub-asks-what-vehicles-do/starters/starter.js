@@ -17,6 +17,7 @@ class Bus extends Vehicle {
     return 0;
   }
 }
+
 class Truck extends Vehicle {
   constructor(name, kilos) {
     super();
@@ -28,6 +29,7 @@ class Truck extends Vehicle {
     return 0;
   }
 }
+
 class Van extends Vehicle {
   constructor(name, places, units) {
     super();
@@ -45,6 +47,7 @@ class Van extends Vehicle {
     return 0;
   }
 }
+
 class Hub {
   arrive(vehicle) {
     return false;

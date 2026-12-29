@@ -12,6 +12,7 @@ public:
     bool release(Patient* patient) { return false; }
     int handOver(Doctor* other) { return 0; }
 };
+
 class Patient {
 public:
     explicit Patient(const string& name) {}

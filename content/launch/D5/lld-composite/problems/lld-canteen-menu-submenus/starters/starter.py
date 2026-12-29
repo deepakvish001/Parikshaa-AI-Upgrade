@@ -12,21 +12,30 @@ class Entry:
 class Dish(Entry):
     def __init__(self, name, price):
         pass  # TODO
+
     def name(self):
         return ""
+
     def lines(self, depth):
         return []
+
     def find(self, path):
         return None
+
+
 class Menu(Entry):
     def __init__(self, name):
         pass
+
     def add(self, entry):
         return False
+
     def name(self):
         return ""
+
     def lines(self, depth):
         return []
+
     def find(self, path):
         return None
 

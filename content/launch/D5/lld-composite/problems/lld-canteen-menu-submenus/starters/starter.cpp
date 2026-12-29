@@ -15,6 +15,7 @@ public:
     vector<string> lines(int depth) const override { return {}; }
     Entry* find(const vector<string>& path) override { return nullptr; }
 };
+
 class Menu : public Entry {
 public:
     explicit Menu(string name) {}

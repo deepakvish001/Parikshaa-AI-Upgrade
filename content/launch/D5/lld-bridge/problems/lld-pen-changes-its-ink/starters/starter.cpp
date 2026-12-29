@@ -13,12 +13,14 @@ public:
     int flow(int wanted) override { return 0; }
     string colour() const override { return ""; }
 };
+
 class GelInk : public Ink {
 public:
     GelInk(string colour, int amount) {}
     int flow(int wanted) override { return 0; }
     string colour() const override { return ""; }
 };
+
 class Pen {
 public:
     explicit Pen(shared_ptr<Ink> ink) {}

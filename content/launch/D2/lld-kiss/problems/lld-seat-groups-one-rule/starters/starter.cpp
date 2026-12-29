@@ -3,10 +3,12 @@ using namespace std;
 
 class SeatFinder {
     vector<vector<bool>> taken;
+
 public:
     explicit SeatFinder(vector<int>& lengths) {
         for (int n : lengths) taken.push_back(vector<bool>(n, false));
     }
+
     vector<int> seat(int size) {
         for (int r = 0; r < (int)taken.size(); r++) {
             vector<bool>& t = taken[r];
@@ -50,11 +52,13 @@ public:
         }
         return {}; // TODO
     }
+
     bool giveBack(int row, int seat) {
         if (row > (int)taken.size() || seat > (int)taken[row - 1].size() || !taken[row - 1][seat - 1]) return false;
         taken[row - 1][seat - 1] = false;
         return true;
     }
+
     vector<int> freeSeats() const {
         vector<int> free;
         for (const auto& row : taken) free.push_back(std::count(row.begin(), row.end(), false));

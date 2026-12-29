@@ -20,6 +20,7 @@ class Wiring {
     };
     vector<Recipe> recipes;
     map<string, shared_ptr<Part>> made;
+
 public:
     bool add(const string& name, const vector<string>& needs, shared_ptr<Maker> maker) {
         recipes.push_back({name, needs, maker});

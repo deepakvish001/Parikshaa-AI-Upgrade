@@ -8,25 +8,30 @@ interface Question {
 class OneChoice implements Question {
     final int marks;
     final String right;
+
     OneChoice(int marks, String right) {
         this.marks = marks;
         this.right = right;
     }
+
     public int pointsFor(String text) { return 0; } // TODO: the marking still sits in Quiz.mark
 }
 
 class NumberAnswer implements Question {
     final int marks, low, high;
+
     NumberAnswer(int marks, int low, int high) {
         this.marks = marks;
         this.low = low;
         this.high = high;
     }
+
     public int pointsFor(String text) { return 0; }
 }
 
 class ManyChoice implements Question {
     ManyChoice(int marks, String right) {} // new
+
     public int pointsFor(String text) { return 0; }
 }
 
@@ -34,12 +39,15 @@ class Quiz {
     Map<String, Question> questions = new HashMap<>();
     Map<String, Map<String, Integer>> points = new HashMap<>(); // student -> id -> points of the last answer
     Map<String, Integer> totals = new HashMap<>(); // student -> running total
+
     boolean addQuestion(String id, Question question, int penalty) {
         if (questions.containsKey(id)) return false;
         questions.put(id, question); // new: the penalty
         return true;
     }
+
     boolean replaceQuestion(String id, Question question) { return false; } // new
+
     int mark(Question question, String text) {
         if (question instanceof OneChoice) {
             OneChoice one = (OneChoice) question;
@@ -53,6 +61,7 @@ class Quiz {
         }
         return 0;
     }
+
     boolean answer(String student, String id, String text) {
         if (!questions.containsKey(id)) return false;
         int got = mark(questions.get(id), text);
@@ -62,8 +71,11 @@ class Quiz {
         points.get(student).put(id, got);
         return true;
     }
+
     boolean clear(String student, String id) { return false; } // new
+
     int score(String student) { return totals.getOrDefault(student, 0); }
+
     List<String> ranking() {
         List<String> names = new ArrayList<>(totals.keySet());
         Collections.sort(names);

@@ -7,16 +7,23 @@ interface Source {
 
 class Trimmed implements Source {
     Trimmed(Source inner, int limit) {} // TODO
+
     public String read(String key) { return ""; }
 }
+
 class Masked implements Source {
     Masked(Source inner, int keep) {}
+
     public String read(String key) { return ""; }
 }
+
 class Counted implements Source {
     Counted(Source inner) {}
+
     public String read(String key) { return ""; }
+
     int reads() { return 0; }
+
     int letters() { return 0; }
 }
 

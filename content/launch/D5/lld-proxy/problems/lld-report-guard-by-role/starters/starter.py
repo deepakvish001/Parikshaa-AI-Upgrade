@@ -26,19 +26,27 @@ class Report:
 class AccessRules:
     def allow(self, role, action):
         pass  # TODO
+
     def forbid(self, role, action):
         pass
+
     def can(self, role, action):
         return False
+
+
 class GuardedReport(Report):
     def __init__(self, real, user, rules):
         pass
+
     def title(self):
         return ""
+
     def read(self, section):
         return ""
+
     def write(self, section, text):
         return ""
+
     def clear(self, section):
         return ""
 

@@ -22,6 +22,7 @@ class GlyphShelf {
     return null;
   }
 }
+
 class Page {
   constructor(shelf) {}
   type(letter, font) {}

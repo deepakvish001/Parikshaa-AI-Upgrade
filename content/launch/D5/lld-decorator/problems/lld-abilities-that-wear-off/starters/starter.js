@@ -28,8 +28,10 @@ class Strong extends Ability {
     super(); // TODO
   }
 }
+
 class Rage extends Ability {
 }
+
 class Player {
   constructor(body) {}
   gain(ability) {

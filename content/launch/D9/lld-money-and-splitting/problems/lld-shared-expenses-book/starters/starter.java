@@ -8,18 +8,26 @@ interface Split {
 class EqualSplit implements Split {
     public List<Long> shares(long total, int count) { return new ArrayList<>(); } // TODO
 }
+
 class ExactSplit implements Split {
     ExactSplit(List<Long> amounts) {}
+
     public List<Long> shares(long total, int count) { return new ArrayList<>(); }
 }
+
 class PercentSplit implements Split {
     PercentSplit(List<Long> percents) {}
+
     public List<Long> shares(long total, int count) { return new ArrayList<>(); }
 }
+
 class ExpenseBook {
     boolean addMember(String name) { return false; }
+
     boolean addExpense(String payer, long amount, List<String> names, Split split) { return false; }
+
     long balance(String name) { return 0; }
+
     long owes(String from, String to) { return 0; }
 }
 

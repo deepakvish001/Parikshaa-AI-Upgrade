@@ -18,6 +18,7 @@ class ChoiceQuestion extends Question {
     return 0;
   }
 }
+
 class RangeQuestion extends Question {
   constructor(low, high, marks) {
     super();
@@ -26,6 +27,7 @@ class RangeQuestion extends Question {
     return 0;
   }
 }
+
 class Exam {
   constructor(clock) {}
   addSection(name, minutes) {

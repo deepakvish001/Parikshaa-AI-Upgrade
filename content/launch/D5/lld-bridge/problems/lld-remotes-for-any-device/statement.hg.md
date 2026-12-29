@@ -19,3 +19,5 @@
 - `connect(device)`: mute ho to pehle purane device ko yaad rakha level bhejta hai, wo on ho ya off, aur mute khatam karta hai. Uske baad remote naye device ke saath kaam karta hai.
 
 **Do remotes ek hi device rakh sakte hain**, isliye haal device se poocho. Program ka apna device hai, `Heater`, jo har `power` aur `setLevel` likh leta hai. Usse poochna free hai.
+
+Python mein methods ke naam `is_on`, `set_level` aur `top_level` hain.

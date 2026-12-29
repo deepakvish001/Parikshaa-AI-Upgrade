@@ -13,3 +13,5 @@
 Program kai hostels ke objects rakhta hai aur unhe baari baari istemal karta hai. Har object ko apne numbers khud yaad rakhne hain. `HostelUtils` ko tum hata sakte ho.
 
 Python mein method ka naam `same_floor` hai.
+
+Python mein methods ke naam `room_label`, `mess_bill` aur `late_fine` hain.

@@ -15,10 +15,12 @@ class NearestLift : public Dispatcher {
 public:
     int choose(int floor, vector<LiftView>& views) override { return 0; } // TODO
 };
+
 class LeastBusy : public Dispatcher {
 public:
     int choose(int floor, vector<LiftView>& views) override { return 0; }
 };
+
 class LiftBank {
 public:
     LiftBank(int count, int top, shared_ptr<Dispatcher> dispatcher) {}

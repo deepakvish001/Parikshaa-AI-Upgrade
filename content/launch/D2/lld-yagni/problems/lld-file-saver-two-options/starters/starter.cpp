@@ -16,12 +16,14 @@ class FileSaver {
     bool upper, backup;
     int copies;
     size_t longest;
+
 public:
     explicit FileSaver(shared_ptr<Drive> drive, string folder = "docs", bool replace = true,
                        string separator = "/", string ending = "", string header = "", string footer = "",
                        bool upper = false, bool backup = false, int copies = 1, size_t longest = 0)
         : drive(drive), folder(folder), replaces(replace), separator(separator), ending(ending),
           header(header), footer(footer), upper(upper), backup(backup), copies(copies), longest(longest) {}
+
     string save(const string& name, string text) {
         string path = folder + separator + name + ending;
         if (longest > 0) text = text.substr(0, longest);

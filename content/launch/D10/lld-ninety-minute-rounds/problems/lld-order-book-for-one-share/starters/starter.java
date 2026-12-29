@@ -13,24 +13,37 @@ interface Tape {
 
 class Stay implements Terms {
     public boolean mayStart(int wanted, int available) { return false; } // TODO
+
     public boolean restWaits() { return false; }
 }
+
 class NowOnly implements Terms {
     public boolean mayStart(int wanted, int available) { return false; }
+
     public boolean restWaits() { return false; }
 }
+
 class AllNow implements Terms {
     public boolean mayStart(int wanted, int available) { return false; }
+
     public boolean restWaits() { return false; }
 }
+
 class OrderBook {
     OrderBook(Tape tape) {}
+
     int buy(String id, int price, int quantity, Terms terms) { return 0; }
+
     int sell(String id, int price, int quantity, Terms terms) { return 0; }
+
     int left(String id) { return 0; }
+
     int cancel(String id) { return 0; }
+
     boolean change(String id, int quantity) { return false; }
+
     List<String> bids() { return new ArrayList<>(); }
+
     List<String> asks() { return new ArrayList<>(); }
 }
 

@@ -19,6 +19,7 @@ class MapRepository implements MemberRepository {
     public boolean remove(String name) { return false; }
     public List<String> names() { return new ArrayList<>(); }
 }
+
 class LogRepository implements MemberRepository {
     LogRepository(Log log) {}
     public void save(String name, int balance) {}
@@ -26,6 +27,7 @@ class LogRepository implements MemberRepository {
     public boolean remove(String name) { return false; }
     public List<String> names() { return new ArrayList<>(); }
 }
+
 class RepositoryContract {
     String firstBroken(MemberRepository repository) { return ""; }
 }

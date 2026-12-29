@@ -13,11 +13,13 @@ public:
     explicit SquareTile(long long side) {} // TODO
     long long area() const override { return 0; }
 };
+
 class RectTile : public Tile {
 public:
     RectTile(long long length, long long width) {}
     long long area() const override { return 0; }
 };
+
 class Estimate {
 public:
     void add(const Tile& tile, long long count) {}

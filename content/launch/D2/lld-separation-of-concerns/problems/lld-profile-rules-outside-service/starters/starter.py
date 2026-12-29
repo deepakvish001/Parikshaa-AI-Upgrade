@@ -16,19 +16,27 @@ class ProfileStore:
 class NameRule(Rule):
     def __init__(self, least, most):
         pass  # TODO
+
     def problem(self, profile):
         return ""
+
+
 class AgeRule(Rule):
     def __init__(self, least):
         pass
+
     def problem(self, profile):
         return ""
+
+
 class ProfileService:
     # The old service: its rules are written inside save.
     def __init__(self, rules, store):
         self._store = store
+
     def check(self, profile):
         return []
+
     def save(self, profile):
         if len(profile.name) < 4:
             return ["short-name"]

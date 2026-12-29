@@ -14,36 +14,54 @@ class Scoring:
 class Deck:
     def __init__(self, cards):
         pass  # TODO
+
     def draw(self):
         return None
+
     def put_under(self, card):
         pass
+
     def left(self):
         return 0
+
+
 class Table:
     def __init__(self, names, deck):
         pass
+
     def deal(self, count):
         return False
+
     def swap(self, name, place):
         return False
+
     def hand(self, name):
         return []
+
     def score(self, name, scoring):
         return 0
+
     def best(self, scoring):
         return []
+
+
 class Pips(Scoring):
     def __init__(self, limit):
         pass
+
     def score(self, cards):
         return 0
+
+
 class BestSuit(Scoring):
     def score(self, cards):
         return 0
+
+
 class WithPairs(Scoring):
     def __init__(self, inner, bonus):
         pass
+
     def score(self, cards):
         return 0
 

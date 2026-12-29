@@ -6,12 +6,16 @@ class Approver:
 class Officer(Approver):
     def __init__(self, name, limit):
         pass  # TODO
+
     def set_next(self, next):
         pass
+
     def set_away(self, away):
         pass
+
     def approve(self, amount):
         return ""
+
     def total(self):
         return 0
 

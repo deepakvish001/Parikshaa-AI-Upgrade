@@ -18,41 +18,62 @@ class Ball:
 class Hit(Ball):
     def __init__(self, runs):
         pass  # TODO
+
     def team_runs(self):
         return 0
+
+
 class Wide(Ball):
     def __init__(self, ran):
         pass
+
     def team_runs(self):
         return 0
+
+
 class NoBall(Ball):
     def __init__(self, runs):
         pass
+
     def team_runs(self):
         return 0
+
+
 class Byes(Ball):
     def __init__(self, ran):
         pass
+
     def team_runs(self):
         return 0
+
+
 class Out(Ball):
     def team_runs(self):
         return 0
+
+
 class Innings:
     def __init__(self, players, overs, target):
         pass
+
     def bowl(self, ball):
         return False
+
     def undo(self):
         return False
+
     def result(self):
         return ""
+
     def score(self):
         return ""
+
     def batting(self):
         return []
+
     def runs_of(self, player):
         return 0
+
     def extras(self):
         return 0
 

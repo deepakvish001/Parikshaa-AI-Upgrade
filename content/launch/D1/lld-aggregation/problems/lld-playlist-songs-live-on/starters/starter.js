@@ -11,6 +11,7 @@ class Song {
     return 0;
   }
 }
+
 class Playlist {
   add(song) {}
   length() {

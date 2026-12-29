@@ -11,20 +11,27 @@ interface AttendanceStore {
 
 class MemoryStore implements AttendanceStore {
     public void save(int day, int roll) {} // TODO
+
     public boolean has(int day, int roll) { return false; }
+
     public List<Integer> rolls(int day) { return new ArrayList<>(); }
 }
+
 class AttendanceApp {
     // The app's own database: day -> rolls.
     private final Map<Integer, List<Integer>> rows = new HashMap<>();
+
     AttendanceApp(AttendanceStore store) {}
+
     boolean mark(int day, int roll) {
         List<Integer> rolls = rows.computeIfAbsent(day, d -> new ArrayList<>());
         if (rolls.contains(roll)) return false;
         rolls.add(roll);
         return true;
     }
+
     int present(int day) { return rows.getOrDefault(day, List.of()).size(); }
+
     List<Integer> absent(int day, int size) {
         List<Integer> answer = new ArrayList<>();
         for (int r = 1; r <= size; r++) {

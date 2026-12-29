@@ -27,6 +27,7 @@ class ReminderService {
     // TODO: use what is handed in
     int minute = 0;  // one tick is one minute
     vector<Reminder> kept;
+
 public:
     ReminderService(Clock& clock, Sender& sender, ReminderStore& store) {}
     int remind(const string& who, int minutes, const string& text) {

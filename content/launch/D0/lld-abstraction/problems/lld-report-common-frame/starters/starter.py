@@ -5,25 +5,36 @@ class Report(ABC):
     @abstractmethod
     def title(self):
         """The name of the report."""
+
     @abstractmethod
     def body(self):
         """The list of lines between the title and the end."""
+
     def render(self):
         return []  # TODO
+
+
 class SalesReport(Report):
     def title(self):
         return ""
+
     def body(self):
         return []
+
     def add_sale(self, item, amount):
         pass
+
+
 class AbsentReport(Report):
     def __init__(self, names):
         pass
+
     def title(self):
         return ""
+
     def body(self):
         return []
+
     def present(self, name):
         pass
 

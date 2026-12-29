@@ -7,17 +7,27 @@ interface FeeRule {
 
 class HourlyFee implements FeeRule {
     HourlyFee(int freeMinutes, Map<String, Integer> rates) {} // TODO
+
     public int fee(String size, int minutes) { return 0; }
 }
+
 class CarPark {
     CarPark(FeeRule feeRule) {}
+
     int addLevel(int bikes, int cars, int trucks) { return 0; }
+
     boolean closeLevel(int level) { return false; }
+
     boolean openLevel(int level) { return false; }
+
     void setFeeRule(FeeRule rule) {}
+
     int park(String plate, String size, int minute) { return 0; }
+
     int leave(int ticket, int minute) { return 0; }
+
     String where(String plate) { return ""; }
+
     int free(String size) { return 0; }
 }
 

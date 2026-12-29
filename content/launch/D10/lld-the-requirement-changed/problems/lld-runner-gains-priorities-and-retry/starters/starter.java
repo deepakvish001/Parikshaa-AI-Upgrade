@@ -13,14 +13,17 @@ class FixedRetry implements RetryPlan {
     FixedRetry(int times, int wait) {} // TODO: new
     public int waitAfter(int attempt) { return -1; }
 }
+
 class DoublingRetry implements RetryPlan {
     DoublingRetry(int times, int first) {} // new
     public int waitAfter(int attempt) { return -1; }
 }
+
 // Today: jobs run in the order they came, and each has one attempt.
 class Runner {
     private final Map<String, Job> queue = new LinkedHashMap<>();
     private final Map<String, String> states = new HashMap<>();
+
     // new: priority and plan are not used yet
     boolean submit(String id, Job job, int priority, RetryPlan plan) {
         if (states.containsKey(id)) return false;
@@ -28,6 +31,7 @@ class Runner {
         queue.put(id, job);
         return true;
     }
+
     String tick() {
         if (queue.isEmpty()) return "";
         String id = queue.keySet().iterator().next();
@@ -35,8 +39,11 @@ class Runner {
         states.put(id, job.run(1) ? "done" : "failed");
         return id;
     }
+
     String state(String id) { return states.getOrDefault(id, "unknown"); }
+
     List<String> ready() { return new ArrayList<>(queue.keySet()); }
+
     // new
     boolean pause(String id) { return false; }
     boolean resume(String id) { return false; }

@@ -5,6 +5,7 @@ class PasswordRule {
     this.test = test;
   }
 }
+
 class RuleEngine {
   // Every rule by its name, for all the checkers.
   static #rules = new Map();
@@ -17,6 +18,7 @@ class RuleEngine {
     return failed ? failed.name : null;
   }
 }
+
 class PasswordChecker {
   // TODO: name every problem, and let each checker have its own least
   #engine = new RuleEngine();

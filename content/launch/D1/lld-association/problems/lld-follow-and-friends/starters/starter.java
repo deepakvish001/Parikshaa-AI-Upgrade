@@ -3,14 +3,23 @@ import java.util.*;
 
 class Person {
     Person(String name) {} // TODO
+
     String name() { return ""; }
+
     boolean follow(Person other) { return false; }
+
     boolean unfollow(Person other) { return false; }
+
     boolean block(Person other) { return false; }
+
     boolean unblock(Person other) { return false; }
+
     List<Person> following() { return new ArrayList<>(); }
+
     List<Person> followers() { return new ArrayList<>(); }
+
     List<Person> friends() { return new ArrayList<>(); }
+
     List<Person> suggestions() { return new ArrayList<>(); }
 }
 

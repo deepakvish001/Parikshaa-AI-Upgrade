@@ -9,6 +9,7 @@ class NoOffer extends Offer {
     return 0; // TODO
   }
 }
+
 class FlatOff extends Offer {
   constructor(amount) {
     super();
@@ -17,6 +18,7 @@ class FlatOff extends Offer {
     return 0;
   }
 }
+
 class PercentOff extends Offer {
   constructor(percent) {
     super();
@@ -25,6 +27,7 @@ class PercentOff extends Offer {
     return 0;
   }
 }
+
 class Counter {
   constructor(offer) {}
   setOffer(offer) {}

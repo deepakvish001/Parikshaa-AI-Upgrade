@@ -25,6 +25,7 @@ class WoodCollection extends Collection {
     return null;
   }
 }
+
 class SteelCollection extends Collection {
   constructor(percent) {
     super();
@@ -39,6 +40,7 @@ class SteelCollection extends Collection {
     return null;
   }
 }
+
 class Seller {
   constructor(collection) {}
   want(kind) {

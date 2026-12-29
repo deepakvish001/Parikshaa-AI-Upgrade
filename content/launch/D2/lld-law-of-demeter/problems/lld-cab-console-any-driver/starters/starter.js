@@ -12,12 +12,14 @@ class Card {
     this.balance = balance;
   }
 }
+
 class Wallet {
   constructor(card, cash) {
     this.card = card;
     this.cash = cash;
   }
 }
+
 class CardDriver extends Driver {
   constructor(card, cash) {
     super();
@@ -30,6 +32,7 @@ class CardDriver extends Driver {
     return this.wallet.card.balance + this.wallet.cash;
   }
 }
+
 class Console {
   #collected = 0;
   #refused = 0;

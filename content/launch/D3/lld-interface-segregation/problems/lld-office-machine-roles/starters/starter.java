@@ -15,25 +15,39 @@ interface CanFax {
 
 /** The old wide interface: print, scan and fax. */
 interface Machine extends CanPrint, CanScan, CanFax {}
+
 class SimplePrinter implements Machine {
     private final String name;
+
     SimplePrinter(String name) { this.name = name; }
+
     public String printPage(String page) { return name + " printed " + page; }
+
     public String scanPage(String page) { return ""; } // this machine cannot scan
+
     public String faxPage(String page, String number) { return ""; } // this machine cannot fax
 }
+
 class CopyMachine implements Machine {
     CopyMachine(String name) {} // TODO
+
     public String printPage(String page) { return ""; }
+
     public String scanPage(String page) { return ""; }
+
     public String faxPage(String page, String number) { return ""; }
 }
+
 class OfficeMachine implements Machine {
     private final String name;
     private int scans = 0;
+
     OfficeMachine(String name) { this.name = name; }
+
     public String printPage(String page) { return name + " printed " + page; }
+
     public String scanPage(String page) { return name + " scan " + (++scans) + " " + page; }
+
     public String faxPage(String page, String number) { return name + " sent " + page + " to " + number; }
 }
 

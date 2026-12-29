@@ -6,25 +6,36 @@ class FinePolicy:
 class DailyFine(FinePolicy):
     def __init__(self, per_day, cap):
         pass  # TODO
+
     def fine(self, days_late):
         return 0
+
+
 class Library:
     def __init__(self, policy, loan_days, limit):
         pass
+
     def add_copies(self, title, count):
         pass
+
     def borrow(self, member, title, day):
         return ""
+
     def hold(self, member, title):
         return 0
+
     def give_back(self, member, title, day):
         return 0
+
     def drop_hold(self, member, title):
         return False
+
     def pay(self, member, amount):
         return 0
+
     def waiting(self, title):
         return []
+
     def kept(self, title):
         return []
 

@@ -11,21 +11,31 @@ interface Rule {
 
 class FixedWindow implements Rule {
     FixedWindow(int limit, long length) {} // TODO
+
     public Meter newMeter() { return now -> false; }
 }
+
 class SlidingLog implements Rule {
     SlidingLog(int limit, long length) {}
+
     public Meter newMeter() { return now -> false; }
 }
+
 class TokenBucket implements Rule {
     TokenBucket(int size, long every) {}
+
     public Meter newMeter() { return now -> false; }
 }
+
 class RateLimiter {
     RateLimiter(Rule defaultRule) {}
+
     boolean allow(String client, long now) { return false; }
+
     void setRule(String client, Rule rule) {}
+
     boolean clearRule(String client) { return false; }
+
     int denied(String client) { return 0; }
 }
 

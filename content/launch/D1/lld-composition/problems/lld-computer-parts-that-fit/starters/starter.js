@@ -37,6 +37,7 @@ class Computer {
     return [];
   }
 }
+
 class Processor extends Part {
   constructor(name, watts, socket) {
     super();
@@ -54,6 +55,7 @@ class Processor extends Part {
     return "";
   }
 }
+
 class Memory extends Part {
   constructor(name, watts) {
     super();

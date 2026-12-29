@@ -7,6 +7,7 @@ public:
     string caption() const { return ""; }
     void setCaption(string text) {}
 };
+
 class Album {
 public:
     bool add(shared_ptr<Photo> photo) { return false; }

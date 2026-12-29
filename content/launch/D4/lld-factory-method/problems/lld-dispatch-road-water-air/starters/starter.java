@@ -12,18 +12,25 @@ interface Carrier {
 }
 
 // TODO: write the carriers Truck, Boat and Plane, each a Carrier
+
 abstract class Dispatch {
     abstract Carrier createCarrier();
+
     long send(int kg, int km) { return 0; }
+
     int orders() { return 0; }
+
     long spent() { return 0; }
 }
+
 class RoadDispatch extends Dispatch {
     Carrier createCarrier() { return null; }
 }
+
 class WaterDispatch extends Dispatch {
     Carrier createCarrier() { return null; }
 }
+
 class AirDispatch extends Dispatch {
     Carrier createCarrier() { return null; }
 }

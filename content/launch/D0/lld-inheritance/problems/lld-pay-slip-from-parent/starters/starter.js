@@ -11,6 +11,7 @@ class Employee {
     return "";
   }
 }
+
 class Manager extends Employee {
   constructor(basic, team) {
     super(basic);
@@ -19,6 +20,7 @@ class Manager extends Employee {
     return [];
   }
 }
+
 class Salesperson extends Employee {
   constructor(basic, sales) {
     super(basic);

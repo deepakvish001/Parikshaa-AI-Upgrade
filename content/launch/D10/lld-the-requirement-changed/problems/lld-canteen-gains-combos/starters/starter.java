@@ -9,8 +9,11 @@ interface Deal {
 
 class Combo implements Deal {
     Combo(String name, Map<String, Integer> needs, int price) {} // TODO: a deal with a fixed price
+
     public String name() { return ""; }
+
     public Map<String, Integer> needs() { return new HashMap<>(); }
+
     public int cost(int separate) { return 0; }
 }
 
@@ -19,14 +22,18 @@ class Canteen {
     Map<String, Map<String, Integer>> orders = new HashMap<>(); // order -> item -> plates
     Map<String, Integer> closedTotals = new HashMap<>();
     Map<String, List<String>> closedReceipts = new HashMap<>();
+
     void setPrice(String item, int price) { prices.put(item, price); }
+
     void addDeal(Deal deal) {} // new: not known to the canteen yet
+
     boolean add(String order, String item, int count) {
         if (closedTotals.containsKey(order) || !prices.containsKey(item)) return false;
         if (!orders.containsKey(order)) orders.put(order, new LinkedHashMap<>());
         orders.get(order).merge(item, count, Integer::sum);
         return true;
     }
+
     boolean remove(String order, String item, int count) {
         if (closedTotals.containsKey(order) || !orders.containsKey(order)) return false;
         Map<String, Integer> plates = orders.get(order);
@@ -36,6 +43,7 @@ class Canteen {
         else plates.put(item, have - count);
         return true;
     }
+
     int total(String order) {
         if (closedTotals.containsKey(order)) return closedTotals.get(order);
         if (!orders.containsKey(order)) return 0;
@@ -43,6 +51,7 @@ class Canteen {
         for (var e : orders.get(order).entrySet()) amount += prices.get(e.getKey()) * e.getValue();
         return amount;
     }
+
     List<String> receipt(String order) {
         if (closedReceipts.containsKey(order)) return new ArrayList<>(closedReceipts.get(order));
         List<String> lines = new ArrayList<>();
@@ -53,6 +62,7 @@ class Canteen {
         }
         return lines;
     }
+
     boolean close(String order) {
         if (closedTotals.containsKey(order) || !orders.containsKey(order)) return false;
         int amount = total(order);

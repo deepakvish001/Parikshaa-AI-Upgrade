@@ -22,6 +22,7 @@ class TripDirector {
   constructor(home) {} // TODO
   plan(stops, backKm, builder) {}
 }
+
 class TextPlanBuilder extends TripBuilder {
   travel(from, to, km) {}
   stay(city, nights) {}
@@ -30,6 +31,7 @@ class TextPlanBuilder extends TripBuilder {
     return [];
   }
 }
+
 class CostSheetBuilder extends TripBuilder {
   constructor(perKm, perNight, perMeal) {
     super();

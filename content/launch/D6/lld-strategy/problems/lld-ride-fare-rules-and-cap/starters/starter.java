@@ -23,33 +23,49 @@ interface Condition {
 
 class PerKm implements Fare {
     PerKm(long base, long perKm) {} // TODO
+
     public long price(Ride ride) { return 0; }
 }
+
 class PerMinute implements Fare {
     PerMinute(long perMinute, long least) {}
+
     public long price(Ride ride) { return 0; }
 }
+
 class Surge implements Fare {
     Surge(Fare fare, long percent) {}
+
     public long price(Ride ride) { return 0; }
 }
+
 class Capped implements Fare {
     Capped(Fare fare, long most) {}
+
     public long price(Ride ride) { return 0; }
 }
+
 class HoursBetween implements Condition {
     HoursBetween(int start, int end) {}
+
     public boolean matches(Ride ride) { return false; }
 }
+
 class LongerThan implements Condition {
     LongerThan(int km) {}
+
     public boolean matches(Ride ride) { return false; }
 }
+
 class FareDesk {
     FareDesk(Fare usual) {}
+
     void addRule(String name, Condition condition, Fare fare) {}
+
     boolean dropRule(String name) { return false; }
+
     boolean capRule(String name, long most) { return false; }
+
     String charge(Ride ride) { return ""; }
 }
 

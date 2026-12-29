@@ -1,12 +1,16 @@
 class Voucher:
     def __init__(self, code, worth):
         pass  # TODO
+
     def redeem(self, attempt):
         return 0
+
     def state(self):
         return ""
+
     def label(self):
         return ""
+
     def same_code(self, other):
         return False
 

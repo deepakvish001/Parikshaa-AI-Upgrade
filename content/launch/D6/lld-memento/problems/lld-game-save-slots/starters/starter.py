@@ -13,29 +13,42 @@ class Game:
 class Hero(Game):
     def earn(self, amount):
         pass  # TODO
+
     def pick(self, item):
         pass
+
     def drop(self, item):
         return False
+
     def coins(self):
         return 0
+
     def bag(self):
         return []
+
     def save(self):
         return Memo()
+
     def load(self, memo):
         pass
+
+
 class SaveShelf:
     def __init__(self, limit):
         pass
+
     def save(self, slot, game):
         return ""
+
     def load(self, slot, game):
         return False
+
     def lock(self, slot):
         return False
+
     def unlock(self, slot):
         return False
+
     def slots(self):
         return []
 

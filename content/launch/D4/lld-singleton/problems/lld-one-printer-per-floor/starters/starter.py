@@ -2,21 +2,28 @@ class Printer:
     @classmethod
     def for_floor(cls, floor):
         return cls()  # TODO
+
     @classmethod
     def share(cls, floor, other):
         return False
+
     @classmethod
     def floors(cls):
         return []
+
     @classmethod
     def made(cls):
         return 0
+
     def home(self):
         return 0
+
     def add(self, paper):
         pass
+
     def print_next(self):
         return ""
+
     def waiting(self):
         return 0
 

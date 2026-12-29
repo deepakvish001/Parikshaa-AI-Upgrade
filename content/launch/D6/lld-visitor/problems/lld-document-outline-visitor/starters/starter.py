@@ -20,25 +20,38 @@ class DocVisitor:
 class Section(Node):
     def __init__(self, title):
         self.title = title  # TODO
+
     def add(self, node):
         pass
+
     def accept(self, visitor):
         pass
+
+
 class Paragraph(Node):
     def __init__(self, words):
         self.words = words
+
     def accept(self, visitor):
         pass
+
+
 class Picture(Node):
     def __init__(self, name):
         self.name = name
+
     def accept(self, visitor):
         pass
+
+
 class Outline(DocVisitor):
     def __init__(self, depth):
         pass
+
     def lines(self):
         return []
+
+
 class WordCount(DocVisitor):
     def counts(self):
         return []

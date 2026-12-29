@@ -23,6 +23,7 @@ class Exporter {
     return [];
   }
 }
+
 class CsvExporter extends Exporter {
   header(page) {
     return "";
@@ -34,6 +35,7 @@ class CsvExporter extends Exporter {
     return "";
   }
 }
+
 class TextExporter extends Exporter {
   constructor(perPage, least) {
     super(perPage);

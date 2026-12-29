@@ -10,6 +10,7 @@ class Coach {
     return false;
   }
 }
+
 class SleeperCoach extends Coach {
   constructor(name, seats, berths) {
     super(name, seats);
@@ -21,6 +22,7 @@ class SleeperCoach extends Coach {
     return false;
   }
 }
+
 class AcCoach extends SleeperCoach {
   constructor(name, seats, berths, degrees) {
     super(name, seats, berths);

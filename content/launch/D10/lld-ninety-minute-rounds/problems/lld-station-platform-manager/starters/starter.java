@@ -7,13 +7,21 @@ interface Listener {
 
 class Station {
     Station(int gap) {} // TODO
+
     boolean addPlatform(String name, int coaches) { return false; }
+
     void addListener(Listener listener) {}
+
     String plan(String train, int coaches, int arrival, int departure) { return ""; }
+
     String delay(String train, int minutes) { return ""; }
+
     boolean cancel(String train) { return false; }
+
     String platformOf(String train) { return ""; }
+
     List<String> board(String platform) { return new ArrayList<>(); }
+
     List<String> conflicts(String platform, int arrival, int departure) { return new ArrayList<>(); }
 }
 

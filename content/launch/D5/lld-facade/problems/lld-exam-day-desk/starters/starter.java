@@ -45,8 +45,11 @@ class Papers {
 
 class ExamDesk {
     ExamDesk(Students students, Fees fees, Seating seating, Papers papers) {} // TODO
+
     String arrive(int roll) { return ""; }
+
     boolean arriveGroup(List<Integer> rolls) { return false; }
+
     boolean leave(int roll) { return false; }
 }
 

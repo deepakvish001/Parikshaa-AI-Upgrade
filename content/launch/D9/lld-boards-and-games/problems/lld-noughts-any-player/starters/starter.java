@@ -7,14 +7,21 @@ interface Player {
 
 class Nearest implements Player {
     Nearest(int target) {} // TODO
+
     public int choose(List<String> cells) { return 0; }
 }
+
 class Game {
     Game(int size, int need, List<String> marks) {}
+
     void seat(String mark, Player player) {}
+
     String step() { return ""; }
+
     String turn() { return ""; }
+
     String winner() { return ""; }
+
     List<String> rows() { return new ArrayList<>(); }
 }
 

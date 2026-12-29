@@ -6,18 +6,25 @@ class Route:
 class Wizard:
     def __init__(self, route, first):
         pass  # TODO
+
     def page(self):
         return ""
+
     def fill(self, field, value):
         return False
+
     def form(self):
         return []
+
     def forward(self):
         return False
+
     def mark(self, name):
         pass
+
     def go_back(self, name):
         return False
+
     def marks(self):
         return []
 

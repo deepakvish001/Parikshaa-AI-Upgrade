@@ -7,20 +7,33 @@ interface Change {
 
 class Enemy {
     Enemy(String origin, int health, int speed) {} // TODO
+
     String origin() { return ""; }
+
     String title() { return ""; }
+
     int health() { return 0; }
+
     int speed() { return 0; }
+
     void rename(String title) {}
+
     void setSpeed(int speed) {}
+
     void hurt(int damage) {}
+
     public Enemy clone() { return null; }
 }
+
 class Spawner {
     boolean addWave(Enemy prototype) { return false; } // TODO
+
     Enemy spawn(String origin, Change change) { return null; }
+
     Enemy split(Enemy enemy) { return null; }
+
     int made(String origin) { return 0; }
+
     int alive(String origin) { return 0; }
 }
 

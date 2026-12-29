@@ -14,6 +14,7 @@ public:
     string name() const { return ""; }
     vector<Line*> lines() const { return {}; }
 };
+
 class Line {
 public:
     explicit Line(const string& name) {}
@@ -22,6 +23,7 @@ public:
     bool removeStation(Station* station) { return false; }
     vector<Station*> stations() const { return {}; }
 };
+
 class Planner {
 public:
     vector<Line*> route(Station* start, Station* end, const Ticket& ticket) const { return {}; }

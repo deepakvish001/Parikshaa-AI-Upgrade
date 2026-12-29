@@ -11,11 +11,17 @@ interface Notice {
 
 class Train {
     Train(Notice notice) {} // TODO
+
     boolean addQuota(String name, int seats, int longest, QuotaRule rule) { return false; }
+
     int book(String quota, int age, boolean woman) { return 0; }
+
     boolean cancel(int ticket) { return false; }
+
     boolean makeChart() { return false; }
+
     String status(int ticket) { return ""; }
+
     List<Integer> seats() { return new ArrayList<>(); }
 }
 

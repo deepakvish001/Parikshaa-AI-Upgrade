@@ -11,15 +11,18 @@ public:
     explicit MinLength(int least) {} // TODO
     string problem(const string& text) override { return ""; }
 };
+
 class OnlyDigits : public Validator {
 public:
     string problem(const string& text) override { return ""; }
 };
+
 class OneOf : public Validator {
 public:
     explicit OneOf(const vector<string>& words) {}
     string problem(const string& text) override { return ""; }
 };
+
 class Form {
 public:
     void addRule(const string& field, shared_ptr<Validator> validator) {}

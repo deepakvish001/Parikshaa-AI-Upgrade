@@ -15,24 +15,35 @@ class Watcher:
 class AllAround(Neighbours):
     def near(self, row, col):
         return []  # TODO
+
+
 class Sides(Neighbours):
     def near(self, row, col):
         return []
+
+
 class MineBoard:
     def __init__(self, rows, cols, mines, neighbours):
         pass
+
     def reveal(self, row, col):
         return ""
+
     def flag(self, row, col):
         return ""
+
     def reveal_around(self, row, col):
         return ""
+
     def state(self):
         return ""
+
     def mines_left(self):
         return 0
+
     def show(self):
         return []
+
     def add_watcher(self, watcher):
         pass
 

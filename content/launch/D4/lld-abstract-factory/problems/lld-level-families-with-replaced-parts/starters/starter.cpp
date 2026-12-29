@@ -33,12 +33,14 @@ public:
     unique_ptr<Ground> makeGround() override { return nullptr; }
     unique_ptr<Prize> makePrize() override { return nullptr; }
 };
+
 class SnowKit : public WorldKit {
 public:
     unique_ptr<Enemy> makeEnemy() override { return nullptr; }
     unique_ptr<Ground> makeGround() override { return nullptr; }
     unique_ptr<Prize> makePrize() override { return nullptr; }
 };
+
 class LevelKit : public WorldKit {
 public:
     explicit LevelKit(shared_ptr<WorldKit> parent) {}
@@ -52,6 +54,7 @@ public:
     void restoreGround() {}
     void restorePrize() {}
 };
+
 class Room {
 public:
     explicit Room(shared_ptr<WorldKit> kit) {}

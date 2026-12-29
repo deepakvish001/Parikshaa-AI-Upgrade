@@ -9,12 +9,14 @@ public:
     virtual bool change(const string& key, int value) { return false; }
     string card() const { return ""; }
 };
+
 class SleeperCoach : public Coach {
 public:
     SleeperCoach(string name, int seats, int berths) : Coach(name, seats) {}
     vector<string> describe() const override { return {}; }
     bool change(const string& key, int value) override { return false; }
 };
+
 class AcCoach : public SleeperCoach {
 public:
     AcCoach(string name, int seats, int berths, int degrees) : SleeperCoach(name, seats, berths) {}

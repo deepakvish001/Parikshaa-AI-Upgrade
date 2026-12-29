@@ -17,27 +17,41 @@ interface Scoring {
 
 class Deck {
     Deck(List<Card> cards) {} // TODO
+
     Card draw() { return null; }
+
     void putUnder(Card card) {}
+
     int left() { return 0; }
 }
+
 class Table {
     Table(List<String> names, Deck deck) {}
+
     boolean deal(int count) { return false; }
+
     boolean swap(String name, int place) { return false; }
+
     List<Card> hand(String name) { return new ArrayList<>(); }
+
     int score(String name, Scoring scoring) { return 0; }
+
     List<String> best(Scoring scoring) { return new ArrayList<>(); }
 }
+
 class Pips implements Scoring {
     Pips(int limit) {}
+
     public int score(List<Card> cards) { return 0; }
 }
+
 class BestSuit implements Scoring {
     public int score(List<Card> cards) { return 0; }
 }
+
 class WithPairs implements Scoring {
     WithPairs(Scoring inner, int bonus) {}
+
     public int score(List<Card> cards) { return 0; }
 }
 

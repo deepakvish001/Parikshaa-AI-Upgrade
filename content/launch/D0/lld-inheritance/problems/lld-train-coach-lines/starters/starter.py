@@ -1,24 +1,35 @@
 class Coach:
     def __init__(self, name, seats):
         pass  # TODO
+
     def describe(self):
         return []
+
     def card(self):
         return ""
+
     def change(self, key, value):
         return False
+
+
 class SleeperCoach(Coach):
     def __init__(self, name, seats, berths):
         pass
+
     def describe(self):
         return []
+
     def change(self, key, value):
         return False
+
+
 class AcCoach(SleeperCoach):
     def __init__(self, name, seats, berths, degrees):
         pass
+
     def describe(self):
         return []
+
     def change(self, key, value):
         return False
 

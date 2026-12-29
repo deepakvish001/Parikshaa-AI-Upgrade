@@ -11,16 +11,25 @@ interface OrderState {
 
 class PlacedState implements OrderState {
     public String name() { return "placed"; }
+
     public List<String> actions() { return new ArrayList<>(); } // TODO: this state, the states after it, and the order
+
     public String perform(String action, Order order) { return ""; }
 }
+
 class Order {
     Order(int amount, OrderState start) {}
+
     int amount() { return 0; }
+
     OrderState state() { return null; }
+
     void moveTo(OrderState state) {}
+
     List<String> actions() { return new ArrayList<>(); }
+
     String act(String action) { return ""; }
+
     List<String> history() { return new ArrayList<>(); }
 }
 

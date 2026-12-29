@@ -13,11 +13,17 @@ interface Bank {
 
 class CashMachine {
     CashMachine(Bank bank, int cash) {} // TODO: the machine, and a class for each state
+
     String fill(int amount) { return ""; }
+
     String insert(String card) { return ""; }
+
     String pin(int code) { return ""; }
+
     String amount(int rupees) { return ""; }
+
     String cancel() { return ""; }
+
     String state() { return ""; }
 }
 

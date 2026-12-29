@@ -34,12 +34,16 @@ class ReminderService {
     private int minute = 0; // one tick is one minute
     private int last = 0;
     private final List<Reminder> list = new ArrayList<>();
+
     ReminderService(Clock clock, Sender sender, ReminderStore store) {}
+
     int remind(String who, int minutes, String text) {
         list.add(new Reminder(++last, minute + minutes, who, text));
         return last;
     }
+
     boolean cancel(int id) { return list.removeIf(r -> r.id == id && r.due >= minute); }
+
     int tick() {
         int sent = 0;
         for (Reminder r : list) {

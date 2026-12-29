@@ -7,16 +7,27 @@ interface Clock {
 
 class Drive {
     Drive(Clock clock) {} // TODO
+
     boolean openSpace(String user, String folder) { return false; }
+
     boolean addFolder(String user, String item, String folder) { return false; }
+
     boolean addFile(String user, String item, String folder) { return false; }
+
     boolean share(String user, String item, String other, String right) { return false; }
+
     boolean move(String user, String item, String folder) { return false; }
+
     boolean remove(String user, String item) { return false; }
+
     boolean can(String user, String item, String right) { return false; }
+
     List<String> namesIn(String user, String folder) { return new ArrayList<>(); }
+
     String makeLink(String user, String item, String right, int minutes) { return ""; }
+
     boolean cutLink(String user, String link) { return false; }
+
     boolean canByLink(String link, String item, String right) { return false; }
 }
 

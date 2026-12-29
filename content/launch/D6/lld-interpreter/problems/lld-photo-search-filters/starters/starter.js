@@ -35,6 +35,7 @@ class And extends Filter {
     return 0;
   }
 }
+
 class Or extends Filter {
   constructor(left, right) {
     super();
@@ -49,6 +50,7 @@ class Or extends Filter {
     return 0;
   }
 }
+
 class Not extends Filter {
   constructor(inner) {
     super();
@@ -63,6 +65,7 @@ class Not extends Filter {
     return 0;
   }
 }
+
 class FilterReader {
   read(text) {
     return new Not(null);

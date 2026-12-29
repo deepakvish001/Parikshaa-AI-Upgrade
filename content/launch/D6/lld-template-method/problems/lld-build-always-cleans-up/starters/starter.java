@@ -7,18 +7,28 @@ interface Log {
 
 abstract class Build {
     final String run() { return ""; } // TODO
+
     protected boolean skips(String step) { return false; }
+
     protected void fetch() {}
+
     protected abstract void compile();
+
     protected void test() {}
+
     protected abstract void pack();
+
     protected void clean() {}
 }
+
 class LibraryBuild extends Build {
     LibraryBuild(Log log) {}
+
     protected void compile() {}
+
     protected void pack() {}
 }
+
 class QuickBuild extends LibraryBuild {
     QuickBuild(Log log) { super(log); }
 }

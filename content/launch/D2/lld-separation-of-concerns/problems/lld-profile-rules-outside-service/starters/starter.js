@@ -26,6 +26,7 @@ class NameRule extends Rule {
     return "";
   }
 }
+
 class AgeRule extends Rule {
   constructor(least) {
     super();
@@ -34,6 +35,7 @@ class AgeRule extends Rule {
     return "";
   }
 }
+
 class ProfileService {
   // The old service: its rules are written inside save.
   #store;

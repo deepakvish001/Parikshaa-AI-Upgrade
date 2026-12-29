@@ -9,22 +9,32 @@ class Dish:
 class Dosa(Dish):
     def __init__(self, kind, cost):
         pass  # TODO
+
     def price(self):
         return 0
+
     def label(self):
         return ""
+
+
 class Topping(Dish):
     def __init__(self, inside, word, cost):
         pass
+
     def price(self):
         return 0
+
     def label(self):
         return ""
+
+
 class Family(Dish):
     def __init__(self, inside):
         pass
+
     def price(self):
         return 0
+
     def label(self):
         return ""
 

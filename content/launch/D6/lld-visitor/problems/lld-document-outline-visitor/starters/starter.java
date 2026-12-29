@@ -14,27 +14,42 @@ interface DocVisitor {
 
 class Section implements Node {
     private final String title;
+
     Section(String title) { this.title = title; } // TODO
+
     String title() { return title; }
+
     void add(Node node) {}
+
     public void accept(DocVisitor visitor) {}
 }
+
 class Paragraph implements Node {
     private final int words;
+
     Paragraph(int words) { this.words = words; }
+
     int words() { return words; }
+
     public void accept(DocVisitor visitor) {}
 }
+
 class Picture implements Node {
     private final String name;
+
     Picture(String name) { this.name = name; }
+
     String name() { return name; }
+
     public void accept(DocVisitor visitor) {}
 }
+
 class Outline implements DocVisitor {
     Outline(int depth) {}
+
     List<String> lines() { return new ArrayList<>(); }
 }
+
 class WordCount implements DocVisitor {
     List<String> counts() { return new ArrayList<>(); }
 }

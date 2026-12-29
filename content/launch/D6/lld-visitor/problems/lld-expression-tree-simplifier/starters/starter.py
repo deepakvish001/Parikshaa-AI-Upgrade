@@ -53,15 +53,22 @@ class Mul(Expr):
 class Rebuild:
     def visit_num(self, node):
         return node  # TODO
+
     def visit_var(self, node):
         return node
+
     def visit_add(self, node):
         return node
+
     def visit_mul(self, node):
         return node
+
+
 class Replace(Rebuild):
     def __init__(self, name, expr):
         pass
+
+
 class Simplify(Rebuild):
     pass
 

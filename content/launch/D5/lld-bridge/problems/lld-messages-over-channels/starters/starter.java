@@ -17,23 +17,33 @@ interface Message {
 
 class SmsChannel implements Channel {
     SmsChannel(Wire wire) {} // TODO
+
     public boolean send(String to, String text) { return false; }
 }
+
 class MailChannel implements Channel {
     MailChannel(Wire wire) {}
+
     public boolean send(String to, String text) { return false; }
 }
+
 class PlainMessage implements Message {
     PlainMessage(Channel channel) {}
+
     public boolean send(String to, String text) { return false; }
 }
+
 class UrgentMessage implements Message {
     UrgentMessage(Channel channel, int tries) {}
+
     public boolean send(String to, String text) { return false; }
 }
+
 class DigestMessage implements Message {
     DigestMessage(Channel channel, int size) {}
+
     public boolean send(String to, String text) { return false; }
+
     public int waiting(String to) { return 0; }
 }
 

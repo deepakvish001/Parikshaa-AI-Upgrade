@@ -11,19 +11,29 @@ class Table {
 
 abstract class MatchDay {
     MatchDay(Table table) {} // TODO
+
     final String play(String home, String away, List<Integer> goals) { return ""; }
+
     protected abstract int winPoints();
+
     protected boolean mayStart(String home, String away) { return true; }
+
     protected boolean mayGoOn(int part, int homeGoals, int awayGoals) { return true; }
+
     protected boolean accepts(int homeGoals, int awayGoals) { return true; }
+
     protected void announce(String result) {}
 }
+
 class LeagueDay extends MatchDay {
     LeagueDay(Table table) { super(table); }
+
     protected int winPoints() { return 0; }
 }
+
 class KnockoutDay extends MatchDay {
     KnockoutDay(Table table) { super(table); }
+
     protected int winPoints() { return 0; }
 }
 

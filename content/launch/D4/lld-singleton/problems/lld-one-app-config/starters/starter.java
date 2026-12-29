@@ -3,8 +3,11 @@ import java.util.*;
 
 class AppConfig {
     static AppConfig getInstance() { return new AppConfig(); } // TODO
+
     void set(String key, String value) {}
+
     String get(String key) { return ""; }
+
     int count() { return 0; }
 }
 

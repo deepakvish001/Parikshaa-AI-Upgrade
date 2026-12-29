@@ -1,27 +1,39 @@
 class Player:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def score(self, n):
         pass
+
     def goals(self):
         return 0
+
     def team(self):
         return None
+
+
 class Team:
     def __init__(self, name, places):
         pass
+
     def name(self):
         return ""
+
     def sign(self, player):
         return False
+
     def release(self, player):
         return False
+
     def players(self):
         return []
+
     def goals(self):
         return 0
+
     def disband(self):
         pass
 

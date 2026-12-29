@@ -20,33 +20,48 @@ interface Dimmable {
 /** The old base class: every device can do everything. */
 abstract class Device implements Readable, Switchable, Dimmable {
     protected boolean lit = false;
+
     public int read() { return 0; }
+
     public void turnOn() { lit = true; }
+
     public void turnOff() { lit = false; }
+
     public boolean isOn() { return lit; }
+
     public void setLevel(int level) {}
 }
+
 class Thermometer extends Device {
     private final int degrees;
+
     Thermometer(int degrees) { this.degrees = degrees; }
+
     public int read() { return degrees; }
 }
+
 class Plug extends Device {}
+
 class DimLight extends Device {
     private int level = 100;
+
     public int read() { return lit ? level : 0; }
+
     public void setLevel(int level) {
         lit = level > 0;
         if (level > 0) this.level = level;
     }
 }
+
 class SwitchPanel {
     private final List<Device> devices = new ArrayList<>();
+
     int attach(Switchable device) {
         if (!(device instanceof Device known)) return 0;
         devices.add(known);
         return devices.size();
     }
+
     String press(int button) {
         if (button < 1 || button > devices.size()) return "no-button";
         Device device = devices.get(button - 1);
@@ -57,6 +72,7 @@ class SwitchPanel {
         device.turnOn();
         return "on";
     }
+
     int allOff() {
         int lit = 0;
         for (Device device : devices) {

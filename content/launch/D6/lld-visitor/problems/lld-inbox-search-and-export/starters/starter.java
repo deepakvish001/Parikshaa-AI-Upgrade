@@ -55,8 +55,10 @@ class ForwardMessage implements Message {
 
 class Inbox {
     void add(Message message) {} // TODO
+
     void visit(MessageVisitor visitor) {}
 }
+
 class CountVisitor implements MessageVisitor {
     public void visitText(TextMessage message) {}
     public void visitVoice(VoiceMessage message) {}
@@ -65,6 +67,7 @@ class CountVisitor implements MessageVisitor {
     int voices() { return 0; }
     int forwards() { return 0; }
 }
+
 class SearchVisitor implements MessageVisitor {
     SearchVisitor(String word) {}
     public void visitText(TextMessage message) {}
@@ -72,6 +75,7 @@ class SearchVisitor implements MessageVisitor {
     public void visitForward(ForwardMessage message) {}
     List<Integer> found() { return new ArrayList<>(); }
 }
+
 class ExportVisitor implements MessageVisitor {
     public void visitText(TextMessage message) {}
     public void visitVoice(VoiceMessage message) {}

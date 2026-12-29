@@ -5,15 +5,18 @@ class Drink {
 public:
     virtual ~Drink() = default;
     vector<string> prepare(int cups) { return {}; } // TODO
+
 protected:
     virtual string brew(int cups) = 0;
     virtual string finish(int cups) = 0;
 };
+
 class Tea : public Drink {
 protected:
     string brew(int cups) override { return ""; }
     string finish(int cups) override { return ""; }
 };
+
 class Coffee : public Drink {
 protected:
     string brew(int cups) override { return ""; }

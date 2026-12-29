@@ -1,17 +1,25 @@
 class Node:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def size(self):
         return 0
+
     def path(self):
         return ""
+
     def move_to(self, folder):
         return ""
+
+
 class File(Node):
     def __init__(self, name, kb):
         super().__init__(name)
+
+
 class Folder(Node):
     def names(self):
         return []

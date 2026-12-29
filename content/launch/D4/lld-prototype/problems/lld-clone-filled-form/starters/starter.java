@@ -7,9 +7,13 @@ interface Office {
 
 class Form {
     Form(Office office, String school) {} // TODO
+
     void setName(String name) {}
+
     void setGrade(int grade) {}
+
     String text() { return ""; }
+
     public Form clone() { return this; }
 }
 

@@ -25,6 +25,7 @@ class Enemy {
     return null;
   }
 }
+
 class Spawner {
   addWave(prototype) {
     return false; // TODO

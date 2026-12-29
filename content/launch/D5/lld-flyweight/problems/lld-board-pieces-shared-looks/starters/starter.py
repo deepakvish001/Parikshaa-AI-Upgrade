@@ -14,19 +14,27 @@ class Artist:
 class LookBook:
     def __init__(self, artist):
         pass  # TODO
+
     def look(self, kind, colour):
         return None
+
+
 class Board:
     def __init__(self, book):
         pass
+
     def place(self, id, kind, colour, square):
         return False
+
     def move(self, id, square):
         return ""
+
     def promote(self, id, kind):
         return False
+
     def at(self, square):
         return "-"
+
     def look_of(self, id):
         return None
 

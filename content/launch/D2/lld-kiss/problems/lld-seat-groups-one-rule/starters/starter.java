@@ -3,10 +3,12 @@ import java.util.*;
 
 class SeatFinder {
     private final boolean[][] taken;
+
     SeatFinder(int[] lengths) {
         taken = new boolean[lengths.length][];
         for (int r = 0; r < lengths.length; r++) taken[r] = new boolean[lengths[r]];
     }
+
     int[] seat(int size) {
         for (int r = 0; r < taken.length; r++) {
             boolean[] t = taken[r];
@@ -50,11 +52,13 @@ class SeatFinder {
         }
         return new int[0]; // TODO
     }
+
     boolean giveBack(int row, int seat) {
         if (row > taken.length || seat > taken[row - 1].length || !taken[row - 1][seat - 1]) return false;
         taken[row - 1][seat - 1] = false;
         return true;
     }
+
     int[] freeSeats() {
         int[] free = new int[taken.length];
         for (int r = 0; r < taken.length; r++) for (boolean x : taken[r]) if (!x) free[r]++;

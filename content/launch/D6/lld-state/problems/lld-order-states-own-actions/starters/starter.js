@@ -22,6 +22,7 @@ class PlacedState extends OrderState {
     return "";
   }
 }
+
 class Order {
   constructor(amount, start) {}
   amount() {

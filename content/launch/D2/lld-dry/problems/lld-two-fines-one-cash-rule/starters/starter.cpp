@@ -12,12 +12,15 @@ public:
     void setStep(int step) {}
     int payable(int amount) override { return 0; }
 };
+
 // 3 days free, then 2 rupees a day: used by the library and the mess.
 struct LateFee {
     int amount(int days) const { return max(0, days - 3) * 2; }
 };
+
 class LibraryDesk {
     LateFee fee;
+
 public:
     explicit LibraryDesk(shared_ptr<CashRule> cash) {}
     void setRate(int rate) {}
@@ -26,8 +29,10 @@ public:
         return (amount + 4) / 5 * 5;
     }
 };
+
 class MessDesk {
     LateFee fee;
+
 public:
     explicit MessDesk(shared_ptr<CashRule> cash) {}
     void setFreeDays(int days) {}

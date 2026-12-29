@@ -23,35 +23,51 @@ class Table:
 class Player(Guest):
     def __init__(self, name, table):
         pass  # TODO
+
     def name(self):
         return ""
+
     def tell(self, news):
         pass
+
     def news(self):
         return []
+
     def sit(self):
         return ""
+
     def ready(self):
         return ""
+
     def play(self, points):
         return ""
+
     def leave(self):
         return ""
+
+
 class Lobby(Table):
     def __init__(self, seats, target):
         pass
+
     def sit(self, guest):
         return ""
+
     def ready(self, name):
         return ""
+
     def play(self, name, points):
         return ""
+
     def leave(self, name):
         return ""
+
     def seated(self):
         return []
+
     def turn(self):
         return ""
+
     def score(self, name):
         return 0
 

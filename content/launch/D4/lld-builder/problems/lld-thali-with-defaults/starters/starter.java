@@ -25,11 +25,17 @@ class Thali {
 
 class ThaliBuilder {
     ThaliBuilder(String sabzi) {} // TODO
+
     ThaliBuilder rotis(int count) { return this; }
+
     ThaliBuilder rice(String kind) { return this; }
+
     ThaliBuilder spice(int level) { return this; }
+
     ThaliBuilder curd(boolean wanted) { return this; }
+
     ThaliBuilder extra(String name) { return this; }
+
     Thali build() { return new Thali("", 0, "", 0, false, List.of()); }
 }
 

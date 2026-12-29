@@ -15,22 +15,37 @@ interface Table {
 
 class Player implements Guest {
     Player(String name, Table table) {} // TODO
+
     public String name() { return ""; }
+
     public void tell(String news) {}
+
     List<String> news() { return new ArrayList<>(); }
+
     String sit() { return ""; }
+
     String ready() { return ""; }
+
     String play(int points) { return ""; }
+
     String leave() { return ""; }
 }
+
 class Lobby implements Table {
     Lobby(int seats, int target) {}
+
     public String sit(Guest guest) { return ""; }
+
     public String ready(String name) { return ""; }
+
     public String play(String name, int points) { return ""; }
+
     public String leave(String name) { return ""; }
+
     List<String> seated() { return new ArrayList<>(); }
+
     String turn() { return ""; }
+
     int score(String name) { return 0; }
 }
 

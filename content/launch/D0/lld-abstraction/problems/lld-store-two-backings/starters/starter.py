@@ -26,21 +26,30 @@ class LineFile:
 class MemoryStore(Store):
     def put(self, key, value):
         return False  # TODO
+
     def get(self, key, fallback):
         return ""
+
     def remove(self, key):
         return False
+
     def keys(self):
         return []
+
+
 class FileStore(Store):
     def __init__(self, file):
         pass
+
     def put(self, key, value):
         return False
+
     def get(self, key, fallback):
         return ""
+
     def remove(self, key):
         return False
+
     def keys(self):
         return []
 

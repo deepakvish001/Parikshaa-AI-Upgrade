@@ -75,11 +75,13 @@ class Rebuild {
     return node;
   }
 }
+
 class Replace extends Rebuild {
   constructor(name, expr) {
     super();
   }
 }
+
 class Simplify extends Rebuild {}
 
 // ---- The program around your classes. ----

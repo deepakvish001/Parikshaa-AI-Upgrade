@@ -22,19 +22,29 @@ interface TripBuilder {
 
 class TripDirector {
     TripDirector(String home) {} // TODO
+
     void plan(List<Stop> stops, int backKm, TripBuilder builder) {}
 }
+
 class TextPlanBuilder implements TripBuilder {
     public void travel(String from, String to, int km) {}
+
     public void stay(String city, int nights) {}
+
     public void meal(String place) {}
+
     List<String> lines() { return new ArrayList<>(); }
 }
+
 class CostSheetBuilder implements TripBuilder {
     CostSheetBuilder(long perKm, long perNight, long perMeal) {}
+
     public void travel(String from, String to, int km) {}
+
     public void stay(String city, int nights) {}
+
     public void meal(String place) {}
+
     long total() { return 0; }
 }
 

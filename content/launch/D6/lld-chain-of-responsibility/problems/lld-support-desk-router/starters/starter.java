@@ -26,23 +26,37 @@ interface Desk {
 
 class Agent implements Desk {
     Agent(String name, List<String> topics, int from, int to, int limit, Clock clock) {} // TODO
+
     public String name() { return ""; }
+
     public boolean offer(Ticket ticket) { return false; }
+
     public boolean finish(String id) { return false; }
+
     int load() { return 0; }
 }
+
 class Waiting implements Desk {
     Waiting(String name) {}
+
     public String name() { return ""; }
+
     public boolean offer(Ticket ticket) { return false; }
+
     public boolean finish(String id) { return false; }
+
     List<String> ids() { return new ArrayList<>(); }
 }
+
 class Router {
     Router(Waiting waiting) {}
+
     void add(Desk desk) {}
+
     String route(Ticket ticket) { return ""; }
+
     String close(String id) { return ""; }
+
     List<String> retry() { return new ArrayList<>(); }
 }
 

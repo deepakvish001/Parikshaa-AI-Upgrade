@@ -26,6 +26,7 @@ class Pipeline extends Handler {
     return "";
   }
 }
+
 class Guard extends Filter {
   constructor(start) {
     super();
@@ -34,6 +35,7 @@ class Guard extends Filter {
     return "";
   }
 }
+
 class Rename extends Filter {
   constructor(from, to) {
     super();
@@ -42,6 +44,7 @@ class Rename extends Filter {
     return "";
   }
 }
+
 class Memory extends Filter {
   apply(request, next) {
     return "";

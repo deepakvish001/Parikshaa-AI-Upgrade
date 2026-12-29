@@ -23,31 +23,45 @@ class Tower:
 class Plane(Aircraft):
     def __init__(self, name, fuel, tower):
         pass  # TODO
+
     def name(self):
         return ""
+
     def need(self):
         return 0
+
     def on_cleared(self):
         pass
+
     def burn(self, minutes):
         pass
+
     def land(self):
         return ""
+
     def leave(self):
         return False
+
     def divert(self):
         return False
+
     def state(self):
         return ""
+
+
 class ControlTower(Tower):
     def request(self, aircraft):
         return ""
+
     def release(self, name):
         return False
+
     def cancel(self, name):
         return False
+
     def on_runway(self):
         return ""
+
     def waiting(self):
         return []
 

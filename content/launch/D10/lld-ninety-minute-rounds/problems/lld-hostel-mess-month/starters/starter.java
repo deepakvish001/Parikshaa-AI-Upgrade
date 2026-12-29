@@ -7,16 +7,27 @@ interface Plan {
 
 class Mess {
     Mess(int days, int least) {} // TODO
+
     boolean addDish(String dish, int price) { return false; }
+
     boolean setPrice(String dish, int price) { return false; }
+
     boolean join(String student, Plan plan) { return false; }
+
     boolean setMenu(int day, String dish) { return false; }
+
     boolean vote(String student, int day, String dish) { return false; }
+
     String closeVote(int day) { return ""; }
+
     String applyLeave(String student, int from, int to) { return ""; }
+
     boolean comeBack(String student) { return false; }
+
     int endDay() { return 0; }
+
     List<String> sheet(String student) { return new ArrayList<>(); }
+
     int bill(String student) { return 0; }
 }
 

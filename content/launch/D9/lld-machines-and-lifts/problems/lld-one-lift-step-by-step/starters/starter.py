@@ -6,18 +6,25 @@ class Panel:
 class Lift:
     def __init__(self, top, start):
         pass  # TODO
+
     def floor(self):
         return 0
+
     def direction(self):
         return ""
+
     def waiting(self):
         return []
+
     def add_panel(self, panel):
         pass
+
     def press(self, floor):
         return False
+
     def call(self, floor, direction):
         return False
+
     def step(self):
         return ""
 

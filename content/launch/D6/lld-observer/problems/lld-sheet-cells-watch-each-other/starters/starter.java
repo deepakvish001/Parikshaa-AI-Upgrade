@@ -13,8 +13,11 @@ interface CellWatcher {
 
 class Sheet {
     int value(String cell) { return 0; } // TODO
+
     void setNumber(String cell, int number) {}
+
     boolean setFormula(String cell, Formula formula) { return false; }
+
     void watch(String cell, CellWatcher watcher) {}
 }
 

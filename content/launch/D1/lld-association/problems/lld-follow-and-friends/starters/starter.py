@@ -1,22 +1,31 @@
 class Person:
     def __init__(self, name):
         pass  # TODO
+
     def name(self):
         return ""
+
     def follow(self, other):
         return False
+
     def unfollow(self, other):
         return False
+
     def block(self, other):
         return False
+
     def unblock(self, other):
         return False
+
     def following(self):
         return []
+
     def followers(self):
         return []
+
     def friends(self):
         return []
+
     def suggestions(self):
         return []
 

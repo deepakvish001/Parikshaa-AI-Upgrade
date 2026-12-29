@@ -12,6 +12,7 @@ class Trimmed extends Source {
     return "";
   }
 }
+
 class Masked extends Source {
   constructor(inner, keep) {
     super();
@@ -20,6 +21,7 @@ class Masked extends Source {
     return "";
   }
 }
+
 class Counted extends Source {
   constructor(inner) {
     super();

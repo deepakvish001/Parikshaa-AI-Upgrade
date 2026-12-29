@@ -13,3 +13,5 @@ Do interfaces diye hue hain. `Wire` mein `post(to, text)` hai, jo text sach mein
   - `send(level, text)` alert har channel ko **theek ek baar** deta hai, jodne ke kram mein, aur usi kram mein un naamon ki list return karta hai jinhone use liya.
 
 `detach` ke baad phir se joda gaya naam aakhir mein jaata hai. Program apna ek channel bhi jodta hai, jise router ne kabhi dekha nahi.
+
+Python mein methods ke naam `set_sms`, `set_mail` aur `set_pager` hain.

@@ -37,11 +37,13 @@ class Report {
     throw new Error("write lines in your class");
   }
 }
+
 class TotalReport extends Report {
   lines(from, to) {
     return [];
   }
 }
+
 class TopReport extends Report {
   constructor(driver, count) {
     super(driver);

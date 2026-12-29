@@ -3,18 +3,27 @@ import java.util.*;
 
 abstract class Node {
     Node(String name) {} // TODO
+
     String name() { return ""; }
+
     abstract long size();
+
     String path() { return ""; }
+
     String moveTo(Folder folder) { return ""; }
 }
+
 class File extends Node {
     File(String name, long kb) { super(name); }
+
     long size() { return 0; }
 }
+
 class Folder extends Node {
     Folder(String name) { super(name); }
+
     long size() { return 0; }
+
     List<String> names() { return new ArrayList<>(); }
 }
 

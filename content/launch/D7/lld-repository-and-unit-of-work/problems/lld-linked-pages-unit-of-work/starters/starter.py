@@ -17,14 +17,19 @@ class Database:
 class UnitOfWork:
     def __init__(self, database):
         pass  # TODO
+
     def register_new(self, page):
         return False
+
     def register_changed(self, page):
         return False
+
     def register_removed(self, page):
         return False
+
     def rollback(self):
         pass
+
     def commit(self):
         return 0
 

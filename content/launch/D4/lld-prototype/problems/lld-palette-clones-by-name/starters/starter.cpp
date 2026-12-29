@@ -15,6 +15,7 @@ public:
     void resize(int width) override {}
     string show() const override { return ""; }
 };
+
 class Slider : public Widget {
 public:
     Slider(int low, int high, int width) {} // TODO
@@ -22,6 +23,7 @@ public:
     void resize(int width) override {}
     string show() const override { return ""; }
 };
+
 class Palette {
 public:
     void save(const string& name, shared_ptr<Widget> widget) {} // TODO

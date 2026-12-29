@@ -19,27 +19,43 @@ interface Charges {
 
 class Bus implements Vehicle, Seats {
     Bus(String name, int seats) {} // TODO
+
     public String name() { return ""; }
+
     public int board(int people) { return 0; }
 }
+
 class Truck implements Vehicle, Cargo {
     Truck(String name, int kilos) {}
+
     public String name() { return ""; }
+
     public int load(int kilos) { return 0; }
 }
+
 class Van implements Vehicle, Seats, Cargo, Charges {
     Van(String name, int places, int units) {}
+
     public String name() { return ""; }
+
     public int board(int people) { return 0; }
+
     public int load(int kilos) { return 0; }
+
     public int charge(int units) { return 0; }
 }
+
 class Hub {
     boolean arrive(Vehicle vehicle) { return false; }
+
     boolean leave(String name) { return false; }
+
     int seatPeople(int n) { return n; }
+
     int loadGoods(int n) { return n; }
+
     int givePower(int n) { return n; }
+
     List<String> whoCan(String what) { return new ArrayList<>(); }
 }
 

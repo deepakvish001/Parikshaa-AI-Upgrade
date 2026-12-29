@@ -29,6 +29,7 @@ class Tv extends Device {
     return 0;
   }
 }
+
 class Fan extends Device {
   isOn() {
     return false;
@@ -42,6 +43,7 @@ class Fan extends Device {
     return 0;
   }
 }
+
 class Remote {
   constructor(device) {}
   press() {
@@ -54,6 +56,7 @@ class Remote {
     return 0;
   }
 }
+
 class SmartRemote extends Remote {
   mute() {
     return 0;

@@ -17,6 +17,7 @@ public:
     shared_ptr<TreeModel> get(const string& species, const string& colour) { return nullptr; }
     int made() const { return 0; }
 };
+
 class Forest {
 public:
     explicit Forest(shared_ptr<ModelStore> store) {}

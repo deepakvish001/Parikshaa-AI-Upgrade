@@ -29,15 +29,18 @@ class ReminderService:
         # TODO: use what is handed in
         self._minute = 0  # one tick is one minute
         self._list = []
+
     def remind(self, who, minutes, text):
         self._list.append(Reminder(len(self._list) + 1, self._minute + minutes, who, text))
         return len(self._list)
+
     def cancel(self, id):
         for r in self._list:
             if r.id == id and r.due >= self._minute:
                 r.due = -1
                 return True
         return False
+
     def tick(self):
         sent = 0
         for r in self._list:

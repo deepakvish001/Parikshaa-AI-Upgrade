@@ -6,12 +6,16 @@ class Job:
 class Scheduler:
     def __init__(self):
         pass  # TODO
+
     def add(self, name, priority, start, every, job):
         return False
+
     def run_after(self, name, other):
         return False
+
     def cancel(self, name):
         return False
+
     def run_due(self, now):
         return []
 

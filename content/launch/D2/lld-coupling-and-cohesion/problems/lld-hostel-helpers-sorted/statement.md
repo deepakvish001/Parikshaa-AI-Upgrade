@@ -13,3 +13,5 @@
 The program keeps the objects of several hostels and uses them in turn. Each object must remember its own numbers. You may delete `HostelUtils`.
 
 In Python the method is `same_floor`.
+
+In Python the methods are `room_label`, `mess_bill` and `late_fine`.

@@ -11,34 +11,50 @@ class Question:
 class ChoiceQuestion(Question):
     def __init__(self, right, marks, penalty):
         pass  # TODO
+
     def check(self, answer):
         return 0
+
+
 class RangeQuestion(Question):
     def __init__(self, low, high, marks):
         pass
+
     def check(self, answer):
         return 0
+
+
 class Exam:
     def __init__(self, clock):
         pass
+
     def add_section(self, name, minutes):
         return False
+
     def add_question(self, section, id, question):
         return False
+
     def start(self, student):
         return False
+
     def answer(self, student, id, text):
         return False
+
     def next(self, student):
         return False
+
     def replace_question(self, id, question):
         return False
+
     def open_section(self, student):
         return ""
+
     def minutes_left(self, student):
         return 0
+
     def report(self, student):
         return []
+
     def ranking(self):
         return []
 

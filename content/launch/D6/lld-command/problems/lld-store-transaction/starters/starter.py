@@ -26,26 +26,38 @@ class Change:
 class Put(Change):
     def __init__(self, key, value):
         pass  # TODO
+
     def apply(self, store):
         return False
+
     def undo(self, store):
         pass
+
+
 class Take(Change):
     def __init__(self, key, amount):
         pass
+
     def apply(self, store):
         return False
+
     def undo(self, store):
         pass
+
+
 class Transaction:
     def __init__(self, store):
         pass
+
     def add(self, change):
         return False
+
     def commit(self):
         return False
+
     def rollback(self):
         return False
+
     def state(self):
         return ""
 

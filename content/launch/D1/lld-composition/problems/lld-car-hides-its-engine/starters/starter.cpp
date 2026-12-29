@@ -17,6 +17,7 @@ public:
     bool isRunning() const override { return false; }
     long long pull(long long km, int gear) override { return 0; }
 };
+
 class Gearbox {
 public:
     explicit Gearbox(int top) {}
@@ -25,6 +26,7 @@ public:
     bool down() { return false; }
     void neutral() {}
 };
+
 class Car {
 public:
     Car(shared_ptr<Engine> engine, int top) {}

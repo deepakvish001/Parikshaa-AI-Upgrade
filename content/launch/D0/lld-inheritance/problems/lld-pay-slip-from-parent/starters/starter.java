@@ -3,18 +3,26 @@ import java.util.*;
 
 class Employee {
     Employee(int basic) {} // TODO
+
     void takeLeave(int days) {}
+
     List<Integer> parts() { return new ArrayList<>(); }
+
     int pay() { return 0; }
+
     String slip() { return ""; }
 }
+
 class Manager extends Employee {
     Manager(int basic, int team) { super(basic); }
+
     @Override
     List<Integer> parts() { return new ArrayList<>(); }
 }
+
 class Salesperson extends Employee {
     Salesperson(int basic, int sales) { super(basic); }
+
     @Override
     List<Integer> parts() { return new ArrayList<>(); }
 }

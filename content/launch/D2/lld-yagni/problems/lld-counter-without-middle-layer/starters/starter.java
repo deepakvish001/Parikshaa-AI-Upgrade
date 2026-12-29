@@ -9,28 +9,41 @@ interface Stock {
 
 class StockGateway {
     private final Stock stock;
+
     StockGateway(Stock stock) { this.stock = stock; }
+
     int count(String item) { return stock.count(item); }
+
     void change(String item, int by) { stock.change(item, by); }
 }
+
 class StockService {
     private static final int MOST_IN_ONE_SALE = 10;
     private final StockGateway gateway;
+
     StockService(Stock stock) { gateway = new StockGateway(stock); }
+
     boolean allows(int n) { return n <= MOST_IN_ONE_SALE; }
+
     boolean knows(String item) { return gateway.count(item) >= 0; }
+
     int left(String item) { return knows(item) ? gateway.count(item) : 0; }
+
     void change(String item, int by) { gateway.change(item, by); }
 }
+
 class Counter {
     // TODO: talk to the stock directly, and make useStock work
     private Stock stock;
     private final StockService service;
+
     Counter(Stock stock) {
         this.stock = stock;
         service = new StockService(stock);
     }
+
     int left(String item) { return service.left(item); }
+
     String sell(String item, int n) {
         if (!service.allows(n)) return "limit";
         if (!service.knows(item)) return "unknown";
@@ -38,11 +51,13 @@ class Counter {
         service.change(item, -n);
         return "sold";
     }
+
     String restock(String item, int n) {
         if (!service.knows(item)) return "unknown";
         service.change(item, n);
         return "ok";
     }
+
     void useStock(Stock stock) { this.stock = stock; }
 }
 

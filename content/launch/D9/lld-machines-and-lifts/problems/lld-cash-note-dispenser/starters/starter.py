@@ -12,16 +12,22 @@ class Feeder:
 class CashMachine:
     def __init__(self, feeder, room, per_slip, per_day):
         pass  # TODO
+
     def load(self, value, count):
         return 0
+
     def withdraw(self, card, amount):
         return ""
+
     def notes_left(self, value):
         return 0
+
     def total(self):
         return 0
+
     def left_today(self, card):
         return 0
+
     def new_day(self):
         pass
 

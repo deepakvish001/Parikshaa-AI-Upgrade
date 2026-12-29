@@ -1,14 +1,19 @@
 class Book:
     def __init__(self, title):
         pass  # TODO
+
     def title(self):
         return ""
+
     def lend(self, reader):
         return False
+
     def give_back(self):
         return ""
+
     def holder(self):
         return ""
+
     def times_lent(self):
         return 0
 

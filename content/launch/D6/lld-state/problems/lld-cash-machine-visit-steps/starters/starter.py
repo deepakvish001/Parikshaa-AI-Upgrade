@@ -15,16 +15,22 @@ class Bank:
 class CashMachine:
     def __init__(self, bank, cash):
         pass  # TODO: the machine, and a class for each state
+
     def fill(self, amount):
         return ""
+
     def insert(self, card):
         return ""
+
     def pin(self, code):
         return ""
+
     def amount(self, rupees):
         return ""
+
     def cancel(self):
         return ""
+
     def state(self):
         return ""
 

@@ -24,6 +24,7 @@ public:
     void run() override {}
     void undo() override {}
 };
+
 class Macro : public Command {
 public:
     void add(shared_ptr<Command> command) {}

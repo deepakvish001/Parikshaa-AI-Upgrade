@@ -20,3 +20,5 @@ Given are the class `User`, whose `role()` may change at any time, and the inter
 The role and the rules of the moment of the call count, not those of the moment when the guard was made. Role names are free: your classes must not know any of them.
 
 `real` may be any `Report`, also a kind you have not seen, or another guard.
+
+In Python the method is `set_role`.

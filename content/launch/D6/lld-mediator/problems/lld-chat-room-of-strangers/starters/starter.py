@@ -23,23 +23,33 @@ class Room:
 class User(Member):
     def __init__(self, name, room):
         pass  # TODO
+
     def name(self):
         return ""
+
     def receive(self, sender, text):
         pass
+
     def say(self, text):
         return 0
+
     def tell(self, to, text):
         return False
+
     def inbox(self):
         return []
+
+
 class ChatRoom(Room):
     def join(self, member):
         return False
+
     def leave(self, name):
         return False
+
     def broadcast(self, sender, text):
         return 0
+
     def whisper(self, sender, to, text):
         return False
 

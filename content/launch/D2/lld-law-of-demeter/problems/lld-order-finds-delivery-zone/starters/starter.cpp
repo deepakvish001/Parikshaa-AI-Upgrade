@@ -8,26 +8,31 @@ struct Zoned {
 
 class City : public Zoned {
     int number;
+
 public:
     explicit City(int zone) : number(zone) {}
     void setZone(int zone) { number = zone; }
     int zone() const override { return number; }
 };
+
 class CityHome : public Zoned {
 public:
     shared_ptr<City> city;
     explicit CityHome(shared_ptr<City> city) : city(move(city)) {}
     int zone() const override { return 0; } // TODO
 };
+
 class Customer : public Zoned {
 public:
     shared_ptr<Zoned> home;
     void moveTo(shared_ptr<Zoned> next) { home = move(next); }
     int zone() const override { return 0; }
 };
+
 class Order {
     shared_ptr<Zoned> buyer;
     int price;
+
 public:
     Order(shared_ptr<Zoned> buyer, int price) : buyer(move(buyer)), price(price) {}
     int zone() const {

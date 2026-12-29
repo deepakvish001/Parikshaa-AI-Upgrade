@@ -6,20 +6,29 @@ class Source:
 class Trimmed(Source):
     def __init__(self, inner, limit):
         pass  # TODO
+
     def read(self, key):
         return ""
+
+
 class Masked(Source):
     def __init__(self, inner, keep):
         pass
+
     def read(self, key):
         return ""
+
+
 class Counted(Source):
     def __init__(self, inner):
         pass
+
     def read(self, key):
         return ""
+
     def reads(self):
         return 0
+
     def letters(self):
         return 0
 

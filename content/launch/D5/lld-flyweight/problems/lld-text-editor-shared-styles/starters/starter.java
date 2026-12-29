@@ -13,13 +13,19 @@ interface StyleMaker {
 
 class StylePool {
     StylePool(StyleMaker maker) {} // TODO
+
     int size() { return 0; }
 }
+
 class StyledText {
     StyledText(StylePool pool) {}
+
     void append(String text, String font, int size) {}
+
     boolean format(int first, int last, String font, int size) { return false; }
+
     boolean erase(int first, int last) { return false; }
+
     List<String> runs() { return new ArrayList<>(); }
 }
 

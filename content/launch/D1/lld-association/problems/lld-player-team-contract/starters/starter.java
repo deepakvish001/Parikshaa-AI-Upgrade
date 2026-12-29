@@ -3,26 +3,43 @@ import java.util.*;
 
 class Contract {
     Contract(Player player, Team team, int season, int fee) {} // TODO
+
     Player player() { return null; }
+
     Team team() { return null; }
+
     int season() { return 0; }
+
     int fee() { return 0; }
+
     boolean changeFee(int fee) { return false; }
 }
+
 class Player {
     Player(String name) {}
+
     String name() { return ""; }
+
     Contract contractIn(int season) { return null; }
+
     List<Contract> contracts() { return new ArrayList<>(); }
+
     int earned() { return 0; }
 }
+
 class Team {
     Team(String name, int budget) {}
+
     String name() { return ""; }
+
     int budget() { return 0; }
+
     String sign(Player player, int season, int fee) { return ""; }
+
     boolean cancel(Player player, int season) { return false; }
+
     List<Contract> contracts(int season) { return new ArrayList<>(); }
+
     int spent(int season) { return 0; }
 }
 

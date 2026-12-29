@@ -10,6 +10,7 @@ class Inbox extends Subscriber {
     return [];
   }
 }
+
 class Newsletter {
   join(subscriber) {
     return false;

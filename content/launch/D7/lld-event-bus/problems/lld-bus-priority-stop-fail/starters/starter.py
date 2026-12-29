@@ -11,12 +11,16 @@ class Report:
 class EventBus:
     def __init__(self):
         pass  # TODO
+
     def subscribe(self, handler, priority):
         return 0
+
     def cancel(self, id):
         return False
+
     def publish(self, event):
         return Report(0, 0, False)
+
     def failures(self):
         return []
 

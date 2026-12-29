@@ -9,19 +9,29 @@ interface Ink {
 
 class BottleInk implements Ink {
     BottleInk(String colour, int amount) {} // TODO
+
     public int flow(int wanted) { return 0; }
+
     public String colour() { return ""; }
 }
+
 class GelInk implements Ink {
     GelInk(String colour, int amount) {}
+
     public int flow(int wanted) { return 0; }
+
     public String colour() { return ""; }
 }
+
 class Pen {
     Pen(Ink ink) {}
+
     int write(String word) { return 0; }
+
     Ink change(Ink ink) { return ink; }
+
     List<String> page() { return new ArrayList<>(); }
+
     int used() { return 0; }
 }
 

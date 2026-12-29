@@ -6,19 +6,27 @@ class Player:
 class Nearest(Player):
     def __init__(self, target):
         pass  # TODO
+
     def choose(self, cells):
         return 0
+
+
 class Game:
     def __init__(self, size, need, marks):
         pass
+
     def seat(self, mark, player):
         pass
+
     def step(self):
         return ""
+
     def turn(self):
         return ""
+
     def winner(self):
         return ""
+
     def rows(self):
         return []
 

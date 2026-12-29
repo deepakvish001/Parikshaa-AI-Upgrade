@@ -6,18 +6,25 @@ class Tariff:
 class Hotel:
     def __init__(self, tariff):
         pass  # TODO
+
     def add_type(self, type, rooms, base):
         return False
+
     def set_tariff(self, tariff):
         pass
+
     def free(self, type, arrive, leave):
         return 0
+
     def book(self, type, arrive, leave):
         return 0
+
     def change(self, number, arrive, leave):
         return False
+
     def cancel(self, number):
         return False
+
     def prices(self, number):
         return []
 

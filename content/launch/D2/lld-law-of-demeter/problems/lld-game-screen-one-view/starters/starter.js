@@ -32,6 +32,7 @@ class Room {
     this.foes = [];
   }
 }
+
 class Player {
   constructor(room) {
     this.room = room;
@@ -39,6 +40,7 @@ class Player {
     this.bag = [];
   }
 }
+
 class Game extends GameView {
   constructor(start, pockets, size) {
     super();
@@ -106,6 +108,7 @@ class Game extends GameView {
     return 0;
   }
 }
+
 class Screen {
   constructor(view) {
     this.game = view;

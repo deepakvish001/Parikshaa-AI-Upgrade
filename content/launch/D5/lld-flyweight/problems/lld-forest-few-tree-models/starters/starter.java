@@ -11,15 +11,23 @@ interface Loader {
 
 class ModelStore {
     ModelStore(Loader loader) {} // TODO
+
     TreeModel get(String species, String colour) { return null; }
+
     int made() { return 0; }
 }
+
 class Forest {
     Forest(ModelStore store) {}
+
     boolean plant(int x, int y, String species, String colour, int height) { return false; }
+
     boolean cut(int x, int y) { return false; }
+
     void grow(int by) {}
+
     List<String> draw(int x1, int y1, int x2, int y2) { return new ArrayList<>(); }
+
     int drawn() { return 0; }
 }
 

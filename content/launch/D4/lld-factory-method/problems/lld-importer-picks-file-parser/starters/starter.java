@@ -7,17 +7,24 @@ interface Parser {
 
 class SplitParser implements Parser {
     SplitParser(char separator) {} // TODO
+
     public List<String> parse(String content) { return new ArrayList<>(); }
 }
+
 class WholeParser implements Parser {
     public List<String> parse(String content) { return new ArrayList<>(); }
 }
+
 class Importer {
     Parser createParser(String fileName) { return null; }
+
     Parser defaultParser() { return null; }
+
     int load(String fileName, String content) { return 0; }
+
     List<String> fields(String fileName) { return new ArrayList<>(); }
 }
+
 class OfficeImporter extends Importer {
 }
 

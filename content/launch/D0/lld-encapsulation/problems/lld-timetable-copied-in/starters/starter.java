@@ -14,8 +14,11 @@ class Period {
 
 class Timetable {
     Timetable(List<Period> periods) {} // TODO
+
     String at(int minute) { return ""; }
+
     int busy() { return 0; }
+
     List<Period> periods() { return new ArrayList<>(); }
 }
 

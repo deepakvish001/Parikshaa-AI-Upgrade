@@ -11,13 +11,18 @@ class Outbox:
 class LimitAlert(PriceWatcher):
     def __init__(self, name, limit, outbox):
         pass  # TODO
+
     def price_changed(self, item, price):
         pass
+
+
 class PriceBoard:
     def watch(self, item, watcher):
         return False
+
     def unwatch(self, item, watcher):
         return False
+
     def set_price(self, item, price):
         return False
 

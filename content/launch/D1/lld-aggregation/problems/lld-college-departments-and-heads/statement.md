@@ -14,3 +14,5 @@
 - `close()` closes this department and every one below it. Each of them loses its head and its teachers, who live on and get those hours free. Each is then like a new `Department(name)`: nothing above it, nothing below it.
 
 Different teachers always have different names. You may add methods of your own.
+
+In Python the method is `set_head`.

@@ -18,6 +18,7 @@ public:
     void setLevel(int level) override {}
     int topLevel() const override { return 0; }
 };
+
 class Fan : public Device {
 public:
     bool isOn() const override { return false; }
@@ -26,6 +27,7 @@ public:
     void setLevel(int level) override {}
     int topLevel() const override { return 0; }
 };
+
 class Remote {
 public:
     explicit Remote(shared_ptr<Device> device) {}
@@ -34,6 +36,7 @@ public:
     virtual int up() { return 0; }
     virtual int down() { return 0; }
 };
+
 class SmartRemote : public Remote {
 public:
     explicit SmartRemote(shared_ptr<Device> device) : Remote(device) {}

@@ -14,21 +14,31 @@ class Rule:
 class AtLeast(Rule):
     def __init__(self, field, least):
         pass  # TODO
+
     def passes(self, student):
         return False
+
+
 class AllOf(Rule):
     def __init__(self, rules):
         pass
+
     def passes(self, student):
         return False
+
+
 class AnyOf(Rule):
     def __init__(self, rules):
         pass
+
     def passes(self, student):
         return False
+
+
 class Not(Rule):
     def __init__(self, rule):
         pass
+
     def passes(self, student):
         return False
 

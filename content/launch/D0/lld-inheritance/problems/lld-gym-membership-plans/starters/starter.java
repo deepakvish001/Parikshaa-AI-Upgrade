@@ -3,14 +3,20 @@ import java.util.*;
 
 class Plan {
     Plan(String name, int monthlyFee) {} // TODO
+
     int monthlyFee() { return 0; }
+
     void setMonthlyFee(int fee) {}
+
     int price(int months) { return 0; }
+
     String describe(int months) { return ""; }
 }
+
 class StudentPlan extends Plan {
     StudentPlan(String name, int monthlyFee) { super(name, monthlyFee); }
 }
+
 class YearlyPlan extends Plan {
     YearlyPlan(String name, int monthlyFee) { super(name, monthlyFee); }
 }

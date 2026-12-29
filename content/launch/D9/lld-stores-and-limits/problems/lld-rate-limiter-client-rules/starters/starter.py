@@ -11,27 +11,40 @@ class Rule:
 class FixedWindow(Rule):
     def __init__(self, limit, length):
         pass  # TODO
+
     def new_meter(self):
         return Meter()
+
+
 class SlidingLog(Rule):
     def __init__(self, limit, length):
         pass
+
     def new_meter(self):
         return Meter()
+
+
 class TokenBucket(Rule):
     def __init__(self, size, every):
         pass
+
     def new_meter(self):
         return Meter()
+
+
 class RateLimiter:
     def __init__(self, default_rule):
         pass
+
     def allow(self, client, now):
         return False
+
     def set_rule(self, client, rule):
         pass
+
     def clear_rule(self, client):
         return False
+
     def denied(self, client):
         return 0
 

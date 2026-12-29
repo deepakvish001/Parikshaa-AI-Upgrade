@@ -18,30 +18,39 @@ interface Item {
 class PaperBook implements Item {
     private final String title;
     int copies;
+
     PaperBook(String title, int copies) {
         this.title = title;
         this.copies = copies;
     }
+
     public String title() { return title; }
     public Loan lend(int day) { return null; } // TODO: new, today the library does this
 }
+
 class Ebook implements Item {
     private final String title;
+
     Ebook(String title, int seats, int total) { this.title = title; } // new
+
     public String title() { return title; }
     public Loan lend(int day) { return null; } // new
 }
+
 // Today: every item is a paper book, and the library counts its copies.
 class Library {
     private final int limit;
     private final Map<String, PaperBook> books = new HashMap<>();
     private final Map<String, Map<String, Integer>> dueDays = new HashMap<>(); // member -> title -> due day
+
     Library(int limit) { this.limit = limit; }
+
     boolean addItem(Item item) {
         if (books.containsKey(item.title()) || !(item instanceof PaperBook)) return false;
         books.put(item.title(), (PaperBook) item);
         return true;
     }
+
     String lend(String member, String title, int day) {
         if (!books.containsKey(title)) return "unknown";
         if (!dueDays.containsKey(member)) dueDays.put(member, new LinkedHashMap<>());
@@ -54,12 +63,14 @@ class Library {
         mine.put(title, day + 14);
         return "ok";
     }
+
     int giveBack(String member, String title, int day) {
         if (!dueDays.containsKey(member) || !dueDays.get(member).containsKey(title)) return -1;
         int due = dueDays.get(member).remove(title);
         books.get(title).copies++;
         return day > due ? 2 * (day - due) : 0;
     }
+
     List<String> loans(String member, int day) {
         List<String> answer = new ArrayList<>();
         if (!dueDays.containsKey(member)) return answer;

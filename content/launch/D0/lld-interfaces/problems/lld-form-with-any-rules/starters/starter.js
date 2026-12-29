@@ -12,11 +12,13 @@ class MinLength extends Validator {
     return "";
   }
 }
+
 class OnlyDigits extends Validator {
   problem(text) {
     return "";
   }
 }
+
 class OneOf extends Validator {
   constructor(words) {
     super();
@@ -25,6 +27,7 @@ class OneOf extends Validator {
     return "";
   }
 }
+
 class Form {
   addRule(field, validator) {}
   // values is a Map

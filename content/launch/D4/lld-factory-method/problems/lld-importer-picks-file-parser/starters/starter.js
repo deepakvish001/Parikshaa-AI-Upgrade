@@ -12,11 +12,13 @@ class SplitParser extends Parser {
     return [];
   }
 }
+
 class WholeParser extends Parser {
   parse(content) {
     return [];
   }
 }
+
 class Importer {
   createParser(fileName) {
     return null;
@@ -31,6 +33,7 @@ class Importer {
     return [];
   }
 }
+
 class OfficeImporter extends Importer {}
 
 // ---- The program around your classes. ----

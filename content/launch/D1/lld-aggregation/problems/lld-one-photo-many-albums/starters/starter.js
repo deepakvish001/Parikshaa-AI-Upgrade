@@ -5,6 +5,7 @@ class Photo {
   }
   setCaption(text) {}
 }
+
 class Album {
   add(photo) {
     return false;

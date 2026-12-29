@@ -6,12 +6,16 @@ class Office:
 class Form:
     def __init__(self, office, school):
         pass  # TODO
+
     def set_name(self, name):
         pass
+
     def set_grade(self, grade):
         pass
+
     def text(self):
         return ""
+
     def clone(self):
         return self
 

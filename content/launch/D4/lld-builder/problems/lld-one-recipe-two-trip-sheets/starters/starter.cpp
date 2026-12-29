@@ -18,6 +18,7 @@ public:
     explicit TripDirector(const string& home) {} // TODO
     void plan(const vector<Stop>& stops, int backKm, TripBuilder& builder) const {}
 };
+
 class TextPlanBuilder : public TripBuilder {
 public:
     void travel(const string& from, const string& to, int km) override {}
@@ -25,6 +26,7 @@ public:
     void meal(const string& place) override {}
     vector<string> lines() const { return {}; }
 };
+
 class CostSheetBuilder : public TripBuilder {
 public:
     CostSheetBuilder(long long perKm, long long perNight, long long perMeal) {}

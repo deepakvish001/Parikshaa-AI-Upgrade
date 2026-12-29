@@ -21,6 +21,7 @@ public:
     shared_ptr<Memo> save() override { return nullptr; }
     void load(const shared_ptr<Memo>& memo) override {}
 };
+
 class SaveShelf {
 public:
     explicit SaveShelf(int limit) {}

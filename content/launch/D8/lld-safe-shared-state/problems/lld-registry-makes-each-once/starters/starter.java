@@ -18,8 +18,11 @@ interface Maker {
 
 class ServiceRegistry {
     ServiceRegistry(Maker maker) {} // TODO
+
     Service get(String key) { return null; }
+
     boolean forget(String key) { return false; }
+
     int size() { return 0; }
 }
 

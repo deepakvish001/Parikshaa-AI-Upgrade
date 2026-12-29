@@ -25,24 +25,35 @@ class Theme:
 class LightTheme(Theme):
     def make_button(self, label):
         return None  # TODO: also write the classes that the themes make
+
     def make_menu(self):
         return None
+
+
 class DarkTheme(Theme):
     def make_button(self, label):
         return None
+
     def make_menu(self):
         return None
+
+
 class Screen:
     def __init__(self, theme):
         pass
+
     def add_button(self, label):
         pass
+
     def add_menu(self):
         pass
+
     def add_item(self, item):
         return False
+
     def press(self, label):
         return False
+
     def show(self):
         return []
 

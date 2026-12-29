@@ -31,12 +31,16 @@ class Shop {
 
 class OrderDesk {
     OrderDesk(Catalog catalog, Ledger ledger, Messenger messenger) {} // TODO
+
     int order(String customer, String item, int count) { return 0; }
 }
+
 class RefundDesk {
     RefundDesk(Ledger ledger, Messenger messenger) {}
+
     boolean refund(String customer, int amount) { return false; }
 }
+
 class Wiring {
     static Shop wireShop(Catalog catalog, Messenger messenger) {
         return new Shop(new OrderDesk(catalog, new Ledger(), messenger), new RefundDesk(new Ledger(), messenger), new Ledger());

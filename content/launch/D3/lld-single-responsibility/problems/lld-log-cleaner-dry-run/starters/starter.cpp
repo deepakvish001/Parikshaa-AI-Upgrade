@@ -17,19 +17,24 @@ public:
     LogChooser(int days, int keep) : days(days), keep(keep) {}
     vector<LogFile> choose(const vector<LogFile>& files) const { return {}; } // TODO: the choosing belongs here
 };
+
 class DryRemover : public Remover {
 public:
     bool remove(const LogFile& file) override { return false; }
 };
+
 class CleanReport {
     string words;
+
 public:
     explicit CleanReport(string words) : words(move(words)) {}
     string text() const { return words; }
 };
+
 // The old cleaner: one loop that chooses, removes and reports.
 class LogCleaner {
     LogChooser chooser;
+
 public:
     explicit LogCleaner(LogChooser chooser) : chooser(move(chooser)) {}
     CleanReport run(const vector<LogFile>& files, Remover& remover) const {

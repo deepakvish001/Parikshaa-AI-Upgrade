@@ -13,28 +13,47 @@ interface Engine {
 
 class PetrolEngine implements Engine {
     PetrolEngine(long perKm) {} // TODO
+
     public void start() {}
+
     public void stop() {}
+
     public boolean isRunning() { return false; }
+
     public long pull(long km, int gear) { return 0; }
 }
+
 class Gearbox {
     Gearbox(int top) {}
+
     int gear() { return 0; }
+
     boolean up() { return false; }
+
     boolean down() { return false; }
+
     void neutral() {}
 }
+
 class Car {
     Car(Engine engine, int top) {}
+
     boolean start() { return false; }
+
     boolean stop() { return false; }
+
     boolean shiftUp() { return false; }
+
     boolean shiftDown() { return false; }
+
     long drive(long km) { return 0; }
+
     boolean changeEngine(Engine engine) { return false; }
+
     boolean isRunning() { return false; }
+
     int gear() { return 0; }
+
     long fuelUsed() { return 0; }
 }
 

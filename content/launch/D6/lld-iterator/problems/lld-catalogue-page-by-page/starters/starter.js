@@ -23,6 +23,7 @@ class CatalogueWalk {
     return false;
   }
 }
+
 class Catalogue {
   constructor(source) {} // TODO
   walk(limit) {

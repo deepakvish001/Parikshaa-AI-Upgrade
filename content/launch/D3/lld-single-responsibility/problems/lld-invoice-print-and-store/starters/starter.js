@@ -40,11 +40,13 @@ class Invoice {
     Invoice.shelf.set(this.#number, this.paperText());
   }
 }
+
 class PaperPrinter extends Printer {
   text(invoice) {
     return ""; // TODO: the text belongs here
   }
 }
+
 class InvoiceStore {
   constructor(printer) {}
   save(invoice) {}

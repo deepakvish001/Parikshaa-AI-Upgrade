@@ -10,16 +10,19 @@ class NoOffer : public Offer {
 public:
     long long priceAfter(long long total) const override { return 0; } // TODO
 };
+
 class FlatOff : public Offer {
 public:
     explicit FlatOff(long long amount) {}
     long long priceAfter(long long total) const override { return 0; }
 };
+
 class PercentOff : public Offer {
 public:
     explicit PercentOff(long long percent) {}
     long long priceAfter(long long total) const override { return 0; }
 };
+
 class Counter {
 public:
     explicit Counter(shared_ptr<Offer> offer) {}

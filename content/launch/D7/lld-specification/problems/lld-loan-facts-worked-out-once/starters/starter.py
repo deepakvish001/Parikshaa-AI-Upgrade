@@ -6,15 +6,21 @@ class Rule:
 class FactBook:
     def __init__(self):
         pass  # TODO
+
     def give(self, name, value):
         pass
+
     def define(self, name, rule):
         pass
+
     def get(self, name):
         return 0
+
+
 class AllTrue(Rule):
     def __init__(self, names):
         pass
+
     def work(self, book):
         return 0
 

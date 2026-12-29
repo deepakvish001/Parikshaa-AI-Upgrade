@@ -15,17 +15,20 @@ class PlainFormat extends LineFormat {
     return ""; // TODO
   }
 }
+
 class ShortFormat extends LineFormat {
   format(level, text) {
     return "";
   }
 }
+
 class Logger {
   attach(sink, format, least) {}
   log(level, text) {
     return 0;
   }
 }
+
 class RollingFile extends Sink {
   constructor(limit, keep) {
     super();

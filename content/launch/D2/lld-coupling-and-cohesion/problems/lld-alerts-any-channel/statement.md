@@ -13,3 +13,5 @@ Two interfaces are given. `Wire` has `post(to, text)`, which really sends a text
   - `send(level, text)` gives the alert **exactly once** to every channel, in the order of attaching, and returns the list of the names that took it, in that order.
 
 A name attached again after `detach` goes to the end. The program also attaches a channel of its own, which the router has never seen.
+
+In Python the methods are `set_sms`, `set_mail` and `set_pager`.

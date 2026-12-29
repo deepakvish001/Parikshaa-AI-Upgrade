@@ -15,6 +15,7 @@ class HourlyFee extends FeeRule {
     return 0;
   }
 }
+
 class CarPark {
   constructor(feeRule) {}
   addLevel(bikes, cars, trucks) {

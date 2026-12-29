@@ -17,10 +17,13 @@ class Loader:
 class LazyPicture(Picture):
     def __init__(self, name, loader):
         pass  # TODO
+
     def name(self):
         return ""
+
     def show(self):
         return ""
+
     def is_ready(self):
         return False
 

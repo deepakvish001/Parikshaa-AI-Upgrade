@@ -3,10 +3,15 @@ import java.util.*;
 
 class Book {
     Book(String title) {} // TODO
+
     String title() { return ""; }
+
     boolean lend(String reader) { return false; }
+
     String giveBack() { return ""; }
+
     String holder() { return ""; }
+
     int timesLent() { return 0; }
 }
 

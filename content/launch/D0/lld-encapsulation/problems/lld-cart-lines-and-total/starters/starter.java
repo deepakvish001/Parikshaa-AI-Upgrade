@@ -15,10 +15,15 @@ class Line {
 
 class Cart {
     Cart() {} // TODO
+
     boolean add(String name, long price, int quantity) { return false; }
+
     boolean change(String name, int quantity) { return false; }
+
     boolean remove(String name) { return false; }
+
     long total() { return 0; }
+
     List<Line> lines() { return new ArrayList<>(); }
 }
 

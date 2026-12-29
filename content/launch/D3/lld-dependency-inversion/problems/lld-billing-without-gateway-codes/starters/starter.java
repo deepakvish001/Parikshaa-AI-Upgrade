@@ -17,19 +17,27 @@ interface BankPost {
 
 class SwiftPayGate implements PaymentGate {
     final SwiftPay api;
+
     SwiftPayGate(SwiftPay api) { this.api = api; }
+
     public PayResult pay(String bill, long amount) { return PayResult.REFUSED; } // TODO
 }
+
 class BankPostGate implements PaymentGate {
     final BankPost api;
+
     BankPostGate(BankPost api) { this.api = api; }
+
     public PayResult pay(String bill, long amount) { return PayResult.REFUSED; }
 }
+
 class Billing {
     private final PaymentGate gate;
     private final Set<String> paid = new HashSet<>();
     private long collected = 0;
+
     Billing(PaymentGate gate) { this.gate = gate; }
+
     String charge(String bill, long amount) {
         if (paid.contains(bill)) return "already";
         if (gate instanceof SwiftPayGate) {
@@ -46,6 +54,7 @@ class Billing {
         }
         return "refused";
     }
+
     long collected() { return collected; }
 }
 

@@ -6,27 +6,40 @@ class CashRule:
 class RoundUp(CashRule):
     def __init__(self, step):
         pass  # TODO
+
     def set_step(self, step):
         pass
+
     def payable(self, amount):
         return 0
+
+
 class LateFee:
     """3 days free, then 2 rupees a day: used by the library and the mess."""
+
     def amount(self, days):
         return max(0, days - 3) * 2
+
+
 class LibraryDesk:
     def __init__(self, cash):
         self._fee = LateFee()
+
     def set_rate(self, rate):
         pass
+
     def fine(self, days):
         amount = self._fee.amount(days)
         return (amount + 4) // 5 * 5
+
+
 class MessDesk:
     def __init__(self, cash):
         self._fee = LateFee()
+
     def set_free_days(self, days):
         pass
+
     def fine(self, days):
         amount = self._fee.amount(days)
         return (amount + 4) // 5 * 5

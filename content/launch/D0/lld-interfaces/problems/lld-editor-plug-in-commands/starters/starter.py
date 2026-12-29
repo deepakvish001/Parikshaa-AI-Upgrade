@@ -14,24 +14,35 @@ class EditorCommand:
 class Append(EditorCommand):
     def name(self):
         return "append"
+
     def run(self, text, word):
         return text  # TODO
+
+
 class Cut(EditorCommand):
     def name(self):
         return "cut"
+
     def run(self, text, word):
         return text
+
+
 class Editor:
     def install(self, command):
         return False
+
     def remove(self, name):
         return False
+
     def run(self, steps):
         return False
+
     def text(self):
         return ""
+
     def names(self):
         return []
+
     def unknown(self):
         return []
 

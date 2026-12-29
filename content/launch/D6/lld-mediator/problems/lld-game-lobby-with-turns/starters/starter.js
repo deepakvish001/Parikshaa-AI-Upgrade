@@ -34,6 +34,7 @@ class Player extends Guest {
     return "";
   }
 }
+
 class Lobby extends Table {
   constructor(seats, target) {
     super();

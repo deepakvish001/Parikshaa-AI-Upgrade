@@ -16,6 +16,7 @@ class Channel {
   }
   say(message) {}
 }
+
 class OnceListener extends Listener {
   constructor(channel, inner) {
     super();

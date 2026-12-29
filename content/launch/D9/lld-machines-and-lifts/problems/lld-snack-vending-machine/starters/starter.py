@@ -6,27 +6,39 @@ class ChangeMaker:
 class LargestFirst(ChangeMaker):
     def pick(self, amount, coins):
         return []  # TODO
+
+
 class SnackMachine:
     def __init__(self, change_maker):
         pass
+
     def open_service(self):
         return False
+
     def close_service(self):
         return False
+
     def load(self, slot, price, count):
         return False
+
     def add_coins(self, value, count):
         return False
+
     def insert(self, value):
         return False
+
     def credit(self):
         return 0
+
     def buy(self, slot):
         return ""
+
     def cancel(self):
         return 0
+
     def take_tray(self):
         return []
+
     def cash(self):
         return 0
 

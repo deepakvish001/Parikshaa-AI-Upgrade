@@ -20,10 +20,15 @@ interface Database {
 
 class UnitOfWork {
     UnitOfWork(Database database) {} // TODO
+
     boolean registerNew(Page page) { return false; }
+
     boolean registerChanged(Page page) { return false; }
+
     boolean registerRemoved(Page page) { return false; }
+
     void rollback() {}
+
     int commit() { return 0; }
 }
 

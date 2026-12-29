@@ -7,17 +7,27 @@ interface FinePolicy {
 
 class DailyFine implements FinePolicy {
     DailyFine(int perDay, int cap) {} // TODO
+
     public int fine(int daysLate) { return 0; }
 }
+
 class Library {
     Library(FinePolicy policy, int loanDays, int limit) {}
+
     void addCopies(String title, int count) {}
+
     String borrow(String member, String title, int day) { return ""; }
+
     int hold(String member, String title) { return 0; }
+
     int giveBack(String member, String title, int day) { return 0; }
+
     boolean dropHold(String member, String title) { return false; }
+
     int pay(String member, int amount) { return 0; }
+
     List<String> waiting(String title) { return new ArrayList<>(); }
+
     List<String> kept(String title) { return new ArrayList<>(); }
 }
 

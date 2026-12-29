@@ -15,27 +15,39 @@ class PageNode:
 class Text(PageNode):
     def __init__(self, words):
         pass  # TODO
+
     def render(self):
         return ""
+
     def select(self, tag, cls):
         return []
+
     def replace(self, old, fresh):
         return False
+
     def copy(self):
         return self
+
+
 class Element(PageNode):
     def __init__(self, tag, classes):
         pass
+
     def append(self, node):
         pass
+
     def add_class(self, cls):
         pass
+
     def render(self):
         return ""
+
     def select(self, tag, cls):
         return []
+
     def replace(self, old, fresh):
         return False
+
     def copy(self):
         return self
 

@@ -21,31 +21,37 @@ public:
     PerKm(long long base, long long perKm) {} // TODO
     long long price(const Ride& ride) const override { return 0; }
 };
+
 class PerMinute : public Fare {
 public:
     PerMinute(long long perMinute, long long least) {}
     long long price(const Ride& ride) const override { return 0; }
 };
+
 class Surge : public Fare {
 public:
     Surge(shared_ptr<Fare> fare, long long percent) {}
     long long price(const Ride& ride) const override { return 0; }
 };
+
 class Capped : public Fare {
 public:
     Capped(shared_ptr<Fare> fare, long long most) {}
     long long price(const Ride& ride) const override { return 0; }
 };
+
 class HoursBetween : public Condition {
 public:
     HoursBetween(int start, int end) {}
     bool matches(const Ride& ride) const override { return false; }
 };
+
 class LongerThan : public Condition {
 public:
     explicit LongerThan(int km) {}
     bool matches(const Ride& ride) const override { return false; }
 };
+
 class FareDesk {
 public:
     explicit FareDesk(shared_ptr<Fare> usual) {}

@@ -16,6 +16,7 @@ public:
     void removed(const string& key) override {}
     string choose() override { return ""; }
 };
+
 class LeastRecent : public EvictionRule {
 public:
     void added(const string& key) override {}
@@ -23,6 +24,7 @@ public:
     void removed(const string& key) override {}
     string choose() override { return ""; }
 };
+
 class LeastUsed : public EvictionRule {
 public:
     void added(const string& key) override {}
@@ -30,6 +32,7 @@ public:
     void removed(const string& key) override {}
     string choose() override { return ""; }
 };
+
 class Cache {
 public:
     Cache(int capacity, shared_ptr<EvictionRule> rule) {}

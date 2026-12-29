@@ -20,6 +20,7 @@ public:
     void hurt(int damage) {}
     shared_ptr<Enemy> clone() const { return nullptr; }
 };
+
 class Spawner {
 public:
     bool addWave(shared_ptr<Enemy> prototype) { return false; } // TODO

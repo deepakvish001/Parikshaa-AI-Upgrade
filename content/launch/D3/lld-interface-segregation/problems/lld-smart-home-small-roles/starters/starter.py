@@ -21,42 +21,61 @@ class Dimmable:
 
 class Device(Readable, Switchable, Dimmable):
     """The old base class: every device can do everything."""
+
     def __init__(self):
         self.lit = False
+
     def read(self):
         return 0
+
     def turn_on(self):
         self.lit = True
+
     def turn_off(self):
         self.lit = False
+
     def is_on(self):
         return self.lit
+
     def set_level(self, level):
         pass
+
+
 class Thermometer(Device):
     def __init__(self, degrees):
         super().__init__()
         self.degrees = degrees
+
     def read(self):
         return self.degrees
+
+
 class Plug(Device):
     pass
+
+
 class DimLight(Device):
     level = 100
+
     def read(self):
         return self.level if self.lit else 0
+
     def set_level(self, level):
         self.lit = level > 0
         if level > 0:
             self.level = level
+
+
 class SwitchPanel:
     def __init__(self):
         self.devices = []
+
     def attach(self, device):
         if not isinstance(device, Device):
             return 0
         self.devices.append(device)
         return len(self.devices)
+
     def press(self, button):
         if not 1 <= button <= len(self.devices):
             return "no-button"
@@ -66,6 +85,7 @@ class SwitchPanel:
             return "off"
         device.turn_on()
         return "on"
+
     def all_off(self):
         lit = 0
         for device in self.devices:

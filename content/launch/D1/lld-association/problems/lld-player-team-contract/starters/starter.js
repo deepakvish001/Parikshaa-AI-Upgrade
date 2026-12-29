@@ -16,6 +16,7 @@ class Contract {
     return false;
   }
 }
+
 class Player {
   constructor(name) {}
   name() {
@@ -31,6 +32,7 @@ class Player {
     return 0;
   }
 }
+
 class Team {
   constructor(name, budget) {}
   name() {

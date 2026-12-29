@@ -3,9 +3,13 @@ import java.util.*;
 
 class ClassRegister {
     ClassRegister() {} // TODO
+
     boolean add(String name) { return false; }
+
     boolean remove(String name) { return false; }
+
     int rollNumber(String name) { return 0; }
+
     List<String> names() { return new ArrayList<>(); }
 }
 

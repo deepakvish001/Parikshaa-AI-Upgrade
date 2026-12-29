@@ -3,18 +3,29 @@ import java.util.*;
 
 class Teacher {
     Teacher(String name) {} // TODO
+
     String name() { return ""; }
+
     int hours() { return 0; }
 }
+
 class Department {
     Department(String name) {}
+
     Department open(String name) { return new Department(name); }
+
     String path() { return ""; }
+
     void setHead(Teacher teacher) {}
+
     Teacher head() { return null; }
+
     boolean engage(Teacher teacher, int hours) { return false; }
+
     int hours() { return 0; }
+
     List<String> people() { return new ArrayList<>(); }
+
     void close() {}
 }
 

@@ -27,6 +27,7 @@ public:
     bool divert() { return false; }
     string state() const { return ""; }
 };
+
 // The program keeps every aircraft alive to the end.
 class ControlTower : public Tower {
 public:

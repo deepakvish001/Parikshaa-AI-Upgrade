@@ -12,6 +12,7 @@ class SeededSource extends RandomSource {
     return 0;
   }
 }
+
 class LuckyDraw {
   constructor(source) {}
   enter(name, coupons) {

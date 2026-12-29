@@ -15,20 +15,33 @@ interface Tower {
 
 class Plane implements Aircraft {
     Plane(String name, int fuel, Tower tower) {} // TODO
+
     public String name() { return ""; }
+
     public int need() { return 0; }
+
     public void onCleared() {}
+
     void burn(int minutes) {}
+
     String land() { return ""; }
+
     boolean leave() { return false; }
+
     boolean divert() { return false; }
+
     String state() { return ""; }
 }
+
 class ControlTower implements Tower {
     public String request(Aircraft aircraft) { return ""; }
+
     public boolean release(String name) { return false; }
+
     public boolean cancel(String name) { return false; }
+
     String onRunway() { return ""; }
+
     List<String> waiting() { return new ArrayList<>(); }
 }
 

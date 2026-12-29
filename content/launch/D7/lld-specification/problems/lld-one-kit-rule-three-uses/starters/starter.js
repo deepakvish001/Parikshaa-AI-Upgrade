@@ -37,6 +37,7 @@ class AtLeast extends Rule {
   }
   lift(kit) {}
 }
+
 class AtMost extends Rule {
   constructor(field, n) {
     super();
@@ -46,6 +47,7 @@ class AtMost extends Rule {
   }
   lift(kit) {}
 }
+
 class Every extends Rule {
   constructor(rules) {
     super();
@@ -55,6 +57,7 @@ class Every extends Rule {
   }
   lift(kit) {}
 }
+
 class When extends Rule {
   constructor(field, n, rule) {
     super();
@@ -64,6 +67,7 @@ class When extends Rule {
   }
   lift(kit) {}
 }
+
 class KitDesk {
   constructor(rule) {}
   check(kit) {

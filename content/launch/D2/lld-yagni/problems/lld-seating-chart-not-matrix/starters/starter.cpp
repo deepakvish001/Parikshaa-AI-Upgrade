@@ -4,6 +4,7 @@ using namespace std;
 template <typename T>
 class Matrix {
     vector<vector<T>> cells;
+
 public:
     Matrix(int rows, int cols, const T& empty) : cells(rows, vector<T>(cols, empty)) {}
     int rows() const { return (int)cells.size(); }
@@ -21,11 +22,14 @@ public:
         return turned;
     }
 };
+
 class SeatingChart {
     // TODO: one seat for each person, and halls of a million rows
     Matrix<string> seats;
+
 public:
     SeatingChart(int rows, int places) : seats(rows, places, "") {}
+
     string seat(const string& name, int row, int place) {
         if (row > seats.rows() || place > seats.cols()) return "outside";
         const string& there = seats.get(row - 1, place - 1);
@@ -33,12 +37,14 @@ public:
         seats.put(row - 1, place - 1, name);
         return "ok";
     }
+
     string placeOf(const string& name) const {
         for (int r = 0; r < seats.rows(); r++)
             for (int c = 0; c < seats.cols(); c++)
                 if (seats.get(r, c) == name) return to_string(r + 1) + "-" + to_string(c + 1);
         return "none";
     }
+
     bool leave(const string& name) {
         for (int r = 0; r < seats.rows(); r++)
             for (int c = 0; c < seats.cols(); c++)
@@ -48,6 +54,7 @@ public:
                 }
         return false;
     }
+
     vector<string> row(int row) const {
         vector<string> names;
         if (row > seats.rows()) return names;

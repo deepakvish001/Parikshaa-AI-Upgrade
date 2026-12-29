@@ -7,6 +7,7 @@ class LoginGuard:
         self.time_known = False
         self.just_opened = False
         self.lock_time = 0
+
     def try_login(self, right, now):
         if self.is_locked and self.time_known:
             if now - self.lock_time < 30:
@@ -31,6 +32,7 @@ class LoginGuard:
             self.time_known = True
             self.lock_time = now
         return "wrong"
+
     def seconds_left(self, now):
         return 0  # TODO
 

@@ -19,26 +19,39 @@ abstract class Piece {
 
 class King extends Piece {
     King(String side) { super(side); }
+
     boolean reaches(Squares squares, int row, int col, int toRow, int toCol) { return false; } // TODO
 }
+
 class Rook extends Piece {
     Rook(String side) { super(side); }
+
     boolean reaches(Squares squares, int row, int col, int toRow, int toCol) { return false; }
 }
+
 class Bishop extends Piece {
     Bishop(String side) { super(side); }
+
     boolean reaches(Squares squares, int row, int col, int toRow, int toCol) { return false; }
 }
+
 class Knight extends Piece {
     Knight(String side) { super(side); }
+
     boolean reaches(Squares squares, int row, int col, int toRow, int toCol) { return false; }
 }
+
 class Board implements Squares {
     Board(int size) {}
+
     public boolean isEmpty(int row, int col) { return false; }
+
     boolean place(Piece piece, int row, int col) { return false; }
+
     String move(String side, int row, int col, int toRow, int toCol) { return ""; }
+
     List<String> movesFrom(int row, int col) { return new ArrayList<>(); }
+
     String state(String side) { return ""; }
 }
 

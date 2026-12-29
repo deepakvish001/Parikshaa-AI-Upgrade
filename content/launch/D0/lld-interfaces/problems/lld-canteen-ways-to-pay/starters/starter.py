@@ -9,29 +9,43 @@ class PayMethod:
 class Cash(PayMethod):
     def __init__(self, in_hand):
         pass  # TODO
+
     def pay(self, amount):
         return False
+
     def left(self):
         return 0
+
+
 class Upi(PayMethod):
     def __init__(self, balance, limit):
         pass
+
     def pay(self, amount):
         return False
+
     def left(self):
         return 0
+
+
 class Khata(PayMethod):
     def __init__(self, limit):
         pass
+
     def pay(self, amount):
         return False
+
     def left(self):
         return 0
+
+
 class Counter:
     def collect(self, amount, method):
         return False
+
     def taken(self):
         return 0
+
     def refused(self):
         return 0
 

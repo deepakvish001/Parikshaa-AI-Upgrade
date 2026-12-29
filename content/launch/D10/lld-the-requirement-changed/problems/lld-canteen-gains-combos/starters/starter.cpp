@@ -22,8 +22,11 @@ public:
     map<string, vector<pair<string, int>>> orders; // order -> items with plates
     map<string, int> closedTotals;
     map<string, vector<string>> closedReceipts;
+
     void setPrice(const string& item, int price) { prices[item] = price; }
+
     void addDeal(shared_ptr<Deal> deal) {} // new: not known to the canteen yet
+
     bool add(const string& order, const string& item, int count) {
         if (closedTotals.count(order) || !prices.count(item)) return false;
         for (auto& plate : orders[order]) {
@@ -35,6 +38,7 @@ public:
         orders[order].push_back({item, count});
         return true;
     }
+
     bool remove(const string& order, const string& item, int count) {
         if (closedTotals.count(order) || !orders.count(order)) return false;
         auto& plates = orders[order];
@@ -46,6 +50,7 @@ public:
         }
         return false;
     }
+
     int total(const string& order) {
         if (closedTotals.count(order)) return closedTotals[order];
         if (!orders.count(order)) return 0;
@@ -53,6 +58,7 @@ public:
         for (auto& plate : orders[order]) amount += prices[plate.first] * plate.second;
         return amount;
     }
+
     vector<string> receipt(const string& order) {
         if (closedReceipts.count(order)) return closedReceipts[order];
         vector<string> lines;
@@ -63,6 +69,7 @@ public:
         }
         return lines;
     }
+
     bool close(const string& order) {
         if (closedTotals.count(order) || !orders.count(order)) return false;
         int amount = total(order);

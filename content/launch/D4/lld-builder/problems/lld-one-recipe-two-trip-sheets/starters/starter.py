@@ -17,26 +17,38 @@ class TripBuilder:
 class TripDirector:
     def __init__(self, home):
         pass  # TODO
+
     def plan(self, stops, back_km, builder):
         pass
+
+
 class TextPlanBuilder(TripBuilder):
     def travel(self, start, end, km):
         pass
+
     def stay(self, city, nights):
         pass
+
     def meal(self, place):
         pass
+
     def lines(self):
         return []
+
+
 class CostSheetBuilder(TripBuilder):
     def __init__(self, per_km, per_night, per_meal):
         pass
+
     def travel(self, start, end, km):
         pass
+
     def stay(self, city, nights):
         pass
+
     def meal(self, place):
         pass
+
     def total(self):
         return 0
 

@@ -33,12 +33,14 @@ public:
     unique_ptr<Sweet> makeSweet(int pieces) override { return nullptr; }
     unique_ptr<Card> makeCard(const string& name) override { return nullptr; }
 };
+
 class SouthKits : public KitFactory {
 public:
     unique_ptr<Lamp> makeLamp() override { return nullptr; }
     unique_ptr<Sweet> makeSweet(int pieces) override { return nullptr; }
     unique_ptr<Card> makeCard(const string& name) override { return nullptr; }
 };
+
 class KitShop {
 public:
     void addRegion(const string& region, shared_ptr<KitFactory> factory) {}

@@ -3,10 +3,15 @@ import java.util.*;
 
 class SavingsAccount {
     SavingsAccount(long opening, long floor) {} // TODO
+
     boolean deposit(long amount) { return false; }
+
     boolean withdraw(long amount) { return false; }
+
     boolean setFloor(long newFloor) { return false; }
+
     long balance() { return 0; }
+
     long available() { return 0; }
 }
 

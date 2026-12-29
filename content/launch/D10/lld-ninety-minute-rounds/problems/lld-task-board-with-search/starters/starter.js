@@ -15,6 +15,7 @@ class Task {
     return "";
   }
 }
+
 class HasWord extends Filter {
   constructor(word) {
     super(); // TODO
@@ -23,6 +24,7 @@ class HasWord extends Filter {
     return false;
   }
 }
+
 class InColumn extends Filter {
   constructor(column) {
     super();
@@ -31,6 +33,7 @@ class InColumn extends Filter {
     return false;
   }
 }
+
 class Both extends Filter {
   constructor(first, second) {
     super();
@@ -39,6 +42,7 @@ class Both extends Filter {
     return false;
   }
 }
+
 class TaskBoard {
   addColumn(name, limit) {
     return false;

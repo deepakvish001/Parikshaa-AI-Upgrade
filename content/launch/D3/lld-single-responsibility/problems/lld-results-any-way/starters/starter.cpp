@@ -10,6 +10,7 @@ struct Way {
 class Student {
     string who;
     map<string, int> marks;
+
 public:
     explicit Student(string name) : who(move(name)) {}
     const string& name() const { return who; }
@@ -27,8 +28,10 @@ public:
         return phone.deliver(who + " " + to_string(average()) + " " + (passed() ? "pass" : "fail"));
     }
 };
+
 class ResultOffice {
     shared_ptr<Way> phone;
+
 public:
     void addWay(shared_ptr<Way> way) { phone = move(way); } // TODO: there may be many ways now
     int send(const Student& student) {

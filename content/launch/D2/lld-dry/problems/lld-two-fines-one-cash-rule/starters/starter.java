@@ -7,26 +7,37 @@ interface CashRule {
 
 class RoundUp implements CashRule {
     RoundUp(int step) {} // TODO
+
     void setStep(int step) {}
+
     public int payable(int amount) { return 0; }
 }
+
 /** 3 days free, then 2 rupees a day: used by the library and the mess. */
 class LateFee {
     int amount(int days) { return Math.max(0, days - 3) * 2; }
 }
+
 class LibraryDesk {
     private final LateFee fee = new LateFee();
+
     LibraryDesk(CashRule cash) {}
+
     void setRate(int rate) {}
+
     int fine(int days) {
         int amount = fee.amount(days);
         return (amount + 4) / 5 * 5;
     }
 }
+
 class MessDesk {
     private final LateFee fee = new LateFee();
+
     MessDesk(CashRule cash) {}
+
     void setFreeDays(int days) {}
+
     int fine(int days) {
         int amount = fee.amount(days);
         return (amount + 4) / 5 * 5;

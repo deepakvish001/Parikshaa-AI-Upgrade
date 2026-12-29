@@ -20,20 +20,27 @@ class ReportStore implements ReportReader, ReportWriter {
     private final Map<String, List<String>> reports = new LinkedHashMap<>();
     private final Map<String, String> authors = new HashMap<>();
     private String author = "-";
+
     ReportReader reader() { return this; }
+
     ReportWriter writer(String author) {
         this.author = author;
         return this;
     }
+
     public List<String> titles() { return new ArrayList<>(reports.keySet()); }
+
     public List<String> lines(String title) { return reports.getOrDefault(title, new ArrayList<>()); }
+
     public String authorOf(String title) { return authors.getOrDefault(title, "-"); }
+
     public boolean write(String title, String line) {
         authors.putIfAbsent(title, author);
         if (!authors.get(title).equals(author)) return false;
         reports.computeIfAbsent(title, t -> new ArrayList<>()).add(line);
         return true;
     }
+
     public boolean erase(String title) {
         if (!author.equals(authors.get(title))) return false;
         reports.remove(title);

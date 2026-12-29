@@ -9,22 +9,33 @@ interface PayMethod {
 
 class Cash implements PayMethod {
     Cash(long inHand) {} // TODO
+
     public boolean pay(long amount) { return false; }
+
     public long left() { return 0; }
 }
+
 class Upi implements PayMethod {
     Upi(long balance, long limit) {}
+
     public boolean pay(long amount) { return false; }
+
     public long left() { return 0; }
 }
+
 class Khata implements PayMethod {
     Khata(long limit) {}
+
     public boolean pay(long amount) { return false; }
+
     public long left() { return 0; }
 }
+
 class Counter {
     boolean collect(long amount, PayMethod method) { return false; }
+
     long taken() { return 0; }
+
     long refused() { return 0; }
 }
 

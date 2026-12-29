@@ -18,6 +18,7 @@ class Cash extends PayMethod {
     return 0;
   }
 }
+
 class Upi extends PayMethod {
   constructor(balance, limit) {
     super();
@@ -29,6 +30,7 @@ class Upi extends PayMethod {
     return 0;
   }
 }
+
 class Khata extends PayMethod {
   constructor(limit) {
     super();
@@ -40,6 +42,7 @@ class Khata extends PayMethod {
     return 0;
   }
 }
+
 class Counter {
   collect(amount, method) {
     return false;

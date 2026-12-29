@@ -65,11 +65,13 @@ public:
     explicit SmsNotifier(shared_ptr<SmsVendor> vendor) {} // TODO
     string send(const string& to, const string& text) override { return ""; }
 };
+
 class ChatNotifier : public Notifier {
 public:
     explicit ChatNotifier(shared_ptr<ChatVendor> vendor) {}
     string send(const string& to, const string& text) override { return ""; }
 };
+
 class AlertDesk {
 public:
     void addNotifier(shared_ptr<Notifier> notifier) {}

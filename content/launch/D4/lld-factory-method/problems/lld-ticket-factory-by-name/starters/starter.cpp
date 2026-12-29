@@ -12,16 +12,19 @@ public:
     void ride(int km) override {} // TODO
     long long fare() const override { return 0; }
 };
+
 class ExpressTicket : public Ticket {
 public:
     void ride(int km) override {}
     long long fare() const override { return 0; }
 };
+
 class DayTicket : public Ticket {
 public:
     void ride(int km) override {}
     long long fare() const override { return 0; }
 };
+
 class TicketFactory {
 public:
     unique_ptr<Ticket> create(const string& kind) const { return nullptr; }

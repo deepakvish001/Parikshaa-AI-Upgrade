@@ -7,18 +7,27 @@ interface Ticket {
 
 class Station {
     Station(String name) {} // TODO
+
     String name() { return ""; }
+
     List<Line> lines() { return new ArrayList<>(); }
 }
+
 class Line {
     Line(String name) {}
+
     String name() { return ""; }
+
     boolean addStation(Station station) { return false; }
+
     boolean removeStation(Station station) { return false; }
+
     List<Station> stations() { return new ArrayList<>(); }
 }
+
 class Planner {
     List<Line> route(Station start, Station end, Ticket ticket) { return new ArrayList<>(); }
+
     List<Station> reach(Station start, int changes, Ticket ticket) { return new ArrayList<>(); }
 }
 

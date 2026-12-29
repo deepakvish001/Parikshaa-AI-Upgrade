@@ -20,15 +20,21 @@ class Command:
 class SetLevel(Command):
     def __init__(self, board, lamp, level):
         pass  # TODO
+
     def run(self):
         pass
+
     def undo(self):
         pass
+
+
 class Macro(Command):
     def add(self, command):
         pass
+
     def run(self):
         pass
+
     def undo(self):
         pass
 

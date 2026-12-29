@@ -9,8 +9,11 @@ interface Document {
 
 class Printer {
     Printer(int linesPerSheet) {} // TODO
+
     int printDocument(Document document) { return 0; }
+
     int sheetsUsed() { return 0; }
+
     String lastTitle() { return ""; }
 }
 

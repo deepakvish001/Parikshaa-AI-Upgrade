@@ -34,6 +34,7 @@ class Steady extends Effect {
     return null;
   }
 }
+
 class Fade extends Effect {
   constructor(begin, end, level, step) {
     super();
@@ -52,6 +53,7 @@ class Fade extends Effect {
     return null;
   }
 }
+
 class Timeline {
   addClip(name, length) {
     return false;

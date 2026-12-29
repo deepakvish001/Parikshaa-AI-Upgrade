@@ -11,19 +11,31 @@ interface Game {
 
 class Hero implements Game {
     void earn(int amount) {} // TODO
+
     void pick(String item) {}
+
     boolean drop(String item) { return false; }
+
     int coins() { return 0; }
+
     List<String> bag() { return new ArrayList<>(); }
+
     public Memo save() { return null; }
+
     public void load(Memo memo) {}
 }
+
 class SaveShelf {
     SaveShelf(int limit) {}
+
     String save(String slot, Game game) { return ""; }
+
     boolean load(String slot, Game game) { return false; }
+
     boolean lock(String slot) { return false; }
+
     boolean unlock(String slot) { return false; }
+
     List<String> slots() { return new ArrayList<>(); }
 }
 

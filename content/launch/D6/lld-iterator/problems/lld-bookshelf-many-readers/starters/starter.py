@@ -1,15 +1,21 @@
 class BookWalk:
     def has_next(self):
         return False  # TODO
+
     def next(self):
         return "none"
+
     def restart(self):
         pass
+
     def fork(self):
         return BookWalk()
+
+
 class Bookshelf:
     def add(self, title):
         pass  # TODO
+
     def walk(self):
         return BookWalk()
 

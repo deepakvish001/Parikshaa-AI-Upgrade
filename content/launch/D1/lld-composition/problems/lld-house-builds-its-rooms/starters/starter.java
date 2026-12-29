@@ -24,9 +24,13 @@ class Room {
 
 class House {
     boolean addRoom(String name, long length, long width) { return false; } // TODO
+
     Room room(String name) { return null; }
+
     long area() { return 0; }
+
     boolean removeRoom(String name) { return false; }
+
     void pullDown() {}
 }
 

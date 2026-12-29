@@ -18,23 +18,34 @@ class DoorState:
 class OpenState(DoorState):
     def name(self):
         return ""  # TODO: the name and the allowed actions
+
+
 class ClosedState(DoorState):
     def name(self):
         return ""
+
+
 class LockedState(DoorState):
     def name(self):
         return ""
+
+
 class Door:
     def __init__(self, start):
         pass
+
     def open(self):
         return False
+
     def close(self):
         return False
+
     def lock(self):
         return False
+
     def unlock(self):
         return False
+
     def state(self):
         return ""
 

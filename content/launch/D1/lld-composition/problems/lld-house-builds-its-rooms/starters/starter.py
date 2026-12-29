@@ -19,12 +19,16 @@ class Room:
 class House:
     def add_room(self, name, length, width):
         return False  # TODO
+
     def room(self, name):
         return None
+
     def area(self):
         return 0
+
     def remove_room(self, name):
         return False
+
     def pull_down(self):
         pass
 

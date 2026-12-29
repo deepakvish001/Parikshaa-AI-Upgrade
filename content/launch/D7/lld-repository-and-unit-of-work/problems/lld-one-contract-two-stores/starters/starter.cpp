@@ -22,6 +22,7 @@ public:
     bool remove(const string& name) override { return false; }
     vector<string> names() const override { return {}; }
 };
+
 class LogRepository : public MemberRepository {
 public:
     explicit LogRepository(Log& log) {}
@@ -30,6 +31,7 @@ public:
     bool remove(const string& name) override { return false; }
     vector<string> names() const override { return {}; }
 };
+
 class RepositoryContract {
 public:
     string firstBroken(MemberRepository& repository) const { return ""; }

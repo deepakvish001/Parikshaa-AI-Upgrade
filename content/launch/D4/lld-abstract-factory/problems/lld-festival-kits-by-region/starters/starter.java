@@ -25,19 +25,29 @@ interface KitFactory {
 class NorthKits implements KitFactory {
     // TODO: also write the lamps, sweets and cards
     public Lamp makeLamp() { return null; }
+
     public Sweet makeSweet(int pieces) { return null; }
+
     public Card makeCard(String name) { return null; }
 }
+
 class SouthKits implements KitFactory {
     public Lamp makeLamp() { return null; }
+
     public Sweet makeSweet(int pieces) { return null; }
+
     public Card makeCard(String name) { return null; }
 }
+
 class KitShop {
     void addRegion(String region, KitFactory factory) {}
+
     int pack(String region, String name, int pieces) { return 0; }
+
     boolean addSweets(int number, int pieces) { return false; }
+
     int price(int number) { return 0; }
+
     List<String> open(int number) { return new ArrayList<>(); }
 }
 

@@ -7,12 +7,19 @@ interface Board {
 
 class QueueDesk {
     QueueDesk(Board board) {} // TODO
+
     boolean addDepartment(String name) { return false; }
+
     String arrive(String department, String patient) { return ""; }
+
     boolean emergency(String patient) { return false; }
+
     String move(String patient, String department) { return ""; }
+
     boolean leave(String patient) { return false; }
+
     String callNext(String department) { return ""; }
+
     List<String> waiting(String department) { return new ArrayList<>(); }
 }
 

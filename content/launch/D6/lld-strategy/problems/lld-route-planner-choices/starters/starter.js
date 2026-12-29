@@ -18,16 +18,19 @@ class Fastest extends RouteChoice {
     return null; // TODO
   }
 }
+
 class Cheapest extends RouteChoice {
   pick(routes) {
     return null;
   }
 }
+
 class FewestChanges extends RouteChoice {
   pick(routes) {
     return null;
   }
 }
+
 class Planner {
   constructor(choice) {}
   addRoute(route) {

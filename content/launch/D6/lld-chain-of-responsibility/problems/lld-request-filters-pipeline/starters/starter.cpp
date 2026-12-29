@@ -21,16 +21,19 @@ public:
     void use(shared_ptr<Filter> filter) {}
     string handle(Request& request) override { return ""; }
 };
+
 class Guard : public Filter {
 public:
     explicit Guard(string start) {}
     string apply(Request& request, Handler& next) override { return ""; }
 };
+
 class Rename : public Filter {
 public:
     Rename(string from, string to) {}
     string apply(Request& request, Handler& next) override { return ""; }
 };
+
 class Memory : public Filter {
 public:
     string apply(Request& request, Handler& next) override { return ""; }

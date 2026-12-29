@@ -18,18 +18,27 @@ interface EditorCommand {
 
 class Append implements EditorCommand {
     public String name() { return "append"; }
+
     public String run(String text, String word) { return text; } // TODO
 }
+
 class Cut implements EditorCommand {
     public String name() { return "cut"; }
+
     public String run(String text, String word) { return text; }
 }
+
 class Editor {
     boolean install(EditorCommand command) { return false; }
+
     boolean remove(String name) { return false; }
+
     boolean run(List<Step> steps) { return false; }
+
     String text() { return ""; }
+
     List<String> names() { return new ArrayList<>(); }
+
     List<String> unknown() { return new ArrayList<>(); }
 }
 

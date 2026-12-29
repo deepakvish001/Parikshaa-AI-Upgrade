@@ -9,25 +9,34 @@ interface Way {
 class Student {
     private final String name;
     private final Map<String, Integer> marks = new HashMap<>();
+
     Student(String name) { this.name = name; }
+
     String name() { return name; }
+
     void addMark(String subject, int mark) { marks.put(subject, mark); }
+
     int average() {
         int sum = 0;
         for (int m : marks.values()) sum += m;
         return marks.isEmpty() ? 0 : sum / marks.size();
     }
+
     boolean passed() {
         for (int m : marks.values()) if (m < 35) return false;
         return !marks.isEmpty();
     }
+
     boolean sendSms(Way phone) {
         return phone.deliver(name + " " + average() + " " + (passed() ? "pass" : "fail"));
     }
 }
+
 class ResultOffice {
     private Way phone = null;
+
     void addWay(Way way) { phone = way; } // TODO: there may be many ways now
+
     int send(Student student) {
         if (phone == null) return 0;
         return student.sendSms(phone) ? 1 : 0;

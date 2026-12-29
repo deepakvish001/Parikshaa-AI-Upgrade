@@ -14,10 +14,15 @@ interface Rule {
 
 class Catalogue {
     int price(String name) { return 0; } // TODO
+
     int put(String name, int price) { return 0; }
+
     int priceOr(String name, int first) { return 0; }
+
     List<String> find(Filter filter) { return new ArrayList<>(); }
+
     boolean reprice(Rule rule) { return false; }
+
     SortedMap<String, Integer> snapshot() { return new TreeMap<>(); }
 }
 
