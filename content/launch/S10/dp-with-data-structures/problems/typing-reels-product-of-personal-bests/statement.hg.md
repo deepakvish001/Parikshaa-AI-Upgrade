@@ -1,9 +1,10 @@
-Ek typist ne `n` speed rounds khele. Round `i` me usne `s[i]` words per minute type kiye.
+Rounds ke har non-empty selection ke points ka jod nikaalo.
 
-**Reel** rounds ki koi bhi non-empty choice hai, jo khele gaye order me dikhti hai. Reel ka koi round **personal best** hai agar uski speed us reel me usse pehle dikhe har round se **strictly zyada** hai. Isliye reel ka pehla round hamesha personal best hota hai.
+- `n` speed rounds hain. Round `i` ki speed `s[i]` hai.
+- **Reel** rounds ka koi bhi non-empty selection hai, khele gaye kram me.
+- Reel me round **personal best** hai agar uski speed usse pehle wale har round se **strictly zyada** ho. Reel ka pehla round hamesha hota hai.
+- Reel ke **points** uske personal bests ki speeds ka **product** hain.
 
-Reel ke **points** uske personal bests ki speeds ka **product** hain.
-
-**Saari reels ke points ka sum nikaalo.** Do reels alag hain agar unme alag rounds chune gaye hain, chahe speeds ek jaisi dikhein. Sum ko `1000000007` se modulo karke print karo.
+**Saari reels ke points ka sum nikaalo**, modulo `1000000007`. Alag rounds chunne wali reels alag hain, chahe speeds same dikhein.
 
 Function `totalPoints(n, s)` likho (Python aur C me: `total_points`) jo ye sum lautaye.

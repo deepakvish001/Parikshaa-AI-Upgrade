@@ -1,6 +1,8 @@
-Farida types at a printing press. Today she has `n` lines to type, in order. Line `i` has `len[i]` characters.
+Choose breaks between typing lines at the smallest total cost.
 
-After any line except the last, she may take a break. A break after line `i` costs `cost[i]` minutes. Between two breaks (also from the start to the first break, and from the last break to the end) she types one **run** of lines. A run may have at most `K` characters in total.
+- There are `n` lines in order. Line `i` has `len[i]` characters.
+- A break may be taken after any line except the last. A break after line `i` costs `cost[i]` minutes.
+- The lines between two breaks (or from the start, or to the end) form a **run**. A run may have at most `K` characters in total.
 
 **Find the smallest total cost of the breaks.** A line cannot be split. If some line cannot fit in any run, the answer is `-1`.
 
