@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-same-chapter-with-every-question",
+  "version": 1,
+  "title": "The same chapter with every question",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "llm"
+    ],
+    "patterns": [
+      "prefix-cache",
+      "prompt-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tuition company, prompt parts and tests; the common way in which vendors price a repeated beginning of a prompt.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Tokens and money",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `parts`, `calls`, `ttl`, `least`, `price` and `cached_price`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ number of parts ≤ 5, 0 ≤ number of calls ≤ 40`\n- `0 ≤ at ≤ 10^6, 0 ≤ ttl ≤ 10^5, 0 ≤ least ≤ 10^4`\n- `0 ≤ cached_price ≤ price ≤ 10^6`\n- `1 ≤ tokens of a part ≤ 10^5, 1 ≤ question ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "ttl",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "seconds"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "tokens"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "cached_price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without calls both bills are 0 and `order` is today's order.",
+    "ties": "Among equally cheap orders take the one whose places in today's order are smallest, compared from the front. Exactly `ttl` seconds is still in time, and exactly `least` tokens is enough."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steadiest-part-first.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the parts by how few versions each has, and forgets how many tokens they carry and which of them change together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-cache-never-forgets.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the time, so text from yesterday evening still counts as cached this morning."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-call-before.py"
+      },
+      "expect": "WA",
+      "why": "Compares with the latest call only, although two classes that take turns both find their own beginning in the cache."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-beginnings-count-too.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a beginning below `least` tokens is not cached at all, so it promises a saving that never comes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"date\", \"rules\", \"chapter\"], \"ttl\": 300, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"date\": [\"9:00\", 10], \"rules\": [\"v1\", 500], \"chapter\": [\"light\", 3000]}, \"question\": 40}, {\"at\": 60, \"parts\": {\"date\": [\"9:01\", 10], \"rules\": [\"v1\", 500], \"chapter\": [\"light\", 3000]}, \"question\": 60}]}\n",
+          "expected": "{\"bill\": 39700, \"now\": 71200, \"order\": [\"rules\", \"chapter\", \"date\"]}\n",
+          "explanation": "Today the date stands first and differs, so nothing is cached: 3550 × 10 + 3570 × 10 = 71200. With the date behind, the second call repeats 3500 tokens: 35500 + 3500 × 1 + 70 × 10 = 39700. Chapter before rules costs the same, but `rules` stands earlier today."
+        },
+        {
+          "input": "1\n{\"parts\": [\"rules\", \"pupil\", \"chapter\"], \"ttl\": 100, \"least\": 400, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"rules\": [\"v1\", 300], \"pupil\": [\"Asha\", 50], \"chapter\": [\"light\", 1000]}, \"question\": 10}, {\"at\": 50, \"parts\": {\"rules\": [\"v1\", 300], \"pupil\": [\"Bilal\", 50], \"chapter\": [\"sound\", 2000]}, \"question\": 10}, {\"at\": 100, \"parts\": {\"rules\": [\"v1\", 300], \"pupil\": [\"Asha\", 50], \"chapter\": [\"light\", 1000]}, \"question\": 10}, {\"at\": 151, \"parts\": {\"rules\": [\"v1\", 300], \"pupil\": [\"Asha\", 50], \"chapter\": [\"sound\", 2000]}, \"question\": 10}]}\n",
+          "expected": "{\"bill\": 62250, \"now\": 62250, \"order\": [\"rules\", \"pupil\", \"chapter\"]}\n",
+          "explanation": "The third call repeats all 1350 tokens of the first, exactly 100 seconds later. The fourth comes 101 seconds after the second, so `sound` is forgotten; with the third call it shares `rules` and `pupil`, but these 350 tokens are below 400. No order does better."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"date\", \"rules\"], \"ttl\": 300, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": []}\n",
+          "note": "no calls"
+        },
+        {
+          "input": "1\n{\"parts\": [\"rules\"], \"ttl\": 0, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 5, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}]}\n",
+          "note": "one part, one call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"parts\": [\"rules\"], \"ttl\": 60, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}, {\"at\": 60, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}]}\n{\"parts\": [\"rules\"], \"ttl\": 60, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}, {\"at\": 61, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}]}\n",
+          "note": "exactly ttl seconds, and one more"
+        },
+        {
+          "input": "2\n{\"parts\": [\"rules\"], \"ttl\": 60, \"least\": 100, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}, {\"at\": 0, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}]}\n{\"parts\": [\"rules\"], \"ttl\": 60, \"least\": 101, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}, {\"at\": 0, \"parts\": {\"rules\": [\"v1\", 100]}, \"question\": 1}]}\n",
+          "note": "exactly least tokens, and one less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"tone\", \"chapter\"], \"ttl\": 1000, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"tone\": [\"soft\", 5], \"chapter\": [\"light\", 4000]}, \"question\": 9}, {\"at\": 10, \"parts\": {\"tone\": [\"firm\", 5], \"chapter\": [\"light\", 4000]}, \"question\": 9}, {\"at\": 20, \"parts\": {\"tone\": [\"soft\", 5], \"chapter\": [\"sound\", 4000]}, \"question\": 9}, {\"at\": 30, \"parts\": {\"tone\": [\"firm\", 5], \"chapter\": [\"sound\", 4000]}, \"question\": 9}, {\"at\": 40, \"parts\": {\"tone\": [\"soft\", 5], \"chapter\": [\"heat\", 4000]}, \"question\": 9}, {\"at\": 50, \"parts\": {\"tone\": [\"firm\", 5], \"chapter\": [\"heat\", 4000]}, \"question\": 9}]}\n",
+          "note": "a big part that changes more often still goes before a small steady one when both cannot be kept"
+        },
+        {
+          "input": "1\n{\"parts\": [\"date\", \"chapter\"], \"ttl\": 100, \"least\": 0, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"date\": [\"1\", 1], \"chapter\": [\"light\", 100]}, \"question\": 1}, {\"at\": 10, \"parts\": {\"date\": [\"2\", 1], \"chapter\": [\"sound\", 100]}, \"question\": 1}, {\"at\": 20, \"parts\": {\"date\": [\"3\", 1], \"chapter\": [\"light\", 100]}, \"question\": 1}, {\"at\": 30, \"parts\": {\"date\": [\"4\", 1], \"chapter\": [\"sound\", 100]}, \"question\": 1}]}\n",
+          "note": "two classes take turns, each finds its own beginning"
+        },
+        {
+          "input": "1\n{\"parts\": [\"date\", \"rules\", \"chapter\"], \"ttl\": 300, \"least\": 0, \"price\": 10, \"cached_price\": 10, \"calls\": [{\"at\": 0, \"parts\": {\"date\": [\"1\", 1], \"rules\": [\"v1\", 50], \"chapter\": [\"light\", 100]}, \"question\": 1}, {\"at\": 9, \"parts\": {\"date\": [\"2\", 1], \"rules\": [\"v1\", 50], \"chapter\": [\"light\", 100]}, \"question\": 1}]}\n",
+          "note": "the cache gives no discount: every order costs the same, so keep today's"
+        },
+        {
+          "input": "1\n{\"parts\": [\"date\", \"rules\", \"chapter\"], \"ttl\": 300, \"least\": 150, \"price\": 10, \"cached_price\": 1, \"calls\": [{\"at\": 0, \"parts\": {\"date\": [\"1\", 1], \"rules\": [\"v1\", 50], \"chapter\": [\"light\", 100]}, \"question\": 1}, {\"at\": 9, \"parts\": {\"date\": [\"2\", 1], \"rules\": [\"v1\", 50], \"chapter\": [\"light\", 100]}, \"question\": 1}, {\"at\": 18, \"parts\": {\"date\": [\"3\", 1], \"rules\": [\"v1\", 50], \"chapter\": [\"sound\", 100]}, \"question\": 1}]}\n",
+          "note": "only the parts together reach the least size"
+        },
+        {
+          "input": "1\n{\"parts\": [\"rules\"], \"ttl\": 60, \"least\": 0, \"price\": 10, \"cached_price\": 0, \"calls\": [{\"at\": 0, \"parts\": {\"rules\": [\"नियम\", 100]}, \"question\": 1}, {\"at\": 50, \"parts\": {\"rules\": [\"नियम\", 100]}, \"question\": 1}, {\"at\": 100, \"parts\": {\"rules\": [\"नियम\", 100]}, \"question\": 1}, {\"at\": 161, \"parts\": {\"rules\": [\"नियम\", 100]}, \"question\": 1}]}\n",
+          "note": "every use makes the text fresh again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          20,
+          8,
+          "gaps"
+        ],
+        [
+          4,
+          20,
+          8,
+          "least"
+        ],
+        [
+          5,
+          20,
+          8,
+          "full"
+        ],
+        [
+          6,
+          30,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "full"
+        ],
+        [
+          12,
+          60,
+          40,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30,
+          10,
+          "least"
+        ],
+        [
+          22,
+          30,
+          10,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First forget the search. For one fixed order, work out the cached tokens of the second call in sample 1 by hand.",
+    "With five parts there are only 120 orders. Write a function that gives the bill of one order, and test it on today's order.",
+    "For a call, look at each beginning of the order: when was this row of versions last sent? A dict from the row of versions to its latest time answers that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k! · n² · k) per case",
+      "space": "O(n)",
+      "summary": "For every order compare each call with every earlier call that is recent enough, count the parts that agree from the front, and keep the best."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k! · n · k) per case",
+      "space": "O(n · k)",
+      "summary": "Try all orders in the sequence of today's places. For each, a dict remembers when every row of versions was last sent, so a call needs one look for each beginning."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four calls as rows of blocks: the parts of the prompt in the chosen order. Blocks that repeat the beginning of an earlier call turn green, all others are paid in full, and the bill grows below.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the parts","hi-Latn":"Parts ka order"},"values":[{"en":"date first","hi-Latn":"date aage"},{"en":"pupil early","hi-Latn":"pupil pehle"},{"en":"date last","hi-Latn":"date aakhir mein"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Call 1: nothing was sent before. All 12 thousand tokens cost the full price.","hi-Latn":"Call 1: pehle kuch nahi bheja gaya. Saare 12 hazaar tokens poore daam ke hain."},"panels":[{"type":"cells","rows":[["9:01","v1","light","Asha"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["date","rules","chapter","pupil"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,null,null,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"12.0"}]},{"caption":{"en":"Call 2: the first part is new, so nothing after it can come from the cache.","hi-Latn":"Call 2: pehla part hi naya hai, isliye uske baad ka kuch bhi cache se nahi aa sakta."},"panels":[{"type":"cells","rows":[["9:01","v1","light","Asha"],["9:02","v1","light","Bilal"],[null,null,null,null],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["date","rules","chapter","pupil"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,12,null,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"24.0"}]},{"caption":{"en":"Call 3: the first part is new, so nothing after it can come from the cache.","hi-Latn":"Call 3: pehla part hi naya hai, isliye uske baad ka kuch bhi cache se nahi aa sakta."},"panels":[{"type":"cells","rows":[["9:01","v1","light","Asha"],["9:02","v1","light","Bilal"],["9:03","v1","light","Asha"],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["date","rules","chapter","pupil"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,12,12,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"36.0"}]},{"caption":{"en":"Call 4: the first part is new, so nothing after it can come from the cache.","hi-Latn":"Call 4: pehla part hi naya hai, isliye uske baad ka kuch bhi cache se nahi aa sakta."},"panels":[{"type":"cells","rows":[["9:01","v1","light","Asha"],["9:02","v1","light","Bilal"],["9:03","v1","light","Asha"],["9:04","v1","sound","Bilal"]],"tones":[["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"],["bad","bad","bad","bad"]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["date","rules","chapter","pupil"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,12,12,12],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"48.0"}]}]},{"frames":[{"caption":{"en":"Call 1: nothing was sent before. All 12 thousand tokens cost the full price.","hi-Latn":"Call 1: pehle kuch nahi bheja gaya. Saare 12 hazaar tokens poore daam ke hain."},"panels":[{"type":"cells","rows":[["v1","Asha","light","9:01"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","pupil","chapter","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,null,null,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"12.0"}]},{"caption":{"en":"Call 2: 3 of 12 thousand tokens repeat the beginning of an earlier call.","hi-Latn":"Call 2: 12 mein se 3 hazaar tokens pehle ki ek call ki shuruaat dohraate hain."},"panels":[{"type":"cells","rows":[["v1","Asha","light","9:01"],["v1","Bilal","light","9:02"],[null,null,null,null],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],["good","bad","bad","bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","pupil","chapter","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,9.3,null,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"21.3"}]},{"caption":{"en":"Call 3: 11 of 12 thousand tokens repeat the beginning of an earlier call.","hi-Latn":"Call 3: 12 mein se 11 hazaar tokens pehle ki ek call ki shuruaat dohraate hain."},"panels":[{"type":"cells","rows":[["v1","Asha","light","9:01"],["v1","Bilal","light","9:02"],["v1","Asha","light","9:03"],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],["good","bad","bad","bad"],["good","good","good","bad"],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","pupil","chapter","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,9.3,2.1,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"23.4"}]},{"caption":{"en":"Call 4: 5 of 12 thousand tokens repeat the beginning of an earlier call.","hi-Latn":"Call 4: 12 mein se 5 hazaar tokens pehle ki ek call ki shuruaat dohraate hain."},"panels":[{"type":"cells","rows":[["v1","Asha","light","9:01"],["v1","Bilal","light","9:02"],["v1","Asha","light","9:03"],["v1","Bilal","sound","9:04"]],"tones":[["bad","bad","bad","bad"],["good","bad","bad","bad"],["good","good","good","bad"],["good","good","bad","bad"]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","pupil","chapter","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,9.3,2.1,7.5],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"30.9"}]}]},{"frames":[{"caption":{"en":"Call 1: nothing was sent before. All 12 thousand tokens cost the full price.","hi-Latn":"Call 1: pehle kuch nahi bheja gaya. Saare 12 hazaar tokens poore daam ke hain."},"panels":[{"type":"cells","rows":[["v1","light","Asha","9:01"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","chapter","pupil","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,null,null,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"12.0"}]},{"caption":{"en":"Call 2: 9 of 12 thousand tokens repeat the beginning of an earlier call.","hi-Latn":"Call 2: 12 mein se 9 hazaar tokens pehle ki ek call ki shuruaat dohraate hain."},"panels":[{"type":"cells","rows":[["v1","light","Asha","9:01"],["v1","light","Bilal","9:02"],[null,null,null,null],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],["good","good","bad","bad"],[null,null,null,null],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","chapter","pupil","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,3.9,null,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"15.9"}]},{"caption":{"en":"Call 3: 11 of 12 thousand tokens repeat the beginning of an earlier call.","hi-Latn":"Call 3: 12 mein se 11 hazaar tokens pehle ki ek call ki shuruaat dohraate hain."},"panels":[{"type":"cells","rows":[["v1","light","Asha","9:01"],["v1","light","Bilal","9:02"],["v1","light","Asha","9:03"],[null,null,null,null]],"tones":[["bad","bad","bad","bad"],["good","good","bad","bad"],["good","good","good","bad"],[null,null,null,null]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","chapter","pupil","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,3.9,2.1,null],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"18.0"}]},{"caption":{"en":"Call 4: 3 of 12 thousand tokens repeat the beginning of an earlier call.","hi-Latn":"Call 4: 12 mein se 3 hazaar tokens pehle ki ek call ki shuruaat dohraate hain."},"panels":[{"type":"cells","rows":[["v1","light","Asha","9:01"],["v1","light","Bilal","9:02"],["v1","light","Asha","9:03"],["v1","sound","Bilal","9:04"]],"tones":[["bad","bad","bad","bad"],["good","good","bad","bad"],["good","good","good","bad"],["good","bad","bad","bad"]],"rowNames":["call 1","call 2","call 3","call 4"],"colNames":["rules","chapter","pupil","date"],"title":{"en":"Green: from the cache","hi-Latn":"Green: cache se"}},{"type":"bars","names":["call 1","call 2","call 3","call 4"],"values":[12,3.9,2.1,9.3],"range":[0,12],"tones":["main","main","main","main"],"title":{"en":"Cost of each call","hi-Latn":"Har call ka kharcha"}}],"readouts":[{"label":{"en":"paid so far","hi-Latn":"ab tak ka kharcha"},"value":"27.3"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does the order of a prompt's parts change its price?",
+    "back": "A vendor's cache works from the first token on. One changed part makes everything behind it new. So put large, seldom changing text in front, and dates, names and the question at the end; then check with the real log."
+  },
+  "related": [
+    "fde-what-one-doubt-cost",
+    "fde-four-hundred-answers-to-mark",
+    "ml-shared-openings-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har sawaal ke saath wahi chapter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `parts`, `calls`, `ttl`, `least`, `price` aur `cached_price`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ number of parts ≤ 5, 0 ≤ number of calls ≤ 40`\n- `0 ≤ at ≤ 10^6, 0 ≤ ttl ≤ 10^5, 0 ≤ least ≤ 10^4`\n- `0 ≤ cached_price ≤ price ≤ 10^6`\n- `1 ≤ tokens of a part ≤ 10^5, 1 ≤ question ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Calls na hon to dono bills 0 hain aur `order` aaj ka order hai.",
+        "ties": "Barabar saste orders mein wo lo jiski aaj ke order wali jagahein aage se milane par sabse chhoti hain. Theek `ttl` seconds abhi time ke andar hai, aur theek `least` tokens kaafi hain."
+      },
+      "hints": [
+        "Pehle search bhool jao. Ek tay order ke liye sample 1 ki doosri call ke cached tokens haath se nikalo.",
+        "Paanch parts ke sirf 120 orders hote hain. Ek function likho jo ek order ka bill de, aur use aaj ke order par test karo.",
+        "Call ke liye order ki har shuruaat dekho: versions ki ye line aakhri baar kab bheji gayi thi? Versions ki line se uske latest time tak ka dict iska jawab deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye har call ko pehle ki har us call se milao jo time ke andar hai, aage se milte parts gino, aur sabse achha rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare orders aaj ki jagahon ke kram mein try karo. Har order ke liye ek dict yaad rakhta hai ki versions ki har line aakhri baar kab gayi, isliye call ko har shuruaat ke liye ek nazar chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aaj date sabse aage hai aur alag hai, isliye kuch cached nahi: 3550 × 10 + 3570 × 10 = 71200. Date peeche ho to doosri call 3500 tokens dohraati hai: 35500 + 3500 × 1 + 70 × 10 = 39700. Chapter rules se pehle ho to bhi utna hi padta hai, par aaj `rules` pehle hai."
+            },
+            {
+              "explanation": "Teesri call pehli ke saare 1350 tokens dohraati hai, theek 100 second baad. Chauthi doosri ke 101 second baad aati hai, isliye `sound` bhool chuka hai; teesri ke saath uske `rules` aur `pupil` ek hain, par ye 350 tokens 400 se kam hain. Koi order isse achha nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar calls blocks ki rows ki tarah: prompt ke parts chune hue order mein. Jo blocks kisi pehle ki call ki shuruaat dohraate hain wo green hote hain, baaki sab ka poora paisa lagta hai, aur bill badhta jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Prompt ke parts ka order uska daam kyun badalta hai?",
+        "back": "Vendor ka cache pehle token se kaam karta hai. Ek badla hua part apne baad ka sab kuch naya kar deta hai. Isliye bada aur kam badalne wala text aage rakho, aur date, naam aur sawaal aakhir mein; phir asli log par jaancho."
+      }
+    }
+  }
+}

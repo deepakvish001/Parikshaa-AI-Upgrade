@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-rebuild-the-boards-tables",
+  "version": 1,
+  "title": "Rebuild the board's tables",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "jobs"
+    ],
+    "patterns": [
+      "dependency-graph",
+      "topological-order",
+      "lagged-dependency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, jobs, months and tests; the common practice of rebuilding dependent tables in waves, month by month.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `jobs`, in no special order, `loaded` and `last`.",
+  "output_format": "For every case one line of JSON: `waves` and `stuck`, each run written as `\"2025-04 bills\"`, and every list of runs sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ jobs ≤ 12, 1 ≤ reads of a job ≤ 5`\n- `0 ≤ ago ≤ 12`\n- `1 ≤ raw tables ≤ 4`, each with 1 to 12 months\n- from the first loaded month to `last` there are at most 36 months",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "ago",
+      "type": "int",
+      "min": 0,
+      "max": 12,
+      "note": "how many months back a job reads"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no job reads what was loaded, both lists are empty.",
+    "no_answer": "A run that waits for runs that can never start can never start either, so it is in the second list too."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-waits-for-itself.py"
+      },
+      "expect": "WA",
+      "why": "Skips a job's own table when it counts what a run waits for, so May's arrears start before April's have ended."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-table-is-a-loop.py"
+      },
+      "expect": "WA",
+      "why": "Takes every job that reads its own table for a loop, although last month's table is another table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-walk-over-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Goes through the jobs once in the order of the list, so a job that is listed before the job it reads from is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-says-nothing-about-the-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Returns the waves it could build and no word about the runs that never start, so the tables of a loop stay old unnoticed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}, {\"makes\": \"compare\", \"reads\": [{\"table\": \"use\", \"ago\": 0}, {\"table\": \"use\", \"ago\": 1}]}, {\"makes\": \"staff\", \"reads\": [{\"table\": \"rosters\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-06\"}\n",
+          "expected": "{\"stuck\": [], \"waves\": [[\"2025-04 use\"], [\"2025-04 compare\", \"2025-05 compare\"]]}\n",
+          "explanation": "April's use changes. The table `compare` sets a month beside the one before, so April and May must be made again, both after April's use. The job `staff` reads nothing that changed."
+        },
+        {
+          "input": "2\n{\"jobs\": [{\"makes\": \"arrears\", \"reads\": [{\"table\": \"arrears\", \"ago\": 1}, {\"table\": \"bills\", \"ago\": 0}]}, {\"makes\": \"bills\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-11\"]}, \"last\": \"2026-01\"}\n{\"jobs\": [{\"makes\": \"losses\", \"reads\": [{\"table\": \"feeder\", \"ago\": 0}, {\"table\": \"readings\", \"ago\": 0}]}, {\"makes\": \"feeder\", \"reads\": [{\"table\": \"losses\", \"ago\": 0}]}, {\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-04\"}\n",
+          "expected": "{\"stuck\": [], \"waves\": [[\"2025-11 bills\"], [\"2025-11 arrears\"], [\"2025-12 arrears\"], [\"2026-01 arrears\"]]}\n{\"stuck\": [\"2025-04 feeder\", \"2025-04 losses\"], \"waves\": [[\"2025-04 use\"]]}\n",
+          "explanation": "Case 1: only November's bills change, but the arrears are carried from month to month up to `last`, each after the one before. Case 2: `losses` and `feeder` wait for each other in the same month, so neither can start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-04\"}\n",
+          "note": "one job, one month"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}], \"loaded\": {\"payments\": [\"2025-04\"]}, \"last\": \"2025-08\"}\n",
+          "note": "nobody reads what was loaded"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"growth\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}, {\"table\": \"readings\", \"ago\": 12}]}], \"loaded\": {\"readings\": [\"2024-04\"]}, \"last\": \"2025-04\"}\n",
+          "note": "a job that reads the same month of last year, exactly at last"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"growth\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}, {\"table\": \"readings\", \"ago\": 12}]}], \"loaded\": {\"readings\": [\"2024-04\"]}, \"last\": \"2025-03\"}\n",
+          "note": "one month too early for that"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"chairman\", \"reads\": [{\"table\": \"bills\", \"ago\": 0}]}, {\"makes\": \"bills\", \"reads\": [{\"table\": \"use\", \"ago\": 0}]}, {\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\", \"2025-05\"]}, \"last\": \"2025-05\"}\n",
+          "note": "the jobs are listed from the last to the first"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"peak\", \"reads\": [{\"table\": \"peak\", \"ago\": 0}, {\"table\": \"readings\", \"ago\": 0}]}, {\"makes\": \"notices\", \"reads\": [{\"table\": \"peak\", \"ago\": 1}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-06\"}\n",
+          "note": "a job that reads its own table of the same month, and one behind it"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"use\", \"reads\": [{\"table\": \"losses\", \"ago\": 1}, {\"table\": \"readings\", \"ago\": 0}]}, {\"makes\": \"losses\", \"reads\": [{\"table\": \"use\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-06\"}\n",
+          "note": "two jobs that read each other a month back are no loop"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"solar\", \"reads\": [{\"table\": \"peak\", \"ago\": 0}]}, {\"makes\": \"peak\", \"reads\": [{\"table\": \"solar\", \"ago\": 0}]}, {\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-05\"}\n",
+          "note": "a loop that nothing changed is not mentioned"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"makes\": \"use\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}]}, {\"makes\": \"bills\", \"reads\": [{\"table\": \"use\", \"ago\": 0}]}, {\"makes\": \"circle\", \"reads\": [{\"table\": \"readings\", \"ago\": 0}, {\"table\": \"use\", \"ago\": 0}, {\"table\": \"bills\", \"ago\": 0}]}], \"loaded\": {\"readings\": [\"2025-04\"]}, \"last\": \"2025-04\"}\n",
+          "note": "a short way and a long way to the same run: the long way decides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "carry"
+        ],
+        [
+          4,
+          40,
+          6,
+          "loop"
+        ],
+        [
+          5,
+          60,
+          6,
+          "loop"
+        ],
+        [
+          6,
+          60,
+          7,
+          "carry"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "carry"
+        ],
+        [
+          12,
+          40,
+          12,
+          "loop"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          6,
+          "carry"
+        ],
+        [
+          22,
+          150,
+          6,
+          "loop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take arrears that read bills of the same month and arrears of the month before. April's readings change. How far does the change go, and in which order?",
+    "Do not order the jobs, order the runs: pairs of month and job. The change of table month `m` reaches the run of month `m` plus `ago` of every job that reads it.",
+    "First collect all runs by following the change. While doing so, count for each run how many runs it waits for. Then let the runs with 0 go, lower the counts of those that wait for them, and repeat. Whoever never reaches 0 is stuck."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r²) per case, r runs",
+      "space": "O(r)",
+      "summary": "Go over all months and jobs again and again until no new run is found; then build each wave by looking at every run that is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + e) per case, r runs and e reads between them",
+      "space": "O(r + e)",
+      "summary": "Follow the change from table month to table month, count for each run what it waits for, and release the runs wave by wave."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Jobs read each other's tables, some from the month before. What exactly do you put in order for a rebuild?",
+    "back": "The runs, pairs of job and month, not the jobs. A job that reads its own last month is then a chain and not a loop."
+  },
+  "related": [
+    "fde-one-reading-was-wrong",
+    "fde-old-bills-worked-out-again",
+    "py-parade-float-order-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board ki tables phir se banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `jobs`, kisi khaas kram mein nahi, `loaded` aur `last`.",
+      "output_format": "Har case ke liye JSON ki ek line: `waves` aur `stuck`, har run `\"2025-04 bills\"` ki tarah likha hua, aur runs ki har list sort ki hui.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ jobs ≤ 12, 1 ≤ reads of a job ≤ 5`\n- `0 ≤ ago ≤ 12`\n- `1 ≤ raw tables ≤ 4`, har ek ke 1 se 12 mahine\n- pehle load hue mahine se `last` tak zyada se zyada 36 mahine hain",
+      "statement_rules": {
+        "output_when_empty": "Jo load hua use koi job na padhe to dono lists khaali hain.",
+        "no_answer": "Jo run aise runs ka intezaar karta hai jo kabhi start nahi ho sakte, wo bhi kabhi start nahi ho sakta, isliye wo bhi doosri list mein hai."
+      },
+      "hints": [
+        "Aise arrears lo jo usi mahine ke bills aur pichhle mahine ke arrears padhte hain. April ki readings badalti hain. Badlaav kahan tak jaata hai, aur kis kram mein?",
+        "Jobs ko kram mein mat lagao, runs ko lagao: mahina aur job ke pairs. Table ke mahine `m` ka badlaav har us job ke mahine `m` plus `ago` wale run tak pahunchta hai jo use padhta hai.",
+        "Pehle badlaav ke peeche chalkar saare runs jama karo. Saath mein har run ke liye gino ki wo kitne runs ka intezaar karta hai. Phir 0 wale runs ko jaane do, unka intezaar karne walon ki ginti ghatao, aur dohrao. Jo kabhi 0 tak nahi aata wo stuck hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare mahinon aur jobs par baar baar jao jab tak koi naya run na mile; phir har wave bache hue har run ko dekh kar banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Badlaav ke peeche table-mahine se table-mahine chalo, har run ka intezaar gino, aur runs ko wave by wave chhodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "April ka use badalta hai. Table `compare` ek mahine ko pichhle ke saath rakhti hai, isliye April aur May dobara banne hain, dono April ke use ke baad. Job `staff` aisa kuch nahi padhta jo badla ho."
+            },
+            {
+              "explanation": "Case 1: sirf November ke bills badalte hain, par arrears mahine se mahine `last` tak jaate hain, har ek pichhle ke baad. Case 2: `losses` aur `feeder` ek hi mahine mein ek doosre ka intezaar karte hain, isliye dono start nahi ho sakte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jobs ek doosre ki tables padhte hain, kuch pichhle mahine ki. Rebuild ke liye kram mein kya lagaoge?",
+        "back": "Runs ko, yaani job aur mahine ke pairs, jobs ko nahi. Tab apna hi pichhla mahina padhne wala job ek chain hai, loop nahi."
+      }
+    }
+  }
+}

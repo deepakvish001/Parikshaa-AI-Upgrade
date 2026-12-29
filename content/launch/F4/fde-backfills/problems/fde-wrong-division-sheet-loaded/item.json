@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-wrong-division-sheet-loaded",
+  "version": 1,
+  "title": "The wrong division's sheet was loaded",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "batch-id",
+      "undo-log",
+      "replay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, log, numbers and tests; the common practice of marking every write with its batch and undoing a load by it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `log`, the list of writes in order, and `bad`, the batch IDs to take out.",
+  "output_format": "For every case one line: your dict as JSON, with each list sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in the log ≤ 100`\n- `1 ≤ bad batches ≤ 4`\n- `0 ≤ reading ≤ 999999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "reading",
+      "type": "int",
+      "min": 0,
+      "max": 999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no bad batch is in the log, all three lists are empty.",
+    "no_answer": "A row that a bad batch never wrote to is in none of the lists."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-one-write-back.py"
+      },
+      "expect": "WA",
+      "why": "Takes the old value of the last bad write; when the batch wrote the row twice, that old value is the batch's own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-good-writes.py"
+      },
+      "expect": "WA",
+      "why": "Always goes back to the time before the first bad write, so the correction that came by hand on Tuesday is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-no-row.py"
+      },
+      "expect": "WA",
+      "why": "Tests the reading with its truth value, so a new meter that stood at 0 is removed instead of put back to 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-30\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": null, \"new\": 40}, {\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 40, \"new\": 900}, {\"batch\": \"B-31\", \"meter\": \"KN-7\", \"day\": \"2025-01-28\", \"old\": null, \"new\": 655}, {\"batch\": \"B-32\", \"meter\": \"KN-2\", \"day\": \"2025-01-28\", \"old\": 71, \"new\": 74}], \"bad\": [\"B-31\"]}\n",
+          "expected": "{\"leave\": [], \"put\": [[\"KN-1\", \"2025-01-28\", 40]], \"remove\": [[\"KN-7\", \"2025-01-28\"]]}\n",
+          "explanation": "B-31 changed KN-1 from 40 to 900, so 40 comes back. It made the row of KN-7, so that row goes. KN-2 was never touched by B-31."
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-3\", \"day\": \"2025-01-28\", \"old\": 300, \"new\": 12}, {\"batch\": \"hand\", \"meter\": \"KN-3\", \"day\": \"2025-01-28\", \"old\": 12, \"new\": 305}, {\"batch\": \"B-31\", \"meter\": \"KN-4\", \"day\": \"2025-01-28\", \"old\": 0, \"new\": 8}, {\"batch\": \"B-31\", \"meter\": \"KN-4\", \"day\": \"2025-01-28\", \"old\": 8, \"new\": 9}], \"bad\": [\"B-31\"]}\n",
+          "expected": "{\"leave\": [[\"KN-3\", \"2025-01-28\"]], \"put\": [[\"KN-4\", \"2025-01-28\", 0]], \"remove\": []}\n",
+          "explanation": "KN-3 was corrected by hand after the bad load, so 305 stays. KN-4 was written twice by B-31, and before that it stood at 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [], \"bad\": [\"B-31\"]}\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": null, \"new\": 1}], \"bad\": [\"B-31\"]}\n",
+          "note": "one row made by the bad batch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 999999, \"new\": 999999}], \"bad\": [\"B-31\"]}\n",
+          "note": "the bad batch wrote the same number again"
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 5, \"new\": 6}], \"bad\": [\"B-3\"]}\n",
+          "note": "a bad batch that is not in the log"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 88, \"new\": null}], \"bad\": [\"B-31\"]}\n",
+          "note": "the bad batch removed a row: it comes back"
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 5, \"new\": 6}, {\"batch\": \"hand\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 6, \"new\": 7}, {\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 7, \"new\": 8}], \"bad\": [\"B-31\"]}\n",
+          "note": "a good batch between two bad writes"
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 5, \"new\": 6}, {\"batch\": \"B-33\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 6, \"new\": 7}], \"bad\": [\"B-33\", \"B-31\"]}\n",
+          "note": "two bad batches, one on top of the other"
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": null, \"new\": 6}, {\"batch\": \"B-33\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 6, \"new\": 7}], \"bad\": [\"B-33\"]}\n",
+          "note": "only the upper of two loads is bad"
+        },
+        {
+          "input": "1\n{\"log\": [{\"batch\": \"hand\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": 6, \"new\": null}, {\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-01-28\", \"old\": null, \"new\": 6}, {\"batch\": \"B-31\", \"meter\": \"KN-1\", \"day\": \"2025-02-28\", \"old\": null, \"new\": 9}, {\"batch\": \"hand\", \"meter\": \"KN-1\", \"day\": \"2025-02-28\", \"old\": 9, \"new\": null}], \"bad\": [\"B-31\"]}\n",
+          "note": "a good batch had removed the row, the bad one made it again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "few"
+        ],
+        [
+          4,
+          40,
+          8,
+          "few"
+        ],
+        [
+          5,
+          60,
+          12,
+          "one"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          80,
+          90,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          90,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          7,
+          "few"
+        ],
+        [
+          22,
+          150,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one row and write its whole story in one line: 40, then 90 by the bad batch, then 95 by the same batch. Which number should come back?",
+    "Group the log by row, keeping the order. Every row can then be judged by itself.",
+    "What a row must be is the `new` of its last good write. If it has no good write, it is the `old` of its very first entry. Compare that with the `new` of its last entry."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·r) per case, r rows",
+      "space": "O(r)",
+      "summary": "Build two tables from the state before the log: one with all writes, one without the bad batches, and compare them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Group the writes by row; the last good write decides, and without one the state before the first write does."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A row was written by a bad load and later by a good one. What does undoing the bad load do to it?",
+    "back": "Nothing. The row must be what the good writes alone would have left: the last good value, or without one the state before the log."
+  },
+  "related": [
+    "fde-show-me-before-you-load",
+    "fde-one-reading-was-wrong",
+    "py-film-set-takes-that-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat division ki sheet load ho gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `log`, writes ki list kram se, aur `bad`, nikaalne wale batch IDs.",
+      "output_format": "Har case ke liye ek line: tumhara dict JSON mein, har list sort ki hui.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in the log ≤ 100`\n- `1 ≤ bad batches ≤ 4`\n- `0 ≤ reading ≤ 999999`",
+      "statement_rules": {
+        "output_when_empty": "Log mein koi bura batch na ho to teeno lists khaali hain.",
+        "no_answer": "Jis row ko kisi bure batch ne nahi likha wo kisi list mein nahi aati."
+      },
+      "hints": [
+        "Ek row lo aur uski poori kahaani ek line mein likho: 40, phir bure batch se 90, phir usi batch se 95. Kaunsa number wapas aana chahiye?",
+        "Log ko row ke hisaab se group karo, kram wahi rakho. Phir har row ka faisla alag ho sakta hai.",
+        "Row ko jo hona chahiye wo uske aakhri achhe write ka `new` hai. Achha write ho hi nahi, to uski sabse pehli entry ka `old`. Use aakhri entry ke `new` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log se pehle ki haalat se do tables banao: ek saare writes ke saath, ek bure batches ke bina, aur dono ko milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Writes ko row ke hisaab se group karo; aakhri achha write faisla karta hai, aur wo na ho to pehle write se pehle ki haalat."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "B-31 ne KN-1 ko 40 se 900 kiya, isliye 40 wapas aata hai. KN-7 ki row usi ne banayi, isliye wo jaati hai. KN-2 ko B-31 ne chhua hi nahi."
+            },
+            {
+              "explanation": "KN-3 bure load ke baad haath se theek kiya gaya, isliye 305 rehta hai. KN-4 ko B-31 ne do baar likha, aur usse pehle wo 0 par tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek row pehle bure load ne likhi aur baad mein achhe ne. Bura load undo karne par us row ka kya hoga?",
+        "back": "Kuch nahi. Row wahi honi chahiye jo sirf achhe writes chhodte: aakhri achhi value, aur wo na ho to log se pehle ki haalat."
+      }
+    }
+  }
+}

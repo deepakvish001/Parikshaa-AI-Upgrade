@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-reading-was-wrong",
+  "version": 1,
+  "title": "One reading was wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "dates"
+    ],
+    "patterns": [
+      "impact-analysis",
+      "interval-merge",
+      "before-after"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, readings, windows and tests; the common practice of working out which days a corrected row reaches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `readings`, `corrections`, `window` and `last`. All days are texts like `\"2025-06-07\"`.",
+  "output_format": "For every case one line: your dict as JSON.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ meters ≤ 8, 0 ≤ readings of a meter ≤ 60`\n- `0 ≤ corrections ≤ 20`, at most one for a meter and a day\n- `1 ≤ window ≤ 31`\n- all days lie within 400 days, and none is after `last`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 31,
+      "note": "days in one report"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nothing to run again the answer is {\"report\": [], \"use\": {}}.",
+    "no_answer": "A correction that says what the table says already, or removes a reading that is not there, changes nothing. A meter may be named that has no readings yet."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-old-table.py"
+      },
+      "expect": "WA",
+      "why": "Looks up the corrected days among the readings that were there, so a reading that had been forgotten and is added now reaches no day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-new-table.py"
+      },
+      "expect": "WA",
+      "why": "Makes the corrections first and then looks for the changed days, so a reading that was removed has left no trace."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reports-of-tomorrow.py"
+      },
+      "expect": "WA",
+      "why": "Makes the ranges longer for the window and forgets that there are no reports after the last day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Takes every line of the list for a change, also one that repeats what the table says already."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 100, \"2025-06-06\": 150, \"2025-06-11\": 190, \"2025-06-16\": 260, \"2025-06-21\": 300}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-11\", \"kwh\": 170}], \"window\": 3, \"last\": \"2025-06-30\"}\n",
+          "expected": "{\"report\": [[\"2025-06-07\", \"2025-06-18\"]], \"use\": {\"AP-1\": [[\"2025-06-07\", \"2025-06-16\"]]}}\n",
+          "explanation": "The reading of 11 June is one of the two for 7 to 11 June and for 12 to 16 June. The report of 18 June still looks back to 16 June."
+        },
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 100, \"2025-06-05\": 150, \"2025-06-20\": 300}, \"AP-2\": {\"2025-05-02\": 40, \"2025-05-04\": 44}, \"AP-3\": {\"2025-06-01\": 9, \"2025-06-09\": 12}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-12\", \"kwh\": 210}, {\"meter\": \"AP-2\", \"day\": \"2025-05-04\", \"kwh\": null}, {\"meter\": \"AP-3\", \"day\": \"2025-06-09\", \"kwh\": 12}], \"window\": 7, \"last\": \"2025-06-20\"}\n",
+          "expected": "{\"report\": [[\"2025-05-03\", \"2025-05-10\"], [\"2025-06-06\", \"2025-06-20\"]], \"use\": {\"AP-1\": [[\"2025-06-06\", \"2025-06-20\"]], \"AP-2\": [[\"2025-05-03\", \"2025-05-04\"]]}}\n",
+          "explanation": "A reading is added for AP-1 between 5 and 20 June. AP-2 loses its last reading, so two days lose their use. AP-3 stays as it was. No report exists after 20 June."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 1}}, \"corrections\": [], \"window\": 1, \"last\": \"2025-06-01\"}\n",
+          "note": "no corrections"
+        },
+        {
+          "input": "1\n{\"readings\": {}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-01\", \"kwh\": 5}], \"window\": 7, \"last\": \"2025-06-09\"}\n",
+          "note": "a first reading for a new meter gives no day a use"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 1, \"2025-06-02\": 3, \"2025-06-08\": 9}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-01\", \"kwh\": 0}], \"window\": 1, \"last\": \"2025-06-08\"}\n",
+          "note": "the first of the readings: only days after it"
+        },
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 1, \"2025-06-02\": 3, \"2025-06-08\": 9}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-08\", \"kwh\": 8}], \"window\": 31, \"last\": \"2025-06-08\"}\n",
+          "note": "the last one, corrected on the last day of the reports"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-02-01\": 1, \"2025-02-10\": 30, \"2025-02-20\": 50}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-02-10\", \"kwh\": null}, {\"meter\": \"AP-1\", \"day\": \"2025-02-14\", \"kwh\": 30}], \"window\": 2, \"last\": \"2025-03-10\"}\n",
+          "note": "a reading that belonged to another day: gone here, added there"
+        },
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 1, \"2025-06-03\": 2, \"2025-06-05\": 3, \"2025-06-07\": 4, \"2025-06-09\": 5, \"2025-06-11\": 6}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-01\", \"kwh\": 0}, {\"meter\": \"AP-1\", \"day\": \"2025-06-11\", \"kwh\": 7}], \"window\": 7, \"last\": \"2025-06-30\"}\n",
+          "note": "two far corrections leave a gap in the use, and the window closes it"
+        },
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 0, \"2025-06-04\": 4}, \"AP-2\": {\"2025-06-01\": 5, \"2025-06-09\": 6}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-01\", \"kwh\": null}, {\"meter\": \"AP-2\", \"day\": \"2025-06-05\", \"kwh\": null}], \"window\": 1, \"last\": \"2025-06-09\"}\n",
+          "note": "a reading of 0 is a reading, and removing what is not there changes nothing"
+        },
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2025-06-01\": 1, \"2025-06-05\": 5, \"2025-06-09\": 9, \"2025-06-13\": 13}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2025-06-05\", \"kwh\": null}, {\"meter\": \"AP-1\", \"day\": \"2025-06-09\", \"kwh\": 8}], \"window\": 3, \"last\": \"2025-06-14\"}\n",
+          "note": "the reading before is removed too: the old pairs count"
+        },
+        {
+          "input": "1\n{\"readings\": {\"AP-1\": {\"2024-02-25\": 1, \"2024-02-28\": 5}, \"AP-2\": {\"2024-02-28\": 1, \"2024-03-02\": 4}}, \"corrections\": [{\"meter\": \"AP-1\", \"day\": \"2024-02-28\", \"kwh\": 4}, {\"meter\": \"AP-2\", \"day\": \"2024-03-02\", \"kwh\": 5}], \"window\": 1, \"last\": \"2024-03-05\"}\n",
+          "note": "two meters whose ranges touch are joined in the report"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "added"
+        ],
+        [
+          4,
+          40,
+          20,
+          "removed"
+        ],
+        [
+          5,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          40,
+          "removed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          400,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          400,
+          "added"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          25,
+          "added"
+        ],
+        [
+          22,
+          200,
+          25,
+          "removed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw a line with readings on days 1, 6, 11 and 16 and change the one on day 11. For which days is it one of the two readings?",
+    "A reading reaches from the day after the reading before it to the day of the reading after it. A removed reading had such a reach in the old table, an added one has it in the new table.",
+    "For every day whose reading changed, do this in both tables: where it stands, note the days since the reading before, if there is one, and the days to the next one, if there is one. For the reports, make each range `window - 1` days longer, stop at `last`, and only then join."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m·d·w) per case, m meters, d days and a window of w",
+      "space": "O(m·d)",
+      "summary": "For every meter and every day find the two readings in the old and in the new table and mark the day if they differ; then look at the window of every report."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case, n readings and corrections",
+      "space": "O(n)",
+      "summary": "Find the days whose reading really changed, take their reach in the old and in the new table, join the ranges, and make them longer for the reports."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A line of days with a meter's readings as dots. One reading is corrected, taken out or added; below it the days whose use changes appear as boxes, and under those the days whose report changes, which reach further by the window.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"what","kind":"choice","label":{"en":"The reading is","hi-Latn":"Reading"},"values":[{"en":"corrected","hi-Latn":"badli"},{"en":"removed","hi-Latn":"hataayi"},{"en":"added","hi-Latn":"jodi"}],"start":0},{"id":"window","kind":"slider","label":{"en":"Days in a report","hi-Latn":"Report ke din"},"values":["1","3","5","10"],"start":1}],"marks":[{"type":"segments","pairs":[[0.5,3,22.5,3]],"tone":"mute"},{"type":"dots","points":[[2,3],[6,3],[15,3],[18,3]],"tone":"main","big":true,"labels":["2","6","15","18"]},{"type":"dots","points":[[9,3]],"tone":"second","shape":"square","big":true,"labels":["9"]},{"type":"words","at":[0.6,2.45],"text":{"en":"use","hi-Latn":"use"},"tone":"mute"},{"type":"words","at":[0.6,1.25],"text":{"en":"report","hi-Latn":"report"},"tone":"mute"},{"type":"rects","boxes":[[6.55,1.7,7.45,2.25],[7.55,1.7,8.45,2.25],[8.55,1.7,9.45,2.25]],"tone":"second"},{"type":"rects","boxes":[[6.55,1.7,7.45,2.25],[7.55,1.7,8.45,2.25],[8.55,1.7,9.45,2.25],[9.55,1.7,10.45,2.25],[10.55,1.7,11.45,2.25],[11.55,1.7,12.45,2.25],[12.55,1.7,13.45,2.25],[13.55,1.7,14.45,2.25],[14.55,1.7,15.45,2.25]],"tone":"second"},{"type":"rects","boxes":[[6.55,0.5,7.45,1.05],[7.55,0.5,8.45,1.05],[8.55,0.5,9.45,1.05],[9.55,0.5,10.45,1.05],[10.55,0.5,11.45,1.05],[11.55,0.5,12.45,1.05],[12.55,0.5,13.45,1.05],[13.55,0.5,14.45,1.05],[14.55,0.5,15.45,1.05]],"tone":"second"},{"type":"rects","boxes":[[15.55,0.5,16.45,1.05],[16.55,0.5,17.45,1.05]],"tone":"third"},{"type":"rects","boxes":[[15.55,0.5,16.45,1.05],[16.55,0.5,17.45,1.05],[17.55,0.5,18.45,1.05],[18.55,0.5,19.45,1.05]],"tone":"third"},{"type":"rects","boxes":[[15.55,0.5,16.45,1.05],[16.55,0.5,17.45,1.05],[17.55,0.5,18.45,1.05],[18.55,0.5,19.45,1.05],[19.55,0.5,20.45,1.05],[20.55,0.5,21.45,1.05],[21.55,0.5,22.45,1.05]],"tone":"third"},{"type":"dots","points":[[9,3]],"tone":"second","shape":"cross","big":true,"labels":["9"]},{"type":"dots","points":[[2,3],[6,3],[9,3],[15,3],[18,3]],"tone":"main","big":true,"labels":["2","6","9","15","18"]},{"type":"dots","points":[[12,3]],"tone":"second","shape":"square","big":true,"labels":["12"]},{"type":"rects","boxes":[[9.55,1.7,10.45,2.25],[10.55,1.7,11.45,2.25],[11.55,1.7,12.45,2.25]],"tone":"second"},{"type":"rects","boxes":[[9.55,1.7,10.45,2.25],[10.55,1.7,11.45,2.25],[11.55,1.7,12.45,2.25],[12.55,1.7,13.45,2.25],[13.55,1.7,14.45,2.25],[14.55,1.7,15.45,2.25]],"tone":"second"},{"type":"rects","boxes":[[9.55,0.5,10.45,1.05],[10.55,0.5,11.45,1.05],[11.55,0.5,12.45,1.05],[12.55,0.5,13.45,1.05],[13.55,0.5,14.45,1.05],[14.55,0.5,15.45,1.05]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"The reading of day 9 gets another number. Which days feel it?","hi-Latn":"Din 9 ki reading ka number badalta hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 gets another number. Which days feel it?","hi-Latn":"Din 9 ki reading ka number badalta hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]},{"caption":{"en":"A report looks back over 3 days, so day 15 is still inside it on day 17.","hi-Latn":"Report 3 din peeche dekhti hai, isliye din 15 din 17 ki report mein bhi hai."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7,8],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"11"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 gets another number. Which days feel it?","hi-Latn":"Din 9 ki reading ka number badalta hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]},{"caption":{"en":"A report looks back over 5 days, so day 15 is still inside it on day 19.","hi-Latn":"Report 5 din peeche dekhti hai, isliye din 15 din 19 ki report mein bhi hai."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"13"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 gets another number. Which days feel it?","hi-Latn":"Din 9 ki reading ka number badalta hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]},{"caption":{"en":"A report looks back over 10 days, so day 15 is still inside it on day 22. No report after day 22.","hi-Latn":"Report 10 din peeche dekhti hai, isliye din 15 din 22 ki report mein bhi hai. Din 22 ke baad report nahi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,2,3,4,6,7,10],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"16"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 never happened and goes. Which days feel it?","hi-Latn":"Din 9 ki reading kabhi hui hi nahi aur hat-ti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 never happened and goes. Which days feel it?","hi-Latn":"Din 9 ki reading kabhi hui hi nahi aur hat-ti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]},{"caption":{"en":"A report looks back over 3 days, so day 15 is still inside it on day 17.","hi-Latn":"Report 3 din peeche dekhti hai, isliye din 15 din 17 ki report mein bhi hai."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7,8],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"11"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 never happened and goes. Which days feel it?","hi-Latn":"Din 9 ki reading kabhi hui hi nahi aur hat-ti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]},{"caption":{"en":"A report looks back over 5 days, so day 15 is still inside it on day 19.","hi-Latn":"Report 5 din peeche dekhti hai, isliye din 15 din 19 ki report mein bhi hai."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"13"}]}]},{"frames":[{"caption":{"en":"The reading of day 9 never happened and goes. Which days feel it?","hi-Latn":"Din 9 ki reading kabhi hui hi nahi aur hat-ti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 6. The use of days 7 to 9 was shared out between the two.","hi-Latn":"Usse pehle din 6 ki reading hai. Din 7 se 9 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,5],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 10 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 10 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 7 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 7 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"9"}]},{"caption":{"en":"A report looks back over 10 days, so day 15 is still inside it on day 22. No report after day 22.","hi-Latn":"Report 10 din peeche dekhti hai, isliye din 15 din 22 ki report mein bhi hai. Din 22 ke baad report nahi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,1,11,3,4,6,7,10],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"9"},{"label":"reports","value":"16"}]}]},{"frames":[{"caption":{"en":"The reading of day 12 had been forgotten and is added. Which days feel it?","hi-Latn":"Din 12 ki reading chhoot gayi thi aur ab judti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 9. The use of days 10 to 12 was shared out between the two.","hi-Latn":"Usse pehle din 9 ki reading hai. Din 10 se 12 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,14],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 13 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 13 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 10 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 10 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"6"}]}]},{"frames":[{"caption":{"en":"The reading of day 12 had been forgotten and is added. Which days feel it?","hi-Latn":"Din 12 ki reading chhoot gayi thi aur ab judti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 9. The use of days 10 to 12 was shared out between the two.","hi-Latn":"Usse pehle din 9 ki reading hai. Din 10 se 12 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,14],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 13 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 13 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 10 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 10 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"6"}]},{"caption":{"en":"A report looks back over 3 days, so day 15 is still inside it on day 17.","hi-Latn":"Report 3 din peeche dekhti hai, isliye din 15 din 17 ki report mein bhi hai."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16,8],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"8"}]}]},{"frames":[{"caption":{"en":"The reading of day 12 had been forgotten and is added. Which days feel it?","hi-Latn":"Din 12 ki reading chhoot gayi thi aur ab judti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 9. The use of days 10 to 12 was shared out between the two.","hi-Latn":"Usse pehle din 9 ki reading hai. Din 10 se 12 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,14],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 13 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 13 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 10 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 10 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"6"}]},{"caption":{"en":"A report looks back over 5 days, so day 15 is still inside it on day 19.","hi-Latn":"Report 5 din peeche dekhti hai, isliye din 15 din 19 ki report mein bhi hai."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"10"}]}]},{"frames":[{"caption":{"en":"The reading of day 12 had been forgotten and is added. Which days feel it?","hi-Latn":"Din 12 ki reading chhoot gayi thi aur ab judti hai. Kin dinon par asar hai?"},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"0"},{"label":"reports","value":"0"}]},{"caption":{"en":"Before it: the reading of day 9. The use of days 10 to 12 was shared out between the two.","hi-Latn":"Usse pehle din 9 ki reading hai. Din 10 se 12 ka use in dono ke beech baanta gaya."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,14],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"3"},{"label":"reports","value":"0"}]},{"caption":{"en":"After it: the reading of day 15. Days 13 to 15 start from this reading, so they change too.","hi-Latn":"Uske baad din 15 ki reading hai. Din 13 se 15 isi reading se shuru hote hain, isliye wo bhi badalte hain."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"0"}]},{"caption":{"en":"A report on day 10 already uses a changed day. So does each report up to day 15.","hi-Latn":"Din 10 ki report mein hi ek badla hua din hai. Din 15 tak ki har report mein bhi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"6"}]},{"caption":{"en":"A report looks back over 10 days, so day 15 is still inside it on day 22. No report after day 22.","hi-Latn":"Report 10 din peeche dekhti hai, isliye din 15 din 22 ki report mein bhi hai. Din 22 ke baad report nahi."},"panels":[{"type":"plot","x":[0,23],"y":[0.2,3.9],"marks":[0,12,13,3,4,15,16,10],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"days of use","value":"6"},{"label":"reports","value":"13"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "One row of the past is corrected. How do you find the days to run again?",
+    "back": "Ask which results read this row, in the old state and in the new one: here back to the neighbour before, on to the neighbour after, and further by every window that looks back."
+  },
+  "related": [
+    "fde-old-bills-worked-out-again",
+    "fde-rebuild-the-boards-tables",
+    "sql-cloud-kitchen-report-every-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek reading galat thi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `readings`, `corrections`, `window` aur `last`. Saare din `\"2025-06-07\"` jaise text hain.",
+      "output_format": "Har case ke liye ek line: tumhara dict JSON mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ meters ≤ 8, 0 ≤ readings of a meter ≤ 60`\n- `0 ≤ corrections ≤ 20`, ek meter aur din ke liye zyada se zyada ek\n- `1 ≤ window ≤ 31`\n- saare din 400 din ke andar hain, aur koi `last` ke baad nahi",
+      "statement_rules": {
+        "output_when_empty": "Kuch dobara na chalna ho to jawab {\"report\": [], \"use\": {}} hai.",
+        "no_answer": "Jo correction wahi kehti hai jo table mein pehle se hai, ya aisi reading hatati hai jo hai nahi, wo kuch nahi badalti. Aisa meter bhi aa sakta hai jiski abhi koi reading nahi."
+      },
+      "hints": [
+        "Ek line banao jismein din 1, 6, 11 aur 16 par readings hain, aur din 11 wali badlo. Wo kin dinon ki do readings mein se ek hai?",
+        "Ek reading pichhli reading ke agle din se agli reading ke din tak pahunchti hai. Hataayi hui reading ki pahunch purani table mein thi, jodi hui ki nayi table mein hai.",
+        "Jis din ki reading badli, uske liye dono tables mein ye karo: jahan wo hai, pichhli reading ke baad ke din note karo, agar pichhli hai, aur agli tak ke din, agar agli hai. Reports ke liye har range ko `window - 1` din lamba karo, `last` par roko, aur tabhi jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har meter aur har din ke liye purani aur nayi table mein do readings dhoondho aur alag hon to din par nishaan lagao; phir har report ki window dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wo din dhoondho jinki reading sach mein badli, purani aur nayi table mein unki pahunch lo, ranges jodo, aur reports ke liye unhe lamba karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "11 June ki reading 7 se 11 June aur 12 se 16 June, dono ke liye do mein se ek hai. 18 June ki report ab bhi 16 June tak peeche dekhti hai."
+            },
+            {
+              "explanation": "AP-1 mein 5 aur 20 June ke beech ek reading judti hai. AP-2 ki aakhri reading hat-ti hai, isliye do dinon ka use chala jaata hai. AP-3 waisa hi rehta hai. 20 June ke baad koi report nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Dinon ki ek line jis par meter ki readings dots hain. Ek reading theek hoti hai, hat-ti hai ya judti hai; neeche wo din boxes mein aate hain jinka use badalta hai, aur unke neeche wo din jinki report badalti hai, jo window jitna aage jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Purane data ki ek row theek hoti hai. Dobara chalane wale din kaise dhoondhoge?",
+        "back": "Poocho ki kaunse results is row ko padhte hain, purani haalat mein bhi aur nayi mein bhi: yahan pichhle padosi tak, agle padosi tak, aur har us window jitna aage jo peeche dekhti hai."
+      }
+    }
+  }
+}

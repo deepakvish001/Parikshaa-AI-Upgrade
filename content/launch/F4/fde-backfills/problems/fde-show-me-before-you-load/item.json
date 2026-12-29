@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-show-me-before-you-load",
+  "version": 1,
+  "title": "Show me before you load",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "data-sync",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "dry-run",
+      "deep-copy",
+      "table-diff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, table, sheet and tests; the common practice of a dry run that uses the real load on a copy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Running the past again",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `table`, from key to `{\"kwh\": …, \"by\": …}` (`by` is who wrote the row), and `sheet`, a list of rows with `meter`, `day` and `kwh`.",
+  "output_format": "For every case one line of JSON: `preview`, what you returned, and `touched`, which is `true` if your function changed the table.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows of the table, rows of the sheet ≤ 60`\n- `0 ≤ kwh ≤ 999999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "kwh",
+      "type": "int",
+      "min": 0,
+      "max": 999999,
+      "note": "the number on the meter"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty sheet both lists are empty and every row is kept.",
+    "ties": "A key named several times is judged by its reading at the end of the load."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-row-by-row.py"
+      },
+      "expect": "WA",
+      "why": "Lists each row of the sheet that differs from the table, so a key that is named twice, or goes back to its old reading, is reported wrongly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-its-own-idea-of-the-key.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the load's rules by hand and forgets to clean the meter number, so an old meter typed in small letters is called new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-no-reading.py"
+      },
+      "expect": "WA",
+      "why": "Tests the reading with its truth value, so a new row whose meter stands at 0 is left out of the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"table\": {\"HP-12 2023-04-30\": {\"kwh\": 480, \"by\": \"Asha\"}, \"HP-12 2023-05-31\": {\"kwh\": 530, \"by\": \"Asha\"}, \"HP-15 2023-04-30\": {\"kwh\": 77, \"by\": \"Tenzin\"}}, \"sheet\": [{\"meter\": \"HP-12\", \"day\": \"2023-04-30\", \"kwh\": 480}, {\"meter\": \"HP-12\", \"day\": \"2023-05-31\", \"kwh\": 503}, {\"meter\": \"HP-20\", \"day\": \"2023-04-30\", \"kwh\": 12}, {\"meter\": \"HP-15\", \"day\": \"2023-04-30\", \"kwh\": null}]}\n",
+          "expected": "{\"preview\": {\"changed\": [[\"HP-12 2023-05-31\", 530, 503]], \"kept\": 2, \"new\": [\"HP-20 2023-04-30\"]}, \"touched\": false}\n",
+          "explanation": "One reading would go from 530 to 503 and one row is new. The first row of the sheet says what the table says already, and the last one has no reading, so 2 rows are kept."
+        },
+        {
+          "input": "1\n{\"table\": {\"HP-7 2023-04-30\": {\"kwh\": 480, \"by\": \"Asha\"}, \"HP-8 2023-04-30\": {\"kwh\": 90, \"by\": \"Zoë\"}}, \"sheet\": [{\"meter\": \" hp-7\", \"day\": \"2023-04-30\", \"kwh\": 510}, {\"meter\": \"HP-8\", \"day\": \"2023-04-30\", \"kwh\": 95}, {\"meter\": \"HP-7\", \"day\": \"2023-04-30\", \"kwh\": 480}, {\"meter\": \"HP-8\", \"day\": \"2023-04-30\", \"kwh\": 98}]}\n",
+          "expected": "{\"preview\": {\"changed\": [[\"HP-8 2023-04-30\", 90, 98]], \"kept\": 1, \"new\": []}, \"touched\": false}\n",
+          "explanation": "HP-7 goes to 510 and back to 480, so in the end nothing changes. HP-8 ends at 98 and is listed once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": {}, \"sheet\": []}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"table\": {}, \"sheet\": [{\"meter\": \"hp-1\", \"day\": \"2023-04-30\", \"kwh\": 0}]}\n",
+          "note": "one new row in an empty table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": {\"HP-1 2023-04-30\": {\"kwh\": 15, \"by\": \"Asha\"}}, \"sheet\": [{\"meter\": \"HP-1\", \"day\": \"2023-04-30\", \"kwh\": 0}]}\n",
+          "note": "a reading of 0 is a reading"
+        },
+        {
+          "input": "1\n{\"table\": {\"HP-1 2023-04-30\": {\"kwh\": 999999, \"by\": \"Asha\"}}, \"sheet\": [{\"meter\": \"HP-1\", \"day\": \"2023-04-30\", \"kwh\": 999999}]}\n",
+          "note": "the largest reading, kept as it is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"table\": {\"HP-1 2023-04-30\": {\"kwh\": 0, \"by\": \"Asha\"}}, \"sheet\": [{\"meter\": \"HP-1\", \"day\": \"2023-04-30\", \"kwh\": null}, {\"meter\": \"HP-2\", \"day\": \"2023-04-30\", \"kwh\": null}]}\n",
+          "note": "a sheet with no reading in it"
+        },
+        {
+          "input": "1\n{\"table\": {}, \"sheet\": [{\"meter\": \"HP-9\", \"day\": \"2023-06-30\", \"kwh\": 40}, {\"meter\": \"hp-9 \", \"day\": \"2023-06-30\", \"kwh\": 41}]}\n",
+          "note": "a new key named twice is one new row"
+        },
+        {
+          "input": "1\n{\"table\": {\"HP-3 2023-06-30\": {\"kwh\": 7, \"by\": \"Tenzin\"}}, \"sheet\": [{\"meter\": \"HP-3\", \"day\": \"2023-06-30\", \"kwh\": 8}, {\"meter\": \"HP-3\", \"day\": \"2023-06-30\", \"kwh\": null}]}\n",
+          "note": "a reading, then a locked gate for the same key"
+        },
+        {
+          "input": "1\n{\"table\": {\"HP-2 2023-04-30\": {\"kwh\": 5, \"by\": \"Asha\"}, \"HP-1 2023-04-30\": {\"kwh\": 6, \"by\": \"Asha\"}}, \"sheet\": [{\"meter\": \"HP-2\", \"day\": \"2023-04-30\", \"kwh\": 9}, {\"meter\": \"HP-4\", \"day\": \"2023-04-30\", \"kwh\": 1}, {\"meter\": \"HP-1\", \"day\": \"2023-04-30\", \"kwh\": 9}, {\"meter\": \"HP-3\", \"day\": \"2023-04-30\", \"kwh\": 1}]}\n",
+          "note": "the lists are sorted by key, not by the sheet"
+        },
+        {
+          "input": "1\n{\"table\": {\"HP-2 2023-04-30\": {\"kwh\": 5, \"by\": \"Zoë\"}, \"HP-1 2023-04-30\": {\"kwh\": 6, \"by\": \"Asha\"}}, \"sheet\": []}\n",
+          "note": "an empty sheet keeps everything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "typed"
+        ],
+        [
+          4,
+          40,
+          8,
+          "again"
+        ],
+        [
+          5,
+          60,
+          12,
+          "again"
+        ],
+        [
+          6,
+          60,
+          12,
+          "typed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          60,
+          "typed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "again"
+        ],
+        [
+          22,
+          200,
+          20,
+          "typed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the table hold after the sheet says 510, then 480 for a reading that is 480 now? Has anything changed?",
+    "You do not have to repeat the rules of `load`. Let it run, but not on their table, and compare two tables.",
+    "Each row of the table is a dict of its own. A copy of only the outer dict still shares those rows with the real table, so copy them too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·m) per case",
+      "space": "O(n + m)",
+      "summary": "For every key, search the sheet from its end for the last row with a reading that belongs to it, and compare it with the table."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m)) per case",
+      "space": "O(n)",
+      "summary": "Copy the table with its rows, run the real load on the copy, and compare the two tables key by key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a dry run that says the truth about a load?",
+    "back": "Run the same load code on a full copy (rows included) and compare before with after. A second program with \"the same rules\" will differ one day."
+  },
+  "related": [
+    "fde-old-readings-month-by-month",
+    "fde-wrong-division-sheet-loaded",
+    "py-hostel-laundry-missing-clothes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Load karne se pehle dikhao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `table`, key se `{\"kwh\": …, \"by\": …}` tak (`by` matlab row kisne likhi), aur `sheet`, rows ki list jinmein `meter`, `day` aur `kwh` hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `preview`, jo tumne return kiya, aur `touched`, jo `true` hai agar tumhare function ne table badal di.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ rows of the table, rows of the sheet ≤ 60`\n- `0 ≤ kwh ≤ 999999`",
+      "statement_rules": {
+        "output_when_empty": "Sheet khaali ho to dono lists khaali hain aur har row \"kept\" hai.",
+        "ties": "Kai baar aayi key ka faisla load ke ant wali reading se hota hai."
+      },
+      "hints": [
+        "Reading abhi 480 hai aur sheet pehle 510, phir 480 kehti hai. Load ke baad table mein kya hai? Kuch badla kya?",
+        "`load` ke niyam dohraane ki zaroorat nahi. Use chalne do, par unki table par nahi, aur do tables ka mukaabla karo.",
+        "Table ki har row khud ek dict hai. Sirf bahar wale dict ki copy mein wahi rows asli table ke saath saanjhi rehti hain, isliye unki bhi copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har key ke liye sheet ko ant se dekho, uski aakhri row dhoondho jismein reading hai, aur table se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko uski rows ke saath copy karo, copy par asli load chalao, aur dono tables ko key by key milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek reading 530 se 503 hogi aur ek row nayi hai. Sheet ki pehli row wahi kehti hai jo table mein hai, aur aakhri mein reading nahi hai, isliye 2 rows kept hain."
+            },
+            {
+              "explanation": "HP-7 510 hokar wapas 480 par aata hai, yaani ant mein kuch nahi badalta. HP-8 98 par rukta hai aur ek hi baar likha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa dry run kaise banaoge jo load ke baare mein sach bole?",
+        "back": "Wahi load code poori copy par chalao (rows ki bhi copy) aur pehle aur baad ka mukaabla karo. \"Wahi niyam\" wala doosra program ek din alag nikal hi jaata hai."
+      }
+    }
+  }
+}

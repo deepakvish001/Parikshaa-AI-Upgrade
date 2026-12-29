@@ -1,0 +1,23 @@
+import json
+from datetime import date, timedelta
+
+
+def cut(first, last, days):
+    day = date.fromisoformat(first)
+    stop = date.fromisoformat(last) + timedelta(days=1)
+    requests = []
+    while day < stop:
+        next_month = (day.replace(day=1) + timedelta(days=32)).replace(day=1)
+        to = min(day + timedelta(days=days), stop)
+        requests.append([day.isoformat(), to.isoformat()])
+        day = to
+    return requests
+
+
+def main():
+    for _ in range(int(input())):
+        case = json.loads(input())
+        print(json.dumps(cut(case["first"], case["last"], case["days"])))
+
+
+main()

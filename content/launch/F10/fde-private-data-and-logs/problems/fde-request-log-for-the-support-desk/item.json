@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-request-log-for-the-support-desk",
+  "version": 1,
+  "title": "A request log for the support desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "security",
+      "logs"
+    ],
+    "patterns": [
+      "recursive-walk",
+      "redaction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own names, numbers and tests; masking private fields before a record is logged is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `hide` and `tail`, two lists of key names, and `record`, the request.",
+  "output_format": "For every case one line of JSON: `masked`, what you returned, and `untouched`, `true` if the record was left as it was.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- A record holds at most 200 keys and list places, at most 12 levels deep.\n- No name is in both `hide` and `tail`. Numbers are whole.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty object or list stays empty, unless it is under a `hide` key.",
+    "case": "Key names are compared without regard to capital letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-outside.py"
+      },
+      "expect": "WA",
+      "why": "Copies only the outer object, so the family members and lists inside are masked in the app's own record too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-it-is-below.py"
+      },
+      "expect": "WA",
+      "why": "Masks only a value that stands directly under the key, so a list of phones or a home and work pair goes out in full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-keys-exactly.py"
+      },
+      "expect": "WA",
+      "why": "Compares the key as it is written, so `Phone` from the older app version is not covered."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"hide\": [\"address\", \"name\"], \"tail\": [\"card\"], \"record\": {\"name\": \"Kavita Rao\", \"address\": {\"house\": \"12\", \"pin\": \"000001\"}, \"card\": \"LP-20417\", \"centre\": \"Hubli\"}}\n",
+          "expected": "{\"masked\": {\"address\": \"***\", \"card\": \"******17\", \"centre\": \"Hubli\", \"name\": \"***\"}, \"untouched\": true}\n",
+          "explanation": "The whole address object becomes one `\"***\"`, so support does not even see which parts it had. The card keeps its last two characters. The centre is not private."
+        },
+        {
+          "input": "2\n{\"hide\": [\"name\", \"dob\"], \"tail\": [\"phone\"], \"record\": {\"path\": \"/book\", \"patient\": {\"Name\": \"Kavita Rao\", \"dob\": null, \"Phone\": \"5550012345\"}, \"tests\": [\"HbA1c\", \"TSH\"]}}\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"phone\": {\"home\": \"5550067890\", \"work\": [4417, 55120], \"ask_first\": true}, \"family\": [{\"name\": \"Imran\", \"age\": 9}]}}\n",
+          "expected": "{\"masked\": {\"path\": \"/book\", \"patient\": {\"Name\": \"***\", \"Phone\": \"********45\", \"dob\": null}, \"tests\": [\"HbA1c\", \"TSH\"]}, \"untouched\": true}\n{\"masked\": {\"family\": [{\"age\": 9, \"name\": \"***\"}], \"phone\": {\"ask_first\": true, \"home\": \"********90\", \"work\": [\"****\", \"***20\"]}}, \"untouched\": true}\n",
+          "explanation": "Case 1: `Name` and `Phone` are found one level down, and the missing birth date stays `null`. Case 2: everything below `phone` is covered; 4417 has only 4 characters, so nothing of it is shown."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {}}\n",
+          "note": "an empty record"
+        },
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"name\": \"Li\"}}\n",
+          "note": "one private value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\", \"card\"], \"record\": {\"phone\": \"1234\", \"card\": \"12345\", \"a\": {\"phone\": \"\", \"card\": 1234}, \"b\": {\"phone\": 12345, \"card\": \"1\"}}}\n",
+          "note": "4 characters and 5 characters"
+        },
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"a\": {\"phone\": [55512], \"name\": 5}}}}}}}}}}}\n",
+          "note": "twelve levels down"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"phone\": [true, false, null, 0, \"5550011111\"]}}\n",
+          "note": "true, false and null below a tail key stay"
+        },
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"phone\": {\"name\": \"Imran Sheikh\", \"number\": \"5550022222\", \"NAME\": null}}}\n",
+          "note": "a hide key below a tail key"
+        },
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"filename\": \"scan.pdf\", \"phones\": 2, \"telephone\": \"5550033333\", \"username\": \"desk4\"}}\n",
+          "note": "keys that only look like private ones"
+        },
+        {
+          "input": "1\n{\"hide\": [\"remarks\"], \"tail\": [\"phone\"], \"record\": {\"r\": [{\"remarks\": \"\"}, {\"remarks\": []}, {\"remarks\": false}, {\"remarks\": 0}, {\"remarks\": {}}]}}\n",
+          "note": "hide covers empty things, false and zero"
+        },
+        {
+          "input": "1\n{\"hide\": [\"name\"], \"tail\": [\"phone\"], \"record\": {\"rows\": [[[\"phone\", {\"PHONE\": \"5550044444\"}]], []], \"field\": \"name\"}}\n",
+          "note": "lists in lists, and a name that is a value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          12,
+          "caps"
+        ],
+        [
+          3,
+          60,
+          12,
+          "below"
+        ],
+        [
+          4,
+          60,
+          15,
+          "deep"
+        ],
+        [
+          5,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          25,
+          "below"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          200,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "caps"
+        ],
+        [
+          22,
+          200,
+          60,
+          "below"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A record is one of three things: an object, a list, or a plain value. What do you do with each?",
+    "Let a function call itself for the values inside. It must also know whether it is already below a `tail` key.",
+    "Build a new object and a new list on the way back, instead of writing into the old ones. And remember that Python counts `True` as an `int`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) per case, s = size of the record",
+      "space": "O(s)",
+      "summary": "Copy the whole record first, then keep a list of places still to visit and overwrite the private values in the copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per case, s = size of the record",
+      "space": "O(s)",
+      "summary": "One function that calls itself, builds new objects and lists, and carries down whether it is below a `tail` key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a masking function need to know besides the key it is looking at?",
+    "back": "Whether it is already below a private key: a phone can be a list or an object. It also builds a copy, because the app still needs the true record."
+  },
+  "related": [
+    "fde-late-report-four-log-books",
+    "fde-lists-for-the-sugar-study",
+    "fde-send-me-all-you-have"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Support desk ke liye request log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `hide` aur `tail`, key ke naamon ki do lists, aur `record`, yaani request.",
+      "output_format": "Har case ke liye JSON ki ek line: `masked`, jo tumne return kiya, aur `untouched`, jo `true` hai agar record waisa hi raha.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Ek record mein zyada se zyada 200 keys aur list ki jagahein hain, 12 level tak gehri.\n- Koi naam `hide` aur `tail` dono mein nahi hai. Numbers whole hain.",
+      "statement_rules": {
+        "output_when_empty": "Khaali object ya list khaali hi rehti hai, jab tak wo `hide` key ke neeche na ho.",
+        "case": "Key ke naam milaate waqt capital letters ka fark nahi dekha jaata."
+      },
+      "hints": [
+        "Record teen mein se ek cheez hai: object, list, ya saadi value. Har ek ke saath kya karoge?",
+        "Function andar ki values ke liye khud ko call kare. Use ye bhi pata hona chahiye ki wo pehle se kisi `tail` key ke neeche hai ya nahi.",
+        "Purane mein likhne ki jagah wapas aate hue naya object aur nayi list banao. Aur yaad rakho ki Python `True` ko bhi `int` ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle poore record ki copy banao, phir jin jagahon par jaana baaki hai unki list rakho aur copy mein private values ke upar likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function jo khud ko call karta hai, naye objects aur lists banata hai, aur neeche ye baat le jaata hai ki wo `tail` key ke neeche hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Poora address object ek `\"***\"` ban jaata hai, to support ko ye bhi nahi dikhta ki usmein kaunse hisse the. Card ke aakhri do characters bachte hain. Centre private nahi hai."
+            },
+            {
+              "explanation": "Case 1: `Name` aur `Phone` ek level neeche milte hain, aur jo janm tithi thi hi nahi wo `null` rehti hai. Case 2: `phone` ke neeche sab dhaka jaata hai; 4417 mein sirf 4 characters hain, isliye uska kuch nahi dikhta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Masking function ko saamne wali key ke alaawa kya pata hona chahiye?",
+        "back": "Ye ki wo pehle se kisi private key ke neeche hai ya nahi: phone list ya object bhi ho sakta hai. Aur wo copy banata hai, kyunki app ko asli record abhi chahiye."
+      }
+    }
+  }
+}

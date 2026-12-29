@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-audit-book-and-paper-slips",
+  "version": 1,
+  "title": "The audit book and the paper slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1730,
+  "tags": {
+    "topics": [
+      "security",
+      "logs"
+    ],
+    "patterns": [
+      "hash-chain",
+      "anchoring"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pathology lab, with our own book, slips and tests; a log whose lines are chained by hashes is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Private data and logs",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON with `lines`, `slips`, `emptied` and `start`.",
+  "output_format": "For every case one line of JSON with `findings`, `window` and `proven`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(lines) ≤ 100`, `0 ≤ len(slips) ≤ 10`\n- `1 ≤ n ≤ 1000000`; `n` grows from line to line and from slip to slip\n- `digest`, `prev`, `seal` and `start` are texts of 12 characters.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without lines there are no findings; a slip then never agrees. Without slips `window` is `null` and `proven` is 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-carries-the-right-seal.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the seal that the line should have, so after one changed line the next one is reported as loose too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-is-a-changed-body.py"
+      },
+      "expect": "WA",
+      "why": "Takes an emptied line for a changed one, so a patient's lawful request looks like a forged book."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-lost-line.py"
+      },
+      "expect": "WA",
+      "why": "Passes over a slip whose line is no longer in the book, so nobody notices that the end of the file was cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slips-alone-prove-it.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the book up to the last slip that agrees, although a line before it has a changed body and only its seal was left alone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"zubin\", \"what\": \"open R3\"}, \"digest\": \"c371b6b3f9f8\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "expected": "{\"findings\": [[2, \"body\"]], \"proven\": 1, \"window\": null}\n",
+          "explanation": "Line 2 was changed, but its digest and all seals were left alone. The next line goes on with the seal that is written, so nothing is wrong there. Slip 1 agrees, and the finding comes after it, so the book is proven up to 1."
+        },
+        {
+          "input": "3\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"01a642c0b318\", \"prev\": \"538a06c1d2e8\", \"seal\": \"031a40a17c19\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"031a40a17c19\", \"seal\": \"ebda9fc7928a\"}], \"slips\": [{\"n\": 2, \"seal\": \"538a06c1d2e8\"}, {\"n\": 4, \"seal\": \"731c2bddb3f0\"}], \"emptied\": [], \"start\": \"000000000000\"}\n{\"lines\": [{\"n\": 1, \"body\": null, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": null, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"zubin\", \"what\": \"open R3\"}, \"digest\": \"c371b6b3f9f8\", \"prev\": \"538a06c1d2e8\", \"seal\": \"ffffffffffff\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}, {\"n\": 4, \"seal\": \"731c2bddb3f0\"}], \"emptied\": [1], \"start\": \"000000000000\"}\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"zubin\", \"what\": \"open R3\"}, \"digest\": \"c371b6b3f9f8\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}, {\"n\": 3, \"seal\": \"531b71513e21\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "expected": "{\"findings\": [], \"proven\": 2, \"window\": [3, 4]}\n{\"findings\": [[2, \"empty\"], [3, \"seal\"]], \"proven\": 1, \"window\": [2, 4]}\n{\"findings\": [[2, \"body\"]], \"proven\": 1, \"window\": null}\n",
+          "explanation": "Case 1: somebody changed line 3 and sealed lines 3 and 4 again. The book has no fault in itself, but slip 4 does not agree. Case 2: line 1 was emptied by request, line 2 without one. The seal of line 3 is not its own. Line 4 is gone, so slip 4 does not agree. Case 3: slip 3 agrees, but the finding at line 2 stands before it, so only 1 is proven."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"lines\": [], \"slips\": [], \"emptied\": [], \"start\": \"000000000000\"}\n{\"lines\": [], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "an empty book, with and without a slip"
+        },
+        {
+          "input": "2\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}], \"emptied\": [], \"start\": \"000000000000\"}\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}], \"slips\": [], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "one good line, with and without a slip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"c371b6b3f9f8\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}], \"slips\": [{\"n\": 2, \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"seal\": \"531b71513e21\"}], \"emptied\": [], \"start\": \"000000000000\"}\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"c371b6b3f9f8\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}], \"slips\": [{\"n\": 3, \"seal\": \"531b71513e21\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "a finding exactly one line after a slip, and exactly at a slip"
+        },
+        {
+          "input": "2\n{\"lines\": [{\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"zubin\", \"what\": \"open R3\"}, \"digest\": \"c371b6b3f9f8\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"531b71513e21\", \"seal\": \"731c2bddb3f0\"}, {\"n\": 5, \"body\": {\"who\": \"meera\", \"what\": \"open R5\"}, \"digest\": \"2245971b50d5\", \"prev\": \"731c2bddb3f0\", \"seal\": \"8f6ab4750181\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}, {\"n\": 4, \"seal\": \"731c2bddb3f0\"}, {\"n\": 5, \"seal\": \"8f6ab4750181\"}], \"emptied\": [], \"start\": \"000000000000\"}\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"aaaaaaaaaaaa\", \"seal\": \"84966ba36af5\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"84966ba36af5\", \"seal\": \"9d8052c824a4\"}], \"slips\": [{\"n\": 2, \"seal\": \"538a06c1d2e8\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "the first line is gone, and the first line has another start"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"531b71513e21\", \"seal\": \"731c2bddb3f0\"}, {\"n\": 5, \"body\": {\"who\": \"meera\", \"what\": \"open R5\"}, \"digest\": \"2245971b50d5\", \"prev\": \"731c2bddb3f0\", \"seal\": \"8f6ab4750181\"}], \"slips\": [{\"n\": 2, \"seal\": \"538a06c1d2e8\"}, {\"n\": 5, \"seal\": \"8f6ab4750181\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "a line taken out of the middle, nothing sealed again"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"538a06c1d2e8\", \"seal\": \"0b1aedee3de5\"}, {\"n\": 5, \"body\": {\"who\": \"meera\", \"what\": \"open R5\"}, \"digest\": \"2245971b50d5\", \"prev\": \"0b1aedee3de5\", \"seal\": \"2e02aad85027\"}, {\"n\": 6, \"body\": {\"who\": \"b.das\", \"what\": \"open R6\"}, \"digest\": \"73049d5b6a84\", \"prev\": \"2e02aad85027\", \"seal\": \"691c866e24be\"}], \"slips\": [{\"n\": 2, \"seal\": \"538a06c1d2e8\"}, {\"n\": 4, \"seal\": \"731c2bddb3f0\"}, {\"n\": 6, \"seal\": \"22ff6f31bfef\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "a line taken out and the rest sealed again"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"01a642c0b318\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"531b71513e21\", \"seal\": \"731c2bddb3f0\"}, {\"n\": 5, \"body\": {\"who\": \"meera\", \"what\": \"open R5\"}, \"digest\": \"2245971b50d5\", \"prev\": \"731c2bddb3f0\", \"seal\": \"8f6ab4750181\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}, {\"n\": 3, \"seal\": \"531b71513e21\"}, {\"n\": 5, \"seal\": \"8f6ab4750181\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "a changed body with its new digest, but the old seal"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": {\"who\": \"b.das\", \"what\": \"open R2\"}, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": {\"who\": \"b.das\", \"what\": \"open R900\"}, \"digest\": \"01a642c0b318\", \"prev\": \"538a06c1d2e8\", \"seal\": \"031a40a17c19\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"531b71513e21\", \"seal\": \"731c2bddb3f0\"}, {\"n\": 5, \"body\": {\"who\": \"meera\", \"what\": \"open R5\"}, \"digest\": \"2245971b50d5\", \"prev\": \"731c2bddb3f0\", \"seal\": \"8f6ab4750181\"}], \"slips\": [{\"n\": 1, \"seal\": \"07c05bf1d88d\"}, {\"n\": 3, \"seal\": \"531b71513e21\"}, {\"n\": 5, \"seal\": \"8f6ab4750181\"}], \"emptied\": [], \"start\": \"000000000000\"}\n",
+          "note": "one line sealed again, the next one still holds the old seal"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"n\": 1, \"body\": {\"who\": \"meera\", \"what\": \"open R1\"}, \"digest\": \"1fc1794cc3cb\", \"prev\": \"000000000000\", \"seal\": \"07c05bf1d88d\"}, {\"n\": 2, \"body\": null, \"digest\": \"d4a99f4ef761\", \"prev\": \"07c05bf1d88d\", \"seal\": \"538a06c1d2e8\"}, {\"n\": 3, \"body\": null, \"digest\": \"eeeeeeeeeeee\", \"prev\": \"538a06c1d2e8\", \"seal\": \"531b71513e21\"}, {\"n\": 4, \"body\": {\"who\": \"r.iqbal\", \"what\": \"open R4\"}, \"digest\": \"616293384f67\", \"prev\": \"531b71513e21\", \"seal\": \"731c2bddb3f0\"}], \"slips\": [{\"n\": 4, \"seal\": \"731c2bddb3f0\"}], \"emptied\": [2, 3, 4], \"start\": \"000000000000\"}\n",
+          "note": "emptied by request, and a line on the list that still has its body"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "rewrite"
+        ],
+        [
+          3,
+          40,
+          6,
+          "cut"
+        ],
+        [
+          4,
+          40,
+          6,
+          "empty"
+        ],
+        [
+          5,
+          60,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "rewrite"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          100,
+          "cut"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          14,
+          "empty"
+        ],
+        [
+          22,
+          100,
+          14,
+          "cut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one line and its neighbour only. Which of the five questions need the line before, and which need the line alone?",
+    "After a changed line go on with the seal that is written in it, not with the one it should have. Otherwise every line after it looks loose, and the auditor cannot see the one that matters.",
+    "`proven` needs both walks: the first finding's `n`, and the first slip that does not agree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (n + s)) per case",
+      "space": "O(n)",
+      "summary": "Ask each kind of question on its own over the whole book, collect all answers with their place, and sort them; then try every slip as the last trusted one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + s) per case",
+      "space": "O(n)",
+      "summary": "One walk over the lines that remembers only the last number and the written seal, then one walk over the slips that stops at the first one that does not agree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six lines of an audit book, checked from the top. Each line shows its text, the seal of the line before and its own seal; a mark says whether it fits. Below, two paper slips are compared. The choice sets what somebody did to line 3.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"deed","kind":"choice","label":{"en":"what was done","hi-Latn":"kya kiya gaya"},"values":[{"en":"nothing","hi-Latn":"kuch nahi"},{"en":"one text changed","hi-Latn":"ek text badla"},{"en":"new seals too","hi-Latn":"naye seal bhi"},{"en":"line taken out","hi-Latn":"line nikaal di"}],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The book and two paper slips, printed after lines 2 and 5. Check line after line.","hi-Latn":"Book aur do kaagaz ki parchiyan, line 2 aur line 5 ke baad print hui. Line dar line jaancho."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba",""],["2","Das R2","bfba","f340",""],["3","Zubin R9","f340","2ef8",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 1: it holds the seal 0000 of the line before, and its own seal bfba fits.","hi-Latn":"Line 1: ismein pehle wali line ka seal 0000 hai, aur iska apna seal bfba theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340",""],["3","Zubin R9","f340","2ef8",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 2: it holds the seal bfba of the line before, and its own seal f340 fits.","hi-Latn":"Line 2: ismein pehle wali line ka seal bfba hai, aur iska apna seal f340 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 3: it holds the seal f340 of the line before, and its own seal 2ef8 fits.","hi-Latn":"Line 3: ismein pehle wali line ka seal f340 hai, aur iska apna seal 2ef8 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8","ok"],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 4: it holds the seal 2ef8 of the line before, and its own seal ae58 fits.","hi-Latn":"Line 4: ismein pehle wali line ka seal 2ef8 hai, aur iska apna seal ae58 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8","ok"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 5: it holds the seal ae58 of the line before, and its own seal cdcf fits.","hi-Latn":"Line 5: ismein pehle wali line ka seal ae58 hai, aur iska apna seal cdcf theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8","ok"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 6: it holds the seal cdcf of the line before, and its own seal 4fe7 fits.","hi-Latn":"Line 6: ismein pehle wali line ka seal cdcf hai, aur iska apna seal 4fe7 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8","ok"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"The slip for line 2 says f340, and so does the book.","hi-Latn":"Line 2 ki parchi f340 kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8","ok"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf",""]],"tones":[[null,null,"good"],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"The slip for line 5 says cdcf, and so does the book.","hi-Latn":"Line 5 ki parchi cdcf kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Zubin R9","f340","2ef8","ok"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf","agrees"]],"tones":[[null,null,"good"],[null,null,"good"]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]}]},{"frames":[{"caption":{"en":"The book and two paper slips, printed after lines 2 and 5. Check line after line.","hi-Latn":"Book aur do kaagaz ki parchiyan, line 2 aur line 5 ke baad print hui. Line dar line jaancho."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba",""],["2","Das R2","bfba","f340",""],["3","Das R9","f340","2ef8",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 1: it holds the seal 0000 of the line before, and its own seal bfba fits.","hi-Latn":"Line 1: ismein pehle wali line ka seal 0000 hai, aur iska apna seal bfba theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340",""],["3","Das R9","f340","2ef8",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 2: it holds the seal bfba of the line before, and its own seal f340 fits.","hi-Latn":"Line 2: ismein pehle wali line ka seal bfba hai, aur iska apna seal f340 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 3: its text gives dff6, but the seal says 2ef8. The next lines are still sound.","hi-Latn":"Line 3: iske text se dff6 banta hai, par seal 2ef8 kehta hai. Agli lines phir bhi theek hain."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8","changed"],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],["bad","bad","bad","bad","bad"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"Line 4: it holds the seal 2ef8 of the line before, and its own seal ae58 fits.","hi-Latn":"Line 4: ismein pehle wali line ka seal 2ef8 hai, aur iska apna seal ae58 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8","changed"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"Line 5: it holds the seal ae58 of the line before, and its own seal cdcf fits.","hi-Latn":"Line 5: ismein pehle wali line ka seal ae58 hai, aur iska apna seal cdcf theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8","changed"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"Line 6: it holds the seal cdcf of the line before, and its own seal 4fe7 fits.","hi-Latn":"Line 6: ismein pehle wali line ka seal cdcf hai, aur iska apna seal 4fe7 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8","changed"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"The slip for line 2 says f340, and so does the book.","hi-Latn":"Line 2 ki parchi f340 kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8","changed"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf",""]],"tones":[[null,null,"good"],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"The slip for line 5 says cdcf, and so does the book.","hi-Latn":"Line 5 ki parchi cdcf kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","2ef8","changed"],["4","Meera R4","2ef8","ae58","ok"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf","agrees"]],"tones":[[null,null,"good"],[null,null,"good"]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]}]},{"frames":[{"caption":{"en":"The book and two paper slips, printed after lines 2 and 5. Check line after line.","hi-Latn":"Book aur do kaagaz ki parchiyan, line 2 aur line 5 ke baad print hui. Line dar line jaancho."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba",""],["2","Das R2","bfba","f340",""],["3","Das R9","f340","dff6",""],["4","Meera R4","dff6","a3de",""],["5","Das R5","a3de","924e",""],["6","Iqbal R6","924e","8de2",""]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 1: it holds the seal 0000 of the line before, and its own seal bfba fits.","hi-Latn":"Line 1: ismein pehle wali line ka seal 0000 hai, aur iska apna seal bfba theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340",""],["3","Das R9","f340","dff6",""],["4","Meera R4","dff6","a3de",""],["5","Das R5","a3de","924e",""],["6","Iqbal R6","924e","8de2",""]],"tones":[["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 2: it holds the seal bfba of the line before, and its own seal f340 fits.","hi-Latn":"Line 2: ismein pehle wali line ka seal bfba hai, aur iska apna seal f340 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6",""],["4","Meera R4","dff6","a3de",""],["5","Das R5","a3de","924e",""],["6","Iqbal R6","924e","8de2",""]],"tones":[[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 3: it holds the seal f340 of the line before, and its own seal dff6 fits.","hi-Latn":"Line 3: ismein pehle wali line ka seal f340 hai, aur iska apna seal dff6 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6","ok"],["4","Meera R4","dff6","a3de",""],["5","Das R5","a3de","924e",""],["6","Iqbal R6","924e","8de2",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 4: it holds the seal dff6 of the line before, and its own seal a3de fits.","hi-Latn":"Line 4: ismein pehle wali line ka seal dff6 hai, aur iska apna seal a3de theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6","ok"],["4","Meera R4","dff6","a3de","ok"],["5","Das R5","a3de","924e",""],["6","Iqbal R6","924e","8de2",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 5: it holds the seal a3de of the line before, and its own seal 924e fits.","hi-Latn":"Line 5: ismein pehle wali line ka seal a3de hai, aur iska apna seal 924e theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6","ok"],["4","Meera R4","dff6","a3de","ok"],["5","Das R5","a3de","924e","ok"],["6","Iqbal R6","924e","8de2",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 6: it holds the seal 924e of the line before, and its own seal 8de2 fits.","hi-Latn":"Line 6: ismein pehle wali line ka seal 924e hai, aur iska apna seal 8de2 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6","ok"],["4","Meera R4","dff6","a3de","ok"],["5","Das R5","a3de","924e","ok"],["6","Iqbal R6","924e","8de2","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],["good","good","good","good","good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"The slip for line 2 says f340, and so does the book.","hi-Latn":"Line 2 ki parchi f340 kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6","ok"],["4","Meera R4","dff6","a3de","ok"],["5","Das R5","a3de","924e","ok"],["6","Iqbal R6","924e","8de2","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf",""]],"tones":[[null,null,"good"],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"The slip for line 5 says cdcf, the book says 924e. Lines 3 to 5 were written again.","hi-Latn":"Line 5 ki parchi cdcf kehti hai, book 924e. Line 3 se 5 dobara likhi gayi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["3","Das R9","f340","dff6","ok"],["4","Meera R4","dff6","a3de","ok"],["5","Das R5","a3de","924e","ok"],["6","Iqbal R6","924e","8de2","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf","differs"]],"tones":[[null,null,"good"],[null,null,"bad"]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]}]},{"frames":[{"caption":{"en":"The book and two paper slips, printed after lines 2 and 5. Check line after line.","hi-Latn":"Book aur do kaagaz ki parchiyan, line 2 aur line 5 ke baad print hui. Line dar line jaancho."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba",""],["2","Das R2","bfba","f340",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 1: it holds the seal 0000 of the line before, and its own seal bfba fits.","hi-Latn":"Line 1: ismein pehle wali line ka seal 0000 hai, aur iska apna seal bfba theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340",""],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 2: it holds the seal bfba of the line before, and its own seal f340 fits.","hi-Latn":"Line 2: ismein pehle wali line ka seal bfba hai, aur iska apna seal f340 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["4","Meera R4","2ef8","ae58",""],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],["good","good","good","good","good"],[null,null,null,null,"main"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"0"}]},{"caption":{"en":"Line 4 follows line 2 and holds 2ef8, but the line before has f340.","hi-Latn":"Line 4 line 2 ke baad aati hai aur ismein 2ef8 hai, par pehle wali line ka seal f340 hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["4","Meera R4","2ef8","ae58","loose"],["5","Das R5","ae58","cdcf",""],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],["bad","bad","bad","bad","bad"],[null,null,null,null,"main"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"Line 5: it holds the seal ae58 of the line before, and its own seal cdcf fits.","hi-Latn":"Line 5: ismein pehle wali line ka seal ae58 hai, aur iska apna seal cdcf theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["4","Meera R4","2ef8","ae58","loose"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7",""]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],["good","good","good","good","good"],[null,null,null,null,"main"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"Line 6: it holds the seal cdcf of the line before, and its own seal 4fe7 fits.","hi-Latn":"Line 6: ismein pehle wali line ka seal cdcf hai, aur iska apna seal 4fe7 theek baithta hai."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["4","Meera R4","2ef8","ae58","loose"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],["good","good","good","good","good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340",""],["5","cdcf",""]],"tones":[[null,null,null],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"The slip for line 2 says f340, and so does the book.","hi-Latn":"Line 2 ki parchi f340 kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["4","Meera R4","2ef8","ae58","loose"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf",""]],"tones":[[null,null,"good"],[null,null,null]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]},{"caption":{"en":"The slip for line 5 says cdcf, and so does the book.","hi-Latn":"Line 5 ki parchi cdcf kehti hai, aur book bhi."},"panels":[{"type":"cells","rows":[["1","Meera R1","0000","bfba","ok"],["2","Das R2","bfba","f340","ok"],["4","Meera R4","2ef8","ae58","loose"],["5","Das R5","ae58","cdcf","ok"],["6","Iqbal R6","cdcf","4fe7","ok"]],"tones":[[null,null,null,null,"good"],[null,null,null,null,"good"],[null,null,null,null,"bad"],[null,null,null,null,"good"],[null,null,null,null,"good"]],"colNames":["n","text","prev","seal","check"],"title":{"en":"The book","hi-Latn":"Book"}},{"type":"cells","rows":[["2","f340","agrees"],["5","cdcf","agrees"]],"tones":[[null,null,"good"],[null,null,"good"]],"colNames":["n","seal","check"],"title":{"en":"Paper slips","hi-Latn":"Kaagaz ki parchiyan"}}],"readouts":[{"label":{"en":"findings","hi-Latn":"findings"},"value":"1"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A chain of hashes has no broken link. Is the log therefore true?",
+    "back": "No. Whoever can write the file can seal everything again. Only a seal kept somewhere else, on paper or with another system, shows it; and lines are proven only up to the last one that agrees."
+  },
+  "related": [
+    "fde-councillors-report-in-the-paper",
+    "fde-patient-asks-to-be-forgotten",
+    "fde-old-reports-and-a-court-case"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Audit book aur kaagaz ki parchiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai, jismein `lines`, `slips`, `emptied` aur `start` hain.",
+      "output_format": "Har case ke liye JSON ki ek line, jismein `findings`, `window` aur `proven` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(lines) ≤ 100`, `0 ≤ len(slips) ≤ 10`\n- `1 ≤ n ≤ 1000000`; `n` line se line aur slip se slip badhta hai\n- `digest`, `prev`, `seal` aur `start` 12 characters ke text hain.",
+      "statement_rules": {
+        "output_when_empty": "Lines na hon to koi finding nahi; tab koi slip kabhi nahi milti. Slips na hon to `window` `null` hai aur `proven` 0."
+      },
+      "hints": [
+        "Sirf ek line aur uske padosi ko dekho. Paanch sawaalon mein se kinhe pehle wali line chahiye, aur kinhe sirf ye line?",
+        "Badli hui line ke baad us seal se aage badho jo usmein likha hai, usse nahi jo hona chahiye tha. Warna uske baad ki har line loose dikhegi, aur auditor ko asli line nahi dikhegi.",
+        "`proven` ke liye dono walks chahiye: pehli finding ka `n`, aur pehli slip jo nahi milti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kism ka sawaal poori book par alag se poochho, saare jawab unki jagah ke saath ikatthe karke sort karo; phir har slip ko aakhri bharose wali maankar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines par ek walk jo sirf pichhla number aur likha hua seal yaad rakhti hai, phir slips par ek walk jo pehli na milne wali slip par rukti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 2 badli gayi, par uska digest aur saare seals waise hi chhode gaye. Agli line likhe hue seal se aage badhti hai, isliye wahan kuch galat nahi. Slip 1 milti hai, aur finding uske baad hai, isliye book 1 tak saabit hai."
+            },
+            {
+              "explanation": "Case 1: kisi ne line 3 badli aur line 3 aur 4 ko dobara seal kiya. Book mein apne aap koi galti nahi, par slip 4 nahi milti. Case 2: line 1 request par khaali ki gayi, line 2 bina request ke. Line 3 ka seal uska apna nahi. Line 4 gaayab hai, isliye slip 4 nahi milti. Case 3: slip 3 milti hai, par line 2 ki finding usse pehle hai, isliye sirf 1 tak saabit hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Audit book ki chhe lines, upar se jaanchi jaati hain. Har line apna text, pehle wali line ka seal aur apna seal dikhati hai; ek nishaan batata hai ki wo theek baithti hai ya nahi. Phir do kaagaz ki parchiyan milayi jaati hain. Choice se tay hota hai ki kisi ne line 3 ke saath kya kiya."
+        }
+      ],
+      "revision_card": {
+        "front": "Hash ki chain mein koi kadi tooti nahi. To kya log sach hai?",
+        "back": "Nahi. Jo file likh sakta hai wo sab kuch dobara seal kar sakta hai. Sirf kahin aur rakha seal, kaagaz par ya doosre system mein, ye dikhata hai; aur lines wahin tak saabit hain jahan tak aakhri seal milta hai."
+      }
+    }
+  }
+}
