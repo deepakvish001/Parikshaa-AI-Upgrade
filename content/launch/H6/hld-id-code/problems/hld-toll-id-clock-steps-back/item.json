@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-toll-id-clock-steps-back",
+  "version": 1,
+  "title": "Toll Ids When the Clock Slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "unique-ids",
+      "clocks"
+    ],
+    "patterns": [
+      "time-ordered-id",
+      "clock-rollback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of time, machine and sequence bits with a guard against a clock that goes back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Unique ids in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `epoch booth_bits seq_bits slip`. Every other line is `<booth> <now>`: a vehicle at this booth, and the time on this booth's own clock.",
+  "output_format": "For each vehicle a line: the id, or `wait w` when `make` returned `-w`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `0 ≤ epoch ≤ now ≤ 2 * 10^12`\n- `1 ≤ booth_bits ≤ 8`, `1 ≤ seq_bits ≤ 10`\n- `0 ≤ booth < 2^booth_bits`\n- `0 ≤ slip ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "epoch",
+      "type": "int64",
+      "min": 0,
+      "max": 2000000000000
+    },
+    {
+      "name": "booth_bits",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "seq_bits",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "slip",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int64",
+      "min": 0,
+      "max": 2000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one vehicle.",
+    "ties": "Vehicles are served in the order of the lines; each booth has a clock and a memory of its own."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sequence-wraps-around.py"
+      },
+      "expect": "WA",
+      "why": "Starts the sequence at 0 again when it runs out, so the fifth vehicle of a millisecond with 2 sequence bits gets the id of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-clock.py"
+      },
+      "expect": "WA",
+      "why": "Uses the clock's time after a small step back and starts at sequence 0, and so gives an id that a vehicle already has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-after-a-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the clock's early time when it refuses, so the next call looks new and old ids are given again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n0 1 1 2\n1 10\n1 10\n1 10\n1 9\n1 11\n1 9\n1 8\n0 8\n",
+          "expected": "42\n43\nwait 1\nwait 2\n46\n47\nwait 3\n32\n",
+          "explanation": "Two ids use up time 10, so the third vehicle waits 1. At 9 the clock is 1 back, `last` is still 10 and full: 10 + 1 - 9 = 2. After 46 at time 11, the clock shows 9, which is 2 back: the id 47 has the time 11. At 8 it is 3 back, more than `slip`: 11 - 8 = 3. Booth 0 has its own memory."
+        },
+        {
+          "input": "8\n100 2 2 5\n3 120\n3 118\n3 114\n3 118\n3 125\n3 125\n3 121\n",
+          "expected": "332\n333\nwait 6\n334\n412\n413\n414\n",
+          "explanation": "At 118 the id keeps the time 120. At 114 the clock is 6 back and the booth refuses, but it still remembers 120 and sequence 1, so the next id is 334. From 125 on, the same happens with the time 125."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n7 1 1 0\n0 7\n",
+          "note": "one vehicle at the epoch: the id may be 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 1 3 4\n1 50\n1 46\n1 45\n1 50\n",
+          "note": "exactly slip back, and one more than slip back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n0 1 1 0\n0 5\n0 5\n0 5\n0 5\n0 6\n0 6\n",
+          "note": "a full millisecond, and the clock moves on by one"
+        },
+        {
+          "input": "6\n0 1 2 0\n1 9\n1 8\n1 9\n1 8\n1 10\n",
+          "note": "slip 0: any step back is refused"
+        },
+        {
+          "input": "7\n0 1 1 3\n0 20\n0 20\n0 16\n0 17\n0 20\n0 21\n",
+          "note": "too far back while the time is full: the rule of the step back comes first"
+        },
+        {
+          "input": "8\n10 2 2 1\n2 40\n2 30\n2 31\n2 38\n2 39\n2 40\n2 41\n",
+          "note": "many refusals in a row change nothing"
+        },
+        {
+          "input": "8\n0 2 1 2\n0 100\n3 5\n0 99\n3 5\n3 5\n0 99\n3 6\n",
+          "note": "each booth has its own clock"
+        },
+        {
+          "input": "7\n0 1 2 5\n1 30\n1 27\n1 28\n1 29\n1 30\n1 31\n",
+          "note": "after a small step back, times between are not used again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          0,
+          1,
+          1,
+          2,
+          "full"
+        ],
+        [
+          2,
+          30,
+          100,
+          1,
+          2,
+          3,
+          "back"
+        ],
+        [
+          3,
+          40,
+          7,
+          2,
+          1,
+          0,
+          "back"
+        ],
+        [
+          4,
+          60,
+          0,
+          2,
+          2,
+          5,
+          "full"
+        ],
+        [
+          5,
+          60,
+          1000,
+          1,
+          1,
+          1,
+          "calm"
+        ],
+        [
+          6,
+          60,
+          0,
+          1,
+          3,
+          4,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          1700000000000,
+          8,
+          10,
+          1000,
+          "back"
+        ],
+        [
+          8,
+          2000,
+          1600000000000,
+          3,
+          2,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          0,
+          1,
+          1,
+          6,
+          "back"
+        ],
+        [
+          10,
+          1500,
+          50,
+          2,
+          2,
+          0,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For sample 1, write `last` and the sequence number of booth 1 after each line. Which lines leave them as they were?",
+    "Rules 1 and 3 differ only in the time and the sequence number that go into the id. The packing is the same.",
+    "Work out the new time and the new sequence number first. Return `-w` before you store anything, and store both only when an id goes out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep the time of every id a booth gave. The largest is `last`, and how often it occurs says which sequence number is next."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(1)",
+      "summary": "Remember one time and one sequence number, never let that time go back, and store nothing when no id goes out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An id maker's clock steps back a little. What must it not do?",
+    "back": "It must not use the earlier time again. It goes on with the last time and the next sequence number, or refuses until the clock has caught up."
+  },
+  "related": [
+    "hld-parcel-id-from-bits",
+    "hld-darshan-token-blocks",
+    "hld-milk-slip-shard-ids"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toll id jab ghadi peeche jaaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `epoch booth_bits seq_bits slip` hai. Baaki har line `<booth> <now>` hai: is booth par ek gaadi, aur is booth ki apni ghadi ka samay.",
+      "output_format": "Har gaadi ke liye ek line: id, ya `wait w` jab `make` ne `-w` lautaya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `0 ≤ epoch ≤ now ≤ 2 * 10^12`\n- `1 ≤ booth_bits ≤ 8`, `1 ≤ seq_bits ≤ 10`\n- `0 ≤ booth < 2^booth_bits`\n- `0 ≤ slip ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek gaadi hamesha hoti hai.",
+        "ties": "Gaadiyan lines ke kram me aati hain; har booth ki apni ghadi aur apni yaad hai."
+      },
+      "hints": [
+        "Sample 1 me har line ke baad booth 1 ka `last` aur sequence number likho. Kaunsi lines unhe waisa hi chhodti hain?",
+        "Niyam 1 aur 3 me sirf id me jaane wala samay aur sequence number alag hai. Packing wahi hai.",
+        "Pehle naya samay aur naya sequence number nikaalo. Kuch bhi store karne se pehle `-w` lautao, aur dono ko tabhi store karo jab id bahar jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Booth ki di hui har id ka samay rakho. Sabse bada samay `last` hai, aur wo kitni baar aaya hai isse agla sequence number milta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek samay aur ek sequence number yaad rakho, us samay ko kabhi peeche mat jaane do, aur id na nikle to kuch store mat karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Samay 10 par sirf 2 ids ban sakti hain, isliye teesri gaadi ko 1 rukna padta hai. 9 par ghadi 1 peeche hai, `last` ab bhi 10 hai aur bhara hua: 10 + 1 - 9 = 2. Samay 11 par id 46 milti hai. Uske baad ghadi 9 dikhati hai, yaani 2 peeche: id 47 me samay 11 hai. 8 par wo 3 peeche hai, `slip` se zyada: 11 - 8 = 3. Booth 0 ki apni yaad hai."
+            },
+            {
+              "explanation": "118 par id me samay 120 hi rehta hai. 114 par ghadi 6 peeche hai aur booth mana karta hai, par use 120 aur sequence 1 ab bhi yaad hai, isliye agli id 334 hai. 125 aane ke baad id me samay 125 hi rehta hai, jab tak ghadi usse aage na jaaye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Id banane wale ki ghadi thodi peeche jaati hai. Use kya nahi karna chahiye?",
+        "back": "Pehle wala samay dobara nahi lena chahiye. Wo aakhri samay aur agle sequence number se chalta rahe, ya ghadi ke wapas pahunchne tak mana kare."
+      }
+    }
+  }
+}

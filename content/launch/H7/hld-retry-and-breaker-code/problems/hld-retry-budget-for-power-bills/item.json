@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-retry-budget-for-power-bills",
+  "version": 1,
+  "title": "A Budget for Power Bill Retries",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "retry",
+      "failure"
+    ],
+    "patterns": [
+      "retry-budget",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a retry budget, a cap on the share of retries.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Retry and circuit breaker in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `percent spare window`. Every other line is `pay <now> <name>`, a new payment, or `fail <now> <name>`, the last call of this payment has failed.",
+  "output_format": "For each `fail`, a line with the payment's name and `retry` or `stop`. A `fail` of a payment that was already stopped is skipped by the program and prints nothing.",
+  "constraints": "- `3 ≤ q ≤ 5001`\n- `1 ≤ percent ≤ 100`, `0 ≤ spare ≤ 20`, `1 ≤ window ≤ 1000`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 5001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "spare",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one failed payment.",
+    "ties": "Lines with the same time happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-day.py"
+      },
+      "expect": "WA",
+      "why": "Never forgets old first calls, so a quiet morning full of good calls pays for a storm of retries at noon."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-earn-retries.py"
+      },
+      "expect": "WA",
+      "why": "Counts each retry as a call too, so the retries themselves make the budget larger while the bank is down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-ones-count.py"
+      },
+      "expect": "WA",
+      "why": "Counts the refused retries as well, so after a burst of failures nobody gets a retry though none was sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-one-second-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Still counts an event that is exactly `window` seconds old."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n50 1 10\npay 0 a\npay 0 b\npay 1 c\npay 1 d\nfail 2 a\nfail 2 b\nfail 3 c\npay 3 e\nfail 10 e\nfail 12 d\n",
+          "expected": "a retry\nb retry\nc stop\ne stop\nd retry\n",
+          "explanation": "At 2 and 3 there are 4 first calls, so 2 retries are allowed: `a` and `b` use them up. At 10 the calls of 0 are too old: 3 calls allow 1 retry, and 2 still count. At 12 the retries of 2 are too old, and `spare` allows 1."
+        },
+        {
+          "input": "12\n50 0 20\npay 0 p\nfail 1 p\npay 2 q\nfail 3 p\nfail 3 q\nfail 5 q\npay 6 r\npay 6 s\nfail 7 r\nfail 8 r\nfail 9 s\n",
+          "expected": "p stop\nq retry\nq stop\nr retry\nr stop\ns stop\n",
+          "explanation": "Half of 1 call is 0 after rounding down, so `p` stops, and its next `fail` is skipped. With 2 calls 1 retry is allowed, and `q` uses it. With 4 calls it is 2 in all: only 1 more, for `r`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n100 0 1\npay 5 a\nfail 5 a\n",
+          "note": "one payment, nothing to spare"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n100 0 7\npay 0 a\npay 0 b\nfail 6 a\nfail 7 b\nfail 7 a\n",
+          "note": "a first call one second before it is too old, and exactly when it is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n50 1 5\npay 0 a\npay 0 b\npay 1 c\npay 1 d\npay 2 e\npay 2 f\nfail 20 a\nfail 20 b\nfail 24 c\nfail 25 d\n",
+          "note": "a quiet time after a busy one: only the spare is left"
+        },
+        {
+          "input": "13\n10 1 5\npay 0 a\npay 0 b\npay 0 c\npay 0 d\npay 1 e\nfail 1 a\nfail 2 b\nfail 3 c\nfail 4 d\nfail 6 e\nfail 6 a\nfail 11 a\n",
+          "note": "many are refused, but none of them uses the budget"
+        },
+        {
+          "input": "12\n60 0 100\npay 0 a\npay 0 b\npay 0 c\npay 0 d\npay 0 e\nfail 1 a\nfail 2 a\nfail 3 a\nfail 4 b\nfail 5 a\npay 6 f\n",
+          "note": "one payment that fails again and again uses up the budget of all"
+        },
+        {
+          "input": "14\n50 2 50\npay 0 a\nfail 0 a\nfail 0 a\nfail 0 a\npay 1 b\npay 1 c\npay 1 d\npay 1 e\nfail 1 b\npay 2 f\nfail 2 c\nfail 2 c\nfail 2 d\n",
+          "note": "the spare is larger than the share, then the share is larger"
+        },
+        {
+          "input": "9\n33 0 1000\npay 0 a\npay 0 b\npay 0 c\nfail 0 a\npay 1 d\nfail 1 b\nfail 1 c\nfail 1 d\n",
+          "note": "the share is just below and then exactly a whole number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          50,
+          0,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          1,
+          10,
+          "storm"
+        ],
+        [
+          3,
+          40,
+          100,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          50,
+          34,
+          2,
+          8,
+          "storm"
+        ],
+        [
+          5,
+          50,
+          60,
+          1,
+          5,
+          "slow"
+        ],
+        [
+          6,
+          60,
+          10,
+          0,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          5000,
+          10,
+          5,
+          300,
+          "mix"
+        ],
+        [
+          8,
+          5000,
+          25,
+          0,
+          1000,
+          "storm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          3000,
+          30,
+          1,
+          20,
+          "storm"
+        ],
+        [
+          10,
+          3000,
+          50,
+          3,
+          9,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each `fail` of sample 1, write down the first calls and the retries of the last 10 seconds. What is allowed?",
+    "First calls and retries are two separate histories. Both grow old, and what is too old will never count again.",
+    "Keep the times in two queues. When asked, drop the old times from the front of both, then compare their lengths."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per question",
+      "space": "O(q)",
+      "summary": "Write down every event of the day, and for each question count again which of them are young enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, on average",
+      "space": "O(events in the window)",
+      "summary": "Two queues of times, one for first calls and one for retries. Old times leave at the front, and the lengths are the two counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a retry budget limit that a limit for each call does not?",
+    "back": "The share of retries in the whole traffic. With 3 tries for each call an ill service gets 3 times the load; with a budget of 10% it gets at most 1.1 times."
+  },
+  "related": [
+    "hld-retry-with-backoff",
+    "hld-breaker-for-sms-gateway"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli bill ke retries ka budget",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `percent spare window` hai. Baaki har line `pay <now> <name>` hai, yaani nayi payment, ya `fail <now> <name>`, yaani is payment ki aakhri call fail hui.",
+      "output_format": "Har `fail` ke liye ek line: payment ka naam aur `retry` ya `stop`. Jo payment pehle hi stop ho chuki hai uske `fail` ko program chhod deta hai aur kuch print nahi karta.",
+      "constraints": "- `3 ≤ q ≤ 5001`\n- `1 ≤ percent ≤ 100`, `0 ≤ spare ≤ 20`, `1 ≤ window ≤ 1000`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek fail hui payment hamesha hoti hai.",
+        "ties": "Ek hi samay wali lines diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Sample 1 ke har `fail` ke liye pichhle 10 seconds ki first calls aur retries likho. Kitna allowed hai?",
+        "First calls aur retries ki history alag alag hai. Dono purani hoti hain, aur jo zyada purana hua wo phir kabhi nahi gina jaata.",
+        "Samay ko alag alag queues me rakho. Poochne par dono ke aage se purane samay hatao, phir lambai milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Din ki har baat likh lo, aur har sawaal par phir se gino ki unme se kaunsi abhi nayi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Samay ki alag alag queues, ek first calls ki aur ek retries ki. Purane samay aage se nikalte hain, aur lambai hi ginti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 aur 3 par 4 first calls hain, isliye 2 retries allowed: `a` aur `b` unhe kharch karte hain. 10 par 0 wali calls purani ho gayi: 3 calls se 1 retry allowed, aur 2 abhi ginti me hain. 12 par 2 wale retries purane hain, aur `spare` 1 ki ijaazat deta hai."
+            },
+            {
+              "explanation": "1 call ka aadha neeche round karke 0 hai, isliye `p` stop, aur uska agla `fail` chhoda jaata hai. 2 calls par 1 retry allowed hai, wo `q` leta hai. 4 calls par kul 2 allowed hain: bas 1 aur bacha hai, jo `r` leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Retry budget kya rokta hai jo har call ki apni limit nahi rokti?",
+        "back": "Poore traffic me retries ka hissa. Har call par 3 koshish ho to bimaar service par 3 guna load aata hai; 10% ke budget me zyada se zyada 1.1 guna."
+      }
+    }
+  }
+}

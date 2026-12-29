@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-tiffin-route-limit-adapts",
+  "version": 1,
+  "title": "A Limit That Follows the Delay",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "rate-limiting",
+      "overload"
+    ],
+    "patterns": [
+      "adaptive-concurrency",
+      "additive-increase"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of raising a limit slowly and cutting it quickly.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Rate limits and shedding in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `low high target keep`. Every other line is `ask <now> <name>`, a call that wants to go out, or `back <now> <name>`, the answer to a call asked before. `now` is in seconds and never goes back.",
+  "output_format": "For each `ask`, a line with the name and `sent` or `refused`. The program skips the `back` of a refused call, and a `back` prints nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ low ≤ high ≤ 200`, `1 ≤ target ≤ 1000`, `10 ≤ keep ≤ 95`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 10,
+      "max": 95
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one `ask`.",
+    "ties": "Several lines may have the same time; they happen in the order given, and before or after a cut means that order too. Every call has a name of its own."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-for-every-slow-answer.py"
+      },
+      "expect": "WA",
+      "why": "Cuts once for each slow answer of the same crowd, so one short trouble throws the limit down to the bottom."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-while-idle.py"
+      },
+      "expect": "WA",
+      "why": "Counts quick answers also when hardly any call is open, so the limit climbs at night and is far too high when the crowd comes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-answers-keep-place.py"
+      },
+      "expect": "WA",
+      "why": "Skips an answer from before the cut without freeing its place, so places are lost for ever and in the end nothing goes out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-at-each-quick-answer.py"
+      },
+      "expect": "WA",
+      "why": "Raises the limit at every quick answer, so it doubles in a moment and floods the server before the first slow answer is back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n2 4 10 50\nask 0 a\nask 0 b\nask 1 c\nback 5 a\nback 6 b\nask 7 d\nask 7 e\nask 7 f\nask 7 g\nback 20 d\nback 21 e\nask 22 h\nask 22 i\n",
+          "expected": "a sent\nb sent\nc refused\nd sent\ne sent\nf sent\ng refused\nh sent\ni refused\n",
+          "explanation": "`a` and `b` come back quickly while the app is busy: 2 good answers at `limit` 2, so it grows to 3. `d` takes 13, more than 10: a cut to 2. `e` was started before that cut, so it only frees its place. `f` is still open, so `h` fits and `i` does not."
+        },
+        {
+          "input": "25\n1 5 4 70\nask 0 a\nback 1 a\nask 2 b\nask 2 c\nback 3 b\nback 3 c\nask 4 d\nask 4 e\nask 4 f\nback 5 d\nback 5 e\nback 5 f\nask 6 g\nback 7 g\nask 8 h\nask 8 i\nask 8 j\nask 8 k\nback 20 h\nback 20 i\nback 20 j\nask 21 l\nask 21 m\nask 21 n\n",
+          "expected": "a sent\nb sent\nc sent\nd sent\ne sent\nf sent\ng sent\nh sent\ni sent\nj sent\nk refused\nl sent\nm sent\nn refused\n",
+          "explanation": "After `c` the limit is 3. `d` and `e` are good answers, but at `f` and at `g` only 1 call is open and 2 × 1 is less than 3, so the count stays 2 and `k` is refused. `h` is slow: 3 × 70 // 100 = 2. `i` and `j` are slow too, but from before the cut, so the limit stays 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1 10\nask 0 a\n",
+          "note": "one call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n1 3 5 50\nask 0 a\nback 5 a\nask 5 b\nask 5 c\nask 5 d\nback 11 b\nask 11 e\nback 11 c\nask 11 f\nask 11 g\nback 16 f\n",
+          "note": "exactly the target is quick, one second more is slow"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n2 2 3 50\nask 0 a\nask 0 b\nback 1 a\nback 1 b\nask 1 c\nask 1 d\nask 1 e\nback 9 c\nask 9 f\n",
+          "note": "low and high are the same: the limit never moves"
+        },
+        {
+          "input": "13\n2 5 4 50\nask 0 a\nask 1 b\nback 5 a\nback 5 b\nask 6 c\nback 7 c\nask 7 d\nask 7 e\nback 8 d\nask 8 f\nask 8 g\nask 8 h\n",
+          "note": "a cut at the bottom is a cut too: the old quick answer counts for nothing"
+        },
+        {
+          "input": "14\n4 8 3 50\nask 0 a\nask 0 b\nask 0 c\nask 0 d\nback 1 a\nback 1 b\nask 1 e\nask 1 f\nback 2 c\nback 2 d\nask 2 g\nask 2 h\nask 2 i\n",
+          "note": "more open calls than the limit after a cut"
+        },
+        {
+          "input": "29\n1 6 2 60\nask 0 a\nback 1 a\nask 1 b\nask 1 c\nback 2 b\nback 2 c\nask 2 d\nask 2 e\nask 2 f\nback 3 d\nask 3 g\nback 3 e\nask 3 h\nback 3 f\nask 4 i\nask 4 j\nask 4 k\nback 9 g\nback 9 h\nback 9 i\nback 9 j\nask 10 l\nask 10 m\nask 10 n\nask 10 o\nback 11 l\nback 11 m\nask 11 p\n",
+          "note": "a crowd of slow answers is one cut"
+        },
+        {
+          "input": "14\n1 9 5 50\nask 0 a\nback 1 a\nask 1 b\nback 2 b\nask 2 c\nback 3 c\nask 3 d\nback 4 d\nask 4 e\nback 5 e\nask 5 f\nask 5 g\nask 5 h\n",
+          "note": "one call at a time never raises the limit above 2"
+        },
+        {
+          "input": "13\n2 6 4 50\nask 0 a\nask 3 b\nback 6 a\nask 6 c\nback 7 b\nback 7 c\nask 7 d\nask 7 e\nask 7 f\nback 8 d\nask 8 g\nask 8 h\n",
+          "note": "the last answer starts before the cut but is quick"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          5,
+          4,
+          50,
+          "waves"
+        ],
+        [
+          2,
+          50,
+          2,
+          6,
+          5,
+          60,
+          "climb"
+        ],
+        [
+          3,
+          60,
+          1,
+          8,
+          3,
+          70,
+          "climb"
+        ],
+        [
+          4,
+          60,
+          2,
+          9,
+          6,
+          80,
+          "waves"
+        ],
+        [
+          5,
+          80,
+          1,
+          6,
+          4,
+          50,
+          "climb"
+        ],
+        [
+          6,
+          80,
+          3,
+          9,
+          5,
+          75,
+          "waves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          1,
+          60,
+          20,
+          70,
+          "climb"
+        ],
+        [
+          8,
+          2000,
+          4,
+          200,
+          8,
+          90,
+          "climb"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1200,
+          1,
+          30,
+          10,
+          50,
+          "waves"
+        ],
+        [
+          10,
+          1200,
+          2,
+          40,
+          6,
+          85,
+          "climb"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When the server slows down, all the calls open at that moment come back slow. How many cuts should this one trouble cause?",
+    "A token can carry news from the start of a call to its end. Which single number tells you whether a cut came in between?",
+    "Number the cuts and give the present number, from 1, as the token. In `done`, first free the place, and only then compare the token."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Write down every start and every answer, and before each start play the whole day again to find the limit and the open calls."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(1)",
+      "summary": "4 numbers: the limit, the open calls, the good answers and the number of the present round. A cut starts a new round, and the round is the token."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How should an adaptive limit move, and what must it ignore?",
+    "back": "Up by 1 after a full round of quick answers, down by a share at a slow one. It ignores answers to calls started before the last cut, and quick answers while the app is not busy."
+  },
+  "related": [
+    "hld-shed-load-at-hospital-desk",
+    "hld-one-limit-many-bill-servers",
+    "hld-bucket-for-exam-results"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Limit jo response time dekh kar badle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `low high target keep` hai. Baaki har line `ask <now> <name>` hai, yaani ek call jaana chahti hai, ya `back <now> <name>`, yaani pehle poochi gayi call ka jawab. `now` seconds me hai aur kabhi peeche nahi jaata.",
+      "output_format": "Har `ask` ke liye ek line: naam aur `sent` ya `refused`. Mana ki gayi call ke `back` ko program chhod deta hai, aur `back` kuch print nahi karta.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ low ≤ high ≤ 200`, `1 ≤ target ≤ 1000`, `10 ≤ keep ≤ 95`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `ask` hamesha hota hai.",
+        "ties": "Kai lines ka samay ek ho sakta hai; unhe usi order me lo jisme wo di gayi hain; cut se pehle ya baad bhi isi order se tay hota hai. Har call ka naam alag hota hai."
+      },
+      "hints": [
+        "Server dheema padta hai to us samay open saari calls dheemi lautti hain. Is ek pareshani se kitne cuts hone chahiye?",
+        "Token call ke start se uske ant tak khabar le jaa sakta hai. Kaunsa akela number batata hai ki beech me cut hua ya nahi?",
+        "Cuts ko number do aur abhi ka number, 1 se shuru, token banao. `done` me pehle jagah khaali karo, tabhi token ki tulna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start aur har jawab likho, aur har start se pehle poora din phir chala kar limit aur open calls nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "4 numbers: limit, open calls, achhe jawab aur abhi ke round ka number. Cut naya round shuru karta hai, aur round hi token hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` aur `b` jaldi laute jab app busy tha: `limit` 2 par 2 achhe jawab, isliye wo 3 hoti hai. `d` ko 13 seconds lage, 10 se zyada: cut, ab 2. `e` us cut se pehle start hui thi, isliye wo sirf apni jagah khaali karti hai. `f` abhi open hai, isliye `h` aati hai aur `i` nahi."
+            },
+            {
+              "explanation": "`c` ke baad limit 3 hai. `d` aur `e` achhe jawab hain, par `f` aur `g` par sirf 1 call open hai aur 2 × 1, 3 se kam hai, isliye ginti 2 rehti hai aur `k` mana hoti hai. `h` dheemi hai: 3 × 70 // 100 = 2. `i` aur `j` bhi dheemi hain, par cut se pehle ki, isliye limit 2 rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Adaptive limit kaise badalni chahiye, aur kya anadekha karna chahiye?",
+        "back": "Jaldi jawabon ke poore round ke baad 1 upar, dheeme jawab par ek hisse se neeche. Aakhri cut se pehle start hui calls ke jawab, aur app busy na ho tab ke jaldi jawab chhod do."
+      }
+    }
+  }
+}

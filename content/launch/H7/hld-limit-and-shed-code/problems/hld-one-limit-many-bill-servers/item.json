@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-one-limit-many-bill-servers",
+  "version": 1,
+  "title": "One Bank Limit for Many Servers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "rate-limiting",
+      "coordination"
+    ],
+    "patterns": [
+      "distributed-rate-limit",
+      "quota-sharing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the known idea of sharing one quota among servers that meet from time to time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Rate limits and shedding in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `n limit window`. Every other line is `pay <now> <number>`, a payment that comes to that server, or `sync <now> <number> <number> ...`, a sync among those servers, smallest number first.",
+  "output_format": "For each `pay`, a line with the server's number and `sent` or `refused`. A `sync` prints nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `2 ≤ n ≤ 20`, `1 ≤ limit ≤ 1000`, `1 ≤ window ≤ 3600`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings, but a file with only syncs prints nothing.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-the-whole-limit.py"
+      },
+      "expect": "WA",
+      "why": "Shares the full first passes again at each sync instead of the unused ones, so the bank gets more than the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-leftover.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the passes that the division leaves over, so a few payments the bank would take are refused after every sync."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-need-counts-only-sent.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the payments it sent, so the server that had to refuse most looks as if it needed little."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-report-ignores-new-window.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the clock when it reports, so a sync at the start of a window shares the passes of the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-need-never-starts-anew.py"
+      },
+      "expect": "WA",
+      "why": "Keeps counting payments from before the last sync, so passes go to a server whose crowd left long ago."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2 6 60\npay 1 0\npay 1 0\npay 2 0\npay 2 0\npay 5 1\nsync 10 0 1\npay 11 0\npay 11 0\npay 12 1\npay 60 1\n",
+          "expected": "0 sent\n0 sent\n0 sent\n0 refused\n1 sent\n0 sent\n0 sent\n1 refused\n1 sent\n",
+          "explanation": "Each server starts with 3 passes. At the sync server 0 has 0 passes and need 5, server 1 has 2 passes and need 2. The pool is 2: server 0 gets 2 × 5 // 7 = 1, server 1 gets 0, and the 1 left over goes to server 0. At 60 a new window begins."
+        },
+        {
+          "input": "13\n3 10 30\npay 0 2\npay 0 2\npay 0 2\npay 1 2\nsync 5 1 2\npay 6 2\npay 6 2\npay 6 2\npay 7 1\npay 7 1\npay 8 0\nsync 30 0 2\n",
+          "expected": "2 sent\n2 sent\n2 sent\n2 refused\n2 sent\n2 sent\n2 refused\n1 sent\n1 refused\n0 sent\n",
+          "explanation": "The servers start with 4, 3 and 3 passes. Server 0 is absent at 5 and keeps its 4. The pool is 3 and the needs are 1 and 5: server 1 gets 0, server 2 gets 2, and the 1 left over goes to server 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 1\npay 0 0\n",
+          "note": "one payment, and the server of smallest number has the only pass"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2 2 10\npay 9 0\npay 9 0\nsync 10 0 1\npay 10 0\npay 10 0\npay 10 1\npay 19 1\npay 20 0\n",
+          "note": "the last second of a window and the first of the next, with a sync on the border"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n4 2 60\npay 0 3\nsync 1 2 3\npay 1 3\nsync 2 0 1 2 3\npay 2 3\npay 2 3\npay 3 0\n",
+          "note": "fewer passes than servers"
+        },
+        {
+          "input": "11\n2 8 60\npay 0 0\npay 0 0\npay 0 0\nsync 1 0 1\nsync 1 0 1\npay 2 1\npay 2 1\npay 2 1\npay 2 0\npay 2 0\n",
+          "note": "2 syncs in the same second: the second one shares by equal needs"
+        },
+        {
+          "input": "9\n2 2 60\npay 0 0\npay 0 1\nsync 1 0 1\npay 1 0\npay 1 1\nsync 2 0 1\npay 3 0\npay 60 0\n",
+          "note": "nothing left to share"
+        },
+        {
+          "input": "13\n2 10 60\npay 0 1\npay 0 1\npay 0 1\npay 0 1\npay 0 1\npay 0 1\npay 0 1\npay 0 1\npay 0 1\nsync 1 0 1\npay 2 0\npay 2 0\n",
+          "note": "refused payments show the need"
+        },
+        {
+          "input": "10\n3 7 5\npay 0 2\npay 1 2\npay 2 2\nsync 17 0 2\npay 17 2\npay 17 2\npay 17 2\npay 17 0\npay 41 0\n",
+          "note": "a server that sleeps through whole windows"
+        },
+        {
+          "input": "14\n4 9 60\npay 0 0\npay 0 0\npay 0 0\npay 0 3\npay 0 3\npay 0 3\nsync 1 0 1\nsync 1 2 3\npay 2 0\npay 2 0\npay 2 3\npay 2 3\npay 2 1\n",
+          "note": "2 groups that cannot reach each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          8,
+          12,
+          "talk"
+        ],
+        [
+          2,
+          40,
+          3,
+          10,
+          9,
+          "talk"
+        ],
+        [
+          3,
+          60,
+          4,
+          7,
+          15,
+          "talk"
+        ],
+        [
+          4,
+          60,
+          3,
+          12,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          13,
+          10,
+          "talk"
+        ],
+        [
+          6,
+          60,
+          2,
+          5,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          20,
+          1000,
+          3600,
+          "talk"
+        ],
+        [
+          8,
+          2000,
+          8,
+          150,
+          60,
+          "talk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          6,
+          40,
+          25,
+          "talk"
+        ],
+        [
+          10,
+          1500,
+          3,
+          100,
+          100,
+          "talk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What are the 2 facts about a server that the others need for the sharing rule? They are the report.",
+    "A new window can begin before a `pay`, but also before a sync. Which of the methods must look at the clock first?",
+    "Every server works out the shares of all from the same list and picks its own. Since all follow one rule, the shares add up to the pool."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit + n) per line",
+      "space": "O(limit + q)",
+      "summary": "One all-seeing program with a real list of passes, each with its owner. A sync lays the unused passes of those present on a table and deals them out again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per payment, O(n) per server in a sync",
+      "space": "O(1) per server",
+      "summary": "Each server keeps its window, its passes and the payments that came. A report is the pair of passes and need, and every server works out the same shares from the same list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can servers keep one shared limit without asking each other at every request?",
+    "back": "Split the limit into passes. Each server spends only its own, and a sync moves unused passes to those who need them. The sum never grows, so the limit holds even when a server is cut off."
+  },
+  "related": [
+    "hld-bucket-for-exam-results",
+    "hld-window-for-mandi-prices",
+    "hld-tiffin-route-limit-adapts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai servers par bank ki ek limit",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `n limit window` hai. Baaki har line `pay <now> <number>` hai, yaani us server par aayi payment, ya `sync <now> <number> <number> ...`, yaani un servers ka sync, sabse chhota number pehle.",
+      "output_format": "Har `pay` ke liye ek line: server ka number aur `sent` ya `refused`. `sync` kuch print nahi karta.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `2 ≤ n ≤ 20`, `1 ≤ limit ≤ 1000`, `1 ≤ window ≤ 3600`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai, par jis file me sirf syncs hon wo kuch print nahi karti.",
+        "ties": "Kai lines ka samay ek ho sakta hai; unhe usi order me lo jisme wo di gayi hain."
+      },
+      "hints": [
+        "Baantne ke niyam ke liye doosron ko ek server ki kaunsi 2 baatein chahiye? Wahi report hai.",
+        "Nayi window `pay` se pehle shuru ho sakti hai, par sync se pehle bhi. Kaunse methods ko sabse pehle ghadi dekhni hogi?",
+        "Har server usi list se sabke hisse nikaalta hai aur apna chunta hai. Sab ek hi niyam par chalte hain, isliye hisson ka jod pool ke barabar hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sab dekhne wala ek program, jisme passes ki sach ki list hai aur har pass ka maalik likha hai. Sync me maujood servers ke bache passes mez par rakhe jaate hain aur phir baante jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har server apni window, apne passes aur aayi hui payments rakhta hai. Report passes aur need ka pair hai, aur har server usi list se wahi hisse nikaalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har server 3 passes se shuru karta hai. Sync par server 0 ke paas 0 passes aur need 5 hai, server 1 ke paas 2 passes aur need 2. Pool 2 hai: server 0 ko 2 × 5 // 7 = 1 milta hai, server 1 ko 0, aur bacha hua 1 server 0 ko jaata hai. 60 par nayi window shuru hoti hai."
+            },
+            {
+              "explanation": "Servers 4, 3 aur 3 passes se shuru karte hain. 5 par server 0 maujood nahi hai aur uske 4 usi ke paas rehte hain. Pool 3 hai aur needs 1 aur 5: server 1 ko 0, server 2 ko 2, aur bacha hua 1 server 1 ko jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har request par ek doosre se pooche bina servers ek shared limit kaise rakhte hain?",
+        "back": "Limit ko passes me baanto. Har server sirf apne kharch karta hai, aur sync bache passes unhe deta hai jinhe zaroorat hai. Jod kabhi nahi badhta, isliye server kat jaaye tab bhi limit tooti nahi."
+      }
+    }
+  }
+}

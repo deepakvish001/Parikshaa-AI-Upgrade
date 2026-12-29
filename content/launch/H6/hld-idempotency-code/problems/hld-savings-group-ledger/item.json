@@ -1,0 +1,364 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-savings-group-ledger",
+  "version": 1,
+  "title": "The Savings Group's Book After a Crash",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1530,
+  "tags": {
+    "topics": [
+      "system-design",
+      "idempotency",
+      "ledger"
+    ],
+    "patterns": [
+      "double-entry-ledger",
+      "atomic-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a ledger with 2 entries for each transfer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "The same request twice",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each of them is one of these:\n\n- `move <id> <giver> <taker> <amount>`: a call of `transfer`.\n- `crash before` or `crash after`: the server will crash in the next `move`, if that calls `append`. If it does not, nothing happens and the crash is dropped. A new `crash` line replaces one still waiting.\n- `balance <name>`: a call of `balance`.",
+  "output_format": "For each `move`, its answer, or `crash`. For each `balance`, the name and the balance. At the end, from the disk: `entries`, their number, `sum`, and the sum of all their amounts.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 10^6`\n- `giver ≠ taker`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line is always printed; an empty book gives `entries 0 sum 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-each-entry.py"
+      },
+      "expect": "WA",
+      "why": "Saves the 2 entries in 2 lines, so a crash after the first takes the money from the giver and gives it to nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ids-only-in-memory.py"
+      },
+      "expect": "WA",
+      "why": "Does not read the ids back from the disk, so a repeat after a crash moves the money a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-money-before-id.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the balance before the id, so a repeat of a transfer that emptied the purse is told `short`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-is-remembered.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the id of a refused transfer as done, so a later try with enough money says `ok` and moves nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nmove t1 bank sita 500\ncrash after\nmove t2 sita gauri 500\nmove t2 sita gauri 500\nbalance sita\nbalance gauri\nmove t3 sita gauri 10\n",
+          "expected": "ok\ncrash\nok\nsita 0\ngauri 500\nshort\nentries 4 sum 0\n",
+          "explanation": "The crash comes just after the line of `t2` is saved. The new ledger finds `t2` on the disk, so the repeat is `ok` without a new line, though Sita has 0 now. For `t3` she has too little."
+        },
+        {
+          "input": "10\nmove t1 lata sita 40\nmove t2 bank lata 100\ncrash before\nmove t1 lata sita 40\nbalance lata\nmove t1 lata sita 40\nbalance lata\ncrash after\nmove t2 bank lata 100\nmove t1 lata sita 40\n",
+          "expected": "short\nok\ncrash\nlata 100\nok\nlata 60\nok\nok\nentries 4 sum 0\n",
+          "explanation": "`t1` is refused at first and may be tried again. The crash comes before its line is saved, so nothing has moved and the next try does the work. The last crash is dropped, because the repeat of `t2` appends nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbalance sita\n",
+          "note": "a question to an empty book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmove t1 bank sita 100\nmove t2 sita gauri 101\nmove t3 sita gauri 100\nbalance sita\n",
+          "note": "exactly the whole balance, and one rupee more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncrash before\nmove t1 bank sita 100\nbalance sita\nbalance bank\n",
+          "note": "a crash before the very first line"
+        },
+        {
+          "input": "5\ncrash after\nmove t1 bank sita 100\nmove t1 bank sita 100\nbalance sita\nbalance bank\n",
+          "note": "a crash after the very first line, then the repeat"
+        },
+        {
+          "input": "5\ncrash after\nmove t1 sita gauri 5\nmove t2 bank sita 5\nmove t1 sita gauri 5\nbalance gauri\n",
+          "note": "a refused transfer meets a planned crash and does not crash; the next one is safe"
+        },
+        {
+          "input": "8\nmove t1 bank sita 30\ncrash before\nmove t2 sita lata 30\ncrash after\nmove t2 sita lata 30\nmove t2 sita lata 30\nbalance lata\nbalance sita\n",
+          "note": "2 crashes in the same transfer"
+        },
+        {
+          "input": "5\nmove t1 bank sita 70\nmove t2 sita bank 20\nbalance bank\nmove t3 bank lata 1000000\nbalance bank\n",
+          "note": "the bank may owe, and gets money back"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "plain"
+        ],
+        [
+          2,
+          30,
+          "crash"
+        ],
+        [
+          3,
+          40,
+          "crash"
+        ],
+        [
+          4,
+          60,
+          "plain"
+        ],
+        [
+          5,
+          60,
+          "crash"
+        ],
+        [
+          6,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          "crash"
+        ],
+        [
+          8,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          "crash"
+        ],
+        [
+          10,
+          1500,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what is on the disk after a crash at each of the 2 points. Is the book right in both?",
+    "Could a crash ever leave one entry without the other? That depends on how many lines a transfer takes.",
+    "The saved line carries the `id`. So the disk itself can tell a new `Ledger` what has been done."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep the list of transfers that hold and add them all up for each question. Right, but each answer reads the whole book."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, O(q) after a crash",
+      "space": "O(q)",
+      "summary": "Both entries go to the disk in one line under the transfer's id. Balances and ids in memory are only a copy, built again from the disk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is a transfer in a ledger saved as one line with both entries and its id?",
+    "back": "A crash can fall between 2 saves, but not inside one. So both entries and the proof that the transfer is done appear together, or none does."
+  },
+  "related": [
+    "hld-uniform-shop-order-key",
+    "hld-milk-slips-to-dairy",
+    "hld-wedding-bookings-undone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Crash ke baad bachat group ki khaata book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line inme se ek hai:\n\n- `move <id> <giver> <taker> <amount>`: `transfer` ki ek call.\n- `crash before` ya `crash after`: server agle `move` me crash hoga, agar wo `append` call kare. Na kare, to kuch nahi hota aur ye crash hata diya jaata hai. Nayi `crash` line pehle se ruki hui line ki jagah le leti hai.\n- `balance <name>`: `balance` ki ek call.",
+      "output_format": "Har `move` ke liye uska jawab, ya `crash`. Har `balance` ke liye naam aur balance. Ant me disk ki saari entries se ek line: `entries`, unki ginti, `sum`, aur unke saare amounts ka jod.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 10^6`\n- `giver ≠ taker`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line hamesha print hoti hai; khaali book par `entries 0 sum 0` aata hai."
+      },
+      "hints": [
+        "Dono 2 jagah par crash ke baad disk par kya hai, likho. Kya book dono me sahi hai?",
+        "Kya crash kabhi ek entry ko doosri ke bina chhod sakta hai? Ye is par hai ki transfer kitni lines leta hai.",
+        "Saved line me `id` hoti hai. Isliye disk khud naye `Ledger` ko bata sakti hai ki kya ho chuka hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo transfers pakke hain unki list rakho aur har sawaal par sabko jodo. Sahi hai, par har jawab poori book padhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono entries transfer ki id ke saath ek hi line me disk par jaati hain. Memory ke balance aur ids sirf copy hain, jo disk se phir ban jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Crash `t2` ki line save hone ke theek baad aata hai. Naye ledger ko disk par `t2` mil jaata hai, isliye repeat par `ok` hai, bina nayi line ke, jabki Sita ke paas ab 0 hai. `t3` ke liye uske paas utne paise nahi hain."
+            },
+            {
+              "explanation": "`t1` ko pehli baar `short` milta hai, aur wo phir aa sakta hai. Crash uski line save hone se pehle aata hai, isliye kuch nahi hila aur agli koshish kaam karti hai. Aakhri crash hata diya jaata hai, kyunki `t2` ka repeat kuch append nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ledger me transfer ko dono entries aur id ke saath ek hi line me kyun save karte hain?",
+        "back": "Crash 2 saves ke beech aa sakta hai, par ek save ke andar nahi. Isliye dono entries aur transfer hone ka saboot saath aate hain, ya kuch bhi nahi aata."
+      }
+    }
+  }
+}

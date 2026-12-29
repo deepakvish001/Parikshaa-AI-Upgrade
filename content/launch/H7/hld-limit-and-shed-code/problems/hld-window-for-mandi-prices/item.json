@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-window-for-mandi-prices",
+  "version": 1,
+  "title": "Count Price Checks With Two Numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "rate-limiting"
+    ],
+    "patterns": [
+      "sliding-window-counter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a sliding window counter built from two fixed windows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Rate limits and shedding in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit window`. Every other line is `ask <now> <shop>` or `left <now> <shop>`.",
+  "output_format": "For each `ask`, a line with the shop and `served` or `refused`. For each `left`, a line with the shop, `left` and the number.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 1000`, `1 ≤ window ≤ 3600`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-last-window.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the present window, so a shop can send the full limit just before a border and again just after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-old-part.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the weighted old count down before comparing, so a request is served although the estimate is a fraction above the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-an-old-count.py"
+      },
+      "expect": "WA",
+      "why": "After a quiet time it still takes the last counted window as the one before, so a shop pays for requests from long ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-refused-requests.py"
+      },
+      "expect": "WA",
+      "why": "Adds refused requests to the count, so a shop that keeps trying locks itself out for the next window too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\n4 10\nask 1 asha\nask 2 asha\nleft 2 asha\nask 15 asha\nask 15 asha\nask 15 asha\nask 15 asha\nleft 15 bina\nask 20 asha\nask 20 asha\nleft 25 asha\n",
+          "expected": "asha served\nasha served\nasha left 2\nasha served\nasha served\nasha served\nasha refused\nbina left 4\nasha served\nasha refused\nasha left 1\n",
+          "explanation": "At 15 half of the window is gone, so the 2 old requests count as 1, and 3 new ones fit under 4. At 20 a new window starts: the 3 of the last window count in full, so only 1 fits. At 25 they count as 1.5; with 1 new one the estimate is 2.5 and 1 more fits."
+        },
+        {
+          "input": "9\n4 10\nask 1 om\nask 2 om\nask 3 om\nask 12 om\nask 13 om\nleft 13 om\nask 14 om\nask 35 om\n",
+          "expected": "om served\nom served\nom served\nom served\nom refused\nom left 0\nom served\nom served\n",
+          "explanation": "At 13 the estimate is 3 × 7 / 10 + 1 = 3.1, and 4.1 is more than 4. At 14 it is 2.8, and 3.8 fits. At 35 the window just before had no requests, so the estimate is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\nask 0 a\n",
+          "note": "one request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 5\nask 4 a\nask 5 a\nask 9 a\nleft 9 a\nask 10 a\n",
+          "note": "the last second of a window, the first of the next, and the end of that one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n3 60\nask 58 a\nask 59 a\nask 59 a\nask 60 a\nask 61 a\nask 79 a\nask 80 a\nask 81 a\n",
+          "note": "the full limit on both sides of a border"
+        },
+        {
+          "input": "7\n2 7\nask 6 a\nask 6 a\nask 10 a\nask 11 a\nleft 11 a\nask 13 a\n",
+          "note": "a fraction just above the limit"
+        },
+        {
+          "input": "7\n2 10\nask 5 a\nask 9 a\nleft 10 a\nleft 20 a\nask 20 a\nask 20 a\n",
+          "note": "one whole window without requests wipes the slate"
+        },
+        {
+          "input": "9\n1 10\nask 0 a\nask 1 a\nask 2 a\nask 3 a\nask 11 a\nask 20 a\nask 21 a\nleft 29 a\n",
+          "note": "refused requests leave no trace"
+        },
+        {
+          "input": "8\n3 10\nask 2 a\nleft 12 a\nleft 12 a\nask 12 a\nleft 25 a\nleft 25 a\nask 25 a\n",
+          "note": "left asks a question and changes nothing, also across a border"
+        },
+        {
+          "input": "7\n2 1\nask 0 a\nask 0 a\nask 0 a\nask 1 a\nask 2 a\nleft 3 a\n",
+          "note": "windows of one second"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          10,
+          2,
+          "crowd"
+        ],
+        [
+          2,
+          40,
+          4,
+          7,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          2,
+          5,
+          2,
+          "gaps"
+        ],
+        [
+          4,
+          60,
+          5,
+          13,
+          1,
+          "crowd"
+        ],
+        [
+          5,
+          60,
+          3,
+          4,
+          3,
+          "gaps"
+        ],
+        [
+          6,
+          60,
+          6,
+          30,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          40,
+          600,
+          6,
+          "crowd"
+        ],
+        [
+          8,
+          2000,
+          1000,
+          3600,
+          1,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          9,
+          97,
+          2,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          3,
+          11,
+          2,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The number of the present window is `now // window`. What must happen to the 2 counts of a shop when that number has grown by 1, and when it has grown by more?",
+    "Write the rule for `ask` with everything multiplied by `window`. No division is left.",
+    "For `left`, take `limit * window` minus the weighted old part and the present part. How many whole requests, each worth `window`, fit in what remains?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep the time of every served request, count the 2 windows anew at each call with exact fractions, and find `left` by adding requests while they fit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(shops)",
+      "summary": "A window number and 2 counts for each shop. The counts move on when the shop calls, and all comparisons are multiplied by the window's length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a sliding window counter work with 2 counts?",
+    "back": "Count served requests in the present fixed window and the one before. The estimate is the old count × the share of the old window still in view, plus the present count. Multiply by the window to stay in whole numbers."
+  },
+  "related": [
+    "hld-bucket-for-exam-results",
+    "hld-one-limit-many-bill-servers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhaav ki requests 2 numbers se gino",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit window` hai. Baaki har line `ask <now> <shop>` ya `left <now> <shop>` hai.",
+      "output_format": "Har `ask` ke liye ek line: shop aur `served` ya `refused`. Har `left` ke liye ek line: shop, `left` aur number.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 1000`, `1 ≤ window ≤ 3600`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Kai lines ka samay ek ho sakta hai; unhe usi order me lo jisme wo di gayi hain."
+      },
+      "hints": [
+        "Abhi ki window ka number `now // window` hai. Ye number 1 badhe to shop ke 2 counts ka kya hona chahiye, aur usse zyada badhe to?",
+        "`ask` ka niyam likho jisme sab kuch `window` se multiply ho. Koi division nahi bachta.",
+        "`left` ke liye `limit * window` me se purana weighted hissa aur abhi ka hissa ghatao. Jo bacha usme kitni poori requests aati hain, jab har ek `window` ke barabar hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har serve hui request ka samay rakho, har call par 2 windows ko exact fractions ke saath naye sire se gino, aur `left` ke liye requests tab tak jodo jab tak wo aati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shop ka ek window number aur 2 counts. Shop ke call karne par counts aage badhte hain, aur saari tulna window ki lambai se multiply karke hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "15 par aadhi window beet chuki hai, isliye 2 purani requests 1 gini jaati hain, aur 4 ke andar 3 nayi aati hain. 20 par nayi window shuru hoti hai: pichhli window ki 3 poori gini jaati hain, isliye sirf 1 aati hai. 25 par wo 1.5 gini jaati hain; 1 nayi ke saath estimate 2.5 hai aur 1 aur aati hai."
+            },
+            {
+              "explanation": "13 par estimate 3 × 7 / 10 + 1 = 3.1 hai, aur 4.1, 4 se zyada hai. 14 par wo 2.8 hai, aur 3.8 aa jaata hai. 35 par theek pehle wali window me koi request nahi thi, isliye estimate 0 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sliding window counter 2 counts se kaise chalta hai?",
+        "back": "Abhi ki fixed window aur usse pehle wali ki serve hui requests gino. Estimate hai purana count × purani window ka jo hissa abhi dikhta hai, plus abhi ka count. Poore numbers ke liye window se multiply karo."
+      }
+    }
+  }
+}
