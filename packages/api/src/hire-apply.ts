@@ -302,7 +302,7 @@ export class HireApplications {
     const kaun = company === null ? `Parikshaa ke grievance officer, ${parikshaa.name} (${parikshaa.email}), jo ise aage bhejenge` : `${name} ke liye ${company.name} (${company.email})`;
     const en = [
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
-      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, and the messages you write in an interview.",
+      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, the messages you write in an interview, and what you answer when the company asks you about something in it.",
       "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications and, if a test takes photos of you, compare them with each other and with your photo ID, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person do all of this without AI.",
       `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
@@ -310,7 +310,7 @@ export class HireApplications {
     ];
     const hi = [
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
-      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, aur interview me likhe aapke messages.",
+      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, interview me likhe aapke messages, aur company kisi baat par aapse poochhe to aapka jawab.",
       "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, aur kisi test me aapki photo li jaaye to unhe aapas me aur aapki photo ID se mila sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki ye sab bina AI ke ek insaan kare, to box par tick karein.",
       `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,
