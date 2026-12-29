@@ -1,7 +1,9 @@
-Farida must walk from junction `1` to junction `n` of an old hill tunnel to repair a pump. Tunnels can be walked both ways. Walking a tunnel of length `len` takes `len` minutes, and her headlamp burns for all those minutes.
+You walk from junction `1` to junction `n` of a tunnel with a headlamp. **Find the smallest battery size `B` with which you can reach junction `n` within `T` minutes of walking**, or `-1` if no battery is large enough.
 
-The headlamp battery holds `B` minutes of light. It is full when she starts. Some junctions have a **charging room**; every time she reaches one, the battery is filled to `B` again, instantly. She may never walk in the dark, though the light may run out exactly as she reaches a junction with a charging room, or junction `n`.
-
-She must reach junction `n` within `T` minutes of walking. **Find the smallest `B` with which she can do it**, or `-1` if no battery is large enough. She may pass any junction or tunnel more than once.
+- Tunnels can be walked both ways. A tunnel of length `len` takes `len` minutes, and the headlamp burns for all those minutes.
+- The battery holds `B` minutes of light. It is full at the start.
+- Some junctions have a **charging room**. Every time you reach one, the battery is filled to `B` again, instantly.
+- You may never walk in the dark. The light may run out exactly as you reach a junction with a charging room, or junction `n`.
+- You may pass any junction or tunnel more than once.
 
 Write the function `smallestBattery(n, rooms, tunnels, limit)` (in Python and C: `smallest_battery`) that returns this number.
