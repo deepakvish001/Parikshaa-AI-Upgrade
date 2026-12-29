@@ -117,6 +117,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "hire.messaged": "sent a candidate a message",
   "hire.resume_downloaded": "downloaded a candidate's resume",
   "interview.rescheduled": "moved an interview to another time",
+  "interview.panel_left": "took someone off an interview's panel",
   "interview.no_show": "marked an interview: the candidate did not come",
   "hire.ai_interview_sent": "sent applicants an AI interview",
   "hire.ai_interview_extended": "gave applicants more time for the AI interview",

@@ -110,7 +110,7 @@ export function InterviewPanel({ application: a, rounds }: { application: Applic
               ) : null}
               {booked !== null && room !== undefined ? (
                 <>
-                  <p className="hr-sub">With {room.panel === undefined || room.panel.length === 0 ? room.interviewer : room.panel.map((p) => p.name).join(", ")}.</p>
+                  <Holding room={room} a={a} may={may} />
                   <Suspense fallback={<p className="hr-mut">Opening the room…</p>}>
                     <LiveInterview client={client} interview={room} />
                   </Suspense>
@@ -166,6 +166,45 @@ function TheirCode({ id }: { id: string }) {
         </pre>
       )}
     </Box>
+  );
+}
+
+/** Who holds it. Whoever arranges it can take off someone who cannot, short of the last, and of one who has scored. */
+function Holding({ room, a, may }: { room: Interview; a: Application; may: boolean }) {
+  const { api } = useHire();
+  const [asked, setAsked] = useState<{ readonly userId: string; readonly name: string } | null>(null);
+  const off = useAct((userId: string) => api.takeOffPanel(a.jobId, a.id, userId), { said: "Taken off. They are told.", quiet: true, then: () => setAsked(null) });
+  const panel = room.panel ?? [];
+  if (panel.length < 2 || !may) return <p className="hr-sub">With {panel.length === 0 ? room.interviewer : panel.map((p) => p.name).join(", ")}.</p>;
+  return (
+    <>
+      <ul className="hr-pills" aria-label="Who holds it">
+        {panel.map((p) => (
+          <li key={p.userId} className="hr-tag">
+            {p.name}
+            {p.scored ? ", scored" : <IconBtn label={`Take ${p.name} off the panel`} icon={X} onClick={() => setAsked(p)} />}
+          </li>
+        ))}
+      </ul>
+      {asked === null ? null : (
+        <Ask
+          title={`Take ${asked.name} off the panel?`}
+          onClose={() => (setAsked(null), off.reset())}
+          foot={
+            <>
+              <span className="hr-grow" />
+              <Btn onClick={() => (setAsked(null), off.reset())}>Cancel</Btn>
+              <Btn kind="main" busy={off.isPending} onClick={() => off.mutate(asked.userId)}>
+                Take them off
+              </Btn>
+            </>
+          }
+        >
+          <p className="hr-sub">The interview goes on with the others, and closes once they have all scored. {asked.name} gets a mail, and it leaves their calendar.</p>
+          {off.error === null ? null : <Note tone="bad">{wordsOf(off.error)}</Note>}
+        </Ask>
+      )}
+    </>
   );
 }
 

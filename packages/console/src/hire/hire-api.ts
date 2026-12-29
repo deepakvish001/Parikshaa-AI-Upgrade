@@ -623,6 +623,10 @@ export class HireApi {
   async cancelInterview(jobId: string, applicationId: string): Promise<void> {
     await this.#send("DELETE", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview`);
   }
+  /** Someone on the panel cannot hold it: it goes on with the others. */
+  async takeOffPanel(jobId: string, applicationId: string, userId: string): Promise<void> {
+    await this.#send("DELETE", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview/panel/${at(userId)}`);
+  }
   async offerTimes(jobId: string, applicationId: string, input: InterviewHow & { readonly slots: readonly string[] }): Promise<void> {
     await this.#send("POST", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview/offer`, input);
   }

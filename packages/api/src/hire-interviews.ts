@@ -18,7 +18,7 @@ import {
 import { redactResume, type AiInterviewListener, type AiInterviewService, type RoomView as AiRoomView } from "./ai-interview.js";
 import { HireRefused } from "./hire.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
-import { LANGUAGES, type InterviewListener, type InterviewService, type RoomView } from "./interviews.js";
+import { HAS_SCORED, LANGUAGES, LAST_ON_PANEL, NOT_ON_PANEL, type InterviewListener, type InterviewService, type RoomView } from "./interviews.js";
 import { AttemptError, Forbidden } from "./service.js";
 import { takesInterviewsOf } from "./interview-reach.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -421,6 +421,19 @@ export class HireInterviews {
     const { standing } = await this.#arranging(actor, jobId, applicationId, {});
     if (standing === null) throw new HireRefused("conflict", "There is no interview booked", ["not_scheduled"]);
     await HireInterviews.#booking(() => this.#o.live.noShow(actor, standing.id));
+  }
+
+  /** Someone on the panel cannot hold it after all: it goes on with the others. */
+  async takeOffPanel(actor: Actor, jobId: string, applicationId: string, userId: string): Promise<void> {
+    const { standing } = await this.#arranging(actor, jobId, applicationId, {});
+    if (standing === null) throw new HireRefused("conflict", "There is no interview booked", ["not_scheduled"]);
+    const said: Readonly<Record<string, string>> = { [NOT_ON_PANEL]: "not_on_panel", [LAST_ON_PANEL]: "last_on_panel", [HAS_SCORED]: "scored" };
+    try {
+      await this.#o.live.takeOffPanel(actor, standing.id, userId);
+    } catch (error) {
+      if (error instanceof AttemptError && error.code === "invalid_state") throw new HireRefused("conflict", error.message, [said[error.message] ?? "not_scheduled"]);
+      throw error;
+    }
   }
 
   /** Call off the interview booked, or take back the times offered. */
