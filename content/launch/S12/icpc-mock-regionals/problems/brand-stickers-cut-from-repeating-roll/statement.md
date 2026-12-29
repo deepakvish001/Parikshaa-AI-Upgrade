@@ -1,7 +1,8 @@
-A bicycle shop has a printed roll. It shows the word `s` again and again with no gap: `s s s ...`. The shop looks at only the first `N` letters of the roll.
+**Count how many stickers are cut: non-overlapping copies of the word `t`, taken from the left, in the first `N` letters of the repeated word `s`.**
 
-A worker reads these letters from the left. As soon as a complete copy of the word `t` appears among letters not yet used, she cuts it out as one sticker. She then goes on **from the letter right after the cut**, so two stickers never share a letter.
-
-**How many stickers does she cut?**
+- A roll shows the word `s` again and again with no gap: `s s s ...`.
+- Only the first `N` letters are looked at.
+- You read them from the left. As soon as a complete copy of `t` appears among letters not yet used, it is cut out as one sticker.
+- You then go on **from the letter right after the cut**, so two stickers never share a letter.
 
 Write the function `countCuts(s, t, N)` (in Python and C: `count_cuts`) that returns the number.
