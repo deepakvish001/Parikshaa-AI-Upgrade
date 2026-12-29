@@ -1,4 +1,4 @@
-At a temple, families wait in one line for prasad. Sometimes the counter window moves to the other end, and the line **turns around**: the last person is now first. The line starts empty. **Write the class `TicketLine` that runs these commands**, one output line each.
+Write the class `TicketLine`, a queue of families that can be turned around. It starts empty. When the line **turns around**, the last person is first. Each command prints one line.
 
 - `JOIN name k`: `k` people of family `name` join at the back. If the person at the back is already of family `name`, they make one group with the newcomers. Print the number of people now in line.
 - `SERVE k`: serve `k` people from the front, one after another. Print the family name of the **last** person served. If fewer than `k` people are in line, print `NOT ENOUGH` and change nothing.

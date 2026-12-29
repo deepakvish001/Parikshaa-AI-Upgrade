@@ -1,6 +1,6 @@
-A track inspector walks along a railway line and checks posts. Every post has an integer number. Posts before the main junction have negative numbers. At night he has the list `posts` of all posts he checked, in increasing order, with no number twice.
+Write a sorted list of different numbers as a short log of ranges. The list `posts` holds integers in increasing order, with no number twice. Some may be negative.
 
-He wants a short log. A **run** is a group of numbers in the list that go up by exactly 1 each time, and it cannot be made longer. A run with two or more numbers is written as `first..last`, for example `4..7`. A number that stands alone is written by itself, for example `9`.
+A **run** is a group of numbers in the list that go up by exactly 1 each time, and it cannot be made longer. A run with two or more numbers is written as `first..last`, for example `4..7`. A number that stands alone is written by itself, for example `9`.
 
 **Return the shortest such log: all the runs, from the smallest numbers to the largest.**
 

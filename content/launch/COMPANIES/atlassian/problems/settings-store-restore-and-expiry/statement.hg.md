@@ -1,10 +1,10 @@
-Ek app settings rakhta hai: har key ek number hai jiski ek value hai. Wo `q` commands chalata hai, number `1` se `q` tak. **State** stored settings ka set hai; command 1 se pehle wo khali hai. State `i` matlab command `i` ke theek baad wali state, aur state `0` khali state hai.
+Aisa key-value store chalao jisme values expire hoti hain aur koi bhi purani state wapas laayi ja sakti hai. `q` commands hain, `1` se `q`. **State** stored settings ka set hai; command 1 se pehle khaali. State `i` matlab command `i` ke theek baad wali, aur state `0` khaali.
 
-- `SET k v t`: command `i` key `k` ke liye value `v` rakhta hai, purani value hata kar. Wo command `i` se `i + t - 1` tak **alive** hai, aur command `i + t` se expired.
-- `RESTORE x`: state theek state `x` ban jati hai, jahan `x < i`.
-- `GET k`: agar key `k` stored hai aur abhi alive hai to uski value print karo, warna `NONE`.
-- `COUNT`: print karo ki abhi kitni keys stored aur alive hain.
+- `SET k v t`: command `i` key `k` ke liye value `v` rakhta hai, purani hata kar. Wo command `i` se `i + t - 1` tak **alive** hai, aur command `i + t` se expired.
+- `RESTORE x`: state theek state `x` ban jaati hai, jahan `x < i`.
+- `GET k`: key `k` stored aur abhi alive hai to value print karo, warna `NONE`.
+- `COUNT`: abhi kitni keys stored aur alive hain, print karo.
 
-Restore purani values **purani expiry ke saath** lata hai: time command number hai aur kabhi peeche nahi jata.
+Restore purani values **purani expiry ke saath** laata hai: time command number hai aur kabhi peeche nahi jaata.
 
 **Har `GET` aur `COUNT` ka jawab kram se print karo.** Function `runStore(commands)` likho (Python aur C me: `run_store`).

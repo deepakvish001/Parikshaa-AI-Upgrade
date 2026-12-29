@@ -1,4 +1,4 @@
-A shop's printer prints a note on a strip that is exactly `w` characters wide. It prints the dot `.` instead of a space. It takes the words in order and fills one line at a time.
+Print a note on a strip exactly `w` characters wide, splitting words and justifying lines. A dot `.` is printed instead of a space. Take the words in order and fill one line at a time.
 
 For the next word (or what is left of it):
 1. If it fits on the current line, put it there. It needs one dot before it when the line already has something.

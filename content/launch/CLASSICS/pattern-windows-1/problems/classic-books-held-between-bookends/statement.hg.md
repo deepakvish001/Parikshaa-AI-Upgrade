@@ -1,6 +1,6 @@
-Library ki ek shelf string `s` ki tarah likhi hai. Letter `b` ek kitaab hai aur `|` ek bookend.
+Shelf string ki har query range me wo kitaabein gino jinke dono taraf range ke andar bookend hai. String `s` me `b` kitaab hai aur `|` bookend.
 
-Librarian shelf ke hisse check karta hai. Ek check me sirf jagah `l` se `r` tak dekha jaata hai. Is hisse ki kitaab **held** tab hai jab uske left me kahin bookend ho **aur** right me bhi kahin bookend ho, aur dono bookends usi hisse ke andar hon.
+Ek check me sirf jagah `l` se `r` tak dekha jaata hai. Is hisse ki kitaab **held** tab hai jab uske left me kahin bookend ho **aur** right me bhi, aur dono usi hisse ke andar hon.
 
 **Har check ke liye held kitaabon ki ginti batao.**
 

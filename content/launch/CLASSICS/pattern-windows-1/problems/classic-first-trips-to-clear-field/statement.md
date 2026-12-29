@@ -1,4 +1,4 @@
-Baisakhi is near, and Harpreet's field has `n` rows of cut wheat. Row `i` has `h[i]` bundles. A tractor has a fixed list of `q` trips, and they happen **in the given order**.
+Find the smallest number of leading operations that can bring every row down to zero. A field has `n` rows of cut wheat, and row `i` has `h[i]` bundles. There is a fixed list of `q` tractor trips, which happen **in the given order**.
 
 Trip `j` passes rows `l` to `r`. From each of these rows it may pick up any number of bundles from `0` to `v`. The choice can be different for every row.
 

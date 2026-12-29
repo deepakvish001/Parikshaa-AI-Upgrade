@@ -1,6 +1,6 @@
-A branch railway starts at junction `1`. Every station has at most two lines going further out, a **left** one and a **right** one, and exactly one route joins junction `1` to any station. A line between two neighbouring stations is one **section**.
+Count the pairs of end stations that are at most `d` sections apart in a binary tree. It starts at junction `1`. Every station has at most two lines going further out, a **left** one and a **right** one, and exactly one route joins junction `1` to any station. A line between two neighbouring stations is one **section**.
 
-A **halt** is a station with no line going further out. Junction `1` is a halt only when `n = 1`. A rail inspector calls two different halts **close** when the route between them has at most `d` sections.
+A **halt** is a station with no line going further out. Junction `1` is a halt only when `n = 1`. Two different halts are **close** when the route between them has at most `d` sections.
 
 **Count the pairs of close halts.** Each pair is counted once.
 

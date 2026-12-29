@@ -1,6 +1,6 @@
-Ek railway station har aane wali train ki deri seconds me likhta hai. Kul `n` trains hain, aane ke kram me.
+Lagataar `m` numbers ki har window ke `x` sabse chhote values ka jod nikaalo. Ek station `n` trains ki deri seconds me, aane ke kram me likhta hai.
 
-Station master lagataar `m` trains ke har hisse ko score deta hai. Staff ke saath insaaf ke liye hisse ki sirf `x` **sabse chhoti** deriyan gini jaati hain, aur score unka jod hai.
+Har hisse ki sirf `x` **sabse chhoti** deriyan gini jaati hain, aur score unka jod hai.
 
 **Lagataar `m` trains ke har hisse ka score batao, pehle hisse se aakhri tak.** Barabar deri wali trains alag alag hain: har ek gini ja sakti hai.
 

@@ -1,4 +1,4 @@
-A packing shed gets `n` orders, numbered `1` to `n`. The slip of an order has some lines. Each line is `item qty`: a positive `qty` adds that many pieces of the item, a negative `qty` removes them. The same item may appear on many lines.
+Group orders with exactly the same final items and quantities. There are `n` orders, `1` to `n`. An order has some lines, each `item qty`: a positive `qty` adds that many pieces, a negative `qty` removes them. The same item may appear on many lines.
 
 The **final quantity** of an item is the sum of its lines. If that sum is `0` or less, the item is **not** in the carton. An order with no item left needs no carton.
 

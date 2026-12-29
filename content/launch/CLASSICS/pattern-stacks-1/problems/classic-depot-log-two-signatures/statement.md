@@ -1,6 +1,6 @@
-The gate log of a bus depot is one string of marks. A `(` means a bus went out. When it comes back, the driver and the conductor sign one after the other, so its return is written as `))`: **two `)` marks side by side**.
+Insert as few brackets as possible so that every `(` is closed by a pair `))`. The log is one string: `(` means a bus went out, and its return is written as `))`, **two `)` marks side by side**.
 
-The log is correct when every `(` has its own `))` later in the string, every `))` belongs to one `(` before it, and trips nest like brackets. Some marks were forgotten. You may insert `(` or `)` at any places. You may not remove or move a mark.
+The log is correct when every `(` has its own `))` later in the string, every `))` belongs to one `(` before it, and trips nest like brackets. You may insert `(` or `)` at any places. You may not remove or move a mark.
 
 **Find the fewest marks to insert so that the log becomes correct.**
 

@@ -1,6 +1,6 @@
-For the annual day, `n` students stand in the front row and `n` students stand right behind them in the back row. Every student holds a number card.
+Make two rows of numbers strictly increasing with as few swaps as possible. `n` students stand in the front row and `n` right behind them in the back row. Every student holds a number card.
 
-The teacher wants the numbers in **each row to get strictly bigger from left to right**. She has only one kind of move: pick a place `i` and let the two students at that place, one in front and one behind, swap rows. Nobody can move left or right.
+The numbers in **each row must get strictly bigger from left to right**. There is only one kind of move: pick a place `i` and let the two students at that place, one in front and one behind, swap rows. Nobody can move left or right.
 
 **Find the smallest number of moves that makes both rows strictly increasing.** If it cannot be done, the answer is `-1`.
 

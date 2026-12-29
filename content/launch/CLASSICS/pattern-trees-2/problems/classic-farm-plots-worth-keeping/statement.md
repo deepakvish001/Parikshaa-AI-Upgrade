@@ -1,4 +1,4 @@
-Harpreet's farm has `n` plots joined by paths in the shape of a tree. Plot `1` is at the gate. Each plot leads onward to at most two other plots. Plot `i` earns `value[i]` rupees a year, and a negative number is a loss.
+Keep only the plots that lie on a root-to-end route whose total reaches `limit`. There are `n` plots joined as a tree. Plot `1` is at the gate, and each plot leads onward to at most two other plots. Plot `i` earns `value[i]` rupees, and a negative number is a loss.
 
 A **route** starts at plot `1`, always moves onward, and stops only at an **end plot**: a plot that leads onward to no other plot. The total of a route is the sum of the values on it. A route is **good** if its total is at least `limit`.
 

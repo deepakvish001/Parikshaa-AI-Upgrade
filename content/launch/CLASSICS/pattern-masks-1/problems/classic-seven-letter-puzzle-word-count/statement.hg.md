@@ -1,6 +1,6 @@
-School library apni nayi kitaabon ke `w` words ki list rakhti hai. Har hafte librarian board par `p` paheliyaan lagati hai. Paheli 7 alag letters ki string hoti hai.
+Har saat letter wali paheli ke liye list ke fit hone wale words gino. `w` words aur `p` paheliyaan hain. Paheli 7 alag letters ki string hoti hai.
 
-Koi word paheli me **fit** hota hai jab ye dono baatein sach hon:
+Word paheli me **fit** hota hai jab ye dono baatein sach hon:
 
 - word me paheli ka **pehla letter** ho, aur
 - word ka har letter paheli ke 7 letters me se ek ho.
