@@ -1,6 +1,6 @@
-A trading team has got a second weighing scale for the day. There are `n` lots. Lot `i` needs `d[i]` minutes and must be finished by minute `c[i]`.
+There are two weighing scales and `n` lots. Lot `i` needs `d[i]` minutes and must be finished by minute `c[i]`.
 
-Both scales start at minute `0`. Each lot is weighed on **one** of the two scales, from start to end without a break, and a scale weighs one lot at a time. The team chooses the scale and the order.
+Both scales start at minute `0`. Each lot is weighed on **one** of the two scales, from start to end without a break, and a scale weighs one lot at a time. You choose the scale and the order.
 
 **Find the earliest minute by which all lots can be finished, with every lot on time.** Print `-1` if no plan keeps every lot on time.
 

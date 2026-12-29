@@ -1,4 +1,4 @@
-The mandi runs a day contest between trading teams. A team's score is the number of lots it has **closed**, and its **penalty** is the sum of the minutes at which it closed them. Team X ranks above team Y if X closed more lots, or the same number with a smaller penalty. Your rank is 1 plus the number of rivals that rank above you.
+Teams are ranked by the number of lots they have **closed**, then by **penalty** (the sum of the minutes at which they closed them). Team X ranks above team Y if X closed more lots, or the same number with a smaller penalty. Your rank is 1 plus the number of rivals that rank above you.
 
 Your team has closed `s` lots with penalty `p`, and the clock shows minute `t`. There are `n` lots left. Lot `i` needs `d[i]` minutes, and your team works on one lot at a time. A lot closes at the minute its work ends, and it counts only if that minute is at most `e`.
 
