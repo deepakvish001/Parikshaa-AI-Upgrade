@@ -6,6 +6,7 @@ import type { PanelProps } from "./applicant-tabs.ts";
 import { NotYours, Nums } from "./decide-kit.tsx";
 import { Box, Btn, count, dayTime, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
 import { ROUND_STATUS } from "./hire-words.ts";
+import { marksItself } from "./mark-tests.tsx";
 import { TestPhoto } from "./test-photo.tsx";
 import { time } from "./when.ts";
 
@@ -62,14 +63,14 @@ export default function TestTab({ a, job }: PanelProps) {
   return (
     <div className="hr-stack hr-stack-l">
       <Read query={report} what="Loading the test">
-        {(r) => <Answers r={r} attemptId={attemptId} />}
+        {(r) => <Answers r={r} attemptId={attemptId} itself={result !== undefined && marksItself(result)} />}
       </Read>
       {watch.data !== undefined ? <Watched v={watch.data} attemptId={attemptId} name={a.name} /> : watch.error == null ? null : <Note tone="bad">What the camera and the browser saw could not be read. {wordsOf(watch.error)}</Note>}
     </div>
   );
 }
 
-function Answers({ r, attemptId }: { r: CandidateReport; attemptId: string }) {
+function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: string; /** Every answer has a key or tests, or nobody has looked yet: it is marked with nobody asking. */ itself: boolean }) {
   const { client } = useHire();
   const coded = r.questions.some((q) => q.kind === "code" && q.answer !== null);
   const playback = useQuery({ queryKey: ["hire", "playback", attemptId], queryFn: () => client.playback(attemptId), enabled: coded });
@@ -85,8 +86,11 @@ function Answers({ r, attemptId }: { r: CandidateReport; attemptId: string }) {
           <b>This result was set aside.</b> {r.voidReason}
         </Note>
       ) : null}
-      {/* No test marks itself: until someone asks, it has no score anywhere in Hiring. */}
-      {r.result.state !== "submitted" ? null : (
+      {r.result.state !== "submitted" ? null : itself ? (
+        <Note>
+          <b>Handed in, and being marked.</b> It is marked by itself about 15 minutes after it is handed in. If the AI has to read an answer, you are asked here first.
+        </Note>
+      ) : (
         <Note
           tone="warn"
           {...(can("attempt:grade")
@@ -99,7 +103,7 @@ function Answers({ r, attemptId }: { r: CandidateReport; attemptId: string }) {
               }
             : {})}
         >
-          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? "It has no score in the list or the comparison until it is." : "Ask someone who marks tests."}
+          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? "It could not be marked by itself. Marking it has the AI read each answer that has no key and no tests, which uses your company's AI limit. Until then it has no score in the list or the comparison." : "Ask someone who marks tests."}
         </Note>
       )}
       {mark.error === null ? null : <Note tone="bad">{wordsOf(mark.error)}</Note>}

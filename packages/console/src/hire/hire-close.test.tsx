@@ -507,13 +507,20 @@ describe("the test", () => {
     expect(await screen.findByRole("dialog", { name: "Playback" })).toHaveTextContent("return -1;");
   });
 
-  it("offers to mark one that is not, and only to who may", async () => {
+  it("says that one with no answer to read is being marked, with nothing to press", async () => {
+    show({ status: "done", attemptId: "att-1", detail: { graded: false } }, { "GET /attempts/att-1/report": { ...REPORT, result: { ...REPORT.result, state: "submitted", total: null, percent: null } } }, { permissions: ["hire:review", "attempt:review", "attempt:grade"] });
+    expect(await screen.findByText("Handed in, and being marked.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark it now" })).toBeNull();
+  });
+
+  it("offers to mark one that waits for a person, and only to who may", async () => {
+    const detail = { graded: false, marking: "person" };
     const waiting = { ...REPORT, result: { ...REPORT.result, state: "submitted", total: null, percent: null } };
-    const first = show({ status: "done", attemptId: "att-1" }, { "GET /attempts/att-1/report": waiting, "POST /attempts/att-1/grade": refusal(409, "invalid_state", "Follow-up questions are still open") }, { permissions: ["hire:review", "attempt:review", "attempt:grade"] });
+    const first = show({ status: "done", attemptId: "att-1", detail }, { "GET /attempts/att-1/report": waiting, "POST /attempts/att-1/grade": refusal(409, "invalid_state", "Follow-up questions are still open") }, { permissions: ["hire:review", "attempt:review", "attempt:grade"] });
     await userEvent.click(await screen.findByRole("button", { name: "Mark it now" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Follow-up questions are still open");
     first.unmount();
-    show({ status: "done", attemptId: "att-1" }, { "GET /attempts/att-1/report": waiting });
+    show({ status: "done", attemptId: "att-1", detail }, { "GET /attempts/att-1/report": waiting });
     expect(await screen.findByText(/Ask someone who marks tests\./)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mark it now" })).toBeNull();
   });
