@@ -1,9 +1,11 @@
-Meera ke paas ek purane heater par liquid ka flask hai. Uska temperature `0` se `n` tak ek poora degree hai. Ek minute me wo 1 upar ya 1 neeche jaata hai, dono ki probability `1/2`, pehle jo bhi hua ho.
+**`q` starting degrees me se har ek ke liye sabse bada expected profit (bikri price minus saari gas) batao.**
 
-- Degree `i` par wo flask ko turant `a[i]` rupaye me bech sakti hai. Tab kahani khatam. Agar `a[i] = -1` hai, to is degree par koi nahi khareedta, aur use rukna padta hai.
-- Agar wo degree `i` par rukti hai, to pehle is minute ki gas ke `c[i]` rupaye deti hai.
-- Degree `0` aur degree `n` par use turant bechna padta hai. In do degrees ka price hamesha hota hai.
+Flask ka temperature `0` se `n` tak poora degree hai. Har minute wo 1 upar ya 1 neeche jaata hai, probability `1/2`, pehle se independent.
 
-Har minute se pehle use temperature pata hota hai aur wo khul kar chun sakti hai: abhi becho ya ruko. **`q` starting degrees me se har ek ke liye wo sabse bada expected profit (price minus saari di hui gas) batao jo koi plan de sakta hai.** Profit negative bhi ho sakta hai. Wo hamesha ek fraction hai; use lowest terms me print karo.
+- Degree `i` par turant `a[i]` rupaye me bech sakte ho, aur kahani khatam. `a[i] = -1` ho to wahan koi nahi khareedta, rukna padega.
+- Degree `i` par rukne ke liye pehle us minute ki gas `c[i]` rupaye do.
+- Degree `0` aur `n` par turant bechna padta hai. Inka price hamesha hota hai.
 
-Function `bestPlans(price, cost, starts)` likho (Python aur C me: `best_plans`) jo ye fractions lautaye.
+Har minute se pehle temperature pata hai aur tum chunte ho: becho ya ruko. Profit negative ho sakta hai. Wo hamesha fraction hai; lowest terms me print karo.
+
+`bestPlans(price, cost, starts)` likho (Python aur C me: `best_plans`) jo ye fractions lautaye.
