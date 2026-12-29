@@ -123,6 +123,13 @@ describe("the room", () => {
     vi.unstubAllGlobals();
   });
 
+  it("names the box after a problem that begins with a heading", async () => {
+    inside({ room: vi.fn(async () => ({ ...LIVE, problem: "## Settle the shops\n\nEvery night." })) });
+    expect(await screen.findByRole("heading", { level: 2, name: "Settle the shops" })).toBeVisible();
+    expect(screen.getByText("Every night.")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "The problem" })).toBeNull();
+  });
+
   it("still has the way to the call when the part with the video does not come", async () => {
     render(<CallLink applicationId={ID} meetingUrl={LIVE.meetingUrl} interviewer="Meghna Bose" />);
     const call = screen.getByRole("link", { name: "Join the call" });

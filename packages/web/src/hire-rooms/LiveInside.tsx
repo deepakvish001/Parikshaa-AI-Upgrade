@@ -32,9 +32,16 @@ const seenOf = (id: string): number => {
   }
 };
 
+/** A problem that begins with a heading gives the box its name. */
+const titled = (problem: string): readonly [string | null, string] => {
+  const [all, title] = /^\s*#{1,3}[ \t]+([^\n]{1,80})\n/.exec(problem) ?? [];
+  return all === undefined ? [null, problem] : [title!.trim(), problem.slice(all.length)];
+};
+
 /** The room while it is open. */
 export default function LiveInside({ id, rooms, bar, room, now, leave }: { readonly id: string; readonly rooms: RoomsClient; readonly bar: RoomBar; readonly room: LiveRoomView; readonly now: number; readonly leave: () => void }) {
   const { written, write, saving } = useCodeSaving(rooms, id, { code: room.code, language: room.language });
+  const [title, text] = titled(room.problem);
   const [ending, setEnding] = useState(false);
   const read = useCallback((after: number) => rooms.log(id, after), [rooms, id]);
   const { entries, runs, lost, put } = useRoomLog(read, true);
@@ -109,10 +116,10 @@ export default function LiveInside({ id, rooms, bar, room, now, leave }: { reado
     >
       <section className="hj-box hr-fill" aria-label="The problem">
         <div className="hj-bh">
-          <h2>The problem</h2>
+          <h2>{title ?? "The problem"}</h2>
         </div>
         <div className="hr-scroll" tabIndex={0} role="group" aria-label="The problem, in full">
-          {room.problem.trim() === "" ? <p className="hr-problem">Your interviewer will put the problem here.</p> : <Markdown source={room.problem} className="hr-problem" userText />}
+          {room.problem.trim() === "" ? <p className="hr-problem">Your interviewer will put the problem here.</p> : <Markdown source={text} className="hr-problem" userText />}
         </div>
       </section>
       <div className="hr-work">

@@ -53,7 +53,7 @@ test("a candidate sits the exam from their link, answers a follow-up, and leaves
   await feedback.getByRole("radio", { name: "4 out of 5" }).check();
   await feedback.getByLabel("Anything that got in the way? (optional)").fill("The follow-up question came as a surprise.");
   await feedback.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Thank you. What you said will be read." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Thank you. Your institution will read what you said." })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("region", { name: "Your record" })).toBeVisible();
   await expect(page.getByRole("region", { name: "How was the test?" })).toHaveCount(0);
