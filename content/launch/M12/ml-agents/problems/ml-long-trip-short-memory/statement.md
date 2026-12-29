@@ -1,8 +1,8 @@
-A travel desk's helper sends its chat to a model again and again, but the model reads at most `budget` tokens. When the chat gets too long, the oldest messages are folded into one short summary.
+Keep an agent's chat within a token budget by folding the oldest messages into one summary.
 
 The chat has `n` messages. Message $i$ has `tokens[i]` tokens. Message 0 is the desk's **system note**. A message that holds the result of a tool has `link[i]`, the number of the message that made the call; every other message has `link[i] = -1`.
 
-At a moment $m$ the chat holds the messages $0$ to $m-1$. The helper chooses a **cut** $p$ with $1 \le p \le m-1$ and sends:
+At a moment $m$ the chat holds the messages $0$ to $m-1$. Choose a **cut** $p$ with $1 \le p \le m-1$ and send:
 
 - the system note, always;
 - a summary of the messages $1$ to $p-1$. If $p = 1$ there is no summary and it takes 0 tokens. Otherwise, with $F$ the tokens of those messages together, it takes

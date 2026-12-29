@@ -1,10 +1,6 @@
-The travel desk's booking tool talks to a railway server over a bad network. The program in the editor runs, but the desk gets complaints:
+**Find what is wrong and repair `book(server, order, who, train, tries, base, cap)`.** The booking tool talks to a railway server over a bad network, and there are complaints: some travellers hold **two seats for one order**; some were told that the booking failed, and a ticket turned up later; one traveller waited many minutes, partly after the last try was already over.
 
-- some travellers hold **two seats for one order**;
-- some were told that the booking failed, and a ticket turned up later;
-- one traveller waited many minutes, partly after the last try was already over.
-
-**Find what is wrong and repair `book(server, order, who, train, tries, base, cap)`.** It handles one order and may call `server.call(key, train)` several times. `key` is any text you choose. The reply is a pair `(word, ticket)`:
+`book` handles one order and may call `server.call(key, train)` several times. `key` is any text you choose. The reply is a pair `(word, ticket)`:
 
 - `booked`: the seat is held under this ticket number.
 - `full`: the train has no seat left. Nothing was booked for this key.
@@ -13,7 +9,7 @@ The travel desk's booking tool talks to a railway server over a bad network. The
 
 The server remembers every key for which it holds a ticket. A call with such a key gets the **same ticket** again, whatever the train, and no new seat is taken. Any other key that reaches the server takes a new seat if one is left.
 
-What the desk wants:
+What is wanted:
 
 1. At most `tries` calls for an order. After `booked` or `full` there is no further call.
 2. Between two tries the desk waits. The wait after try $k$ (from 1) is $\min(\text{cap}, \text{base} \cdot 2^{k-1})$ seconds. There is no wait after the last try.
