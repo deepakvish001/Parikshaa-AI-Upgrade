@@ -1,12 +1,10 @@
-Pune ke Sharma Boys Hostel me corridor ki ek taraf ke rooms ke odd numbers hain, aur floor plan me room `n` ke tirchhe saamne room `n + 2` hai. Warden rooms `n` aur `n + 2` ko **lucky pair** kehte hain jab dono room numbers prime hon. Lucky pairs ke corner rooms sabse pehle paint hote hain.
+**`t` numbers `n` me har ek ke liye `n` aur `n + 2` dono prime hon to YES, warna NO print karo.**
 
-Yaad rakho: prime wo number hai jo 1 se bada ho aur jiske divisors sirf 1 aur wo khud hon. **1 prime nahi hai.**
+Prime 1 se bada hota hai aur divisors sirf 1 aur khud. **1 prime nahi.**
 
-Tumhe `t` numbers milte hain. **Har number `n` ke liye YES print karo agar `n` aur `n + 2` dono prime hain, warna NO.**
+Do functions likho:
 
-Isse do functions se likho:
+- `isPrime(n)` `n` prime ho to true return karta hai;
+- `isTwinStart(n)` `n` aur `n + 2` dono prime hon to true return karta hai, `isPrime` do baar call karke.
 
-- `isPrime(n)` true lautata hai agar `n` prime hai;
-- `isTwinStart(n)` true lautata hai agar `n` aur `n + 2` dono prime hain, aur ye `isPrime` ko do baar bulaye.
-
-Jaise, 11 aur 13 dono prime hain, to 11 ka jawab YES hai. 7 ka jawab NO hai, kyunki 9 = 3 × 3.
+11 aur 13 prime hain, to 11 par YES. 7 par NO, kyunki 9 = 3 × 3.
