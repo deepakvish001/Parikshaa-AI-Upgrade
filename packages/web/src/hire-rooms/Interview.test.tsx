@@ -292,7 +292,7 @@ describe("running the code, and the chat", () => {
     const button = await screen.findByRole("button", { name: "Chat 2 new" });
     fireEvent.click(button);
     const field = await screen.findByRole("textbox", { name: "Message" });
-    expect(field).toHaveFocus();
+    await waitFor(() => expect(field).toHaveFocus());
     expect(screen.getByText(/It is kept with your interview/)).toBeVisible();
     expect(within(screen.getByRole("log")).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Meghna BoseTake two minutes to read, then talk us through it.", "Meghna BoseReady?"]);
     expect(await axeProblems()).toEqual([]);
