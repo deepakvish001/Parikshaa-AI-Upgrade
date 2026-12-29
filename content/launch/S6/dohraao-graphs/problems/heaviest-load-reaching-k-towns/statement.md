@@ -1,7 +1,9 @@
-There are `n` towns and `m` two-way roads. Road `u v w` crosses a bridge that lets a truck pass only if its load is **at most `w`**.
+**For each of `q` questions `s k`, find the heaviest load with which a truck in town `s` can still reach at least `k` towns**, counting `s` itself.
 
-A transport firm asks `q` questions. Question `s k`: a truck stands in town `s`. What is the heaviest load with which it can still reach **at least `k` towns**, counting `s` itself? It may drive over as many roads as it likes.
+- There are `n` towns and `m` two-way roads.
+- Road `u v w` can be used only if the load is **at most `w`**.
+- The truck may drive over as many roads as it likes.
 
-**Answer every question.** If even the lightest load cannot reach `k` towns, the answer is `-1`.
+If even the lightest load cannot reach `k` towns, the answer is `-1`.
 
-Write the function `heaviestLoads(n, roads, questions)` (in Python and C: `heaviest_loads`) that returns the answers in order.
+Write `heaviestLoads(n, roads, questions)` (in Python and C: `heaviest_loads`) that returns the answers in order.
