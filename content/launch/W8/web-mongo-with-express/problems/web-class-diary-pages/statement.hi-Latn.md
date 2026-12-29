@@ -1,6 +1,4 @@
-Class diary me teachers din ka kaam likhte hain, aur parents use phone par padhte hain. Abhi page ek saath sainkdon entries bhej raha hai. Use thodi entries bhejni chahiye, aur parent ke neeche scroll karne par aur.
-
-**`diary.js` me `diaryPage(diary, req, res)` poora karo.** Ye `GET /diary?cls=7B&subject=Maths&limit=2&after=…` ka jawab deta hai, aur `?` ke baad ka har hissa chhoda ja sakta hai:
+**`diary.js` me `diaryPage(diary, req, res)` poora karo** taaki parents ko class diary saikdon entries ki jagah thodi-thodi mile. Ye `GET /diary?cls=7B&subject=Maths&limit=2&after=…` ka jawab deta hai, aur `?` ke baad har hissa chhoda ja sakta hai:
 
 | Hissa | Matlab |
 |---|---|

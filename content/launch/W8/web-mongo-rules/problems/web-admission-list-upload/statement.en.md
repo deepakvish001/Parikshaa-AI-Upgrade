@@ -1,6 +1,6 @@
-In April the block office sends one long list of new students. Last year one wrong row stopped the whole upload, and the clerk typed 140 names by hand. Now the good rows must be saved, and the clerk is told about the others.
+**In `upload.js`, finish `addAll(register, rows)`**: save the good rows of a school's list of new students and report the rest. Last year one wrong row stopped the upload, and the clerk typed 140 names by hand.
 
-**In `upload.js`, finish `addAll(register, rows)`.** `register` is the collection, `rows` the list as it was sent. Every row has an `admissionNo`, and the database refuses a number it already has. Resolve to `{added, refused}`:
+`register` is the collection, `rows` the list as it was sent. Every row has an `admissionNo`, and the database refuses a number it already has. Resolve to `{added, refused}`:
 
 - `added`: how many students were saved.
 - `refused`: one `{row, why}` for each other row, in any order. `row` is its place in the list **as it was sent**, counted from 1.

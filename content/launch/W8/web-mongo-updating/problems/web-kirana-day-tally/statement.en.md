@@ -1,6 +1,4 @@
-At closing time Sharma aunty wants one card for the day: how many bills, how much money, the smallest and the biggest bill, and who made the first one. The card is kept up to date with every sale.
-
-**Write `addSale(tallies, sale)` in `tally.js`.** `server.js` is ready and calls it for every `POST /sales`.
+**Write `addSale(tallies, sale)` in `tally.js`**, which keeps a shop's card for each day. `server.js` is ready and calls it for every `POST /sales`.
 
 The collection `tallies` holds **one document for each day**:
 

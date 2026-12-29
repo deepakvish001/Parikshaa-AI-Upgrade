@@ -1,4 +1,4 @@
-In the big tank at Gokul Shirgaon, milk of every kind comes together. After each pour the office wants to know the fat of the blend. A tank is one document in the collection `tanks`:
+**Put `pour(id, milk)` in `tanks.js` right**, so that no milk goes missing from the books when several pours into one tank come at the same moment. A tank is one document in the collection `tanks`:
 
 ```json
 { "_id": "T1", "litres": 100, "fat": 4, "version": 7 }
@@ -8,7 +8,7 @@ In the big tank at Gokul Shirgaon, milk of every kind comes together. After each
 
 How the new `litres` and `fat` come from the tank and the pour stands in `blend.js`. Alone, a pour works. When several come at the same moment, milk goes missing from the books.
 
-**Put `pour(id, milk)` in `tanks.js` right**, and leave the working out to `blend()`. The other files are read-only; in `db.js` each call to the database takes 20 ms.
+Leave the working out to `blend()`. The other files are read-only; in `db.js` each call to the database takes 20 ms.
 
 **`POST /tanks/T1/pours`** with `{ "litres": 100, "fat": 6 }`:
 

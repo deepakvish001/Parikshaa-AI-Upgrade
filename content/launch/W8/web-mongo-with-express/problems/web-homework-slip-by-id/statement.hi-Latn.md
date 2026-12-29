@@ -1,4 +1,4 @@
-Class teacher homework slip likhte hain, aur parents use phone par kholte hain. Abhi page wahi bhej deta hai jo database me hai, jaisa ka taisa, aur ek akeli slip use milti hi nahi.
+**`slips.js` ke do routes poore karo** taaki parents homework slips khol sakein. Abhi page database me jo hai wahi bhej deta hai, aur ek bhi slip dhoondh nahi paata.
 
 `slips` collection ka ek document:
 
@@ -10,7 +10,7 @@ Class teacher homework slip likhte hain, aur parents use phone par kholte hain. 
 | `dueOn` | ek `Date`, hamesha UTC me din ki shuruaat |
 | `savedBy` | `"office-2"`, sirf office ke liye |
 
-**`slips.js` ke dono routes poore karo.** Parent ko har slip theek in chaar fields ke saath milti hai. Document me office ke liye aur bhi fields ho sakte hain; unme se koi bahar nahi jaata.
+Parent ko har slip theek in chaar fields ke saath milti hai. Document me office ke liye aur bhi fields ho sakte hain; unme se koi bahar nahi jaata.
 
 ```json
 {"id": "6a4b00000000000000000011", "title": "Learn the table of 17",

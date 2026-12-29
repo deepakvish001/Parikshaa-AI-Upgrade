@@ -1,6 +1,4 @@
-Diwali is near and every counter wants the last packets of Good Day. The stock on a card must never go below zero.
-
-**Write the two functions in `stock.js`.** `server.js` is ready and has already checked `n` and `stock`.
+**Write `sell` and `recount` in `stock.js`**, so a shop's stock never goes below zero. `server.js` is ready and has checked `n` and `stock`.
 
 `sell(products, id, n)`, for `POST /products/0081/sell` with `{"n": 2}`:
 

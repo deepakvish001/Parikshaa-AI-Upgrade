@@ -1,4 +1,4 @@
-Udhaar slips ka dibba bhar gaya hai. Bahut pehle paid hui slips ja sakti hain; par jo **paid nahi** hai wo paisa hai, aur kabhi khoni nahi chahiye. Har slip `slips` me ek document hai:
+**`slips.js` ke do functions likho** jo dukaan ki purani udhaar slips hataate hain. Jis slip ka paisa **nahi aaya** wo paisa hai, kabhi nahi khona chahiye. Har slip `slips` me ek document hai:
 
 ```
 { _id: "S-104", customer: "Farida", paise: 18000, paidOn: <a date> }
@@ -6,7 +6,7 @@ Udhaar slips ka dibba bhar gaya hai. Bahut pehle paid hui slips ja sakti hain; p
 
 Paisa aa gaya ho to `paidOn` ek date hai, nahi aaya ho to `null`. Kuch purani slips me `paidOn` hai hi nahi; wo bhi rehti hain.
 
-**`slips.js` ke dono functions likho.** `server.js` taiyaar hai aur inhe bulata hai.
+`server.js` taiyaar hai aur inhe bulata hai.
 
 `removeSlip(slips, id)`, `DELETE /slips/S-104` ke liye, yahi ek slip hata deta hai:
 

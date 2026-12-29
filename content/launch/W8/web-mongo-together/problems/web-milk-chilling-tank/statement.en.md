@@ -1,12 +1,12 @@
-At the Kagal centre the milk goes into a chilling tank. Each tank is one document in the collection `tanks`:
+**Put `pour(id, litres)` in `tanks.js` right**, so a milk chilling tank never overflows and no pour is lost. Each tank is a document in `tanks`:
 
 ```json
 { "_id": "T1", "capacity": 500, "litres": 320 }
 ```
 
-Several weighing counters send their pours to the same tank, often at the same moment. The office has seen a tank with more litres than it can hold, and on other days fewer litres than were poured.
+Several counters often pour at the same moment; tanks have shown more litres than they hold, or fewer than were poured.
 
-**Put `pour(id, litres)` in `tanks.js` right.** `server.js` calls it and makes the answer; `db.js` opens the database, where each call takes 20 ms. You cannot change those two.
+`server.js` calls it and makes the answer; `db.js` opens the database, where each call takes 20 ms. You cannot change those two.
 
 **`POST /tanks/T1/pours`** with `{ "litres": 12.5 }`:
 

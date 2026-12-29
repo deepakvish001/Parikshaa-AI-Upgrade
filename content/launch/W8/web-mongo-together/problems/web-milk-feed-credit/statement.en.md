@@ -1,12 +1,12 @@
-Members of the cooperative buy cattle feed on credit. The credit stands in the collection `accounts`; `_id` is the member's number, the money is in whole paise:
+**Put `transfer(from, to, paise)` in `transfers.js` right**, so credit moved between members is never lost. Credit stands in `accounts`; `_id` is the member's number, money in whole paise:
 
 ```json
 { "_id": 14, "paise": 50000 }
 ```
 
-A member may give credit to another one. Every transfer also gets one line in the collection `entries`: `{ "from": 14, "to": 21, "paise": 15000 }`.
+Every transfer also gets one line in `entries`: `{ "from": 14, "to": 21, "paise": 15000 }`.
 
-At the moment credit gets lost on the way: it is taken from one account and never reaches the other. **Put `transfer(from, to, paise)` in `transfers.js` right.** The other files are read-only. `db.js` gives you `client` and `db`; each call takes 20 ms. When you `throw new Refused(status, message)`, `server.js` answers with it.
+Today credit is taken from one account and never reaches the other. The other files are read-only. `db.js` gives you `client` and `db`; each call takes 20 ms. When you `throw new Refused(status, message)`, `server.js` answers with it.
 
 **`POST /transfers`** with `{ "from": 14, "to": 21, "paise": 15000 }`:
 
