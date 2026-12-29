@@ -47,8 +47,9 @@ import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, Project2Item, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LabItem, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, Project2Item, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
 import { isProject2 } from "./content/schema-file.js";
+import type { LabBuilt } from "./content-lab.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -127,6 +128,8 @@ export type Projection =
     }
   /** A project (`project@2`) stands in tables of its own, whole: its page takes each language's words from the item. */
   | { readonly kind: "project"; readonly project: Project2Item; readonly visuals: readonly VisualInput[]; readonly media: ItemMedia }
+  /** A lab (`lab@1`) too, with what its gates made. */
+  | { readonly kind: "lab"; readonly lab: LabItem; readonly built: LabBuilt; readonly visuals: readonly VisualInput[]; readonly media: ItemMedia }
   | { readonly kind: "none"; readonly reason: string };
 
 export const NOT_ON_LEARN: Partial<Record<ContentType, string>> = {
@@ -981,6 +984,7 @@ function projectSaying(type: ContentType, item: unknown, built: Built, format: T
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
   if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media, drawn);
   if (type === "project" && isProject2(item)) return { kind: "project", project: item as Project2Item, visuals: [], media: NO_MEDIA };
+  if (type === "lab") return built.lab === undefined ? { kind: "none", reason: "Its gates have made nothing to check it by: upload it again." } : { kind: "lab", lab: item as LabItem, built: built.lab, visuals: [], media: NO_MEDIA };
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
 

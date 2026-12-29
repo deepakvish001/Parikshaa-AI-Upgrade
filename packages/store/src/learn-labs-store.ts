@@ -1,0 +1,212 @@
+import type { LabCell, LabLevel, LabSubject, OrgId, TextLanguage } from "@parikshaa/core";
+import { learnScoped } from "./learn-catalog-store.js";
+import type { LearnerDataPart } from "./learner-data.js";
+import { practiceLearner, practiceStaff } from "./practice-store.js";
+import type { SqlExecutor } from "./sql.js";
+
+/**
+ * Labs (migration 0156; docs/learn/DATA-LABS.md): what is published, each learner's notebook in a lab, and where they
+ * stand in its activities.
+ *
+ * Our answers and the second table stand in `learn_lab_versions`, which no learner's scope can read: the service
+ * (packages/api learn-labs.ts) reads it as staff and shapes what a page shows. A learner reads their own rows; every
+ * write is in staff's scope, by the service.
+ */
+const iso = (at: string | Date): string => new Date(at).toISOString();
+const isoOrNull = (at: string | Date | null): string | null => (at === null ? null : iso(at));
+
+export type LabTexts = Partial<Readonly<Record<TextLanguage, { readonly title: string; readonly summary: string }>>>;
+export interface LabRow {
+  readonly id: string;
+  readonly version: number;
+  readonly title: string;
+  readonly summary: string;
+  readonly textLanguage: TextLanguage;
+  /** Its title and summary in other languages. */
+  readonly texts: LabTexts;
+  readonly subject: LabSubject;
+  readonly level: LabLevel;
+  readonly minutes: number;
+  /** The ids of its activities, in order. */
+  readonly activities: readonly string[];
+  readonly published: boolean;
+}
+export interface LabDraft extends Omit<LabRow, "published"> {
+  /** The whole of it, as its content was checked, and what its gates made. */
+  readonly item: object;
+  readonly built: object;
+}
+/** A learner's notebook in a lab. */
+export interface LabWorkRow {
+  readonly labId: string;
+  readonly cells: readonly LabCell[];
+  readonly saves: number;
+  readonly startedAt: string;
+  readonly finishedAt: string | null;
+}
+export interface LabStepRow {
+  readonly labId: string;
+  readonly activityId: string;
+  readonly tries: number;
+  readonly hints: number;
+  readonly answerAt: string | null;
+  readonly rightAt: string | null;
+}
+/** A lab for staff: how it is used. */
+export interface LabUse {
+  readonly id: string;
+  readonly learners: number;
+  readonly finished: number;
+}
+
+interface LabSql {
+  id: string; version: number; title: string; summary: string; text_language: TextLanguage; translations: LabTexts; subject: LabSubject; level: LabLevel; minutes: number; activities: string[]; published: boolean;
+}
+const LAB = "id, version, title, summary, text_language, translations, subject, level, minutes, activities, published";
+const toLab = ({ text_language, translations, ...r }: LabSql): LabRow => ({ ...r, textLanguage: text_language, texts: translations });
+interface WorkSql {
+  lab_id: string; cells: LabCell[]; saves: number; started_at: string | Date; finished_at: string | Date | null;
+}
+const WORK = "lab_id, cells, saves, started_at, finished_at";
+const toWork = (r: WorkSql): LabWorkRow => ({ labId: r.lab_id, cells: r.cells, saves: r.saves, startedAt: iso(r.started_at), finishedAt: isoOrNull(r.finished_at) });
+interface StepSql {
+  lab_id: string; activity_id: string; tries: number; hints: number; answer_at: string | Date | null; right_at: string | Date | null;
+}
+const STEP = "lab_id, activity_id, tries, hints, answer_at, right_at";
+const toStep = (r: StepSql): LabStepRow => ({ labId: r.lab_id, activityId: r.activity_id, tries: r.tries, hints: r.hints, answerAt: isoOrNull(r.answer_at), rightAt: isoOrNull(r.right_at) });
+
+/** What happens to one activity: a check that was right or not, one more hint of so many, or our answer opened. */
+export type LabStepChange = { readonly check: boolean } | { readonly hint: number } | { readonly answer: true };
+
+export class LearnLabsStore {
+  readonly #sql: SqlExecutor;
+
+  constructor(sql: SqlExecutor) {
+    this.#sql = sql;
+  }
+  #staff<T>(orgId: OrgId, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
+    return learnScoped(this.#sql, practiceStaff(orgId), fn);
+  }
+  #own<T>(orgId: OrgId, learnerId: string, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
+    return learnScoped(this.#sql, practiceLearner(orgId, learnerId), fn);
+  }
+
+  // --- what is published -------------------------------------------------------------------------------------------------
+
+  /** Publishes a version: its card, and the whole of it beside the versions before. One staff took off the list stays off. */
+  async save(orgId: OrgId, d: LabDraft): Promise<void> {
+    await this.#staff(orgId, async (tx) => {
+      await tx.query(
+        `INSERT INTO learn_labs AS l (org_id, id, version, position, title, summary, text_language, translations, subject, level, minutes, activities)
+         VALUES ($1, $2, $3, (SELECT coalesce(max(position), 0) + 1 FROM learn_labs WHERE org_id = $1), $4, $5, $6, $7::jsonb, $8, $9, $10, $11::text[])
+         ON CONFLICT (org_id, id) DO UPDATE SET version = excluded.version, title = excluded.title, summary = excluded.summary, text_language = excluded.text_language,
+           translations = excluded.translations, subject = excluded.subject, level = excluded.level, minutes = excluded.minutes, activities = excluded.activities, updated_at = now()`,
+        [orgId, d.id, d.version, d.title, d.summary, d.textLanguage, JSON.stringify(d.texts), d.subject, d.level, d.minutes, [...d.activities]],
+      );
+      await tx.query(
+        `INSERT INTO learn_lab_versions (org_id, lab_id, version, item, built) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)
+         ON CONFLICT (org_id, lab_id, version) DO UPDATE SET item = excluded.item, built = excluded.built`,
+        [orgId, d.id, d.version, JSON.stringify(d.item), JSON.stringify(d.built)],
+      );
+    });
+  }
+
+  /** The labs learners see, in the order they came; for staff, `all`. */
+  async labs(orgId: OrgId, { all = false }: { readonly all?: boolean } = {}): Promise<readonly LabRow[]> {
+    return this.#staff(orgId, async (tx) => (await tx.query<LabSql>(`SELECT ${LAB} FROM learn_labs WHERE org_id = $1 AND (published OR $2) ORDER BY position, id`, [orgId, all])).map(toLab));
+  }
+
+  /** A version whole: our answers, the second table, and what our answers make are in it. */
+  async version(orgId: OrgId, id: string, version: number): Promise<{ readonly item: unknown; readonly built: unknown } | null> {
+    return this.#staff(orgId, async (tx) => (await tx.query<{ item: unknown; built: unknown }>(`SELECT item, built FROM learn_lab_versions WHERE org_id = $1 AND lab_id = $2 AND version = $3`, [orgId, id, version]))[0] ?? null);
+  }
+
+  /** Puts a lab on learners' list or takes it off; false when there is none. */
+  async publish(orgId: OrgId, id: string, published: boolean): Promise<boolean> {
+    return this.#staff(orgId, async (tx) => (await tx.query(`UPDATE learn_labs SET published = $3, updated_at = now() WHERE org_id = $1 AND id = $2 RETURNING id`, [orgId, id, published])).length > 0);
+  }
+
+  async use(orgId: OrgId): Promise<readonly LabUse[]> {
+    return this.#staff(orgId, (tx) =>
+      tx.query<LabUse & Record<string, unknown>>(`SELECT lab_id AS id, count(*)::int AS learners, count(finished_at)::int AS finished FROM learn_lab_work WHERE org_id = $1 GROUP BY lab_id`, [orgId]),
+    );
+  }
+
+  // --- a learner's work -----------------------------------------------------------------------------------------------------
+
+  /** The learner's notebooks: of one lab, or of all of them, then without their cells. */
+  async work(orgId: OrgId, learnerId: string, labId: string | null = null): Promise<readonly LabWorkRow[]> {
+    return this.#own(orgId, learnerId, async (tx) =>
+      (await tx.query<WorkSql>(`SELECT lab_id, CASE WHEN $3::text IS NULL THEN '[]'::jsonb ELSE cells END AS cells, saves, started_at, finished_at FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2 AND ($3::text IS NULL OR lab_id = $3)`, [orgId, learnerId, labId])).map(toWork),
+    );
+  }
+  async steps(orgId: OrgId, learnerId: string, labId: string | null = null): Promise<readonly LabStepRow[]> {
+    return this.#own(orgId, learnerId, async (tx) => (await tx.query<StepSql>(`SELECT ${STEP} FROM learn_lab_steps WHERE org_id = $1 AND learner_id = $2 AND ($3::text IS NULL OR lab_id = $3)`, [orgId, learnerId, labId])).map(toStep));
+  }
+
+  /**
+   * Keeps the learner's cells; the first save begins their work. `saves`: how many the page had seen when it wrote these
+   * (0 before there were any); null when another page has saved since.
+   */
+  async saveCells(orgId: OrgId, learnerId: string, labId: string, given: { readonly cells: readonly LabCell[]; readonly saves: number }, now: Date): Promise<LabWorkRow | null> {
+    return this.#staff(orgId, async (tx) => {
+      const [row] = await tx.query<WorkSql>(
+        `INSERT INTO learn_lab_work AS w (org_id, learner_id, lab_id, cells, saves, started_at, updated_at) SELECT $1, $2, $3, $4::jsonb, 1, $6, $6 WHERE $5 = 0 OR EXISTS (SELECT 1 FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2 AND lab_id = $3)
+         ON CONFLICT (org_id, learner_id, lab_id) DO UPDATE SET cells = excluded.cells, saves = w.saves + (w.cells <> excluded.cells)::int, updated_at = excluded.updated_at WHERE w.saves = $5 RETURNING ${WORK}`,
+        [orgId, learnerId, labId, JSON.stringify(given.cells), given.saves, now],
+      );
+      return row === undefined ? null : toWork(row);
+    });
+  }
+
+  /**
+   * One activity's step, and whether that was the last of `all`. A check after it was right counts no more, and our
+   * answer opened after it says nothing. Work that has no cells saved yet begins with `cells`.
+   */
+  async step(orgId: OrgId, learnerId: string, labId: string, activityId: string, change: LabStepChange, all: readonly string[], cells: readonly LabCell[], now: Date): Promise<{ readonly step: LabStepRow; readonly finishedAt: string | null }> {
+    return this.#staff(orgId, async (tx) => {
+      const mine = [orgId, learnerId, labId];
+      await tx.query(`INSERT INTO learn_lab_work (org_id, learner_id, lab_id, cells, started_at, updated_at) VALUES ($1, $2, $3, $4::jsonb, $5, $5) ON CONFLICT DO NOTHING`, [...mine, JSON.stringify(cells), now]);
+      // Two checks at once wait for each other here.
+      await tx.query(`SELECT 1 FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2 AND lab_id = $3 FOR UPDATE`, mine);
+      const [tries, right, hint, answer] = ["check" in change ? 1 : 0, "check" in change && change.check, "hint" in change ? change.hint : 0, "answer" in change];
+      const [row] = await tx.query<StepSql>(
+        `INSERT INTO learn_lab_steps AS s (org_id, learner_id, lab_id, activity_id, tries, hints, answer_at, right_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN $9::timestamptz END, CASE WHEN $8 THEN $9::timestamptz END, $9)
+         ON CONFLICT (org_id, learner_id, lab_id, activity_id) DO UPDATE SET
+           tries = s.tries + CASE WHEN s.right_at IS NULL THEN excluded.tries ELSE 0 END,
+           hints = greatest(s.hints, excluded.hints),
+           answer_at = CASE WHEN s.right_at IS NULL THEN coalesce(s.answer_at, excluded.answer_at) ELSE s.answer_at END,
+           right_at = coalesce(s.right_at, excluded.right_at), updated_at = excluded.updated_at
+         RETURNING ${STEP}`,
+        [...mine, activityId, tries, hint, answer, right, now],
+      );
+      const [done] = await tx.query<{ finished_at: string | Date | null }>(
+        `UPDATE learn_lab_work SET updated_at = $4, finished_at = coalesce(finished_at, CASE WHEN (SELECT count(*) FROM learn_lab_steps WHERE org_id = $1 AND learner_id = $2 AND lab_id = $3 AND right_at IS NOT NULL AND activity_id = ANY($5::text[])) = cardinality($5::text[]) THEN $4::timestamptz END)
+         WHERE org_id = $1 AND learner_id = $2 AND lab_id = $3 RETURNING finished_at`,
+        [...mine, now, [...all]],
+      );
+      return { step: toStep(row!), finishedAt: isoOrNull(done!.finished_at) };
+    });
+  }
+}
+
+/** What these tables keep of a learner: deleted with the account and put in their download (learner-data.ts). */
+export const LEARN_LABS_DATA: LearnerDataPart = {
+  key: "labs",
+  // Its steps go with each notebook (ON DELETE CASCADE).
+  erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),
+  read: async (tx, orgId, learnerId) => {
+    const mine = [orgId, learnerId];
+    const work = await tx.query<WorkSql & { title: string }>(`SELECT w.*, l.title FROM learn_lab_work w JOIN learn_labs l ON l.org_id = w.org_id AND l.id = w.lab_id WHERE w.org_id = $1 AND w.learner_id = $2 ORDER BY w.started_at LIMIT 1000`, mine);
+    if (work.length === 0) return null;
+    const steps = await tx.query<StepSql>(`SELECT ${STEP} FROM learn_lab_steps WHERE org_id = $1 AND learner_id = $2 ORDER BY lab_id, updated_at LIMIT 20000`, mine);
+    return work.map((w) => ({
+      lab: w.title,
+      startedAt: iso(w.started_at),
+      finishedAt: isoOrNull(w.finished_at),
+      cells: w.cells,
+      activities: steps.filter((s) => s.lab_id === w.lab_id).map((s) => ({ activity: s.activity_id, tries: s.tries, hints: s.hints, answerOpenedAt: isoOrNull(s.answer_at), rightAt: isoOrNull(s.right_at) })),
+    }));
+  },
+};

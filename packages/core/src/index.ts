@@ -78,6 +78,9 @@ export * from "./server-project.js";
 export * from "./server-checks.js";
 export * from "./page-steps.js";
 export * from "./project-kit.js";
+export * from "./lab.js";
+export * from "./lab-check.js";
+export * from "./lab-driver.js";
 export * from "./next-project.js";
 export * from "./next-checks.js";
 // ---- Verified and the Pramaan Score ----

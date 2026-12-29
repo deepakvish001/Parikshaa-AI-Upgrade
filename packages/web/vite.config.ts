@@ -40,6 +40,8 @@ export default defineConfig(({ command }) => ({
       // The dry-run player's own core (P25a), from source as the console reads it: no build of core needed first.
       "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
+      // A lab's cells, for the lab's page alone.
+      "@parikshaa/core/lab": fileURLToPath(new URL("../core/src/lab.ts", import.meta.url)),
       // Code Studio's files and checks: in Studio's own lazy chunk, never the browser barrel's.
       "@parikshaa/core/web": fileURLToPath(new URL("../core/src/web.ts", import.meta.url)),
       // Code Studio's compiler, its own part of the lazy worker (compile.worker.ts): from source, as the page's core is.

@@ -66,6 +66,7 @@ for dir in "$api_now" "$api_0154" "$api_142p" "$api_142o" "$api_130" "$api_old";
 cp "$REPO/packages/api/src/test-sets.ts" "$api_now/packages/api/dist/test-sets.js"
 cp "$REPO/packages/api/src/content-publish.ts" "$api_now/packages/api/dist/content-publish.js"
 cp "$REPO/packages/api/src/learn-projects.ts" "$api_now/packages/api/dist/learn-projects.js"
+cp "$REPO/packages/api/src/learn-labs.ts" "$api_now/packages/api/dist/learn-labs.js"
 # One from before Projects (migration 0155): all the rest, and no learn-projects.js.
 cp "$api_now"/packages/api/dist/{test-sets,content-publish}.js "$api_0154/packages/api/dist/"
 # One from plan 142p, before plan H3: it publishes no texts in another language (no overlaysOf).
@@ -137,6 +138,11 @@ if import STAGES=PROJECTS FAKE_API="$api_0154"; then fail "an API without projec
   check "an API without projects stops their import" 'grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " run " "$work/docker.log"'
   check "and no other stage's" 'import STAGES=S0 FAKE_API="$api_0154"'
 fi
+
+import STAGES="LABS" ENV_FILE="$work/one.env"
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "LABS is content/labs, read-only too" '[[ "$run_line" == *" -v $VM/content/labs:/labs:ro -e IMPORT_COMMIT="* && "$run_line" == *" --publish /labs" ]]'
+check "and the running API is asked whether it has labs" 'grep -q " exec -T api node -e .*packages/api/dist/learn-labs.js" "$work/docker.log"'
 
 # --- every track of the curriculum, before its content is there -----------------------
 # A repository whose content/launch has each folder language-tracks.json names (M0 to M14 of ML among them).
