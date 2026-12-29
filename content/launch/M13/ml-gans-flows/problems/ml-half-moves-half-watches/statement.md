@@ -1,15 +1,17 @@
-A picture model mixes up the $d$ numbers of a row in a way that can be undone exactly. It has $L$ layers, numbered $k = 0, 1, \dots, L - 1$. In layer $k$ the coordinate $j$ **watches** when $j + k$ is even, and it **moves** when $j + k$ is odd.
+Run a stack of affine coupling layers forward with its log determinant, and also backwards.
 
-Let $h$ be the row that enters the layer. From the watching coordinates alone the layer works out, for each moving coordinate $j$, a log scale $s_j$ and a shift $m_j$:
+**Write `run_stack(X, Y, layers, cap)`.** `layers` is a list of `L` tuples `(S, u, T, v)`; `S`, `T` are `(d, d)`, `u`, `v` are `(d,)`; `S[i, j]` is $S_{ij}$ below. `X` is `(n, d)`, `Y` is `(m, d)`.
+
+Layers are numbered $k = 0, 1, \dots, L - 1$. In layer $k$, coordinate $j$ **watches** when $j + k$ is even and **moves** when $j + k$ is odd. From the watching coordinates of the incoming row $h$ alone:
 
 $$s_j = \text{cap} \cdot \tanh\left(\sum_{i \text{ watches}} h_i S_{ij} + u_j\right), \qquad m_j = \sum_{i \text{ watches}} h_i T_{ij} + v_j$$
 
-A watching coordinate leaves the layer unchanged. A moving one leaves as $y_j = h_j \cdot \exp(s_j) + m_j$.
+A watching coordinate passes unchanged. A moving one leaves as $y_j = h_j \cdot \exp(s_j) + m_j$.
 
-**Write `run_stack(X, Y, layers, cap)`.** `layers` is a list of `L` tuples `(S, u, T, v)`; `S` and `T` have shape `(d, d)`, `u` and `v` shape `(d,)`, and `S[i, j]` is the $S_{ij}$ above. `X` has shape `(n, d)` and `Y` has shape `(m, d)`. Return three arrays:
+**Return three arrays:**
 
-- `Z`, shape `(n, d)`: the rows of `X` after all layers, layer 0 first
-- `logdet`, shape `(n,)`: for each row of `X`, the natural log of the absolute determinant of the derivative of its row of `Z` by the row of `X`
-- `W`, shape `(m, d)`: the rows that the whole stack would turn into the rows of `Y`
+- `Z` `(n, d)`: rows of `X` after all layers, layer 0 first;
+- `logdet` `(n,)`: for each row, the natural log of the absolute determinant of the derivative of its `Z` row by its `X` row;
+- `W` `(m, d)`: the rows the whole stack would turn into the rows of `Y`.
 
-Do not change the inputs. Entries of `S`, `u`, `T` and `v` that the formula never reads may hold any numbers.
+Do not change the inputs. Entries of `S`, `u`, `T`, `v` that the formula never reads may hold any numbers.
