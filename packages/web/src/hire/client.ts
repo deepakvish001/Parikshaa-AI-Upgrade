@@ -8,6 +8,8 @@ import { stoppedByHost } from "../api.ts";
 
 export type RoundKind = "screen" | "assessment" | "ai_interview" | "interview" | "final_check" | "review" | "offer";
 export type AiRule = "off" | "limited" | "allowed" | null;
+/** How strictly a test is watched, where its round says (lane L5). */
+export type StepLevel = "secure" | "strict" | "maximum" | null;
 export type WorkMode = "onsite" | "hybrid" | "remote";
 export type Employment = "full_time" | "internship" | "contract";
 
@@ -56,7 +58,7 @@ export interface PublicJob {
   readonly description: string;
   readonly noteToCandidates: string;
   readonly questions: readonly Question[];
-  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly aiRule: AiRule }[];
+  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly aiRule: AiRule; readonly level: StepLevel }[];
   readonly accepting: boolean;
   readonly notAccepting: NotAccepting | null;
   readonly noindex: boolean;
@@ -141,7 +143,7 @@ export interface MyApplication {
   readonly appliedAt: string;
   readonly status: "in_progress" | "not_moving_forward" | "withdrawn" | "hired" | "joined" | "did_not_join";
   readonly decidedAt: string | null;
-  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule }[];
+  readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule; readonly level: StepLevel }[];
   readonly test: { readonly opensAt: string; readonly closesAt: string; readonly minutes: number; readonly started: boolean } | null;
   readonly aiInterview: { readonly closesAt: string; readonly minutes: number; readonly questions: number; readonly started: boolean } | null;
   readonly interview: { readonly state: "choose" | "asked" | "scheduled"; readonly scheduledAt: string | null; readonly minutes: number } | null;

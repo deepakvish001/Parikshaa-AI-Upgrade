@@ -86,6 +86,13 @@ export interface TestOpening {
   readonly takeover?: boolean;
 }
 
+/** A way into the test in Safe Exam Browser, good once and for a quarter of an hour. */
+export interface SafeEntry {
+  readonly open: string;
+  readonly file: string;
+  readonly expiresAt: string;
+}
+
 /** Why a call did not do what was asked, sorted by what a candidate can do about it. */
 export class RoomError extends Error {
   constructor(
@@ -123,6 +130,7 @@ export interface RoomsClient {
   saveCode(id: string, code: string, language: string): Promise<{ readonly savedAt: string }>;
   briefing(id: string): Promise<Briefing>;
   openTest(id: string, opening: TestOpening): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }>;
+  safeBrowser(id: string): Promise<SafeEntry>;
   offer(id: string): Promise<MyOffer>;
   letter(id: string): Promise<Blob>;
   /** Mail me a code to confirm the next step with. */
@@ -169,6 +177,7 @@ export function roomsOf(client: Pick<HireClient, "fetch" | "stepUp">): RoomsClie
     saveCode: (id, code, language) => json("PUT", of(id, "interview/room/code"), { code, language }),
     briefing: (id) => json("GET", of(id, "test")),
     openTest: (id, opening) => json("POST", of(id, "test"), opening),
+    safeBrowser: (id) => json("POST", of(id, "test/safe-browser")),
     offer: (id) => json("GET", of(id, "offer")),
     letter: async (id) => (await ask("GET", of(id, "offer/letter"))).blob(),
     stepUp: () => client.stepUp().catch((error: unknown) => Promise.reject(roomError(error))),

@@ -9,6 +9,7 @@ import type {
 } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { SafeBrowserRequired } from "./safe-browser.js";
 import { CameraRequired, ImportRejected, InvalidInvitation, OutsideWindow, type InvitationService } from "./invitation-service.js";
 import { OutsideNetwork, WaitingForStart } from "./lab.js";
 import { ConsentRequired } from "./privacy.js";
@@ -106,6 +107,7 @@ export const briefingSchema = z.object({
     .object({ extraMinutes: z.number(), scribe: z.boolean(), largeText: z.boolean() })
     .nullable()
     .describe("This candidate's arrangements for a disability: extra minutes (added as the attempt starts), a scribe, larger text."),
+  safeBrowser: z.boolean().describe("It opens only in Safe Exam Browser: POST /invitations/safe-browser for the way in, and opening it here answers 403 safe_browser_required."),
 });
 
 /** Why an invitation did not open, as a status and a body; null for an error that is not a refusal. */
@@ -114,6 +116,7 @@ export function redeemRefusal(error: unknown): { readonly status: 403 | 404 | 41
   if (error instanceof CameraRequired) return { status: 428, body: { error: "camera_required", proctoring: error.proctoring } };
   if (error instanceof InvalidInvitation) return { status: 404, body: { error: "invalid_invitation", message: error.message } };
   if (error instanceof OutsideNetwork) return { status: 403, body: { error: "outside_network", message: error.message } };
+  if (error instanceof SafeBrowserRequired) return { status: 403, body: { error: "safe_browser_required", message: error.message } };
   if (error instanceof WaitingForStart) return { status: 403, body: { error: "waiting_for_start", message: error.message } };
   if (error instanceof OutsideWindow) {
     return error.when === "early"
@@ -396,7 +399,7 @@ export function registerInvitationRoutes(routes: Routes, deps: InvitationRouteDe
           403: z.union([
             z.object({ error: z.literal("not_open_yet"), opensAt: z.string(), closesAt: z.string() }),
             z
-              .object({ error: z.enum(["outside_network", "waiting_for_start"]), message: z.string() })
+              .object({ error: z.enum(["outside_network", "waiting_for_start", "safe_browser_required"]), message: z.string() })
               .describe("Lab mode: outside_network when the exam is limited to its institution's network; waiting_for_start until the invigilator starts the sitting — try again shortly."),
           ]),
           404: S.errorResponse,

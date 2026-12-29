@@ -87,6 +87,20 @@ export function previewHeaders(env: StudioOrigins = process.env): Record<string,
 }
 
 /**
+ * The pages a live interview's call is on (row 106): a candidate's own, their phone's, and the console. They alone may
+ * reach the video provider, by `LIVEKIT_URL`, read here on the API's machine and at the Vercel build. LiveKit Cloud
+ * sends a browser on to a server near it, at another name under its own.
+ */
+export const isCallPage = (path: string): boolean => /^\/(?:console|my|interview-phone)(?:[/?#]|$)/.test(path);
+function callOrigins(env: StudioOrigins): string {
+  const value = env["LIVEKIT_URL"] ?? "";
+  if (value === "" || !URL.canParse(value)) return "";
+  const { host, hostname, protocol } = new URL(value);
+  const name = hostname.endsWith(".livekit.cloud") ? "*.livekit.cloud" : host;
+  return protocol === "ws:" ? ` ws://${name} http://${name}` : ` wss://${name} https://${name}`;
+}
+
+/**
  * A page's content security policy: scripts only from this origin, so an
  * injected <script> or inline handler does not run. The console, and a
  * practice site (where learners buy Plus), may load Razorpay's Checkout. A
@@ -105,7 +119,7 @@ export function pagePolicy(path: string, env: StudioOrigins = process.env): stri
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${razorpay}`,
     "font-src 'self' data:",
-    `connect-src 'self'${razorpay}`,
+    `connect-src 'self'${razorpay}${isCallPage(path) ? callOrigins(env) : ""}`,
     `frame-src ${pays ? `https://*.razorpay.com${learns ? ` ${VIDEO_FRAME_ORIGINS.join(" ")} ${originIn(env, "STUDIO_PREVIEW_ORIGIN") ?? "'self'"}` : ""}` : "'none'"}`,
     "media-src 'self' blob:",
     "worker-src 'self' blob:",

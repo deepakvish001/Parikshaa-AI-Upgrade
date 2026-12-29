@@ -278,3 +278,5 @@ export function whenHere(at: string): string | null {
   const here = shown();
   return here === shown("Asia/Kolkata") ? null : here;
 }
+
+export const minutesOf = (ms: number): number => Math.round(ms / 60_000);

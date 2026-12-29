@@ -50,6 +50,10 @@ function Exam(props: ComponentProps<typeof App>) {
   );
 }
 
+// A live interview's second camera (row 106): the page a phone opens from the QR on the candidate's computer.
+const InterviewPhone = lazy(() => import("./live-video/InterviewPhone.tsx"));
+const interviewPhone = /^\/interview-phone\/?$/.test(window.location.pathname);
+
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
@@ -58,8 +62,8 @@ const draw = () =>
     <StrictMode>
       <Broken>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          {eyePage || hirePage ? (
-            <Suspense fallback={<p role="status">Loading…</p>}>{eyePage ? <EyeApp /> : <ExamPage value={Exam}><HireApp /></ExamPage>}</Suspense>
+          {eyePage || hirePage || interviewPhone ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>{eyePage ? <EyeApp /> : interviewPhone ? <InterviewPhone /> : <ExamPage value={Exam}><HireApp /></ExamPage>}</Suspense>
           ) : practiceSite === null ? (
             <App />
           ) : (

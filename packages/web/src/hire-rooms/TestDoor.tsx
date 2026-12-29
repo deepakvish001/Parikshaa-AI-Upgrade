@@ -1,4 +1,4 @@
-import { use, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, use, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { ProctoringPolicy } from "@parikshaa/core/browser";
 import type { Briefing, Notice } from "../api.ts";
@@ -6,19 +6,19 @@ import type { Camera } from "../camera.ts";
 import { ExamPage } from "../exam-page.ts";
 import type { MyApplication } from "../hire/client.ts";
 import { Button, ButtonLink, Tag, Tick } from "../hire/kit.tsx";
-import { useMe } from "../hire/queries.ts";
 import type { RoomProps } from "../hire/rooms.ts";
 import { hrefs } from "../hire/routes.ts";
 import { moment, plural } from "../hire/words.ts";
 import { PreferencesProvider, uiLocaleOf, usePreferences } from "../i18n.tsx";
+import { lazy } from "../lazy-chunk.ts";
 import { currentShare } from "../screen.ts";
 import { testDevice } from "../strict/device.ts";
 import { LevelCheck } from "../strict/LevelCheck.tsx";
 import { LevelNotice } from "../strict/LevelNotice.tsx";
 import { roomError, useRooms, type RoomError, type RoomsClient, type TestOpening } from "./client.ts";
 import { CameraStep, needsCamera, needsMic, needsScreen, ScreenStep } from "./devices.tsx";
-import { Mark, type RoomIcon } from "./icons.tsx";
-import { about, Card, clockWords, Frame, Points, Rule, stepOf, Trouble, useLoaded, useNow, Waiting } from "./room-kit.tsx";
+import type { RoomIcon } from "./icons.tsx";
+import { about, Card, clockWords, Frame, minutesOf, Points, Rule, stepOf, Trouble, useLoaded, useNow, Waiting } from "./room-kit.tsx";
 import { Stepper } from "./RoomSteps.tsx";
 
 /**
@@ -30,6 +30,10 @@ import { Stepper } from "./RoomSteps.tsx";
  * notice and its check of the computer are lane L5's (../strict/), and what must stand around the questions (full screen,
  * the phone) is asked for inside, once the test is open.
  */
+
+/** Neither is for most who come. */
+const OnComputer = lazy(() => import("./OnComputer.tsx"));
+const InSafeBrowser = lazy(() => import("./InSafeBrowser.tsx"));
 
 type StepKey = "notice" | "computer" | "camera" | "screen" | "rules";
 const STEP: Readonly<Record<StepKey, { readonly icon: RoomIcon; readonly title: string; readonly sub: string }>> = {
@@ -52,7 +56,7 @@ export const stepsOf = (brief: Briefing): readonly StepKey[] => [
 const isPhone = (): boolean => typeof matchMedia === "function" && matchMedia("(pointer: coarse) and (max-width: 820px)").matches;
 
 /** Why the test did not open, where the page can say more than the server's words. */
-type Shut = { readonly kind: "early"; readonly opensAt: string } | { readonly kind: "closed"; readonly closesAt: string } | { readonly kind: "waiting" } | { readonly kind: "outside" } | { readonly kind: "elsewhere"; readonly lastSeenAt: string } | { readonly kind: "unavailable" };
+type Shut = { readonly kind: "early"; readonly opensAt: string } | { readonly kind: "closed"; readonly closesAt: string } | { readonly kind: "waiting" } | { readonly kind: "outside" } | { readonly kind: "safe" } | { readonly kind: "elsewhere"; readonly lastSeenAt: string } | { readonly kind: "unavailable" };
 
 export default function TestDoor({ application, client: portal, refresh }: RoomProps) {
   const client = useRooms(portal);
@@ -89,6 +93,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
         else if (error.is("window_closed")) setShut({ kind: "closed", closesAt: said("closesAt") });
         else if (error.is("waiting_for_start")) setShut({ kind: "waiting" });
         else if (error.is("outside_network")) setShut({ kind: "outside" });
+        else if (error.is("safe_browser_required")) setShut({ kind: "safe" });
         else if (error.is("device_in_use")) setShut({ kind: "elsewhere", lastSeenAt: said("lastSeenAt") });
         else if (error.is("out_of_credits")) setShut({ kind: "unavailable" });
         // The notice changed, or the camera is asked for after all: read what the test asks again, and start over.
@@ -184,7 +189,22 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
     );
 
   // A phone cannot share its screen; without that, whoever has nothing else may go on.
-  if (phone && !onPhone) return one(<OnComputer brief={brief} {...(needsScreen(brief.proctoring) ? {} : { onPhone: () => setOnPhone(true) })}>{mine}</OnComputer>);
+  if (phone && !onPhone)
+    return one(
+      <Suspense fallback={<Waiting label="Opening your test…" />}>
+        <OnComputer brief={brief} {...(needsScreen(brief.proctoring) ? {} : { onPhone: () => setOnPhone(true) })}>
+          {mine}
+        </OnComputer>
+      </Suspense>,
+    );
+
+  if (brief.safeBrowser === true || shut?.kind === "safe") return one(
+      <Suspense fallback={<Waiting label="Opening your test…" />}>
+        <InSafeBrowser client={client} id={id}>
+          {mine}
+        </InSafeBrowser>
+      </Suspense>,
+    );
 
   if (brief.started)
     return one(
@@ -362,8 +382,6 @@ function NoticeStep({ notice, agreed, onAgree }: { readonly notice: Notice; read
   );
 }
 
-const minutesOf = (ms: number) => Math.round(ms / 60_000);
-
 function RulesStep({ brief, application, known, onKnown }: { readonly brief: Briefing; readonly application: MyApplication; readonly known: boolean; readonly onKnown: (known: boolean) => void }) {
   const policy = brief.proctoring;
   const extra = brief.arrangements?.extraMinutes ?? 0;
@@ -443,42 +461,6 @@ function Early({ opensAt, client, onOpen }: { readonly opensAt: string; readonly
           ["id-card", "One photo ID"],
         ]}
       />
-    </Card>
-  );
-}
-
-/** On a phone: the test wants a computer (P12). `onPhone`: it could still be taken here. */
-function OnComputer({ brief, onPhone, children }: { readonly brief: Briefing; readonly onPhone?: () => void; readonly children: ReactNode }) {
-  const me = useMe();
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}${hrefs.applications}`);
-      setCopied(true);
-    } catch {
-      // The address is on the page to read.
-    }
-  };
-  return (
-    <Card icon="laptop" title="Open this on a computer">
-      <p className="hj-sub">
-        This test takes {plural(minutesOf(brief.durationMs), "minute")} and needs a laptop or desktop with Chrome or Edge{needsCamera(brief.proctoring) ? ", and a camera" : ""}. Nothing has started yet.
-      </p>
-      <ol className="hr-numbers">
-        <li>
-          On the computer, open <b>{`${window.location.host}${hrefs.applications}`}</b>
-        </li>
-        <li>Sign in {me.data === undefined ? "with the email you applied from" : <>as <b>{me.data.email}</b></>}</li>
-        <li>Open this test before {moment(brief.closesAt)}</li>
-      </ol>
-      <div className="hj-row hj-wrap">
-        <Button look="primary" onClick={() => void copy()}>
-          <Mark name={copied ? "check" : "copy"} />
-          <span aria-live="polite">{copied ? "Copied" : "Copy the address"}</span>
-        </Button>
-        {children}
-        {onPhone === undefined ? null : <Button onClick={onPhone}>Take it on this phone</Button>}
-      </div>
     </Card>
   );
 }

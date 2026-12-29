@@ -66,6 +66,7 @@ export const OFFER: MyOffer = {
   respondedAt: null,
 };
 export const BRIEFING: Briefing = {
+  safeBrowser: false,
   seat: null,
   arrangements: null,
   title: "Backend engineer test",
@@ -101,7 +102,7 @@ const unasked = (name: string) => vi.fn(async () => Promise.reject(new Error(`${
 export type FakeClient = { readonly [K in keyof RoomsClient]: Mock } & RoomsClient;
 /** A client that answers only what a test gives it. */
 export function fakeClient(over: Partial<Record<keyof RoomsClient, unknown>> = {}): FakeClient {
-  const names = ["ai", "startAi", "answerAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "briefing", "openTest", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
+  const names = ["ai", "startAi", "answerAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "briefing", "openTest", "safeBrowser", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
   return {
     now: vi.fn(() => Date.now()),
     ...Object.fromEntries(names.map((n) => [n, unasked(n)])),

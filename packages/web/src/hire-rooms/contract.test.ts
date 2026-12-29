@@ -76,10 +76,10 @@ describe("the rooms and docs/openapi.json", () => {
       c.ai("APP"), c.startAi("APP"), c.answerAi("APP", { text: "a", code: null, language: null, signals }), c.answerAi("APP", { text: "", code: "x", language: "python", signals }),
       c.interview("APP"), c.choose("APP", "2027-01-08T05:30:00.000Z"), c.askAnotherTime("APP", ""), c.room("APP"), c.saveCode("APP", "x", "sql"),
       c.briefing("APP"), c.openTest("APP", {}), c.openTest("APP", { consent: { noticeVersion: 1 }, camera: true }),
-      c.offer("APP"), c.letter("APP"), c.stepUp(), c.answerOffer("APP", { offerId: "o", accept: false, reason: "ctc", code: "123456" }), c.joining("APP", true, ""),
+      c.safeBrowser("APP"), c.openTest("APP", { consent: { noticeVersion: 1, noticeHash: "a".repeat(64) }, deviceId: "abcdefgh", takeover: true }), c.offer("APP"), c.letter("APP"), c.stepUp(), c.answerOffer("APP", { offerId: "o", accept: false, reason: "ctc", code: "123456" }), c.joining("APP", true, ""),
     ]);
     vi.unstubAllGlobals();
-    expect(calls).toHaveLength(17);
+    expect(calls).toHaveLength(19);
     expect(
       calls.flatMap(({ method, path, body }) => {
         const schema = operation(method, path).requestBody?.content?.["application/json"]?.schema;
