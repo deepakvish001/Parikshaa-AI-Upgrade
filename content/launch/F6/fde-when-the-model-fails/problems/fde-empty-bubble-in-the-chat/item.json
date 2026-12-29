@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-empty-bubble-in-the-chat",
+  "version": 1,
+  "title": "The passenger saw an empty bubble",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "classify-reply",
+      "normalise-text"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline chat, replies, phrases and tests; the common practice of checking a model's reply before it is shown.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `phrases`, and `replies`, the replies of one night in order. The program calls your function once for each reply.",
+  "output_format": "For every case one line of JSON: the list of the dicts you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of phrases ≤ 8`, each has only small English letters, single spaces and `'`\n- `1 ≤ number of replies ≤ 30`\n- `0 ≤ length of a text ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reply. An empty text gives `again`.",
+    "case": "Capitals do not matter when a phrase is looked for."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-white-space-is-empty.py"
+      },
+      "expect": "WA",
+      "why": "Takes a reply of dots or an empty code fence for an answer, so the passenger still sees a bubble with nothing in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phrase-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the phrase in the whole text and sends good answers with an honest \"I can't say when\" to a person."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-apostrophe-only.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the curly apostrophe, so a refusal written with it is shown to the passenger as an answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\", \"i am unable to\"], \"replies\": [{\"stop\": \"end\", \"text\": \" Your bag is in Pune.\\n\"}, {\"stop\": \"end\", \"text\": \"\"}, {\"stop\": \"end\", \"text\": \"Sorry, I can't help with medicine.\"}, {\"stop\": \"refused\", \"text\": \"Your bag\"}, {\"stop\": \"end\"}]}\n",
+          "expected": "[{\"do\": \"show\", \"text\": \"Your bag is in Pune.\"}, {\"do\": \"again\"}, {\"do\": \"person\"}, {\"do\": \"person\"}, {\"do\": \"again\"}]\n",
+          "explanation": "The first text loses its white space and is shown. The second and the fifth hold nothing. The third says no in its first sentence, and the fourth has the stop word `refused`, so its text does not count."
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"I can’t help with that!\"}, {\"stop\": \"end\", \"text\": \"Bag 4471 left Kochi at 06:10. I can't help it to fly faster, sorry.\"}, {\"stop\": \"end\", \"text\": \"...\"}]}\n",
+          "expected": "[{\"do\": \"person\"}, {\"do\": \"show\", \"text\": \"Bag 4471 left Kochi at 06:10. I can't help it to fly faster, sorry.\"}, {\"do\": \"again\"}]\n",
+          "explanation": "The curly apostrophe is the same as the straight one. In the second reply the phrase stands in a later sentence, so the answer is shown. Three dots hold no letter and no digit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": null}]}\n",
+          "note": "one empty reply"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"4\"}]}\n",
+          "note": "one digit is an answer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"I can't help.\"}, {\"stop\": \"end\", \"text\": \"I can't help\"}]}\n",
+          "note": "the phrase ends exactly where the first sentence ends"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"No bag.I can't help\"}, {\"stop\": \"end\", \"text\": \"No bag\\nI can't help\"}]}\n",
+          "note": "the phrase begins right after the first end mark"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"```\\n```\"}, {\"stop\": \"end\", \"text\": \"\\u200b\"}, {\"stop\": \"end\", \"text\": \"?!\"}, {\"stop\": \"end\", \"text\": \"_\"}]}\n",
+          "note": "only marks, a fence, an unseen character"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"बैग पुणे में है।\"}, {\"stop\": \"end\", \"text\": \" பை வந்தது \"}]}\n",
+          "note": "Hindi and Tamil letters are letters"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"refused\"}, {\"stop\": \"refused\", \"text\": null}, {\"stop\": \"refused\", \"text\": \"...\"}]}\n",
+          "note": "refused and empty at once"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"Ms D’Souza, your bag is in GOA\"}]}\n",
+          "note": "the shown text keeps its curly marks and capitals"
+        },
+        {
+          "input": "1\n{\"phrases\": [\"i can't help\"], \"replies\": [{\"stop\": \"end\", \"text\": \"\\n\\n I CAN’T HELP with it\"}]}\n",
+          "note": "a line break before the refusal does not make it a later sentence"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "void"
+        ],
+        [
+          4,
+          40,
+          6,
+          "late"
+        ],
+        [
+          5,
+          40,
+          5,
+          "no"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "void"
+        ],
+        [
+          22,
+          200,
+          12,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "List all the ways in which a passenger could see \"nothing\": no key, `None`, spaces, dots. One test should catch them all.",
+    "`any(c.isalnum() for c in text)` knows the letters and digits of every script.",
+    "Make a second copy of the text for looking (small letters, `’` turned into `'`), cut that copy at the first end mark, and leave the original for showing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · p) per reply",
+      "space": "O(n)",
+      "summary": "Cut the first sentence out with a pattern and compare every phrase at every place of it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · p) per reply",
+      "space": "O(n)",
+      "summary": "Check the stop word, then for any letter or digit, then the tidied first sentence, and show the untouched text."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model call came back without an error. What do you still check before you show the text?",
+    "back": "The stop word (refused?), whether there is any letter or digit at all, and whether the first sentence is a polite no."
+  },
+  "related": [
+    "fde-when-no-model-answers",
+    "fde-claim-letter-stops-halfway",
+    "fde-booking-hidden-in-the-reply"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Passenger ko khaali bubble dikha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `phrases`, aur `replies`, yaani ek raat ki replies kram se. Program har reply ke liye tumhara function ek baar call karta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare return kiye hue dicts ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of phrases ≤ 8`, har ek mein sirf chhote English letters, single space aur `'`\n- `1 ≤ number of replies ≤ 30`\n- `0 ≤ length of a text ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reply hamesha hoti hai. Khaali text par `again` milta hai.",
+        "case": "Phrase dhoondhte waqt capitals se fark nahi padta."
+      },
+      "hints": [
+        "Wo saare tareeke likho jinme passenger ko \"kuch nahi\" dikhega: key nahi, `None`, spaces, dots. Ek hi test sabko pakad le.",
+        "`any(c.isalnum() for c in text)` har script ke letters aur digits pehchaanta hai.",
+        "Dhoondhne ke liye text ki doosri copy banao (chhote letters, `’` ki jagah `'`), us copy ko pehle ant wale nishaan par kaato, aur original dikhane ke liye rehne do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pattern se pehla sentence kaato aur uski har jagah par har phrase ko milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle stop word dekho, phir koi letter ya digit, phir saaf kiya hua pehla sentence, aur text bina chhede dikhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle text ki white space hatti hai aur wo dikhta hai. Doosre aur paanchve mein kuch nahi hai. Teesra pehle sentence mein hi mana karta hai, aur chauthe ka stop word `refused` hai, isliye uska text nahi gina jaata."
+            },
+            {
+              "explanation": "Mudaa hua apostrophe seedhe wale ke barabar hai. Doosri reply mein phrase baad ke sentence mein hai, isliye jawab dikhta hai. Teen dots mein na letter hai na digit."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model ki call bina error ke wapas aayi. Text dikhane se pehle kya dekhte ho?",
+        "back": "Stop word (refused to nahi?), koi letter ya digit hai bhi ya nahi, aur pehla sentence kahin pyaar se mana to nahi kar raha."
+      }
+    }
+  }
+}

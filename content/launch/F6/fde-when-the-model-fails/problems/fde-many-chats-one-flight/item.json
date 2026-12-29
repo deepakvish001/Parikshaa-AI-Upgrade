@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-many-chats-one-flight",
+  "version": 1,
+  "title": "A hundred chats about one cancelled flight",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "single-flight",
+      "request-coalescing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline, passengers, events and tests; the common practice of making one call for many equal requests that are waiting.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tries`, `old`, and `events` in order of time. An event has `at` and is one of these: `who` and `ask` (a key); `answer` (a call number) and `text`; `fail` (a call number); `leave` (a name). The program leaves out news of a call that was never started.",
+  "output_format": "For every case one line of JSON: the list of all that your object did through `app`, each with its time: `[at, \"start\", number, key]`, `[at, \"send\", who, text]` or `[at, \"cancel\", number]`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of events ≤ 200`\n- `1 ≤ tries ≤ 5`\n- `0 ≤ old ≤ 1000`\n- `0 ≤ at ≤ 100000, never smaller than before`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the object does nothing, the list is empty.",
+    "ties": "Events at the same second happen in the order in which they are given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-however-old.py"
+      },
+      "expect": "WA",
+      "why": "Lets everybody join a running call, so a question asked after the latest news gets an answer that was begun before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-one-owns-the-call.py"
+      },
+      "expect": "WA",
+      "why": "Ties the call to the passenger who started it, so all the others lose their answer when this one closes the chat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tap-twice-answer-twice.py"
+      },
+      "expect": "WA",
+      "why": "Does not look whether the passenger is waiting already, so a double tap brings the same answer twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-tries-alone.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new call for every waiting passenger after a failure, which sends the whole crowd to a provider that is busy already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retry-keeps-the-old-start.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the start of the first try after a failure, so newcomers do not join the fresh call and one more is paid for."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 2, \"old\": 30, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 2, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 3, \"who\": \"Chitra\", \"ask\": \"K712 hi\"}, {\"at\": 5, \"answer\": 1, \"text\": \"Belt 4\"}, {\"at\": 6, \"leave\": \"Chitra\"}, {\"at\": 8, \"who\": \"Dev\", \"ask\": \"K712 en\"}, {\"at\": 9, \"fail\": 3}, {\"at\": 12, \"answer\": 4, \"text\": \"Belt 5\"}]}\n",
+          "expected": "[[0, \"start\", 1, \"K712 en\"], [3, \"start\", 2, \"K712 hi\"], [5, \"send\", \"Asha\", \"Belt 4\"], [5, \"send\", \"Bilal\", \"Belt 4\"], [6, \"cancel\", 2], [8, \"start\", 3, \"K712 en\"], [9, \"start\", 4, \"K712 en\"], [12, \"send\", \"Dev\", \"Belt 5\"]]\n",
+          "explanation": "Asha and Bilal share call 1. Chitra's key is another one, and her call is cancelled when she leaves. When Dev asks, call 1 is over, so a new one starts; it fails and gets its second try."
+        },
+        {
+          "input": "1\n{\"tries\": 2, \"old\": 10, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 1, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 2, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 4, \"leave\": \"Asha\"}, {\"at\": 11, \"who\": \"Dev\", \"ask\": \"K712 en\"}, {\"at\": 12, \"fail\": 1}, {\"at\": 20, \"who\": \"Esther\", \"ask\": \"K712 en\"}, {\"at\": 21, \"answer\": 2, \"text\": \"Belt 4\"}, {\"at\": 23, \"fail\": 3}, {\"at\": 24, \"answer\": 3, \"text\": \"Belt 9\"}]}\n",
+          "expected": "[[0, \"start\", 1, \"K712 en\"], [11, \"start\", 2, \"K712 en\"], [12, \"start\", 3, \"K712 en\"], [21, \"send\", \"Dev\", \"Belt 4\"], [23, \"send\", \"Bilal\", null], [23, \"send\", \"Esther\", null]]\n",
+          "explanation": "Bilal's second tap changes nothing, and Asha's leaving does not stop the call he waits for. At 11 call 1 is 11 seconds old, too old for Dev. It fails and starts again as call 3, now the one started last, so Esther joins it. Its group has had its 2 calls. The answer at 24 is old news."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 1, \"old\": 0, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 0, \"answer\": 1, \"text\": \"Belt 1\"}]}\n",
+          "note": "one question, one answer"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"old\": 0, \"events\": [{\"at\": 0, \"leave\": \"Asha\"}, {\"at\": 1, \"fail\": 1}]}\n",
+          "note": "somebody leaves who never asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 1, \"old\": 10, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 10, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 11, \"who\": \"Dev\", \"ask\": \"K712 en\"}, {\"at\": 12, \"answer\": 1, \"text\": \"Belt 1\"}, {\"at\": 13, \"answer\": 2, \"text\": \"Belt 2\"}]}\n",
+          "note": "exactly old seconds, then one more"
+        },
+        {
+          "input": "2\n{\"tries\": 1, \"old\": 10, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 1, \"fail\": 1}]}\n{\"tries\": 3, \"old\": 10, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 1, \"fail\": 1}, {\"at\": 2, \"fail\": 2}, {\"at\": 3, \"fail\": 3}]}\n",
+          "note": "the last try fails, the one before does not count as the last"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": 1, \"old\": 5, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 6, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 7, \"answer\": 1, \"text\": \"Belt 1\"}, {\"at\": 8, \"who\": \"Dev\", \"ask\": \"K712 en\"}, {\"at\": 9, \"answer\": 2, \"text\": \"Belt 2\"}]}\n",
+          "note": "the answer of the older call must not end the newer one"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"old\": 50, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 1, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 1, \"who\": \"Dev\", \"ask\": \"K712 en\"}, {\"at\": 2, \"leave\": \"Asha\"}, {\"at\": 3, \"answer\": 1, \"text\": \"Belt 1\"}]}\n",
+          "note": "the one who started leaves, the others still get their answer"
+        },
+        {
+          "input": "1\n{\"tries\": 2, \"old\": 50, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 1, \"who\": \"Asha\", \"ask\": \"K90 en\"}, {\"at\": 2, \"leave\": \"Asha\"}, {\"at\": 3, \"answer\": 1, \"text\": \"Belt 1\"}, {\"at\": 4, \"fail\": 2}, {\"at\": 5, \"who\": \"Asha\", \"ask\": \"K712 en\"}]}\n",
+          "note": "one passenger waits for two keys and leaves"
+        },
+        {
+          "input": "1\n{\"tries\": 1, \"old\": 5, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 20, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 21, \"answer\": 1, \"text\": \"Belt 1\"}, {\"at\": 22, \"who\": \"Asha\", \"ask\": \"K712 en\"}]}\n",
+          "note": "a tap after old seconds is still the same waiting"
+        },
+        {
+          "input": "1\n{\"tries\": 2, \"old\": 5, \"events\": [{\"at\": 0, \"who\": \"Asha\", \"ask\": \"K712 en\"}, {\"at\": 9, \"fail\": 1}, {\"at\": 10, \"fail\": 1}, {\"at\": 14, \"who\": \"Bilal\", \"ask\": \"K712 en\"}, {\"at\": 15, \"answer\": 2, \"text\": \"Belt 2\"}]}\n",
+          "note": "a failure is told twice, and newcomers join the new try"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          14,
+          "one"
+        ],
+        [
+          4,
+          30,
+          14,
+          "fails"
+        ],
+        [
+          5,
+          30,
+          14,
+          "leaves"
+        ],
+        [
+          6,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "one"
+        ],
+        [
+          22,
+          100,
+          40,
+          "leaves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two calls with one key can run at the same time. So under what do you keep the people who wait: the key or the call number?",
+    "Keep for each running call its key, its start, how many calls the group has had, and the list of names. An unknown number then means old news.",
+    "Call numbers only grow, so a dict filled in the order of `start` ends with the call that was started last. On a failure, take the record out and put it back under the new number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) per case",
+      "space": "O(e)",
+      "summary": "Keep one flat list with a row for every waiting passenger, and search it from the beginning for each event."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e · w) per case",
+      "space": "O(w)",
+      "summary": "A record for each running call, found by its number: key, start, calls so far and the names in order; w is the number of people waiting."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many equal questions arrive while the first is still being answered. What do you keep, and under what?",
+    "back": "Under the call's number: its key, its start, the calls so far and who waits. Join only a young call. A failure starts one new call for all. Cancel only when nobody waits any more."
+  },
+  "related": [
+    "fde-saved-answer-other-bag",
+    "fde-one-reply-in-ten-is-slow",
+    "js-night-mess-queue-with-backup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek cancelled flight par sau chats",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tries`, `old`, aur `events` time ke kram se. Event mein `at` hota hai aur wo inme se ek hai: `who` aur `ask` (ek key); `answer` (call number) aur `text`; `fail` (call number); `leave` (ek naam). Jo call kabhi shuru hi nahi hui, uski khabar program chhod deta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare object ne `app` ke zariye jo kiya uski list, har ek apne time ke saath: `[at, \"start\", number, key]`, `[at, \"send\", who, text]` ya `[at, \"cancel\", number]`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of events ≤ 200`\n- `1 ≤ tries ≤ 5`\n- `0 ≤ old ≤ 1000`\n- `0 ≤ at ≤ 100000, never smaller than before`",
+      "statement_rules": {
+        "output_when_empty": "Object kuch na kare to list khaali hai.",
+        "ties": "Ek hi second ke events usi kram mein hote hain jisme diye gaye hain."
+      },
+      "hints": [
+        "Ek key ki do calls ek saath chal sakti hain. To intezaar karne walon ko kiske neeche rakhoge: key ya call number?",
+        "Har chalti call ke liye uski key, uska shuru hone ka time, group ki kitni calls ho chuki, aur naamon ki list rakho. Phir jo number nahi milta wo purani khabar hai.",
+        "Call numbers sirf badhte hain, isliye `start` ke kram mein bhari dict ke ant mein sabse baad wali call hoti hai. Fail hone par record nikalo aur naye number ke neeche wapas rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har intezaar karte passenger ki ek row wali seedhi list rakho, aur har event ke liye use shuru se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har chalti call ka ek record, number se milta hua: key, shuruaat, ab tak ki calls aur naam kram se; w intezaar karne walon ki ginti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha aur Bilal call 1 baantte hain. Chitra ki key alag hai, aur uske jaane par uski call cancel hoti hai. Dev poochhta hai tab call 1 khatam ho chuki hai, isliye nayi shuru hoti hai; wo fail hoti hai aur use doosri try milti hai."
+            },
+            {
+              "explanation": "Bilal ka doosra tap kuch nahi badalta, aur Asha ke jaane se wo call nahi rukti jiska wo intezaar kar raha hai. 11 par call 1 11 second purani hai, Dev ke liye zyada purani. Wo fail hoti hai aur call 3 banke phir shuru hoti hai, jo ab sabse baad wali hai, isliye Esther usme judti hai. Us group ki 2 calls ho chuki hain. 24 wala jawab purani khabar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle sawaal ka jawab ban hi raha hai aur bahut se ek jaise sawaal aa jaate hain. Kya rakhte ho, aur kiske neeche?",
+        "back": "Call ke number ke neeche: uski key, shuruaat, ab tak ki calls aur kaun intezaar kar raha hai. Sirf nayi call mein judo. Fail hone par sabke liye ek nayi call. Cancel tabhi jab koi intezaar na kare."
+      }
+    }
+  }
+}

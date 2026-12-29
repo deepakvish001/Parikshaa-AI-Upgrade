@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-nine-seconds-for-one-reply",
+  "version": 1,
+  "title": "Nine seconds for one reply",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "llm",
+      "apis"
+    ],
+    "patterns": [
+      "deadline-propagation",
+      "reserve-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airline, steps, times and tests; the common practice of one deadline that is handed down a chain of calls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "When the model fails",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `deadline`, `waited` (the time in the queue) and `steps`. For the program each step also has `takes`, how long it would need, and `ok`, whether it then ends well. A step that takes exactly as long as you gave it is not stopped.",
+  "output_format": "For every case one line of JSON: `end`, what you returned; `ran`, a list with `[name, ms]` for each step you ran; `at`, the time at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of steps ≤ 12`\n- `0 ≤ waited ≤ 20000, 1 ≤ deadline ≤ 20000`\n- `1 ≤ least ≤ limit ≤ 20000`\n- `0 ≤ takes ≤ 30000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "deadline",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "milliseconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step. If all steps are optional and none can start, the end is still `done`.",
+    "no_answer": "When a must step cannot get its least, return `late` at once."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-limit-each.py"
+      },
+      "expect": "WA",
+      "why": "Hands every step its own limit, so the limits add up and the reply comes long after the deadline."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nothing-kept-back.py"
+      },
+      "expect": "WA",
+      "why": "Gives an early step all the time that is left, and then there is too little for the step that writes the reply."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-queue-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Starts its own watch at the first step and forgets the time that the message has already waited."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-hopeless-steps.py"
+      },
+      "expect": "WA",
+      "why": "Starts a step with whatever is left, even below its least, and so burns time on work that cannot finish."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"deadline\": 9000, \"waited\": 0, \"steps\": [{\"name\": \"find_bag\", \"limit\": 2000, \"least\": 500, \"must\": true, \"takes\": 800, \"ok\": true}, {\"name\": \"model\", \"limit\": 5000, \"least\": 2000, \"must\": true, \"takes\": 3000, \"ok\": true}, {\"name\": \"polite\", \"limit\": 2000, \"least\": 1000, \"must\": false, \"takes\": 2500, \"ok\": true}]}\n{\"deadline\": 9000, \"waited\": 0, \"steps\": [{\"name\": \"find_bag\", \"limit\": 2000, \"least\": 500, \"must\": true, \"takes\": 100, \"ok\": false}, {\"name\": \"model\", \"limit\": 5000, \"least\": 2000, \"must\": true, \"takes\": 3000, \"ok\": true}]}\n",
+          "expected": "{\"at\": 5800, \"end\": \"done\", \"ran\": [[\"find_bag\", 2000], [\"model\", 5000], [\"polite\", 2000]]}\n{\"at\": 100, \"end\": \"failed\", \"ran\": [[\"find_bag\", 2000]]}\n",
+          "explanation": "Case 1: there is time enough for every limit. `polite` is stopped after 2000 ms, but it is optional, so the reply goes out as it is. Case 2: the bag is not found, and without it there is no reply."
+        },
+        {
+          "input": "1\n{\"deadline\": 9000, \"waited\": 2500, \"steps\": [{\"name\": \"find_bag\", \"limit\": 4000, \"least\": 500, \"must\": true, \"takes\": 9000, \"ok\": true}, {\"name\": \"model\", \"limit\": 5000, \"least\": 4000, \"must\": true, \"takes\": 3000, \"ok\": true}]}\n",
+          "expected": "{\"at\": 5000, \"end\": \"failed\", \"ran\": [[\"find_bag\", 2500]]}\n",
+          "explanation": "6500 ms are left and 4000 are kept back for the model, so `find_bag` gets 2500 and not its limit. It would need 9000 and is stopped at 5000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"deadline\": 1, \"waited\": 0, \"steps\": [{\"name\": \"model\", \"limit\": 1, \"least\": 1, \"must\": true, \"takes\": 0, \"ok\": true}]}\n",
+          "note": "one step that needs no time"
+        },
+        {
+          "input": "2\n{\"deadline\": 100, \"waited\": 200, \"steps\": [{\"name\": \"model\", \"limit\": 50, \"least\": 10, \"must\": true, \"takes\": 5, \"ok\": true}]}\n{\"deadline\": 100, \"waited\": 200, \"steps\": [{\"name\": \"polite\", \"limit\": 50, \"least\": 10, \"must\": false, \"takes\": 5, \"ok\": true}]}\n",
+          "note": "the message waited longer than the deadline"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"deadline\": 1000, \"waited\": 600, \"steps\": [{\"name\": \"model\", \"limit\": 900, \"least\": 400, \"must\": true, \"takes\": 400, \"ok\": true}]}\n{\"deadline\": 1000, \"waited\": 601, \"steps\": [{\"name\": \"model\", \"limit\": 900, \"least\": 400, \"must\": true, \"takes\": 100, \"ok\": true}]}\n",
+          "note": "exactly the least is left, or one less"
+        },
+        {
+          "input": "2\n{\"deadline\": 1000, \"waited\": 0, \"steps\": [{\"name\": \"find_bag\", \"limit\": 700, \"least\": 100, \"must\": true, \"takes\": 600, \"ok\": true}, {\"name\": \"model\", \"limit\": 900, \"least\": 400, \"must\": true, \"takes\": 400, \"ok\": true}]}\n{\"deadline\": 1000, \"waited\": 0, \"steps\": [{\"name\": \"find_bag\", \"limit\": 700, \"least\": 100, \"must\": true, \"takes\": 601, \"ok\": true}, {\"name\": \"model\", \"limit\": 900, \"least\": 400, \"must\": true, \"takes\": 400, \"ok\": true}]}\n",
+          "note": "a step takes exactly what it got, or one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"deadline\": 5000, \"waited\": 1000, \"steps\": [{\"name\": \"old_chats\", \"limit\": 2000, \"least\": 1500, \"must\": false, \"takes\": 1200, \"ok\": true}, {\"name\": \"model\", \"limit\": 4000, \"least\": 3000, \"must\": true, \"takes\": 2500, \"ok\": true}]}\n",
+          "note": "the optional step is left out so that the model gets its time"
+        },
+        {
+          "input": "1\n{\"deadline\": 5000, \"waited\": 0, \"steps\": [{\"name\": \"find_bag\", \"limit\": 3000, \"least\": 1000, \"must\": true, \"takes\": 200, \"ok\": true}, {\"name\": \"model\", \"limit\": 9000, \"least\": 2000, \"must\": true, \"takes\": 4700, \"ok\": true}]}\n",
+          "note": "a quick step leaves its time to the next"
+        },
+        {
+          "input": "1\n{\"deadline\": 5000, \"waited\": 0, \"steps\": [{\"name\": \"search_rules\", \"limit\": 1000, \"least\": 100, \"must\": false, \"takes\": 300, \"ok\": false}, {\"name\": \"model\", \"limit\": 9000, \"least\": 2000, \"must\": true, \"takes\": 1000, \"ok\": true}]}\n",
+          "note": "an optional step fails in the middle"
+        },
+        {
+          "input": "1\n{\"deadline\": 5000, \"waited\": 0, \"steps\": [{\"name\": \"model\", \"limit\": 5000, \"least\": 1000, \"must\": true, \"takes\": 4800, \"ok\": true}, {\"name\": \"polite\", \"limit\": 900, \"least\": 600, \"must\": false, \"takes\": 100, \"ok\": true}, {\"name\": \"save\", \"limit\": 300, \"least\": 100, \"must\": true, \"takes\": 50, \"ok\": true}]}\n",
+          "note": "only later must steps are kept for, not later optional ones"
+        },
+        {
+          "input": "1\n{\"deadline\": 3000, \"waited\": 0, \"steps\": [{\"name\": \"old_chats\", \"limit\": 2000, \"least\": 100, \"must\": false, \"takes\": 100, \"ok\": true}, {\"name\": \"model\", \"limit\": 4000, \"least\": 3500, \"must\": true, \"takes\": 100, \"ok\": true}]}\n",
+          "note": "too late already: nothing may start before the hopeless must step"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "soft"
+        ],
+        [
+          4,
+          40,
+          5,
+          "roomy"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "soft"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          12,
+          "soft"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          10,
+          "soft"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What you may give now depends on two things: the clock at this moment, and the steps that are still to come.",
+    "Ask `app.now()` before every step. A quick step leaves its time to the later ones by itself.",
+    "`give = min(limit, deadline - app.now() - kept)`, where `kept` is the sum of `least` over the later `must` steps. Then compare `give` with this step's own `least`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s²) per case",
+      "space": "O(s)",
+      "summary": "Play the evening on paper: for each step add up again what the later must steps need, and move a clock of your own by what the step used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per case",
+      "space": "O(1)",
+      "summary": "Add up the least of all must steps once, take each one off when its turn comes, and give every step the smaller of its limit and the free time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line of nine seconds with four steps below each other. A slider makes the first step slower, and each frame runs one more step: the pale box is what the step was given, the dark box what it used, and a dashed line is the deadline.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"slow","kind":"slider","label":{"en":"ms the hotel needs","hi-Latn":"hotel ko kitne ms"},"values":["600","2000","3500","3900"],"start":0}],"marks":[{"type":"segments","pairs":[[9000,0,9000,4]],"tone":"bad","dashed":true},{"type":"words","at":[9200,3.4],"text":{"en":"ask the hotel","hi-Latn":"hotel se poochho"},"tone":"mute"},{"type":"words","at":[9200,2.4],"text":{"en":"read old chats","hi-Latn":"purani chats padho"},"tone":"mute"},{"type":"words","at":[9200,1.4],"text":{"en":"write the reply","hi-Latn":"reply likho"},"tone":"mute"},{"type":"words","at":[9200,0.4],"text":{"en":"make it shorter","hi-Latn":"chhota karo"},"tone":"mute"},{"type":"rects","boxes":[[900,3.15,4900,3.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,1500,3.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[1500,2.15,3500,2.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,1500,3.7],[1500,2.3,3200,2.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[1500,2.15,3500,2.85],[3200,1.15,9000,1.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,1500,3.7],[1500,2.3,3200,2.7],[3200,1.3,6050,1.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[1500,2.15,3500,2.85],[3200,1.15,9000,1.85],[6050,0.15,7550,0.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,1500,3.7],[1500,2.3,3200,2.7],[3200,1.3,6050,1.7],[6050,0.3,6950,0.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.3,2900,3.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[2900,2.15,4900,2.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,2900,3.7],[2900,2.3,4600,2.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[2900,2.15,4900,2.85],[4600,1.15,9000,1.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,2900,3.7],[2900,2.3,4600,2.7],[4600,1.3,7450,1.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[2900,2.15,4900,2.85],[4600,1.15,9000,1.85],[7450,0.15,8950,0.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,2900,3.7],[2900,2.3,4600,2.7],[4600,1.3,7450,1.7],[7450,0.3,8350,0.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.3,4400,3.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[4400,2.15,6200,2.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,4400,3.7],[4400,2.3,6100,2.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[4400,2.15,6200,2.85],[6100,1.15,9000,1.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,4400,3.7],[4400,2.3,6100,2.7],[6100,1.3,8950,1.7]],"tone":"main"},{"type":"dots","points":[[8950,0.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[900,3.3,4800,3.7]],"tone":"main"},{"type":"dots","points":[[4800,2.5]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[900,3.15,4900,3.85],[4800,1.15,9000,1.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,4800,3.7],[4800,1.3,7650,1.7]],"tone":"main"},{"type":"rects","boxes":[[900,3.15,4900,3.85],[4800,1.15,9000,1.85],[7650,0.15,9000,0.85]],"tone":"mute"},{"type":"rects","boxes":[[900,3.3,4800,3.7],[4800,1.3,7650,1.7],[7650,0.3,8550,0.7]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The message waited 900 ms in the queue. 8100 ms are left for four steps.","hi-Latn":"Message queue mein 900 ms ruka. Chaar steps ke liye 8100 ms bache hain."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"900 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"8100 ms","tone":"good"}]},{"caption":{"en":"'ask the hotel' may use 4000 ms, with 2800 ms kept back for later. It uses 600.","hi-Latn":"'hotel se poochho' ko 4000 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 600 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,5,6,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"1500 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"7500 ms","tone":"good"}]},{"caption":{"en":"'read old chats' may use 2000 ms, with 2800 ms kept back for later. It uses 1700.","hi-Latn":"'purani chats padho' ko 2000 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 1700 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,7,8,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"3200 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"5800 ms","tone":"good"}]},{"caption":{"en":"'write the reply' may use 5800 ms, with 0 ms kept back for later. It uses 2850.","hi-Latn":"'reply likho' ko 5800 ms mile, aur 0 ms baad ke liye bache rahe. Isne 2850 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,9,10,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"6050 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"2950 ms","tone":"good"}]},{"caption":{"en":"'make it shorter' may use 1500 ms, with 0 ms kept back for later. It uses 900.","hi-Latn":"'chhota karo' ko 1500 ms mile, aur 0 ms baad ke liye bache rahe. Isne 900 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,11,12,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"6950 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"2050 ms","tone":"good"}]},{"caption":{"en":"The reply goes out after 6950 ms, 2050 ms before the deadline.","hi-Latn":"Reply 6950 ms par jaati hai, deadline se 2050 ms pehle."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,11,12,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"6950 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"2050 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"The message waited 900 ms in the queue. 8100 ms are left for four steps.","hi-Latn":"Message queue mein 900 ms ruka. Chaar steps ke liye 8100 ms bache hain."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"900 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"8100 ms","tone":"good"}]},{"caption":{"en":"'ask the hotel' may use 4000 ms, with 2800 ms kept back for later. It uses 2000.","hi-Latn":"'hotel se poochho' ko 4000 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 2000 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,5,13,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"2900 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"6100 ms","tone":"good"}]},{"caption":{"en":"'read old chats' may use 2000 ms, with 2800 ms kept back for later. It uses 1700.","hi-Latn":"'purani chats padho' ko 2000 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 1700 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,14,15,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"4600 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"4400 ms","tone":"good"}]},{"caption":{"en":"'write the reply' may use 4400 ms, with 0 ms kept back for later. It uses 2850.","hi-Latn":"'reply likho' ko 4400 ms mile, aur 0 ms baad ke liye bache rahe. Isne 2850 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,16,17,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"7450 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"1550 ms","tone":"good"}]},{"caption":{"en":"'make it shorter' may use 1500 ms, with 0 ms kept back for later. It uses 900.","hi-Latn":"'chhota karo' ko 1500 ms mile, aur 0 ms baad ke liye bache rahe. Isne 900 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,18,19,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8350 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"650 ms","tone":"good"}]},{"caption":{"en":"The reply goes out after 8350 ms, 650 ms before the deadline.","hi-Latn":"Reply 8350 ms par jaati hai, deadline se 650 ms pehle."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,18,19,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8350 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"650 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"The message waited 900 ms in the queue. 8100 ms are left for four steps.","hi-Latn":"Message queue mein 900 ms ruka. Chaar steps ke liye 8100 ms bache hain."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"900 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"8100 ms","tone":"good"}]},{"caption":{"en":"'ask the hotel' may use 4000 ms, with 2800 ms kept back for later. It uses 3500.","hi-Latn":"'hotel se poochho' ko 4000 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 3500 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,5,20,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"4400 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"4600 ms","tone":"good"}]},{"caption":{"en":"'read old chats' may use 1800 ms, with 2800 ms kept back for later. It uses 1700.","hi-Latn":"'purani chats padho' ko 1800 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 1700 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,21,22,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"6100 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"2900 ms","tone":"good"}]},{"caption":{"en":"'write the reply' may use 2900 ms, with 0 ms kept back for later. It uses 2850.","hi-Latn":"'reply likho' ko 2900 ms mile, aur 0 ms baad ke liye bache rahe. Isne 2850 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,23,24,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8950 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"50 ms","tone":"good"}]},{"caption":{"en":"'make it shorter' could get only 50 ms and needs 1000: it is left out.","hi-Latn":"'chhota karo' ko sirf 50 ms mil sakte the aur 1000 chahiye: ise chhod diya."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,23,24,25,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8950 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"50 ms","tone":"good"}]},{"caption":{"en":"The reply goes out after 8950 ms, 50 ms before the deadline.","hi-Latn":"Reply 8950 ms par jaati hai, deadline se 50 ms pehle."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,23,24,25,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8950 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"50 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"The message waited 900 ms in the queue. 8100 ms are left for four steps.","hi-Latn":"Message queue mein 900 ms ruka. Chaar steps ke liye 8100 ms bache hain."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"900 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"8100 ms","tone":"good"}]},{"caption":{"en":"'ask the hotel' may use 4000 ms, with 2800 ms kept back for later. It uses 3900.","hi-Latn":"'hotel se poochho' ko 4000 ms mile, aur 2800 ms baad ke liye bache rahe. Isne 3900 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,5,26,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"4800 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"4200 ms","tone":"good"}]},{"caption":{"en":"'read old chats' could get only 1400 ms and needs 1600: it is left out.","hi-Latn":"'purani chats padho' ko sirf 1400 ms mil sakte the aur 1600 chahiye: ise chhod diya."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,5,26,27,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"4800 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"4200 ms","tone":"good"}]},{"caption":{"en":"'write the reply' may use 4200 ms, with 0 ms kept back for later. It uses 2850.","hi-Latn":"'reply likho' ko 4200 ms mile, aur 0 ms baad ke liye bache rahe. Isne 2850 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,28,29,27,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"7650 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"1350 ms","tone":"good"}]},{"caption":{"en":"'make it shorter' may use 1350 ms, with 0 ms kept back for later. It uses 900.","hi-Latn":"'chhota karo' ko 1350 ms mile, aur 0 ms baad ke liye bache rahe. Isne 900 liye."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,30,31,27,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8550 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"450 ms","tone":"good"}]},{"caption":{"en":"The reply goes out after 8550 ms, 450 ms before the deadline.","hi-Latn":"Reply 8550 ms par jaati hai, deadline se 450 ms pehle."},"panels":[{"type":"plot","x":[0,12500],"y":[0,4],"marks":[0,30,31,27,1,2,3,4],"xLabel":{"en":"ms since the tap","hi-Latn":"tap ke baad ms"},"hideNumbers":"y","plain":true}],"readouts":[{"label":{"en":"Time now","hi-Latn":"Abhi ka time"},"value":"8550 ms"},{"label":{"en":"Left","hi-Latn":"Bacha"},"value":"450 ms","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Every step of a chain keeps its own timeout, and still the user waits too long. What is missing?",
+    "back": "One deadline from the user's tap. Each step gets the smaller of its limit and the time that is left, less what the later necessary steps need at least."
+  },
+  "related": [
+    "fde-second-model-on-holiday-night",
+    "fde-one-reply-in-ten-is-slow",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek reply ke liye nau second",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `deadline`, `waited` (queue mein laga time) aur `steps`. Program ke liye har step mein `takes` bhi hai, yaani use kitna time chahiye, aur `ok`, yaani wo theek khatam hota hai ya nahi. Jo step theek utna hi time le jitna tumne diya, use roka nahi jaata.",
+      "output_format": "Har case ke liye JSON ki ek line: `end`, jo tumne return kiya; `ran`, har chalaye hue step ke liye `[name, ms]` ki list; `at`, ant ka time.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of steps ≤ 12`\n- `0 ≤ waited ≤ 20000, 1 ≤ deadline ≤ 20000`\n- `1 ≤ least ≤ limit ≤ 20000`\n- `0 ≤ takes ≤ 30000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step hamesha hota hai. Agar saare steps optional hain aur koi shuru nahi ho sakta, to bhi ant `done` hai.",
+        "no_answer": "Jab kisi must step ko uska least na mil sake, turant `late` return karo."
+      },
+      "hints": [
+        "Abhi kitna de sakte ho, ye do baaton par tika hai: is waqt ki ghadi, aur wo steps jo abhi aane baaki hain.",
+        "Har step se pehle `app.now()` poochho. Jaldi khatam hua step apna time apne aap baad walon ko de deta hai.",
+        "`give = min(limit, deadline - app.now() - kept)`, jahan `kept` baad ke `must` steps ke `least` ka jod hai. Phir `give` ko isi step ke `least` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori baat kaagaz par chalao: har step ke liye phir se jodo ki baad ke must steps ko kitna chahiye, aur apni ghadi ko utna aage badhao jitna step ne liya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare must steps ka least ek baar jodo, har ek ki baari aane par use ghatao, aur har step ko uske limit aur khaali time mein se chhota do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: har limit ke liye kaafi time hai. `polite` 2000 ms ke baad roka jaata hai, par wo optional hai, isliye reply jaisi hai waisi jaati hai. Case 2: bag nahi mila, aur uske bina reply nahi ban sakti."
+            },
+            {
+              "explanation": "6500 ms bache hain aur 4000 model ke liye bacha kar rakhe hain, isliye `find_bag` ko 2500 milte hain, uska limit nahi. Use 9000 chahiye the, wo 5000 par roka jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau second ki time line jisme chaar steps ek ke neeche ek hain. Slider pehle step ko dheema karta hai, aur har frame mein ek aur step chalta hai: halka dabba wo time hai jo step ko mila, gehra dabba wo jo usne liya, aur tooti line deadline hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chain ka har step apna timeout maanta hai, phir bhi user bahut der rukta hai. Kya kami hai?",
+        "back": "User ke tap se ek hi deadline. Har step ko uske limit aur bache hue time mein se chhota milta hai, aur bache hue time se pehle baad ke zaroori steps ka least ghataya jaata hai."
+      }
+    }
+  }
+}
