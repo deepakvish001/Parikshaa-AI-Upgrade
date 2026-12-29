@@ -28,9 +28,11 @@ export default defineConfig({
           includeDependenciesRecursively: false,
           groups: [
             { name: "announcement", test: (id: string) => /packages[\\/]core[\\/]src[\\/]learn-announcement\.ts$/.test(id) },
+            // Hiring's parts, apart from the switch between its pages (HireApp): each page uses more of them.
+            { name: "hire-kit", test: (id: string) => /src[\\/]hire[\\/]hire-(kit|api|nav)\.tsx?$/.test(id) },
             // useQuery stays in the chunk it had: with Hiring's screens in, rolldown folded it into the entry (190.6 KB of 190,
             // the same bytes at start; measured 29 Dec 2026).
-            { name: "useQuery", test: (id: string) => /@tanstack[\\/](react-query[\\/].*[\\/](useQuery|useBaseQuery|errorBoundaryUtils|suspense|isRestoring|QueryErrorResetBoundary)|query-core[\\/].*[\\/](queryObserver|query|retryer|thenable|onlineManager|infiniteQueryBehavior|focusManager|notifyManager|removable|subscribable|timeoutManager|environmentManager|utils))\.js$/.test(id) },
+            { name: "useQuery", test: (id: string) => /@tanstack[\\/](react-query[\\/].*[\\/](useQuery|useBaseQuery|errorBoundaryUtils|suspense|IsRestoringProvider|QueryErrorResetBoundary|QueryClientProvider)|query-core[\\/].*[\\/](queryObserver|query|retryer|thenable|onlineManager|infiniteQueryBehavior|focusManager|notifyManager|removable|subscribable|timeoutManager|environmentManager|utils))\.js$/.test(id) },
           ],
         },
       },
