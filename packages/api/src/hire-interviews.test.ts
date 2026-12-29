@@ -212,6 +212,31 @@ describe("a job's AI interview", () => {
     expect((await act(j.id, "send-ai-interview", { ids: [id] })).json().refused).toEqual([{ id, reason: "not_in_ai_round" }]);
   });
 
+  it("takes a drawing with an answer: people see it, the AI is told only that there is one", async () => {
+    const j = await job([AI]);
+    const token = await candidate("asha@example.com");
+    const id = await apply(token, j.publicCode);
+    await act(j.id, "send-ai-interview", { ids: [id] });
+    await theirs(token, id, "ai-interview/start");
+    const drawing = { boxes: [{ x: 20, y: 100, text: "Phone" }, { x: 400, y: 100, text: "Payout API" }], arrows: [{ from: 0, to: 1 }], lines: [[1, 2, 3, 4]] };
+    for (const wrong of [{ ...drawing, arrows: [{ from: 0, to: 2 }] }, { ...drawing, boxes: [{ x: 9_999, y: 1, text: "" }] }, { ...drawing, more: 1, boxes: "x" }]) {
+      expect((await theirs(token, id, "ai-interview/answer", { text: "", drawing: wrong })).statusCode).toBe(400);
+    }
+    expect((await theirs(token, id, "ai-interview/answer", { text: "", drawing: { boxes: [], arrows: [], lines: [] } })).statusCode).toBe(409);
+    // With no words at all, too.
+    const room = await theirs(token, id, "ai-interview/answer", { text: "", drawing });
+    expect(room.statusCode, room.payload).toBe(200);
+    expect(room.json().turns[1]).toMatchObject({ kind: "answer", body: "", drawing });
+    expect(model.script.interviewPrompts.at(-1)).toMatch(/also made a drawing with this answer. You cannot see it/);
+    expect(model.script.interviewPrompts.join()).not.toMatch(/Payout API/);
+    const [listed] = (await call(staff["owner"]!, "GET", "/ai-interviews")).json().interviews;
+    expect((await call(staff["owner"]!, "GET", `/ai-interviews/${listed.id}`)).json()).toMatchObject({ transcriptIntact: true, turns: [{ drawing: null }, { drawing }, { drawing: null }] });
+    expect(JSON.stringify(await asOwner(`SELECT drawing FROM ai_interview_turns`))).not.toContain("Payout");
+    // A drawing changed afterwards shows, like a word.
+    await asOwner(`UPDATE ai_interview_turns SET drawing = '{"boxes":[],"arrows":[],"lines":[[1,1]]}' WHERE seq = 1`);
+    expect((await call(staff["owner"]!, "GET", `/ai-interviews/${listed.id}`)).json().transcriptIntact).toBe(false);
+  });
+
   it("can be finished by the candidate before its questions are: the rest are not reached, and count for nothing", async () => {
     const j = await job([AI]);
     const token = await candidate("asha@example.com");

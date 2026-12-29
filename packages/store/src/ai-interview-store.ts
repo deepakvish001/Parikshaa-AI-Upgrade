@@ -70,6 +70,8 @@ export interface AiTurn {
   readonly code: string | null;
   readonly language: string | null;
   readonly at: string;
+  /** What they drew with it, as JSON; the interviewer draws nothing. */
+  readonly drawing: string | null;
   readonly prevHash: string;
   readonly hash: string;
 }
@@ -83,7 +85,7 @@ export interface AnswerSignals {
   readonly tookMs: number;
 }
 
-export type NewTurn = Pick<AiTurn, "speaker" | "kind" | "body" | "code" | "language" | "at">;
+export type NewTurn = Pick<AiTurn, "speaker" | "kind" | "body" | "code" | "language" | "at"> & { readonly drawing?: string | null };
 
 const GENESIS = "0".repeat(64);
 
@@ -91,7 +93,7 @@ const GENESIS = "0".repeat(64);
 export function turnHash(prevHash: string, seq: number, t: NewTurn): string {
   return createHash("sha256")
     .update(prevHash)
-    .update(JSON.stringify([seq, t.speaker, t.kind, t.body, t.code, t.language, t.at]))
+    .update(JSON.stringify([seq, t.speaker, t.kind, t.body, t.code, t.language, t.at, ...(t.drawing == null ? [] : [t.drawing])]))
     .digest("hex");
 }
 
@@ -256,8 +258,8 @@ export class AiInterviewStore {
 
   async turns(orgId: OrgId, id: string): Promise<readonly AiTurn[]> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
-      const rows = await tx.query<{ seq: number; speaker: TurnSpeaker; kind: TurnKind; body: string; code: string | null; language: string | null; at: string | Date; prev_hash: string; hash: string }>(
-        `SELECT seq, speaker, kind, body, code, language, at, prev_hash, hash FROM ai_interview_turns WHERE org_id = $1 AND interview_id = $2 ORDER BY seq`,
+      const rows = await tx.query<{ seq: number; speaker: TurnSpeaker; kind: TurnKind; body: string; code: string | null; language: string | null; at: string | Date; drawing: string | null; prev_hash: string; hash: string }>(
+        `SELECT seq, speaker, kind, body, code, language, at, drawing, prev_hash, hash FROM ai_interview_turns WHERE org_id = $1 AND interview_id = $2 ORDER BY seq`,
         [orgId, id],
       );
       return rows.map((r) => ({
@@ -268,6 +270,7 @@ export class AiInterviewStore {
         code: this.#seal.open(r.code, aad(orgId, id, `code-${r.seq}`)),
         language: r.language,
         at: new Date(r.at).toISOString(),
+        drawing: this.#seal.open(r.drawing, aad(orgId, id, `drawing-${r.seq}`)),
         prevHash: r.prev_hash,
         hash: r.hash.trim(),
       }));
@@ -284,15 +287,15 @@ export class AiInterviewStore {
         const hash = turnHash(prev, seq, t);
         try {
           await tx.query(
-            `INSERT INTO ai_interview_turns (org_id, interview_id, seq, speaker, kind, body, code, language, at, prev_hash, hash)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-            [orgId, id, seq, t.speaker, t.kind, this.#seal.text(t.body, aad(orgId, id, `turn-${seq}`)), this.#seal.text(t.code, aad(orgId, id, `code-${seq}`)), t.language, t.at, prev, hash],
+            `INSERT INTO ai_interview_turns (org_id, interview_id, seq, speaker, kind, body, code, language, at, prev_hash, hash, drawing)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+            [orgId, id, seq, t.speaker, t.kind, this.#seal.text(t.body, aad(orgId, id, `turn-${seq}`)), this.#seal.text(t.code, aad(orgId, id, `code-${seq}`)), t.language, t.at, prev, hash, this.#seal.text(t.drawing ?? null, aad(orgId, id, `drawing-${seq}`))],
           );
         } catch (error) {
           if ((error as { code?: string }).code === "23505") throw new TurnTaken();
           throw error;
         }
-        written.push({ ...t, seq, prevHash: prev, hash });
+        written.push({ ...t, drawing: t.drawing ?? null, seq, prevHash: prev, hash });
         prev = hash;
         seq++;
       }

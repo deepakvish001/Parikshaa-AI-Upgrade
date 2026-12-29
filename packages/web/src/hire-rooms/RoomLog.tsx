@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { passedOf, RUN_SAYS, type RoomEntry } from "@parikshaa/brand/room-log";
 import { Button } from "../hire/kit.tsx";
 import { roomError, type RoomError } from "./client.ts";
@@ -94,7 +94,8 @@ export function Chat({ entries, words, onWords, send, onClose }: { readonly entr
   const field = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const said = entries.filter((e) => e.text !== null);
-  useEffect(() => field.current?.focus(), []);
+  // Before the page is painted: whoever opened it is already in the field.
+  useLayoutEffect(() => field.current?.focus(), []);
   useEffect(() => {
     if (end.current !== null) end.current.scrollTop = end.current.scrollHeight;
   }, [said.length]);
