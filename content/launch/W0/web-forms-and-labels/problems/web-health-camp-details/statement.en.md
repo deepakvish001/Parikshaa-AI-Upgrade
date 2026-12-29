@@ -1,4 +1,4 @@
-A free health camp comes to Rampur, and people fill in this form on their phones. Every field is `type="text"`, so each opens the same letter keyboard, even for a date. **In `index.html`, give each field the `type` that fits it.**
+**In `index.html`, give each field the `type` that fits it.** Now every field is `type="text"`, so a phone opens the same letter keyboard even for a date.
 
 Use each of these once: `date`, `email`, `file`, `number`, `search`, `tel`, `text`.
 
@@ -14,7 +14,7 @@ Use each of these once: `date`, `email`, `file`, `number`, `search`, `tel`, `tex
 
 Rules:
 
-- Change only the `type`. The labels, each field's `id` and `name`, and the order stay as they are.
+- Change only the `type`. The labels, each field's `id` and `name`, and the order stay.
 - `style.css` and `camp.svg` are ready.
 
 Example: on `Day of your visit` a small calendar opens, so nobody has to ask if `02/03` means March or February.

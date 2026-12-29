@@ -1,6 +1,4 @@
-Neem Tree Library makes a card for every reader in the village. The form looks fine, but tap on the words `Full name`: nothing happens. They are only bold text, and the third field has only a grey hint that goes away when you type.
-
-**In `index.html`, give each of the three fields its own `<label>`.**
+**In `index.html`, give each of the three fields its own `<label>`.** Now a tap on the words `Full name` does nothing: they are only bold text.
 
 | Label text | The field's `id` |
 |---|---|
@@ -17,4 +15,4 @@ Rules:
 
 `style.css` is ready and cannot be changed.
 
-Example: a reader taps on `Village`. The cursor starts to blink in the second field, and that row changes colour. A screen reader that comes to this field says "Village", so the reader knows what to type.
+Example: a tap on `Village` puts the cursor in the second field, and that row changes colour. A screen reader on this field says "Village".

@@ -1,14 +1,14 @@
-Until now every file gave you its frame. This time `index.html` has only a comment and Rafiq's three lines. So the page is plain for now: no colours, all in one row. The styles wait in `style.css`.
+**Write the whole page in `index.html`.** It has only a comment and Rafiq's three lines. The styles are ready in `style.css`.
 
-**Write the whole page in `index.html`.** These lines make the frame, from top to bottom:
+The frame, top to bottom:
 
-- `<!doctype html>` is the first line. It says: this is modern HTML.
-- `<html lang="en">` holds the two parts, first `<head>`, then `<body>`.
+- `<!doctype html>` is the first line: this is modern HTML.
+- `<html lang="en">` holds `<head>`, then `<body>`.
 
 **In the `<head>`:**
 
-- `<meta charset="utf-8">` lets every letter show right, `₹` and Hindi too.
-- `<meta name="viewport" content="width=device-width, initial-scale=1">` makes the page as wide as the phone, not tiny.
+- `<meta charset="utf-8">` shows every letter right, `₹` and Hindi too.
+- `<meta name="viewport" content="width=device-width, initial-scale=1">` makes the page as wide as the phone.
 - a `<title>` with `Rafiq Tailors, Jhansi`.
 - `<link rel="stylesheet" href="style.css">` brings in the styles.
 
@@ -18,7 +18,7 @@ Until now every file gave you its frame. This time `index.html` has only a comme
 - a `<p>` with `Shirts and kurtas are ready in 3 days.`
 - a `<p>` with `Open from 10 to 8, closed on Friday.`
 
-`<meta>` and `<link>` hold no text, so they have no closing tag. Close `<title>`, `<head>`, `<body>` and `<html>`. The two parts stand one after the other, like this:
+`<meta>` and `<link>` have no closing tag. Close `<title>`, `<head>`, `<body>` and `<html>`:
 
 ```html
 <html>
@@ -27,4 +27,4 @@ Until now every file gave you its frame. This time `index.html` has only a comme
 </html>
 ```
 
-No loose text may stay: the page shows each line once. When the `<link>` is right, a yellow measuring tape appears at the top.
+No loose text may stay: each line shows once. When the `<link>` is right, a yellow measuring tape appears at the top.
