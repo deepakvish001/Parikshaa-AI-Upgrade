@@ -358,7 +358,7 @@ describe("a strict test while it runs", () => {
     const link = (await page(token, "POST", "/attempts/me/eye-link")).json();
     expect(link.url).toContain("/eye/");
     const claimed = await call(null, "POST", `/eye/${link.code}/claim`, { deviceId: "phone-device-1" }, { "user-agent": "Mozilla/5.0 (Linux; Android 14) Chrome/129 Mobile" });
-    expect(claimed.json()).toMatchObject({ everySeconds: 30, title: "Java test" });
+    expect(claimed.json()).toMatchObject({ everySeconds: 30, title: "Java test", test: true });
     const eye = claimed.json().eyeToken as string;
     expect((await call(eye, "POST", "/eye/me/photos", { image: jpeg(7), kind: "room" })).json().error).toBe("eye_pending");
     expect((await page(token, "POST", "/attempts/me/eye/confirm", { yes: true })).json()).toMatchObject({ state: "paired", required: true });

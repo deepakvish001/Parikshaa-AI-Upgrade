@@ -1356,6 +1356,7 @@ export const eyeClaimResponse = z.object({
   everySeconds: z.number().int(),
   endsAt: iso,
   title: z.string(),
+  test: z.literal(true).optional().describe("A job's test, not a contest: the phone's page names it so."),
 });
 export const eyePhotoBody = z.object({
   image: base64Image(560_000).describe("A JPEG, base64: a desk photo at most 250 KB, a room photo at most 400 KB."),

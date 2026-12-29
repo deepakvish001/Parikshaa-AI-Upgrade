@@ -274,6 +274,8 @@ export interface EyeClaimView {
   readonly everySeconds: number;
   readonly endsAt: string;
   readonly title: string;
+  /** For a job's test rather than a contest: the phone's page says so. */
+  readonly test?: true;
 }
 
 /** What the phone's routes need of an attempt: its exam's title and proctoring, how long it lasts, where it stands. */
@@ -283,6 +285,7 @@ interface AttemptContext {
   readonly title: string;
   readonly durationMs: number;
   readonly policy: ProctoringPolicy | null;
+  readonly test: boolean;
 }
 
 export interface EyeServiceOptions {
@@ -334,6 +337,7 @@ export class EyeService {
       title: state.exam.title,
       durationMs: state.exam.durationMs,
       policy: state.exam.proctoring,
+      test: state.exam.level !== undefined,
     };
     if (this.#contexts.size > 20_000) this.#contexts.clear();
     this.#contexts.set(key, { at: now, context });
@@ -465,7 +469,7 @@ export class EyeService {
       }
       if (link === null) throw invalid();
       const eyeToken = await this.#tokens.issue({ ...access, linkId: link.id }, open.context.expiresAt + EYE_TOKEN_GRACE_MS);
-      return { eyeToken, everySeconds: open.everySeconds, endsAt: new Date(open.context.expiresAt).toISOString(), title: open.context.title };
+      return { eyeToken, everySeconds: open.everySeconds, endsAt: new Date(open.context.expiresAt).toISOString(), title: open.context.title, ...(open.context.test ? { test: true as const } : {}) };
     }
     throw invalid();
   }
