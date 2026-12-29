@@ -1,6 +1,6 @@
-A library shelf is written as a string `s`. The letter `b` is a book and `|` is a bookend.
+For each query range of a shelf string, count the books that have a bookend on both sides inside the range. The string `s` uses `b` for a book and `|` for a bookend.
 
-The librarian checks parts of the shelf. In one check, only the places `l` to `r` are looked at. A book in this part is **held** when there is a bookend somewhere to its left **and** a bookend somewhere to its right, and both bookends lie inside the part.
+In one check, only the places `l` to `r` are looked at. A book in this part is **held** when there is a bookend somewhere to its left **and** one somewhere to its right, and both lie inside the part.
 
 **For every check, find the number of held books.**
 

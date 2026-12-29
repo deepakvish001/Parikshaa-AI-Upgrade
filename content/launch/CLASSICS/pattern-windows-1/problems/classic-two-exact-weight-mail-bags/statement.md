@@ -1,4 +1,4 @@
-Parcels lie in a row at the post office. Parcel `i` weighs `w[i]` grams. The postman fills two mail bags. Each bag takes a block of neighbouring parcels, and each bag must weigh exactly `t` grams. No parcel may go into both bags.
+Find two separate blocks of neighbouring parcels, each weighing exactly `t`, using as few parcels as possible. Parcel `i` weighs `w[i]` grams. There are two mail bags: each takes a block of neighbouring parcels and must weigh exactly `t` grams. No parcel may go into both.
 
 **Find the smallest total number of parcels in the two bags. Print -1 if two such bags cannot be made.**
 
