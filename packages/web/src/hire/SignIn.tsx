@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { HireError } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { FromLearn } from "./Learn.tsx";
 import { Box, Button, Field, Note, Refused, Tick } from "./kit.tsx";
 import { useTitle } from "./title.ts";
 
@@ -89,6 +90,7 @@ export function SignIn({ why, onIn }: { readonly why?: ReactNode; readonly onIn?
         {sentTo === null ? (
           <>
             {why === undefined ? null : <p className="hj-sub">{why}</p>}
+            <FromLearn onIn={onIn} />
             <Field label="Email" type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={200} value={email} onValue={setEmail} error={problem} hint="No password: we send a code each time. New here? The first code makes your account." />
             {send.isError ? <Refused error={send.error} /> : null}
           </>

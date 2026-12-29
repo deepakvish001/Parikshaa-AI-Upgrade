@@ -72,6 +72,24 @@ if setup badrobots DOMAIN=exam.college.in ROBOTS=nofollow; then fail "ROBOTS oth
   check "ROBOTS other than noindex is refused" 'grep -q "ROBOTS is noindex or empty" "$work/badrobots.log"'
 fi
 
+# --- hiring's settings, handed over in a file by a deploy ----------------------
+check "hiring: nothing is set unless asked for" '[[ -z "$(get one HIRE_GRIEVANCE_EMAIL)" && -z "$(get one LIVEKIT_URL)" ]]'
+printf '%s\n' "HIRE_GRIEVANCE_NAME=Asha Rao" "HIRE_GRIEVANCE_EMAIL=asha@example.in" "HIRE_LEARN_SITE=demo" \
+  "LIVEKIT_URL=wss://demo.livekit.cloud" "LIVEKIT_API_KEY=key" "LIVEKIT_API_SECRET=se=cret" >"$work/given"
+setup split DOMAIN=api.staging.example.in SETTINGS_FILE="$work/given"
+setup split DOMAIN=api.staging.example.in
+check "hiring: taken from the file, whole, and kept on the next run" \
+  '[[ "$(get split HIRE_GRIEVANCE_NAME)" == "Asha Rao" && "$(get split HIRE_LEARN_SITE)" == demo && "$(get split LIVEKIT_API_SECRET)" == "se=cret" ]]'
+check "hiring: every setting reaches the API's container" \
+  'for n in HIRE_GRIEVANCE_NAME HIRE_GRIEVANCE_EMAIL HIRE_LEARN_SITE HIRE_AUTO_SCREEN OPERATOR_ALLOW_CIDRS LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET LIVE_RECORDING_S3_ENDPOINT LIVE_RECORDING_S3_REGION LIVE_RECORDING_S3_BUCKET LIVE_RECORDING_S3_ACCESS_KEY LIVE_RECORDING_S3_SECRET; do grep -q "      $n: \${$n:-}" "$REPO/docker-compose.yml" || exit 1; done'
+before="$(sha256sum "$work/split.env")"
+if setup split DOMAIN=api.staging.example.in LIVEKIT_URL='wss://demo.livekit.cloud/x'; then fail "an address with more after it is refused"; else
+  check "an address with more after it is refused, and the settings stay as they were" 'grep -q "LIVEKIT_URL should be" "$work/split.log" && [[ "$(sha256sum "$work/split.env")" == "$before" ]]'
+fi
+if setup half DOMAIN=exam.college.in LIVEKIT_URL=wss://demo.livekit.cloud; then fail "half of live video is refused"; else
+  check "half of live video is refused" 'grep -q "Live video needs all of these" "$work/half.log"'
+fi
+
 # --- Code Studio's web judge: off unless asked for, kept once it is ------------
 check "web judge: not set up unless asked for" '[[ -z "$(get one WEB_JUDGE)" && -z "$(get one WEB_RUNNER_URL)" ]]'
 setup split DOMAIN=api.staging.example.in WEB_JUDGE=on STUDIO_PREVIEW_ORIGIN=https://preview.example.in

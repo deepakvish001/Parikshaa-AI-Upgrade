@@ -31,6 +31,7 @@ export * from "./hire-integrity-store.js";
 export * from "./hire-report-store.js";
 export * from "./hire-operator-store.js";
 export * from "./live-video-store.js";
+export * from "./hire-room-store.js";
 export * from "./safe-browser-store.js";
 export * from "./lti-store.js";
 export * from "./prep-store.js";

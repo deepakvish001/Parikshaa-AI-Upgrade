@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { execute, WebRoutedRunner, type CodeRunner } from "@parikshaa/runner";
 import { connect } from "@parikshaa/store";
 import { chromiumPath, localStage, webJudge } from "@parikshaa/webjudge";
-import { appUrl, DATA_KEY, resetDatabase, SECRET } from "./database.js";
+import { appUrl, DATA_KEY, LEARN_AND_JOBS, OPERATORS, resetDatabase, SECRET } from "./database.js";
+import { Mailbox, mailboxOf } from "./mailbox.js";
 
 /**
  * The service as production runs it — `assemble`, a real Postgres as the
@@ -79,7 +80,7 @@ function simulatedRunner(ms: number): CodeRunner {
 const judgeNumber = (name: string) => (process.env[name] === undefined ? undefined : Number.parseInt(process.env[name]!, 10));
 
 const sql = connect(appUrl, { max: Number.parseInt(process.env["DATABASE_POOL_MAX"] ?? "20", 10) });
-const { app, contests, questionDrafts } = assemble({
+const { app, worker, contests, questionDrafts, hireScreening, hireChecks, hireTests, hireInterviews, hireOffers } = assemble({
   sql,
   client: fakeModel({ latencyMs: Number.parseInt(process.env["E2E_MODEL_LATENCY_MS"] ?? "300", 10) }).client,
   // Sahayak's AI open, on the scripted model above, as the API's own harness has it: each Learn spec says through its
@@ -99,8 +100,13 @@ const { app, contests, questionDrafts } = assemble({
   supplier: { legalName: "Parikshaa Assessments Pvt Ltd", gstin: "29AAGCP4401A1ZW", address: "12 Residency Road, Bengaluru", sac: "998399" },
   publicUrl: process.env["PUBLIC_URL"] ?? `http://localhost:${port}`,
   // Email and WhatsApp set up, as a pilot's are; nothing leaves the machine
-  // (and no worker runs, so messages stay queued, as the Candidates tab shows).
-  mailer: new OutboxLog(),
+  // (and no worker runs but Hire's, below, so messages stay queued, as the Candidates tab shows).
+  mailer: new Mailbox(mailboxOf(port)),
+  // Hire's candidate pages say who hears complaints, and Parikshaa's operator says which companies are real.
+  hireGrievance: { name: "Grievance Officer", email: "grievance@parikshaa.e2e.test" },
+  operators: OPERATORS,
+  // One person in Learn and Jobs (HIRE_LEARN_SITE).
+  hireLearnSite: LEARN_AND_JOBS,
   whatsapp: new OutboxLog(),
   // A stand-in Lever on this machine, for the screenshots: only then may outbound calls reach localhost.
   ...(process.env["E2E_LEVER_URL"] === undefined ? {} : { atsBases: { lever: process.env["E2E_LEVER_URL"] }, http: { allowPrivate: true, timeoutMs: 5_000 } }),
@@ -141,6 +147,20 @@ if (contestSweep !== undefined && sweepEvery > 0) {
 // Questions drafted for a bank (main.ts ticks every 5 s): the scripted model writes them, and a browser test waits less.
 setInterval(() => {
   questionDrafts.tick().catch((error: unknown) => process.stderr.write(`question drafts failed: ${error instanceof Error ? error.message : String(error)}\n`));
+}, 1000).unref();
+// Hire's own work (main.ts ticks every 5 s and every 5 minutes): its mails, the news of a test it waits for, the AI's readings
+// and checks. Only Hire's messages are sent: every other spec's stay queued, as those specs expect.
+let hiring = false;
+setInterval(() => {
+  if (hiring) return;
+  hiring = true;
+  void (async () => {
+    const due = await sql.query<{ purpose: string }>(`SELECT DISTINCT purpose FROM outbox WHERE kind IN ('hire', 'webhook') AND status = 'pending' AND send_after <= now()`);
+    if (due.length > 0) await worker.tick(25, due.map((d) => d.purpose));
+    for (const part of [hireScreening, hireChecks, hireTests, hireInterviews, hireOffers]) await part.tick();
+  })()
+    .catch((error: unknown) => process.stderr.write(`hire failed: ${error instanceof Error ? error.message : String(error)}\n`))
+    .finally(() => (hiring = false));
 }, 1000).unref();
 await app.listen({ port, host: "127.0.0.1" });
 process.stdout.write(`e2e server on http://localhost:${port}\n`);
