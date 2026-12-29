@@ -1,0 +1,109 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-stranger-on-my-page",
+  "version": 1,
+  "title": "A stranger's phone number on my page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cdn-and-edge",
+  "tags": {
+    "topics": [
+      "system-design",
+      "cdn",
+      "caching",
+      "privacy"
+    ],
+    "patterns": [
+      "cache-control",
+      "shared-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "CDN and the edge",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-district-newspaper-site",
+    "title": "A district newspaper behind a CDN",
+    "text": "Readers of a district newspaper reach its site through a CDN. Each edge server keeps its own copies. On a miss it asks the paper's own server, the **origin**.\n\n| Address | What it is |\n|---|---|\n| `/img/<id>.jpg` | photo, never changed after upload |\n| `/static/logo.svg` | logo, named by its address in every page |\n| `/news/<id>` | article, same for all readers; a correction must show within 2 minutes |\n| `/me` | saved articles and phone number of the logged-in reader, known by a cookie |\n\nThe CDN goes by the `Cache-Control` header:\n\n- `s-maxage=N`: the CDN may keep the response for N seconds. Browsers ignore it.\n- `max-age=N`: the browser may keep it for N seconds. So may the CDN, if there is no `s-maxage`.\n- `private`: only the browser may keep it. `no-store`: nobody may.\n- No such header: the CDN does not keep it.\n\nThe CDN finds a copy by the **path alone**. It does not look at the cookie, nor at anything after a `?`. A copy still within its time is served without asking the origin. A **purge** deletes a path from all edge servers, not from browsers."
+  },
+  "stem": "A new release changes the `Cache-Control` header of `/me`. That evening Vanita opens `/me` on her phone. Then, 20 seconds later, Imran opens `/me` for the first time, on his own phone, through the same edge server. He sees Vanita's saved articles and number. Which header did the release put on `/me`?",
+  "options": [
+    "`private, max-age=60`",
+    "`max-age=60`",
+    "`max-age=60, s-maxage=0`",
+    "`no-store`"
+  ],
+  "correct": 1,
+  "explanation": "Imran has his own phone and never opened the page before, so his browser had no copy. The wrong page came from the edge server. We need the header that lets the **CDN** keep `/me` for at least 20 seconds.\n\n`max-age=60` looks like a rule for browsers only. But there is no `s-maxage`, so the CDN uses it too. It keeps Vanita's page for 60 seconds under the path `/me`, and Imran asks for the same path.\n\nWith `s-maxage=0` the CDN's own time is 0 seconds. `private` keeps the page out of the CDN, and `no-store` keeps it out of everything.\n\nThe repair has two steps: send `/me` with `private` or `no-store`, then purge `/me` so that no copy already kept is served.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "only Vanita's own browser may keep this, so Imran's request goes to the origin"
+    },
+    {
+      "option": 2,
+      "mistake": "`s-maxage` is there, so the CDN goes by it: 0 seconds, and the copy is never served to Imran"
+    },
+    {
+      "option": 3,
+      "mistake": "nobody may keep the page, so Imran's request goes to the origin with his own cookie"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndef edge_life(header):\n    parts = [p.strip() for p in header.split(\",\")]\n    if \"private\" in parts or \"no-store\" in parts:\n        return 0\n    values = dict(p.split(\"=\") for p in parts)\n    return int(values.get(\"s-maxage\", values.get(\"max-age\", 0)))\nheaders = [\"max-age=60\", \"private, max-age=60\", \"max-age=60, s-maxage=0\", \"no-store\"]\nleaks = [h for h in headers if edge_life(h) > 20]\nassert len(leaks) == 1\nprint(json.dumps({\"answer\": \"`%s`\" % leaks[0]}))\n",
+  "revision_card": {
+    "front": "Is `max-age=60` safe on a personal page?",
+    "back": "No. A CDN may keep it too. Use `private` or `no-store`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mere page par kisi aur ka number",
+      "stem": "Naya release `/me` ka `Cache-Control` header badal deta hai. Usi shaam Vanita apne phone par `/me` kholti hai. Phir 20 seconds baad Imran pehli baar, apne phone par, usi edge server se `/me` kholta hai. Use Vanita ke saved articles aur number dikhte hain. Release ne `/me` par kaunsa header lagaya?",
+      "passage": {
+        "id": "hld-district-newspaper-site",
+        "title": "CDN ke peeche ek zile ka akhbaar",
+        "text": "Ek zile ke akhbaar ke readers uski site tak CDN se pahunchte hain. Har edge server apni copies rakhta hai. Miss hone par wo akhbaar ke apne server, yaani **origin**, se poochta hai.\n\n| Address | Kya hai |\n|---|---|\n| `/img/<id>.jpg` | photo, upload ke baad kabhi nahi badalti |\n| `/static/logo.svg` | logo, har page me iska address likha hai |\n| `/news/<id>` | article, sab readers ke liye same; sudhaar 2 minutes ke andar dikhna chahiye |\n| `/me` | logged-in reader ke saved articles aur phone number, reader cookie se pehchana jaata hai |\n\nCDN `Cache-Control` header ke hisaab se chalta hai:\n\n- `s-maxage=N`: CDN response ko N seconds rakh sakta hai. Browser ise nahi dekhta.\n- `max-age=N`: browser use N seconds rakh sakta hai. `s-maxage` na ho to CDN bhi.\n- `private`: sirf browser rakh sakta hai. `no-store`: koi nahi.\n- `Cache-Control` header ho hi nahi: CDN us response ko nahi rakhta.\n\nCDN copy ko **sirf path** se dhoondhta hai. Wo na cookie dekhta hai, na `?` ke baad ka kuch. Jis copy ka time baaki hai, wo origin se pooche bina di jaati hai. **Purge** ek path ki copy saare edge servers se hata deta hai, browsers se nahi."
+      },
+      "options": [
+        "`private, max-age=60`",
+        "`max-age=60`",
+        "`max-age=60, s-maxage=0`",
+        "`no-store`"
+      ],
+      "explanation": "Imran ka phone apna hai aur usne ye page pehle kabhi nahi khola, isliye uske browser me copy thi hi nahi. Galat page edge server se aaya. Humein wo header chahiye jo **CDN** ko `/me` kam se kam 20 seconds rakhne de.\n\n`max-age=60` dekhne me sirf browser ka niyam lagta hai. Par `s-maxage` nahi hai, isliye CDN bhi isi ko maanta hai. Wo Vanita ka page `/me` path par 60 seconds rakh leta hai, aur Imran wahi path maangta hai.\n\n`s-maxage=0` ho to CDN ka apna time 0 seconds hai. `private` page ko CDN se bahar rakhta hai, aur `no-store` har jagah se.\n\nTheek karne ke do kadam hain: `/me` ko `private` ya `no-store` ke saath bhejo, phir `/me` ko purge karo taaki rakhi hui copy kisi ko na mile.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ise sirf Vanita ka apna browser rakh sakta hai, isliye Imran ki request origin tak jaati hai"
+        },
+        {
+          "option": 2,
+          "mistake": "`s-maxage` maujood hai, isliye CDN usi ko maanta hai: 0 seconds, aur Imran ko copy kabhi nahi milti"
+        },
+        {
+          "option": 3,
+          "mistake": "page koi nahi rakh sakta, isliye Imran ki request uski apni cookie ke saath origin tak jaati hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya personal page par `max-age=60` surakshit hai?",
+        "back": "Nahi. CDN bhi use rakh sakta hai. `private` ya `no-store` lagao."
+      }
+    }
+  }
+}

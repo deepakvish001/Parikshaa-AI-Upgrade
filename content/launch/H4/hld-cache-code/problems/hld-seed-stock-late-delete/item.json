@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-seed-stock-late-delete",
+  "version": 1,
+  "title": "Seed Stock and the Late Message",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "consistency"
+    ],
+    "patterns": [
+      "two-layer-cache",
+      "cache-invalidation",
+      "versioning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a local cache over a shared one, cleaned by messages with versions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache pieces in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `servers life`. Every other line is one of:\n\n- `stock <now> <seed> <packets>`: the database gets a new number, with the next version of this seed.\n- `read <now> <name> <server> <seed>`: a customer asks a server. If it returns `None`, the database is read at once, but its answer travels.\n- `answer <now> <name>`: that answer arrives at the server. Skipped if this customer needed no database.\n- `message <now> <server> <seed> <version>`",
+  "output_format": "For each `read`, a line `<name> <packets> v<version>`, or `<name> asks database`. For each `answer` that is not skipped, a line `<name> <packets> v<version>` with the database's answer.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ servers ≤ 20`, `1 ≤ life ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ packets ≤ 9999`\n- each customer reads only once and gets at most one answer",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "servers",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "packets",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings; if nobody reads, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given.",
+    "no_answer": "A seed always has its first stock before anyone reads it, so the database always has an answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-message-deletes-newer.py"
+      },
+      "expect": "WA",
+      "why": "Deletes the shared copy at every message, so a late one about version 1 throws version 3 away and sends readers to the database."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-message-cleans-local-only.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the shared layer at a message, so servers that have not heard yet go on filling themselves with the old number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-answer-is-stored.py"
+      },
+      "expect": "WA",
+      "why": "Stores each database answer without a look at the versions seen, so an answer that was slow puts the old number back after the message cleaned it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-shared-copy.py"
+      },
+      "expect": "WA",
+      "why": "Returns whatever the shared cache has, also a copy that another server put back and that is older than the message heard here."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answer-ignores-shared.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the shared copy when an answer comes, so a slow answer writes over the newer copy of another server."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n2 10\nstock 0 okra 50\nread 1 anu 1 okra\nanswer 2 anu\nread 3 bala 2 okra\nstock 4 okra 45\nread 5 chitra 1 okra\nmessage 6 1 okra 2\nread 7 dev 1 okra\nanswer 8 dev\nread 9 esha 2 okra\nmessage 9 2 okra 2\nread 10 farid 2 okra\n",
+          "expected": "anu asks database\nanu 50 v1\nbala 50 v1\nchitra 50 v1\ndev asks database\ndev 45 v2\nesha 50 v1\nfarid 45 v2\n",
+          "explanation": "`bala` finds the shared copy, which server 2 also stores locally. The message at 6 makes version 1 old for server 1, and the shared copy is deleted, so `dev` needs the database. Server 2 has not heard yet, so `esha` still gets 50. After its message it takes 45 from the shared cache."
+        },
+        {
+          "input": "12\n2 5\nstock 0 chilli 9\nread 1 anu 1 chilli\nstock 2 chilli 7\nmessage 3 1 chilli 2\nanswer 4 anu\nread 5 bala 1 chilli\nanswer 6 bala\nmessage 6 1 chilli 1\nread 7 chitra 1 chilli\nread 7 dev 2 chilli\nread 11 esha 1 chilli\n",
+          "expected": "anu asks database\nanu 9 v1\nbala asks database\nbala 7 v2\nchitra 7 v2\ndev 7 v2\nesha 7 v2\n",
+          "explanation": "The database was read for `anu` before the stock changed. Her answer comes after the message about version 2, so it is old and is stored nowhere. The late message about version 1 changes nothing. At 11 the local copy from 6 is over, and `esha` gets the shared one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\nstock 0 a 5\nread 0 c1 1 a\n",
+          "note": "one seed, one reader"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n2 4\nstock 0 a 5\nread 1 c1 1 a\nanswer 1 c1\nstock 2 a 6\nmessage 2 2 a 2\nread 2 c2 2 a\nanswer 2 c2\nread 4 c3 1 a\nread 5 c4 1 a\nread 5 c5 2 a\n",
+          "note": "the last second of a local copy, and the first after it, seen through a newer shared copy"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2 9\nstock 0 a 5\nread 1 c1 2 a\nstock 2 a 6\nmessage 3 1 a 2\nanswer 4 c1\nread 5 c2 1 a\nread 5 c3 2 a\nanswer 6 c2\n",
+          "note": "another server puts the old copy back into the shared cache; the one that heard must not take it"
+        },
+        {
+          "input": "11\n3 9\nstock 0 a 5\nread 1 c1 1 a\nstock 2 a 6\nread 3 c2 2 a\nanswer 4 c2\nanswer 5 c1\nread 6 c3 3 a\nread 6 c4 1 a\nmessage 7 3 a 2\nread 8 c5 3 a\n",
+          "note": "a slow answer must not write over a newer shared copy"
+        },
+        {
+          "input": "9\n3 9\nstock 0 a 5\nread 0 c1 1 a\nanswer 0 c1\nstock 1 a 0\nmessage 1 2 a 2\nread 2 c2 3 a\nread 2 c3 1 a\nanswer 3 c2\n",
+          "note": "a message comes while the local cache has nothing: the shared copy must still go"
+        },
+        {
+          "input": "12\n1 9\nstock 0 a 5\nstock 0 a 6\nstock 0 a 7\nmessage 1 1 a 3\nread 1 c1 1 a\nanswer 2 c1\nmessage 2 1 a 2\nread 3 c2 1 a\nmessage 3 1 a 1\nread 3 c3 1 a\nstock 4 a 8\n",
+          "note": "messages in the wrong order, the older one last"
+        },
+        {
+          "input": "12\n1 3\nstock 0 a 5\nread 0 c1 1 a\nread 0 c2 1 a\nanswer 1 c1\nanswer 3 c2\nstock 3 a 6\nread 5 c3 1 a\nread 6 c4 1 a\nmessage 6 1 a 2\nread 7 c5 1 a\nanswer 7 c5\n",
+          "note": "two slow answers of one version: the second starts the local life again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          2,
+          3,
+          1,
+          "slow"
+        ],
+        [
+          3,
+          40,
+          3,
+          6,
+          2,
+          "lost"
+        ],
+        [
+          4,
+          60,
+          2,
+          5,
+          2,
+          "slow"
+        ],
+        [
+          5,
+          60,
+          3,
+          2,
+          1,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          3,
+          9,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          20,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          8,
+          1000,
+          30,
+          "lost"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          4,
+          12,
+          3,
+          "slow"
+        ],
+        [
+          10,
+          1500,
+          6,
+          7,
+          4,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow sample 2. When the 9 arrives at 4, which cache has something to compare it with?",
+    "Both caches can be empty when a late answer comes. The highest version seen must live in a place of its own, for each seed.",
+    "Write one small helper that looks at the shared copy, raises the seen version, and returns the copy only if it is not old. All three methods can use it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Each server writes down every version it meets and every copy it stores, and looks through the notes for each decision."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(s) for s seeds on each server",
+      "summary": "Besides the two caches, one number for each seed: the highest version seen. Every copy, from any side, is compared with it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A delete message for version 5 arrives. Which copies must go, and what must the server remember?",
+    "back": "Only copies with a version below 5; and the number 5 itself, so that a slow answer with an older version is not stored later."
+  },
+  "related": [
+    "hld-darshan-slots-one-load",
+    "hld-made-up-pin-codes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beej ka stock aur der se aaya message",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `servers life` hai. Baaki har line inme se ek hai:\n\n- `stock <now> <seed> <packets>`: database ko naya number milta hai, is seed ke agle version ke saath.\n- `read <now> <name> <server> <seed>`: ek customer kisi server se poochta hai. Wo `None` lautaye to database turant padha jaata hai, par uska jawab raaste me hota hai.\n- `answer <now> <name>`: wo jawab server par pahunchta hai. Is customer ko database ki zaroorat nahi thi to line chhod di jaati hai.\n- `message <now> <server> <seed> <version>`",
+      "output_format": "Har `read` ke liye line `<name> <packets> v<version>`, ya `<name> asks database`. Har `answer` ke liye jo chhoda nahi gaya, line `<name> <packets> v<version>`, database ke jawab ke saath.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ servers ≤ 20`, `1 ≤ life ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ packets ≤ 9999`\n- har customer sirf ek baar padhta hai aur use zyada se zyada ek jawab milta hai",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai; koi read na kare to kuch print nahi hota.",
+        "ties": "Kai lines ka samay same ho sakta hai; wo diye hue kram me hoti hain.",
+        "no_answer": "Kisi ke padhne se pehle seed ka pehla stock hamesha aa chuka hota hai, isliye database ke paas hamesha jawab hota hai."
+      },
+      "hints": [
+        "Sample 2 ko follow karo. 4 par jab 9 aata hai, to kis cache me kuch hai jisse use compare karein?",
+        "Der se jawab aane par dono caches khaali ho sakte hain. Sabse bada dekha hua version apni alag jagah me rehna chahiye, har seed ke liye.",
+        "Ek chhota helper likho jo shared copy ko dekhe, dekhe hue version ko badhaye, aur copy tabhi lautaye jab wo old na ho. Teeno methods use kaam me le sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har server mila hua har version aur rakhi hui har copy likh leta hai, aur har faisle ke liye saare notes padhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono caches ke alawa har seed ke liye ek number: sabse bada dekha hua version. Har copy, kisi bhi taraf se aaye, usse compare hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`bala` ko shared copy milti hai, jise server 2 local me bhi rakhta hai. 6 ka message server 1 ke liye version 1 ko old bana deta hai, aur shared copy delete hoti hai, isliye `dev` ko database chahiye. Server 2 ne abhi suna nahi, isliye `esha` ko ab bhi 50 milta hai. Apne message ke baad wo shared cache se 45 leta hai."
+            },
+            {
+              "explanation": "`anu` ke liye database stock badalne se pehle padha gaya. Uska jawab version 2 ke message ke baad aata hai, isliye wo old hai aur kahin rakha nahi jaata. Version 1 ka late message kuch nahi badalta. 11 par 6 wali local copy khatam ho chuki hai, aur `esha` ko shared copy milti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Version 5 ka delete message aata hai. Kaunsi copies jaani chahiye, aur server ko kya yaad rakhna chahiye?",
+        "back": "Sirf wo copies jinka version 5 se kam hai; aur khud number 5, taaki purane version ka dheema jawab baad me rakha na jaaye."
+      }
+    }
+  }
+}

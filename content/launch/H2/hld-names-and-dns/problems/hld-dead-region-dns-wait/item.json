@@ -1,0 +1,109 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-dead-region-dns-wait",
+  "version": 1,
+  "title": "Visitors still sent to South",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-names-and-dns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "dns",
+      "availability"
+    ],
+    "patterns": [
+      "dns",
+      "geo-routing",
+      "failover"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Names and DNS",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-museum-ticket-move",
+    "title": "The museum's ticket site moves",
+    "text": "A state museum sells tickets at `tickets.museum.example`. On Sunday the site moves from an old server to a new one.\n\n```text\nrecord   tickets.museum.example, type A\nold      203.0.113.10\nnew      198.51.100.20\nTTL      14400 s (4 hours)\nchange   Sunday 09:00\n```\n\n- All pages, such as `/book` and `/school`, are under this name. A browser asks a **resolver** for the address of the name in the link, connects to that address, and then asks the server there for the page.\n- The resolver asks the museum's **authority**, the DNS server that holds the record, and gets what the record holds at that moment. It keeps the answer for the TTL that came with it. After that, the next visitor's question makes it ask again.\n- Every resolver obeys the TTL. Phones and browsers keep no DNS answer.\n- The new server opens at 09:00, not before. The old one stays on for a week.\n\n**Later plan:** two regions, North and South, and a TTL of 300 s. The authority gives the region nearer to the resolver that asks. It checks each region every 30 s and stops giving out a region after 3 failed checks in a row."
+  },
+  "stem": "The later plan is live. South stops completely, and North is healthy. Some visitors are still sent to South for a while. Take the worst case: South stops just after it passed a check. A failed check is known at once. Which **single** change shortens the longest such wait the most?",
+  "options": [
+    "Check each region every 5 s instead of every 30 s",
+    "Give answers with a TTL of 60 s instead of 300 s",
+    "Drop a region after 1 failed check instead of 3",
+    "Pick the region nearer to the visitor, not to the resolver"
+  ],
+  "correct": 1,
+  "explanation": "The longest wait has two parts.\n\n1. **Finding out:** the checks fail after 30, 60 and 90 s. Until then the authority itself gives out South.\n2. **Forgetting:** a resolver that asked just before 90 s keeps South for the whole TTL, 300 s more.\n\nNow it is 90 + 300 = 390 s. Try each change:\n\n| Change | Longest wait |\n|---|---|\n| TTL of 60 s | 90 + 60 = **150 s** |\n| check every 5 s | 15 + 300 = 315 s |\n| drop after 1 failure | 30 + 300 = 330 s |\n| nearer to the visitor | 90 + 300 = 390 s |\n\nThe kept answer is the larger part, so it is the one to cut. The price is up to five times as many queries at the authority. DNS sends people to a near region well, but it learns of a failure late and cannot take back an answer.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "finding out drops from 90 s to 15 s, but a kept answer still lives 300 s: 315 s in all, against 150 s"
+    },
+    {
+      "option": 2,
+      "mistake": "this saves 60 s and leaves 30 + 300 = 330 s; one lost check would also drop a healthy region"
+    },
+    {
+      "option": 3,
+      "mistake": "this can change which region is given, but not how long an answer for South is kept, so the wait stays 390 s"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndef longest(every, fails, ttl):\n    t = seen = 0\n    while seen < fails:\n        t += every\n        seen += 1\n    return t + ttl\nwaits = {\n    \"Give answers with a TTL of 60 s instead of 300 s\": longest(30, 3, 60),\n    \"Check each region every 5 s instead of every 30 s\": longest(5, 3, 300),\n    \"Drop a region after 1 failed check instead of 3\": longest(30, 1, 300),\n    \"Pick the region nearer to the visitor, not to the resolver\": longest(30, 3, 300),\n}\nprint(json.dumps({\"answer\": min(waits, key=waits.get)}))\n",
+  "revision_card": {
+    "front": "How long does DNS failover take at worst?",
+    "back": "The time to notice the failure plus one full TTL."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Log ab bhi South bheje jaate hain",
+      "stem": "Aage wala plan ab chalu hai. South poori tarah band ho jaata hai, aur North theek hai. Kuch visitors thodi der tak phir bhi South par bheje jaate hain. Worst case lo: South ek check pass karne ke theek baad band hua. Fail hua check turant pata chal jaata hai. Kaunsa **akela** badlav is sabse lambe intezaar ko sabse zyada ghatata hai?",
+      "passage": {
+        "id": "hld-museum-ticket-move",
+        "title": "Museum ki ticket site ka shift",
+        "text": "Ek state museum `tickets.museum.example` par tickets bechta hai. Sunday ko site purane server se naye server par jaati hai.\n\n```text\nrecord   tickets.museum.example, type A\nold      203.0.113.10\nnew      198.51.100.20\nTTL      14400 s (4 hours)\nchange   Sunday 09:00\n```\n\n- Saare pages, jaise `/book` aur `/school`, isi naam ke neeche hain. Browser link wale naam ka address ek **resolver** se poochta hai, us address se judta hai, aur phir wahan ke server se page maangta hai.\n- Resolver museum ki **authority** se poochta hai, yaani us DNS server se jiske paas record hai. Us pal record me jo address hota hai, wahi jawab me milta hai. Resolver use utni der rakhta hai jitna TTL jawab ke saath aaya. Uske baad agle visitor ke sawaal par wo dobara poochta hai.\n- Har resolver TTL maanta hai. Phone aur browser DNS ka koi jawab apne paas nahi rakhte.\n- Naya server 09:00 par khulta hai, usse pehle nahi. Purana ek hafte tak chalta rahega.\n\n**Aage ka plan:** do regions, North aur South, aur TTL 300 s. Jo resolver poochta hai, authority use us region ka address deti hai jo us resolver ke zyada paas hai. Wo har region ko har 30 s me check karti hai aur lagataar 3 checks fail hone par us region ka address dena band kar deti hai."
+      },
+      "options": [
+        "Har region ko 30 s ki jagah har 5 s me check karo",
+        "Jawab 300 s ki jagah 60 s ke TTL ke saath do",
+        "Region ko 3 ki jagah 1 check fail hote hi hata do",
+        "Resolver ke nahi, visitor ke zyada paas wala region chuno"
+      ],
+      "explanation": "Sabse lambe intezaar ke do hisse hain.\n\n1. **Pata chalna:** checks 30, 60 aur 90 s par fail hote hain. Tab tak authority khud South ka address deti hai.\n2. **Bhoolna:** jis resolver ne 90 s se theek pehle poocha, wo South ko poore TTL, yaani 300 s aur, rakhta hai.\n\nAbhi ye 90 + 300 = 390 s hai. Har badlav aazmao:\n\n| Badlav | Sabse lamba intezaar |\n|---|---|\n| TTL 60 s | 90 + 60 = **150 s** |\n| har 5 s me check | 15 + 300 = 315 s |\n| 1 fail par hatana | 30 + 300 = 330 s |\n| visitor ke zyada paas | 90 + 300 = 390 s |\n\nRakha hua jawab bada hissa hai, isliye usi ko kaatna hai. Keemat ye ki authority par paanch guna tak queries aa sakti hain. DNS logon ko paas wale region me achhe se bhejta hai, par use failure ka pata der se chalta hai aur wo diya hua jawab wapas nahi le sakta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "pata chalne ka time 90 s se 15 s hota hai, par rakha hua jawab phir bhi 300 s chalta hai: kul 315 s, jabki 150 s ho sakta tha"
+        },
+        {
+          "option": 2,
+          "mistake": "isse 60 s bachte hain aur 30 + 300 = 330 s rehta hai; ek check kho jaane par theek region bhi hat jaayega"
+        },
+        {
+          "option": 3,
+          "mistake": "isse region badal sakta hai, par South wala jawab kitni der rakha jaata hai wo nahi, isliye intezaar 390 s hi rehta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "DNS failover me sabse zyada kitna time lagta hai?",
+        "back": "Failure pata chalne ka time, plus poora ek TTL."
+      }
+    }
+  }
+}

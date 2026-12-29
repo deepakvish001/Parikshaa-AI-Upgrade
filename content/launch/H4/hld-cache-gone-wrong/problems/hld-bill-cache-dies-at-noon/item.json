@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-bill-cache-dies-at-noon",
+  "version": 1,
+  "title": "The shared cache dies at noon",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cache-gone-wrong",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "resilience"
+    ],
+    "patterns": [
+      "load-shedding",
+      "cache-failure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "When the cache is wrong",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-electricity-bill-page",
+    "title": "The electricity bill page",
+    "text": "An electricity board shows each consumer the bill online. At the peak of the last date, 3,000 pages are opened a second. A consumer opens the page about once a day.\n\n- **App servers:** 20. Each page open goes to any one of them at random. Browsers are told never to store the page.\n- **Shared cache:** 5 nodes. A key lives on exactly one node. A node can serve 2,500 reads a second.\n- **Database:** one, with no replicas. It can serve 800 reads a second; above that, reads slow down until they time out.\n\n| Key | Read from the shared cache | Allowed to be late |\n|---|---|---|\n| `bill:<consumer>` | on every page open | 24 hours |\n| `paid:<consumer>` | on every page open | 24 hours |\n| `notice:today` | on every page open | 30 seconds |\n| `rate:home` | when a server has no copy of its own | 10 minutes |\n\n- Each app server keeps `rate:home` in its own memory for 10 minutes, counted from its own last load.\n- A new notice is put into the shared cache at once.\n- When the shared cache has no answer, the app server reads the database and stores the value in the shared cache."
+  },
+  "stem": "At 12 noon on the last date all 5 shared cache nodes go down together, and every read meant for them goes to the database. Which measure keeps the database answering?",
+  "options": [
+    "Send every read to the database and retry each one that times out up to 3 times",
+    "Start 5 empty cache nodes at once and send every read through them as before",
+    "Let one read for each key go to the database and share its answer with those waiting",
+    "Pass at most 600 reads a second to the database and refuse the rest at once"
+  ],
+  "correct": 3,
+  "explanation": "Each page makes 3 shared cache reads, so 3,000 × 3 = 9,000 reads a second now fall on the database. It can serve 800. Without a limit, all reads slow down and time out, and nobody gets a bill.\n\n**A limit of 600** keeps it below 800. Those reads are answered, and the others get a quick \"please try again soon\" instead of a long wait. Some consumers are served, and the database is alive when the cache comes back.\n\nRetries multiply the load. Sharing one read helps the notice, but the other 6,000 reads a second are for different keys. Empty nodes will be needed later, but they must fill **through** the database, so the limit has to be there first.\n\nThe lesson: a cache that takes most of the reads is part of your capacity. Plan for the day it is gone.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "9,000 reads a second already come to a limit of 800, and retries only add more"
+    },
+    {
+      "option": 1,
+      "mistake": "an empty node has no bills; each consumer comes about once a day, so about 6,000 reads a second still miss"
+    },
+    {
+      "option": 2,
+      "mistake": "this saves only the notice; the `bill` and `paid` keys of different consumers are about 6,000 different reads a second"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\npages, limit = 3000, 800\nown, notice = pages * 2, pages\nload = {\n \"Pass at most 600 reads a second to the database and refuse the rest at once\": min(600, own + notice),\n \"Send every read to the database and retry each one that times out up to 3 times\": own + notice,\n \"Start 5 empty cache nodes at once and send every read through them as before\": own,\n \"Let one read for each key go to the database and share its answer with those waiting\": own + 1,\n}\ngood = [o for o, n in load.items() if n <= limit]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "The cache is gone and the database can carry only a small part of the reads. What first?",
+    "back": "A limit in front of the database: pass what it can serve, refuse the rest quickly."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dopahar me shared cache band",
+      "stem": "Aakhri tareekh ko dopahar 12 baje shared cache ke saare 5 nodes ek saath band ho jaate hain, aur unke liye aaya har read database par jaata hai. Kis upaay se database jawab deta rehta hai?",
+      "passage": {
+        "id": "hld-electricity-bill-page",
+        "title": "Bijli bill ka page",
+        "text": "Ek bijli board har consumer ko bill online dikhata hai. Aakhri tareekh ke peak par har second 3,000 pages khulte hain. Ek consumer din me lagbhag ek baar page kholta hai.\n\n- **App servers:** 20. Har page open inme se kisi bhi ek par random jaata hai. Browsers ko kaha gaya hai ki page kabhi store na karein.\n- **Shared cache:** 5 nodes. Ek key theek ek hi node par rehti hai. Ek node har second 2,500 reads de sakta hai.\n- **Database:** ek, bina kisi replica ke. Wo har second 800 reads de sakta hai; usse upar reads dheeme hote jaate hain aur time out ho jaate hain.\n\n| Key | Shared cache se kab padhi jaati hai | Kitni purani chal jaayegi |\n|---|---|---|\n| `bill:<consumer>` | har page open par | 24 ghante |\n| `paid:<consumer>` | har page open par | 24 ghante |\n| `notice:today` | har page open par | 30 seconds |\n| `rate:home` | jab server ke paas apni copy na ho | 10 minutes |\n\n- Har app server `rate:home` ko apni memory me 10 minutes rakhta hai; ye 10 minutes us server ke apne pichhle load se gine jaate hain.\n- Naya notice turant shared cache me daal diya jaata hai.\n- Shared cache ke paas jawab na ho, to app server database se padhta hai aur value shared cache me rakh deta hai."
+      },
+      "options": [
+        "Har read database ko bhejo aur jo time out ho use 3 baar tak retry karo",
+        "Turant 5 khaali cache nodes chalu karo aur har read pehle ki tarah unse bhejo",
+        "Har key ka ek read database ko jaane do aur uska jawab intezaar karne walon me baanto",
+        "Har second zyada se zyada 600 reads database ko do aur baaki ko turant mana kar do"
+      ],
+      "explanation": "Har page shared cache se 3 reads karta hai, isliye ab 3,000 × 3 = 9,000 reads har second database par girte hain. Wo 800 de sakta hai. Limit na ho to saare reads dheeme hokar time out hote hain, aur bill kisi ko nahi milta.\n\n**600 ki limit** use 800 se neeche rakhti hai. In reads ko jawab milta hai, aur baaki ko lambe intezaar ki jagah turant \"thodi der me phir koshish karein\". Kuch consumers ka kaam ho jaata hai, aur cache lautne par database zinda hota hai.\n\nRetries load ko kai guna karte hain. Ek read baantne se notice ka fayda hai, par baaki 6,000 reads har second alag keys ke hain. Khaali nodes baad me chahiye honge, par wo database **se hi** bharenge, isliye limit pehle honi chahiye.\n\nSeekh: jo cache zyada tar reads leta hai, wo tumhari capacity ka hissa hai. Us din ki taiyaari rakho jab wo na ho.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "800 ki limit par pehle hi har second 9,000 reads aa rahe hain, aur retries unhe aur badhate hain"
+        },
+        {
+          "option": 1,
+          "mistake": "khaali node me koi bill nahi hai; har consumer din me lagbhag ek baar aata hai, isliye har second lagbhag 6,000 reads phir bhi miss hote hain"
+        },
+        {
+          "option": 2,
+          "mistake": "isse sirf notice bachta hai; alag consumers ki `bill` aur `paid` keys har second lagbhag 6,000 alag reads hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Cache chala gaya aur database reads ka chhota hissa hi utha sakta hai. Pehle kya?",
+        "back": "Database ke aage ek limit: jitna wo de sake utna jaane do, baaki ko turant mana karo."
+      }
+    }
+  }
+}

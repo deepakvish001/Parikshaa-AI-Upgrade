@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-kabaddi-piece-everyone-wants",
+  "version": 1,
+  "title": "Ten thousand misses for one video piece",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cdn-and-edge",
+  "tags": {
+    "topics": [
+      "system-design",
+      "cdn",
+      "caching"
+    ],
+    "patterns": [
+      "request-coalescing",
+      "live-video"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "CDN and the edge",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-kabaddi-final-live",
+    "title": "The kabaddi final, live",
+    "text": "A district newspaper streams a kabaddi final. The video is cut into **pieces** of 4 seconds, each a file with its own number, such as `/live/final-0412.ts`.\n\n- A piece exists on the origin only once its 4 seconds are recorded. Before that the origin answers \"not found\".\n- 12 edge servers carry the stream, each with about 10,000 viewers. The edge servers do not share copies.\n- All players ask for a new piece within 100 ms of its being ready.\n- An edge server gets a piece from the origin in 300 ms. It keeps it for 10 minutes.\n- Today every request that finds no copy on the edge server goes to the origin by itself.\n- The origin can work on at most 200 requests at once. The rest get an error.\n- A player waits up to 2 seconds for an answer. After an error or a longer wait the picture freezes."
+  },
+  "stem": "A new piece is ready, and the 10,000 viewers of an edge server ask for it before that server has a copy. The same happens on the other edge servers. What should each edge server do so that no picture freezes?",
+  "options": [
+    "Keep every piece for 24 hours instead of 10 minutes, so that far fewer requests miss",
+    "Ask the origin for each piece 4 seconds early, so that the copy is there before the viewers",
+    "Send one request to the origin, hold the others, and answer all from the copy that comes",
+    "Let 16 requests through to the origin and send the others an error, so that it stays under 200"
+  ],
+  "correct": 2,
+  "explanation": "The trouble lies in the 300 ms between the first request and the first copy. All 10,000 requests arrive within 100 ms, so all of them miss. Today they all go on to the origin, which can take 200.\n\nThey all want the same file. So **one request per edge server** is enough:\n\n- The origin gets 12 requests, far below 200.\n- The held viewers wait about 300 ms, well below 2 seconds.\n\nThis is called request coalescing. A longer life helps only after a copy exists. Asking early fails because live video cannot be fetched before it happens. Errors save the origin but freeze the picture.\n\nTwo cautions. If that one request fails or hangs, the edge server needs a time limit and must send another. And only answers that are the same for everybody may be shared in this way, never a personal page.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "all 10,000 miss before the first copy arrives, so how long a copy is kept changes nothing"
+    },
+    {
+      "option": 1,
+      "mistake": "4 seconds early the piece is not recorded yet, and the origin answers \"not found\""
+    },
+    {
+      "option": 3,
+      "mistake": "12 × 16 = 192 is fine for the origin, but nearly every viewer gets an error and a frozen picture"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Many viewers miss the same file at once: what does the edge do?",
+    "back": "One fetch from the origin; the others wait for it and share the copy."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek video piece par das hazaar miss",
+      "stem": "Naya piece taiyaar hai, aur ek edge server ke 10,000 viewers use tab maangte hain jab us server ke paas copy nahi hai. Baaki edge servers par bhi yahi hota hai. Har edge server kya kare ki kisi ki picture na atke?",
+      "passage": {
+        "id": "hld-kabaddi-final-live",
+        "title": "Kabaddi final, live",
+        "text": "Ek zile ka akhbaar kabaddi final stream karta hai. Video 4 seconds ke **pieces** me kata hota hai, har piece apne number wali ek file hai, jaise `/live/final-0412.ts`.\n\n- Piece origin par tabhi hota hai jab uske 4 seconds record ho chuke hon. Usse pehle origin \"not found\" kehta hai.\n- 12 edge servers stream chalate hain, har ek par lagbhag 10,000 viewers. Edge servers aapas me copies nahi baantte.\n- Naya piece taiyaar hone ke 100 ms ke andar saare players use maang lete hain.\n- Edge server ko origin se piece 300 ms me milta hai. Wo use 10 minutes rakhta hai.\n- Abhi jis request ko edge server par copy nahi milti, wo khud origin tak jaati hai.\n- Origin ek saath zyada se zyada 200 requests par kaam kar sakta hai. Baaki ko error milta hai.\n- Player jawab ke liye 2 seconds tak rukta hai. Error aaye ya usse zyada intezaar ho, to picture atak jaati hai."
+      },
+      "options": [
+        "Har piece 10 minutes ki jagah 24 hours rakhe, taaki bahut kam requests miss hon",
+        "Har piece viewers ke maangne se 4 seconds pehle origin se maang le, taaki copy pehle se maujood ho",
+        "Origin ko ek request bheje, baaki ko roke rakhe, aur jo copy aaye usi se sabko jawab de",
+        "16 requests origin tak jaane de aur baaki ko error bheje, taaki origin 200 ke andar rahe"
+      ],
+      "explanation": "Dikkat un 300 ms me hai jo pehli request aur pehli copy ke beech lagte hain. Saari 10,000 requests 100 ms ke andar aa jaati hain, isliye saari miss hoti hain. Abhi wo sab origin tak jaati hain, jo 200 hi le sakta hai.\n\nSabko ek hi file chahiye. Isliye **har edge server se ek request** kaafi hai:\n\n- Origin ko 12 requests milti hain, 200 se bahut kam.\n- Roke gaye viewers lagbhag 300 ms rukte hain, 2 seconds se bahut kam.\n\nIse request coalescing kehte hain. Copy zyada der rakhna tabhi kaam aata hai jab copy ban chuki ho. Pehle maangna isliye fail hota hai ki live video hone se pehle laaya nahi ja sakta. Error bhejne se origin bachta hai, par picture atak jaati hai.\n\nDo saavdhaniyan. Wo ek request fail ho ya atak jaaye, to edge server ke paas time limit honi chahiye aur use doosri bhejni chahiye. Aur is tarah wahi jawab baanta ja sakta hai jo sabke liye same ho, personal page kabhi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "saare 10,000 pehli copy aane se pehle miss karte hain, isliye copy kitni der rakhi jaaye isse kuch nahi badalta"
+        },
+        {
+          "option": 1,
+          "mistake": "4 seconds pehle piece record hi nahi hua hota, aur origin \"not found\" kehta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "12 × 16 = 192 origin ke liye theek hai, par lagbhag har viewer ko error milta hai aur picture atak jaati hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut se viewers ek saath ek hi file par miss karein to edge kya kare?",
+        "back": "Origin se ek hi baar laaye; baaki uska intezaar karein aur wahi copy baantein."
+      }
+    }
+  }
+}

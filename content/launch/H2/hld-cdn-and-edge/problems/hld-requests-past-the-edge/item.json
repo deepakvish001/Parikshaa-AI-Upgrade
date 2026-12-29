@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-requests-past-the-edge",
+  "version": 1,
+  "title": "The requests that pass the edge",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-cdn-and-edge",
+  "tags": {
+    "topics": [
+      "system-design",
+      "cdn",
+      "estimation"
+    ],
+    "patterns": [
+      "hit-rate",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "CDN and the edge",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "On election night a newspaper's CDN gets 8,000 requests a second. Of these, 65% are for photos, 30% for articles and 5% for the logged-in page `/me`. The CDN answers 97% of the photo requests and 92% of the article requests from its own copies, and none of those for `/me`. Every other request goes to the origin once. How many requests a second reach the origin?",
+  "answer": 748,
+  "tolerance": 0,
+  "unit": "requests a second",
+  "explanation": "Split the traffic first, then take the misses of each kind.\n\n- Photos: 65% of 8,000 = 5,200. Misses are 3%: 156.\n- Articles: 30% of 8,000 = 2,400. Misses are 8%: 192.\n- `/me`: 5% of 8,000 = 400. All of them miss: 400.\n\nTogether 156 + 192 + 400 = **748** requests a second.\n\nLook at who makes the load. `/me` is only 5% of the traffic, but more than half of what the origin sees. Raising the photo hit rate from 97% to 98% saves just 52 requests a second. The next gain is in making `/me` cheaper or rarer.\n\nA plain average of the three hit rates goes wrong because it gives the small `/me` as much weight as the photos.\n\n**If you got another number**\n\n- 348: counted only the misses of photos and articles and forgot `/me`, which always goes to the origin\n- 2,960: took the plain average of 97%, 92% and 0%, as if the three kinds had equal traffic\n- 7,252: gave the requests the CDN answers itself",
+  "time_target_sec": 120,
+  "solver": "import json\ntotal = 8000\norigin = 0\nfor i in range(total):\n    share, turn = i % 100, i // 100\n    # In each hundred requests: 65 photos, 30 articles, 5 of /me. The k-th request of a kind misses by its place in 100.\n    if share < 65:\n        k, hit = turn * 65 + share, 97\n    elif share < 95:\n        k, hit = turn * 30 + share - 65, 92\n    else:\n        k, hit = turn * 5 + share - 95, 0\n    origin += k % 100 >= hit\nprint(json.dumps({\"answer\": origin}))\n",
+  "revision_card": {
+    "front": "How do you get the origin's load behind a CDN?",
+    "back": "Add traffic × miss rate for each kind of file; never average the hit rates."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Edge ke paar jaane wali requests",
+      "stem": "Chunaav ki raat ek akhbaar ke CDN par 8,000 requests per second aati hain. Inme 65% photos ki hain, 30% articles ki aur 5% logged-in page `/me` ki. CDN photos ki 97% aur articles ki 92% requests ka jawab apni copies se deta hai, aur `/me` ki kisi bhi request ka nahi. Baaki har request ek baar origin tak jaati hai. Origin par kitni requests per second pahunchti hain?",
+      "unit": "requests per second",
+      "explanation": "Pehle traffic baanto, phir har kism ke miss nikaalo.\n\n- Photos: 8,000 ka 65% = 5,200. Miss 3% hain: 156.\n- Articles: 8,000 ka 30% = 2,400. Miss 8% hain: 192.\n- `/me`: 8,000 ka 5% = 400. Saari miss hain: 400.\n\nKul 156 + 192 + 400 = **748** requests per second.\n\nDekho load kaun bana raha hai. `/me` traffic ka sirf 5% hai, par origin jo dekhta hai uska aadhe se zyada. Photos ka hit rate 97% se 98% karne par bas 52 requests per second bachti hain. Agla fayda `/me` ko sasta ya kam karne me hai.\n\nTeeno hit rates ka seedha average galat hai, kyunki wo chhote se `/me` ko photos jitna hi wazan de deta hai.\n\n**Agar tumhara number alag aaya**\n\n- 348: sirf photos aur articles ke miss gine aur `/me` bhool gaye, jo hamesha origin tak jaata hai\n- 2,960: 97%, 92% aur 0% ka seedha average liya, jaise teeno ka traffic barabar ho\n- 7,252: wo requests bata di jinka jawab CDN khud deta hai",
+      "revision_card": {
+        "front": "CDN ke peeche origin ka load kaise nikaalte hain?",
+        "back": "Har kism ka traffic × miss rate jodo; hit rates ka average kabhi mat lo."
+      }
+    }
+  }
+}

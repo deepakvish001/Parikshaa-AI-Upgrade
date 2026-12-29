@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-shelf-second-ask",
+  "version": 1,
+  "title": "Ask a second server after 60 ms",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-slow-and-tail",
+  "tags": {
+    "topics": [
+      "system-design",
+      "latency",
+      "overload"
+    ],
+    "patterns": [
+      "hedged-requests",
+      "tail-latency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Slow, and the slowest one in a hundred",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-library-search",
+    "title": "The state library search page",
+    "text": "One search page serves all the public libraries of a state, with 1,000,000 searches a day. Each search calls eight services at the same time: catalogue, shelf, holds, loans, authors, covers, reviews and nearby. The page is shown when the **last** of them has answered.\n\nThe promise: at least 99 of every 100 searches show the page within 800 ms. Time is measured on the reader's phone, from the tap to the full page. Complaints doubled this month.\n\n```text\npage time       average   p50      p99\nlast month      310 ms    290 ms   700 ms\nthis month      240 ms    170 ms   1,900 ms\n\nshelf service   servers busy   p50      p95      p99\nusual day       40%            20 ms    60 ms    1,800 ms\nexam-list day   95%            400 ms   900 ms   2,000 ms\n```\n\nThe shelf service only reads, and any of its six servers can answer any call. On a usual day its slow calls have one cause: now and then a server stops for 2 to 3 seconds, never two servers at once. On the day exam book lists come out, calls wait in line at all six."
+  },
+  "stem": "The team plans this for the shelf service: if a call has no answer after 60 ms, send the same call to one other server and use whichever answer comes first. The first call is not cancelled, so it still uses its server. What should they expect for shelf calls on the two kinds of day?",
+  "options": [
+    "Usual day: about 100% more calls, much lower p99. List day: about 100% more calls, longer waits",
+    "Usual day: about 5% more calls, much lower p99. List day: over 50% more calls, longer waits",
+    "Usual day: about 5% more calls, much lower p99. List day: about 5% more calls, shorter waits",
+    "Usual day: about 5% more calls, p99 as before. List day: over 50% more calls, longer waits"
+  ],
+  "correct": 1,
+  "explanation": "**Usual day.** The p95 is 60 ms, so only about 5 calls in 100 are sent twice. The servers are 40% busy and can carry that. The slow calls come from one stopped server, and the second server is not stopped. Its answer usually comes within another 60 ms, so a call that took 1,800 ms now takes about 120 ms.\n\n**List day.** Half of the calls take 400 ms or more, so more than half pass 60 ms and go out again. The servers were 95% busy already. Over 50% more work is beyond what they can do, so the lines grow, more calls pass 60 ms, and even more are sent twice.\n\nA second ask helps when **one** server is slow and the others have room. It harms when all are slow from load. So teams put a cap on it, for example at most 5% extra calls, and stop it when the servers are busy.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the second call goes out only after 60 ms, and on a usual day 95 of 100 calls have answered by then"
+    },
+    {
+      "option": 2,
+      "mistake": "on list day the p50 is 400 ms, so more than half of the calls pass 60 ms and are sent again"
+    },
+    {
+      "option": 3,
+      "mistake": "on a usual day two servers never stop at once, so the second server answers while the first one stands still"
+    }
+  ],
+  "time_target_sec": 210,
+  "solver": "import json\nafter = 60\nusual = {\"busy\": 0.40, \"p50\": 20, \"p95\": 60}\nlistday = {\"busy\": 0.95, \"p50\": 400, \"p95\": 900}\nextra_usual = 0.05 if usual[\"p95\"] <= after else None\nextra_list = 0.50 if listday[\"p50\"] > after else 0.05\nassert usual[\"busy\"] * (1 + extra_usual) < 1 < listday[\"busy\"] * (1 + extra_list)\ntwo_stop_at_once = False\np99 = \"p99 as before\" if two_stop_at_once else \"much lower p99\"\nprint(json.dumps({\"answer\": \"Usual day: about %d%% more calls, %s. List day: over %d%% more calls, longer waits\" % (round(100 * extra_usual), p99, round(100 * extra_list))}))\n",
+  "revision_card": {
+    "front": "When does sending the same call to a second server make things worse?",
+    "back": "When all servers are slow from load: most calls pass the limit, are sent twice, and add work to full servers."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "60 ms baad doosre server se bhi poocho",
+      "stem": "Team shelf service ke liye ye plan karti hai: agar 60 ms tak call ka jawab na aaye, to wahi call ek doosre server ko bhejo aur jo jawab pehle aaye use lo. Pehli call cancel nahi hoti, isliye wo apne server par chalti rehti hai. Dono tarah ke dinon me shelf calls ka kya hoga?",
+      "passage": {
+        "id": "hld-library-search",
+        "title": "Rajya library ka search page",
+        "text": "Ek search page rajya ki saari public libraries ke liye hai, din me 1,000,000 searches. Har search ek saath aath services ko call karta hai: catalogue, shelf, holds, loans, authors, covers, reviews aur nearby. Page tab dikhta hai jab **aakhri** service ka jawab aa jaaye.\n\nVaada: har 100 me se kam se kam 99 searches ka page 800 ms ke andar dikhe. Time reader ke phone par naapa jaata hai, tap se poore page tak. Is mahine shikayatein dugni ho gayin.\n\n```text\npage time       average   p50      p99\nlast month      310 ms    290 ms   700 ms\nthis month      240 ms    170 ms   1,900 ms\n\nshelf service   servers busy   p50      p95      p99\nusual day       40%            20 ms    60 ms    1,800 ms\nexam-list day   95%            400 ms   900 ms   2,000 ms\n```\n\nShelf service sirf read karti hai, aur uske chhah servers me se koi bhi kisi bhi call ka jawab de sakta hai. Aam din (usual day) uski dheemi calls ki ek hi wajah hai: kabhi kabhi koi server 2 se 3 second ruk jaata hai, par do servers ek saath kabhi nahi. Jis din exam ki book list aati hai (exam-list day), calls sabhi chhah servers par line me lagti hain."
+      },
+      "options": [
+        "Aam din: lagbhag 100% extra calls, p99 bahut kam. List wala din: lagbhag 100% extra calls, wait pehle se bhi lamba",
+        "Aam din: lagbhag 5% extra calls, p99 bahut kam. List wala din: 50% se zyada extra calls, wait pehle se bhi lamba",
+        "Aam din: lagbhag 5% extra calls, p99 bahut kam. List wala din: lagbhag 5% extra calls, wait pehle se kam",
+        "Aam din: lagbhag 5% extra calls, p99 pehle jaisa. List wala din: 50% se zyada extra calls, wait pehle se bhi lamba"
+      ],
+      "explanation": "**Aam din.** p95 60 ms hai, isliye 100 me se lagbhag 5 calls hi do baar jaati hain. Servers 40% busy hain, itna utha lenge. Dheemi calls ek ruke hue server se aati hain, aur doosra server ruka nahi hota. Uska jawab aksar agle 60 ms me aa jaata hai, isliye jo call 1,800 ms leti thi wo ab lagbhag 120 ms leti hai.\n\n**List wala din.** Aadhi calls 400 ms ya zyada leti hain, isliye aadhi se zyada 60 ms paar karti hain aur dobara jaati hain. Servers pehle se 95% busy the. 50% se zyada extra kaam unke bas ke bahar hai, isliye lines badhti hain, aur calls 60 ms paar karti hain, aur bhi zyada dobara bheji jaati hain.\n\nDoosri baar poochna tab kaam aata hai jab **ek** server dheema ho aur baakiyon me jagah ho. Jab load se sab dheeme hon tab ye nuksaan karta hai. Isliye teams is par cap lagati hain, jaise zyada se zyada 5% extra calls, aur servers busy hon to ise band kar deti hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "doosri call 60 ms ke baad hi jaati hai, aur aam din 100 me se 95 calls tab tak jawab de chuki hoti hain"
+        },
+        {
+          "option": 2,
+          "mistake": "list wale din p50 400 ms hai, isliye aadhi se zyada calls 60 ms paar karti hain aur dobara bheji jaati hain"
+        },
+        {
+          "option": 3,
+          "mistake": "aam din do servers ek saath kabhi nahi rukte, isliye pehla ruka ho tab bhi doosra jawab de deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Wahi call doosre server ko bhejna kab nuksaan karta hai?",
+        "back": "Jab load se saare servers dheeme hon: zyadatar calls limit paar karti hain, do baar jaati hain, aur bhare servers par kaam badhata hai."
+      }
+    }
+  }
+}
