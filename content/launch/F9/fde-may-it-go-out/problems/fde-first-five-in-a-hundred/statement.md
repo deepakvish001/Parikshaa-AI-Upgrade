@@ -1,16 +1,18 @@
-Version 2 of the complaint sorter passed its test. Rukmini, who runs the desk of a food delivery in Mysuru, still does not want it for everybody at once: "Give it to five in a hundred first. Let my people correct it. Then a little more." Whenever the sorter chooses a wrong queue, somebody at the desk moves the complaint by hand, and those moves are counted. Fridays and Saturdays the desk is full, so on a Saturday or Sunday morning nobody wants news.
+Roll out a new complaint sorter in steps: after each day, choose the share of complaints it gets on the next day.
 
-**Write `open_slowly(desk, steps, need, limit)`.** It runs the days one after the other. `steps` are the shares in percent, for example `[5, 20, 50, 100]`. `desk` is given to you:
+Rukmini, who runs the desk of a food delivery, wants to give it five complaints in a hundred first, then more. When it chooses a wrong queue, her people move the complaint by hand.
 
-- `desk.days_left()` is the number of days still to run.
-- `desk.weekday()` is the weekday of the next day to run: 0 is Monday, 6 is Sunday.
-- `desk.run_day(share)` runs that day with this share and returns `{"seen": ..., "moved": ...}`: how many complaints version 2 sorted that day, and how many of those were moved by hand.
+**Write `open_slowly(desk, steps, need, limit)`.** `steps` are the shares in percent, for example `[5, 20, 50, 100]`. `desk` is given to you:
 
-The first day runs with `steps[0]`. After each day add up `seen` and `moved` of **all days since the present step began**, and decide the share of the next day:
+- `desk.days_left()`: the number of days still to run.
+- `desk.weekday()`: the weekday of the next day to run, 0 for Monday to 6 for Sunday.
+- `desk.run_day(share)`: runs that day with this share and returns `{"seen": ..., "moved": ...}`: how many complaints the new version sorted, and how many of those were moved by hand.
 
-1. Fewer than `need` seen: too early to say, keep the share.
-2. Otherwise, if **more than** `limit` percent of the seen were moved: the share is 0, from the next day until the end.
-3. Otherwise go to the next step, and the counting begins anew. On the last step, stay and go on counting.
-4. But the share never goes **up** for a Saturday or a Sunday. Then keep it one day more; the counting of the step goes on, and the next evening you decide again by the same rules.
+The first day runs with `steps[0]`. After each day, add up `seen` and `moved` over **all days since the present step began**. Then decide the next day's share:
 
-Run all days, and return the share that would hold for the day after the last.
+1. Fewer than `need` seen: keep the share.
+2. Otherwise, **more than** `limit` percent of the seen were moved: the share is 0, from the next day until the end.
+3. Otherwise go to the next step and start counting anew. On the last step, stay and go on counting.
+4. The share never goes **up** for a Saturday or a Sunday. Keep it one more day, go on counting, and decide again after that day.
+
+Run all days. **Return the share that would hold for the day after the last.**

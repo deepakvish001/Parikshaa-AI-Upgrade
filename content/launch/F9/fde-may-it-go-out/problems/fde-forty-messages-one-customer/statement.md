@@ -1,11 +1,23 @@
-On 300 test messages version 2 of the complaint sorter has 11 more right than the old one. Lalita, who pays for it at a food delivery in Pune, asks the good question: "Would it also win with other customers, or were we lucky?" You look closer: one angry customer wrote 40 of the messages, nearly all alike. Those are not 40 proofs. They are one.
+Check whether a new version's gain on a test set is real or luck, by drawing whole customers at random many times.
 
-A way to find out: make a new test set out of the old one, many times, by drawing **whole customers** at random, and count how often version 2 wins.
+Version 2 of a food delivery's complaint sorter has more test messages right than the old one. Lalita, who pays for it, asks if it would also win with other customers. One angry customer wrote 40 of the messages, nearly all alike. Those are one proof, not 40.
 
-**Write `by_luck(messages, rounds, sure, draw)`.** A message is `{"customer": "C-7", "old_ok": false, "new_ok": true}`. The **gain** of a customer is the number of their messages that the new version has right, minus the number that the old one has right. Let `c` be the number of customers, in the order in which each first appears in `messages`.
+**Write `by_luck(messages, rounds, sure, draw)`.** A message is `{"customer": "C-7", "old_ok": false, "new_ok": true}`.
 
-- One round: draw `c` customers, one after the other. `draw(c)` returns a whole number from 0 to `c - 1`, the place of the customer in that order. The same customer may be drawn several times, and then counts each time. Add up the gains of all that were drawn.
-- The round is **won** if this sum is above 0.
-- Do this `rounds` times, one round after the other. Call `draw` exactly once for each customer you draw, because the numbers come from a fixed seed and your result must be the one that others get too.
+- The **gain** of a customer is the number of their messages the new version has right, minus the number the old one has right.
+- `c` is the number of customers. Their order is the order in which each first appears in `messages`.
+- `draw(c)` returns a whole number from 0 to `c - 1`: the place of a customer in that order.
 
-Return `{"gain": ..., "won": ..., "real": ...}`: the gain over all messages as they are, the number of rounds won, and `true` if **at least** `sure` percent of the rounds were won.
+Run `rounds` rounds, one after the other. In each round:
+
+1. Draw `c` customers, one after the other. The same customer may come several times, and then counts each time.
+2. Add up the gains of all that were drawn.
+3. The round is **won** if this sum is above 0.
+
+Call `draw` exactly once for each customer you draw, because the numbers come from a fixed seed and your result must match.
+
+**Return `{"gain": ..., "won": ..., "real": ...}`:**
+
+- `gain`: the gain over all messages as they are;
+- `won`: the number of rounds won;
+- `real`: `true` if **at least** `sure` percent of the rounds were won, else `false`.

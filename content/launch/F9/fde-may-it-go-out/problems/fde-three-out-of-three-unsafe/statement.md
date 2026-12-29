@@ -1,11 +1,17 @@
-A food delivery in Guwahati tests version 2 of its complaint sorter. "Unsafe food: 100 percent!" writes Dipankar, the product head. You look: three complaints, three right. Unsafe food is rare, and his people have to read and label each test complaint by hand. The agreement says that every kind is judged on `need` complaints. You want to tell Dipankar for each kind whether the result is **settled already**, and if not, how much labelling is still worth it.
+Tell for each kind of complaint whether its test result is settled already, and if not, how many more labels could settle it.
 
-**Write `settle(kinds, need, floor)`.** `kinds` maps a kind to `[right, of]`: so far `of` complaints were labelled and the new version had `right` of them right. A kind passes if at the end **at least** `floor` percent are right, exactly and without rounding. The end is reached at `need` complaints; a kind that has more already is judged on those it has.
+A food delivery tests a new complaint sorter. "Unsafe food: 100 percent!" writes Dipankar, the product head. But that is three out of three. Such complaints are rare, and each must be labelled by hand.
 
-For every kind return `[verdict, more]`:
+**Write `settle(kinds, need, floor)`.**
 
-- `"passes"` if it would pass even if all complaints still to be labelled came out wrong;
+- `kinds` maps a kind to `[right, of]`: so far `of` complaints were labelled, and the new version had `right` of them right.
+- `need`: every kind is judged on `need` labelled complaints. A kind that has more already is judged on those it has.
+- `floor`: a kind passes if at the end **at least** `floor` percent are right, exactly and without rounding.
+
+**Return a dict** from each kind to `[verdict, more]`. The verdict is:
+
+- `"passes"` if the kind would pass even if all complaints still to be labelled came out wrong;
 - `"fails"` if it would not pass even if all of them came out right;
 - `"cannot say"` otherwise.
 
-`more` is 0 for the first two. For `"cannot say"` it is the **smallest** number of further complaints after which the verdict could be settled, in the luckiest case for you: either enough right ones or enough wrong ones in a row.
+`more` is 0 for the first two. For `"cannot say"` it is the **smallest** number of further complaints after which the verdict could be settled. Take the luckiest case: either enough right ones or enough wrong ones in a row.

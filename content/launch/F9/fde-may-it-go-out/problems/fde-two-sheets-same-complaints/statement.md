@@ -1,14 +1,24 @@
-Shabnam runs the complaint desk of a food delivery in Nagpur. A sorter reads each complaint and sends it to a queue: `late`, `cold`, `missing` and so on. Version 2 is ready. Her team gave the same complaints to both versions and sent you two result sheets. "Old has 41 right, new has 43," she writes. "So two are better?" You want to tell her which complaints were **mended** and which were **broken**.
+Compare two result sheets complaint by complaint, and find which ones the new version **mended** and which it **broke**.
+
+A sorter at a food delivery sends each complaint to a queue: `late`, `cold`, `missing` and so on. Shabnam's team gave the same complaints to the old and the new version. Old has 41 right, new has 43, and she asks if two are simply better.
 
 **Write `compare(truth, old, new)`.**
 
-- `truth` is a dict: complaint ID to the right queue, as her people agreed.
-- `old` and `new` are the two sheets: lists of `{"id": ..., "kind": ...}`, each in its own order. `kind` is `null` (`None`) when the sorter gave no queue. That is a **wrong** answer.
-- A sorter that was started again wrote some complaints twice. The **later** line counts.
-- A sheet may hold test IDs that are not in `truth`. Ignore them.
+- `truth` is a dict from complaint ID to the right queue.
+- `old` and `new` are the two sheets: lists of `{"id": ..., "kind": ...}`, each in its own order.
 
-Only a complaint that is in `truth` and in **both** sheets can be compared. Return a dict with:
+Rules:
+
+1. `kind` is `null` (`None`) when the sorter gave no queue. That is a **wrong** answer.
+2. A sheet may hold a complaint twice. The **later** line counts.
+3. Ignore IDs that are not in `truth`.
+4. Only a complaint that is in `truth` and in **both** sheets can be compared.
+
+**Return a dict** with:
 
 - `both_right` and `both_wrong`: how many;
-- `mended`: IDs where old is wrong and new is right; `broken`: IDs where old is right and new is wrong; both sorted as text;
+- `mended`: the IDs where old is wrong and new is right;
+- `broken`: the IDs where old is right and new is wrong;
 - `left_out`: how many complaints of `truth` could not be compared.
+
+Sort `mended` and `broken` as text.
