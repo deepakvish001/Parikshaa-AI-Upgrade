@@ -1,22 +1,22 @@
-Ek night bus me `N` seats hain, `1` se `N` tak. Waiting list me zyada se zyada `W` log ho sakte hain. **Booking desk likho**, class `BusDesk(N, W)`.
+Ek bus me `N` seats hain, `1` se `N` tak, aur waiting list me zyada se zyada `W` log. **Booking desk likho**, class `BusDesk(N, W)`.
 
-Waiting list ka ek hi order hai: **saare waiting senior citizens pehle**, phir baaki sab. Har group ke andar jisne pehle book kiya wo aage hai.
+Waiting list me **saare senior citizens pehle**, phir baaki; har group me jisne pehle book kiya wo aage.
 
-`BOOK name s` (method `book`): senior citizen ke liye `s` `1` hai, warna `0`.
-- Agar koi seat free hai to **sabse chhoti free seat** do: `CONFIRMED id seat`.
-- Warna, agar `W` se kam log wait kar rahe hain, to vyakti ko jodo: `WAITING id pos`, jahan `pos` waiting list me jagah hai, 1 se gini hui.
+`BOOK name s` (method `book`): senior citizen ke liye `s` `1`, warna `0`.
+- Seat free ho to **sabse chhoti free seat** do: `CONFIRMED id seat`.
+- Warna, `W` se kam log wait karte hon to jodo: `WAITING id pos` (`pos` list me jagah, 1 se).
 - Warna: `SOLD OUT`. Koi id use nahi hoti.
 
-Ids `1, 2, 3, ...` hain, accept hui bookings ke order me.
+Ids `1, 2, 3, ...`, accept hui bookings ke order me.
 
 `CANCEL id` (method `cancel`):
-- `NOT FOUND` agar ye id kabhi di hi nahi gayi.
-- `ALREADY CANCELLED` agar pehle hi cancel ho chuki hai.
-- Agar ticket ke paas seat thi aur koi wait kar raha hai, to waiting list ka pehla vyakti wo seat turant le leta hai: `CANCELLED id MOVED other seat`.
-- Baaki har case me: `CANCELLED id`.
+- `NOT FOUND` agar ye id kabhi di hi nahi.
+- `ALREADY CANCELLED` agar pehle cancel hui.
+- Ticket ke paas seat thi aur koi wait kar raha ho to list ka pehla vyakti wo seat turant leta hai: `CANCELLED id MOVED other seat`.
+- Baaki har case: `CANCELLED id`.
 
 `STATUS id` (method `status`): `CONFIRMED seat`, `WAITING pos`, `CANCELLED` ya `NOT FOUND`.
 
-`AT k` (method `at`): waiting list ki jagah `k` wale vyakti ka `id name`, ya `NOBODY` agar aisi jagah nahi.
+`AT k` (method `at`): waiting list ki jagah `k` wale ka `id name`, ya `NOBODY`.
 
-`REPORT` (method `report`): `confirmed waiting cancelled`, har state me abhi kitne tickets hain.
+`REPORT` (method `report`): `confirmed waiting cancelled`, har state me abhi kitne tickets.

@@ -1,4 +1,4 @@
-Library counter par ek token machine hai. Tokens `1`, `2`, `3`, ... hote hain aur **koi number do baar use nahi hota**. Ek samay mein zyada se zyada `limit` log wait kar sakte hain. Counter hamesha sabse chhota waiting token bulata hai, aur koi beech mein line chhod bhi sakta hai.
+Token machine banao. Tokens `1`, `2`, `3`, ... hain aur **koi number do baar use nahi hota**. Ek samay mein zyada se zyada `limit` log wait kar sakte hain. Counter sabse chhota waiting token bulata hai, aur koi beech mein jaa bhi sakta hai.
 
 **Class `TokenMachine` likho**, jisme:
 

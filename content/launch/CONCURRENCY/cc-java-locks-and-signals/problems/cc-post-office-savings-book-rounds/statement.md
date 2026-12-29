@@ -1,6 +1,4 @@
-A post office keeps the savings of `n` people in one book. Two windows work at the same time, and an auditor sometimes walks in while a clerk is in the middle of writing.
-
-**Write the class `PostBank`** with `PostBank(Book book, int n)`. The only way to read or change money is `book.get(a)` and `book.set(a, value)` for accounts `1..n`.
+**Write the class `PostBank`** with `PostBank(Book book, int n)`, holding the savings of `n` people that two threads use at once. The only way to read or change money is `book.get(a)` and `book.set(a, value)` for accounts `1..n`.
 
 - `void deposit(int a, long x)` adds `x` to account `a`.
 - `boolean transfer(int from, int to, long x)` moves `x` and returns `true`. If `from` has less than `x`, it changes nothing and returns `false`.

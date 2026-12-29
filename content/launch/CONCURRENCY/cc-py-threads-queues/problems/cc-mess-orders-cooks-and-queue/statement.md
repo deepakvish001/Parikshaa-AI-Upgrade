@@ -1,6 +1,4 @@
-In the hostel mess several waiters put orders on a small rack, and several cooks pick them up. The rack is a `queue.Queue` that holds only a few orders.
-
-**Write `serve_all(waiters, cooks, q, cook)`.** `waiters` is a list of order lists; every order is an integer.
+**Write `serve_all(waiters, cooks, q, cook)`.** `waiters` is a list of order lists (every order an integer), and `q` is a `queue.Queue` that holds only a few orders.
 
 - Each waiter is a thread that puts its orders into `q`, one by one.
 - `cooks` threads take orders from `q` and call `cook(order)` for each.

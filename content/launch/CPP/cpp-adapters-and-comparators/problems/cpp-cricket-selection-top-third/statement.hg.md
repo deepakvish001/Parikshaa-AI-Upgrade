@@ -1,6 +1,4 @@
-Cricket selectors scores aate hi dekhte hain (score negative bhi ho sakta hai: bachaye aur gavaye hue runs gine jaate hain). Ab tak `n` scores hon to **top group** unmein se `k` sabse bade scores hain, jahan `k` hai `n / 3` ko **upar round** karke.
-
-**Class `Selectors` likho**:
+**Class `Selectors` likho** jo ek ek karke aate scores (negative bhi) par kaam kare. Ab tak `n` scores hon to **top group** unmein se `k` sabse bade hain, jahan `k` hai `n / 3` **upar round** karke. Ismein:
 - `void add(int score)`: ek naya score.
 - `int cut()`: top group ka sabse chhota score.
 - `long long topSum()`: top group ka sum.

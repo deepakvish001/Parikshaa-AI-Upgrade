@@ -1,4 +1,4 @@
-A library shelf is `w` millimetres wide. Books are placed side by side, and each new book goes at the right end. The rule of the shelf: **the thicknesses of its books never add up to more than its width**.
+Build a shelf `w` millimetres wide, where each new book goes at the right end and **the thicknesses of its books never add up to more than its width**.
 
 **Write the class `Shelf`** with:
 

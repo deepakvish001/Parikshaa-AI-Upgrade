@@ -1,6 +1,4 @@
-Ek cricket ground par umpires numbered seats par baithte hain aur sab "scorebook" mein likhte hain. Par har umpire ko sirf wahi balls dikhni chahiye jo **usne** likhi hain. Har umpire ek thread hai.
-
-**Class `Scorebook` likho**, `threading.local` se:
+**Class `Scorebook` likho**, `threading.local` se, taaki har umpire thread ko sirf **apni** likhi balls dikhein:
 
 - `add(runs)` call karne wale thread ke liye ek ball likhta hai.
 - `undo()` us thread ki aakhri ball hatata hai, agar ho to.

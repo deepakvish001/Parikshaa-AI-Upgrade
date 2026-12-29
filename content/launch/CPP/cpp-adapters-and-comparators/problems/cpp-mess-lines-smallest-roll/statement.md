@@ -1,4 +1,4 @@
-A mess has `k` lines. A student with a roll number joins the **back** of one line. The cook serves one student at a time: he looks only at the students standing at the **front** of the lines and takes the one with the **smallest roll number**. The students behind cannot be served until they reach the front, however small their numbers are.
+There are `k` queues. A student joins the **back** of one line. The cook looks only at the **front** of each line and serves the one with the **smallest roll number**; students behind must wait until they reach the front.
 
 **Write the class `MessHall`:**
 - `MessHall(int k)` makes `k` empty lines, numbered 1 to `k`.

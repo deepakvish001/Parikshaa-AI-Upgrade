@@ -1,6 +1,4 @@
-Ek kisan plan banata hai. Plan ya to rectangle hai, ya right triangle, ya plans ka **group**, aur group ke andar aur groups ho sakte hain.
-
-**Abstract class `Shape` aur classes `Rect(w, h)`, `RightTriangle(a, b)` aur `Group()` likho.** `Shape` mein ye virtual functions hain:
+**Abstract class `Shape` aur classes `Rect(w, h)`, `RightTriangle(a, b)` aur `Group()` likho.** Group mein shapes hote hain, aur uske andar aur groups bhi. `Shape` mein ye virtual functions hain:
 
 - `long long area2() const`: area ka do guna. Group ke liye uske members ka jod.
 - `int pieces() const`: andar kitne rectangles aur triangles hain, kisi bhi depth par.

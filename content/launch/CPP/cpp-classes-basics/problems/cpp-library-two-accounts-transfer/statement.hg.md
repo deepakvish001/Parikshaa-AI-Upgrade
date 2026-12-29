@@ -1,4 +1,4 @@
-Library har member ko ek print card deti hai jisme page credits hote hain. Ek card doosre ko credits de sakta hai, par kisi card mein `500` se zyada kabhi nahi hote.
+Page credits wala print card banao jo doosre card ko credits de sake, aur kisi card mein `500` se zyada na hon.
 
 **Class `Card` likho**, jisme:
 

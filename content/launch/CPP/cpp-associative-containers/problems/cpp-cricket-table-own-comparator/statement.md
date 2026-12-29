@@ -1,6 +1,4 @@
-A colony cricket league shows its points table all day. A team is `struct Team { string name; int points; int rate; };`. Team `a` stands **above** team `b` if it has more points; with equal points, the higher `rate`; with both equal, the name that comes first in alphabetical order.
-
-**Write two things.**
+**Write two things** for a points table. A team is `struct Team { string name; int points; int rate; };`. Team `a` stands **above** team `b` if it has more points; with equal points, the higher `rate`; with both equal, the name that comes first in alphabetical order.
 
 1. `struct TableOrder`, a comparator, so that `set<Team, TableOrder>` holds teams from the top of the table to the bottom.
 2. `class Table` with:

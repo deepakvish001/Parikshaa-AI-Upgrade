@@ -1,4 +1,4 @@
-Ek festival ke liye garlands table par ek line mein rakhe hain. Table chhoti padne par saare garlands lambi table par jaate hain. Program mein ye line `vector<Garland>` hai, aur koi nahi chahta ki sirf table badalne par garland **copy** ho.
+Array wali aisi class banao jisse badhta `vector` objects ko move kare, copy kabhi nahi. Program mein festival ke garlands `vector<Garland>` mein hain.
 
 **Class `Garland` likho**, jo `new int[len]` se bane phoolon ke rangon ke array ka malik hai:
 - `Garland(int len, int colour)` us rang ke `len` phool banata hai.

@@ -1,6 +1,4 @@
-A farmer draws plans. A plan is a rectangle, a right triangle, or a **group** of plans, and a group may hold other groups.
-
-**Write the abstract class `Shape` and the classes `Rect(w, h)`, `RightTriangle(a, b)` and `Group()`.** `Shape` has these virtual functions:
+**Write the abstract class `Shape` and the classes `Rect(w, h)`, `RightTriangle(a, b)` and `Group()`.** A group holds shapes and may hold other groups. `Shape` has these virtual functions:
 
 - `long long area2() const`: twice the area. For a group, the sum over its members.
 - `int pieces() const`: the number of rectangles and triangles inside, at any depth.

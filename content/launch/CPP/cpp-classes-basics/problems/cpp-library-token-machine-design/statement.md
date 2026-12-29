@@ -1,4 +1,4 @@
-The library counter has a token machine. Tokens are numbered `1`, `2`, `3`, ... and **a number is never used twice**. At most `limit` people can be waiting at one time. The counter always calls the waiting token with the smallest number, and a person may also leave the queue early.
+Build a token machine. Tokens are numbered `1`, `2`, `3`, ... and **a number is never used twice**. At most `limit` people can be waiting at one time. The counter calls the waiting token with the smallest number, and a person may also leave early.
 
 **Write the class `TokenMachine`** with:
 

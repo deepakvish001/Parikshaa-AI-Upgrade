@@ -1,6 +1,4 @@
-Outside a library stands a return box. It holds at most `cap` books and gives them out in the order they came in. Readers who drop books and librarians who collect them are **threads**. In the evening the box is closed.
-
-**Write the class `ReturnBox`** without using any queue of `java.util.concurrent`.
+**Write the class `ReturnBox`**, a box of at most `cap` books that gives them out in the order they came in, shared by reader and librarian threads. Do not use any queue of `java.util.concurrent`.
 
 - `ReturnBox(int cap)` makes an empty open box.
 - `boolean put(int book) throws InterruptedException` waits while the box is full. If the box is closed, also while waiting, it returns `false` and the book is not stored. Otherwise it stores the book and returns `true`.

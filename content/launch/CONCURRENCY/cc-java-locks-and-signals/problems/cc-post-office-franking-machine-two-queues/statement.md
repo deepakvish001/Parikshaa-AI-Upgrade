@@ -1,6 +1,4 @@
-A post office has one franking machine. People with speed post and people with ordinary post wait in two separate queues. Only one person uses the machine at a time.
-
-**Write the class `Franker`** with `Franker(ReentrantLock lock, int k)`, using **two** `Condition`s of `lock`. Make the speed post one first, in your constructor, and the ordinary one second.
+**Write the class `Franker`** with `Franker(ReentrantLock lock, int k)`, using **two** `Condition`s of `lock`. It gives one franking machine to one thread at a time; speed post and ordinary post threads wait in separate queues. Make the speed post condition first, in your constructor, and the ordinary one second.
 
 - `void enter(boolean speed) throws InterruptedException` returns when the machine is given to the caller. If it is free and nobody was waiting, that is at once. Otherwise the caller awaits on the condition of its own kind.
 - `void leave()` is called by the person using the machine. If someone waits, the machine goes straight to one of them; a newcomer cannot slip in.

@@ -1,4 +1,4 @@
-Boundary par baitha ladka har ball ek parchi par likhta hai. Parchi par koi bhi kuch bhi likh sakta hai. Official score book sirf **valid** parchi leti hai, aur bahar se use koi badal nahi sakta.
+Match ki balls record karo: ek ball ki parchi jise koi bhi badal sake, aur score book jo sirf **valid** parchi le aur bahar se badli na ja sake.
 
 **`struct Ball` aur `class ScoreBook` likho.** `struct` mein members public hote hain jab tak tum kuch aur na kaho; `class` mein private hote hain jab tak tum kuch aur na kaho.
 

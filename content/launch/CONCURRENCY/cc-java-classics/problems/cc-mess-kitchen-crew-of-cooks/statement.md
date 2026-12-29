@@ -1,6 +1,4 @@
-The hostel mess kitchen has a fixed team of `w` cooks. Orders come in and wait in one line until a cook is free. The mess is not allowed to hire a new cook per order.
-
-**Write the class `KitchenCrew`** without using any ready executor or pool.
+**Write the class `KitchenCrew`**, a pool of exactly `w` threads that run jobs waiting in one line, without using any ready executor or pool.
 
 - `new KitchenCrew(w)` starts exactly `w` threads of its own.
 - `void submit(Runnable job)` puts the job at the end of the line and returns **at once**. It never runs the job itself.

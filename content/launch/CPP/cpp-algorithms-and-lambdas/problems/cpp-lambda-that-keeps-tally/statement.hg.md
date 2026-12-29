@@ -1,6 +1,4 @@
-School match mein har batter ko apna ek chhota **scorer** milta hai. Saare scorers ek hi team total mein jodte hain. Scorer jab banta hai, us waqt ka boundary bonus note karta hai aur hamesha wahi rakhta hai.
-
-**`makeScorer(int& total, const int& bonus)` likho.** Ye ek lambda return karta hai jo `int runs` leta hai aur:
+**`makeScorer(int& total, const int& bonus)` likho.** Saare scorers ek team total mein jodte hain, aur scorer apne bante waqt ka boundary bonus rakhta hai. Ye ek lambda return karta hai jo `int runs` leta hai aur:
 
 - `runs` ko `total` mein jodta hai (caller ka variable);
 - agar `runs` `4` ya `6` hai to bonus bhi jodta hai, wo value jo `bonus` ki **scorer bante waqt** thi;

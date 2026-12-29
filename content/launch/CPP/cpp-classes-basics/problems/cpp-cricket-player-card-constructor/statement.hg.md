@@ -1,6 +1,4 @@
-Cricket club har player ka card banata hai. Naya player zero se shuru karta hai. Doosre club se aane wala player apna purana record laata hai.
-
-**Class `PlayerCard` likho**, do constructors ke saath:
+**Class `PlayerCard` likho** do constructors ke saath, naye player ke liye aur purana record laane wale ke liye:
 
 - `PlayerCard(string name, int jersey)`: naya player, `0` matches aur `0` runs.
 - `PlayerCard(string name, int jersey, int matches, int runs)`: purane record wala player.
