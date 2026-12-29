@@ -1,20 +1,16 @@
-At a festival show, players hold up **hand signs** cut from card, with a torch behind each. A sign shines on the wall as a small picture. You get some photos of the wall with **one** sign each and its number. In the photos to be read, **two different players shine two different signs at the same time**, and where light falls on light it adds up.
+**Name both hand signs in every photo** where two players shine two different signs on a wall at once and their light adds up, learning from one-sign photos.
 
-**Name both signs in every such photo.** You may use any method; only the score counts.
+**Write `read_two_signs(train, labels, photos, side, k)`.** `train`, `photos` float arrays, one photo per row: `side * side` brightness values, row by row from the top. `labels`: sign (`0` to `k - 1`) of each `train` row. Return whole numbers `(len(photos), 2)`; order within a row does not matter.
 
-What the show's cameraman says about the data:
+About the data:
 
-- Every sign has the same palm in the middle; only the fingers differ.
-- The two torches are not equally strong. The weaker one can have less than half the light of the other.
-- With one sign, the player stood exactly in the middle. With two, each player may be off by one cell to the left or right and by one cell up or down, each in his own way.
-- The lamps of the ground also fall on the wall, more on one side than on the other, and differently in every photo. The camera adds a little grain.
+- Every sign has the same palm in the middle; only fingers differ.
+- The torches are not equally strong: the weaker can give less than half the light.
+- With one sign the player stood exactly in the middle. With two, each may be off by one cell left or right and up or down, independently.
+- Ground lamps also fall on the wall, more on one side, differently per photo; the camera adds grain.
 
-**Write `read_two_signs(train, labels, photos, side, k)`.** `train` and `photos` are float arrays with one photo a row, `side * side` brightness values, row after row of the wall from the top. `labels` holds the sign (`0` to `k - 1`) of each row of `train`. Return a whole-number array of shape `(len(photos), 2)`; the order of the two signs in a row does not matter.
-
-The judge takes all cases of a test file together:
+Over all cases of a file:
 
 $$\text{score} = \frac{\text{photos with both signs right}}{\text{all photos to be read}}$$
 
-A file is accepted when the score is **at least 0.85**. The answers shown in the samples are those of our own solution; yours may differ.
-
-The first line of a case is a ticket. Its first two numbers are only a receipt for the judge and carry no clue.
+Accepted when the score is **at least 0.85**. Sample answers are our solution's. A case's first two numbers are a ticket receipt with no clue.
