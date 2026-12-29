@@ -1,0 +1,688 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-pest-control-web-form",
+  "version": 1,
+  "title": "The pest control firm's web form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "glue-two-systems",
+      "validation"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of passing a web form on to a calendar is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write the way of one good booking first: pincode to team, team and day to free times, free times to a visit. Then add the refusals one by one.",
+    "Split the free times into the two halves right after sorting them. You need both: one to book from, one for the answer `409`.",
+    "Go through the times of the half in a loop. `201` ends it, `409` goes on to the next time, and any other status is a failure of the calendar."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "env": {
+      "CALENDAR_KEY": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "calendar.js",
+        "content": {
+          "$file": "start/calendar.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "areas.json",
+        "content": {
+          "$file": "start/areas.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "week.json",
+        "content": {
+          "$file": "start/week.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-in-the-list",
+      "why": "Takes the times in the order in which the calendar gives them, so the customer does not get the earliest.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-in-the-list/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "down-looks-full",
+      "why": "Never looks at the status of the free times, so a calendar that is down looks like a full one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/down-looks-full/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gives-up-when-taken",
+      "why": "Takes the calendar's 409 for a failure, though other times of that half are free.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/gives-up-when-taken/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-as-typed",
+      "why": "Takes only the spaces away, so a phone with +91 in front is refused.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/phone-as-typed/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-good-booking",
+      "hidden": false,
+      "title": {
+        "en": "The earliest time of the morning",
+        "hg": "Subah ka sabse pehla time"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "visit": "V-71",
+            "day": "2027-01-18",
+            "time": "09:00"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "calendar: V-71 NORTH 2027-01-18 09:00 Kavita Rao 9845012345",
+          "times": 1,
+          "say": {
+            "en": "The calendar did not get this visit as it wants it.",
+            "hg": "Calendar ko ye visit us tarah nahi mili jaise use chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Imran Shaikh",
+            "phone": "+91 90080 11223",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "afternoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "visit": "V-72",
+            "day": "2027-01-18",
+            "time": "15:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-to-the-form",
+      "hidden": false,
+      "title": {
+        "en": "Forms that cannot be booked",
+        "hg": "Form jo book nahi ho sakte"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "   ",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 1234",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "18/01/2027",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "evening"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "560001",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "We do not work in this area"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "calendar: V-",
+          "times": 0,
+          "say": {
+            "en": "Something was booked for a form that is wrong.",
+            "hg": "Galat form ke liye kuch book ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "morning-is-full",
+      "hidden": false,
+      "title": {
+        "en": "Nothing in the morning, so offer the afternoon",
+        "hg": "Subah kuch nahi, to dopahar batao"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575006",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing is free then",
+            "other": [
+              "14:00",
+              "16:30"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "574142",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing is free then",
+            "other": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "calendar-is-down",
+      "hidden": false,
+      "title": {
+        "en": "The calendar has no database",
+        "hg": "Calendar ka database band"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-01-20",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The calendar does not answer"
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "two-press-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Three customers at the same moment",
+        "hg": "Ek hi pal me teen customers"
+      },
+      "files": {
+        "week.json": "{\"free\":{\"SOUTH 2027-01-18\":[\"10:15\",\"12:00\",\"08:30\"]}}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "json": {
+                "name": "Asha Pai",
+                "phone": "98450 12345",
+                "pincode": "575008",
+                "day": "2027-01-18",
+                "half": "morning"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "json": {
+                "name": "Rohan D'Souza",
+                "phone": "98450 12345",
+                "pincode": "575008",
+                "day": "2027-01-18",
+                "half": "morning"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/bookings",
+              "json": {
+                "name": "Neha Bhat",
+                "phone": "98450 12345",
+                "pincode": "575008",
+                "day": "2027-01-18",
+                "half": "morning"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 2
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "SOUTH 2027-01-18 08:30",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "SOUTH 2027-01-18 10:15",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575008",
+            "day": "2027-01-18",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nothing is free then",
+            "other": [
+              "12:00"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-troubles",
+      "hidden": true,
+      "title": {
+        "en": "Broken line, and a calendar that only reads",
+        "hg": "Tooti line, aur calendar jo sirf padhta hai"
+      },
+      "files": {
+        "week.json": "{\"free\":{\"NORTH 2027-02-03\":[\"09:00\"],\"NORTH 2027-02-04\":[\"17:00\",\"12:00\",\"11:00\"]},\"down\":{\"2027-02-02\":\"breaks the line\",\"2027-02-03\":\"reads only\"}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-02-02",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The calendar does not answer"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "98450 12345",
+            "pincode": "575001",
+            "day": "2027-02-03",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The calendar does not answer"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "9845012345678",
+            "pincode": "575001",
+            "day": "2027-02-04",
+            "half": "morning"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "name": "Kavita Rao",
+            "phone": "+919845012345",
+            "pincode": "575001",
+            "day": "2027-02-04",
+            "half": "afternoon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "visit": "V-71",
+            "day": "2027-02-04",
+            "time": "12:00"
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-snack-order-at-the-counter",
+    "fde-flat-from-builder-to-portal",
+    "fde-purifier-one-mailbox"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pest control company ka web form",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle ek achhi booking ka poora raasta likho: pincode se team, team aur day se free times, free times se visit. Phir mana karne wale cases ek-ek karke jodo.",
+        "Free times ko sort karte hi do halves me baant do. Dono chahiye: ek booking ke liye, ek `409` wale jawab ke liye.",
+        "Us half ke times par loop chalao. `201` par ruk jao, `409` par agla time, aur koi bhi doosra status calendar ki failure hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

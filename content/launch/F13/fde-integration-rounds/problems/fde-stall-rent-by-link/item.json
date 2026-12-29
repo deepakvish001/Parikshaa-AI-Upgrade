@@ -1,0 +1,1246 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-stall-rent-by-link",
+  "version": 1,
+  "title": "Stall rent by link, and who gets a reminder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "signed-webhook",
+      "each-step-once",
+      "catch-up"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a payment link with reminders before and after the due day is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For a stall and a day, work out one number: which is the latest step that has come? Compare it with the last step that you sent.",
+    "The signature is about the bytes of the body, so `/pay-events` needs `express.raw`, before any `express.json` has read the body.",
+    "Two runs at one moment both see that nothing was sent yet. Let the second run begin only when the first has ended."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "env": {
+      "PAY_SECRET": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "pay.js",
+        "content": {
+          "$file": "start/pay.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "texts.js",
+        "content": {
+          "$file": "start/texts.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trouble.json",
+        "content": {
+          "$file": "start/trouble.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-on-the-very-day",
+      "why": "Asks whether today is one of the three days, so a missed morning loses a reminder for ever.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/only-on-the-very-day/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-rent-again",
+      "why": "Writes the rent of the beginning into the text, though a part is paid.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/whole-rent-again/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed-counts-as-sent",
+      "why": "Notes the step before the text has gone, so a text that failed is never tried again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/failed-counts-as-sent/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-runs-at-once",
+      "why": "Lets two runs go side by side, and both send the same text.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-runs-at-once/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "three-texts-then-a-call",
+      "hidden": false,
+      "title": {
+        "en": "Before, on the day, after, then a call",
+        "hg": "Pehle, usi din, baad me, phir call"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "B-12",
+            "phone": "9822011111",
+            "paise": 250000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "B-12",
+            "url": "https://pay.example/L-1",
+            "left": 250000
+          }
+        },
+        {
+          "expect": "log",
+          "has": "pay: link L-1 for B-12, 250000 paise",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "B-12",
+            "phone": "9822011111",
+            "paise": 250000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stall": "B-12",
+            "url": "https://pay.example/L-1",
+            "left": 250000
+          }
+        },
+        {
+          "expect": "log",
+          "has": "pay: link",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-16"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-17"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "B-12"
+            ],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822011111: Stall B-12: Rs 2500.00 left, due 2027-01-20. https://pay.example/L-1",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-17"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-18"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "B-12"
+            ],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-23"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "B-12"
+            ],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-26"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": [
+              "B-12"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-28"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": [
+              "B-12"
+            ]
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822011111",
+          "times": 3,
+          "say": {
+            "en": "Texts sent to 9822011111: this should be 3.",
+            "hg": "9822011111 ko gaye texts: ye 3 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "paid-in-parts",
+      "hidden": false,
+      "title": {
+        "en": "Paid in parts: the text says what is left",
+        "hg": "Hisson me payment: text me wahi jo baaki hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "B-12",
+            "phone": "9822011111",
+            "paise": 250000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "C-3",
+            "phone": "9822022222",
+            "paise": 90050,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/pay",
+          "json": {
+            "link": "L-1",
+            "paise": 100000
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "answered": 200
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rents/B-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 150000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-17"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "B-12",
+              "C-3"
+            ],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": "Stall B-12: Rs 1500.00 left"
+        },
+        {
+          "expect": "log",
+          "has": "Stall C-3: Rs 900.50 left"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/pay",
+          "json": {
+            "link": "L-1",
+            "paise": 100000,
+            "id": "e-1"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "answered": 200
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rents/B-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 150000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/pay",
+          "json": {
+            "link": "L-1",
+            "paise": 150000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rents/B-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "C-3"
+            ],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": [
+              "C-3"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/pay",
+          "json": {
+            "link": "L-2",
+            "paise": 100000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rents/C-3"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-31"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rents/Z-9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "not-from-the-firm",
+      "hidden": false,
+      "title": {
+        "en": "An event that the firm did not sign",
+        "hg": "Event jo company ne sign nahi kiya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "B-12",
+            "phone": "9822011111",
+            "paise": 250000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/pay",
+          "json": {
+            "link": "L-1",
+            "paise": 250000,
+            "forged": true
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "answered": 401
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pay-events",
+          "json": {
+            "id": "e-8",
+            "link": "L-1",
+            "paise": 250000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/rents/B-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 250000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/pay",
+          "json": {
+            "link": "L-77",
+            "paise": 5000
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "answered": 200
+          }
+        },
+        {
+          "do": "request",
+          "path": "/rents/B-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": 250000
+        }
+      ]
+    },
+    {
+      "id": "one-text-fails",
+      "hidden": false,
+      "title": {
+        "en": "One text does not go, the others do",
+        "hg": "Ek text nahi jaata, baaki jaate hain"
+      },
+      "files": {
+        "trouble.json": "{\"linksFail\":1,\"textsFail\":{\"9822022222\":1}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "A-1",
+            "phone": "9822011111",
+            "paise": 100000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/rents/A-1"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "A-1",
+            "phone": "9822011111",
+            "paise": 100000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "B-2",
+            "phone": "9822022222",
+            "paise": 100000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "C-3",
+            "phone": "9822033333",
+            "paise": 100000,
+            "due": "2027-01-22"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-19"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "A-1",
+              "C-3"
+            ],
+            "failed": [
+              "B-2"
+            ],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-19"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "B-2"
+            ],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-19"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822011111",
+          "times": 1,
+          "say": {
+            "en": "Texts sent to 9822011111: this should be 1.",
+            "hg": "9822011111 ko gaye texts: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822022222",
+          "times": 1,
+          "say": {
+            "en": "Texts sent to 9822022222: this should be 1.",
+            "hg": "9822022222 ko gaye texts: ye 1 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "missed-mornings",
+      "hidden": true,
+      "title": {
+        "en": "The scheduler slept for some days",
+        "hg": "Scheduler kuch din soya raha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "D-4",
+            "phone": "9822011111",
+            "paise": 60000,
+            "due": "2027-03-01"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "D-5",
+            "phone": "9822022222",
+            "paise": 70000,
+            "due": "2027-02-24"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "D-6",
+            "phone": "9822033333",
+            "paise": 80000,
+            "due": "2027-02-19"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-02-27"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "D-4",
+              "D-5"
+            ],
+            "failed": [],
+            "call": [
+              "D-6"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-03-02"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "D-4"
+            ],
+            "failed": [],
+            "call": [
+              "D-6"
+            ]
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822011111",
+          "times": 2,
+          "say": {
+            "en": "Texts sent to 9822011111: this should be 2.",
+            "hg": "9822011111 ko gaye texts: ye 2 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822022222",
+          "times": 1,
+          "say": {
+            "en": "Texts sent to 9822022222: this should be 1.",
+            "hg": "9822022222 ko gaye texts: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822033333",
+          "times": 0,
+          "say": {
+            "en": "Texts sent to 9822033333: this should be 0.",
+            "hg": "9822033333 ko gaye texts: ye 0 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-03-03"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": [
+              "D-5",
+              "D-6"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-03-04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [
+              "D-4"
+            ],
+            "failed": [],
+            "call": [
+              "D-5",
+              "D-6"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-03-05"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": [
+              "D-5",
+              "D-6"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-runs",
+      "hidden": true,
+      "title": {
+        "en": "Two runs at the same moment",
+        "hg": "Ek hi pal me do runs"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "E-1",
+            "phone": "9822011111",
+            "paise": 60000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "E-2",
+            "phone": "9822022222",
+            "paise": 70000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/rents",
+          "json": {
+            "stall": "E-3",
+            "phone": "9822033333",
+            "paise": 70000,
+            "due": "2027-01-20"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/reminders/run",
+              "json": {
+                "today": "2027-01-20"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reminders/run",
+              "json": {
+                "today": "2027-01-20"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reminders/run",
+              "json": {
+                "today": "2027-01-20"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822011111",
+          "times": 1,
+          "say": {
+            "en": "Texts sent to 9822011111: this should be 1.",
+            "hg": "9822011111 ko gaye texts: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822022222",
+          "times": 1,
+          "say": {
+            "en": "Texts sent to 9822022222: this should be 1.",
+            "hg": "9822022222 ko gaye texts: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "text to 9822033333",
+          "times": 1,
+          "say": {
+            "en": "Texts sent to 9822033333: this should be 1.",
+            "hg": "9822033333 ko gaye texts: ye 1 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reminders/run",
+          "json": {
+            "today": "2027-01-21"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sent": [],
+            "failed": [],
+            "call": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-one-payment-counted-each-month",
+    "fde-bridge-needs-cement",
+    "fde-pickle-jars-by-courier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Link se stall ka rent, aur reminder kise jaaye",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek stall aur ek din ke liye ek number nikalo: sabse naya step kaun sa hai jo aa chuka hai? Use us aakhri step se compare karo jo aapne bheja tha.",
+        "Signature body ke bytes ki hai, isliye `/pay-events` ko `express.raw` chahiye, isse pehle ki koi `express.json` body padh le.",
+        "Ek hi pal ke do runs dono dekhte hain ki abhi kuch nahi gaya. Doosra run tabhi shuru hone do jab pehla khatam ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

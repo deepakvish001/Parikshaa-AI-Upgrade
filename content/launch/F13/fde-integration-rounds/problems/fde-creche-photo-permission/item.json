@@ -1,0 +1,880 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-creche-photo-permission",
+  "version": 1,
+  "title": "May we show this child's photo?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "append-only-record",
+      "latest-wins"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a consent register that is only ever added to is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Never change or delete an entry. What holds today can always be worked out from the entries.",
+    "One function should answer `{may, why}` for a child and a purpose. Three of the four routes are then short.",
+    "A yes and a no are not checked in the same way: only one of them needs the present version."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "texts.json",
+        "content": {
+          "$file": "start/texts.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "book.json",
+        "content": {
+          "$file": "start/book.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "once-yes-always-yes",
+      "why": "The printer's list holds every child that ever had a yes for the present text, also when a no came later.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/once-yes-always-yes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-yes-still-counts",
+      "why": "Checks the version only when an answer comes in, so a yes to last year's text still counts.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-yes-still-counts/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-is-turned-away",
+      "why": "Asks for the present version from a no as well, so a parent with an old paper cannot refuse.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-is-turned-away/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-answer-for-all",
+      "why": "Takes the last answer of the child for any purpose, so a yes to a trip lets the photo be printed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-answer-for-all/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "four-words",
+      "hidden": false,
+      "title": {
+        "en": "The four ways an answer can stand",
+        "hg": "Jawab ki chaar haalat"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/children/C-07/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": true,
+            "why": "said yes"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-31/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "said no"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-12/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "said yes to an old text"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-55/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "never asked"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-07/may?purpose=trip"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "never asked"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ira-in-august",
+      "hidden": false,
+      "title": {
+        "en": "Yes in June, no in August",
+        "hg": "June me yes, August me no"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-40/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "yes",
+            "version": 3,
+            "by": "Vikram Pawar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 5,
+            "child": "C-40",
+            "purpose": "photo",
+            "answer": "yes",
+            "version": 3,
+            "by": "Vikram Pawar",
+            "at": "2027-01-18T04:34:00.000Z"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lists/photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "purpose": "photo",
+            "children": [
+              "C-07",
+              "C-40"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-40/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": 3,
+            "by": "Meenal Pawar"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/lists/photo"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "purpose": "photo",
+            "children": [
+              "C-07"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-40/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "said no"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-40/answers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].answer",
+          "is": [
+            "yes",
+            "no"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].by",
+          "is": [
+            "Vikram Pawar",
+            "Meenal Pawar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-paper",
+      "hidden": false,
+      "title": {
+        "en": "Last year's paper: yes is refused, no is taken",
+        "hg": "Pichhle saal ka kaagaz: yes nahi, no haan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "yes",
+            "version": 2,
+            "by": "Anil Jadhav"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The text has changed",
+            "version": 3
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": 2,
+            "by": "Anil Jadhav"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/children/C-07/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "said no"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-07/answers"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "not-an-answer",
+      "hidden": false,
+      "title": {
+        "en": "What cannot be written into the book",
+        "hg": "Jo kitaab me nahi likha ja sakta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "swimming",
+            "answer": "yes",
+            "version": 1,
+            "by": "Anil Jadhav"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "maybe",
+            "version": 3,
+            "by": "Anil Jadhav"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": "3",
+            "by": "Anil Jadhav"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": 3,
+            "by": " "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-07/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": 3
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/children/C-07/may?purpose=swimming"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/lists/swimming"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/children/C-07/answers"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/children/C-99/answers"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "other-purposes",
+      "hidden": true,
+      "title": {
+        "en": "Each purpose stands alone",
+        "hg": "Har purpose alag hai"
+      },
+      "files": {
+        "texts.json": "{\"swim\":{\"version\":5,\"text\":\"My child may use the pool.\"},\"video\":{\"version\":2,\"text\":\"You may film the annual day.\"}}",
+        "book.json": "[{\"no\":1,\"child\":\"C-03\",\"purpose\":\"swim\",\"answer\":\"yes\",\"version\":5,\"by\":\"Om Patil\",\"at\":\"2026-11-01T05:00:00.000Z\"},{\"no\":2,\"child\":\"C-03\",\"purpose\":\"video\",\"answer\":\"yes\",\"version\":1,\"by\":\"Om Patil\",\"at\":\"2026-11-01T05:01:00.000Z\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-90/answers",
+          "json": {
+            "purpose": "swim",
+            "answer": "yes",
+            "version": 5,
+            "by": "Leela Nair"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-90/answers",
+          "json": {
+            "purpose": "video",
+            "answer": "no",
+            "version": 1,
+            "by": "Leela Nair"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-21/answers",
+          "json": {
+            "purpose": "video",
+            "answer": "yes",
+            "version": 2,
+            "by": "Joseph Dias"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-90/answers",
+          "json": {
+            "purpose": "swim",
+            "answer": "yes",
+            "version": 4,
+            "by": "Leela Nair"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The text has changed",
+            "version": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lists/swim"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "purpose": "swim",
+            "children": [
+              "C-03",
+              "C-90"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/lists/video"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "purpose": "video",
+            "children": [
+              "C-21"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-90/may?purpose=swim"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": true,
+            "why": "said yes"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-90/may?purpose=video"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "said no"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-03/may?purpose=video"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": false,
+            "why": "said yes to an old text"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-yes-no-yes",
+      "hidden": true,
+      "title": {
+        "en": "Changed their mind three times, then a restart",
+        "hg": "Teen baar mann badla, phir restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-31/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "yes",
+            "version": 3,
+            "by": "Farhan Shaikh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/children/C-31/may?purpose=photo"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "may": true,
+            "why": "said yes"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-31/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": 1,
+            "by": "Rubina Shaikh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-31/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "yes",
+            "version": 3,
+            "by": "Rubina Shaikh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/children/C-12/answers",
+          "json": {
+            "purpose": "photo",
+            "answer": "no",
+            "version": 3,
+            "by": "Sneha Kulkarni"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/lists/photo"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "purpose": "photo",
+            "children": [
+              "C-07",
+              "C-31"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/children/C-31/answers"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].answer",
+          "is": [
+            "yes",
+            "no",
+            "yes",
+            "no",
+            "yes"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].no",
+          "is": [
+            2,
+            3,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-who-touched-the-phone-number",
+    "fde-tractor-dealer-two-lists",
+    "fde-bridge-needs-cement"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya is bachche ki photo dikha sakte hain?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Koi entry kabhi mat badlo, mat mitao. Aaj kya chalega, ye entries se hamesha nikala ja sakta hai.",
+        "Ek function ek bachche aur ek purpose ke liye `{may, why}` bataye. Phir chaar me se teen routes chhote ho jaate hain.",
+        "Yes aur no ki jaanch ek jaisi nahi hai: abhi ka version sirf ek ko chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

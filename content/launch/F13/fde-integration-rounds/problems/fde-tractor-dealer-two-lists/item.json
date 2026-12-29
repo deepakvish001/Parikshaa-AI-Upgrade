@@ -1,0 +1,1315 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-tractor-dealer-two-lists",
+  "version": 1,
+  "title": "The tractor dealer's two lists of farmers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "three-way-compare",
+      "conflict-rules",
+      "retry-by-state"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of comparing two lists with their last common state is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "For one field there are three values: the showroom's, the workshop's and the base. Write a function that takes these three and the field's name and says who gets what.",
+    "The base may move only when both sides really hold the value. After a refused write and while a name is in conflict, they do not.",
+    "First make pairs of all records that have none, by phone or by adding. After that, every farmer goes through the same comparison."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "systems.js",
+        "content": {
+          "$file": "start/systems.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "memory.js",
+        "content": {
+          "$file": "start/memory.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "showroom.json",
+        "content": {
+          "$file": "start/showroom.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "workshop.json",
+        "content": {
+          "$file": "start/workshop.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "memory.json",
+        "content": {
+          "$file": "start/memory.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trouble.json",
+        "content": {
+          "$file": "start/trouble.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "whole-record-wins",
+      "why": "Copies the whole record as soon as one side has changed something, so the other side's own change is lost.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/whole-record-wins/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "base-moves-anyway",
+      "why": "Moves the base though the system refused the write, so the next sync takes the old value for a change and writes it back.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/base-moves-anyway/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "conflict-settles-itself",
+      "why": "Puts the showroom's name into the base while the conflict is open, so the next sync overwrites it without asking.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/conflict-settles-itself/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-one-on-both-sides",
+      "why": "Adds every record without a pair to the other side, so a farmer who is new at both counters is there twice.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/new-one-on-both-sides/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-syncs-at-once",
+      "why": "Lets two syncs run side by side, and both add the same new farmer.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/two-syncs-at-once/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-side-changed",
+      "hidden": false,
+      "title": {
+        "en": "Each side has changed something else",
+        "hg": "Dono sides ne alag cheez badli"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-7",
+          "json": {
+            "phone": "9896044444"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-1",
+          "json": {
+            "village": "Indri"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-2",
+          "json": {
+            "phone": "9896055555",
+            "name": "Ramphal Singh Saini"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 3,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "s-1",
+              "name": "Gurnam Singh",
+              "phone": "9896044444",
+              "village": "Indri"
+            },
+            {
+              "id": "s-2",
+              "name": "Ramphal Singh Saini",
+              "phone": "9896055555",
+              "village": "Nilokheri"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "w-7",
+              "name": "Gurnam Singh",
+              "phone": "9896044444",
+              "village": "Indri"
+            },
+            {
+              "id": "w-9",
+              "name": "Ramphal Singh Saini",
+              "phone": "9896055555",
+              "village": "Nilokheri"
+            }
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "showroom: s-1 gets phone\n",
+          "times": 1,
+          "say": {
+            "en": "The showroom should get only the phone of s-1, once.",
+            "hg": "Showroom ko s-1 ka sirf phone milna chahiye, ek baar."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "workshop: w-9 gets name, phone",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "both-changed",
+      "hidden": false,
+      "title": {
+        "en": "Both have changed the same field",
+        "hg": "Dono ne wahi field badla"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-1",
+          "json": {
+            "phone": "9000000001",
+            "village": "Assandh",
+            "name": "Gurnam Singh Virk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-7",
+          "json": {
+            "phone": "9000000002",
+            "village": "Munak",
+            "name": "Gurnam S. Virk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-2",
+          "json": {
+            "village": "Jundla"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-9",
+          "json": {
+            "village": "Jundla"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 2,
+            "conflicts": 1,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "s-1",
+              "field": "name",
+              "showroom": "Gurnam Singh Virk",
+              "workshop": "Gurnam S. Virk"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "s-1",
+              "name": "Gurnam Singh Virk",
+              "phone": "9000000002",
+              "village": "Assandh"
+            },
+            {
+              "id": "s-2",
+              "name": "Ramphal Saini",
+              "phone": "9812022222",
+              "village": "Jundla"
+            }
+          ]
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 1,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "w-7",
+              "name": "Gurnam S. Virk",
+              "phone": "9000000002",
+              "village": "Assandh"
+            },
+            {
+              "id": "w-9",
+              "name": "Ramphal Saini",
+              "phone": "9812022222",
+              "village": "Jundla"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/conflicts/s-1",
+          "json": {
+            "take": "newest"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/conflicts/s-2",
+          "json": {
+            "take": "workshop"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/conflicts/s-1",
+          "json": {
+            "take": "workshop"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Gurnam S. Virk"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].name",
+          "is": "Gurnam S. Virk"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-farmers",
+      "hidden": false,
+      "title": {
+        "en": "New farmers, one of them at both counters",
+        "hg": "Naye kisaan, unme se ek dono counters par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/showroom",
+          "json": {
+            "name": "Savitri Devi",
+            "phone": "9812033333",
+            "village": "Gharaunda"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/workshop",
+          "json": {
+            "name": "Karan Rana",
+            "phone": "9812066666",
+            "village": "Kunjpura"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/workshop",
+          "json": {
+            "name": "Savitri",
+            "phone": "9812033333",
+            "village": "Gharonda"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "changed": 1,
+            "conflicts": 1,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "s-3",
+              "field": "name",
+              "showroom": "Savitri Devi",
+              "workshop": "Savitri"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "s-1",
+              "name": "Gurnam Singh",
+              "phone": "9812011111",
+              "village": "Taraori"
+            },
+            {
+              "id": "s-2",
+              "name": "Ramphal Saini",
+              "phone": "9812022222",
+              "village": "Nilokheri"
+            },
+            {
+              "id": "s-3",
+              "name": "Savitri Devi",
+              "phone": "9812033333",
+              "village": "Gharaunda"
+            },
+            {
+              "id": "s-4",
+              "name": "Karan Rana",
+              "phone": "9812066666",
+              "village": "Kunjpura"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "w-7",
+              "name": "Gurnam Singh",
+              "phone": "9812011111",
+              "village": "Taraori"
+            },
+            {
+              "id": "w-9",
+              "name": "Ramphal Saini",
+              "phone": "9812022222",
+              "village": "Nilokheri"
+            },
+            {
+              "id": "w-10",
+              "name": "Karan Rana",
+              "phone": "9812066666",
+              "village": "Kunjpura"
+            },
+            {
+              "id": "w-11",
+              "name": "Savitri",
+              "phone": "9812033333",
+              "village": "Gharaunda"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/conflicts/s-3",
+          "json": {
+            "take": "showroom"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Savitri Devi"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "at": "$[3].name",
+          "is": "Savitri Devi"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-refuses",
+      "hidden": false,
+      "title": {
+        "en": "A system refuses some writes",
+        "hg": "System kuch writes mana karta hai"
+      },
+      "files": {
+        "trouble.json": "{\"showroom\":{\"s-1\":1},\"workshop\":{\"add\":1}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-7",
+          "json": {
+            "phone": "9896044444"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-9",
+          "json": {
+            "phone": "9896055555"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/showroom",
+          "json": {
+            "name": "Savitri Devi",
+            "phone": "9812033333",
+            "village": "Gharaunda"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 1,
+            "conflicts": 0,
+            "failed": 2
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].phone",
+          "is": [
+            "9812011111",
+            "9896055555",
+            "9812033333"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "changed": 1,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].phone",
+          "is": [
+            "9896044444",
+            "9896055555",
+            "9812033333"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].phone",
+          "is": [
+            "9896044444",
+            "9896055555",
+            "9812033333"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "at-once-and-again",
+      "hidden": true,
+      "title": {
+        "en": "Three syncs at one moment, then a restart",
+        "hg": "Ek hi pal me teen sync, phir restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/showroom",
+          "json": {
+            "name": "Savitri Devi",
+            "phone": "9812033333",
+            "village": "Gharaunda"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/workshop",
+          "json": {
+            "name": "Karan Rana",
+            "phone": "9812066666",
+            "village": "Kunjpura"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sync"
+            },
+            {
+              "method": "POST",
+              "path": "/sync"
+            },
+            {
+              "method": "POST",
+              "path": "/sync"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-3",
+          "json": {
+            "phone": "9896077777"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 1,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/workshop"
+        },
+        {
+          "expect": "json",
+          "at": "$[3].phone",
+          "is": "9896077777"
+        }
+      ]
+    },
+    {
+      "id": "decide-while-refused",
+      "hidden": true,
+      "title": {
+        "en": "The decision is refused at first, and a conflict that ends by itself",
+        "hg": "Faisla pehle mana hota hai, aur ek conflict khud khatam"
+      },
+      "files": {
+        "trouble.json": "{\"showroom\":{},\"workshop\":{\"w-7\":1}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-1",
+          "json": {
+            "name": "G. Singh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-7",
+          "json": {
+            "name": "Gurnam Virk"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/showroom/s-2",
+          "json": {
+            "name": "R. Saini"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-9",
+          "json": {
+            "name": "Ramphal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 2,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            "s-1",
+            "s-2"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/conflicts/s-1",
+          "json": {
+            "take": "showroom"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/conflicts/s-1",
+          "json": {
+            "take": "showroom"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "G. Singh"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            "s-2"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-9",
+          "json": {
+            "name": "R. Saini"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 0,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/conflicts"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/desk/workshop/w-7",
+          "json": {
+            "name": "Gurnam Singh"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "changed": 1,
+            "conflicts": 0,
+            "failed": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/showroom"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Gurnam Singh",
+            "R. Saini"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-changes-since-last-night",
+    "fde-creche-photo-permission",
+    "fde-pickle-jars-by-courier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tractor dealer ki kisaano wali do lists",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek field ki teen values hain: showroom ki, workshop ki aur base ki. Ek function likho jo ye teen aur field ka naam le aur bataye ki kise kya milega.",
+        "Base tabhi badal sakta hai jab dono sides sach me wahi value rakhti hon. Mana hui write ke baad, aur jab tak naam conflict me hai, aisa nahi hai.",
+        "Pehle un saare records ke pair banao jinka koi pair nahi, phone se ya add karke. Uske baad har kisaan usi ek comparison se guzarta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

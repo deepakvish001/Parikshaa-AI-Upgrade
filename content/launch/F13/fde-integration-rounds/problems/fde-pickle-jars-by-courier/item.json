@@ -1,0 +1,1497 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-pickle-jars-by-courier",
+  "version": 1,
+  "title": "Pickle jars to the courier, and the news back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "unknown-outcome",
+      "out-of-order",
+      "tell-until-told"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of passing an order to a courier and its news back to a shop is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Integration rounds",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Give each order two fields: the state as it is, and the state that the shop knows. Telling the shop is then only making the second equal to the first.",
+    "A search has three endings: found, surely not there, and no answer. Only the second one allows a new booking.",
+    "Let all slow work on one order wait for the slow work before it on the same order. A promise kept with the order does that, and then doubles need no other care."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "zod"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "courier.js",
+        "content": {
+          "$file": "start/courier.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shop.js",
+        "content": {
+          "$file": "start/shop.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "codes.json",
+        "content": {
+          "$file": "start/codes.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "today.json",
+        "content": {
+          "$file": "start/today.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-answer-means-no-parcel",
+      "why": "Takes a search that failed for a search that found nothing, and books a second parcel.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-answer-means-no-parcel/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "as-the-news-comes",
+      "why": "Uses the news in the order in which it arrives, so an old one overwrites a delivery.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/as-the-news-comes/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "times-as-text",
+      "why": "Compares the times as text, which goes wrong as soon as two of them are written in different time zones.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/times-as-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "told-once-and-forgotten",
+      "why": "Notes that the shop knows the state though the shop did not take it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/told-once-and-forgotten/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "double-call-double-parcel",
+      "why": "Looks whether the order is there only by its finished booking, so two calls at once make two parcels.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/double-call-double-parcel/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "there-and-back",
+      "hidden": false,
+      "title": {
+        "en": "One order to the courier, its news to the shop",
+        "hg": "Ek order courier tak, uski khabar shop tak"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-204",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 2
+              }
+            ],
+            "cash": "449.50"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-204",
+            "state": "booked",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "courier: C-901 for GP-204, 1.5 kg, collect 44950, to 503001",
+          "times": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-204",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 2
+              }
+            ],
+            "cash": "449.50"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-204",
+            "state": "booked",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-204,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-204: this should be 1.",
+            "hg": "GP-204 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "PKD",
+            "at": "2027-01-18T10:15:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-204"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-204",
+            "state": "on the way",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-204 is on the way",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-204 is on the way\": this should be 1.",
+            "hg": "Shop ne \"GP-204 is on the way\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "OFD",
+            "at": "2027-01-19T09:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-204 is on the way",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-204 is on the way\": this should be 1.",
+            "hg": "Shop ne \"GP-204 is on the way\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "DLV",
+            "at": "2027-01-19T13:20:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-204 is delivered",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-204 is delivered\": this should be 1.",
+            "hg": "Shop ne \"GP-204 is delivered\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-204 is delivered",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-204 is delivered\": this should be 1.",
+            "hg": "Shop ne \"GP-204 is delivered\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "line-breaks",
+      "hidden": false,
+      "title": {
+        "en": "The courier books and then breaks, or is closed",
+        "hg": "Courier book karke line tod deta hai, ya band hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-205",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 250,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-205",
+            "state": "booked",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-205,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-205: this should be 1.",
+            "hg": "GP-205 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "for GP-205, 0.5 kg, collect 0"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-206",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 1000,
+                "count": 3
+              },
+              {
+                "grams": 350,
+                "count": 2
+              }
+            ],
+            "cash": "1240"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-206",
+            "state": "waiting",
+            "awb": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-206",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 1000,
+                "count": 3
+              },
+              {
+                "grams": 350,
+                "count": 2
+              }
+            ],
+            "cash": "1240"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-206",
+            "state": "waiting",
+            "awb": null
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-206,",
+          "times": 0,
+          "say": {
+            "en": "Parcels booked for GP-206: this should be 0.",
+            "hg": "GP-206 ke liye bane parcels: ye 0 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-206"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-206",
+            "state": "booked",
+            "awb": "C-902"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "for GP-206, 4.5 kg, collect 124000",
+          "times": 1
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-206 is booked",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-206 is booked\": this should be 1.",
+            "hg": "Shop ne \"GP-206 is booked\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-206,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-206: this should be 1.",
+            "hg": "GP-206 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-206 is booked",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-206 is booked\": this should be 1.",
+            "hg": "Shop ne \"GP-206 is booked\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-207",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "793001",
+            "jars": [
+              {
+                "grams": 250,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-207",
+            "state": "refused",
+            "awb": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-207,",
+          "times": 0,
+          "say": {
+            "en": "Parcels booked for GP-207: this should be 0.",
+            "hg": "GP-207 ke liye bane parcels: ye 0 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-207",
+          "times": 0
+        }
+      ]
+    },
+    {
+      "id": "old-news",
+      "hidden": false,
+      "title": {
+        "en": "News in the wrong order, and in other time zones",
+        "hg": "Khabar galat kram me, aur alag time zones me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-210",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "DLV",
+            "at": "2027-01-19T07:50:00Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-210 is delivered",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-210 is delivered\": this should be 1.",
+            "hg": "Shop ne \"GP-210 is delivered\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "OFD",
+            "at": "2027-01-19T09:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-210"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-210",
+            "state": "delivered",
+            "awb": "C-901"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "DLV",
+            "at": "2027-01-19T13:20:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-210 is on the way",
+          "times": 0,
+          "say": {
+            "en": "Times the shop took \"GP-210 is on the way\": this should be 0.",
+            "hg": "Shop ne \"GP-210 is on the way\" kitni baar liya: ye 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-210 is delivered",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-210 is delivered\": this should be 1.",
+            "hg": "Shop ne \"GP-210 is delivered\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-555",
+            "code": "DLV",
+            "at": "2027-01-19T13:20:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "shop-is-down",
+      "hidden": false,
+      "title": {
+        "en": "The shop is down while the news comes",
+        "hg": "Khabar aati hai aur shop down hai"
+      },
+      "files": {
+        "today.json": "{\"courier\":{},\"searchesFail\":0,\"shopRefuses\":3}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-211",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-212",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "PKD",
+            "at": "2027-01-18T10:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-211"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-211",
+            "state": "on the way",
+            "awb": "C-901"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "DLV",
+            "at": "2027-01-19T10:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": [
+              "GP-211"
+            ]
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: ",
+          "times": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-211 is delivered",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-211 is delivered\": this should be 1.",
+            "hg": "Shop ne \"GP-211 is delivered\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-211 is on the way",
+          "times": 0,
+          "say": {
+            "en": "Times the shop took \"GP-211 is on the way\": this should be 0.",
+            "hg": "Shop ne \"GP-211 is on the way\" kitni baar liya: ye 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-212",
+          "times": 0
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: ",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "nobody-knows",
+      "hidden": true,
+      "title": {
+        "en": "The search fails as well",
+        "hg": "Dhoondhna bhi fail"
+      },
+      "files": {
+        "today.json": "{\"courier\":{\"GP-220\":[\"breaks after booking\"]},\"searchesFail\":2,\"shopRefuses\":0}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-220",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-220",
+            "state": "waiting",
+            "awb": null
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-221",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 350,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-221",
+            "state": "booked",
+            "awb": "C-902"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [
+              "GP-220"
+            ],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-220,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-220: this should be 1.",
+            "hg": "GP-220 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sync"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-220"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-220",
+            "state": "booked",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-220,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-220: this should be 1.",
+            "hg": "GP-220 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-220 is booked",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-220 is booked\": this should be 1.",
+            "hg": "Shop ne \"GP-220 is booked\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "for GP-221, 0.5 kg",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "id": "codes-and-zones",
+      "hidden": true,
+      "title": {
+        "en": "An unknown code, and times around midnight",
+        "hg": "Anjaan code, aur aadhi raat ke aas-paas ke times"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-230",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "OFD",
+            "at": "2027-01-19T03:30:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-230"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-230",
+            "state": "on the way",
+            "awb": "C-901"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "XQZ",
+            "at": "2027-01-25T10:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-230"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-230",
+            "state": "on the way",
+            "awb": "C-901"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "RTO",
+            "at": "2027-01-18T23:30:00Z"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-230"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-230",
+            "state": "coming back",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-230 is coming back",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-230 is coming back\": this should be 1.",
+            "hg": "Shop ne \"GP-230 is coming back\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "OFD",
+            "at": "2027-01-19T04:30:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-230"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-230",
+            "state": "coming back",
+            "awb": "C-901"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/courier-news",
+          "json": {
+            "awb": "C-901",
+            "code": "RTD",
+            "at": "2027-01-20T11:00:00+05:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-230 is came back",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-230 is came back\": this should be 1.",
+            "hg": "Shop ne \"GP-230 is came back\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-230 is on the way",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-230 is on the way\": this should be 1.",
+            "hg": "Shop ne \"GP-230 is on the way\" kitni baar liya: ye 1 hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Doubles at the same moment",
+        "hg": "Ek hi pal me double"
+      },
+      "files": {
+        "today.json": "{\"courier\":{\"GP-241\":[\"breaks before booking\"]},\"searchesFail\":0,\"shopRefuses\":0}"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "order": "GP-240",
+                "name": "Kavitha Reddy",
+                "phone": "9849012345",
+                "pincode": "503001",
+                "jars": [
+                  {
+                    "grams": 500,
+                    "count": 1
+                  }
+                ],
+                "cash": "0"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "order": "GP-240",
+                "name": "Kavitha Reddy",
+                "phone": "9849012345",
+                "pincode": "503001",
+                "jars": [
+                  {
+                    "grams": 500,
+                    "count": 1
+                  }
+                ],
+                "cash": "0"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/orders",
+              "json": {
+                "order": "GP-240",
+                "name": "Kavitha Reddy",
+                "phone": "9849012345",
+                "pincode": "503001",
+                "jars": [
+                  {
+                    "grams": 500,
+                    "count": 1
+                  }
+                ],
+                "cash": "0"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-240",
+            "state": "booked",
+            "awb": "C-901"
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-240,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-240: this should be 1.",
+            "hg": "GP-240 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "order": "GP-241",
+            "name": "Kavitha Reddy",
+            "phone": "9849012345",
+            "pincode": "503001",
+            "jars": [
+              {
+                "grams": 500,
+                "count": 1
+              }
+            ],
+            "cash": "0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-241",
+            "state": "waiting",
+            "awb": null
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/sync"
+            },
+            {
+              "method": "POST",
+              "path": "/sync"
+            },
+            {
+              "method": "POST",
+              "path": "/sync"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "waiting": [],
+            "untold": []
+          }
+        },
+        {
+          "expect": "log",
+          "has": " for GP-241,",
+          "times": 1,
+          "say": {
+            "en": "Parcels booked for GP-241: this should be 1.",
+            "hg": "GP-241 ke liye bane parcels: ye 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "shop: GP-241 is booked",
+          "times": 1,
+          "say": {
+            "en": "Times the shop took \"GP-241 is booked\": this should be 1.",
+            "hg": "Shop ne \"GP-241 is booked\" kitni baar liya: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/GP-241"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": "GP-241",
+            "state": "booked",
+            "awb": "C-902"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-no-answer-was-it-booked",
+    "fde-bag-news-in-the-wrong-order",
+    "fde-tractor-dealer-two-lists"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Achaar ke jars courier tak, aur khabar wapas",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har order ko do fields do: state jo abhi hai, aur state jo shop jaanta hai. Shop ko batana phir bas doosre ko pehle ke barabar karna hai.",
+        "Dhoondhne ke teen ant hain: mil gaya, pakka nahi hai, aur jawab nahi aaya. Sirf doosra nayi booking ki ijaazat deta hai.",
+        "Ek order ka har slow kaam usi order ke pichhle slow kaam ka wait kare. Order ke saath rakha ek promise ye kar deta hai, phir doubles ke liye aur kuch nahi chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
