@@ -2,7 +2,23 @@
 
 Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 943 jaanch, kareeb 45 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 1000 jaanch, kareeb 40 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Nauvaan daur: Labs (owner, 29 Dec: "Mock shuru karo"; tracker 198, plan [DATA-LABS.md](../DATA-LABS.md) DL0)
+Owner ka link: <https://claude.ai/artifact/1r5F5Z5JijSLrMgTPFKPxi> (sirf Labs ki screen). Poora mock (Projects aur Labs saath) isi folder me hai.
+
+Side bar me **Labs**. Teen screen:
+| Page | Kya |
+|---|---|
+| `#labs` | Upar pehla lab, uski asli table ke saath. Neeche grid: 7 vishay, 5 level, 19 track, 30 lab. Bhara hua = pehle teen track; tooti line = baad me. Track dabao to uske skill aur lab |
+| `#nb-mandi` | "Mandi prices": baayein 10 activity (6 me variable, 1 me number, 3 me chunna), Data aur Variables ke tab; daayein pehle shuru wala card, phir notebook, aakhir me nateeja |
+| Phone | Tasks aur Notebook alag; likhne ke liye laptop ki salah |
+
+- **Code mock me nahi chalta.** Har activity ke neeche "Preview, put in" se sahi jawab ya aam galti daalo. Un sab ke nateeje, error aur Check ke sandesh **asli pandas 3.1.2** se nikle hain: `tools/build-lab.py` → `labs-run.js`. Haath se wahi jawab likho to bhi chalta hai; kuch aur likho to page saaf bolta hai ki yeh preview hai.
+- Dekhne layak: activity 2 me "Mandi names by hand". Apni table par sahi, chhupi doosri table par galat, isliye pakda jaata hai.
+- Hint teen, phir "Show the answer"; wo activity "with help" gini jaati hai.
+- Mandi ke naam asli, daam banaye hue. DataWars ka text, data ya chitra nahi.
+- Product me chahiye: DL1 (notebook ka band frame, size aur phone ki naap), DL2 (jaanch ka engine), chart matplotlib se.
 
 ## Aathvaan daur: Projects (owner, 29 Dec: "Mock shuru karo"; tracker 197)
 Plan: [PROJECTS-PLAN.md](../PROJECTS-PLAN.md). Preview (owner ka, private): https://claude.ai/artifact/E3cgzecNXW2X9yAkQcceJL. Side bar me **Projects** ab Problems ke neeche.

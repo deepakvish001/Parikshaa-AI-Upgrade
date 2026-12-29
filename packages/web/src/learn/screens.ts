@@ -5,6 +5,7 @@ import {
   Box,
   BrainCircuit,
   CalendarCheck,
+  FlaskConical,
   Calendar1,
   Cpu,
   FolderCode,
@@ -88,6 +89,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "web", group: "main", icon: AppWindow, tone: "teal", title: ["Web Problems"], desc: ["Pages, servers and whole sites to build: HTML to Next.js"] }),
   s({ id: "fde", group: "main", icon: Handshake, tone: "orange", title: ["FDE Problems"], desc: ["Forward deployed engineering: customer data, APIs, AI apps, cases"] }),
   s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
+  s({ id: "labs", group: "main", icon: FlaskConical, tone: "pink", title: ["Labs"], desc: ["Real tables in a Python notebook, in your browser"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
   s({ id: "aptitude", group: "main", icon: Sigma, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
   s({ id: "core-cs", group: "main", icon: Cpu, tone: "teal", title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
@@ -265,7 +267,7 @@ export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a
  * `contest/<contest>` and its pages are the contests screen's (lane F): the contest app opens Learn for them while
  * `contestShell` is on (contest/ContestApp.tsx). A finding's page has three parts: `contest/<contest>/integrity/<case>`.
  */
-export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests|build|interview|ai-track|pramaan)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
+export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests|build|interview|ai-track|labs|pramaan)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
 
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {

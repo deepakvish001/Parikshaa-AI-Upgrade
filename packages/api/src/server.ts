@@ -3,7 +3,7 @@ import { BlockList, isIPv4, isIPv6 } from "node:net";
 import { z } from "zod";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
-import { baseHeaders, isPreviewPage, pagePolicy, previewHeaders } from "./page-headers.js";
+import { baseHeaders, FOR_GOOD, isNotebookPage, isPreviewPage, notebookHeaders, pagePolicy, previewHeaders, PYTHON_KIT_PATH } from "./page-headers.js";
 import type { OperatorService } from "./operator.js";
 import type { Candidates } from "./candidates.js";
 import type { HireService } from "./hire.js";
@@ -644,10 +644,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   // The pages themselves (page-headers.ts): scripts only from this origin.
   app.addHook("onSend", async (request, reply, payload) => {
     // Before the type is asked: a 304 has none, and Safari takes that answer's X-Frame-Options over the kept page's.
-    if (isPreviewPage(request.originalUrl)) {
-      for (const [name, value] of Object.entries(previewHeaders())) reply.header(name, value);
+    if (isPreviewPage(request.originalUrl) || isNotebookPage(request.originalUrl)) {
+      for (const [name, value] of Object.entries(isPreviewPage(request.originalUrl) ? previewHeaders() : notebookHeaders())) reply.header(name, value);
       return payload;
     }
+    if (request.originalUrl.startsWith(PYTHON_KIT_PATH) && reply.statusCode < 400) reply.header("cache-control", FOR_GOOD);
     const type = reply.getHeader("content-type");
     if (typeof type !== "string" || !type.startsWith("text/html")) return payload;
     reply.header("content-security-policy", pagePolicy(request.originalUrl));
