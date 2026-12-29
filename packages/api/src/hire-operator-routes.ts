@@ -58,6 +58,9 @@ const company = z.object({
   hired: z.number().int(),
   modelCostMicroUsd: z.number().describe("What the AI cost for them this month, in millionths of a dollar."),
   verification: verification.nullable(),
+  place: z
+    .object({ city: z.string(), people: z.number().int().nullable(), address: z.string().nullable() })
+    .describe("What the company says of itself: its city, or empty, and about how many it is; and its careers page's own address, null until it has one."),
 });
 const job = z.object({
   id: z.string(),

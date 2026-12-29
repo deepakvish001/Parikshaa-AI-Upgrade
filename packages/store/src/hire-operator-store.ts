@@ -2,6 +2,7 @@ import type { OrgId } from "@parikshaa/core";
 import type { BillingMode } from "./billing-store.js";
 import { hireOperator, hireScoped, hireStaff } from "./candidate-store.js";
 import { lifecycleSql } from "./ledger-store.js";
+import type { CompanyPlace } from "./hire-place-store.js";
 import { enqueue } from "./outbox-store.js";
 import { NO_SEAL, type RecordSeal } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
@@ -66,6 +67,8 @@ export interface HireFacts {
   /** What the AI cost this month, in millionths of a dollar. */
   readonly modelCostMicroUsd: number;
   readonly verification: Verification | null;
+  /** What the company says of itself, and its careers page's own address if it has one. */
+  readonly place: CompanyPlace;
 }
 
 export interface HireWeek {
@@ -199,7 +202,7 @@ export class HireOperatorStore {
 
   async facts(orgId: OrgId, now: Date): Promise<HireFacts> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
-      const [r] = await tx.query<{ jobs: number; open: number; held: number; applied: number; hired: number; cost: string | number; tests: number; in_tests: number; in_ai: number; mode: BillingMode | null; price: number | null; credits: number | null; cap: string | number | null; verification: Verification | string | null }>(
+      const [r] = await tx.query<{ jobs: number; open: number; held: number; applied: number; hired: number; cost: string | number; tests: number; in_tests: number; in_ai: number; mode: BillingMode | null; price: number | null; credits: number | null; cap: string | number | null; city: string | null; people: number | null; address: string | null; verification: Verification | string | null }>(
         `SELECT (SELECT count(*)::int FROM hire_jobs WHERE org_id = $1) AS jobs,
                 (SELECT count(*)::int FROM hire_jobs WHERE org_id = $1 AND status = 'open') AS open,
                 (SELECT count(*)::int FROM hire_jobs WHERE org_id = $1 AND status = 'held') AS held,
@@ -213,8 +216,9 @@ export class HireOperatorStore {
                     AND coalesce(${lifecycleSql("x.org_id", "x.attempt_id")}, '') NOT IN ('attempt_submitted', 'attempt_graded', 'attempt_voided')
                     AND (x.detail ->> 'startedAt')::timestamptz > $2::timestamptz - make_interval(mins => coalesce((x.detail ->> 'minutes')::int, 180) + ${SLACK})) AS in_tests,
                 (SELECT count(*)::int FROM ai_interviews WHERE org_id = $1 AND hire_application IS NOT NULL AND status = 'in_progress' AND started_at > $2::timestamptz - make_interval(mins => minutes + ${SLACK})) AS in_ai,
-                b.mode, b.price_paise::int AS price, b.credits::int AS credits, o.monthly_spend_cap_micro_usd AS cap, o.verification
-           FROM organisations o LEFT JOIN billing_accounts b ON b.org_id = o.id WHERE o.id = $1`,
+                b.mode, b.price_paise::int AS price, b.credits::int AS credits, o.monthly_spend_cap_micro_usd AS cap, o.verification, p.city, p.people, c.address
+           FROM organisations o LEFT JOIN billing_accounts b ON b.org_id = o.id LEFT JOIN hire_company_place p ON p.org_id = o.id
+           LEFT JOIN hire_addresses c ON c.org_id = o.id AND c.current WHERE o.id = $1`,
         [orgId, now],
       );
       return {
@@ -230,6 +234,7 @@ export class HireOperatorStore {
         hired: r!.hired,
         modelCostMicroUsd: Number(r!.cost),
         verification: r!.verification === null ? null : json(r!.verification),
+        place: { city: r!.city ?? "", people: r!.people, address: r!.address },
       };
     });
   }
