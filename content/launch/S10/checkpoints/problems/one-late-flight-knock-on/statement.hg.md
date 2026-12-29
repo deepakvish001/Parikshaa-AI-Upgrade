@@ -4,6 +4,6 @@ Har sawaal ke liye batao kitni flights late hoti hain aur unke total late minute
 - Flight `j` `x` minute late ho to flight `j+1` `max(0, x - b_j)` minute late.
 - `q` alag sawaal: saari flights time par, sirf flight `i` `d` minute late.
 
-**Har ek ke liye late flights (1 minute ya zyada) ki ginti aur total late minutes batao**, flight `i` samet. `i` se pehle wali late nahi.
+**Har ek ke liye late flights (1 minute ya zyada) ki ginti aur total late minutes batao**, flight `i` samet. Usse pehle wali flights late nahi.
 
 Function `knockOn(n, buffer, queries)` likho (Python aur C me: `knock_on`) jo har sawaal ke do numbers lautaye.

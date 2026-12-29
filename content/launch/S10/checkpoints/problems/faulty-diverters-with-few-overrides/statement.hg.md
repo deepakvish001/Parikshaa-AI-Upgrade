@@ -6,6 +6,6 @@ Wo sabse chhota time batao jisme operator bag ko junction `1` se junction `n` ta
 - Operator ke paas `k` overrides. Faulty junction par, **diverter chalne se pehle**, ek kharch karke belt khud chun sakta hai. Sirf us visit ke liye.
 - `n` ke alawa bina outgoing belt wale junction par bag hamesha atka. `n` par pahunchte hi kaam khatam.
 
-**Sabse chhota `T` batao jisme bag pakka `n` tak pahunche, diverters kuch bhi karein.** Pakka kar hi na sake to `-1`.
+**Sabse chhota `T` batao jisme bag `T` seconds ke andar pakka `n` tak pahunche, diverters kuch bhi karein.** Pakka kar hi na sake to `-1`.
 
 Function `guaranteedTime(n, k, faulty, belts)` likho (Python aur C me: `guaranteed_time`).
