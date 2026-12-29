@@ -1,5 +1,3 @@
-Meera apne school project ke liye weather diary rakhti hai. Har dopahar wo temperature degrees me likhti hai. Uske paas `n` dinon ke notes hain, kram se.
+`n` din ke temperature order me diye hain. Din **garam** tab hai jab uska temperature theek pichhle din se strictly zyada ho. Pehle din se pehle koi din nahi, to use kabhi nahi ginte.
 
-Koi din **warmer** hai agar uska temperature theek pichhle din ke temperature se strictly zyada ho. Pehle din se pehle koi din nahi, isliye wo kabhi nahi gina jaata.
-
-**Warmer dinon ko gino aur ginti print karo.**
+**Garam dino ki ginti print karo.**
