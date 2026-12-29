@@ -284,7 +284,7 @@ function Steps({ brief, application, busy, onStart }: { readonly brief: Briefing
             <Button look="go" size="l" icon="play" busy={busy} disabled={!all} onClick={start}>
               {busy ? "Opening…" : "Start the test"}
             </Button>
-          ) : (
+          ) : step === "computer" && !ready.computer ? null : (
             <Button look="primary" disabled={!ready[step]} onClick={() => setAt(at + 1)}>
               Next
             </Button>
