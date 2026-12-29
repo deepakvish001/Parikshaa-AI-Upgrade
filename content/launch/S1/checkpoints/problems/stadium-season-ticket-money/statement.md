@@ -1,5 +1,5 @@
-A cricket club plays `m` matches at its ground this season. At every match, `s` seats are sold, and each ticket costs `p` rupees.
+A club plays `m` matches this season. At every match, `s` seats are sold, each ticket costs `p` rupees, and running the ground costs `c` rupees.
 
-Running the ground for one match costs `c` rupees. The club wants to know how much money is left at the end of the season. If the costs are higher than the ticket money, the answer is negative.
+The answer is the ticket money minus the costs, for the whole season. If the costs are higher than the ticket money, it is negative.
 
 **Print the money left after the whole season.**

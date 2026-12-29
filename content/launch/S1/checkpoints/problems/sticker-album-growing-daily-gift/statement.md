@@ -1,5 +1,3 @@
-Aman collects stickers for his album. He already has `have` stickers, and the album needs `need` stickers.
+You already have `have` stickers and need `need`. You get `1` more on day 1, `2` on day 2, `3` on day 3, and so on: every day one more than the day before.
 
-His uncle gives him a few more every day: `1` sticker on day 1, `2` on day 2, `3` on day 3, and so on. Every day he gets one more than the day before.
-
-**Find the first day after which Aman has at least `need` stickers. If he already has enough, the answer is `0`.**
+**Print the first day after which you have at least `need` stickers.** If you already have enough, print `0`.
