@@ -1,5 +1,5 @@
 import type { AccommodationService, CandidateArrangements } from "./accommodations.js";
-import { candidateId, examId as toExamId, orgId as toOrgId, type AttemptId, type ExamId, type OrgId } from "@parikshaa/core";
+import { candidateId, examId as toExamId, orgId as toOrgId, underRound, watchedAsContest, type AiRule, type AttemptId, type ExamId, type OrgId, type RoundRules, type TestLevel } from "@parikshaa/core";
 import {
   staffScope,
   type CandidateHit,
@@ -14,7 +14,7 @@ import {
 import type { AttemptTokens } from "./auth.js";
 import { importCandidates, type CandidateProblem } from "./candidate-import.js";
 import type { InviteCodes } from "./invite-codes.js";
-import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
+import { AttemptError, Forbidden, isContestExam, type ExamService, type ExtraAtStart } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 import { ConsentRequired, type Notice } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
@@ -113,7 +113,21 @@ export interface RedeemOptions {
   readonly viaHire?: boolean;
   /** The contest's notice, from its policy: consent commits to it (its hash), in place of the organisation's. */
   readonly notice?: Notice | null;
+  /**
+   * What the job's round asks of this attempt (docs/HIRE-V2.md §10 M3, M4), laid over its exam: kept as it starts, and
+   * not looked at again after. With a level, {@link notice} is that level's, and agreeing names its hash.
+   */
+  readonly rules?: RoundRules;
 }
+
+/** What a job's round asks of its test, frozen on the invitation as the test is sent (docs/hire/lanes/L5.md D2). */
+export interface RoundAsks {
+  readonly level: TestLevel | null;
+  readonly aiRule: AiRule | null;
+}
+
+/** Minutes added for setting up the phone camera, which can only be linked once the attempt exists (L5 D7). */
+export const PHONE_SETUP_MINUTES = 5;
 
 export interface ImportPreview {
   readonly dryRun: true;
@@ -362,6 +376,7 @@ export class InvitationService {
     examId: string,
     people: readonly { readonly applicationId: string; readonly ref: string; readonly name: string; readonly email: string; readonly phone: string | null }[],
     window: { readonly opensAt: string; readonly closesAt: string },
+    round: RoundAsks = { level: null, aiRule: null },
   ): Promise<{ readonly exam: Exam; readonly invited: ReadonlyMap<string, Invitation>; readonly before: ReadonlyMap<string, Invitation> }> {
     const scope = this.#require(actor, "attempt:start");
     const exam = await this.#examExists(actor.orgId, examId);
@@ -370,7 +385,7 @@ export class InvitationService {
     const made = await this.#o.invitations.invite(
       scope,
       examId,
-      fresh.map((p) => ({ candidateRef: p.ref, name: p.name, email: p.email, phone: p.phone, ...window, hardClose: true, source: { hire: p.applicationId } })),
+      fresh.map((p) => ({ candidateRef: p.ref, name: p.name, email: p.email, phone: p.phone, ...window, hardClose: true, source: { hire: p.applicationId, ...(round.level === null ? {} : { level: round.level }), ...(round.aiRule === null ? {} : { aiRule: round.aiRule }) } })),
       () => [],
       { skipTaken: true },
     );
@@ -486,7 +501,7 @@ export class InvitationService {
     /** The browser's description of itself: with the address, a sign of one person sitting for several. */
     userAgent?: string,
     options: RedeemOptions = {},
-  ): Promise<{ token: string; attemptId: string; resumed: boolean }> {
+  ): Promise<{ token: string; attemptId: string; resumed: boolean; strict?: true }> {
     const named = this.#o.codes.verify(code);
     if (named === null) throw new InvalidInvitation();
     const orgId = toOrgId(named.orgId);
@@ -501,8 +516,10 @@ export class InvitationService {
     if (now < opens) throw new OutsideWindow("early", invitation.opensAt, invitation.closesAt);
     if (invitation.attemptId === null && now >= closes) throw new OutsideWindow("late", invitation.opensAt, invitation.closesAt);
 
-    const exam = await this.#o.store.loadExam(scope, toExamId(invitation.examId));
-    if (exam === null) throw new InvalidInvitation();
+    const stored = await this.#o.store.loadExam(scope, toExamId(invitation.examId));
+    if (stored === null) throw new InvalidInvitation();
+    const rules = isHireTest(invitation) ? options.rules : undefined;
+    const exam = rules === undefined ? stored : underRound(stored, rules);
     // A contest's invitation opens only through its lobby, after the registration, late-entry and disqualification checks (§5.4).
     if (isContestExam(exam) && options.viaContest !== true) throw new AttemptError("use_contest_entry", "This is a proctored contest: enter it from its own page");
 
@@ -511,7 +528,7 @@ export class InvitationService {
     const starting = invitation.attemptId === null || !(await this.#o.store.hasStarted(scope, invitation.attemptId as AttemptId));
     const notice = !starting ? null : options.notice !== undefined ? options.notice : await this.#notice(orgId, exam);
     // A consent commits to the notice shown: its version, and its hash where the page sends it (a contest's always does).
-    const agreed = notice !== null && consent?.noticeVersion === notice.version && (consent.noticeHash === undefined ? options.viaContest !== true : consent.noticeHash === notice.hash);
+    const agreed = notice !== null && consent?.noticeVersion === notice.version && (consent.noticeHash === undefined ? options.viaContest !== true && (rules?.level ?? null) === null : consent.noticeHash === notice.hash);
     if (notice !== null && !agreed) throw new ConsentRequired(notice);
     const proctoring = exam.policy.proctoring;
     if (starting && proctoring !== undefined && needsCamera(proctoring) && camera !== true) throw new CameraRequired(proctoring);
@@ -535,21 +552,24 @@ export class InvitationService {
         notice === null ? undefined : { noticeVersion: notice.version, noticeHash: notice.hash },
         // A contest's attempt takes no exam-side arrangement's time: past the contest's end a deadline moves only by the
         // contest's own extension, with content:publish and two-step sign-in (§5.6 rule 1), never attempt:extend alone.
-        isContestExam(exam) ? null : ((await this.arrangements?.atStart(orgId, exam.id, invitation.candidateRef, exam.policy.durationMs)) ?? null),
+        isContestExam(exam) ? null : [(await this.arrangements?.atStart(orgId, exam.id, invitation.candidateRef, exam.policy.durationMs)) ?? null, phoneSetup(exam)].filter((e) => e !== null),
+        rules,
       );
     }
 
+    // How the attempt is watched is what it started with, whatever the round has come to say since.
+    const strict = isHireTest(invitation) && watchedAsContest((await this.#o.store.roundRules(scope, claim.attemptId as AttemptId))?.level);
     // Long enough for the attempt, however late it started; the link issues
     // another whenever this one runs out.
     const ttlSeconds = Math.ceil((Math.max(closes - now, 0) + exam.policy.durationMs) / 1000) + 3600;
     const token = await this.#o.tokens.issue(
-      { orgId, attemptId: claim.attemptId as AttemptId, examId: exam.id, candidateId: candidateId(invitation.candidateRef) },
+      { orgId, attemptId: claim.attemptId as AttemptId, examId: exam.id, candidateId: candidateId(invitation.candidateRef), ...(strict ? { strict } : {}) },
       ttlSeconds,
     );
     if (this.#origin !== null && ip !== undefined) {
       await this.#origin(orgId, exam.id, claim.attemptId, invitation.candidateRef, ip, userAgent ?? "").catch(() => undefined);
     }
-    return { token, attemptId: claim.attemptId, resumed: !claim.claimed };
+    return { token, attemptId: claim.attemptId, resumed: !claim.claimed, ...(strict ? { strict: true as const } : {}) };
   }
 
   /**
@@ -561,21 +581,29 @@ export class InvitationService {
    * candidate can take as long as they need. Opening the link is still
    * {@link redeem}; this only says what it will open.
    */
-  async briefing(code: string): Promise<Briefing> {
+  async briefing(code: string, options: Pick<RedeemOptions, "rules" | "notice"> = {}): Promise<Briefing> {
     const named = this.#o.codes.verify(code);
     if (named === null) throw new InvalidInvitation();
     const scope = staffScope(toOrgId(named.orgId));
     const invitation = await this.#o.invitations.get(scope, named.invitationId);
     if (invitation === null || invitation.revoked) throw new InvalidInvitation();
-    const exam = await this.#o.store.loadExam(scope, toExamId(invitation.examId));
-    if (exam === null) throw new InvalidInvitation();
+    const stored = await this.#o.store.loadExam(scope, toExamId(invitation.examId));
+    if (stored === null) throw new InvalidInvitation();
+    const rules = isHireTest(invitation) ? options.rules : undefined;
+    const exam = rules === undefined ? stored : underRound(stored, rules);
     const started = invitation.attemptId !== null && (await this.#o.store.hasStarted(scope, invitation.attemptId as AttemptId));
     // What opening will ask for, so the page can ask it first: the same notice and camera redeem would refuse without.
-    const notice = started ? null : await this.#notice(toOrgId(named.orgId), exam);
+    const notice = started ? null : options.notice !== undefined ? options.notice : await this.#notice(toOrgId(named.orgId), exam);
     const seat = await this.#seat(toOrgId(named.orgId), invitation.examId, invitation.candidateRef);
     const arrangements = (await this.arrangements?.forCandidate(toOrgId(named.orgId), invitation.examId, invitation.candidateRef, exam.policy.durationMs)) ?? null;
     return { ...briefingOf(exam, invitation, started), notice, seat, arrangements };
   }
+}
+
+/** Time for pairing the phone, where the test has a phone camera: the questions wait for it, and so does the clock. */
+function phoneSetup(exam: Exam): ExtraAtStart | null {
+  if (exam.policy.round === undefined || (exam.policy.proctoring?.thirdEye ?? null) === null) return null;
+  return { extraMs: PHONE_SETUP_MINUTES * 60_000, reason: "Setting up the phone camera before the questions", decidedBy: { userId: "system", name: "Parikshaa" } };
 }
 
 /** The paper as its instructions describe it, before anything starts. */
@@ -599,6 +627,11 @@ export interface Briefing {
   readonly proctored: boolean;
   /** What a proctored test's camera will do, told before it is asked for; null when it has no camera. */
   readonly proctoring: ProctoringPolicy | null;
+  /** How strictly the job's round watches it (M4), and what it says of AI (M3); absent for a test that is not a job's, or says neither. */
+  readonly level?: TestLevel;
+  readonly aiRule?: AiRule;
+  /** Minutes added to the clock for setting up the phone camera; absent when there is none. */
+  readonly setupMinutes?: number;
   /**
    * The privacy notice to agree to before opening, or null when there is none
    * or the attempt has begun. Redeem still insists on it; this lets the page
@@ -644,5 +677,8 @@ export function briefingOf(
     calculator: exam.policy.calculator ?? false,
     proctored: exam.policy.proctoring !== undefined && needsCamera(exam.policy.proctoring),
     proctoring: exam.policy.proctoring !== undefined && needsCamera(exam.policy.proctoring) ? exam.policy.proctoring : null,
+    ...(exam.policy.round?.level == null ? {} : { level: exam.policy.round.level }),
+    ...(exam.policy.round?.aiRule == null ? {} : { aiRule: exam.policy.round.aiRule }),
+    ...(phoneSetup(exam) === null ? {} : { setupMinutes: PHONE_SETUP_MINUTES }),
   };
 }

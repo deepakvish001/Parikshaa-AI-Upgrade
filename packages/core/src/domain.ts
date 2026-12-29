@@ -98,6 +98,8 @@ interface QuestionBase {
   readonly rubric: readonly RubricCriterion[];
   /** The question in other languages, by locale. The grader always reads the original. */
   readonly translations?: Readonly<Partial<Record<ContentLocale, QuestionTranslation>>>;
+  /** Whether the candidate may use AI on this question (M3), shown to them at it. Absent: as the round says, if it does. */
+  readonly aiRule?: AiRule;
 }
 
 export interface McqQuestion extends QuestionBase {
@@ -312,6 +314,28 @@ export interface ExamPolicy {
    * and so does every exam-side change. Absent: "exam", every other exam, which nothing here changes.
    */
   readonly mode?: "exam" | "contest";
+  /**
+   * What the job's round asks of this one attempt (docs/HIRE-V2.md §10 M3, M4). Never part of a stored exam: kept with
+   * the attempt as it starts, and laid over the exam whenever that attempt is read (test-levels.ts underRound).
+   */
+  readonly round?: RoundRules;
+}
+
+/** How strictly a company's test is watched, by name (test-levels.ts). */
+export type TestLevel = "secure" | "strict" | "maximum";
+/** Whether a candidate may use AI: not at all, within what the company says, or as they would at work. */
+export type AiRule = "off" | "limited" | "allowed";
+
+/** What a job's round asks of an attempt, as it was when the attempt began. */
+export interface RoundRules {
+  /** Null: the exam's own proctoring, if it has any. */
+  readonly level: TestLevel | null;
+  /** The level's settings as the candidate agreed to them; absent, what the level means now. */
+  readonly policy?: ProctoringPolicy;
+  /** For questions that say nothing of their own. */
+  readonly aiRule: AiRule | null;
+  /** The notice the candidate agreed to said that an AI compares their photos: only then may one. */
+  readonly aiPhotos: boolean;
 }
 
 /**

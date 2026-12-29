@@ -73,30 +73,7 @@ const guardianState = z.enum(["none", "pending", "given", "refused", "expired", 
 const displayName = z.string().min(DISPLAY_NAME_MIN).max(DISPLAY_NAME_MAX * 2).describe(`${DISPLAY_NAME_MIN} to ${DISPLAY_NAME_MAX} letters, digits, spaces, '.', '-' and '_'; unique in the contest; shown on the scoreboard.`);
 
 /** What the page's proctoring is asked for: an exam's camera policy (schemas.ts), and a contest's (§4.2, §6.1). */
-export const contestProctoringPolicy = S.proctoringPolicy.extend({
-  screenShare: z
-    .boolean()
-    .optional()
-    .describe("The whole screen shared for the whole contest, and a second screen recorded. With screenSnapshotEverySeconds a picture of it is taken too (Strict, Maximum), as the notice says."),
-  fullscreen: z
-    .object({
-      enforce: z.boolean(),
-      autoSubmitAfter: z.number().int().min(2).max(20).nullable().describe("Submitted at this many counted exits from full screen (an exit the page expected is not counted); null for never."),
-    })
-    .optional()
-    .describe("Ask for full screen and record leaving it."),
-  clipboard: z.enum(["record", "block_outside"]).optional().describe("record: copies and pastes recorded; block_outside: a paste of anything not copied in the page is refused."),
-  blockKeys: z.boolean().optional().describe("Refuse right-click, drag and drop, print and the developer-tools keys, and record each try."),
-  devtools: z.boolean().optional().describe("Record developer tools opened, as the window's size gives it away in full screen."),
-  faceCheck: z.boolean().optional().describe("The webcam's picture is checked on the device for no face, more than one, or one turned away; a photo is taken when it finds one."),
-  screenSnapshotEverySeconds: z.number().int().min(30).max(900).nullable().optional().describe("A picture of the shared screen this often and on leaving the page; needs screenShare. Null: none."),
-  singleScreen: z.enum(["flag", "require"]).optional().describe("A second screen: flag records it; require also keeps the contest from starting while one is connected."),
-  singleDevice: z.boolean().optional().describe("One device at a time (the session lock)."),
-  thirdEye: z.object({ everySeconds: z.number().int().min(15).max(300) }).nullable().optional().describe("A phone on the desk as a second camera, a photo this often. Null: none."),
-  tabSwitchAutoSubmitAfter: z.number().int().min(2).max(20).nullable().optional().describe("Submitted at this many tab or window switches, counted by the server; null: never."),
-  startPin: z.boolean().optional().describe("A first entry needs the start PIN the invigilator's screen shows (GET /contests/{id}/start-pin)."),
-  shuffle: z.boolean().optional().describe("Each candidate gets the multiple-choice questions in an order of their own."),
-});
+export const contestProctoringPolicy = S.watchedPolicy;
 
 /** Who may take a contest (core EligibilityRule): the lists stay with staff, a learner hears only whether they may. */
 export const eligibilityRule = z.discriminatedUnion("kind", [

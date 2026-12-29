@@ -55,6 +55,7 @@ export class ProxyService {
   readonly #key: Buffer;
   readonly #labbed: (orgId: OrgId, examId: string) => Promise<boolean>;
   readonly #contestExam: (orgId: OrgId, examId: string) => Promise<boolean>;
+  readonly #photosAgreed: (orgId: OrgId, attemptId: string) => Promise<boolean | null>;
   readonly #now: () => number;
 
   constructor(options: {
@@ -72,6 +73,11 @@ export class ProxyService {
      * Without it, an attempt whose proctoring has a contest's settings is refused all the same ({@link contestShaped}).
      */
     readonly contestExam?: (orgId: OrgId, examId: string) => Promise<boolean>;
+    /**
+     * For a job's test: whether the notice its candidate agreed to said that an AI compares their photos (L5 D4). Null:
+     * the attempt is no job's, or its round names no level, and the exam's own rule holds.
+     */
+    readonly photosAgreed?: (orgId: OrgId, attemptId: string) => Promise<boolean | null>;
     readonly now?: () => number;
   }) {
     this.#store = options.store;
@@ -82,7 +88,21 @@ export class ProxyService {
     this.#key = createHmac("sha256", options.secret).update("parikshaa-origins").digest();
     this.#labbed = options.labbed ?? (async () => false);
     this.#contestExam = options.contestExam ?? (async () => false);
+    this.#photosAgreed = options.photosAgreed ?? (async () => null);
     this.#now = options.now ?? (() => Date.now());
+  }
+
+  /**
+   * Whether an attempt's photos may go to the model. A contest's never. A job's test only where its candidate was told
+   * so in the notice they agreed to, however it is watched: a level looks like a contest's settings, and what tells the
+   * two apart is that agreement, kept with the attempt, never the settings. Anything else with a contest's settings is
+   * refused, whether or not it was told which exams are contests.
+   */
+  async #may(orgId: OrgId, attempt: { readonly attemptId: string; readonly examId: string; readonly policy: ProctoringPolicy | null }): Promise<"yes" | "contest" | "not_agreed"> {
+    if (await this.#contestExam(orgId, attempt.examId)) return "contest";
+    const agreed = await this.#photosAgreed(orgId, attempt.attemptId);
+    if (agreed !== null) return agreed ? "yes" : "not_agreed";
+    return attempt.policy !== null && contestShaped(attempt.policy) ? "contest" : "yes";
   }
 
   /** Where an attempt was opened from, kept only as hashes. Never stops a candidate. */
@@ -147,9 +167,9 @@ export class ProxyService {
   async check(actor: Actor, attemptId: string): Promise<{ readonly flagged: boolean; readonly flags: readonly string[]; readonly summary: string }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     const view = await this.#proctor.view(actor, attemptId as AttemptId);
-    // Fails closed: a policy with a contest's settings is refused even where nobody said which exams are contests.
-    if (view.policy !== null && contestShaped(view.policy)) throw notForContests();
-    await this.#refuseContest(actor.orgId, view.examId);
+    const may = await this.#may(actor.orgId, { attemptId, examId: view.examId, policy: view.policy });
+    if (may === "contest") throw notForContests();
+    if (may === "not_agreed") throw new ContestError(409, "photos_not_agreed", "This candidate was told their photos go to no AI: look at them yourself");
     const { selfie, id } = view.identity;
     if (selfie === null) throw new AttemptError("invalid_state", "This attempt has no identity photos to compare");
     const result = await this.#compare(
@@ -171,7 +191,7 @@ export class ProxyService {
    */
   async checkAsSystem(orgId: OrgId, attempt: { readonly attemptId: string; readonly examId: string; readonly policy: ProctoringPolicy | null }): Promise<{ readonly flagged: boolean } | null> {
     const photos = this.#photos;
-    if (photos === null || attempt.policy === null || contestShaped(attempt.policy) || (await this.#contestExam(orgId, attempt.examId))) return null;
+    if (photos === null || attempt.policy === null || (await this.#may(orgId, attempt)) !== "yes") return null;
     if ((await this.#store.checks(orgId, attempt.examId)).some((c) => c.attemptId === attempt.attemptId)) return null;
     const scope = staffScope(orgId);
     const media = await photos.media(scope, attempt.attemptId);
@@ -239,6 +259,7 @@ export class ProxyService {
       if (checked >= limit || done.has(r.attemptId)) continue;
       const view = await this.#proctor.view(actor, r.attemptId as AttemptId).catch(() => null);
       if (view === null || view.identity.selfie === null) continue;
+      if ((await this.#may(actor.orgId, { attemptId: r.attemptId, examId, policy: view.policy })) === "not_agreed") continue;
       const outcome = await this.check(actor, r.attemptId);
       checked++;
       if (outcome.flagged) flagged++;
@@ -256,8 +277,8 @@ const notForContests = () => new ContestError(409, "not_for_contests", "A procto
 /**
  * Whether a proctoring policy has any of the settings only a proctored contest's has (core domain.ts, "a proctored
  * contest's": full screen, the clipboard, blocked keys, developer tools, the face check, screen pictures, one screen,
- * one device, the phone). Every contest preset sets several; an exam's never does. The AI photo comparison refuses
- * such an attempt whether or not it was told which exams are contests.
+ * one device, the phone). Every contest preset sets several, as the stricter levels of a job's test do; an exam's own never
+ * does. The AI photo comparison refuses such an attempt, unless it is a job's test whose candidate agreed to it.
  */
 export function contestShaped(policy: ProctoringPolicy): boolean {
   return (
