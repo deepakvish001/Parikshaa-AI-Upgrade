@@ -1,7 +1,5 @@
-The district office keeps a rainfall chart with `r` rows and `c` columns. Each row is one village and each column is one day. `g[i][j]` is the rain, in millimetres, in village `i` on day `j`.
+**Count the days on which every village got some rain.**
 
-A day is **wet for the district** when **every** village got some rain on it, that is, more than `0` mm.
+A chart has `r` rows (villages) and `c` columns (days). `g[i][j]` is the rain in millimetres in village `i` on day `j`. A day counts when **every** village had more than `0` mm.
 
-**Count such days.**
-
-Write the function `wetDays(g)` (in Python and C: `wet_days`) that returns this count.
+Write `wetDays(g)` (in Python and C: `wet_days`), which returns this count.

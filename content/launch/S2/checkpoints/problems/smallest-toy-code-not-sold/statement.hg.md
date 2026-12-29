@@ -1,5 +1,5 @@
-Ek khilone ki dukaan `k` tarah ke khilone bechti hai, jinke codes `1` se `k` tak hain. Din ke ant me dukaan ke paas `n` sales ki list hai. Har sale me bike hue khilone ka code hai. Ek hi code kai baar aa sakta hai.
+**`1` se `k` tak sabse chhota code batao jo ek baar bhi nahi bika.**
 
-**`1` se `k` tak sabse chhota code batao jo ek baar bhi nahi bika.** Agar har tarah ka khilona bika hai, to jawab `0` hai.
+Khilone ke codes `1` se `k` hain. `n` sales ki list milti hai, har ek bike khilone ka code; codes repeat ho sakte hain. Sab bike hon to jawab `0`.
 
-Function `firstUnsold(n, k, sale)` likho (Python aur C me: `first_unsold`) jo ye code lautaye.
+`firstUnsold(n, k, sale)` likho (Python aur C me: `first_unsold`) jo ye code return kare.
