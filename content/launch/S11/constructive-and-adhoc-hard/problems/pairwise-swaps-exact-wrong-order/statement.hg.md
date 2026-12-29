@@ -1,9 +1,9 @@
-Ek architect ke paas `n` numbered tiles ki row hai, `1, 2, ..., n` ke kram me. Ek feature wall ke liye wo chahti hai ki kram mila hua dikhe, par hisaab se.
+Row `1, 2, ..., n` me alag-alag jagah ke pairs aise swap karo ki theek `K` ulte pairs hon, ya batao ki ye nahi ho sakta.
 
-Wo kuch **jagahon ke pairs** chun sakti hai aur har pair ki do tiles ko aapas me badal sakti hai. Koi jagah do pairs me nahi ho sakti. Pairs se bahar ki tiles wahin rehti hain. Wo ek bhi pair na chune, ye bhi chalta hai.
+- Kuch **jagahon ke pairs** chuno aur har pair ki tiles badlo. Koi jagah do pairs me nahi; ek bhi pair na chunna chalta hai.
+- Baaki tiles wahin rehti hain.
+- **Ulta pair** koi bhi do tiles (sirf padosi nahi) jinme baayein wali ka number bada ho.
 
-**Ulta pair** koi bhi do tiles hain (sirf padosi nahi) jinme baayein wali tile ka number bada ho. Use **theek `K`** ulte pairs chahiye.
+Koi bhi sahi row chalegi.
 
-**Theek `K` ulte pairs wali aakhri row print karo, ya batao ki ye nahi ho sakta.** Koi bhi sahi row chalegi.
-
-Function `pairSwaps(n, K)` likho (Python aur C me: `pair_swaps`) jo baayein se daayein tile numbers lautaye, ya na ho sake to empty list (C me: `NULL`).
+Function `pairSwaps(n, K)` likho (Python aur C me: `pair_swaps`). **Baayein se daayein tile numbers return karo, ya na ho sake to empty list (C me: `NULL`).**

@@ -1,9 +1,9 @@
-Ek architect gol hall ka border bana rahi hai. Border `n` jagahon ka ek ring hai. Uske paas shades `1, 2, ..., n` wali `n` tiles hain, har shade ki ek tile, aur har jagah par ek tile lagti hai.
+Ring ki har jagah ko alag shade do ki paas ki jagahon ke shades door hon, ya batao ki ye nahi ho sakta.
 
-Do jagahon ke beech ki **distance** ring par ek se doosre tak ke steps ki ginti hai, chhote raaste se. Jagah `1` aur `n` padosi hain, distance 1 par.
+- Ring me `n` jagahein hain; shades `1, 2, ..., n`, har ek ek baar.
+- Do jagahon ki **distance** ring par chhote raaste ke steps hai. Jagah `1` aur `n` distance 1 par hain.
+- **Agar do jagahon ki distance `a` se kam hai, to shades me kam se kam `b` ka fark ho.**
 
-Agar paas ki do tiles ke shades bhi paas ke hon to floor dhabbedaar dikhta hai. Isliye niyam hai: **agar do jagahon ki distance `a` se kam hai, to unke shades me kam se kam `b` ka fark hona chahiye.**
+Koi bhi sahi ring chalegi.
 
-**Har jagah ke liye aisa shade batao ki niyam bana rahe, ya batao ki ye ho hi nahi sakta.** Koi bhi sahi ring chalega.
-
-Function `shadeRing(n, a, b)` likho (Python aur C me: `shade_ring`) jo jagah `1` se `n` tak ke shades lautaye, ya koi ring sahi na ho to empty list (C me: `NULL`).
+Function `shadeRing(n, a, b)` likho (Python aur C me: `shade_ring`). **Jagah `1` se `n` ke shades return karo, ya koi ring sahi na ho to empty list (C me: `NULL`).**
