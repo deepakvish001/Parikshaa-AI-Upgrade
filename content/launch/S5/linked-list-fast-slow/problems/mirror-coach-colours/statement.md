@@ -4,7 +4,7 @@ A train is a linked list of `n` coaches numbered `1` to `n`. Coach `i` has colou
 
 The second line checks that your work left the train as it was. You may change the links while checking, using only a few variables, but restore them, then walk the train again from `h`.
 
-The coaches are nodes in arrays: `val[i]`, `nxt[i]`, and `0` plays the role of `nullptr` / `null`. You may walk the arrays or build real nodes.
+The coaches are nodes in arrays: `val[i]` is the value of node `i`, `nxt[i]` is its `next`, and `0` plays the role of `nullptr` / `null`. You may walk the arrays or build real nodes.
 
 Write two functions:
 

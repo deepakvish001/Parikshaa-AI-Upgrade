@@ -2,7 +2,7 @@ Mess ki queue students ki linked list hai, aur har ek ke paas token hai. **Har q
 
 Students `1` se `n` numbered hain (sirf labels). `h` sabse aage wala student hai, aur `next[i]` student `i` ke theek peechhe wala, ya `0` agar `i` aakhri hai.
 
-Places aage se 1 se gino. Students even hon to do middle hote hain: **doosra** wala lo, jo peechhe ke paas hai.
+Sabse aage wala student place 1 par hai, uske peechhe wala place 2 par, aur aise hi. Students even hon to do middle hote hain: **doosra** wala lo, jo peechhe ke paas hai.
 
 `middleNode(nxt, head)` function likho jo middle student lautaaye. Queue par **ek hi baar** chalo, `O(1)` extra memory me: us par chalne wale do markers, uski copy nahi. Asli nodes bana sakte ho, ya arrays par hi kaam karo; array wale tareeke me index pointer ka aur `0`, `nullptr` / `null` ka kaam karta hai.
 

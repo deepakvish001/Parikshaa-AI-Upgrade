@@ -6,4 +6,4 @@
 - `-` wahan **unary minus** hai jahan number shuru hona chahiye: bilkul shuru me, `(` ke baad, ya operator ke baad. Yaani `2*-3` `-6`, `5--3` `8`, `--7` `7`. Ye sirf agle number ya bracket par lagta hai: `-2+3` `1` hai.
 - Unary `+` nahi, aur har bracket band hai.
 
-Jaise `40*25-(3*25+10)` valid line hai. `evaluate(s)` likho. Brackets hazaaron gehre ho sakte hain, isliye recursion nahi, stacks use karo.
+Jaise `40*25-(3*25+10)` ka matlab hai 40 bori 25 ke bhaav se, minus 3 bori 25 ke bhaav aur 10 ka bill. `evaluate(s)` likho. Brackets hazaaron gehre ho sakte hain, isliye recursion nahi, stacks use karo.

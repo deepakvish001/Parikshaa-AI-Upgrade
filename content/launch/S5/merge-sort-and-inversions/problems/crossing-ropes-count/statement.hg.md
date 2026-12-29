@@ -1,6 +1,6 @@
 `n` rassiyan left poles `1..n` ko right poles `1..n` se jodti hain: rassi `i` left pole `i` se right pole `p[i]` tak jaati hai, aur `p`, `1..n` ka permutation hai. Rassiyan `i < j` theek tab **cross** karti hain jab `p[i] > p[j]`, yaani cross hone wale pairs `p` ke **inversions** hain.
 
-Phir `q` orders aate hain, "**rassi `x` aur `y` ke right sire swap karo**": rassi `x` pole `p[y]` par aur rassi `y` `p[x]` par. Swap bane rehte hain. `x`, `y` ke barabar (kuch nahi badalta) ya bada ho sakta hai.
+Phir `q` orders aate hain, "**rassi `x` aur `y` ke right sire swap karo**": rassi `x` pole `p[y]` par aur rassi `y` `p[x]` par. Swap bane rehte hain. `x`, `y` ke barabar (kuch nahi badalta) ya `y` se bada ho sakta hai.
 
 **Kisi order se pehle, aur phir har order ke baad, cross hone wale pairs ki ginti print karo.**
 

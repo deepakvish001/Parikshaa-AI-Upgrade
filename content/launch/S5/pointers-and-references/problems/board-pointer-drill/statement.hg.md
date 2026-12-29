@@ -12,6 +12,6 @@
 `runScript(lines)` function likho (Python me: `run_script`) jo print hui lines lautaaye. C me `run_line(line)` likho, jo ek line chalaye aur output print kare.
 
 - `same` boxes poochhta hai, numbers nahi: 7 wale do alag boxes par `NO`.
-- `x = new v` pehle wale box ko kabhi nahi badalta.
+- `x = new v` us box ko kabhi nahi badalta jis par `x` pehle tha.
 - `x.val = v` tabhi aata hai jab `x` kisi box par ho.
 - Kam se kam ek `print` ya `same` line hai.

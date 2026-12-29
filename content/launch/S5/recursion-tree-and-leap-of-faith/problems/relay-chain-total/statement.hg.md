@@ -2,7 +2,7 @@
 
 **Runner 1 se shuru chain ke kul km print karo**, aakhri runner samet.
 
-Recursive function `relayTotal(i)` likho (Python aur C me: `relay_total`): `i = 0` par kuch nahi bacha; warna `v[i] + relayTotal(next[i])`.
+Recursive function `relayTotal(i)` likho (Python aur C me: `relay_total`): `i = 0` par koi runner 0 nahi, race khatam, kuch nahi bacha; warna `v[i] + relayTotal(next[i])`.
 
 Chain me saare `10^5` runners ho sakte hain, isliye recursion `100001` calls gehri ho sakti hai:
 
