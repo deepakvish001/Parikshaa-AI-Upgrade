@@ -1,6 +1,4 @@
-A bus stop has a board that shows how many buses are waiting on each route. All of it lives in one **store**, and the state is changed only by sending an action through a **reducer**: a function `(state, action)` that returns the next state and never changes the old one.
-
-**Write `combineReducers(reducers)` and `createStore(reducer)`.**
+**Write `combineReducers(reducers)` and `createStore(reducer)`**, a small state **store** where state changes only through a **reducer**: a function `(state, action)` that returns the next state and never changes the old one.
 
 `combineReducers` takes an object `{ route: sliceReducer, ... }` and returns one reducer. Its state is an object with the same keys, in the same order. Each slice reducer gets only its own value (`undefined` at the start). If **no** slice changed (`===`), it returns **the very same object** it got.
 

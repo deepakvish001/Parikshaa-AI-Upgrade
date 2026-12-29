@@ -1,5 +1,3 @@
-Students of a mess follow notices about meals. A student can join or leave a list while a notice is being read out.
-
 **Write the class `NoticeBoard`.** An event is a number, a listener is a function of one argument `word`.
 
 - `on(event, fn)` adds `fn` at the end of the event's list. Return `true`, or `false` (and change nothing) if `fn` is already in that list.

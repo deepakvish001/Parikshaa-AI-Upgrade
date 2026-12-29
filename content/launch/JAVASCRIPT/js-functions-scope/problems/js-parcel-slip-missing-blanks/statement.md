@@ -1,5 +1,3 @@
-A post office books parcels on a counter. The clerk may leave some boxes of the slip blank, and the program fills them.
-
 **Write the function `makeParcel(weight, rate, fee, token)`.** It returns the object `{ weight, rate, fee, token }`. An argument that is `undefined` is filled like this:
 
 - `rate`: the board rate **at the time of this call**, which `officeRate()` gives you.

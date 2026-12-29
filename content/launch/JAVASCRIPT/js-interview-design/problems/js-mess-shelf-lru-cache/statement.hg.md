@@ -1,6 +1,4 @@
-Mess mein ek shelf par dabbe rakhe jaate hain, jisme `cap` units ki jagah hai. Har dabba apne hisaab se units leta hai. Jab naya dabba fit nahi hota, cook wo dabba hata deta hai jo **sabse purane time se use nahi hua**, baar baar, jab tak naya fit na ho.
-
-**Class `ShelfCache` likho.** `new ShelfCache(cap)` khaali shelf banata hai.
+**Class `ShelfCache` likho.** `new ShelfCache(cap)` `cap` units ka khaali shelf banata hai. Har dabba apne hisaab se units leta hai. Jab naya dabba fit nahi hota, wo dabba hatao jo **sabse purane time se use nahi hua**, baar baar, jab tak naya fit na ho.
 
 - `get(name)` dabbe ki value return karta hai aur use abhi use hua maanta hai; dabba nahi hai to `-1`.
 - `peek(name)` wahi jawab deta hai par kaunsa dabba kab use hua, ye **nahi** badalta.

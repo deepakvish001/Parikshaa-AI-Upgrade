@@ -1,6 +1,4 @@
-School library apna catalogue memory mein aisi values ke roop mein rakhti hai jo ek doosre ko point karti hain: plain objects, arrays, `Map`, `Set` aur class `Card` ke objects. Librarian ko changes try karne ke liye ek spare copy chahiye. Asli catalogue kabhi nahi badalna chahiye.
-
-**`deepClone(value)` likho** aur poori copy return karo.
+**`deepClone(value)` likho** aur poori copy return karo. `value` plain objects, arrays, `Map`, `Set` aur class `Card` ke objects se bani hai, jo ek doosre ko point kar sakte hain. Original kabhi nahi badalna chahiye.
 
 - Numbers waise hi rehte hain. `value` se pahunchne wale har object, array, `Map` aur `Set` ki theek ek nayi copy banti hai.
 - Jo shared tha wo shared rahe: agar do jagah ek hi array tha, to copy mein bhi dono jagah ek hi naya array ho. Loops (value jo ghoom kar khud par aa jaaye) bhi chalne chahiye.
