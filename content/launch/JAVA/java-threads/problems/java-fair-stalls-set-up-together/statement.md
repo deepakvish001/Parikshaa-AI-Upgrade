@@ -1,4 +1,6 @@
-A harvest fair has `n` stalls, numbered `0` to `n-1`. A stall may need one other stall, its **parent**, to be set up first; then its value depends on the parent's value. A stall with parent `-1` needs nothing. A small crew of `p` workers does the work: a fixed thread pool.
+Set up `n` stalls, numbered `0` to `n-1`, on a fixed pool of `p` threads, each stall only after its parent.
+
+A stall may need one other stall, its **parent**, to be set up first; its value then depends on the parent's value. A stall with parent `-1` needs nothing.
 
 **Write the method `static long[] setUp(ExecutorService pool, int[] parent, Stall stall) throws Exception`** in the class `Fair`. `stall.set(i, before)` sets up stall `i` and returns its value; `before` is the value of its parent, or `0` if it has none.
 
