@@ -1,11 +1,11 @@
-A safari trail has `n` posts in a line. Each post is painted `R`, `G` or `B`. A **patch** is a longest run of neighbouring posts of the same colour.
+Repaint ranges of posts and count colour patches.
 
-You get `q` orders, one after another. There are two kinds.
+`n` posts are in a line, each painted `R`, `G` or `B`. A **patch** is a longest run of neighbouring posts of the same colour.
 
-- `1 l r abc`: a painter walks over posts `l..r`. Every red post there becomes colour `a`, every green post becomes colour `b`, and every blue post becomes colour `c`. All posts change at the same time, using their old colours.
-- `2 l r`: the guide asks how many patches there are if you look **only** at posts `l..r`.
+You get `q` orders, in order:
 
-The three letters `abc` may repeat. For example `RRB` turns green posts red and keeps red and blue posts as they are.
+- `1 l r abc`: in posts `l..r`, every red post becomes colour `a`, every green post colour `b`, and every blue post colour `c`, all at the same time, using old colours. The three letters may repeat: `RRB` turns green posts red and keeps red and blue ones.
+- `2 l r`: how many patches are there if you look **only** at posts `l..r`?
 
 **Answer every order of the second kind.**
 
