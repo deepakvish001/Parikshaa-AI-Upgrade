@@ -18,7 +18,7 @@ export function lettersOf(name: string): string {
   return letters.toUpperCase();
 }
 
-const HERE: Partial<Record<HireRoute["page"], "find" | "applications" | "profile">> = { find: "find", applications: "applications", application: "applications", room: "applications", check: "applications", profile: "profile" };
+const HERE: Partial<Record<HireRoute["page"], "find" | "applications" | "profile">> = { find: "find", job: "find", apply: "find", careers: "find", applications: "applications", application: "applications", room: "applications", check: "applications", profile: "profile" };
 
 /** The mock's frame: the side bar with the candidate's pages, the top bar, the page, and the foot. */
 export function Shell({ route, main, children }: { readonly route: HireRoute; readonly main: Ref<HTMLElement>; readonly children: ReactNode }) {

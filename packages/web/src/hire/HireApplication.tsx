@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMedia } from "@parikshaa/brand/kit";
-import { useRef, useState } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import type { MyApplication } from "./client.ts";
 import { useHire } from "./context.tsx";
 import { useFocusAfter } from "./focus.ts";
@@ -80,25 +80,7 @@ function Application({ a }: { readonly a: MyApplication }) {
               <JobText source={a.noteToCandidates} />
             </Box>
           )}
-          <Box title="Messages">
-            {a.messages.length === 0 ? (
-              <p className="hj-mut">No messages yet. When {a.company.name} writes, it shows here and comes by email.</p>
-            ) : (
-              <>
-                <ol className="hj-messages">
-                  {a.messages.map((m, i) => (
-                    <li key={i}>
-                      <p>{m.text}</p>
-                      <span className="hj-mut">
-                        {a.company.name}, {ago(m.at)}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="hj-mut">To answer, reply to the email the message came with.</p>
-              </>
-            )}
-          </Box>
+          <Messages a={a} />
           <Box title="What they can see" foot={a.canWithdraw ? <Withdraw a={a} /> : undefined}>
             <Lines
               items={[
@@ -117,6 +99,68 @@ function Application({ a }: { readonly a: MyApplication }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const LONGEST = 2000;
+
+/** What they and the company wrote to each other, and a line to write more. */
+function Messages({ a }: { readonly a: MyApplication }) {
+  const { client } = useHire();
+  const queries = useQueryClient();
+  const id = useId();
+  const [text, setText] = useState("");
+  const company = a.company.name;
+  const write = useMutation({
+    mutationFn: () => client.write(a.id, text.trim()),
+    onSuccess: (now) => {
+      setText("");
+      queries.setQueryData([...mineKey, "applications", a.id], now);
+      void queries.invalidateQueries({ queryKey: [...mineKey, "applications"], exact: true });
+    },
+  });
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    if (text.trim() !== "" && !write.isPending) write.mutate();
+  };
+  return (
+    <Box
+      title="Messages"
+      foot={
+        a.canWrite ? (
+          <form className="hj-write" onSubmit={send}>
+            <div className="hj-field">
+              <label className="hj-vh" htmlFor={id}>
+                Write to {company}
+              </label>
+              <textarea id={id} rows={1} maxLength={LONGEST} placeholder={`Write to ${company}`} value={text} onChange={(e) => setText(e.target.value)} />
+            </div>
+            <Button type="submit" look="primary" busy={write.isPending}>
+              Send
+            </Button>
+          </form>
+        ) : undefined
+      }
+    >
+      {a.messages.length === 0 ? (
+        <p className="hj-mut">{a.canWrite ? `No messages yet. When ${company} writes, it shows here and comes by email.` : "No messages."}</p>
+      ) : (
+        <ol className="hj-messages">
+          {a.messages.map((m, i) => (
+            <li key={i} className={m.by === "me" ? "hj-mine" : undefined}>
+              <p>{m.text}</p>
+              <span className="hj-mut">
+                {m.by === "me" ? "You" : company}, {ago(m.at)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {write.isError ? <Refused error={write.error} /> : null}
+      <p className="hj-vh" role="status">
+        {write.isSuccess ? `Sent to ${company}` : ""}
+      </p>
+    </Box>
   );
 }
 

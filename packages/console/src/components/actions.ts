@@ -112,7 +112,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "hire.moved": "moved applicants to another round",
   "hire.rejected": "turned applicants down",
   "hire.restored": "brought back a rejected application",
-  "hire.override": "moved applicants on past the signs, giving a reason",
+  "hire.override": "moved applicants on despite a high flag",
   "hire.note_added": "wrote a note on an application",
   "hire.messaged": "sent a candidate a message",
   "hire.resume_downloaded": "downloaded a candidate's resume",

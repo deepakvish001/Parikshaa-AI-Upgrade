@@ -589,7 +589,7 @@ export function assemble(o: AssembleOptions): {
     identity,
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
   });
-  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, questions: hireQuestionStore, identity, mailer: o.mailer ?? null, consoleUrl: `${o.publicUrl.replace(/\/$/, "")}/console/` });
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, questions: hireQuestionStore, applications: hireApplicationStore, identity, mailer: o.mailer ?? null, consoleUrl: `${o.publicUrl.replace(/\/$/, "")}/console/` });
   const proctorService = new ProctorService({ store, proctor: proctorStore, exams: service });
   proxy = new ProxyService({
     photos: proctorStore,
