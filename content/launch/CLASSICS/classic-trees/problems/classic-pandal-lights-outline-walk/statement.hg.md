@@ -1,6 +1,4 @@
-Diwali par colony ek binary tree ke shape wale frame par lamps lagati hai. Node `1` top par hai. Har node ke lamp par ek number hai. Electrician ko frame ki **outline** par ek wire ghumani hai.
-
-**Outline ke lamp numbers is order me return karo, aur har node sirf ek baar lo.**
+**Binary tree ki outline ke lamp numbers is order me return karo, aur har node sirf ek baar lo.** Node `1` top par hai.
 
 1. Top node.
 2. **Left edge**, upar se neeche. Ye top ke left child se shuru hota hai. Har node se left child par jaata hai, aur left child na ho to right child par. Leaves is edge ka hissa nahi hain.
