@@ -1,4 +1,4 @@
-Ek space telescope ka primary mirror `n` chhote segments se bana hai. Alignment se pehle kisi segment ki asli height kisi ko pata nahi. Ek laser gauge ne `m` readings li hain. Reading `u v d` ka matlab: segment `v`, segment `u` se theek `d` nanometre upar hai (negative `d` matlab neeche hai). Saari readings exact hain aur kabhi ek dusre ke khilaaf nahi jaati.
+Ek mirror `n` segments ka hai jinki height pata nahi. `m` readings hain: `u v d` ka matlab segment `v`, segment `u` se theek `d` nanometre upar hai (negative `d` matlab neeche). Saari readings exact hain aur kabhi ek dusre ke khilaaf nahi jaati.
 
 Do segments ka farak **pata** hai agar wo readings se nikalta hai, seedhe ya dusre segments ke through.
 
