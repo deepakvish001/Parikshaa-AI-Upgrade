@@ -1,15 +1,15 @@
-Ek scooter repair shop ek tree ugaata hai jo repair ka kharch batata hai. Ek node mein `n` scooters hain. `X` ka shape `(n, p)` hai: har feature ka ek column, jaise umar ya kilometre. `y` mein `n` repair kharch hain.
+Ek tree node ka best split nikaalo jab wo **sirf kuch features** dekh sakta hai, random forest ki tarah.
 
-Trees ek doosre se alag hon, isliye shop har node ko **sirf kuch features** dekhne deti hai. Features ek shuffle kiye hue `order` mein aate hain. Node shuru se unpar chalta hai:
+`X` ka shape `(n, p)` hai, `y` mein `n` costs. Features shuffled `order` mein aate hain; node shuru se unpar chalta hai:
 
-- Jis feature ki value saare `n` scooters ke liye ek hi hai, wo kuch nahi kaat sakta. Use chhod kar aage badhte hain aur wo **ginti mein nahi aata**.
-- Baaki har feature dekha jaata hai aur ek gina jaata hai.
-- `m` features dekhte hi node ruk jaata hai, ya jab order khatam ho jaaye.
+- Saari `n` rows mein same value wala feature kaat nahi sakta. Wo chhod diya jaata hai aur **gina nahi jaata**.
+- Har doosra feature dekha jaata hai aur ek gina jaata hai.
+- `m` features dekhne par, ya order khatam hone par, node ruk jaata hai.
 
-Sirf dekhe hue features hi kaat sakte hain. Cut mein scooter left jaata hai jab `x <= threshold`, warna right. Ek feature ke thresholds uske column ki do padosi **alag** values ke beech ke midpoints hain. Sabse achha cut wo hai jiska **fall** sabse bada hai:
+Sirf dekhe hue features kaat sakte hain. Cut row ko left bhejta hai jab `x <= threshold`, warna right. Feature ke thresholds uske column ki padosi **alag** values ke beech ke midpoints hain. Best cut ki **fall** sabse badi hoti hai:
 
 $$\text{fall} = V - \frac{n_L}{n} V_L - \frac{n_R}{n} V_R$$
 
-$V$, $V_{L}$ aur $V_{R}$ node mein, left mein aur right mein kharch ke variance hain (squared doori ka jod, ginti se divide, `ddof = 0`), aur $n_L$, $n_R$ dono taraf ki ginti hai.
+$V$, $V_{L}$, $V_{R}$ node, left aur right ke costs ke variances hain (`ddof = 0`), aur $n_L$, $n_R$ ginti.
 
-**`best_of_few(X, y, order, m)` likho.** Feature, threshold, fall, aur `order` ki kitni entries **palti gayi** return karo, chhodi hui bhi ginkar. Jo fall sabse bade se `1e-9` se kam neeche hon, wo uske barabar maane jaate hain; unmein sabse chhota feature number lo, phir sabse chhota threshold. Sabse achha fall 0 ho tab bhi wo cut hai. Agar saare features constant hon to `-1`, `0.0`, `0.0` aur `p` return karo. Inputs ko mat badalna.
+**`best_of_few(X, y, order, m)` likho.** **Feature, threshold, fall, aur `order` ki kitni entries palti gayin** (chhodi hui bhi) **return karo**. Sabse badi se `1e-9` se kam neeche wali falls uske barabar; unme sabse chhota feature number, phir sabse chhota threshold. 0 ki best fall bhi cut hai. Saare features constant hon to `-1`, `0.0`, `0.0` aur `p` return karo. Inputs mat badalna.
