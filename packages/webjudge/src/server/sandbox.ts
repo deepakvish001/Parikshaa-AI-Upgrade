@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess, type SpawnOptions } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SERVER_REQUEST_MS, type ServerSent } from "@parikshaa/core";
@@ -55,20 +55,25 @@ export const databaseOf = (slot: Slot): Slot => ({ uid: slot.uid + 2000, gid: sl
  * waits for the judge to close its input and reaps what others leave. With its end the kernel ends every process in there.
  */
 const holderOf = (diskMb: number): string => [
-  "import ctypes, fcntl, os, signal, socket, struct, sys",
+  "import ctypes, errno, fcntl, os, signal, socket, struct, sys",
   "libc = ctypes.CDLL(None, use_errno=True)",
   "def mount(kind, at, options, flags=2 | 4):",
   "    if libc.mount(kind, at, kind, ctypes.c_ulong(flags), options) != 0:",
   "        sys.exit('mount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
   "if os.getpid() != 1:",
   "    sys.exit('not the first process of a namespace')",
-  "with open('/proc/self/mounts') as f:",
-  "    stood = [(l.split(' ')[1].encode().decode('unicode_escape').encode('latin1'), l.split(' ')[3].split(',')) for l in f]",
+  "def listed():",
+  "    with open('/proc/self/mounts') as f:",
+  "        return [(l.split(' ')[1].encode().decode('unicode_escape').encode('latin1'), l.split(' ')[3].split(',')) for l in f]",
+  "stood = listed()",
   "places = [b'/tmp', b'/dev/shm', b'/var/tmp', b'/run/lock', b'/run/shm']",
   // The runs' own directories (`runDirectory`): covered, they would still be named in this list.
   "for at, _ in reversed(stood):",
   "    if any(at.startswith(p + b'/') for p in places) and libc.umount2(at, 2) != 0:",
-  "        sys.exit('umount %s: %s' % (at.decode(), os.strerror(ctypes.get_errno())))",
+  "        no = ctypes.get_errno()",
+  // A submission beside this one ended meanwhile: its directory went, and with it the mount.
+  "        if no not in (errno.ENOENT, errno.EINVAL) or any(at == still for still, _ in listed()):",
+  "            sys.exit('umount %s: %s' % (at.decode(), os.strerror(no)))",
   `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,nr_inodes=${diskMb * 256},mode=0755')`,
   "for at in places[1:]:",
   "    if os.path.isdir(at) and os.path.realpath(at) == at:",
@@ -206,43 +211,62 @@ function processesOf(uid: number): { readonly pid: number; readonly pages: numbe
   return out;
 }
 /**
- * What of a process's memory is its own, in pages: all but the files of the image it has mapped to read, Node's own program
- * above all (some 110 MB, one copy for every process, which gVisor counts to each). What it can write, what stands under
- * `/tmp` and what it shares without a file is counted.
+ * What of a process's memory is its own, in KB, from its smaps: all but the files of the image it has mapped to read, Node's
+ * own program above all (some 110 MB, one copy for every process, which gVisor counts to each). What it can write, what
+ * stands under `/tmp` and what it shares without a file is counted.
  */
-function ownPages(pid: number): number {
+function ownKb(smaps: string): number {
   let kb = 0;
   let counts = true;
-  for (const line of readFileSync(`/proc/${pid}/smaps`, "latin1").split("\n")) {
+  for (const line of smaps.split("\n")) {
     const head = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+ *(.*)$/.exec(line);
     if (head !== null) counts = head[1]!.includes("w") || !head[2]!.startsWith("/") || /^\/(?:tmp|dev|proc)\/| \(deleted\)$/.test(head[2]!);
     else if (counts && line.startsWith("Rss:")) kb += Number.parseInt(line.slice(4), 10);
   }
-  return kb / 4;
+  return kb;
+}
+/** The longest a look at the maps may take, and the most it may read: a program can make its own list very long. */
+const MAPS = { timeout: 2_000, maxBuffer: 64 * 1024 * 1024 } as const;
+/**
+ * The smaps of a uid's processes, each by its number. The kernel shows one to its own uid, or to a root that may trace every
+ * process (SYS_PTRACE), which the judge's container may not. So a helper of ours reads them as that uid. It stands outside
+ * the program's namespaces, which can neither see it nor signal it. One that could not be read is not in the answer.
+ */
+function smapsOf(uid: number, gid: number, pids: readonly number[]): Map<number, string> {
+  // `-v` names each file it could open, on a line that no line of a smaps can look like: those begin with an address or a word and a colon.
+  const { stdout, error, signal: ended } = spawnSync("head", ["-v", "-c", String(MAPS.maxBuffer), ...pids.map((pid) => `/proc/${pid}/smaps`)], { ...MAPS, cwd: "/", env: ENV, uid, gid, encoding: "latin1", killSignal: "SIGKILL" });
+  // Cut short, the last would look smaller than it is.
+  if (error !== undefined || ended !== null) return new Map();
+  const parts = stdout.split(/^==> \/proc\/(\d+)\/smaps <==$/m);
+  const out = new Map<number, string>();
+  for (let i = 1; i < parts.length; i += 2) out.set(Number(parts[i]), parts[i + 1]!);
+  return out;
 }
 const MB = 4096 / 1024 / 1024;
 /** What a uid's processes have made their own of memory, in MB. */
-export const memoryOf = (uid: number): number =>
-  processesOf(uid).reduce((n, { pid, pages }) => {
-    try {
-      return n + ownPages(pid);
-    } catch {
-      // It ended while it was read: it holds nothing. One that lives and cannot be read is counted whole.
-      return processesOf(uid).some((p) => p.pid === pid) ? n + pages : n;
-    }
-  }, 0) * MB;
+export function memoryOf({ uid, gid }: Slot): number {
+  const held = processesOf(uid);
+  if (held.length === 0) return 0;
+  const maps = smapsOf(uid, gid, held.map((p) => p.pid));
+  const living = new Set(processesOf(uid).map((p) => p.pid));
+  // One that ended meanwhile holds nothing. One that lives and could not be read is counted whole.
+  return held.reduce((n, { pid, pages }) => {
+    const smaps = maps.get(pid) ?? "";
+    return n + (smaps.includes("Rss:") ? ownKb(smaps) / 1024 : living.has(pid) ? pages * MB : 0);
+  }, 0);
+}
 /**
  * Whether they are over a limit, asked many times a second: the exact count is dear, so it is taken again only when what they
  * hold in all has grown enough since the last one to pass the limit.
  */
-function overMemory(uid: number, limitMb: number): () => boolean {
+function overMemory(slot: Slot, limitMb: number): () => boolean {
   let last = { held: 0, own: 0 };
   return () => {
-    const held = processesOf(uid).reduce((n, p) => n + p.pages, 0) * MB;
+    const held = processesOf(slot.uid).reduce((n, p) => n + p.pages, 0) * MB;
     // From the least since then: what an ended process gave back must not hide what another takes.
     last.held = Math.min(last.held, held);
     if (last.own + held - last.held <= limitMb) return false;
-    last = { held, own: memoryOf(uid) };
+    last = { held, own: memoryOf(slot) };
     return last.own > limitMb;
   };
 }
@@ -417,7 +441,7 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       child.once("close", () => programs.delete(child));
       let over: "memory" | null = null;
       const kill = () => endWhole(child);
-      const isOver = overMemory(slot.uid, memoryMb);
+      const isOver = overMemory(slot, memoryMb);
       const watch = setInterval(() => {
         if (!isOver()) return;
         over = "memory";

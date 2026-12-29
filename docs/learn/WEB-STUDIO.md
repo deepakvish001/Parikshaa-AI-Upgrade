@@ -315,7 +315,7 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 - **One sandbox a submission** (`sandbox.ts`), four namespaces: network, processes, IPC, mounts. Every process joins it, each with a session of its own; every program has also a process and an IPC namespace of its own
   inside, so ending its first process ends all it started. `/tmp` is a disk of 64 MB in memory that goes with the submission; `/proc` shows only what is in there.
 - **Uids:** the slot's for the program, +1000 for the caller, +2000 for the database. The judge tells the caller what to send, one line at a time, and asks the database by a pipe of its own.
-- **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
+- **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment; read as the learner's uid by a helper outside its namespaces, for the container may not read another uid's memory map), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
   60 s a submission, 1 MB of an answer or a log, 16 MB a file.
 - **Ports** are not the usual ones (3000, 27017), so an answer that writes its own in place of `process.env.PORT` fails, and is told which port it listens on.
 - **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.

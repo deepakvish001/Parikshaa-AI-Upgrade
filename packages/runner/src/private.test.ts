@@ -1,10 +1,10 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute, keepBuilt, runDirectory, type RunRequest, type RunResult, type Slot } from "./execute.js";
+import { execute, keepBuilt, ROOM, runDirectory, type RunRequest, type RunResult, type Slot } from "./execute.js";
 
 /**
  * Each run has places of its own (ROOM, execute.ts): empty when it starts, gone when it ends, and seen by no other run,
@@ -141,6 +141,32 @@ describe.skipIf(!root)("what a run can see of the machine", () => {
     for (const m of made) await m.remove();
     expect((await readdir(workRoot)).filter((n) => others.some((o) => o.endsWith(n)))).toEqual([]);
   }, 30_000);
+
+  it("starts though a run beside it ends as it looks", async () => {
+    // Between its list of mounts and letting go of them, the other's directory goes: the wrapper waits there for us.
+    const wait = [
+      "import builtins, io, os",
+      "real, told = open, []",
+      "def held(name, *a, **k):",
+      "    f = real(name, *a, **k)",
+      "    if name != '/proc/self/mounts' or told: return f",
+      "    told.append(1); text = f.read(); os.write(1, b'listed\\n'); os.read(0, 1)",
+      "    return io.StringIO(text)",
+      "builtins.open = held",
+    ].join("\n");
+    const mine = await runDirectory(workRoot, "run-", A);
+    const beside = await runDirectory(workRoot, "run-", B);
+    const child = spawn("unshare", ["--mount", "--pid", "--ipc", "--fork", "--", "python3", "-c", `${wait}\n${ROOM}`, "8", "8", "ls", workRoot], { cwd: mine.dir });
+    let told = "";
+    child.stderr.on("data", (c: Buffer) => (told += c.toString()));
+    child.stdout.on("data", (c: Buffer) => {
+      told += c.toString();
+      if (c.toString().includes("listed")) void beside.remove().then(() => child.stdin.end("x"));
+    });
+    const code = await new Promise((resolve) => child.once("close", resolve));
+    await mine.remove();
+    expect([code, told]).toEqual([0, `listed\n${mine.dir.split("/").pop()!}\n`]);
+  });
 
   it("not how full another's disk is", async () => {
     const FREE = "import os\nprint([os.statvfs(p).f_bavail for p in ('.', '/tmp', '/var/tmp', '/dev/shm')])";
