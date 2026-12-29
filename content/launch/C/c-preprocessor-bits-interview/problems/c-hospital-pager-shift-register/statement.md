@@ -1,4 +1,6 @@
-A hospital pager keeps the last 4 bytes it heard in one register. It runs this program:
+**Print exactly what the program below prints.** Each input line is a run of `k` equal bytes `b`, and `k` can be very large.
+
+Write `void receive_run(unsigned b, long long k)`, which leaves the global `reg` and `alarms` as `k` calls of `receive(b)` would. The register keeps the last 4 bytes.
 
 ```c
 #define HIGH(r) (r >> 24)
@@ -29,5 +31,3 @@ int main(void) {
     }
 }
 ```
-
-**Print exactly what this program prints.** Each input line is a run of `k` equal bytes `b`, and `k` can be very large. Write `void receive_run(unsigned b, long long k)`, which leaves the global `reg` and `alarms` as `k` calls of `receive(b)` would.

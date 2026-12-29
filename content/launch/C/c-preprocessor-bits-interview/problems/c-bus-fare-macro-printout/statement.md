@@ -1,4 +1,4 @@
-A bus conductor's ticket machine runs a C program whose macros have no brackets:
+**Compute exactly what a program with these unbracketed macros prints** for three integers `a`, `b` and `c`, not what its author wanted.
 
 ```c
 #define ADD(x, y)  x + y
@@ -7,7 +7,7 @@ A bus conductor's ticket machine runs a C program whose macros have no brackets:
 #define BIG(x, y)  x > y ? x : y
 ```
 
-For three integers `a`, `b` and `c` it prints these five values:
+It prints these five values:
 
 ```c
 100 - ADD(a, b)
@@ -17,6 +17,6 @@ ADD(a, b) * c
 10 + BIG(a, b)
 ```
 
-**Print exactly what the machine prints**, not what its author wanted. Division drops the part after the point, so `-7 / 2` is `-3`.
+Division drops the part after the point, so `-7 / 2` is `-3`.
 
 You write `printed(a, b, c, out)`, which puts the five values into `out[0]` to `out[4]`. The program reads the input and prints `out`.

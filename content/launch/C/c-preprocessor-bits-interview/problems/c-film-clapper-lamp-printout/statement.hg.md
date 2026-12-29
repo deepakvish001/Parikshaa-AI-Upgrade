@@ -1,4 +1,6 @@
-Film set ke clapper board par 8 lamps hain, `lamps` ke neeche wale 8 bits. Wo ye program chalata hai:
+**Diye gaye input par neeche wala program jo print karta hai, bilkul wahi print karo.** `n` bada ho to ise jaisa hai waisa chalana bahut dheema hai.
+
+`void shoot(unsigned s, long long n, unsigned *end, unsigned long long *lit)` likho, jo ek input line chalata hai; `main` use lines ke order mein call karta hai. Board par 8 lamps hain, `lamps` ke neeche wale 8 bits.
 
 ```c
 #define WIDTH 8
@@ -32,5 +34,3 @@ int main(void) {
     }
 }
 ```
-
-**Diye gaye input par ye program jo print karta hai, bilkul wahi print karo.** `n` bada ho to ise jaisa hai waisa chalana bahut dheema hai. `void shoot(unsigned s, long long n, unsigned *end, unsigned long long *lit)` likho, jo ek input line chalata hai; `main` use lines ke order mein call karta hai.
