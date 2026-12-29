@@ -1,4 +1,6 @@
-Ek kitaab ki dukaan courier se parcel ka label maangti hai. Courier use background mein banata hai, isliye dukaan ke program ko baar baar poochna padta hai: "Ban gaya?" Pehle wo har second poochta tha, aur courier ne dukaan ko block kar diya. Ab use dheere dheere kam poochna hai, par packing wala bhi bekaar mein khada na rahe.
+Courier se parcel ka label poochte raho, dheere dheere kam baar, jab tak wo ready na ho ya sabr khatam na ho.
+
+Courier label background mein banata hai. Kitaab ki dukaan ka program har second poochta tha aur block ho gaya, par packing wala bhi bekaar mein khada na rahe.
 
 **`wait_for_label(courier, first, top, patience)` likho.** `courier` tumhe diya gaya hai:
 
@@ -6,8 +8,11 @@ Ek kitaab ki dukaan courier se parcel ka label maangti hai. Courier use backgrou
 - `courier.now()` shuru se ab tak ke seconds deta hai.
 - `courier.sleep(s)` `s` second rukta hai.
 
-Turant poocho, second 0 par. `"ready"` aur `"failed"` aakhri hain: wahi shabd return karo. Kisi aur jawab ke baad ruko, phir poocho:
+Rules:
 
-- Pehla wait `first` second ka hai. Har agla wait pichhle ka double hai, par `top` se zyada kabhi nahi.
-- Jab jawab **pichhle jawab se alag** ho, to kaam aage badh raha hai: agla wait phir se `first` hai, aur wahan se double hota hai.
-- Second `patience` ke aage kabhi mat ruko. Agar agla wait uske baad khatam hota, to sirf theek `patience` tak ruko, ek aakhri baar poocho aur wo jawab return karo, jo bhi ho. Jo sawaal second `patience` par poocha jaaye, wahi aakhri hai.
+1. Turant poocho, second 0 par. `"ready"` aur `"failed"` aakhri hain. Kisi aur jawab ke baad ruko, phir poocho.
+2. Pehla wait `first` second ka hai. Har agla wait pichhle ka double hai, par `top` se zyada kabhi nahi.
+3. Jawab **pichhle jawab se alag** ho to agla wait phir se `first` hai, aur wahan se double hota hai.
+4. Agla wait second `patience` ke baad khatam hota ho to theek `patience` tak hi ruko. Second `patience` wala sawaal aakhri hai.
+
+**Aakhri jawab return karo, jo bhi ho.**

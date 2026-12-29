@@ -1,11 +1,15 @@
-Ek hi helpdesk program kai marriage halls ki taraf se jawab deta hai. Har chat se pehle model ko ek system note milta hai jisme us hall ki baatein hoti hain. Ab Kalyan Mahal ki shikayat hai: "Aapka helper hamare guests se kehta hai ki music 22:00 tak chalega. Wo aam rule hai. Humne aisa kabhi nahi kaha."
+Ek marriage hall ke liye system note likho, aam baaton aur hall ke apne record se.
 
-Baatein do jagah se aati hain: `usual`, jo zyadatar halls ke liye sach hai, aur hall ka apna record. Hall ke apne record mein `None` ka matlab hai ki office ne abhi **tay nahi kiya** ya batana nahi chahta; uski jagah usual baat nahi aani chahiye.
+Ek hi helpdesk program kai halls ki taraf se jawab deta hai. Kalyan Mahal ki shikayat hai: "Aapka helper kehta hai ki music 22:00 tak chalega. Wo aam rule hai. Humne aisa kabhi nahi kaha."
 
-**`note_for(hall_id, halls, usual, order)` likho.** Ye note ko ek text mein lautata hai, lines `\n` se judi hui:
+**`note_for(hall_id, halls, usual, order)` likho.** `halls` mein har hall ka apna record hai, hamesha `name` ke saath. `usual` mein wo baatein hain jo zyadatar halls ke liye sach hain. `order` guests wali baaton ki list hai. Note mein ye lines hain, `\n` se judi hui:
 
-1. `You answer for <name>.`, jisme hall ka apna `name` hai; wo har record mein hota hai.
-2. `order` ki har baat ke liye, usi kram mein, ek line `- <fact>: <value>`. Agar hall ke apne record mein wo baat hai to usi ki value chalegi, chahe wo `0`, `False` ya `None` ho. Warna `usual` ki value chalegi, agar wahan hai. `True` ko `yes` likho, `False` ko `no` likho, baaki sab waisa jaisa `str` likhta hai.
-3. Jis baat ki value `None` hai, ya jo dono jagah nahi hai, uski aisi line nahi banti. Aisi baatein hon to aakhri line hai `Not known: <facts>. Say that the office will call.`, jisme ye baatein `order` ke kram mein hain, comma aur space se judi hui.
+1. `You answer for <name>.`, hall ke apne `name` ke saath.
+2. `order` ki har baat ke liye, usi kram mein, ek line `- <fact>: <value>`.
+   - Hall ke apne record mein wo baat hai to usi ki value chalegi, `0`, `False` ya `None` bhi. Warna `usual` ki value chalegi, agar wahan hai.
+   - `True` ko `yes` likho, `False` ko `no`, baaki sab waisa jaisa `str` likhta hai.
+3. Jis baat ki value `None` hai (office ne **tay nahi kiya**), ya jo dono jagah nahi hai, uski aisi line nahi banti. Aisi baatein hon to aakhri line hai `Not known: <facts>. Say that the office will call.`, jisme ye baatein `order` ke kram mein hain, comma aur space se judi hui.
 
-Agar `hall_id` `halls` mein nahi hai to `None` return karo: doosre hall ki baatein dene se achha hai koi note na ho. Jo baatein `order` mein nahi hain wo guests ke liye nahi hain, isliye note mein kabhi nahi aati.
+Jo baatein `order` mein nahi hain wo note mein kabhi nahi aati.
+
+**Note ko ek text mein return karo**, ya `None` agar `hall_id` `halls` mein nahi hai.

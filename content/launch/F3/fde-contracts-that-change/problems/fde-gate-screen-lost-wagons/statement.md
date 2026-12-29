@@ -1,4 +1,6 @@
-A cement plant shows incoming wagons on a screen at its gate. The data comes from a freight railway's status feed. The railway is giving three fields new names, one zone at a time, so for some months both kinds of record arrive. Since Monday half of the rows on the screen are empty.
+Read a wagon record whose fields may have their old names or their new ones.
+
+A cement plant shows incoming wagons on a screen at its gate. The railway renames three fields, one zone at a time, so both kinds of record arrive, and half of the rows are empty.
 
 | On the screen | Old name | New name |
 |---|---|---|
@@ -6,12 +8,11 @@ A cement plant shows incoming wagons on a screen at its gate. The data comes fro
 | `late` | `delay_min` | `late_min` |
 | `loaded` | `loaded` | `is_loaded` |
 
-**Write `read_wagon(record)`.** It gets one record of the feed as a dict and returns a dict with four keys: `wagon`, `late`, `loaded` and `old`.
+**Write `read_wagon(record)`.** `record` is one record of the feed, a dict. Its other fields do not matter.
 
-- For each of the three fields take the value under the **new** name. Only if it is not there, take the value under the old name.
-- A value of `null` (`None` in Python) counts as not there. `0` and `false` are real values.
-- If neither name has a value, the field is `None`.
-- Some zones send both names in one record, and the two values may differ. The new name wins.
-- `old` is the list of the old names whose value you used. The plant watches it to see when the old names are no longer needed.
+1. For each field take the value under the **new** name. Only if it is not there, take the one under the old name.
+2. `null` (`None` in Python) counts as not there. `0` and `false` are real values.
+3. If neither name has a value, the field is `None`.
+4. If a record has both names and the values differ, the new name wins.
 
-Other fields in a record do not matter.
+**Return a dict** with `wagon`, `late`, `loaded` and `old`. `old` is the list of the old names whose value you used.

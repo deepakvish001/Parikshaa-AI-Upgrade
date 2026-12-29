@@ -1,20 +1,21 @@
-A freight railway wants to close the old versions of its status feed. Each old version has a sunset date, and all customers got a letter. Last year the railway closed a version on its date because "nobody had called for three weeks". On the first of the month a cement company's billing job, which runs once a month, found the door shut. This time the railway wants to look at the call log.
+Find from a call log who still calls an old API version, and which old versions can be closed.
 
-**Write `closing(log, sunsets, today)`.**
+A railway wants to close old versions of its status feed. Last year it closed one after three quiet weeks, and broke a billing job that runs once a month.
 
-- `log` is a list of dicts with `day`, `caller`, `version` and `calls`. The lines are in no order, and one day of a caller can be on several lines, one from each server.
-- `sunsets` is a dict from each old version to its sunset date. The version may be used **up to and including** that day. Versions that are not in it are not old: leave them out.
-- All days are texts such as `"2027-03-31"`. No line is later than `today`.
+**Write `closing(log, sunsets, today)`.** All days are texts such as `"2027-03-31"`.
 
-**Who still calls?** Judge each pair of a caller and an old version on its own, by the different days on which it called:
+- `log` is a list of dicts with `day`, `caller`, `version` and `calls`, in no order. One day of a caller can be on several lines. No line is later than `today`.
+- `sunsets` is a dict from each old version to its sunset date. The version may be used **up to and including** that day. Leave out versions that are not in it.
 
-- the **usual gap** is the longest number of days between two neighbouring call days; with only one call day it is 30;
-- the **silence** is the number of days from the last call day to `today`;
-- the pair has **stopped** if its silence is more than 7 days **and** more than twice its usual gap. Otherwise it still calls.
+**Who still calls?** Judge each pair of a caller and an old version by the different days on which it called:
 
-Return a dict:
+1. The **usual gap** is the longest number of days between two neighbouring call days; with only one call day it is 30.
+2. The **silence** is the number of days from the last call day to `today`.
+3. The pair has **stopped** if its silence is more than 7 days **and** more than twice its usual gap. Otherwise it still calls.
 
-- `phone`: one dict for each pair that still calls, with `caller`, `version`, `days_left` (from `today` to the sunset date, negative after it) and `calls` (the sum of its calls in the last 30 days, today being one of them). Sort it: fewest `days_left` first, then most `calls`, then `caller`, then `version`, both in alphabetical order.
-- `close`: the versions that can be closed today, in alphabetical order: the sunset date is over **and** nobody still calls.
+**Return a dict:**
 
-Alphabetical means as Python compares texts: `"v10"` comes before `"v2"`.
+- `phone`: one dict for each pair that still calls, with `caller`, `version`, `days_left` (from `today` to the sunset date, negative after it) and `calls` (the sum of its calls in the last 30 days, today being one of them). Sort by fewest `days_left`, then most `calls`, then `caller`, then `version`.
+- `close`: the old versions whose sunset date is over **and** that nobody still calls, in alphabetical order.
+
+Alphabetical, also for `caller` and `version`, means as Python compares texts: `"v10"` comes before `"v2"`.

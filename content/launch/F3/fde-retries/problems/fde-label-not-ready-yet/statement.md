@@ -1,4 +1,6 @@
-A book shop asks the courier for a parcel label. The courier prints it in the background, so the shop's program must ask again and again: "Is it ready?" At first it asked every second, and the courier blocked the shop. Now it must ask less and less often, but the packer should not stand there for nothing either.
+Keep asking the courier for a parcel label, less and less often, until it is ready or your patience ends.
+
+The courier prints the label in the background. A book shop's program asked every second and was blocked, but the packer should not wait for nothing either.
 
 **Write `wait_for_label(courier, first, top, patience)`.** `courier` is given to you:
 
@@ -6,8 +8,11 @@ A book shop asks the courier for a parcel label. The courier prints it in the ba
 - `courier.now()` is the number of seconds since the start.
 - `courier.sleep(s)` waits `s` seconds.
 
-Ask at once, at second 0. `"ready"` and `"failed"` are final: return that word. After any other answer wait, then ask again:
+Rules:
 
-- The first wait is `first` seconds. Every next wait is double the wait before, but never more than `top`.
-- When an answer is **different from the answer before**, things are moving: the next wait is `first` again, and it doubles from there.
-- Never wait past second `patience`. If the next wait would end after it, wait only until exactly `patience`, ask one last time and return that answer, whatever it is. When an ask happens at second `patience`, it is the last one.
+1. Ask at once, at second 0. `"ready"` and `"failed"` are final. After any other answer wait, then ask again.
+2. The first wait is `first` seconds. Every next wait is double the one before, but never more than `top`.
+3. When an answer is **different from the answer before**, the next wait is `first` again, and it doubles from there.
+4. If the next wait would end after second `patience`, wait only until exactly `patience`. An ask at second `patience` is the last one.
+
+**Return the last answer, whatever it is.**
