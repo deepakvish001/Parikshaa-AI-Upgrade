@@ -1,11 +1,13 @@
-Ek chemist ek atom ko trap me rakhkar us par light maarta hai. Atom ke `m` energy levels hain, `1` (sabse neeche) se `m` (sabse upar) tak. Har second me atom ke saath **theek ek** cheez hoti hai:
+**Wo `n` seconds ki histories gino jinme atom energy level `s` se shuru hokar level `e` par khatam hota hai, modulo `998244353`.** Levels `1` (sabse neeche) se `m` (sabse upar) tak hain, aur atom inse bahar nahi jaata.
 
-- wo apne level `i` par **ruka** rehta hai; ye `a_i` alag tareekon se ho sakta hai;
-- wo level `i` se level `i + 1` par **upar** jaata hai; ye `u_i` alag tareekon se ho sakta hai (sirf `i < m` par);
-- wo level `i + 1` se level `i` par **neeche** aata hai; ye `d_i` alag tareekon se ho sakta hai (sirf `i < m` par).
+Har second me **theek ek** cheez hoti hai:
 
-Agar koi number `0` hai, to wo cheez nahi ho sakti. Atom levels `1` se `m` ke bahar kabhi nahi jaata.
+- wo level `i` par **ruka** rehta hai, `a_i` alag tareekon se;
+- wo level `i` se `i + 1` par **upar** jaata hai, `u_i` tareekon se (sirf `i < m`);
+- wo level `i + 1` se `i` par **neeche** aata hai, `d_i` tareekon se (sirf `i < m`).
 
-`n` seconds ki **history** ye list hai ki har second me kya hua aur kis tareeke se. **Theek `n` seconds ki wo histories gino jo level `s` par shuru aur level `e` par khatam hoti hain, modulo `998244353`.** Beech me atom `s` aur `e` par kitni bhi baar jaa sakta hai.
+Number `0` ho to wo cheez nahi ho sakti.
 
-Function `countHistories(n, s, e, stay, up, down)` likho (Python aur C me: `count_histories`) jo ye ginti lautaye.
+**History** ye list hai ki har second me kya hua aur kis tareeke se. Beech me atom `s` aur `e` par kitni bhi baar ja sakta hai.
+
+`countHistories(n, s, e, stay, up, down)` likho (Python aur C me: `count_histories`) jo ye ginti lautaye.

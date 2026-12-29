@@ -1,10 +1,10 @@
-Ek pahaadi sheher me `n` crossings hain, jinke numbers pahaad ke upar se neeche ki taraf hain. `m` one-way roads hain, aur har road neeche jaati hai: road `i` crossing `a_i` se crossing `b_i` tak jaati hai, jahan `a_i < b_i`. Do roads unhi do crossings ko jod sakti hain.
+**Har driver ko jawab do: kya wo abhi khuli roads se `u` se `v` ja sakta hai?** `n` crossings pahaad ke upar se neeche number hain. `m` one-way roads hain; road `i` `a_i` se `b_i` jaati hai, `a_i < b_i`. Do roads same crossings jod sakti hain. Shuru me sab khuli.
 
-Din ki shuruaat me saari roads khuli hain. Phir traffic desk par ek ke baad ek `q` calls aati hain:
+`q` calls:
 
-- `1 e`: road `e` badalti hai. Khuli thi to ab band hai. Band thi to ab khuli hai.
-- `2 u v`: crossing `u` par khada driver poochta hai ki kya wo abhi crossing `v` tak ja sakta hai, sirf un roads se jo is waqt khuli hain.
+- `1 e`: road `e` khuli se band ya band se khuli.
+- `2 u v`: sawaal, is waqt ke baare me.
 
-**Har driver ko jawab do.** Jo driver pehle se `v` par hai (yaani `u = v`) use hamesha `YES` milta hai.
+`u = v` ho to jawab hamesha `YES`.
 
-Function `canDrive(n, roads, calls)` likho (Python aur C me: `can_drive`) jo jawab kram se lautaye.
+`canDrive(n, roads, calls)` likho (Python aur C me: `can_drive`) jo kram se jawab lautaye.

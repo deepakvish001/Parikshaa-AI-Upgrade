@@ -1,7 +1,7 @@
-Chess club farsh par `n` spots aur unke beech `m` arrows banata hai. Ek red pyaada aur ek blue pyaada spots par khade hain. Dono ek hi spot par bhi ho sakte hain, aur ek doosre ko kabhi nahi rokte.
+**Directed graph par do pawns ki har shuruaat ke liye pata karo kaun jeetta hai, aur wins, losses, draws gino.** `n` spots aur `m` arrows hain. Ek red aur ek blue pawn spots par hain. Dono ek spot par ho sakte hain aur ek doosre ko rokte nahi.
 
-Do khiladi baari baari khelte hain. Ek baari me khiladi do me se **ek** pyaada chunta hai aur use uske spot se nikalne wale ek arrow par chalata hai. Jo koi bhi pyaada nahi chala sakta wo haarta hai. Arrows gol ghoom sakte hain, to game hamesha chal sakta hai. Tab wo draw hai. Har khiladi jeetna chahta hai, aur jeet na ho sake to draw chahta hai.
+Do khiladi baari baari khelte hain. Ek chaal me do me se **ek** pawn uske spot se nikalne wale arrow par chalta hai. Jo koi pawn nahi chala sakta wo haarta hai. Arrows loop bana sakte hain, to game hamesha chal sakta hai; wo draw hai. Har khiladi jeetna chahta hai, nahi to draw.
 
-Shuru me do pyaade rakhne ke `n · n` tareeke hain: ek spot red ke liye aur ek spot blue ke liye. **Gino ki kitne tareekon me pehla khiladi jeetta hai, kitne me doosra khiladi jeetta hai, aur kitne me game draw hota hai**, jab dono sabse achha khelte hain.
+Shuruaat ke `n · n` tareeke hain: ek spot red ka, ek blue ka. **Gino ki kitni shuruaaton me pehla khiladi jeetta hai, kitni me doosra, aur kitni draw hain**, jab dono best khelein.
 
-Function `countStarts(n, m, a, b)` likho (Python aur C me: `count_starts`), jahan arrow `i` `a[i]` se `b[i]` tak jaata hai. Ye teeno ginti isi kram me lautata hai.
+`countStarts(n, m, a, b)` likho (Python aur C me: `count_starts`), jahan arrow `i` `a[i]` se `b[i]` tak jaata hai. Ye teeno ginti isi kram me lautata hai.

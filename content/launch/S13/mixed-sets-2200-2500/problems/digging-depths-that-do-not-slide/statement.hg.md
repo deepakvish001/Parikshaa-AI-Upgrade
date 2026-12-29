@@ -1,7 +1,5 @@
-Registan me khazane ka ek maidaan `R` rows aur `C` columns ke squares ki table hai. Har square me explorers ek depth `d` tak khodte hain, jo `0` se `K` tak ka whole number hai. Ek square ko depth `d` tak khodne se `g_d` coins milte hain, aur har square ki apni list `g_1, ..., g_K` hai. Value negative bhi ho sakti hai, kyunki khodne me paisa lagta hai. Depth `0` se `0` coins milte hain.
+**`R` × `C` grid ke har square ki depth aise chuno ki khodne ke coins minus payments sabse bada ho, aur wo number lautao.** Har depth `d` `0` se `K` tak ka whole number hai. Square ko depth `d` tak khodne se `g_d` coins milte hain; har square ki apni list `g_1, ..., g_K` hai. Values negative ho sakti hain. Depth `0` se `0` coins.
 
-Jab do padosi saath me gehre hon to ret khiskti hai. Har do squares ke liye jinki ek side common hai, depths `a` aur `b` ke saath: agar `a + b > T` hai, to explorers `T` se upar `a + b` ki **har** unit ke liye `P` coins bharte hain. Yaani wo `P · (a + b - T)` coins bharte hain. Agar `a + b ≤ T` hai, to kuch nahi bharte.
+Side share karne wale har do squares ke liye, depths `a` aur `b`: agar `a + b > T`, to `P · (a + b - T)` coins bharo, yaani `T` se upar **har** unit ke `P`. `a + b ≤ T` ho to kuch nahi.
 
-**Har square ke liye ek depth aise chuno ki khodne ke coins minus saare payments jitna ho sake utna bada ho.** Ye sabse bada number batao.
-
-Function `bestDig(R, C, K, T, P, gain)` likho (Python aur C me: `best_dig`) jo ise lautaye.
+`bestDig(R, C, K, T, P, gain)` likho (Python aur C me: `best_dig`) jo ise lautaye.

@@ -1,11 +1,9 @@
-A toy maker sells a row of letter tiles. Every tile can show each of the first `k` small letters of the alphabet. The row now shows the string `s`.
+**Count the different strings a row of letter tiles can show, `s` itself included, modulo `998244353`.** Every tile can show each of the first `k` small letters.
 
-A child plays with the row. In one move the child picks a tile that is not at an end of the row and whose **left and right neighbours show the same letter**. Then this tile may be changed to any of the `k` letters. The letter of the neighbours is allowed too.
+In one move you pick a tile that is not at an end and whose **left and right neighbours show the same letter**. That tile may change to any of the `k` letters, including the neighbours' letter.
 
-For example, in `cat` nothing can be changed. In `cac` with `k = 3` the middle tile can become `a`, `b` or `c`.
+For example, in `cat` nothing can change. In `cac` with `k = 3` the middle tile can become `a`, `b` or `c`.
 
-The child can make as many moves as it likes, also none.
+Any number of moves may be made, also none.
 
-**Find how many different strings the row can show**, `s` itself included, modulo `998244353`.
-
-Write the function `countRows(k, s)` (in Python and C: `count_rows`) that returns this number for one row.
+Write `countRows(k, s)` (in Python and C: `count_rows`) that returns this number for one row.

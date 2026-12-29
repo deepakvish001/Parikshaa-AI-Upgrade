@@ -1,7 +1,7 @@
-Ek seedha cave path `n` metre lamba hai, aur uski deewaron par 12 tak kinds ke crystals dikhte hain, number `0` se `11`. Number `crystal[i]` batata hai ki metre `i` par kaun se kinds dikhte hain: ye wahan dikhne wale saare kinds `c` ke `2^c` ka jod hai. To `crystal[i] = 5` matlab kinds `0` aur `2`, aur `crystal[i] = 0` matlab khaali deewar.
+**Path ko aise stages me kaato ki stage numbers kabhi na ghatein, aur tea stalls ki sabse badi kamai batao.** Path `n` metre ka hai, 12 tak crystal kinds, `0` se `11`. `crystal[i]` metre `i` par dikhne wale kinds `c` ke `2^c` ka sum hai: `crystal[i] = 5` yaani kinds `0` aur `2`, `crystal[i] = 0` yaani khaali deewar.
 
-Guide path ko **stages** me kaat-ta hai. Har stage ek ya zyada lagataar metres ka hai, aur har metre theek ek stage me hai. **Stage ka number** un saare kinds `c` ke `2^c` ka jod hai jo stage ke kam se kam ek metre par dikhte hain. Guide ka vaada hai ki tour kabhi feeka nahi hoga: **andar jaate hue kisi stage ka number apne se pehle wale stage ke number se chhota nahi hona chahiye.** Barabar numbers theek hain.
+Har **stage** ek ya zyada lagataar metre, aur har metre theek ek me. **Stage ka number** uske kam se kam ek metre par dikhne wale saare kinds ke `2^c` ka sum. **Koi stage number pichhle se chhota nahi** (barabar chalega).
 
-Har stage ke ant me visitors chai peete hain. Agar stage metre `i` par khatam hota hai, to wahan ka stall `sale[i]` kamata hai. Aakhri stage metre `n` par khatam hota hai. **Tea stalls ki sabse badi total kamai nikaalo.** Ek hi stage hamesha allowed hai, to tour hamesha hota hai.
+Metre `i` par khatam stage `sale[i]` kamata hai; aakhri `n` par khatam. Ek hi stage hamesha allowed.
 
-Function `bestTour(n, crystal, sale)` likho (Python aur C me: `best_tour`) jo ye total lautaye.
+`bestTour(n, crystal, sale)` likho (Python aur C me: `best_tour`) jo ye total lautaye.

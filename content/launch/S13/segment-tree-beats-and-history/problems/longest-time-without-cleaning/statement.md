@@ -1,20 +1,16 @@
-A metro line in Hyderabad has `n` stations in a row. A cleaning team washes the platforms. At minute `0` all platforms have just been washed.
+**For each question, find the sum of the records of stations `l` to `r` at minute `t`.** `n` stations stand in a row. At minute `0` all platforms have just been washed. Station `i` has an old record `d_i`, one digit `0` to `9`.
 
-For each station the office keeps a **record**: the longest time, in minutes, that the platform has ever gone without a wash. For station `i` the record from the years before minute `0` is `d_i`, one digit from `0` to `9`.
+There are `q` events in time order:
 
-There are `q` events, in the order of time:
+- `1 t l r`: at minute `t` the platforms `l` to `r` are washed.
+- `2 t l r`: a question at minute `t`.
 
-- `1 t l r`: at minute `t`, the platforms of all stations from `l` to `r` are washed.
-- `2 t l r`: a question at minute `t` about the stations `l` to `r`.
+A record at minute `t` is the largest of:
 
-The record of a station at minute `t` is the largest of these:
+- `d_i`;
+- every pause between consecutive washes (the wash at minute `0` counts);
+- the running pause, from the last wash to `t`.
 
-- `d_i`,
-- every pause between two washes that follow each other (the wash at minute `0` counts as the first one),
-- the pause that is still running: the time from the last wash up to minute `t`.
+So a record can be growing without any event.
 
-So a record may be growing at the moment when a question is asked, minute by minute, without any event.
-
-**For each question, find the sum of the records of the stations `l` to `r` at minute `t`.**
-
-Write the function `drySpells(old, events)` (in Python and C: `dry_spells`) that returns the answers in the order of the questions.
+Write `drySpells(old, events)` (in Python and C: `dry_spells`) that returns the answers in order.

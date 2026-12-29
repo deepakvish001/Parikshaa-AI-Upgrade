@@ -1,14 +1,12 @@
-Nagpur ki ek lambi road par ek line me `n` signals hain. Har signal red (`R`), green (`G`) ya yellow (`Y`) dikhata hai. Minute `0` par unki lights di gayi hain.
+**Har sawaal ke liye minute `0` se `t` tak ke time par `l..r` ki green waves ki ginti jodo.** `n` signals red (`R`), green (`G`) ya yellow (`Y`) dikhate hain, minute `0` par diye gaye.
 
-Signal apne aap nahi badalta. Use sirf control room ghuma sakta hai. Ek **step** light ko is order me badalta hai: red se green, green se yellow, yellow se red.
+Ek **step**: red se green, green se yellow, yellow se red. `q` events time order me:
 
-`q` events hain, time ke order me:
+- `1 t l r k`: minute `t` par signals `l` se `r` ek saath `k` steps lete hain.
+- `2 t l r`: sawaal.
 
-- `1 t l r k`: minute `t` par `l` se `r` tak ka har signal ek saath `k` steps leta hai.
-- `2 t l r`: signals `l` se `r` ke baare me ek sawaal.
+**Green wave** paas-paas ke green signals ka group hai jo `l..r` ke andar aur lamba na ho sake; bahar ke signals ka role nahi.
 
-Sawaal ke sirf signals `l` se `r` ko dekho. **Green wave** paas-paas ke green signals ka wo group hai jise `l..r` ke andar aur lamba nahi kar sakte. `l..r` ke bahar ke signals ka koi role nahi, chahe wo bhi green hon.
+3 waves 5 minute tak rahein to 15. Minute `t` ka turn `t` se aage lagta hai, to ek minute ke events ke beech koi time nahi.
 
-**Har sawaal ke liye minute `0` se minute `t` tak ke time par `l..r` ki green waves ki ginti jodo.** Agar 5 minute tak 3 waves hain, to isse 15 milta hai. Minute `t` ka turn lights ko minute `t` se aage badalta hai, isliye ek hi minute ke events ke beech koi time nahi hota.
-
-Function `greenWaves(lights, events)` likho (Python aur C me: `green_waves`) jo jawab sawaalon ke order me lautaye.
+`greenWaves(lights, events)` likho (Python aur C me: `green_waves`) jo order me jawab lautaye.

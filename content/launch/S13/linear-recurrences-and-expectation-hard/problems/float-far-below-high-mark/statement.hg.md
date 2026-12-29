@@ -1,12 +1,14 @@
-Liquid ke ek lambe column me kaanch ka ek float chalta hai. Column par neeche se upar tak marks `0, 1, ..., n` hain. Har minute float ek mark chalta hai: mark `i` se wo `u[i] / (u[i] + v[i])` probability se upar `i + 1` par jaata hai, warna neeche `i - 1` par.
+**Har start `s = d, d + 1, ..., n - 1` ke liye alarm tak ke expected minutes batao, modulo `998244353`.**
 
-Ek chhoti ring **high mark** dikhati hai, yaani ab tak float jis sabse oonche mark par pahuncha hai. Float jab ring se upar jaata hai to use upar dhakelta hai, aur ring kabhi neeche nahi aati. Alarm bajta hai aur experiment khatam hota hai
+Float marks `0, 1, ..., n` par chalta hai. Har minute ek mark: mark `i` se `u[i] / (u[i] + v[i])` probability se upar `i + 1`, warna neeche `i - 1`.
+
+**High mark** ab tak ka sabse ooncha mark hai; wo kabhi neeche nahi aata. Alarm bajta hai aur experiment khatam
 
 - jab float high mark se theek `d` marks neeche ho, ya
-- jab float mark `n` par pahunch jaaye.
+- jab float mark `n` par pahunche.
 
-Shuru me float mark `s` par hai, aur high mark bhi `s` hai.
+Shuru me float `s` par hai, aur high mark bhi `s`.
 
-**Har start `s = d, d + 1, ..., n - 1` ke liye alarm tak minutes ki expected ginti batao, modulo `998244353`.** Expected value lowest terms me ek fraction `X/Y` hai; `X · Y^(-1) mod 998244353` print karo, jahan `Y^(-1)`, `Y` ka inverse hai modulo `998244353`. Saare tests me ye inverse hota hai.
+Expected value `X/Y` (lowest terms) ke liye `X · Y^(-1) mod 998244353` print karo, jahan `Y^(-1)`, `Y` ka inverse modulo `998244353` hai. Saare tests me ye hota hai.
 
-Function `minutesUntilAlarm(n, d, up, down)` likho (Python aur C me: `minutes_until_alarm`) jo ye `n - d` numbers lautaye.
+`minutesUntilAlarm(n, d, up, down)` likho (Python aur C me: `minutes_until_alarm`) jo ye `n - d` numbers lautaye.

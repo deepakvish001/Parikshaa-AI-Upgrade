@@ -1,9 +1,11 @@
-Ek crystal ek **seed** atom se badhta hai. Baaki har atom apne se pehle aaye theek ek atom se juda hota hai, jo uska **holder** hai. Ek hi holder se jude atoms left se right ek tay kram me saath saath khade hote hain.
+**Har sawaal `n, k, r` ke liye theek `n` atoms aur theek `k` tips wale alag crystals gino, modulo `998244353`.**
 
-Jo atom kisi aur atom ko nahi pakadta, wo **tip** hai. Chemistry ki wajah se **koi atom theek `r` atoms nahi pakad sakta**. Baaki har ginti allowed hai, `r` se badi bhi.
+Crystal ek **seed** atom se badhta hai. Baaki har atom theek ek purane atom se juda hai, jo uska **holder** hai. Ek holder ke atoms left se right tay kram me hote hain.
 
-Saare atoms ek jaise dikhte hain, aur atom kab aaya isse fark nahi padta. Do crystals ek hi hain agar unke seeds barabar ginti ke atoms pakadte hain, aur pehle pakde atom se ugne wale hisse ek jaise hain, doosre wale ek jaise hain, aur aage bhi aise hi.
+- **Tip** wo atom hai jo kisi ko nahi pakadta. Akela seed bhi tip hai.
+- **Koi atom theek `r` atoms nahi pakad sakta.** Baaki har ginti allowed hai, `r` se badi bhi.
+- Saare atoms ek jaise dikhte hain, aur kab aaye isse fark nahi. Seed bhi atom gina jaata hai.
 
-**Har sawaal `n, k, r` ke liye theek `n` atoms aur theek `k` tips wale alag crystals gino, modulo `998244353`.** Seed bhi ek atom hai, aur akela khada seed ek tip hai.
+Do crystals same hain agar seeds barabar atoms pakadte hain, pehle atom se ugne wale hisse same hain, doosre wale same hain, aur aage bhi.
 
-Function `countCrystals(questions)` likho (Python aur C me: `count_crystals`) jo har sawaal ka jawab lautaye.
+`countCrystals(questions)` likho (Python aur C me: `count_crystals`) jo har jawab lautaye.

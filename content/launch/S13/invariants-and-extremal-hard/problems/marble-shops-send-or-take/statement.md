@@ -1,12 +1,10 @@
-There are `n` toy shops in a town. Shop `1` is the oldest, and every other shop `i` was opened by one older shop `p_i`. Two shops are **neighbours** when one of them opened the other.
+**Find the smallest total cost of moves after which every shop has exactly the marbles it wants, or `-1`.** There are `n` shops in a tree. Shop `1` is the root, and every other shop `i` has an older parent `p_i`. A parent and child are **neighbours**.
 
-Shop `i` has `have_i` marbles now and wants exactly `want_i` marbles. In one move you pick one shop `v` and do one of these:
+Shop `i` has `have_i` marbles and wants `want_i`. One move picks a shop `v` and either:
 
-- shop `v` **sends** 1 marble to each of its neighbours, or
-- shop `v` **takes** 1 marble from each of its neighbours.
+- `v` **sends** 1 marble to each neighbour, or
+- `v` **takes** 1 marble from each neighbour.
 
-A shop may owe marbles on the way, so its count may go below zero for a while. Each move at shop `v` costs `cost_v` rupees, for a send and for a take.
+A count may go below zero for a while. Each move at shop `v`, send or take, costs `cost_v` rupees.
 
-**Find the smallest total cost after which every shop has exactly the marbles it wants.** If this can never happen, the answer is `-1`.
-
-Write the function `cheapestMoves(n, p, have, want, cost)` (in Python and C: `cheapest_moves`) that returns the answer.
+Write `cheapestMoves(n, p, have, want, cost)` (in Python and C: `cheapest_moves`) that returns the answer.

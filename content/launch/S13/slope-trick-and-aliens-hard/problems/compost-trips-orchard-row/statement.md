@@ -1,9 +1,9 @@
-`n` mango trees stand in one row. Tree `i` needs exactly `a[i]` baskets of compost.
+**For each question, find the least total loss using at most `k[j]` trips.** `n` trees stand in a row; tree `i` needs exactly `a[i]` baskets of compost.
 
-Budhram brings compost with a cart. On one trip he picks a first tree and a last tree (they may be the same tree), and leaves **exactly one basket at every tree from the first to the last**. He cannot skip a tree in between. Different trips may cover the same trees.
+One trip picks a first and last tree (possibly the same) and leaves **exactly one basket at every tree from the first to the last**, skipping none. Trips may overlap.
 
-A tree that gets too little or too much is harmed: every missing basket and every extra basket at tree `i` costs the orchard `w[i]` rupees.
+Every missing or extra basket at tree `i` costs `w[i]` rupees.
 
-The owner has `q` questions. In question `j` Budhram may make **at most** `k[j]` trips. **For every question find the least total loss in rupees.** The questions are independent: each one starts with no compost at any tree.
+The `q` questions are independent; each starts with no compost.
 
-Write the function `leastLosses(n, a, w, k)` (in Python and C: `least_losses`) that gives the answers in the order of the questions.
+Write `leastLosses(n, a, w, k)` (in Python and C: `least_losses`) that gives the answers in order.

@@ -1,11 +1,9 @@
-Muzaffarpur ke paas ek shahad farm taaze chhatte ke tukde bechta hai. Season me `n` din hain.
+**`n` dino me taaze chhatte ke tukde bechkar sabse badi kul kamai nikaalo.**
 
-- Din `i` ki subah farm `a_i` tukde kaat-ta hai.
-- Din `i` par kata tukda dino `i, i + 1, ..., i + D` par bik sakta hai. Uske baad wo taaza nahi rehta aur phenk diya jaata hai. Number `D` saare tukdon ke liye ek hi hai.
-- Din `j` par dukaan **zyada se zyada** `u_j` tukde khareedti hai, aur har ek ke `p_j` rupaye deti hai.
+- Din `i` ki subah `a_i` tukde kat-te hain.
+- Din `i` ka kata tukda dino `i, i + 1, ..., i + D` par bik sakta hai. Uske baad phenk diya jaata hai. `D` saare tukdon ke liye ek hi hai.
+- Din `j` par dukaan **zyada se zyada** `u_j` tukde `p_j` rupaye har ek me khareedti hai.
 
-Farm ko saare numbers season se pehle pata hain. Wo dukaan ki chahat se kam tukde bech sakta hai, aur tukde phenk bhi sakta hai.
+Saare numbers pehle se pata hain. Dukaan ki chahat se kam bech sakte ho, aur tukde phenk bhi sakte ho.
 
-**Season ki sabse badi kul kamaai batao.**
-
-Function `bestIncome(n, D, a, u, p)` likho (Python aur C me: `best_income`) jo ye number lautaye.
+`bestIncome(n, D, a, u, p)` likho (Python aur C me: `best_income`) jo ye number lautaye.

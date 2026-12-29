@@ -1,9 +1,7 @@
-Desert explorers find their way by `K` stars. Each of `n` explorers kept a diary, and every page of a diary shows exactly one star. Diary `i` has `x_ij` pages that show star `j`. All pages are different things, even if they show the same star.
+**Count the ways to choose `n - 1` threads so that all diaries hang together, modulo `1000000007`.** There are `n` diaries and `K` stars. Every page shows one star, and diary `i` has `x_ij` pages showing star `j`. All pages are different things.
 
-A museum ties the diaries together with threads. One thread joins two pages that show the **same star** and lie in two **different diaries**. A page may hold any number of threads, but the same two pages are never joined twice.
+A thread joins two pages that show the **same star** and lie in **different diaries**. A page may hold any number of threads, but the same two pages are never joined twice.
 
-The museum uses exactly `n - 1` threads. Afterwards all the diaries must hold together: whichever diary you lift, all others hang on it, directly or through other diaries. Pages of one diary always hold together.
+After placing exactly `n - 1` threads, lifting any diary must lift all others, directly or through other diaries. Pages of one diary always hold together. Two ways differ if some pair of pages is joined in one and not the other.
 
-**Count the ways to choose the `n - 1` threads, modulo `1000000007`.** Two ways are different if some pair of pages is joined in one and not in the other.
-
-Write the function `bindings(n, K, x)` (in Python and C: `bindings`) that returns this number.
+Write `bindings(n, K, x)` (in Python and C: `bindings`) that returns this number.

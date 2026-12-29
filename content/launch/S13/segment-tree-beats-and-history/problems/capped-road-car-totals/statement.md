@@ -1,13 +1,13 @@
-Ring Road in Indore has `n` stretches in a row. At minute `0`, `f_i` cars pass over stretch `i` every minute. This number is the **flow** of the stretch.
+**For every type `3` event, find the sum over stretches `l` to `r` of cars that passed from minute `0` to minute `t`.** A road has `n` stretches. `f_i` cars per minute pass stretch `i` at first; this is its **flow**.
 
-The road is made of `k` localities with `g` stretches each, one after another, so `n = k · g`. At minute `0` all stretches of one locality have the same flow. The code around your function already builds the full list.
+The road has `k` localities of `g` stretches each, so `n = k · g`. At first all stretches of a locality have the same flow; the surrounding code builds the full list.
 
-Then `q` events happen. Each has its minute `t`, and the minutes never go down from one event to the next. A change made at minute `t` works from that moment on.
+There are `q` events, minutes never decreasing:
 
-- `1 t l r x`: police **cap** the stretches from `l` to `r`. Every flow above `x` drops to `x`. The other flows stay as they are.
-- `2 t l r v`: a side road closes, and the flow of every stretch from `l` to `r` grows by `v`. A cap is not a lasting rule: the flow may now go above an earlier cap.
-- `3 t l r`: for each stretch from `l` to `r`, take the number of cars that passed over it from minute `0` to minute `t`. The mayor wants the sum of these numbers.
+- `1 t l r x`: **cap**: every flow above `x` from `l` to `r` drops to `x`.
+- `2 t l r v`: every flow from `l` to `r` grows by `v`, possibly above an earlier cap.
+- `3 t l r`: the question.
 
-**Answer every event of type 3.** A stretch with flow `f` for `d` minutes is passed by exactly `f · d` cars.
+A change works from minute `t` on. Flow `f` for `d` minutes passes exactly `f · d` cars.
 
-Write the function `carTotals(n, flow, events)` (in Python and C: `car_totals`) that returns the answers in order.
+Write `carTotals(n, flow, events)` (in Python and C: `car_totals`) that returns the answers in order.

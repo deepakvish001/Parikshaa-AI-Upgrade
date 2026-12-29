@@ -1,7 +1,7 @@
-Ek mine ke bottom par `n` pathar ek line me hain, aur pathar `i` ki hardness `h[i]` hai. `S` taakat wali machine ek pathar ko tabhi tod sakti hai jab pathar ki hardness zyada se zyada `S` ho. Hardness `x` ka pathar todne ke baad uski taakat `S` se badhkar `S + x` ho jaati hai.
+**`q` tests `(l, r)` me se har ek ke liye wo sabse kam whole starting taakat batao jisse rocks `l, l+1, ..., r` sab toot sakein.** `n` rocks ek line me hain, rock `i` ki hardness `h[i]`.
 
-Ek test `(l, r)` me sirf pathar `l, l+1, ..., r` hote hain. Machine ko un sabko ek ke baad ek todna hai, aur operator **koi bhi order** chun sakta hai. Har pathar ek hi baar toda jaata hai.
+`S` taakat wali machine rock tabhi todti hai jab hardness zyada se zyada `S` ho. Hardness `x` todne ke baad taakat `S + x` ho jaati hai.
 
-**`q` tests me se har ek ke liye shuru ki sabse kam taakat batao jisse test ke saare pathar tod sakein.** Shuru ki taakat ek whole number hai. Tests ek doosre par asar nahi daalte: har test me saare pathar apni jagah par hote hain.
+Test ke saare rocks ek-ek baar todne hain, **kisi bhi order** me jo tum chuno. Tests independent hain.
 
-Function `leastStart(h, tests)` likho (Python aur C me: `least_start`) jo saare jawab order me lautaye.
+`leastStart(h, tests)` likho (Python aur C me: `least_start`) jo order me jawab lautaye.

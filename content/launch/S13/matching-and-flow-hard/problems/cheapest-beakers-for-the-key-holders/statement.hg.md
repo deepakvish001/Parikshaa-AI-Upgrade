@@ -1,7 +1,5 @@
-Chemistry department me beakers ki `m` taala-band almaariyan (cupboards) hain. Cupboard `j` me `s[j]` beakers hain. Practical exam se pehle department aur beakers khareed kar cupboards me rakh sakta hai. Cupboard `j` me ek aur beaker `p[j]` rupaye ka padta hai. Har cupboard ka daam alag hai, kyunki har ek me apne size ke beakers hain. Kisi bhi cupboard ke liye kitne bhi beakers khareede ja sakte hain.
+**Kam se kam kitne rupaye kharch karke har chemist ko uske saare beakers mil sakte hain, batao.** `m` locked cupboards hain; cupboard `j` me `s[j]` beakers. Kisi bhi cupboard ke liye kitne bhi extra beakers khareed sakte ho, cupboard `j` me `p[j]` rupaye har ek. Har cupboard ka price alag hai.
 
-`k` chemists hain. Chemist `i` ko `q[i]` beakers chahiye, aur uske paas kuch cupboards ki chaabiyan hain. Chemist ke beakers un cupboards me se kisi se bhi, kaise bhi mila kar aa sakte hain jinhe wo khol sakta hai. Ek beaker sirf ek chemist ke kaam aata hai.
+`k` chemists hain. Chemist `i` ko `q[i]` beakers chahiye aur uske paas kuch cupboards ki keys hain. Ye beakers un cupboards me se kisi se bhi, kaise bhi mila kar aa sakte hain. Ek beaker sirf ek chemist use karta hai.
 
-**Sabse kam rupaye batao jinhe kharch karke har chemist ko uske saare beakers mil jaayein.**
-
-Function `cheapestBeakers(stock, price, keys, need)` likho (Python aur C me: `cheapest_beakers`) jo ye number lautaye.
+`cheapestBeakers(stock, price, keys, need)` likho (Python aur C me: `cheapest_beakers`) jo ye number lautaye.

@@ -1,7 +1,9 @@
-Raw honey is kept in a warm room before it is packed. Today `n` batches pass through the room one after another. Batch `i` is best at temperature `best[i]`; every degree above or below it spoils honey worth `weight[i]` rupees.
+**Choose an integer temperature from `1` to `10^6` for every batch so that the total loss is smallest, and print the loss and the temperatures.** `n` batches pass through a warm room one after another.
 
-The room can start at any temperature for the first batch at no cost. Between batch `i` and batch `i+1` the room can be made warmer or cooler, and each degree of change costs `change[i]` rupees.
+- Batch `i` is best at `best[i]`; every degree above or below costs `weight[i]` rupees.
+- The first temperature is free to choose.
+- Between batch `i` and `i+1`, each degree of change costs `change[i]` rupees.
 
-**Choose an integer temperature from `1` to `10^6` for every batch so that the total loss is the smallest.** Print this loss and the temperatures. If several plans have the smallest loss, any of them is accepted.
+Any plan with the smallest loss is accepted.
 
-Write the function `heatPlan(n, best, weight, change)` (in Python and C: `heat_plan`) that returns the `n` temperatures.
+Write `heatPlan(n, best, weight, change)` (in Python and C: `heat_plan`) that returns the `n` temperatures.

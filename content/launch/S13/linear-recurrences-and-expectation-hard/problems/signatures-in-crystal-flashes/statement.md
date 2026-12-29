@@ -1,9 +1,11 @@
-A crystal flashes once a second. Every flash has one of `c` colours, each with probability `1/c`, whatever came before. The colours are written as the first `c` small letters, so the flashes make a growing row of letters.
+**Find the expected number of random letters until at least `r` different signatures have been seen, modulo `998244353`.**
 
-A chemist has `k` different **signatures**. A signature is a word of these letters. It is **seen** as soon as it stands somewhere in the row as a block of neighbouring letters. One flash can finish several signatures at once, and a signature may lie inside another one.
+Every second one letter appears: one of the first `c` small letters, each with probability `1/c`, independent of the past. So the letters make a growing row.
 
-She switches the crystal off as soon as **at least `r` different signatures** have been seen.
+You have `k` different **signatures**, words of these letters. A signature is **seen** once it stands in the row as a block of neighbouring letters. One letter can finish several at once, and a signature may lie inside another.
 
-**Find the expected number of flashes until then, modulo `998244353`.** The expected value is a fraction `X/Y` in lowest terms; print `X · Y^(-1) mod 998244353`, where `Y^(-1)` is the inverse of `Y` modulo `998244353`. In all tests this inverse exists.
+It stops as soon as **at least `r` different signatures** are seen.
 
-Write the function `expectedFlashes(c, r, words)` (in Python and C: `expected_flashes`) that returns this number.
+For an expected value `X/Y` in lowest terms print `X · Y^(-1) mod 998244353`, where `Y^(-1)` is the inverse of `Y` modulo `998244353`. In all tests it exists.
+
+Write `expectedFlashes(c, r, words)` (in Python and C: `expected_flashes`) that returns this number.

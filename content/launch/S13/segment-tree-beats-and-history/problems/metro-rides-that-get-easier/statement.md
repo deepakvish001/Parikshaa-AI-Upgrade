@@ -1,12 +1,10 @@
-A metro line in Kolkata has `n` stations in a row. At station `i` there are `c_i` people on the platform.
+**For each question `l r`, count the easy rides with `l ≤ a < b ≤ r`.** `n` stations stand in a row, station `i` with `c_i` people.
 
-A ride goes from a station `a` to a later station `b` (`a < b`) and passes all stations between them. Meena calls the ride `a → b` **easy** if both of these hold:
+A ride `a → b` (`a < b`) is **easy** if both hold:
 
-- No station from `a` to `b` has more people than station `a`.
-- No station from `a` to `b` has fewer people than station `b`.
+- no station from `a` to `b` has more people than station `a`;
+- no station from `a` to `b` has fewer people than station `b`.
 
-So she starts at the worst crowd of the ride and ends at the best one. Equal numbers are allowed: another station on the way may have as many people as `a`, or as few as `b`.
+Equal numbers are allowed: another station on the way may have as many as `a`, or as few as `b`.
 
-There are `q` questions. **For a question `l r`, count the easy rides that stay inside the stations `l` to `r`, that is, with `l ≤ a < b ≤ r`.**
-
-Write the function `easyRides(crowd, questions)` (in Python and C: `easy_rides`) that returns the answers in the order of the questions.
+Write `easyRides(crowd, questions)` (in Python and C: `easy_rides`) that returns the answers in order of the `q` questions.
