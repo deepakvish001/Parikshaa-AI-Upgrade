@@ -1,4 +1,4 @@
-`n` kabaddi players hostel ke aangan me ek line me khade hain, aur player `i` ki height `h[i]` hai. Warden unme se kisi bhi group ko rukne ko keh sakta hai; baaki chale jaate hain aur group apna kram rakhta hai. Khali group ko milakar `2^n` groups mumkin hain.
+`n` players ek line me khade hain, aur player `i` ki height `h[i]` hai. Inme se koi bhi group lo; baaki chale jaate hain aur group apna order rakhta hai. Khali group ko milakar `2^n` groups mumkin hain.
 
 Ek camera line ko left end se dekhta hai aur doosra right end se. Camera group ke kisi player ko tab dekhta hai jab **us camera aur player ke beech khada group ka har player usse strictly chhota** ho.
 
