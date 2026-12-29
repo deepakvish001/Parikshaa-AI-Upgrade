@@ -151,7 +151,7 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 **K: Code Studio aur graders** ([learn/CODE-STUDIO.md](learn/CODE-STUDIO.md) §9)
 - [ ] LV-K1 Studio core (E0): CodeMirror editor, files/tabs, E0 shell (xterm.js), tests panel, checkpoints, autosave, command palette
 - [ ] LV-K2 Web preview: esbuild-wasm, npm mirror (Verdaccio), alag-domain sandboxed iframe; graders `dom` (Playwright), `a11y`, `visual`
-- [ ] LV-K3 Python/DS notebook (Pyodide) + graders `dataframe`, `notebook`
+- [ ] LV-K3 Python/DS notebook (Pyodide) + graders `dataframe`, `notebook` → plan [learn/DATA-LABS.md](learn/DATA-LABS.md) (tracker row 196, owner ki haan baaki)
 - [ ] LV-K4 SQL in Studio (sql.js + PGlite) + `sql` grader v2 (kai datasets)
 - [ ] LV-K5 Guided lab engine (package, steps, checks, hints, explain, solution patch) + author mode ("starter fail, solution pass")
 - [ ] LV-K6 `http` grader (Node/Java/Go servers) + FerretDB
@@ -1191,6 +1191,7 @@ par ja sakta hai.
 
 ## 7. Log (naya upar)
 
+- 29 Dec 2026 (row 196, `session_01MiRzQ5D2TKdat2smiV5jbj`, branch `deepakvish001/wizardly-fermi-omu7l0`): owner ne DataWars ke screenshots dekar poochha ki aise lab ban sakte hain kya. Sirf plan: [learn/DATA-LABS.md](learn/DATA-LABS.md), DL0–DL5; Python browser ke band frame me chala kar dekha. Code nahi likha; agla kadam owner ki haan, phir DL0 mock.
 - 29 Dec 2026 (row 195, `session_01MiRzQ74y57BWrs7xiQ95iq`, branch `deepakvish001/admiring-euler-472dpv`, draft [#220](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/220)): owner ne FDE (forward deployed engineer) ka poora course maanga, "sab complete ... FDE Problem tab add karke". 14 stage, 63 chapter, 600 sawaal, choutha problem page, "FDE 100" sheet (migration `0131`): [learn/FDE-PLAN.md](learn/FDE-PLAN.md). **Agla:** owner ki haan par merge, phir staging (§5 wahin). Session bina haan ke merge ya import nahi karta.
 - 29 Dec 2026, shaam (rows 186–190, wahi coordinator): **[#221](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/221) aur [#223](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/223) merge, staging par live.** 8,588 sawaal naye naam ke saath (0 fail), `profile-page-on`, `verified-on`, `contest-checks-on` chal chuke; Verified aur `/u/` test learner se jaanche. W9 ke 80 baaki (Next.js judge machine nahi). **Khule kaam:** staging par ek asli contest naye checks ke saath; privacy text me Pramaan Score.
 - 29 Dec 2026 (rows 186–190, coordinator `session_01MiRzQ5zSSZKV3vcwcPxfqo`, branch `deepakvish001/wonderful-einstein-ng2hnh`): owner: naam aur statement, public profile, Verified + Pramaan Score, contest suraksha, sab parallel aur staging par live. Record aur lanes: [learn/PROOF-BUILD.md](learn/PROOF-BUILD.md). #219 merge. **Agla:** lanes jodna, PR, deploy, `content-words` wale stages ka import (P4 ka tez raasta live hone ke baad hi), switches.

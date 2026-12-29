@@ -1,0 +1,109 @@
+# Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
+
+**Status: prastaav.** Owner ki haan baaki; abhi koi code nahi. Tracker row 196.
+
+Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
+platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan
+pehle se hai ([LEARN-BUILD-LABS.md](../LEARN-BUILD-LABS.md) row 122, [CODE-STUDIO.md](CODE-STUDIO.md) §5 row 127). Ye file
+uska pehla banne layak tukda hai: LV-K3 (notebook) aur LV-K5 (guided lab engine) ka data wala hissa.
+
+## 1. Unke screen, aur hamare paas kya hai
+
+| DataWars me | Hamare paas aaj | Naya kya |
+|---|---|---|
+| Track ka grid: vishay × level (Novice se Expert) | Sawaal bane hue: Python, SQL 220, NumPy 50, pandas 70, ML 1,163; har ek ka level | Grid wala page (vishay × L0–L4) |
+| Track ka popup: skills aur "0/5 projects done" | Chapters aur unki ginti | Skill ke saath uske projects bhi |
+| Project: baayen 12 activity, daayen notebook | Studio ka do hisse wala page (web problems) | Activity list wala panel |
+| Jupyter notebook, apne dataset ke saath | Kuch nahi | **Browser ka notebook** (§2) |
+| "Check Activity": variable jaancho | Judge, jisme NumPy aur pandas pehle se hain | **Variable ki jaanch** (§3) |
+| Number likho, ya MCQ | MCQ ka jawab server par jaancha jaata hai | Number wala jawab |
+| "Continue where you left", streak, badges | Bana hua | Lab ka kaam inme gine |
+| Datasets aur Playgrounds page | Kuch nahi | Baad me (DL4) |
+
+## 2. Notebook kahan chalega
+
+**Learner ke apne browser me** (Pyodide, licence MPL-2.0). Isliye har learner ke liye server par machine nahi chahiye.
+DataWars jaisa poora Jupyter server har learner ko dena baad ki baat hai (E2, row 122).
+
+29 Dec ko Studio jaise band frame (`sandbox="allow-scripts"`) me chala kar dekha: Pyodide 314.0.8, container ka Chromium,
+files usi machine se:
+
+| Jaanch | Nateeja |
+|---|---|
+| Python shuru hona | 1.8 s |
+| Ek cell ka variable agle cell me | milta hai |
+| Hamari cookies padhna | nahi padh saka |
+| Notebook ke code se hamari site ko request | ruki |
+| `while True` ko Stop | ruka; Python 1.3 s me dobara taiyaar (variables chale jaate hain, cells phir chalane padte hain) |
+| Download, sirf Python | lagbhag 6.3 MB (gzip), phir browser ke cache se |
+
+**Abhi nahi naapa:** NumPy, pandas aur matplotlib ka size aur samay (is environment ka network unki site rokta hai);
+Firefox, Safari; saste phone. Ye DL1 ka pehla kaam hai.
+
+Banate waqt ke niyam:
+- **Classic worker**, module worker nahi: module wala is band frame me shuru hi nahi hua.
+- Files hamari apni site se, bahar ke CDN se nahi.
+- WebAssembly ki ijaazat (`wasm-unsafe-eval`) **sirf notebook ke frame ko**. Learn aur contest ke page jaise hain waise.
+- Cell ka output (table, chart, HTML) usi frame me dikhe, hamare page me kabhi nahi.
+- Phone: padhna, number aur MCQ. Notebook ke liye "laptop par jaari rakho".
+
+## 3. Jaanch kaise ho ki jawab asli ho
+
+Browser me chala code learner badal sakta hai, isliye wahan ka nateeja sirf turant madad hai.
+
+1. **Run:** browser me, turant.
+2. **Check:** us activity tak ke cells judge par chalte hain. Hamara driver maange hue variable ko likh kar deta hai
+   (columns, dtype, rows), aur milaan **judge ke bahar** hota hai. Sahi jawab learner ke code ke paas kabhi nahi jaata.
+3. **Doosra chhupa data:** wahi columns, alag rows. Haath se likha jawab yahan pakda jaata hai.
+4. **Number aur MCQ:** server par milaan. Kitni koshish lagi ye likha jaata hai, taaki tukka saboot na bane.
+5. Galat par saaf wajah: "50 rows chahiye the, 51 aaye" ya "column `age` nahi mila".
+
+Dhyan: judge par pandas 3.1.2 (Python 3.11) hai, browser me 3.0.2 (Python 3.14). Isliye har lab ka sahi hal **dono jagah** pass
+hona chahiye, tabhi import ho.
+
+Judge ki aaj ki seema me pehle labs aa jaate hain: ek input 1 MB, yaani 10 se 15 hazaar chhoti rows. Bada dataset ho to
+runner ko file padhne dena hoga (ye ML-AI-PLAN §7 me bhi chahiye). matplotlib aur scikit-learn judge par nahi hain:
+pilot me chart browser me banega aur uska sawaal MCQ hoga.
+
+## 4. Ek lab kaisa hoga (hamara namoona)
+
+**"Mandi ke bhaav" (pandas, L1, 10 activity).** 12,000 rows: tareekh, mandi, rajya, fasal, bhaav, aavak.
+
+1. Notebook data dikhata hai: `head`, `info`, ek chart. Learner bas chalata aur padhta hai.
+2. Pehli paanch: sirf pyaaz ki rows (`onion`), do rajya, columns ka kram. Jaanch: variable.
+3. Do: "kis mahine bhaav sabse upar gaya?" Jaanch: number aur MCQ.
+4. Do: khaali bhaav bharo, mandi ke hisaab se average. Jaanch: variable, chhupe data par bhi.
+5. Aakhri: chart dekh kar ek nateeja chuno, aur "ye tareeka kyun?" ka ek chhota sawaal.
+
+Har lab me: English aur Hinglish, 3 hint, sahi hal, aur 3–4 aam galat hal jo fail hone chahiye.
+
+**DataWars se kuch nahi lenge:** na text, na project, na chitra, na dataset. Unka FIFA data bhi nahi, uska licence saaf nahi. Data hamara
+banaya hua, ya khule licence ka; har dataset ke saath uska licence likha ho.
+
+## 5. Kram
+
+| Tukda | Kya | Done kab |
+|---|---|---|
+| **DL0 Mock** | 3 screen, hamare v7 roop me: track grid, project page, notebook | Owner haan kahe |
+| **DL1 Notebook** | Frame, cells, table aur chart ka output, Stop, apne aap save | Chrome, Firefox, Safari me; laptop aur saste phone par size, samay aur memory naape; contest ke page ke headers na badlein |
+| **DL2 Lab engine** | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
+| **DL3 Pilot** | 3 lab, kareeb 30 activity: pandas filter, pandas saaf karna, SQL + pandas | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
+| **DL4 Catalogue** | Grid, track popup, datasets page; NumPy, pandas, SQL, statistics ke 30 lab | Grid me wahi dikhe jo sach me bana hai |
+| **DL5 ML labs** | scikit-learn aur matplotlib judge par, bade dataset ki file, score board | ML ke M4–M6 ke stage project lab ban jaayein |
+
+DL2 ka engine sirf data ke liye nahi: Build Labs ke E1 projects (apna shell, HTTP server) aur web ke guided labs isi par chalenge.
+Linux, Docker aur cloud labs ko asli machine chahiye, unka kharch alag hai; wo LEARN-BUILD-LABS P1 me hi rahenge.
+
+## 6. Kharch aur khatre
+
+- **Kharch:** notebook ka server kharch lagbhag shunya. Kharch sirf Check par, jo aaj ke judge par jaata hai.
+- **Judge par bheed:** ek lab me 10–12 Check hote hain, ek sawaal se kahin zyada. DL3 me naapna hai ki ek saath kitne chalte hain.
+- **Purana laptop, dheema net:** pehli baar ka download bada hai. Loading dikhe, aur activity tab tak padhi ja sake.
+- **Content asli kaam hai:** engine ek baar banega, har lab me dataset, activities aur galat hal alag se banane honge.
+
+## 7. Owner ke faisle
+
+1. **Shuru karein?** Salah: haan, DL0 mock se (jaise Work with AI aur Hire me kiya).
+2. **Pehla vishay?** Salah: pandas; 70 sawaal pehle se hain, lab unhi ke upar baithega.
+3. **Page kahan?** Salah: side bar me "Labs"; baad me web aur Build Labs bhi isi me.
+4. **Free ya Plus?** Salah: har track ke pehle 2 lab free, baaki Plus. Pilot sabke liye free.
