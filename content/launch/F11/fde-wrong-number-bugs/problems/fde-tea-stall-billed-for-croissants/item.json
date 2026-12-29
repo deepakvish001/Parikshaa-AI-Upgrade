@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-tea-stall-billed-for-croissants",
+  "version": 1,
+  "title": "The tea stall billed for forty croissants",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1540,
+  "tags": {
+    "topics": [
+      "billing",
+      "data-models"
+    ],
+    "patterns": [
+      "shared-mutable-state",
+      "deep-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of copying a template whose inner list stays the same object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one month as JSON: `welcome`, a list of `[item, qty, paise]`, and `events`, each a list with the method's name and its arguments, such as `[\"add\", \"Tea stall\", \"bun\", 10, 800]`. The given program calls the methods in this order. After the last event it asks for the bill of every account, in the order in which they were opened.",
+  "output_format": "For every case one line of JSON: the list of all bills in the order in which they were given out, written down only **after** the last one. In a bill, `lines` is shown as a list of `[item, qty, paise]`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of welcome lines ≤ 4`\n- `1 ≤ number of events ≤ 80`\n- `1 ≤ qty ≤ 500 in add, 0 ≤ qty ≤ 500 in change`\n- `1 ≤ paise ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "welcome",
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "note": "how many welcome lines"
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 1,
+      "max": 80,
+      "note": "how many events"
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without welcome lines a new account has no lines, and its bill has total 0.",
+    "no_answer": "change on an item that the account does not have does nothing. Every account is opened once, before it is used, and an item has one price in the whole month."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: `dict(self.fresh)` makes a new dict, but the list of lines inside it is one and the same for everybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Gives each account its own list, but the welcome lines in it are still the same dicts, so a change by one customer reaches all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-list-when-adding.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the opening as it is and makes a new list only for a new item, so quantities of shared lines and lines taken out still reach everybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-for-the-bill.py"
+      },
+      "expect": "WA",
+      "why": "Freezes the lines when a bill is given out. Old bills stay as they were, but the accounts are still mixed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"], [\"add\", \"Tea stall\", \"bun\", 40, 800], [\"pay\", \"Tea stall\", 10000], [\"add\", \"Tea stall\", \"bun\", 10, 800]]}\n",
+          "expected": "[{\"due\": 50000, \"lines\": [[\"crate deposit\", 1, 20000], [\"bun\", 50, 800]], \"paid\": 10000, \"total\": 60000, \"who\": \"Tea stall\"}]\n",
+          "explanation": "One customer, as in the chain's own test. 50 buns cost 40000, with the deposit 60000, and 10000 is paid."
+        },
+        {
+          "input": "2\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"], [\"open\", \"Hotel Himgiri\"], [\"add\", \"Hotel Himgiri\", \"croissant\", 40, 3000], [\"add\", \"Tea stall\", \"bun\", 10, 800], [\"pay\", \"Hotel Himgiri\", 100000]]}\n{\"welcome\": [], \"events\": [[\"open\", \"Tea stall\"], [\"add\", \"Tea stall\", \"bun\", 10, 800], [\"bill\", \"Tea stall\"], [\"add\", \"Tea stall\", \"rusk\", 1, 7500]]}\n",
+          "expected": "[{\"due\": 28000, \"lines\": [[\"crate deposit\", 1, 20000], [\"bun\", 10, 800]], \"paid\": 0, \"total\": 28000, \"who\": \"Tea stall\"}, {\"due\": 40000, \"lines\": [[\"crate deposit\", 1, 20000], [\"croissant\", 40, 3000]], \"paid\": 100000, \"total\": 140000, \"who\": \"Hotel Himgiri\"}]\n[{\"due\": 8000, \"lines\": [[\"bun\", 10, 800]], \"paid\": 0, \"total\": 8000, \"who\": \"Tea stall\"}, {\"due\": 7500, \"lines\": [[\"rusk\", 1, 7500]], \"paid\": 0, \"total\": 7500, \"who\": \"Tea stall\"}]\n",
+          "explanation": "Case 1 is the complaint, put right: croissants only for the hotel, buns only for the stall. Case 2: after its bill the stall starts again, and the bill given out before still shows only the buns."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"]]}\n",
+          "note": "opened and nothing else"
+        },
+        {
+          "input": "1\n{\"welcome\": [], \"events\": [[\"open\", \"Tea stall\"]]}\n",
+          "note": "no welcome lines at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"welcome\": [], \"events\": [[\"open\", \"Tea stall\"], [\"open\", \"School gate\"], [\"add\", \"School gate\", \"bun\", 1, 1]]}\n",
+          "note": "two accounts and one piece"
+        },
+        {
+          "input": "1\n{\"welcome\": [[\"delivery\", 1, 1]], \"events\": [[\"open\", \"Tea stall\"], [\"pay\", \"Tea stall\", 1000000], [\"bill\", \"Tea stall\"]]}\n",
+          "note": "paid more than the total"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"], [\"open\", \"Hotel Himgiri\"], [\"change\", \"Hotel Himgiri\", \"crate deposit\", 5]]}\n",
+          "note": "one customer changes a welcome line"
+        },
+        {
+          "input": "1\n{\"welcome\": [[\"bread\", 2, 4500]], \"events\": [[\"open\", \"Tea stall\"], [\"open\", \"Hotel Himgiri\"], [\"add\", \"Hotel Himgiri\", \"bread\", 30, 4500]]}\n",
+          "note": "more of a welcome item for one customer"
+        },
+        {
+          "input": "1\n{\"welcome\": [[\"crate deposit\", 1, 20000], [\"delivery\", 1, 5000]], \"events\": [[\"open\", \"Hotel Himgiri\"], [\"add\", \"Hotel Himgiri\", \"croissant\", 40, 3000], [\"change\", \"Hotel Himgiri\", \"delivery\", 0], [\"open\", \"Tea stall\"]]}\n",
+          "note": "an account opened after another one was busy"
+        },
+        {
+          "input": "1\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"], [\"change\", \"Tea stall\", \"crate deposit\", 2], [\"bill\", \"Tea stall\"], [\"change\", \"Tea stall\", \"crate deposit\", 7], [\"bill\", \"Tea stall\"], [\"add\", \"Tea stall\", \"crate deposit\", 1, 20000]]}\n",
+          "note": "a bill already given out does not change"
+        },
+        {
+          "input": "2\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"], [\"add\", \"Tea stall\", \"bun\", 3, 800], [\"change\", \"Tea stall\", \"rusk\", 9]]}\n{\"welcome\": [[\"crate deposit\", 1, 20000]], \"events\": [[\"open\", \"Tea stall\"], [\"add\", \"Tea stall\", \"rusk\", 3, 7500], [\"change\", \"Tea stall\", \"crate deposit\", 0], [\"add\", \"Tea stall\", \"crate deposit\", 1, 20000]]}\n",
+          "note": "two months in one run, and a change to an item that is not there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "change"
+        ],
+        [
+          4,
+          40,
+          12,
+          "same"
+        ],
+        [
+          5,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          20,
+          "change"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          80,
+          "change"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "change"
+        ],
+        [
+          22,
+          200,
+          20,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One customer works, two do not, and payments are always right. What is different between how `paid` and `lines` are changed?",
+    "After opening two accounts, ask Python whether `book[\"A\"][\"lines\"] is book[\"B\"][\"lines\"]`. What does `dict(...)` copy, and what does it only point to?",
+    "Every account needs its own list and, because `change` works on the lines themselves, its own lines in that list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b · e) per month, for b bills and e events",
+      "space": "O(e)",
+      "summary": "Keep no accounts at all. For each bill, read again all events of this one customer since the bill before, and build the lines from nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e · m) per month, for accounts of at most m lines",
+      "space": "O(a · m), for a accounts",
+      "summary": "Make a new list with new lines for every account that starts, so that no two accounts, and no bill, share an object that can change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two accounts, a kiosk and a school, side by side while the events of a month come in. After each event the table shows the lines of both, and the bars show what each owes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The kiosk opens its account. It starts with the welcome line, one crate.","hi-Latn":"Kiosk apna account kholta hai. Wo welcome line se shuru hota hai, ek crate."},"panels":[{"type":"cells","rows":[[1,null],[null,null],[null,null],[null,null]],"tones":[["main",null],[null,null],[null,null],[null,null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[200,0],"range":[0,1250],"shown":["Rs 200","Rs 0"],"tones":["main","mute"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The kiosk takes 6 loaves of bread.","hi-Latn":"Kiosk 6 bread leta hai."},"panels":[{"type":"cells","rows":[[1,null],[6,null],[null,null],[null,null]],"tones":[["main",null],["main",null],[null,null],[null,null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[470,0],"range":[0,1250],"shown":["Rs 470","Rs 0"],"tones":["main","mute"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The school opens its account later. It starts with one crate and no bread.","hi-Latn":"School baad mein account kholta hai. Wo ek crate se shuru hota hai, bread se nahi."},"panels":[{"type":"cells","rows":[[1,1],[6,null],[null,null],[null,null]],"tones":[["mute","main"],["mute",null],[null,null],[null,null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[470,200],"range":[0,1250],"shown":["Rs 470","Rs 200"],"tones":["mute","main"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The school takes 30 puffs. The kiosk's lines stay as they are.","hi-Latn":"School 30 puff leta hai. Kiosk ki lines waisi hi rehti hain."},"panels":[{"type":"cells","rows":[[1,1],[6,null],[null,30],[null,null]],"tones":[["mute","main"],["mute",null],[null,"main"],[null,null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[470,800],"range":[0,1250],"shown":["Rs 470","Rs 800"],"tones":["mute","main"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The school now needs 3 crates. The kiosk still has 1.","hi-Latn":"School ko ab 3 crates chahiye. Kiosk ke paas ab bhi 1 hai."},"panels":[{"type":"cells","rows":[[1,3],[6,null],[null,30],[null,null]],"tones":[["mute","main"],["mute",null],[null,"main"],[null,null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[470,1200],"range":[0,1250],"shown":["Rs 470","Rs 1200"],"tones":["mute","main"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The kiosk takes one cake.","hi-Latn":"Kiosk ek cake leta hai."},"panels":[{"type":"cells","rows":[[1,3],[6,null],[null,30],[1,null]],"tones":[["main","mute"],["main",null],[null,"mute"],["main",null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[820,1200],"range":[0,1250],"shown":["Rs 820","Rs 1200"],"tones":["main","mute"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The kiosk sends its bread back, so that line goes away.","hi-Latn":"Kiosk apni bread lauta deta hai, isliye wo line hat jaati hai."},"panels":[{"type":"cells","rows":[[1,3],[null,null],[null,30],[1,null]],"tones":[["main","mute"],[null,null],[null,"mute"],["main",null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[550,1200],"range":[0,1250],"shown":["Rs 550","Rs 1200"],"tones":["main","mute"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]},{"caption":{"en":"The kiosk gets its bill of Rs 550 and begins again with one crate. The school goes on.","hi-Latn":"Kiosk ko Rs 550 ka bill milta hai aur wo ek crate se phir shuru hota hai. School chalta rehta hai."},"panels":[{"type":"cells","rows":[[1,3],[null,null],[null,30],[null,null]],"tones":[["main","mute"],[null,null],[null,"mute"],[null,null]],"rowNames":["crate","bread","puff","cake"],"colNames":["Kiosk","School"],"title":{"en":"Pieces in each account","hi-Latn":"Har account mein pieces"}},{"type":"bars","names":["Kiosk","School"],"values":[200,1200],"range":[0,1250],"shown":["Rs 200","Rs 1200"],"tones":["main","mute"],"title":{"en":"What each owes","hi-Latn":"Kise kitna dena hai"}}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "New customers are made from a template with `dict(template)`. The payments are right and the order lines are mixed up. Why?",
+    "back": "`dict(...)` copies one level. The numbers inside are replaced on change, but an inner list stays one shared object. Build new inner lists and new lines for each customer."
+  },
+  "related": [
+    "fde-same-order-another-price",
+    "fde-wage-slips-never-match",
+    "py-mess-diner-own-order-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chai ki tapri ke bill mein chaalis croissant",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek mahina JSON mein hai: `welcome`, `[item, qty, paise]` ki list, aur `events`, har ek ek list jisme method ka naam aur uske arguments hain, jaise `[\"add\", \"Tea stall\", \"bun\", 10, 800]`. Diya gaya program methods ko isi kram mein call karta hai. Aakhri event ke baad wo har account ka bill maangta hai, jis kram mein wo khule the.",
+      "output_format": "Har case ke liye JSON ki ek line: saare bills ki list, jis kram mein wo diye gaye, aur ye aakhri bill ke **baad** hi likhi jaati hai. Bill mein `lines` ko `[item, qty, paise]` ki list ki tarah dikhaya jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of welcome lines ≤ 4`\n- `1 ≤ number of events ≤ 80`\n- `1 ≤ qty ≤ 500 in add, 0 ≤ qty ≤ 500 in change`\n- `1 ≤ paise ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Welcome lines na hon to naye account mein koi line nahi hoti, aur uske bill ka total 0 hota hai.",
+        "no_answer": "Jo item account mein nahi, us par change kuch nahi karta. Har account use hone se pehle ek hi baar khulta hai, aur ek item ka poore mahine mein ek hi daam hota hai."
+      },
+      "hints": [
+        "Ek customer ke saath chalta hai, do ke saath nahi, aur payments hamesha sahi hain. `paid` aur `lines` ke badalne ke tareeke mein kya fark hai?",
+        "Do accounts khol kar Python se poocho ki `book[\"A\"][\"lines\"] is book[\"B\"][\"lines\"]` sach hai ya nahi. `dict(...)` kya copy karta hai, aur kiski taraf sirf ishaara karta hai?",
+        "Har account ko apni list chahiye, aur kyunki `change` lines ko hi badalta hai, us list mein apni lines bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi account mat rakho. Har bill ke liye us ek customer ke pichhle bill ke baad ke saare events phir se padho, aur lines shuru se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shuru hone wale account ke liye nayi list aur nayi lines banao, taaki do accounts, ya koi bill, aisi cheez share na karein jo badal sakti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek hi customer, jaisa chain ne khud test kiya tha. 50 bun 40000 ke, deposit ke saath 60000, aur 10000 diya ja chuka hai."
+            },
+            {
+              "explanation": "Case 1 shikayat hai, sahi ki hui: croissant sirf hotel ke, bun sirf tapri ke. Case 2: bill ke baad tapri phir se shuru hoti hai, aur pehle diya gaya bill ab bhi sirf bun dikhata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do accounts, ek kiosk aur ek school, saath saath, jab mahine ke events aate hain. Har event ke baad table dono ki lines dikhata hai, aur bars batate hain kise kitna dena hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Naye customers `dict(template)` se bante hain. Payments sahi hain aur order ki lines mil gayi hain. Kyun?",
+        "back": "`dict(...)` sirf ek level copy karta hai. Andar ke numbers badalne par naye aa jaate hain, par andar ki list ek hi shared object rehti hai. Har customer ke liye nayi list aur nayi lines banao."
+      }
+    }
+  }
+}

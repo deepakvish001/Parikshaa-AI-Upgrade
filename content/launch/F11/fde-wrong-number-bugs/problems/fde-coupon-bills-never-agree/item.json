@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-coupon-bills-never-agree",
+  "version": 1,
+  "title": "Coupon bills never agree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1330,
+  "tags": {
+    "topics": [
+      "billing",
+      "money"
+    ],
+    "patterns": [
+      "tax-after-discount",
+      "order-of-steps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, bakery chain, numbers and tests; the common slip of working out tax on the price before the discount.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The number is wrong",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one bill as JSON: `lines`, a list of `{\"item\", \"qty\", \"price\", \"rate\"}`; `coupon`, which is `null`, or `{\"percent\": p, \"max\": m}` (p percent off, at most m paise), or `{\"paise\": x}` (x paise off, at most all the goods); and `card`. The given program reads it for you.",
+  "output_format": "For every case one line of JSON: the dict that `till_slip` returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 30`\n- `1 ≤ qty ≤ 50, 1 ≤ price ≤ 500000`\n- `rate is 0, 5 or 18`\n- `1 ≤ percent ≤ 100, 1 ≤ max, x ≤ 10000000`\n- `0 ≤ card ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "how many lines"
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 500000,
+      "note": "paise, without tax"
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 0,
+      "max": 18,
+      "note": "0, 5 or 18"
+    },
+    {
+      "name": "card",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A bill has at least one line. A rate that is on the bill is in tax even when its tax is 0.",
+    "no_answer": "With a coupon for the whole price, every tax is 0 and nothing is owed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it taxes the full price of the goods and takes the coupon off afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gift-card-lowers-the-tax.py"
+      },
+      "expect": "WA",
+      "why": "Treats the gift card like a second coupon, so the tax is worked out on what is left after the card too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lowers-the-tax-by-the-percent.py"
+      },
+      "expect": "WA",
+      "why": "Takes the coupon's percent off the tax, which forgets the coupon's maximum and the coupons for a fixed sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-coupon-on-the-dearest-line.py"
+      },
+      "expect": "WA",
+      "why": "Takes the whole coupon off the dearest line before tax, so the rates of the other lines are taxed too high."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"bread\", \"qty\": 2, \"price\": 5000, \"rate\": 0}, {\"item\": \"plum cake\", \"qty\": 1, \"price\": 40000, \"rate\": 18}], \"coupon\": null, \"card\": 0}\n",
+          "expected": "{\"card\": 0, \"lines\": [[\"bread\", 10000, 0], [\"plum cake\", 40000, 0]], \"tax\": {\"0\": 0, \"18\": 7200}, \"to_pay\": 57200}\n",
+          "explanation": "No coupon and no gift card. The tax is 18 percent of 40000, so 7200, and 10000 + 40000 + 7200 = 57200."
+        },
+        {
+          "input": "2\n{\"lines\": [{\"item\": \"bread\", \"qty\": 2, \"price\": 5000, \"rate\": 0}, {\"item\": \"plum cake\", \"qty\": 1, \"price\": 40000, \"rate\": 18}], \"coupon\": {\"paise\": 5000}, \"card\": 0}\n{\"lines\": [{\"item\": \"bread\", \"qty\": 2, \"price\": 5000, \"rate\": 0}, {\"item\": \"plum cake\", \"qty\": 1, \"price\": 40000, \"rate\": 18}], \"coupon\": {\"percent\": 20, \"max\": 3000}, \"card\": 20000}\n",
+          "expected": "{\"card\": 0, \"lines\": [[\"bread\", 10000, 1000], [\"plum cake\", 40000, 4000]], \"tax\": {\"0\": 0, \"18\": 6480}, \"to_pay\": 51480}\n{\"card\": 20000, \"lines\": [[\"bread\", 10000, 600], [\"plum cake\", 40000, 2400]], \"tax\": {\"0\": 0, \"18\": 6768}, \"to_pay\": 33768}\n",
+          "explanation": "Case 1: the cake costs 36000 after its share, so the tax is 6480 and the customer owes 45000 + 6480. Case 2: 20 percent would be 10000, but the coupon stops at 3000. The customer owes 47000 + 6768 = 53768, and the gift card pays 20000 of it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"crumbs\", \"qty\": 1, \"price\": 1, \"rate\": 0}], \"coupon\": null, \"card\": 0}\n",
+          "note": "one paisa, no tax"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"plum cake\", \"qty\": 1, \"price\": 10000, \"rate\": 18}], \"coupon\": {\"paise\": 1000}, \"card\": 0}\n",
+          "note": "one cake and a small coupon"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"bun\", \"qty\": 2, \"price\": 500, \"rate\": 5}, {\"item\": \"cream roll\", \"qty\": 1, \"price\": 3000, \"rate\": 18}], \"coupon\": {\"paise\": 4000}, \"card\": 700}\n",
+          "note": "the coupon is exactly the price: nothing is owed and nothing is taxed"
+        },
+        {
+          "input": "2\n{\"lines\": [{\"item\": \"plum cake\", \"qty\": 1, \"price\": 30000, \"rate\": 18}], \"coupon\": {\"percent\": 10, \"max\": 3000}, \"card\": 0}\n{\"lines\": [{\"item\": \"plum cake\", \"qty\": 1, \"price\": 30000, \"rate\": 18}], \"coupon\": {\"percent\": 10, \"max\": 2999}, \"card\": 0}\n",
+          "note": "the percent reaches exactly the maximum, and one paisa less is allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"cream roll\", \"qty\": 1, \"price\": 10000, \"rate\": 18}], \"coupon\": {\"paise\": 2000}, \"card\": 50000}\n",
+          "note": "the gift card covers everything, tax too"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"cream roll\", \"qty\": 1, \"price\": 10000, \"rate\": 18}], \"coupon\": null, \"card\": 5000}\n",
+          "note": "the gift card alone does not change the tax"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"bread\", \"qty\": 1, \"price\": 3333, \"rate\": 0}, {\"item\": \"bun\", \"qty\": 1, \"price\": 3333, \"rate\": 5}, {\"item\": \"cream roll\", \"qty\": 1, \"price\": 3334, \"rate\": 18}], \"coupon\": {\"paise\": 1001}, \"card\": 0}\n",
+          "note": "three rates, and paise left over by the spreading"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"bun\", \"qty\": 1, \"price\": 10, \"rate\": 5}, {\"item\": \"rusk\", \"qty\": 1, \"price\": 10, \"rate\": 5}], \"coupon\": {\"paise\": 1}, \"card\": 0}\n",
+          "note": "two lines of one rate are taxed together"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"item\": \"birthday cake\", \"qty\": 3, \"price\": 99999, \"rate\": 18}], \"coupon\": {\"percent\": 100, \"max\": 10000000}, \"card\": 10}\n",
+          "note": "everything free by percent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "card"
+        ],
+        [
+          4,
+          40,
+          5,
+          "paisa"
+        ],
+        [
+          5,
+          40,
+          4,
+          "none"
+        ],
+        [
+          6,
+          60,
+          6,
+          "paisa"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "big"
+        ],
+        [
+          12,
+          200,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "card"
+        ],
+        [
+          22,
+          200,
+          8,
+          "paisa"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one cake of Rs 100 at 18 percent with a coupon of Rs 10. Work out the slip by the five rules, then as the program does it.",
+    "`share` is printed on the slip. Is it used anywhere else? Should it be?",
+    "What goes into the sum for each rate must already be lowered by the line's share. The gift card comes after everything else."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · n) per bill, for r rates and n lines",
+      "space": "O(n)",
+      "summary": "Follow the five rules one rate at a time, with exact fractions, reading all the lines again for each rate."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per bill",
+      "space": "O(n)",
+      "summary": "Lower each line by its share of the coupon first, collect what is left by rate, tax that, and let the gift card pay at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A bill has a coupon, tax and a gift card. In which order do they come?",
+    "back": "The coupon lowers the price, so it comes before the tax and is spread over the lines by their rates. A gift card is a way of paying, so it comes after the tax."
+  },
+  "related": [
+    "fde-wage-slips-never-match",
+    "sql-shop-best-offer-bill",
+    "py-shop-two-bills-into-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coupon wale bill kabhi nahi milte",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek bill JSON mein hai: `lines`, `{\"item\", \"qty\", \"price\", \"rate\"}` ki list; `coupon`, jo `null` hai, ya `{\"percent\": p, \"max\": m}` (p percent kam, zyada se zyada m paise), ya `{\"paise\": x}` (x paise kam, zyada se zyada poora maal); aur `card`. Diya gaya program ise khud padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo `till_slip` ne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 30`\n- `1 ≤ qty ≤ 50, 1 ≤ price ≤ 500000`\n- `rate is 0, 5 or 18`\n- `1 ≤ percent ≤ 100, 1 ≤ max, x ≤ 10000000`\n- `0 ≤ card ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Bill mein kam se kam ek line hoti hai. Jo rate bill par hai wo tax mein hota hai, chahe uska tax 0 ho.",
+        "no_answer": "Coupon poore daam ka ho to har tax 0 hai aur kuch dena nahi hai."
+      },
+      "hints": [
+        "Rs 100 ka ek cake lo, 18 percent, Rs 10 ke coupon ke saath. Slip paanch niyamon se nikalo, phir jaise program nikalta hai.",
+        "`share` slip par print hota hai. Kya wo kahin aur use hota hai? Kya hona chahiye?",
+        "Har rate ke jod mein jo jaata hai, usme se line ka hissa pehle hi ghat chuka hona chahiye. Gift card sabke baad aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Paanch niyam ek ek rate ke liye chalao, exact fractions ke saath, har rate ke liye saari lines phir se padhkar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle har line se coupon ka hissa ghatao, jo bacha use rate ke hisaab se jodo, us par tax lo, aur ant mein gift card se paisa kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Na coupon, na gift card. Tax 40000 ka 18 percent hai, yaani 7200, aur 10000 + 40000 + 7200 = 57200."
+            },
+            {
+              "explanation": "Case 1: apna hissa ghatakar cake 36000 ka padta hai, isliye tax 6480 hai aur customer ko 45000 + 6480 dena hai. Case 2: 20 percent 10000 hota, par coupon 3000 par ruk jaata hai. Customer ko 47000 + 6768 = 53768 dena hai, aur usme se 20000 gift card deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek bill mein coupon, tax aur gift card hai. Ye kis kram mein aate hain?",
+        "back": "Coupon daam kam karta hai, isliye tax se pehle aata hai aur lines mein unke rate ke hisaab se bantta hai. Gift card paisa dene ka tareeka hai, isliye tax ke baad aata hai."
+      }
+    }
+  }
+}
