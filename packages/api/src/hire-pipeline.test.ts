@@ -68,7 +68,7 @@ const FIELDS: JobFields = {
   screenDailyMax: 200,
   maxApplicants: null,
   reapplyAfterDays: 0,
-  reviewSlaDays: 2,
+  reviewSlaDays: 2, listed: true,
   managers: [],
 };
 
@@ -374,7 +374,7 @@ describe("notes and messages", () => {
     expect(audit.map((a) => a.action)).toEqual(["hire.note_added", "hire.messaged"]);
 
     const mine = await portal.one(asha, made.id);
-    expect(mine.messages).toEqual([{ at: new Date(clock).toISOString(), text: "Could you share your notice period?" }]);
+    expect(mine.messages).toEqual([{ by: "company", at: new Date(clock).toISOString(), text: "Could you share your notice period?" }]);
     expect(mine.noteToCandidates).toBe("We reply within a week.");
     expect(JSON.stringify(mine)).not.toMatch(/salary expectation|"note"/);
 

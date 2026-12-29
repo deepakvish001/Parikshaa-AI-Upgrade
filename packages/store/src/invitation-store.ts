@@ -278,6 +278,18 @@ export class InvitationStore {
     });
   }
 
+  /** Whether the attempt is a job's test (Hire), also after its application was erased or moved to another. */
+  async ofJob(scope: Scope, attemptId: string): Promise<boolean> {
+    return withScope(this.#sql, scope, async (tx) => {
+      const [row] = await tx.query<{ yes: boolean }>(
+        `SELECT EXISTS (SELECT 1 FROM invitations WHERE org_id = $1 AND attempt_id = $2 AND source ->> 'hire' IS NOT NULL)
+             OR EXISTS (SELECT 1 FROM hire_round_results WHERE org_id = $1 AND attempt_id = $2) AS yes`,
+        [scope.orgId, attemptId],
+      );
+      return row!.yes;
+    });
+  }
+
   /** Every invitation to an exam, where its attempt stands, and its latest message due by `now`. */
   async list(scope: Scope, examId: string, now: Date = new Date()): Promise<readonly InvitationStatus[]> {
     return withScope(this.#sql, scope, async (tx) => {

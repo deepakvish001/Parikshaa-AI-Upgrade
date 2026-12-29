@@ -57,7 +57,7 @@ describe("the overview", () => {
     expect(screen.queryByText(/same network/)).not.toBeInTheDocument();
     const checks = within(screen.getByRole("region", { name: "Integrity" }));
     expect(checks.getAllByRole("listitem").slice(0, 2).map((l) => l.textContent)).toEqual(["Code was typed, not pastedLook", "Photo and ID takenChecked"]);
-    expect(checks.getByText("2 checks still to come, with the test and the interviews")).toBeInTheDocument();
+    expect(checks.getByText("2 checks did not run, or are still to come")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "dev@example.com" })).toHaveAttribute("href", "mailto:dev@example.com");
     expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute("rel", "noopener noreferrer nofollow ugc");
     expect(screen.getByText("Can you work from Bengaluru three days a week?").nextSibling).toHaveTextContent("Yes");

@@ -328,6 +328,14 @@ describe("a strict test while it runs", () => {
     expect(reasons.every((r) => r.severity === "warn")).toBe(true);
     expect(coverage).toMatchObject({ camera: "flagged", browser: "flagged" });
     expect(coverage).not.toHaveProperty("phone");
+    // On one line of time: the photos of each, and only what made a sign.
+    const { timeline } = (await call(owner, "GET", `/hire/applications/${who.id}/integrity/timeline`)).json();
+    expect(timeline).toMatchObject({ attemptId, startedAt: new Date(T0).toISOString(), more: 0 });
+    expect([timeline.photos.camera.length, timeline.photos.screen.length, timeline.photos.phone.length]).toEqual([3, 1, 0]);
+    const seenBy = Object.fromEntries(timeline.moments.map((m: { code: string; seenBy: string }) => [m.code, m.seenBy]));
+    expect(seenBy).toEqual({ frozen_camera: "camera", many_faces: "camera", paste_refused: "page" });
+    const photo = await call(owner, "GET", `/attempts/${attemptId}/proctoring/photos/${timeline.photos.screen[0].id}`);
+    expect(photo.rawPayload.toString("base64")).toBe(jpeg(3));
     expect((await asOwner(`SELECT kind, trigger FROM proctor_media WHERE attempt_id = $1 AND kind = 'screen'`, [attemptId]))).toEqual([{ kind: "screen", trigger: "event:blur" }]);
   });
 

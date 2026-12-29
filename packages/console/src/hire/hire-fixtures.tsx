@@ -60,6 +60,7 @@ export const JOB: Job = {
   maxApplicants: null,
   reapplyAfterDays: 90,
   reviewSlaDays: 2,
+  listed: true,
   managers: [],
   status: "open",
   heldReason: null,
@@ -205,6 +206,9 @@ export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> 
     const key = `${init.method ?? "GET"} ${path.split("?")[0]}`;
     const body = typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : undefined;
     calls.push({ key, path, body });
+    // Most applicants have been asked nothing, and most tests here have nothing to look at.
+    if (!(key in routes) && key.endsWith("/questions") && key.startsWith("GET")) return { questions: [] };
+    if (!(key in routes) && key.endsWith("/integrity/timeline")) return { timeline: null };
     if (!(key in routes)) throw new Error(`no stub for ${key}`);
     const given = routes[key];
     const out: unknown = typeof given === "function" ? (given as (call: { path: string; body: unknown }) => unknown)({ path, body }) : given;
@@ -229,6 +233,8 @@ export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> 
     reassessAiInterview: (id: string) => answer(`/ai-interviews/${id}/assess`, { method: "POST" }),
     scoreInterview: (id: string, card: unknown) => answer(`/interviews/${id}/scorecard`, { method: "POST", body: JSON.stringify(card) }),
     photoUrl: (attemptId: string, id: string) => (routes["photoUrl"] as (attemptId: string, id: string) => Promise<string>)(attemptId, id),
+    review: (id: string) => answer(`/attempts/${id}/review`),
+    safeBrowser: (id: string) => answer(`/exams/${id}/safe-browser`),
     billing: () => answer("/billing"),
     jobRoles: () => answer("/job-tests/roles"),
     jobDraft: (body: unknown) => answer("/job-tests/draft", { method: "POST", body: JSON.stringify(body) }),

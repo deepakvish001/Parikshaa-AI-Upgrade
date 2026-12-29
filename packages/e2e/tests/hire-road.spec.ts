@@ -135,13 +135,31 @@ test("a company hires someone, from signing up to hired", async ({ browser, base
   await expect(office.getByText("Checked", { exact: true }).first()).toBeVisible();
 
   const link = await postJob(company, "Data analyst", exam);
+  // The company is checked, so its job is in the public list; one search finds it.
+  await home.goto("/jobs");
+  await home.getByRole("searchbox", { name: "Role, skill, company or city" }).fill(company.name);
+  await expect(home.getByText("1 job shown")).toBeAttached();
+  await home.getByRole("link", { name: "Data analyst", exact: true }).click();
+  await expect(home).toHaveURL(new RegExp(`${link}$`));
   await apply(home, link, "Asha Rao", email);
   await expect(home.getByRole("heading", { level: 1, name: "Resume with the team" })).toBeVisible();
   await mail(email, /^Applied: Data analyst/);
 
+  // A question from the application's page; the team answers where it reads it.
+  await home.getByRole("textbox", { name: `Write to ${company.name}` }).fill("Is the test in English?");
+  await home.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(home.getByText("You, today")).toBeVisible();
+
   // The team reads the resume, moves them on and sends the test.
   await desk.reload();
   await openApplicant(desk, "Asha Rao");
+  await desk.getByRole("group", { name: "About Asha Rao" }).getByRole("button", { name: "Messages" }).click();
+  await expect(desk.getByText("Is the test in English?")).toBeVisible();
+  await desk.getByRole("textbox", { name: "Write to Asha" }).fill("Yes, all of it.");
+  await desk.getByRole("button", { name: "Send", exact: true }).click();
+  await mail(email, /^A message from/);
+  await home.reload();
+  await expect(home.getByText("Yes, all of it.")).toBeVisible();
   await desk.getByRole("button", { name: "Move to online test" }).click();
   await desk.getByRole("button", { name: "Send the test" }).click();
   await desk.getByRole("dialog").getByRole("button", { name: "Send the test" }).click();
@@ -180,6 +198,13 @@ test("a company hires someone, from signing up to hired", async ({ browser, base
     }).toPass({ timeout: 30_000 });
     await desk.getByRole("button", { name: button }).click();
   };
+  const tab = (name: string) => desk.getByRole("group", { name: "About Asha Rao" }).getByRole("button", { name, exact: true }).click();
+  // The team reads her test as she wrote it. It is marked some minutes after it is handed in, and the page says so.
+  await desk.reload();
+  await tab("Test");
+  await expect(desk.getByText("Handed in, and being marked.")).toBeVisible();
+  await desk.getByText(/Which clause filters groups/).first().click();
+  await expect(desk.getByRole("region", { name: "Answers" }).getByText("HAVING", { exact: true }).first()).toBeVisible();
   await at("Move to AI interview");
   await desk.getByRole("button", { name: "Send the AI interview" }).click();
   await desk.getByRole("dialog").getByRole("button", { name: "Send the interview" }).click();
@@ -197,6 +222,9 @@ test("a company hires someone, from signing up to hired", async ({ browser, base
     await expect(home.getByText("Reading your answer…")).toBeHidden({ timeout: 20_000 });
   }
   await back("AI interview: with the team");
+  await desk.reload();
+  await tab("AI interview");
+  await expect(desk.getByRole("region", { name: "The conversation" }).getByText(/^Answer 1: I would first count the rows/)).toBeVisible();
 
   // An interview with people, now; then the final check.
   for (const [round, title] of [

@@ -90,6 +90,8 @@ export type Permission =
   | "hire:review"
   | "hire:decide"
   | "hire:offer"
+  // Taking interviews of applicants to the jobs one manages, checked job by job (interview-reach.ts, B47).
+  | "hire:interview"
   // Learn content (F4 §3.8): read it, keys and solutions included; upload and
   // edit drafts; review a version; publish, unpublish and place it; retire or
   // purge it; export the bank. Never on the exam write permission (VS6).
@@ -139,6 +141,7 @@ const EVERYTHING: readonly Permission[] = [
   "hire:review",
   "hire:decide",
   "hire:offer",
+  "hire:interview",
   ...CONTENT_ALL,
   ...CONTEST_ALL,
   ...LEARN_DESK,
@@ -169,9 +172,9 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
   viewer: new Set(["exam:read", "attempt:read", "attempt:review", "hire:review", "contest:read"]),
   // Runs hiring end to end, the tests it sends included (P3).
   recruiter: new Set(["exam:read", "exam:write", "attempt:start", "attempt:read", "attempt:review", "attempt:extend", ...HIRE_ALL]),
-  // Reviews and decides on the jobs they manage, which Hire checks job by job;
+  // Reviews, interviews and decides on the jobs they manage, which Hire checks job by job;
   // nothing of the organisation's exams, which no job could limit (F6).
-  hiring_manager: new Set(["hire:review", "hire:decide"]),
+  hiring_manager: new Set(["hire:review", "hire:decide", "hire:interview"]),
   // Learn's writers and its gatekeepers (F4 §3.8, ADMIN-PANEL §1 "Editor" and
   // "Reviewer"): nothing of exams or hiring.
   // A contest's setup is Learn content's (CONTEST.md §5.1): they see contests, and a content reviewer, who schedules
@@ -195,6 +198,7 @@ const PERSON_ONLY: ReadonlySet<Permission> = new Set([
   "attempt:extend",
   "hire:decide",
   "hire:offer",
+  "hire:interview",
   "content:review",
   "content:publish",
   "content:delete",

@@ -15112,6 +15112,13 @@
                               "hash": {
                                 "type": "string",
                                 "pattern": "^[0-9a-f]{64}$"
+                              },
+                              "withheld": {
+                                "description": "In a job's test: some or all of this entry is the company's to read, so its hash cannot be checked from here.",
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
                               }
                             },
                             "required": [
@@ -15129,6 +15136,10 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "note": {
+                      "description": "In a job's test: what is not here, and whose it is.",
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -213665,6 +213676,10 @@
                     "erased": {
                       "type": "boolean"
                     },
+                    "note": {
+                      "description": "In a job's test: what is not here, and whose it is.",
+                      "type": "string"
+                    },
                     "answers": {
                       "readOnly": true,
                       "type": "array",
@@ -232471,6 +232486,7 @@
         "tags": [
           "Interviews"
         ],
+        "description": "Needs attempt:review. A hiring manager has those of applicants to the jobs they manage, and no other route here opens another for them.",
         "security": [
           {
             "staffAuth": []
@@ -247039,6 +247055,10 @@
                           "enum": [
                             false
                           ]
+                        },
+                        "note": {
+                          "description": "In a job's test: marks are the company's, and are not given here.",
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -254844,6 +254864,75 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "tests30d": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Tests handed in."
+                          },
+                          "inTests": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Applicants in a test right now."
+                          },
+                          "inAiInterviews": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Applicants in an AI interview right now."
+                          },
+                          "plan": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "mode": {
+                                    "type": "string",
+                                    "enum": [
+                                      "prepaid",
+                                      "invoiced"
+                                    ]
+                                  },
+                                  "pricePaise": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "testsLeft": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Of a prepaid plan."
+                                  }
+                                },
+                                "required": [
+                                  "mode",
+                                  "pricePaise",
+                                  "testsLeft"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Null: not billed."
+                          },
+                          "aiCapMicroUsd": {
+                            "description": "The most the company lets the AI cost it in a month, in millionths of a dollar. Its owner's own setting: shown, not changed, here.",
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
                           "hired": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -254917,6 +255006,11 @@
                           "openJobs",
                           "heldJobs",
                           "applications30d",
+                          "tests30d",
+                          "inTests",
+                          "inAiInterviews",
+                          "plan",
+                          "aiCapMicroUsd",
                           "hired",
                           "modelCostMicroUsd",
                           "verification"
@@ -255184,6 +255278,75 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "tests30d": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Tests handed in."
+                    },
+                    "inTests": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Applicants in a test right now."
+                    },
+                    "inAiInterviews": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Applicants in an AI interview right now."
+                    },
+                    "plan": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "prepaid",
+                                "invoiced"
+                              ]
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "testsLeft": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Of a prepaid plan."
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "pricePaise",
+                            "testsLeft"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null: not billed."
+                    },
+                    "aiCapMicroUsd": {
+                      "description": "The most the company lets the AI cost it in a month, in millionths of a dollar. Its owner's own setting: shown, not changed, here.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "hired": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -255257,6 +255420,11 @@
                     "openJobs",
                     "heldJobs",
                     "applications30d",
+                    "tests30d",
+                    "inTests",
+                    "inAiInterviews",
+                    "plan",
+                    "aiCapMicroUsd",
                     "hired",
                     "modelCostMicroUsd",
                     "verification"
@@ -255485,6 +255653,75 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "tests30d": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Tests handed in."
+                    },
+                    "inTests": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Applicants in a test right now."
+                    },
+                    "inAiInterviews": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Applicants in an AI interview right now."
+                    },
+                    "plan": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "prepaid",
+                                "invoiced"
+                              ]
+                            },
+                            "pricePaise": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "testsLeft": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Of a prepaid plan."
+                            }
+                          },
+                          "required": [
+                            "mode",
+                            "pricePaise",
+                            "testsLeft"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null: not billed."
+                    },
+                    "aiCapMicroUsd": {
+                      "description": "The most the company lets the AI cost it in a month, in millionths of a dollar. Its owner's own setting: shown, not changed, here.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
                     "hired": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -255558,6 +255795,11 @@
                     "openJobs",
                     "heldJobs",
                     "applications30d",
+                    "tests30d",
+                    "inTests",
+                    "inAiInterviews",
+                    "plan",
+                    "aiCapMicroUsd",
                     "hired",
                     "modelCostMicroUsd",
                     "verification"
@@ -276128,6 +276370,10 @@
                       "maxLength": 80
                     }
                   },
+                  "listed": {
+                    "description": "Whether Parikshaa's public list of open jobs has it. Left out: yes for a new job, and as it was for one being changed. The job's link works either way.",
+                    "type": "boolean"
+                  },
                   "rounds": {
                     "description": "In order. Left out: the usual six (screen, test, AI interview, interview, review, offer).",
                     "minItems": 1,
@@ -276485,6 +276731,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -276636,6 +276885,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -277104,6 +277354,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -277255,6 +277508,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -277704,6 +277958,10 @@
                       "maxLength": 80
                     }
                   },
+                  "listed": {
+                    "description": "Whether Parikshaa's public list of open jobs has it. Left out: yes for a new job, and as it was for one being changed. The job's link works either way.",
+                    "type": "boolean"
+                  },
                   "rounds": {
                     "description": "In order. Left out: the usual six (screen, test, AI interview, interview, review, offer).",
                     "minItems": 1,
@@ -278073,6 +278331,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -278224,6 +278485,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -278866,6 +279128,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -279017,6 +279282,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -279329,6 +279595,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -279480,6 +279749,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -279949,6 +280219,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -280100,6 +280373,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -280412,6 +280686,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -280563,6 +280840,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -281032,6 +281310,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -281183,6 +281464,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -281495,6 +281777,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -281646,6 +281931,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -282115,6 +282401,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -282266,6 +282555,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -282578,6 +282868,9 @@
                         "maxLength": 80
                       }
                     },
+                    "listed": {
+                      "type": "boolean"
+                    },
                     "id": {
                       "type": "string"
                     },
@@ -282729,6 +283022,7 @@
                     "reapplyAfterDays",
                     "reviewSlaDays",
                     "managers",
+                    "listed",
                     "id",
                     "status",
                     "heldReason",
@@ -289330,7 +289624,7 @@
         "tags": [
           "Hiring"
         ],
-        "description": "The photos of who sat the test, to hold beside who has come, and the code to ask them about. Needs hire:decide and attempt:review.",
+        "description": "The photos of who sat the test, to hold beside who has come, and the code to ask them about. Needs hire:decide, and attempt:review or, for a job one manages, hire:interview once the applicant has reached the final check (409 `not_in_final_check`).",
         "parameters": [
           {
             "schema": {
@@ -289616,6 +289910,47 @@
         }
       }
     },
+    "/hire/applications/{applicationId}/final-check/photos/{photoId}": {
+      "get": {
+        "summary": "A photo the final check shows, as an image",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "One of those `final-check` names, for whoever may read it; no other photo of the test opens here.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "photoId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/hire/applications/{applicationId}/integrity": {
       "get": {
         "summary": "Whether an applicant is who they say: the signs and the checks",
@@ -289779,6 +290114,330 @@
                     "reviewedBy",
                     "reviewedAt",
                     "note"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hire/applications/{applicationId}/integrity/timeline": {
+      "get": {
+        "summary": "The test on one line of time: camera, screen and phone, and when each sign was seen",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "Of the latest test they handed in; `timeline` is null if there is none. Read each photo at /attempts/{attemptId}/proctoring/photos/{id}. A moment is a reason to look, never a finding. Needs hire:decide and attempt:review.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "timeline": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "attemptId": {
+                              "type": "string"
+                            },
+                            "startedAt": {
+                              "type": "string"
+                            },
+                            "endedAt": {
+                              "type": "string"
+                            },
+                            "photos": {
+                              "type": "object",
+                              "properties": {
+                                "camera": {
+                                  "readOnly": true,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "at": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "at"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "screen": {
+                                  "readOnly": true,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "at": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "at"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "phone": {
+                                  "readOnly": true,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "at": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "at"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "camera",
+                                "screen",
+                                "phone"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "moments": {
+                              "readOnly": true,
+                              "description": "What lies behind the signs, by the sign's code.",
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "seenBy": {
+                                    "type": "string",
+                                    "enum": [
+                                      "camera",
+                                      "screen",
+                                      "phone",
+                                      "page"
+                                    ]
+                                  },
+                                  "seconds": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "code",
+                                  "seenBy",
+                                  "seconds"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "more": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "Moments left out."
+                            }
+                          },
+                          "required": [
+                            "attemptId",
+                            "startedAt",
+                            "endedAt",
+                            "photos",
+                            "moments",
+                            "more"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "timeline"
                   ],
                   "additionalProperties": false
                 }
@@ -292786,6 +293445,415 @@
         }
       }
     },
+    "/hire/public/jobs": {
+      "get": {
+        "summary": "Find a job",
+        "tags": [
+          "Jobs"
+        ],
+        "description": "Every company's open jobs, newest first, twenty a page: only companies Parikshaa has checked, only jobs that take applications now, and never one its company keeps off the list. Says nothing the job's own page does not.",
+        "parameters": [
+          {
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Words, each somewhere in the job's title, its company, its place or its skills."
+          },
+          {
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "place",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "onsite",
+                "hybrid",
+                "remote"
+              ]
+            },
+            "in": "query",
+            "name": "mode",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "description": "The years of experience I have."
+          },
+          {
+            "schema": {
+              "default": [],
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                {
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              ]
+            },
+            "in": "query",
+            "name": "skill",
+            "required": false,
+            "description": "A skill the job names, whole. More than one: all of them."
+          },
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobs": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "company": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "publicId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "publicId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "location": {
+                            "type": "string"
+                          },
+                          "workMode": {
+                            "type": "string",
+                            "enum": [
+                              "onsite",
+                              "hybrid",
+                              "remote"
+                            ]
+                          },
+                          "employment": {
+                            "type": "string",
+                            "enum": [
+                              "full_time",
+                              "internship",
+                              "contract"
+                            ]
+                          },
+                          "expMin": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "expMax": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "ctc": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "minLpa": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  },
+                                  "maxLpa": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "minLpa",
+                                  "maxLpa"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Null when the company does not show it."
+                          },
+                          "openings": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "skills": {
+                            "readOnly": true,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "applyBy": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "publishedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "company",
+                          "code",
+                          "title",
+                          "location",
+                          "workMode",
+                          "employment",
+                          "expMin",
+                          "expMax",
+                          "ctc",
+                          "openings",
+                          "skills",
+                          "applyBy",
+                          "publishedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "more": {
+                      "type": "boolean",
+                      "description": "There is another page."
+                    }
+                  },
+                  "required": [
+                    "jobs",
+                    "more"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/hire/public/careers/{company}": {
       "get": {
         "summary": "A company's open jobs",
@@ -293423,7 +294491,7 @@
                           },
                           "messages": {
                             "readOnly": true,
-                            "description": "The company's messages about this application, oldest first. Reply to the mail they came with.",
+                            "description": "What the company and I wrote to each other about this application, oldest first.",
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -293431,13 +294499,72 @@
                                 "at": {
                                   "type": "string"
                                 },
+                                "by": {
+                                  "type": "string",
+                                  "enum": [
+                                    "me",
+                                    "company"
+                                  ]
+                                },
                                 "text": {
                                   "type": "string"
                                 }
                               },
                               "required": [
                                 "at",
+                                "by",
                                 "text"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "canWrite": {
+                            "type": "boolean",
+                            "description": "Whether I can write to the company now: POST /candidate/applications/{id}/messages."
+                          },
+                          "questions": {
+                            "readOnly": true,
+                            "description": "What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "question": {
+                                  "type": "string"
+                                },
+                                "askedAt": {
+                                  "type": "string"
+                                },
+                                "answerBy": {
+                                  "type": "string"
+                                },
+                                "answer": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "answeredAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "open": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "question",
+                                "askedAt",
+                                "answerBy",
+                                "answer",
+                                "answeredAt",
+                                "open"
                               ],
                               "additionalProperties": false
                             }
@@ -293461,6 +294588,8 @@
                           "timeline",
                           "noteToCandidates",
                           "messages",
+                          "canWrite",
+                          "questions",
                           "canWithdraw"
                         ],
                         "additionalProperties": false
@@ -294299,7 +295428,7 @@
                     },
                     "messages": {
                       "readOnly": true,
-                      "description": "The company's messages about this application, oldest first. Reply to the mail they came with.",
+                      "description": "What the company and I wrote to each other about this application, oldest first.",
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -294307,13 +295436,72 @@
                           "at": {
                             "type": "string"
                           },
+                          "by": {
+                            "type": "string",
+                            "enum": [
+                              "me",
+                              "company"
+                            ]
+                          },
                           "text": {
                             "type": "string"
                           }
                         },
                         "required": [
                           "at",
+                          "by",
                           "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canWrite": {
+                      "type": "boolean",
+                      "description": "Whether I can write to the company now: POST /candidate/applications/{id}/messages."
+                    },
+                    "questions": {
+                      "readOnly": true,
+                      "description": "What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "answerBy": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "open": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "question",
+                          "askedAt",
+                          "answerBy",
+                          "answer",
+                          "answeredAt",
+                          "open"
                         ],
                         "additionalProperties": false
                       }
@@ -294337,6 +295525,646 @@
                     "timeline",
                     "noteToCandidates",
                     "messages",
+                    "canWrite",
+                    "questions",
+                    "canWithdraw"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/candidate/applications/{applicationId}/messages": {
+      "post": {
+        "summary": "Write to the company about my application",
+        "tags": [
+          "Applicant"
+        ],
+        "description": "The company reads it with the application, and a mail tells the job's managers. Up to ten a day; not once the application is over.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "candidateAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "company": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "publicId": {
+                          "type": "string"
+                        },
+                        "paused": {
+                          "type": "boolean",
+                          "description": "Parikshaa has paused this company's account: nothing moves until it is resumed."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "publicId",
+                        "paused"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "job": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "type": "string"
+                        },
+                        "closed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "code",
+                        "location",
+                        "closed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "appliedAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "in_progress",
+                        "not_moving_forward",
+                        "withdrawn",
+                        "hired",
+                        "joined",
+                        "did_not_join"
+                      ]
+                    },
+                    "decidedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "steps": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "screen",
+                              "assessment",
+                              "ai_interview",
+                              "interview",
+                              "final_check",
+                              "review",
+                              "offer"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "waiting",
+                              "your_turn",
+                              "done",
+                              "not_moving_forward"
+                            ]
+                          },
+                          "current": {
+                            "type": "boolean"
+                          },
+                          "aiRule": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "limited",
+                                  "allowed"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Whether AI may be used in the round; null where the company has not said."
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "secure",
+                                  "strict",
+                                  "maximum"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "How strictly a test is watched: secure, strict (full screen, one device, pictures of the screen) or maximum (and a phone as a second camera). Null: as the test itself says, or not a test."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "title",
+                          "state",
+                          "current",
+                          "aiRule",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "test": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "opensAt": {
+                              "type": "string"
+                            },
+                            "closesAt": {
+                              "type": "string"
+                            },
+                            "minutes": {
+                              "type": "number"
+                            },
+                            "started": {
+                              "type": "boolean"
+                            },
+                            "level": {
+                              "description": "How strictly it is watched, where the round says: strict and maximum need a laptop or computer, maximum a phone too.",
+                              "type": "string",
+                              "enum": [
+                                "secure",
+                                "strict",
+                                "maximum"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "opensAt",
+                            "closesAt",
+                            "minutes",
+                            "started"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The test waiting for me now. Opened with POST /candidate/applications/{id}/test, signed in: it has no link."
+                    },
+                    "aiInterview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "closesAt": {
+                              "type": "string"
+                            },
+                            "minutes": {
+                              "type": "number"
+                            },
+                            "questions": {
+                              "type": "number"
+                            },
+                            "started": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "closesAt",
+                            "minutes",
+                            "questions",
+                            "started"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The AI interview waiting for me now. Begun with POST /candidate/applications/{id}/ai-interview/start."
+                    },
+                    "interview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "choose",
+                                "asked",
+                                "scheduled"
+                              ]
+                            },
+                            "scheduledAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "scheduledAt",
+                            "minutes"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The interview I am to choose a time for, or come to. More at GET /candidate/applications/{id}/interview."
+                    },
+                    "offer": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "open",
+                                "accepted"
+                              ]
+                            },
+                            "expiresOn": {
+                              "type": "string"
+                            },
+                            "joiningDate": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "expiresOn",
+                            "joiningDate"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The offer I am to answer, or have accepted. What it says is at GET /candidate/applications/{id}/offer."
+                    },
+                    "timeline": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "noteToCandidates": {
+                      "type": "string",
+                      "description": "What the company wrote to every applicant of the job."
+                    },
+                    "messages": {
+                      "readOnly": true,
+                      "description": "What the company and I wrote to each other about this application, oldest first.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "enum": [
+                              "me",
+                              "company"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "by",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canWrite": {
+                      "type": "boolean",
+                      "description": "Whether I can write to the company now: POST /candidate/applications/{id}/messages."
+                    },
+                    "questions": {
+                      "readOnly": true,
+                      "description": "What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "answerBy": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "open": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "question",
+                          "askedAt",
+                          "answerBy",
+                          "answer",
+                          "answeredAt",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canWithdraw": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "company",
+                    "job",
+                    "appliedAt",
+                    "status",
+                    "decidedAt",
+                    "steps",
+                    "test",
+                    "aiInterview",
+                    "interview",
+                    "offer",
+                    "timeline",
+                    "noteToCandidates",
+                    "messages",
+                    "canWrite",
+                    "questions",
                     "canWithdraw"
                   ],
                   "additionalProperties": false
@@ -294856,7 +296684,7 @@
                     },
                     "messages": {
                       "readOnly": true,
-                      "description": "The company's messages about this application, oldest first. Reply to the mail they came with.",
+                      "description": "What the company and I wrote to each other about this application, oldest first.",
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -294864,13 +296692,72 @@
                           "at": {
                             "type": "string"
                           },
+                          "by": {
+                            "type": "string",
+                            "enum": [
+                              "me",
+                              "company"
+                            ]
+                          },
                           "text": {
                             "type": "string"
                           }
                         },
                         "required": [
                           "at",
+                          "by",
                           "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canWrite": {
+                      "type": "boolean",
+                      "description": "Whether I can write to the company now: POST /candidate/applications/{id}/messages."
+                    },
+                    "questions": {
+                      "readOnly": true,
+                      "description": "What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "answerBy": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "open": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "question",
+                          "askedAt",
+                          "answerBy",
+                          "answer",
+                          "answeredAt",
+                          "open"
                         ],
                         "additionalProperties": false
                       }
@@ -294894,6 +296781,8 @@
                     "timeline",
                     "noteToCandidates",
                     "messages",
+                    "canWrite",
+                    "questions",
                     "canWithdraw"
                   ],
                   "additionalProperties": false
@@ -308067,6 +309956,50 @@
                                       "number",
                                       "null"
                                     ]
+                                  },
+                                  "problem": {
+                                    "description": "Which of the interview's problems; the first when absent.",
+                                    "type": "number"
+                                  },
+                                  "tests": {
+                                    "description": "The company's tests, when it was these that ran.",
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "input": {
+                                          "type": "string"
+                                        },
+                                        "expected": {
+                                          "type": "string"
+                                        },
+                                        "output": {
+                                          "type": "string"
+                                        },
+                                        "passed": {
+                                          "type": "boolean"
+                                        },
+                                        "outcome": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ran",
+                                            "failed",
+                                            "did_not_compile",
+                                            "too_slow",
+                                            "too_big"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "input",
+                                        "expected",
+                                        "output",
+                                        "passed",
+                                        "outcome"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   }
                                 },
                                 "required": [
@@ -308253,13 +310186,450 @@
         }
       }
     },
+    "/candidate/applications/{applicationId}/interview/room/problems": {
+      "get": {
+        "summary": "My interview's problems",
+        "tags": [
+          "Applicant"
+        ],
+        "description": "While the room is open, each with my code. The panel may add one as it goes on.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "candidateAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "n": {
+                            "type": "number"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "tests": {
+                            "type": "number",
+                            "description": "How many tests the company gave with it."
+                          }
+                        },
+                        "required": [
+                          "n",
+                          "problem",
+                          "language",
+                          "code",
+                          "tests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/candidate/applications/{applicationId}/interview/room/problems/{n}/code": {
+      "put": {
+        "summary": "My code of one of the problems, as I type it",
+        "tags": [
+          "Applicant"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "python",
+                      "javascript",
+                      "java",
+                      "cpp",
+                      "c",
+                      "sql",
+                      "text"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "language"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "candidateAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "savedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "savedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/candidate/applications/{applicationId}/interview/room/run": {
       "post": {
         "summary": "Run my code",
         "tags": [
           "Applicant"
         ],
-        "description": "Keeps the code and runs it with the input given; the panel sees what it printed. One at a time in an interview, and so many in all: 409 `running`, `too_fast`, `no_runs_left`. 503 `no_runner` where the server runs no code.",
+        "description": "Keeps the code and runs it with the input given, or with none on the company's tests where the problem has some; the panel sees what it printed. One at a time in an interview, and so many in all: 409 `running`, `too_fast`, `no_runs_left`. 503 `no_runner` where the server runs no code.",
         "requestBody": {
           "required": true,
           "content": {
@@ -308288,6 +310658,13 @@
                     "description": "What the program reads: its standard input, or for SQL the statements that make the tables.",
                     "type": "string",
                     "maxLength": 10000
+                  },
+                  "problem": {
+                    "default": 1,
+                    "description": "Which of the interview's problems.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
                   }
                 },
                 "required": [
@@ -308368,6 +310745,50 @@
                                 "number",
                                 "null"
                               ]
+                            },
+                            "problem": {
+                              "description": "Which of the interview's problems; the first when absent.",
+                              "type": "number"
+                            },
+                            "tests": {
+                              "description": "The company's tests, when it was these that ran.",
+                              "readOnly": true,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "input": {
+                                    "type": "string"
+                                  },
+                                  "expected": {
+                                    "type": "string"
+                                  },
+                                  "output": {
+                                    "type": "string"
+                                  },
+                                  "passed": {
+                                    "type": "boolean"
+                                  },
+                                  "outcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ran",
+                                      "failed",
+                                      "did_not_compile",
+                                      "too_slow",
+                                      "too_big"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "input",
+                                  "expected",
+                                  "output",
+                                  "passed",
+                                  "outcome"
+                                ],
+                                "additionalProperties": false
+                              }
                             }
                           },
                           "required": [
@@ -308642,6 +311063,50 @@
                                 "number",
                                 "null"
                               ]
+                            },
+                            "problem": {
+                              "description": "Which of the interview's problems; the first when absent.",
+                              "type": "number"
+                            },
+                            "tests": {
+                              "description": "The company's tests, when it was these that ran.",
+                              "readOnly": true,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "input": {
+                                    "type": "string"
+                                  },
+                                  "expected": {
+                                    "type": "string"
+                                  },
+                                  "output": {
+                                    "type": "string"
+                                  },
+                                  "passed": {
+                                    "type": "boolean"
+                                  },
+                                  "outcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ran",
+                                      "failed",
+                                      "did_not_compile",
+                                      "too_slow",
+                                      "too_big"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "input",
+                                  "expected",
+                                  "output",
+                                  "passed",
+                                  "outcome"
+                                ],
+                                "additionalProperties": false
+                              }
                             }
                           },
                           "required": [
@@ -309117,6 +311582,50 @@
                                       "number",
                                       "null"
                                     ]
+                                  },
+                                  "problem": {
+                                    "description": "Which of the interview's problems; the first when absent.",
+                                    "type": "number"
+                                  },
+                                  "tests": {
+                                    "description": "The company's tests, when it was these that ran.",
+                                    "readOnly": true,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "input": {
+                                          "type": "string"
+                                        },
+                                        "expected": {
+                                          "type": "string"
+                                        },
+                                        "output": {
+                                          "type": "string"
+                                        },
+                                        "passed": {
+                                          "type": "boolean"
+                                        },
+                                        "outcome": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ran",
+                                            "failed",
+                                            "did_not_compile",
+                                            "too_slow",
+                                            "too_big"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "input",
+                                        "expected",
+                                        "output",
+                                        "passed",
+                                        "outcome"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   }
                                 },
                                 "required": [
@@ -309326,6 +311835,848 @@
         }
       }
     },
+    "/hire/interviews/{interviewId}/problems": {
+      "get": {
+        "summary": "An applicant's interview: its problems, tests and code",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "For its panel, also once it is over.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "interviewId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "n": {
+                            "type": "number"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "codeUpdatedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tests": {
+                            "readOnly": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "input": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                },
+                                "expected": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                }
+                              },
+                              "required": [
+                                "input",
+                                "expected"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "n",
+                          "problem",
+                          "language",
+                          "code",
+                          "codeUpdatedAt",
+                          "tests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hire/interviews/{interviewId}/problems/{n}": {
+      "put": {
+        "summary": "Add the next problem to an applicant's interview, or change one",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "For its panel, until it is over; the candidate sees it at once if the room is open. `tests`: an input and what the program should print, compared without trailing space; the candidate sees them when their code runs. For the first problem only the tests are taken: its words are the interview's own.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "problem": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 20000
+                  },
+                  "tests": {
+                    "default": [],
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "input": {
+                          "type": "string",
+                          "maxLength": 4000
+                        },
+                        "expected": {
+                          "type": "string",
+                          "maxLength": 4000
+                        }
+                      },
+                      "required": [
+                        "input",
+                        "expected"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "interviewId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "n": {
+                            "type": "number"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "codeUpdatedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tests": {
+                            "readOnly": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "input": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                },
+                                "expected": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                }
+                              },
+                              "required": [
+                                "input",
+                                "expected"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "n",
+                          "problem",
+                          "language",
+                          "code",
+                          "codeUpdatedAt",
+                          "tests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Take back the last problem",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "Only while the candidate has written nothing to it.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "interviewId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "in": "path",
+            "name": "n",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "problems": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "n": {
+                            "type": "number"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "codeUpdatedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tests": {
+                            "readOnly": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "input": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                },
+                                "expected": {
+                                  "type": "string",
+                                  "maxLength": 4000
+                                }
+                              },
+                              "required": [
+                                "input",
+                                "expected"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "n",
+                          "problem",
+                          "language",
+                          "code",
+                          "codeUpdatedAt",
+                          "tests"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "problems"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/hire/interviews/{interviewId}/run": {
       "post": {
         "summary": "Run the candidate's code as it stands",
@@ -309345,6 +312696,13 @@
                     "description": "What the program reads: its standard input, or for SQL the statements that make the tables.",
                     "type": "string",
                     "maxLength": 10000
+                  },
+                  "problem": {
+                    "default": 1,
+                    "description": "Which of the interview's problems.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
                   }
                 },
                 "additionalProperties": false
@@ -309421,6 +312779,50 @@
                                 "number",
                                 "null"
                               ]
+                            },
+                            "problem": {
+                              "description": "Which of the interview's problems; the first when absent.",
+                              "type": "number"
+                            },
+                            "tests": {
+                              "description": "The company's tests, when it was these that ran.",
+                              "readOnly": true,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "input": {
+                                    "type": "string"
+                                  },
+                                  "expected": {
+                                    "type": "string"
+                                  },
+                                  "output": {
+                                    "type": "string"
+                                  },
+                                  "passed": {
+                                    "type": "boolean"
+                                  },
+                                  "outcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ran",
+                                      "failed",
+                                      "did_not_compile",
+                                      "too_slow",
+                                      "too_big"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "input",
+                                  "expected",
+                                  "output",
+                                  "passed",
+                                  "outcome"
+                                ],
+                                "additionalProperties": false
+                              }
                             }
                           },
                           "required": [
@@ -309718,6 +313120,50 @@
                                 "number",
                                 "null"
                               ]
+                            },
+                            "problem": {
+                              "description": "Which of the interview's problems; the first when absent.",
+                              "type": "number"
+                            },
+                            "tests": {
+                              "description": "The company's tests, when it was these that ran.",
+                              "readOnly": true,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "input": {
+                                    "type": "string"
+                                  },
+                                  "expected": {
+                                    "type": "string"
+                                  },
+                                  "output": {
+                                    "type": "string"
+                                  },
+                                  "passed": {
+                                    "type": "boolean"
+                                  },
+                                  "outcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ran",
+                                      "failed",
+                                      "did_not_compile",
+                                      "too_slow",
+                                      "too_big"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "input",
+                                  "expected",
+                                  "output",
+                                  "passed",
+                                  "outcome"
+                                ],
+                                "additionalProperties": false
+                              }
                             }
                           },
                           "required": [
@@ -309887,6 +313333,1106 @@
             }
           },
           "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hire/applications/{applicationId}/questions": {
+      "get": {
+        "summary": "What the applicant was asked, and answered",
+        "tags": [
+          "Hiring"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "questions": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "description": "The sign it was asked about. The applicant is not told.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "askedBy": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "answerBy": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "waiting",
+                              "answered",
+                              "not_answered"
+                            ],
+                            "description": "not_answered is no sign by itself."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "question",
+                          "askedBy",
+                          "askedAt",
+                          "answerBy",
+                          "answer",
+                          "answeredAt",
+                          "state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "questions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Ask the applicant a question",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "They are told by mail that there is one, and have 24 hours to answer it at /my, signed in. They read only the question: never the sign, how it was seen or its level, so it may not say them either. One at a time (409 `waiting`), five in all (409 `too_many`). Audited.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "code": {
+                    "default": null,
+                    "description": "The sign it is about, for the company's own record.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "question"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "questions": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "description": "The sign it was asked about. The applicant is not told.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "askedBy": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "answerBy": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "waiting",
+                              "answered",
+                              "not_answered"
+                            ],
+                            "description": "not_answered is no sign by itself."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "question",
+                          "askedBy",
+                          "askedAt",
+                          "answerBy",
+                          "answer",
+                          "answeredAt",
+                          "state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "questions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/candidate/applications/{applicationId}/questions/{questionId}/answer": {
+      "post": {
+        "summary": "Answer the company's question",
+        "tags": [
+          "Applicant"
+        ],
+        "description": "Once, and within its 24 hours. 409: `answered`, or `over`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answer": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "answer"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "questionId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "candidateAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "company": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "publicId": {
+                          "type": "string"
+                        },
+                        "paused": {
+                          "type": "boolean",
+                          "description": "Parikshaa has paused this company's account: nothing moves until it is resumed."
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "publicId",
+                        "paused"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "job": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "type": "string"
+                        },
+                        "closed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "code",
+                        "location",
+                        "closed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "appliedAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "in_progress",
+                        "not_moving_forward",
+                        "withdrawn",
+                        "hired",
+                        "joined",
+                        "did_not_join"
+                      ]
+                    },
+                    "decidedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "steps": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "screen",
+                              "assessment",
+                              "ai_interview",
+                              "interview",
+                              "final_check",
+                              "review",
+                              "offer"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "waiting",
+                              "your_turn",
+                              "done",
+                              "not_moving_forward"
+                            ]
+                          },
+                          "current": {
+                            "type": "boolean"
+                          },
+                          "aiRule": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "limited",
+                                  "allowed"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Whether AI may be used in the round; null where the company has not said."
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "secure",
+                                  "strict",
+                                  "maximum"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "How strictly a test is watched: secure, strict (full screen, one device, pictures of the screen) or maximum (and a phone as a second camera). Null: as the test itself says, or not a test."
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "title",
+                          "state",
+                          "current",
+                          "aiRule",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "test": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "opensAt": {
+                              "type": "string"
+                            },
+                            "closesAt": {
+                              "type": "string"
+                            },
+                            "minutes": {
+                              "type": "number"
+                            },
+                            "started": {
+                              "type": "boolean"
+                            },
+                            "level": {
+                              "description": "How strictly it is watched, where the round says: strict and maximum need a laptop or computer, maximum a phone too.",
+                              "type": "string",
+                              "enum": [
+                                "secure",
+                                "strict",
+                                "maximum"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "opensAt",
+                            "closesAt",
+                            "minutes",
+                            "started"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The test waiting for me now. Opened with POST /candidate/applications/{id}/test, signed in: it has no link."
+                    },
+                    "aiInterview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "closesAt": {
+                              "type": "string"
+                            },
+                            "minutes": {
+                              "type": "number"
+                            },
+                            "questions": {
+                              "type": "number"
+                            },
+                            "started": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "closesAt",
+                            "minutes",
+                            "questions",
+                            "started"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The AI interview waiting for me now. Begun with POST /candidate/applications/{id}/ai-interview/start."
+                    },
+                    "interview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "choose",
+                                "asked",
+                                "scheduled"
+                              ]
+                            },
+                            "scheduledAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "minutes": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "scheduledAt",
+                            "minutes"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The interview I am to choose a time for, or come to. More at GET /candidate/applications/{id}/interview."
+                    },
+                    "offer": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "open",
+                                "accepted"
+                              ]
+                            },
+                            "expiresOn": {
+                              "type": "string"
+                            },
+                            "joiningDate": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "expiresOn",
+                            "joiningDate"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The offer I am to answer, or have accepted. What it says is at GET /candidate/applications/{id}/offer."
+                    },
+                    "timeline": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "noteToCandidates": {
+                      "type": "string",
+                      "description": "What the company wrote to every applicant of the job."
+                    },
+                    "messages": {
+                      "readOnly": true,
+                      "description": "What the company and I wrote to each other about this application, oldest first.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "type": "string"
+                          },
+                          "by": {
+                            "type": "string",
+                            "enum": [
+                              "me",
+                              "company"
+                            ]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "at",
+                          "by",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canWrite": {
+                      "type": "boolean",
+                      "description": "Whether I can write to the company now: POST /candidate/applications/{id}/messages."
+                    },
+                    "questions": {
+                      "readOnly": true,
+                      "description": "What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "askedAt": {
+                            "type": "string"
+                          },
+                          "answerBy": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "answeredAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "open": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "question",
+                          "askedAt",
+                          "answerBy",
+                          "answer",
+                          "answeredAt",
+                          "open"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "canWithdraw": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "company",
+                    "job",
+                    "appliedAt",
+                    "status",
+                    "decidedAt",
+                    "steps",
+                    "test",
+                    "aiInterview",
+                    "interview",
+                    "offer",
+                    "timeline",
+                    "noteToCandidates",
+                    "messages",
+                    "canWrite",
+                    "questions",
+                    "canWithdraw"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
             "description": "Default Response",
             "content": {
               "application/json": {

@@ -45,8 +45,58 @@ describe("my applications", () => {
 });
 
 describe("one application", () => {
+  const asked = { id: "q1", question: "How did you write your second answer?", askedAt: "2026-12-29T05:00:00.000Z", answerBy: "2026-12-30T05:00:00.000Z", answer: null, answeredAt: null, open: true };
+  const resting = { test: null, steps: stepsAt(1, "waiting") };
+
+  it("puts the company's question first, says by when, and takes one answer", async () => {
+    let now = application({ ...resting, questions: [asked] });
+    const answers: unknown[] = [];
+    fakeApi({
+      [ONE]: () => ({ body: now }),
+      "GET /candidate/applications": () => ({ body: { applications: [now] } }),
+      [`POST /candidate/applications/${APP_ID}/questions/q1/answer`]: (body: unknown) => {
+        answers.push(body);
+        if (answers.length === 1) return refused(409, "conflict", "The time to answer this is over. It is not held against you", ["over"]);
+        now = application({ ...resting, questions: [{ ...asked, answer: "On paper first.", answeredAt: "2026-12-29T06:00:00.000Z", open: false }] });
+        return { body: now };
+      },
+    });
+    const { container } = renderHire(`/my/${APP_ID}`);
+    expect(await screen.findByRole("heading", { level: 1, name: "A question for you" })).toBeInTheDocument();
+    const box = await screen.findByRole("region", { name: "Tarang Systems asks you" });
+    expect(box).toHaveTextContent("How did you write your second answer?");
+    expect(box).toHaveTextContent(/Answer by .*30 Dec.*10:30 am India time/);
+    expect(document.body).not.toHaveTextContent(/score|integrity|sign you|camera|flag/i);
+    expect(await violations(container)).toEqual([]);
+    expect(screen.getByRole("region", { name: "Your steps" })).not.toHaveTextContent("Answer by");
+    const u = user();
+    await u.click(within(box).getByRole("button", { name: "Send my answer" }));
+    expect(within(box).getByLabelText("Your answer")).toHaveAccessibleDescription(expect.stringContaining("Write your answer first."));
+    expect(answers).toEqual([]);
+    await u.type(within(box).getByLabelText("Your answer"), " On paper first. ");
+    await u.click(within(box).getByRole("button", { name: "Send my answer" }));
+    expect(await within(box).findByRole("alert")).toHaveTextContent("It is not held against you");
+    await u.click(within(box).getByRole("button", { name: "Send my answer" }));
+    const past = await screen.findByRole("region", { name: "What you were asked" });
+    expect(past).toHaveTextContent("On paper first.");
+    expect(screen.queryByRole("button", { name: "Send my answer" })).toBeNull();
+    expect(answers.at(-1)).toEqual({ answer: "On paper first." });
+  });
+
+  it("lists it as waiting, and a test that waits still comes first", async () => {
+    fakeApi({ "GET /candidate/applications": () => ({ body: { applications: [application({ ...resting, questions: [asked] })] } }) });
+    const first = renderHire("/my");
+    expect(await screen.findByText("1 so far. 1 waiting for you.")).toBeInTheDocument();
+    expect(screen.getByText("A question for you")).toBeInTheDocument();
+    first.unmount();
+    fakeApi({ [ONE]: () => ({ body: application({ questions: [asked] }) }) });
+    renderHire(`/my/${APP_ID}`);
+    expect(await screen.findByRole("heading", { level: 1, name: "Your turn: online test" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Tarang Systems asks you" })).toBeInTheDocument();
+  });
+
   it("shows what is theirs to do, every step, the company's words, and nothing the server keeps to itself", async () => {
-    fakeApi({ [ONE]: () => ({ body: application({ noteToCandidates: "We read **every** application.", messages: [{ at: "2026-12-26T06:00:00.000Z", text: "Hello Dev,\ngood luck!" }] }) }) });
+    fakeApi({ [ONE]: () => ({ body: application({ noteToCandidates: "We read **every** application.", messages: [{ at: "2026-12-26T06:00:00.000Z", by: "company", text: "Hello Dev,\ngood luck!" }] }) }) });
     const { container } = renderHire(`/my/${APP_ID}`);
     expect(await screen.findByRole("heading", { level: 1, name: "Your turn: online test" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Take the test" })).toHaveAttribute("href", `/my/${APP_ID}/test`);
@@ -55,7 +105,6 @@ describe("one application", () => {
     expect(steps.map((s) => s.textContent)).toEqual(["AppliedSent, 23 Dec", "ScreeningDone", "Online testOpen until 1 Jan 2027, 9 pm India time. Start whenever you are ready.", "AI interviewAI allowed", "Live interviewAI allowed", "Final checkAI off", "Offer"]);
     expect(steps[2]).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("region", { name: "Messages" })).toHaveTextContent("Hello Dev, good luck!Tarang Systems, 3 days ago");
-    expect(screen.getByText("To answer, reply to the email the message came with.")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "From Tarang Systems" })).toHaveTextContent("We read every application.");
     expect(document.body).not.toHaveTextContent(/score|integrity|reject|recommend/i);
     expect(await violations(container)).toEqual([]);
@@ -68,6 +117,44 @@ describe("one application", () => {
     expect(screen.getByText("This application is not going any further.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Withdraw application" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /test/i })).not.toBeInTheDocument();
+  });
+
+  it("writes to the company, says it is sent, and keeps the words when it is refused", async () => {
+    let now = application();
+    let full = true;
+    const api = fakeApi({
+      [ONE]: () => ({ body: now }),
+      [`POST /candidate/applications/${APP_ID}/messages`]: (body) =>
+        full ? refused(409, "conflict", "You have sent 10 messages today. Write again tomorrow", ["limit"]) : { body: (now = application({ messages: [{ at: "2026-12-29T06:00:00.000Z", by: "me", text: (body as { text: string }).text }] })) },
+    });
+    const { container } = renderHire(`/my/${APP_ID}`);
+    const user = userEvent.setup({ delay: null });
+    const box = await screen.findByRole("textbox", { name: "Write to Tarang Systems" });
+    const messages = screen.getByRole("region", { name: "Messages" });
+    const send = within(messages).getByRole("button", { name: "Send" });
+    // Nothing written, nothing sent.
+    await user.type(box, "   ");
+    await user.click(send);
+    await user.type(box, "Is the test in English?");
+    await user.click(send);
+    expect(await within(messages).findByRole("alert")).toHaveTextContent("You have sent 10 messages today. Write again tomorrow");
+    expect(box).toHaveValue("   Is the test in English?");
+    full = false;
+    await user.click(send);
+    expect(await within(messages).findByText("Is the test in English?", { selector: "p" })).toBeInTheDocument();
+    expect(within(messages).getByText("You, today")).toBeInTheDocument();
+    expect(within(messages).getByRole("status")).toHaveTextContent("Sent to Tarang Systems");
+    expect(within(messages).queryByRole("alert")).toBeNull();
+    expect(box).toHaveValue("");
+    expect(api.calls.filter((c) => c.route.endsWith("/messages")).map((c) => c.body)).toEqual([{ text: "Is the test in English?" }, { text: "Is the test in English?" }]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("offers no line to write on once the server takes none", async () => {
+    fakeApi({ [ONE]: () => ({ body: application({ status: "not_moving_forward", test: null, canWithdraw: false, canWrite: false }) }) });
+    renderHire(`/my/${APP_ID}`);
+    expect(await screen.findByText("No messages.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("withdraws after a question, also while the company is paused, and shows a refusal in place", async () => {

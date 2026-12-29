@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@parikshaa/brand/ui";
 import { describe, expect, it, vi } from "vitest";
-import { ConsoleError, type ConsoleClient, type Interview } from "../api.ts";
+import { ConsoleError, type ConsoleClient, type Interview, type InterviewProblem } from "../api.ts";
 import { InterviewsPanel } from "./Interviews.tsx";
 
 const base: Interview = {
@@ -137,7 +137,7 @@ describe("the interviews page", () => {
       outside: async () => Promise.reject(new Error("not in this test")),
     }));
     const interviewLog = async () => ({ runs: true, entries: [] });
-    const first = mount({ interviews: async () => [theirs], interview: async () => theirs, me: async () => ({ id: "u1" }) as never, interviewCall, interviewLog });
+    const first = mount({ interviews: async () => [theirs], interview: async () => theirs, me: async () => ({ id: "u1" }) as never, interviewCall, interviewLog, interviewProblems: async () => [] });
     await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
     expect(await screen.findByRole("button", { name: "Join the call" }, { timeout: 5000 })).toBeInTheDocument();
     expect(interviewCall).toHaveBeenCalledWith("i1");
@@ -157,7 +157,9 @@ describe("the interviews page", () => {
     const ran = { ...entry, seq: 3, mine: true, name: "Ravi", run: { ...entry.run, outcome: "ran" as const, output: "42", errors: "" } };
     const writeInInterview = vi.fn(async () => said);
     const runInterviewCode = vi.fn().mockRejectedValueOnce(new ConsoleError(409, "conflict", [], "It is running already")).mockResolvedValue(ran);
+    const interviewProblems = async () => [{ n: 1, problem: "", language: "python", code: "", codeUpdatedAt: null, tests: [] }];
     const client = {
+      interviewProblems,
       interviews: async () => [theirs],
       me: async () => ({ id: "u1" }) as never,
       interviewCall: () => ({ view: () => new Promise<never>(() => {}), pass: async () => Promise.reject(new Error("no")), outside: async () => Promise.reject(new Error("no")) }),
@@ -174,11 +176,11 @@ describe("the interviews page", () => {
     expect(writeInInterview).toHaveBeenCalledWith("i1", "Look at the last line");
     expect(await log.findByText("Look at the last line")).toBeInTheDocument();
     expect(log.getByLabelText("Message to the candidate")).toHaveValue("");
-    await userEvent.type(log.getByLabelText("Input for the candidate's code"), "9");
+    await userEvent.type(log.getByLabelText(/^Input for the candidate's code/), "9");
     await userEvent.click(log.getByRole("button", { name: "Run their code" }));
     expect(await log.findByRole("alert")).toHaveTextContent("It is running already");
     await userEvent.click(log.getByRole("button", { name: "Run their code" }));
-    expect(runInterviewCode).toHaveBeenLastCalledWith("i1", "9");
+    expect(runInterviewCode).toHaveBeenLastCalledWith("i1", "9", 1);
     expect(await log.findByText("42")).toBeInTheDocument();
     expect(log.queryByRole("alert")).toBeNull();
     first.unmount();
@@ -188,5 +190,43 @@ describe("the interviews page", () => {
     const kept = within(await screen.findByRole("region", { name: "Runs and chat" }));
     expect(await kept.findByText("ZeroDivisionError")).toBeInTheDocument();
     expect(kept.queryByRole("button")).toBeNull();
+  });
+
+  it("lets the panel add a problem with tests, run it, and take it back", async () => {
+    const theirs: Interview = { ...base, hireApplication: "a1", panel: [{ userId: "u1", name: "Ravi", scored: false }] };
+    const one = { n: 1, problem: "Reverse a linked list", language: "python", code: "", codeUpdatedAt: null, tests: [] };
+    let now: InterviewProblem[] = [one];
+    const putInterviewProblem = vi.fn(async (_: string, n: number, what: Pick<InterviewProblem, "problem" | "tests">) => (now = [one, { ...one, ...what, n }]));
+    const dropInterviewProblem = vi.fn(async () => (now = [one]));
+    const runInterviewCode = vi.fn(async () => ({ seq: 1, at: "2026-10-06T04:40:00.000Z", mine: true, name: "Ravi", text: null, run: { language: "python", input: "", outcome: "ran" as const, output: "", errors: "", timeMs: 5, problem: 2, tests: [{ input: "1 2", expected: "3", output: "4", passed: false, outcome: "ran" as const }] } }));
+    mount({
+      interviews: async () => [theirs],
+      interview: async () => theirs,
+      me: async () => ({ id: "u1" }) as never,
+      interviewCall: () => ({ view: () => new Promise<never>(() => {}), pass: async () => Promise.reject(new Error("no")), outside: async () => Promise.reject(new Error("no")) }),
+      interviewLog: async () => ({ runs: true, entries: [] }),
+      interviewProblems: async () => now,
+      putInterviewProblem,
+      dropInterviewProblem,
+      runInterviewCode,
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
+    const part = within(await screen.findByRole("region", { name: "Problems and tests" }));
+    await userEvent.click(part.getByRole("button", { name: "Add a problem" }));
+    expect(part.getByRole("button", { name: "Show the candidate this problem" })).toBeDisabled();
+    await userEvent.type(part.getByLabelText("Problem 2"), "Add them");
+    await userEvent.click(part.getByRole("button", { name: "Add a test" }));
+    await userEvent.type(part.getByLabelText("Test 1: input"), "1 2");
+    await userEvent.type(part.getByLabelText("Test 1: should print"), "3");
+    await userEvent.click(part.getByRole("button", { name: "Show the candidate this problem" }));
+    expect(putInterviewProblem).toHaveBeenCalledWith("i1", 2, { problem: "Add them", tests: [{ input: "1 2", expected: "3" }] });
+    expect(await part.findByLabelText("Candidate's code, problem 2")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Run their code, problem 2" }));
+    expect(runInterviewCode).toHaveBeenCalledWith("i1", "", 2);
+    expect(await screen.findByText(/Problem 2: 0 of 1 test passes/)).toBeInTheDocument();
+    expect(screen.getByText(/Got 4, should be 3/)).toBeInTheDocument();
+    await userEvent.click(part.getByRole("button", { name: "Take problem 2 back" }));
+    expect(dropInterviewProblem).toHaveBeenCalledWith("i1", 2);
+    expect(await part.findByText(/No tests with problem 1/)).toBeInTheDocument();
   });
 });

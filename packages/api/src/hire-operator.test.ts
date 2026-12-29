@@ -143,6 +143,46 @@ describe("the operator's hiring pages", () => {
     expect((await actions("parikshaa")).filter((a) => String(a).startsWith("operator."))).toEqual(["operator.company_verified", "operator.company_unverified"]);
   });
 
+  it("say who is in a test now, what is left of a plan, and the company's own limit on the AI", async () => {
+    await asOwner(`UPDATE organisations SET kind = 'company', monthly_spend_cap_micro_usd = 5000000 WHERE id = 'acme'`);
+    const exam = await call(staff["owner"]!, "POST", "/exams", {
+      id: "java",
+      title: "Java test",
+      questions: [{ id: "q1", kind: "mcq", stem: "2 + 2?", maxScore: 1, rubric: [], options: ["3", "4"], correctIndex: 1 }],
+      policy: { durationMs: 3_600_000, allowRevision: true, vivaTriggerRatio: 0.99 },
+    });
+    expect(exam.statusCode, exam.payload).toBe(201);
+    const j = await job({ rounds: [{ kind: "assessment", title: "Online test", config: { examId: "java", daysToComplete: 2, aiRule: "off" } }, { kind: "offer", title: "Offer", config: {} }] });
+    const people = [await candidate("asha@example.com", "9876543210", "Go"), await candidate("ravi@example.com", "9876543211", "Rust")];
+    const ids = [await apply(people[0]!, j.publicCode), await apply(people[1]!, j.publicCode)];
+    await act(j.id, "send-test", { ids });
+    const seen = async () => (await ops("GET", "companies")).json().companies.find((c: { name: string }) => c.name === "Acme Fintech");
+    expect(await seen()).toMatchObject({ inTests: 0, inAiInterviews: 0, tests30d: 0, plan: null, aiCapMicroUsd: 5_000_000 });
+    const events = async () => {
+      const worker = new DeliveryWorker({ outbox: new OutboxStore(sql), handlers: { webhook: wiring.handlers.webhook }, now: () => Date.now() + DAY } as unknown as ConstructorParameters<typeof DeliveryWorker>[0]);
+      while ((await worker.tick()) > 0);
+    };
+    const opened = [];
+    for (const [i, id] of ids.entries()) opened.push((await call(people[i]!, "POST", `/candidate/applications/${id}/test`, {})).json() as { token: string });
+    await events();
+    expect(await seen()).toMatchObject({ inTests: 2, tests30d: 0 });
+    await call(opened[0]!.token, "POST", "/attempts/me/answers", { questionId: "q1", answer: "1" });
+    expect((await call(opened[0]!.token, "POST", "/attempts/me/submit")).statusCode).toBe(200);
+    // Handed in, it is no longer running, before anyone has been told of it too.
+    expect((await seen()).inTests).toBe(1);
+    await events();
+    expect(await seen()).toMatchObject({ inTests: 1, tests30d: 1 });
+    // One left open is not running for ever.
+    clock += 2 * 3_600_000;
+    expect((await seen()).inTests).toBe(0);
+    await db.exec("RESET ROLE");
+    await db.query(`INSERT INTO billing_accounts (org_id, mode, price_paise, credits) VALUES ('acme', 'prepaid', 4000, 12)`);
+    await db.exec("SET ROLE parikshaa_app");
+    expect((await seen()).plan).toEqual({ mode: "prepaid", pricePaise: 4000, testsLeft: 12 });
+    await asOwner(`UPDATE billing_accounts SET mode = 'invoiced'`);
+    expect((await seen()).plan).toMatchObject({ mode: "invoiced", testsLeft: null });
+  });
+
   it("read a job held for its wording: open it, or send it back to be changed", async () => {
     const asks = { description: "Pay a registration fee of Rs 999 to confirm your slot." };
     const one = await job({ title: "Trainee", ...asks });

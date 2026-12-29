@@ -18,6 +18,7 @@ import { LiveVideoService } from "../live-video.js";
 import { HireRooms } from "../hire-rooms.js";
 import type { LiveVideo } from "../live-video-provider.js";
 import { HireOffers } from "../hire-offers.js";
+import { HireQuestions } from "../hire-questions.js";
 import { HireIntegrity } from "../hire-integrity.js";
 import { HireChecks } from "../hire-checks.js";
 import { HireInsight } from "../hire-insight.js";
@@ -39,7 +40,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireReportStore, HireOperatorStore,
+  HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -354,6 +355,7 @@ export async function wire(
     publicUrl: PUBLIC_URL,
     staff: (org) => identity.listUsers(org),
     mailer: options.mailer ?? null,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     enqueue: (org, drafts) => invitationStore.enqueue(staffScope(org), drafts), ...(options.now === undefined ? {} : { now: options.now }),
   });
   const aiInterviewStore = new AiInterviewStore(sql, records.records("ai-interviews"));
@@ -662,6 +664,7 @@ export async function wire(
     store: new LiveVideoStore(sql),
     provider: options.liveVideo ?? null,
     interviews: interviewStore,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     jobs: hireStore,
     identity,
@@ -676,6 +679,7 @@ export async function wire(
     store: new HireRoomStore(sql, new DataKeys(DATA_KEY).records("hire")),
     runner: options.runner ?? null,
     interviews: interviewStore,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
     identity,
@@ -722,7 +726,7 @@ export async function wire(
     reporters: new DataKeys(DATA_KEY).blind("hire-report"),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }) });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }), photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id) });
   const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -734,7 +738,8 @@ export async function wire(
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
+  const hireQuestionStore = new HireQuestionStore(sql, new DataKeys(DATA_KEY).records("hire"));
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, questions: hireQuestionStore, identity, applications: hireApplicationStore, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
@@ -816,6 +821,15 @@ export async function wire(
     grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const hireQuestions = new HireQuestions({
+    store: hireQuestionStore,
+    integrity: hireIntegrity,
+    signs: hireIntegrityStore,
+    applications: hireApplications,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const hireLearn = new HireLearn({
     store: new HireLearnStore(sql),
     site: options.learnSite ?? null,
@@ -874,8 +888,10 @@ export async function wire(
     hireInterviews,
     liveVideo,
     hireRooms,
+    jobTest: (orgId, attemptId) => invitationStore.ofJob(staffScope(orgId), attemptId),
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
+    hireQuestions,
     hireInsight,
     hireOperator,
     hireInvitations: new HireInvitations({
@@ -888,7 +904,7 @@ export async function wire(
     }),
     hirePipeline: new HirePipeline({
       jobs: hireStore,
-      list: (actor) => hire.jobs(actor),
+      list: (actor) => hire.titles(actor),
       pipeline: hirePipelineStore,
       screenings: hireScreeningStore,
       identity,

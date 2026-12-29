@@ -20,6 +20,7 @@ import { HireRefused } from "./hire.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
 import { LANGUAGES, type InterviewListener, type InterviewService, type RoomView } from "./interviews.js";
 import { AttemptError, Forbidden } from "./service.js";
+import { takesInterviewsOf } from "./interview-reach.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 
 /**
@@ -265,7 +266,8 @@ export class HireInterviews {
 
   /** The application, standing in a round held with people, and how the interview is to be held. */
   async #arranging(actor: Actor, jobId: string, applicationId: string, input: LiveInput) {
-    const job = await this.#job(actor, jobId, ["hire:decide", "attempt:review"]);
+    const job = await this.#job(actor, jobId, ["hire:decide"]);
+    if (!takesInterviewsOf(actor, job.managers)) throw new Forbidden("attempt:review");
     const a = (await this.#o.store.interviewees(actor.orgId, { jobId }, [applicationId])).get(applicationId);
     if (a === undefined) throw new HireRefused("not_found", "There is no such application");
     if (a.status !== "active") throw new HireRefused("conflict", "This application is not going any more", ["not_active"]);
@@ -287,8 +289,8 @@ export class HireInterviews {
     for (const id of panel) {
       const user = staff.get(id);
       if (user === undefined || user.disabled) throw new HireRefused("invalid", "Someone on the panel is not on your staff", ["panel"]);
-      if (!can({ kind: "user", id: user.id, name: user.name, orgId: actor.orgId, role: user.role } as Actor, "attempt:review")) {
-        throw new HireRefused("invalid", `${user.name} cannot score interviews: give them a role that can, or leave them off the panel`, ["panel_cannot_score"]);
+      if (!takesInterviewsOf({ kind: "user", id: user.id, name: user.name, orgId: actor.orgId, role: user.role } as Actor, job.managers)) {
+        throw new HireRefused("invalid", user.role === "hiring_manager" ? `${user.name} takes interviews only for the jobs they manage: name them a manager of this one, or leave them off the panel` : `${user.name} cannot score interviews: give them a role that can, or leave them off the panel`, ["panel_cannot_score"]);
       }
     }
     const standing = a.result?.status === "invited" && a.result.interviewId !== null ? await this.#o.calendar.get(actor.orgId, a.result.interviewId) : null;

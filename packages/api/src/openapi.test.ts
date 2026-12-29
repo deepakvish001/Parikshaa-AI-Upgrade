@@ -234,6 +234,7 @@ describe("the OpenAPI document", () => {
       "post /candidate/verify",
       "get /hire/public/jobs/{company}/{code}",
       "get /hire/public/careers/{company}",
+      "get /hire/public/jobs",
       "get /hire/public/learn",
       "post /eye/{code}/claim",
       "get /exports/{token}",
@@ -284,7 +285,7 @@ describe("the OpenAPI document", () => {
     expect(tagged("Hiring").length).toBeGreaterThan(5);
     expect(tagged("Hiring").every((p) => p.startsWith("/hire/") && !p.startsWith("/hire/public/"))).toBe(true);
     // The public pages' data, the Learn site joined to them, and "Report this job", under their own root (F7, F25, H7).
-    expect(tagged("Jobs").length).toBe(4);
+    expect(tagged("Jobs").length).toBe(5);
     expect(tagged("Jobs").every((p) => p.startsWith("/hire/public/"))).toBe(true);
     // Proctored contests for staff, under their own roots; an export's link is opened by its token (CONTEST.md §5.2).
     expect(tagged("Contests").length).toBeGreaterThan(60);

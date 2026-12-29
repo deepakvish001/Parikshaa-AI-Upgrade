@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { MINE, useHire } from "./context.tsx";
 
 /** What Hire's pages read, each once and shared. The candidate's own is under `MINE`, which signing out empties. */
@@ -14,6 +14,11 @@ export function useJob(company: string, code: string) {
 export function useCareers(company: string) {
   const { client } = useHire();
   return useQuery({ queryKey: ["hire-careers", company], queryFn: () => client.careers(company), staleTime: FRESH });
+}
+/** Every company's open jobs. The list stays as it was while the next one comes. */
+export function useFound(query: string) {
+  const { client } = useHire();
+  return useQuery({ queryKey: ["hire-found", query], queryFn: () => client.find(query), staleTime: FRESH, placeholderData: keepPreviousData });
 }
 export function useMe() {
   const { client, signedIn } = useHire();

@@ -38,12 +38,12 @@ const CRITERIA = ["Problem solving", "Code quality", "Communication", "Fundament
 
 /** Interviews of applicants, latest first; only for those who may score them. */
 export function useInterviews() {
-  const { client, can } = useHire();
-  return useQuery({ queryKey: ["hire", "interviews"], queryFn: async () => (await client.interviews()).filter((i) => i.hireApplication != null), enabled: can("attempt:review") });
+  const { client, interviews } = useHire();
+  return useQuery({ queryKey: ["hire", "interviews"], queryFn: async () => (await client.interviews()).filter((i) => i.hireApplication != null), enabled: interviews });
 }
 
 export function InterviewPanel({ application: a, rounds }: { application: Application; rounds: readonly Round[] }) {
-  const { can, client } = useHire();
+  const { can, client, interviews: takes } = useHire();
   const interviews = useInterviews();
   const [asking, setAsking] = useState<"offer" | "book" | "off" | "noshow" | null>(null);
   const round = rounds.find((r) => r.id === a.roundId);
@@ -62,7 +62,7 @@ export function InterviewPanel({ application: a, rounds }: { application: Applic
   const status = a.status === "active" ? (result?.status ?? "pending") : "over";
   const booked = status === "invited" && live.scheduledAt !== undefined ? live.scheduledAt : null;
   const room = mine.find((i) => i.status === "scheduled");
-  const may = can("hire:decide") && can("attempt:review");
+  const may = can("hire:decide") && takes;
   const asked = live.askedAt === undefined ? undefined : [...a.timeline].reverse().find((e) => e.kind === "interview_asked" && e.text !== null)?.text;
   const begun = booked !== null && Date.parse(booked) <= Date.now();
   const open = ["pending", "invited", "abandoned", "expired"].includes(status);
@@ -141,7 +141,7 @@ export function InterviewPanel({ application: a, rounds }: { application: Applic
             <FinalCheckPanel applicationId={a.id} />
           </div>
         ) : null}
-        {booked !== null && room !== undefined && can("attempt:review") ? <Score key={room.id} interview={room} /> : null}
+        {booked !== null && room !== undefined && takes ? <Score key={room.id} interview={room} /> : null}
       </div>
       {held.length === 0 ? null : <Scorecards interviews={held} />}
       <Recordings applicationId={a.id} />

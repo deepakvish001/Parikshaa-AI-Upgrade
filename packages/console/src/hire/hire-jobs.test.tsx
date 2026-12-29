@@ -202,9 +202,11 @@ describe("the job editor", () => {
     expect(await violations()).toEqual([]);
 
     await next();
+    expect(screen.getByRole("switch", { name: "Show it in Find a job" })).toBeChecked();
+    await user.click(screen.getByRole("switch", { name: "Show it in Find a job" }));
     await user.click(screen.getByRole("button", { name: "Publish" }));
     expect(await screen.findByText("Live. The link is ready to share.")).toBeInTheDocument();
-    expect(sent).toMatchObject({ title: "Backend engineer, settlements", skillsMust: ["Node.js"], skillsNice: ["Queues"], ctcMinLpa: 14.5, contactEmail: "nisha@tarang.example", questions: [{ kind: "yes_no", knockout: { equals: "yes" } }] });
+    expect(sent).toMatchObject({ title: "Backend engineer, settlements", skillsMust: ["Node.js"], skillsNice: ["Queues"], ctcMinLpa: 14.5, listed: false, contactEmail: "nisha@tarang.example", questions: [{ kind: "yes_no", knockout: { equals: "yes" } }] });
     expect(sent!.rounds!.map((r) => [r.kind, r.id])).toEqual(["screen", "ai_interview", "assessment", "interview", "offer"].map((k) => [k, undefined]));
     expect(sent!.rounds![2]!.config).toMatchObject({ examId: "exam-1", aiRule: "off", weight: 50 });
     expect(sent!.rounds![3]!.config).toMatchObject({ panel: ["u-farid"] });
@@ -286,6 +288,14 @@ describe("how a test is watched, and whether interviews are recorded", () => {
     await user.selectOptions(screen.getByLabelText("Watching in Online test"), "As the test says");
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(sent[1]?.rounds?.[1]?.config).toEqual({ daysToComplete: 3, examId: "exam-1", aiRule: "limited" }));
+    expect(await violations()).toEqual([]);
+  });
+  it("says when the chosen test opens only in Safe Exam Browser, and that no level can stand with it", async () => {
+    openHiring("?hire=job-be&page=edit", { ...BASE, "GET /exams/exam-1/safe-browser": { required: true, problem: null } });
+    await user.click(await screen.findByRole("button", { name: /Rounds/ }));
+    expect(await screen.findByText(/^This test opens only in Safe Exam Browser\. Candidates install it first/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Watching in Online test"), "Strict");
+    expect(screen.getByText(/does not let a candidate share their screen/)).toBeInTheDocument();
     expect(await violations()).toEqual([]);
   });
   const last = () => user.click(screen.getByRole("button", { name: /Check and publish/ }));

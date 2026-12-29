@@ -243,6 +243,16 @@ describe("the company, on the real API", () => {
       expect(await next()).toMatchObject({ refused: [{ reason: "override_needs_reason" }] });
       await user.click(within(list).getByRole("link", { name: /Asha Rao/ }));
       expect((await text(/The same phone number is on the application of another applicant here/)).closest("li")).toHaveTextContent("On record");
+      // Asked, answered on their own page, and read here.
+      await user.click(await button("Ask a question"));
+      await user.click(dialog().getByRole("button", { name: "Send the question" }));
+      await closed();
+      await text(/They have been asked, and can answer until/);
+      const [question] = (await ask<{ questions: { id: string; question: string }[] }>(asha.token, "GET", `/candidate/applications/${asha.id}`)).questions;
+      expect(question).toMatchObject({ question: "Did someone help you with your application? Tell us who, and how.", open: true });
+      await ask(asha.token, "POST", `/candidate/applications/${asha.id}/questions/${question!.id}/answer`, { answer: "My sister typed it with me." });
+      await hiring(`?hire=${j.id}&application=${asha.id}&page=case`);
+      await text('"My sister typed it with me."');
       await user.click(screen.getByRole("radio", { name: /^Genuine/ }));
       await user.type(screen.getByLabelText("Why: what you saw"), "Two sisters share one phone at home");
       await user.click(await button("Save"));
@@ -279,7 +289,7 @@ describe("the company, on the real API", () => {
       await user.click(await button("Go: 4 of 5"));
       await user.click(await button("Design: 5 of 5"));
       await user.click(await button("Strong yes"));
-      await user.click(await button("Save"));
+      await user.click(within(screen.getByRole("region", { name: "Your scorecard" })).getByRole("button", { name: "Save" }));
       await text("Held. Move them on, or stop here.");
       expect(within(await screen.findByRole("row", { name: /^Go/ })).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Go", "4 of 5"]);
       await next();
@@ -293,7 +303,7 @@ describe("the company, on the real API", () => {
       await user.click(await button("Same person"));
       await user.click(await button("Own code: 5 of 5"));
       await user.click(await button("Yes"));
-      await user.click(await button("Save"));
+      await user.click(within(screen.getByRole("region", { name: "Your scorecard" })).getByRole("button", { name: "Save" }));
       await text("Held. Move them on, or stop here.");
       await next();
 
@@ -328,7 +338,8 @@ describe("the company, on the real API", () => {
       await hiring("?hire=offers");
       expect(await screen.findByRole("region", { name: "Hired" })).toHaveTextContent("Asha Rao");
       await hiring(`?hire=${j.id}&page=report`);
-      expect((await text("hired")).parentElement).toHaveTextContent("1");
+      expect(within(await screen.findByRole("region", { name: "Offers" })).getByText("Hired").closest("li")).toHaveTextContent("Hired1");
+      expect(screen.getByText(/^with a sign/).parentElement).toHaveTextContent("2 cases");
       expect(screen.getByRole("region", { name: "Where people stop" })).toHaveTextContent("Applied2");
 
       // Settings: a shorter time is asked first, then the server's own number.

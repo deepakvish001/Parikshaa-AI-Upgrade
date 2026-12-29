@@ -162,6 +162,47 @@ describe("a job's online test", () => {
     expect(seen.status).toBe("active");
   });
 
+  it("gives the candidate their own part of the record, and tells them that the rest is the company's", async () => {
+    const j = await job();
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [id] });
+    const { token, attemptId } = await sit(asha, id, ["1", "1"]);
+    const own = (await call(token, "GET", "/attempts/me/ledger")).json();
+    await grade(attemptId);
+    sent.length = 0;
+    const released = await call(staff["owner"]!, "POST", "/exams/java/results/release", { outcome: true });
+    expect(released.statusCode, released.payload).toBe(202);
+    await settle();
+    expect(released.json().sent).toBe(0);
+
+    const record = await call(token, "GET", "/attempts/me/ledger");
+    expect(record.statusCode, record.payload).toBe(200);
+    const ledger = record.json() as { head: string; length: number; note: string; entries: { seq: number; type: string; event: object; hash: string; withheld?: boolean }[] };
+    // What they did stands as it was, entry by entry; the chain is as long as it is.
+    const theirs = ledger.entries.filter((e) => e.withheld !== true);
+    expect(theirs.map((e) => e.type)).toEqual(expect.arrayContaining(["attempt_started", "answer_submitted", "attempt_submitted"]));
+    expect(theirs).toEqual(own.entries);
+    expect(ledger.entries).toHaveLength(ledger.length);
+    expect(ledger.entries.at(-1)!.hash).toBe(ledger.head);
+    expect(ledger.entries.length).toBeGreaterThan(theirs.length);
+    for (const e of ledger.entries.filter((x) => x.withheld === true)) expect(e).toMatchObject({ type: "withheld", event: null });
+    expect(record.payload).not.toMatch(/question_scored|attempt_graded|"score"|"total"/);
+    expect(ledger.note).toMatch(/Marks, .* are the company's/);
+
+    const result = await call(token, "GET", "/attempts/me/result");
+    expect(result.json()).toEqual({ released: false, note: expect.stringMatching(/are the company's/) });
+    expect((await call(token, "GET", "/attempts/me/scorecard.pdf")).statusCode).toBe(409);
+    expect((await call(token, "POST", "/attempts/me/rechecks", { questionId: "q2", reason: "I think that this is right" })).statusCode).toBe(409);
+
+    const data = await call(token, "GET", "/attempts/me/data");
+    expect(data.statusCode, data.payload).toBe(200);
+    expect(data.json()).toMatchObject({ answers: [{ questionId: "q1", answer: "1" }, { questionId: "q2", answer: "1" }], note: expect.stringMatching(/are the company's/) });
+    expect(data.payload).not.toMatch(/graded|score/);
+    // Staff read it whole.
+    expect((await call(staff["owner"]!, "GET", `/attempts/${attemptId}/review`)).json()).toMatchObject({ state: "graded", total: 1 });
+  });
+
   it("marks itself a while after it is handed in, but waits for a person where an answer has to be read", async () => {
     const j = await job();
     const asha = await candidate("asha@example.com");
