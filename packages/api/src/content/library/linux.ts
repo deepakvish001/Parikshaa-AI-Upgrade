@@ -210,6 +210,7 @@ export const LINUX_PACK: QuestionPack = {
         ["Open a file if they know its name, but not list the names", "That is a folder with `x` and without `r`, such as 711."],
         ["Nothing at all", "That would be 740 or 700. The last 4 lets them read the names."],
       ],
+      seen: "Seen to be so on Linux as another user, by hand (29 Dec 2026).",
     },
     // --- hard ----------------------------------------------------------------------------------
     {
@@ -266,6 +267,7 @@ export const LINUX_PACK: QuestionPack = {
         ["`chmod -R 777 /srv/team`", "It opens the files that are there now to everyone on the server. New ones come as before."],
         ["`chgrp -R design /srv/team`", "It sets right the files that are there now, and not those made tomorrow."],
       ],
+      seen: "Seen to be so on Linux as another user, by hand (29 Dec 2026).",
     },
     {
       id: "lx-load-waiting",

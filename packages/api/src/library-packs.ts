@@ -3,6 +3,7 @@ import type { LibraryDraft } from "@parikshaa/store";
 import { APTITUDE_PACK } from "./content/library/aptitude.js";
 import { LINUX_PACK } from "./content/library/linux.js";
 import { PYTHON_PACK } from "./content/library/python.js";
+import { WEB_PACK } from "./content/library/web.js";
 import type { Amount, Choice, QuestionPack } from "./content/library/pack.js";
 
 /**
@@ -15,7 +16,7 @@ import type { Amount, Choice, QuestionPack } from "./content/library/pack.js";
  * `docs/hire/questions/` has each as a page to read (scripts/library-pages.mjs).
  */
 export const READ_PACKS: readonly QuestionPack[] = [];
-export const WAITING_PACKS: readonly QuestionPack[] = [APTITUDE_PACK, PYTHON_PACK, LINUX_PACK];
+export const WAITING_PACKS: readonly QuestionPack[] = [APTITUDE_PACK, PYTHON_PACK, LINUX_PACK, WEB_PACK];
 
 const isChoice = (q: Choice | Amount): q is Choice => "options" in q;
 

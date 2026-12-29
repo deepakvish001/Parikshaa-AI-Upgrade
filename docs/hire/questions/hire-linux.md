@@ -255,7 +255,7 @@ The folder `reports` has mode 744, and the files in it have 644. What can someon
 4. Nothing at all
    *That would be 740 or 700. The last 4 lets them read the names.*
 
-<sub>lx-folder-no-x. Checked by reading only.</sub>
+<sub>lx-folder-no-x. Seen to be so on Linux as another user, by hand (29 Dec 2026).</sub>
 
 ### 16. Disks (hard)
 
@@ -329,7 +329,7 @@ The folder `/srv/team` belongs to the group `design`, and its members can all wr
 4. `chgrp -R design /srv/team`
    *It sets right the files that are there now, and not those made tomorrow.*
 
-<sub>lx-shared-folder. Checked by reading only.</sub>
+<sub>lx-shared-folder. Seen to be so on Linux as another user, by hand (29 Dec 2026).</sub>
 
 ### 20. Processes (hard)
 

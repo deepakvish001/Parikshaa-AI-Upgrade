@@ -12,7 +12,7 @@ for (const pack of [...READ_PACKS, ...WAITING_PACKS]) {
   const waiting = WAITING_PACKS.includes(pack);
   const parts = pack.questions.map((q, i) => {
     const head = `### ${i + 1}. ${q.topic} (${q.level})\n\n${q.ask}\n`;
-    const checked = q.proof === undefined ? "Checked by reading only." : `Worked out again by a program (${q.proof.with}).`;
+    const checked = q.proof === undefined ? (q.seen ?? "Checked by reading only.") : `Worked out again by a program (${q.proof.with}).`;
     const key = "options" in q ? q.options.map(([option, why], n) => `${n + 1}. ${n === q.right ? "✅ " : ""}${option}\n   *${why}*`).join("\n") : `Answer: **${q.answer}**\n\n${q.why}`;
     return `${head}\n${key}\n\n<sub>${q.id}. ${checked}</sub>\n`;
   });
