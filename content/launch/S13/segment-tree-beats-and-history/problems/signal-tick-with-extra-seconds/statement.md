@@ -1,17 +1,13 @@
-A long road in Bhopal has `n` traffic signals. Signal `i` repeats every `c_i` seconds. This is its **cycle**.
+**For every order of type 3, find the largest whole number dividing `c_i + d` for every signal `i` from `l` to `r`.** `n` signals each have a cycle of `c_i` seconds.
 
-The first cycles follow a **pattern** of length `k`: the input gives only `c_1` to `c_k`, and for `i > k`, `c_i = c_{i-k}`. The code around your function already builds the full list.
-
-The control room can run a group of signals from one clock if the clock's **tick** (a whole number of seconds) divides every cycle in the group. It likes the tick to be as large as possible.
+The first cycles repeat with length `k`: only `c_1` to `c_k` are given, and `c_i = c_{i-k}` for `i > k`; the surrounding code builds the list.
 
 There are `q` orders:
 
-- `1 l r x`: rush hour. Every cycle longer than `x` among signals `l` to `r` is cut to `x`. The others stay as they are.
-- `2 p c`: signal `p` is replaced by a new one with the cycle `c`.
-- `3 l r d`: a planner asks a question. Suppose `d` extra seconds were added to every cycle from signal `l` to signal `r`. What would be the largest tick for this group?
+- `1 l r x`: every cycle longer than `x` in `l` to `r` is cut to `x`.
+- `2 p c`: signal `p` gets the cycle `c`.
+- `3 l r d`: the question. Adding `d` is only imagined: no cycle changes.
 
-A question is only a thought: it changes no cycle.
+The number you find is the largest **tick** that would run the group from one clock.
 
-**For every order of type 3, find the largest whole number that divides `c_i + d` for every signal `i` from `l` to `r`.**
-
-Write the function `commonTicks(n, cycle, orders)` (in Python and C: `common_ticks`) that returns the answers in order.
+Write `commonTicks(n, cycle, orders)` (in Python and C: `common_ticks`) that returns the answers in order.
