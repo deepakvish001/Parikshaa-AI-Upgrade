@@ -6,7 +6,7 @@ import type { CandidateAccount } from "@parikshaa/store";
 import { CandidateRefused, type Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import type { HireApplications } from "./hire-apply.js";
-import { MAX_INPUT, MAX_MESSAGE, type HireRooms } from "./hire-rooms.js";
+import { MAX_INPUT, MAX_MESSAGE, MAX_PROBLEMS, MAX_TEST_TEXT, MAX_TESTS_GIVEN, type HireRooms } from "./hire-rooms.js";
 import { hireRefusal, hireRefusals, hireStatus } from "./hire-routes.js";
 import { roomCodeSchema } from "./interview-routes.js";
 import { InterviewGone } from "./interviews.js";
@@ -30,6 +30,12 @@ const REFUSED = Symbol("refused");
 const applicationParams = z.object({ applicationId: z.string().min(1).max(80) });
 const interviewParams = z.object({ interviewId: z.string().min(1).max(80) });
 const since = z.object({ after: z.coerce.number().int().min(0).default(0).describe("The `seq` of the last entry you have.") });
+const outcome = z.enum(["ran", "failed", "did_not_compile", "too_slow", "too_big"]);
+const n = z.coerce.number().int().min(1).max(MAX_PROBLEMS);
+const which = z.number().int().min(1).max(MAX_PROBLEMS).default(1).describe("Which of the interview's problems.");
+const test = z.object({ input: z.string().max(MAX_TEST_TEXT), expected: z.string().max(MAX_TEST_TEXT) });
+const myProblems = z.object({ problems: z.array(z.object({ n: z.number(), problem: z.string(), language: z.string(), code: z.string(), tests: z.number().describe("How many tests the company gave with it.") })).readonly() });
+const allProblems = z.object({ problems: z.array(z.object({ n: z.number(), problem: z.string(), language: z.string(), code: z.string(), codeUpdatedAt: z.string().nullable(), tests: z.array(test).readonly() })).readonly() });
 const entry = z.object({
   seq: z.number(),
   at: z.string(),
@@ -39,10 +45,16 @@ const entry = z.object({
     .object({
       language: z.string(),
       input: z.string(),
-      outcome: z.enum(["ran", "failed", "did_not_compile", "too_slow", "too_big"]),
+      outcome,
       output: z.string(),
       errors: z.string(),
       timeMs: z.number().nullable(),
+      problem: z.number().optional().describe("Which of the interview's problems; the first when absent."),
+      tests: z
+        .array(z.object({ input: z.string(), expected: z.string(), output: z.string(), passed: z.boolean(), outcome }))
+        .readonly()
+        .optional()
+        .describe("The company's tests, when it was these that ran."),
     })
     .nullable()
     .describe("A run of the candidate's code, and what it printed."),
@@ -105,16 +117,36 @@ export function registerHireRoomRoutes(
     },
   );
 
+  routes.get(
+    "/candidate/applications/:applicationId/interview/room/problems",
+    { schema: { tags: APPLICANT, summary: "My interview's problems", description: "While the room is open, each with my code. The panel may add one as it goes on.", security: SIGNED_IN, params: applicationParams, response: { 200: myProblems, ...applicantRefusals } } },
+    async (request, reply) => {
+      const { applicationId } = request.params;
+      const out = await own(request, reply, applicationId, (account, orgId) => rooms.problems(account, orgId, applicationId));
+      if (out !== REFUSED) return reply.send({ problems: out });
+    },
+  );
+
+  routes.put(
+    "/candidate/applications/:applicationId/interview/room/problems/:n/code",
+    { schema: { tags: APPLICANT, summary: "My code of one of the problems, as I type it", security: SIGNED_IN, params: applicationParams.extend({ n }), body: roomCodeSchema, response: { 200: z.object({ savedAt: z.string() }), ...applicantRefusals } } },
+    async (request, reply) => {
+      const { applicationId } = request.params;
+      const out = await own(request, reply, applicationId, (account, orgId) => rooms.write(account, orgId, applicationId, request.params.n, request.body.code, request.body.language));
+      if (out !== REFUSED) return reply.send(out);
+    },
+  );
+
   routes.post(
     "/candidate/applications/:applicationId/interview/room/run",
     {
       schema: {
         tags: APPLICANT,
         summary: "Run my code",
-        description: "Keeps the code and runs it with the input given; the panel sees what it printed. One at a time in an interview, and so many in all: 409 `running`, `too_fast`, `no_runs_left`. 503 `no_runner` where the server runs no code.",
+        description: "Keeps the code and runs it with the input given, or with none on the company's tests where the problem has some; the panel sees what it printed. One at a time in an interview, and so many in all: 409 `running`, `too_fast`, `no_runs_left`. 503 `no_runner` where the server runs no code.",
         security: SIGNED_IN,
         params: applicationParams,
-        body: roomCodeSchema.extend({ input }).strict(),
+        body: roomCodeSchema.extend({ input, problem: which }).strict(),
         response: { 200: entry, ...applicantRefusals },
       },
     },
@@ -167,13 +199,56 @@ export function registerHireRoomRoutes(
     },
   );
 
-  routes.post(
-    "/hire/interviews/:interviewId/run",
-    { schema: { tags: HIRING, summary: "Run the candidate's code as it stands", description: "For the interview's panel, while its room is open; the candidate sees what it printed. The same limits as theirs.", security: SECURED, params: interviewParams, body: z.object({ input }).strict(), response: { 200: entry, ...staffRefusals } } },
+  routes.get(
+    "/hire/interviews/:interviewId/problems",
+    { schema: { tags: HIRING, summary: "An applicant's interview: its problems, tests and code", description: "For its panel, also once it is over.", security: SECURED, params: interviewParams, response: { 200: allProblems, ...staffRefusals } } },
     async (request, reply) => {
       const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
-      const out = await answer(reply, () => rooms.panelRun(actor, request.params.interviewId, request.body.input));
+      const out = await answer(reply, () => rooms.panelProblems(actor, request.params.interviewId));
+      if (out !== REFUSED) return reply.send({ problems: out });
+    },
+  );
+
+  routes.put(
+    "/hire/interviews/:interviewId/problems/:n",
+    {
+      schema: {
+        tags: HIRING,
+        summary: "Add the next problem to an applicant's interview, or change one",
+        description: "For its panel, until it is over; the candidate sees it at once if the room is open. `tests`: an input and what the program should print, compared without trailing space; the candidate sees them when their code runs. For the first problem only the tests are taken: its words are the interview's own.",
+        security: SECURED,
+        params: interviewParams.extend({ n }),
+        body: z.object({ problem: z.string().max(20_000).default(""), tests: z.array(test.strict()).max(MAX_TESTS_GIVEN).default([]) }).strict(),
+        response: { 200: allProblems, ...staffRefusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      const out = await answer(reply, () => rooms.putProblem(actor, request.params.interviewId, request.params.n, request.body));
+      if (out !== REFUSED) return reply.send({ problems: out });
+    },
+  );
+
+  routes.delete(
+    "/hire/interviews/:interviewId/problems/:n",
+    { schema: { tags: HIRING, summary: "Take back the last problem", description: "Only while the candidate has written nothing to it.", security: SECURED, params: interviewParams.extend({ n }), response: { 200: allProblems, ...staffRefusals } } },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      const out = await answer(reply, () => rooms.dropProblem(actor, request.params.interviewId, request.params.n));
+      if (out !== REFUSED) return reply.send({ problems: out });
+    },
+  );
+
+  routes.post(
+    "/hire/interviews/:interviewId/run",
+    { schema: { tags: HIRING, summary: "Run the candidate's code as it stands", description: "For the interview's panel, while its room is open; the candidate sees what it printed. The same limits as theirs.", security: SECURED, params: interviewParams, body: z.object({ input, problem: which }).strict(), response: { 200: entry, ...staffRefusals } } },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      const out = await answer(reply, () => rooms.panelRun(actor, request.params.interviewId, request.body.input, request.body.problem));
       if (out !== REFUSED) return reply.send(out);
     },
   );
