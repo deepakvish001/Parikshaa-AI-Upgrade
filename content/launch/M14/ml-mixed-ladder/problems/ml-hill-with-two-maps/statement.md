@@ -1,4 +1,4 @@
-Find the scale, rotation and shift that best map one set of weighted 3D points onto another (weighted Umeyama).
+Find the scale, rotation and shift that best map one set of weighted 3D points onto another.
 
 **Write `match_maps(a, b, w)`.** `a`, `b` `(n, 3)`, one stone per row; `w` `(n,)`, $w_i > 0$. Find scale $s \ge 0$, rotation $R$ and shift $t$ minimising
 

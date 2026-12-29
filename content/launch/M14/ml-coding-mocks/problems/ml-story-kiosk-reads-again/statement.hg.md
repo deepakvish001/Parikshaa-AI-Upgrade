@@ -1,4 +1,4 @@
-Text model `p` shuruaati words padhta hai aur `T` aur likhta hai. Key-value cache ke saath aur bina uske multiplications gino.
+Text model `p` shuruaati words padhta hai aur `T` aur likhta hai. Keys-values ki memory ke saath aur bina uske multiplications gino.
 
 **`kiosk_bill(L, d, h, g, f, v, size, p, T)` likho.** `L` barabar layers; ek word `d` numbers; `h` heads, jinme se `g` ke apne keys aur values (baaki udhaar lete hain). Head ki width `d / h`, isliye ek word ke keys mein $s = g \cdot d / h$ numbers, values mein bhi $s$. Sirf multiplications gino:
 

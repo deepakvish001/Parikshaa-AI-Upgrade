@@ -1,4 +1,4 @@
-Compute the AUC of a recipe app's scores over all rows, and the per-person AUC weighted by rows.
+Measure how well a recipe app's scores put opened rows above the others: over all rows, and per person weighted by rows.
 
 **Write `order_quality(score, label, person)`.** Three 1-D arrays of length `n`: `label` 1 = opened, 0 = not; `person` holds whole numbers in any order, with gaps.
 

@@ -1,4 +1,4 @@
-Repair `overlap_table(first, second)`, which computes the overlap share (IoU) of boxes from two cameras. Overlapping boxes get the right number and side-by-side boxes get 0, but two boxes in opposite corners, far apart, get a share well above 0, sometimes above 1.
+Repair `overlap_table(first, second)`, which computes the overlap share of boxes from two cameras. Overlapping boxes get the right number and side-by-side boxes get 0, but two boxes in opposite corners, far apart, get a share well above 0, sometimes above 1.
 
 A box is `x1 y1 x2 y2`: left, top, right, bottom, with `x1 ≤ x2` and `y1 ≤ y2`.
 

@@ -1,4 +1,4 @@
-For each day, predict sales as a softmax-weighted mix of earlier days' sales, with older days penalised.
+For each day, predict sales as a weighted mix of earlier days' sales, with older days penalised.
 
 **Write `old_days_mix(notes, sales, prices)`.** `notes` `(n, d)`: each day's note $x_i$. `sales` `(n, c)`: sales $v_i$. `prices` `(h,)`: one per helper. For day $i$ and an **earlier** day $j < i$:
 

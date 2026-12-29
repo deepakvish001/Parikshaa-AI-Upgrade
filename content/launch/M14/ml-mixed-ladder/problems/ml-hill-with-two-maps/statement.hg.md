@@ -1,4 +1,4 @@
-Scale, rotation aur shift dhundho jo weighted 3D points ke ek set ko doosre par sabse achha map karein (weighted Umeyama).
+Scale, rotation aur shift dhundho jo weighted 3D points ke ek set ko doosre par sabse achha map karein.
 
 **`match_maps(a, b, w)` likho.** `a`, `b` `(n, 3)`, har row ek pathar; `w` `(n,)`, $w_i > 0$. Scale $s \ge 0$, rotation $R$ aur shift $t$ dhundho jo ye minimise karein:
 

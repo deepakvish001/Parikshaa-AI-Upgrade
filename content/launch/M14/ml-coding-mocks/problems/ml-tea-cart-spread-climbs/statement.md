@@ -1,4 +1,4 @@
-Repair `settle_carts(points, start, rounds)`, a k-means loop that moves tea carts closer to benches. It runs without error but gives wrong answers: the spread sometimes rises between rounds, which should never happen. There is more than one fault.
+Repair `settle_carts(points, start, rounds)`, a loop that moves tea carts closer to benches. It runs without error but gives wrong answers: the spread sometimes rises between rounds, which should never happen. There is more than one fault.
 
 **One round, in this order:**
 

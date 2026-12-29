@@ -1,4 +1,4 @@
-Recipe app ke scores ka saari rows par AUC, aur har person ka AUC rows se weighted karke nikaalo.
+Naapo ki recipe app ke scores khuli rows ko baaki se kitna upar rakhte hain: saari rows par, aur har person ka rows se weighted.
 
 **`order_quality(score, label, person)` likho.** Length `n` ke teen 1-D arrays: `label` khola to 1, nahi to 0; `person` mein whole numbers kisi bhi order mein, gaps ke saath.
 

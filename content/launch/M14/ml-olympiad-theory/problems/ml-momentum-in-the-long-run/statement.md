@@ -1,4 +1,4 @@
-For heavy-ball and Nesterov momentum on a quadratic bowl, find each setting's long-run rate, the best setting and the best rate possible.
+For two kinds of update rule on a quadratic bowl, find each setting's long-run rate, the best setting and the best rate possible.
 
 **Write `long_run(h, kind, eta, beta)`.** `h` 1-D float array of length `n`; the others length `m`, one entry per setting. The loss:
 

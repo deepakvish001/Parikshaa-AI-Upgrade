@@ -1,4 +1,4 @@
-Train a one-hidden-layer classifier with gradient descent, working out the gradients yourself (no autograd library).
+Train a one-hidden-layer classifier by following the gradients, working out the gradients yourself (no autograd library).
 
 **Write `train_sorter(x, y, w1, b1, w2, b2, rate, lam, steps)`.** `x` holds `n` seeds with `d` measurements; `y` their kinds, 0 to `c - 1`. There are `h` hidden numbers.
 

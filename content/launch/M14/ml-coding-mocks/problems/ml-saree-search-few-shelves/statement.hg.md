@@ -1,4 +1,4 @@
-Cluster wala similarity index (IVF) banao: add, remove, search aur recall ke saath.
+Shelves wali similarity search banao: add, remove, search aur recall ke saath.
 
 **Class `Shelves` likho.** Saari dooriyan **squared** hain:
 

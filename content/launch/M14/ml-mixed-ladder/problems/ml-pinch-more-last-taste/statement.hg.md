@@ -1,4 +1,4 @@
-Operations ki list evaluate karo aur nikaalo ki aakhri result har input ke saath kitna badalta hai (backpropagation).
+Operations ki list evaluate karo aur nikaalo ki aakhri result har input ke saath kitna badalta hai.
 
 **`pinch_effect(x, steps)` likho.** `x` `n` inputs `x[0]` se `x[n-1]` ka 1-D float array hai: results `0` se `n - 1`. `steps` tuples `(op, a, b)` ki list hai; har ek pehle ke results `a` aur `b` se naya result (numbered `n`, `n + 1`, …) banata hai. Result kai baar ya kabhi use na ho sakta hai.
 

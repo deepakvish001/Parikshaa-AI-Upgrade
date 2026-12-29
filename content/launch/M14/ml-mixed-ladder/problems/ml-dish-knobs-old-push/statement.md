@@ -1,4 +1,4 @@
-Choose the step size and momentum (heavy ball) that converge fastest when stiffnesses lie between `flat` and `steep`.
+Choose the two knobs that converge fastest when stiffnesses lie between `flat` and `steep`.
 
 **Write `set_knobs(flat, steep, shrink, stiff, start)`.** Direction $i$ has stiffness $h_i$, and its miss changes as
 

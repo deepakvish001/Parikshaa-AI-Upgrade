@@ -1,4 +1,4 @@
-Quadratic bowl par heavy-ball aur Nesterov momentum ke liye har setting ka long-run rate, best setting aur sabse achha mumkin rate nikaalo.
+Quadratic bowl par do tarah ke update rules ke liye har setting ka long-run rate, best setting aur sabse achha mumkin rate nikaalo.
 
 **`long_run(h, kind, eta, beta)` likho.** `h` length `n` ka 1-D float array; baaki length `m`, har setting ki ek entry. Loss:
 

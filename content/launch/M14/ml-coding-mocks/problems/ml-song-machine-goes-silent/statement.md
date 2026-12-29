@@ -1,4 +1,4 @@
-Repair `pick_word(scores, p, u)`, nucleus (top-p) sampling. Sometimes it returns `-1`, no word at all, mostly when the model is very sure of one word. There may be more than one fault; `chances` is right.
+Repair `pick_word(scores, p, u)`, which picks a word from the likeliest ones. Sometimes it returns `-1`, no word at all, mostly when the model is very sure of one word. There may be more than one fault; `chances` is right.
 
 **What it should do.** `scores` $z_0, \ldots, z_{n-1}$ give
 

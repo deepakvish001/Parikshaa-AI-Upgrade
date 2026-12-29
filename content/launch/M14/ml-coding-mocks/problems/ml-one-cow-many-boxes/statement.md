@@ -1,4 +1,4 @@
-A camera draws many boxes on the same object. Keep one box per object (non-maximum suppression, per kind).
+A camera draws many boxes on the same object. Keep one box per object (judged separately for each kind).
 
 **Write `kept_boxes(boxes, scores, kinds, floor, limit, most)`.** `boxes` is a whole-number array `(n, 4)` with corners `x1 y1 x2 y2`; `scores` and `kinds` have `n` values; `limit` is a whole percent.
 

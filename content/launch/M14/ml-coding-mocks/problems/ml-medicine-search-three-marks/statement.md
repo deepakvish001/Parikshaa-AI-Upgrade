@@ -1,4 +1,4 @@
-Score a medicine search with three ranking metrics: recall at `k`, reciprocal rank and NDCG at `k`.
+Give a medicine search three marks, defined below.
 
 **Write `search_marks(grades, shown, k)`.** `grades` is a whole-number array `(q, m)`, one row per search: 0 is useless, larger is better. `shown` `(q, s)`: medicine numbers from 0, all different in a row, best guess first. A medicine is **useful** when its grade is above 0.
 

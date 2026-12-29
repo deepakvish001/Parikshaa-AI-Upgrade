@@ -1,4 +1,4 @@
-Instead of deleting overlapping detection boxes, lower their scores (soft-NMS).
+Instead of deleting overlapping detection boxes, lower their scores.
 
 **Write `fade_and_pick(boxes, scores, mode, value, floor, keep)`.** `boxes` `(n, 4)`, rows `x1, y1, x2, y2`, numbered from 0, with one score each.
 

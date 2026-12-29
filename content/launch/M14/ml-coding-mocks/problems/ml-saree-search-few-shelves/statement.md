@@ -1,4 +1,4 @@
-Build a cluster-based similarity index (IVF) with add, remove, search and recall.
+Build a shelf-based similarity search with add, remove, search and recall.
 
 **Write the class `Shelves`.** All distances are **squared**:
 

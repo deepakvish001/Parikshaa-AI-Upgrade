@@ -1,4 +1,4 @@
-Find the permutation-equivariant linear layer nearest to a trained one.
+Find the linear layer nearest to a trained one that keeps the given moves.
 
 **Write `keep_moves(W, moves)`.** `W` `(n, n, a, b)` floats, `moves` int64 `(g, n)`. Tray $j$ (from 0) gives input $x_j$ of length `b`; output $y_i$ of length `a` is
 

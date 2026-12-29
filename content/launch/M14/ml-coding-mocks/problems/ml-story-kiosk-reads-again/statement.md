@@ -1,4 +1,4 @@
-A text model reads `p` starting words and writes `T` more. Count its multiplications with and without a key-value cache.
+A text model reads `p` starting words and writes `T` more. Count its multiplications with and without a memory of keys and values.
 
 **Write `kiosk_bill(L, d, h, g, f, v, size, p, T)`.** `L` equal layers; a word is `d` numbers; `h` heads, `g` of which have their own keys and values (others borrow). A head is `d / h` wide, so one word's keys hold $s = g \cdot d / h$ numbers, and its values also $s$. Count multiplications only:
 

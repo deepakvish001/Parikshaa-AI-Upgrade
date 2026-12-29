@@ -1,4 +1,4 @@
-Ek hidden layer wale classifier ko gradient descent se train karo, gradients khud nikaalkar (koi autograd library nahi).
+Ek hidden layer wale classifier ko gradients ki ulti disha mein chalkar train karo, gradients khud nikaalkar (koi autograd library nahi).
 
 **`train_sorter(x, y, w1, b1, w2, b2, rate, lam, steps)` likho.** `x` mein `n` seeds, har ek ke `d` measurements; `y` unki kism, 0 se `c - 1`. `h` hidden numbers hain.
 

@@ -1,4 +1,4 @@
-`overlap_table(first, second)` theek karo, jo do cameras ke boxes ka overlap share (IoU) nikaalta hai. Overlap wale boxes ko sahi number aur paas-paas walon ko 0 milta hai, par aamne-saamne ke konon wale door ke do boxes ka share 0 se kaafi upar, kabhi 1 se upar bhi aata hai.
+`overlap_table(first, second)` theek karo, jo do cameras ke boxes ka overlap share nikaalta hai. Overlap wale boxes ko sahi number aur paas-paas walon ko 0 milta hai, par aamne-saamne ke konon wale door ke do boxes ka share 0 se kaafi upar, kabhi 1 se upar bhi aata hai.
 
 Box `x1 y1 x2 y2` hai: left, top, right, bottom, `x1 ≤ x2` aur `y1 ≤ y2`.
 

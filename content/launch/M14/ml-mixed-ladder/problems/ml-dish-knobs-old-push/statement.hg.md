@@ -1,4 +1,4 @@
-Step size aur momentum (heavy ball) chuno jo sabse tez converge karein, jab stiffness `flat` se `steep` ke beech ho.
+Do knobs chuno jo sabse tez converge karein, jab stiffness `flat` se `steep` ke beech ho.
 
 **`set_knobs(flat, steep, shrink, stiff, start)` likho.** Disha $i$ ki stiffness $h_i$ hai, aur uska miss aise badalta hai:
 

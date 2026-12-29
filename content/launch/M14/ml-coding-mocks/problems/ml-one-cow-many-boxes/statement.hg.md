@@ -1,4 +1,4 @@
-Camera ek hi cheez par kai boxes banata hai. Har cheez ka ek box rakho (kind ke hisaab se non-maximum suppression).
+Camera ek hi cheez par kai boxes banata hai. Har cheez ka ek box rakho (har kind alag jaanchi jaati hai).
 
 **`kept_boxes(boxes, scores, kinds, floor, limit, most)` likho.** `boxes` whole-number array `(n, 4)` hai, corners `x1 y1 x2 y2`; `scores` aur `kinds` mein `n` values; `limit` whole percent hai.
 

@@ -1,4 +1,4 @@
-Dawai ki search ko teen ranking metrics se score karo: recall at `k`, reciprocal rank aur NDCG at `k`.
+Dawai ki search ko neeche bataye teen marks do.
 
 **`search_marks(grades, shown, k)` likho.** `grades` whole-number array `(q, m)`, har search ki ek row: 0 bekaar, bada behtar. `shown` `(q, s)`: medicine numbers 0 se, row mein sab alag, best guess pehle. Medicine **useful** hai jab grade 0 se upar ho.
 

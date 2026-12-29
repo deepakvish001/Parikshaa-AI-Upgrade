@@ -1,4 +1,4 @@
-`pick_word(scores, p, u)` theek karo, nucleus (top-p) sampling. Kabhi ye `-1` yaani koi word nahi deta, aksar jab model ek word par bahut pakka ho. Ek se zyada galti ho sakti hai; `chances` sahi hai.
+`pick_word(scores, p, u)` theek karo, jo sabse mumkin words mein se ek word chunta hai. Kabhi ye `-1` yaani koi word nahi deta, aksar jab model ek word par bahut pakka ho. Ek se zyada galti ho sakti hai; `chances` sahi hai.
 
 **Ise kya karna chahiye.** `scores` $z_0, \ldots, z_{n-1}$ se
 

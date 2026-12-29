@@ -1,4 +1,4 @@
-`settle_carts(points, start, rounds)` theek karo, k-means loop jo chai ki carts ko benches ke paas le jaata hai. Bina error chalta hai par jawab galat: spread kabhi-kabhi rounds ke beech badhta hai, jo kabhi nahi hona chahiye. Ek se zyada galti hai.
+`settle_carts(points, start, rounds)` theek karo, ek loop jo chai ki carts ko benches ke paas le jaata hai. Bina error chalta hai par jawab galat: spread kabhi-kabhi rounds ke beech badhta hai, jo kabhi nahi hona chahiye. Ek se zyada galti hai.
 
 **Ek round, is order mein:**
 

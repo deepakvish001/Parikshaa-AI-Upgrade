@@ -1,4 +1,4 @@
-Kiraya base guna `n` multipliers hai. Flat ke kiraye aur aam kiraye ke gap ko `n` wajahon mein fair tareeke se baanto (Shapley values).
+Kiraya base guna `n` multipliers hai. Flat ke kiraye aur aam kiraye ke gap ko `n` wajahon mein fair tareeke se baanto.
 
 **`share_the_gap(base, usual, flats)` likho.** `usual` `n` numbers ka 1-D array, `flats` 2-D array `(f, n)`, har row ek flat.
 

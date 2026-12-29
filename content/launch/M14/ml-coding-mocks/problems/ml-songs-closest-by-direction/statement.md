@@ -1,4 +1,4 @@
-Repair `closest_songs(table, query, k)`, which finds the songs closest to a listener by cosine similarity. It ran in a demo with 4 songs of 4 numbers each, but on the real table with thousands of songs it stops with an error, and even the demo gave a wrong song first.
+Repair `closest_songs(table, query, k)`, which finds the songs closest to a listener. It ran in a demo with 4 songs of 4 numbers each, but on the real table with thousands of songs it stops with an error, and even the demo gave a wrong song first.
 
 **What it should do.** `table` is a float array `(n, d)`, one song per row; `query` `(d,)`. The closeness of song $x$ and listener $q$:
 

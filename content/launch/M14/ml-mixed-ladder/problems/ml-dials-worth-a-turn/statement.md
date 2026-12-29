@@ -1,4 +1,4 @@
-Ridge regression has a separate penalty per column. Compute the validation error and its exact slope with respect to each penalty.
+A linear model has a separate penalty per column. Compute the validation error and its exact slope with respect to each penalty.
 
 **Write `dial_slopes(X, y, X2, y2, k)`.** `X` `(n, d)`, `X2` `(m, d)`, the others 1-D. Column $j$ has dial $k_j$, charging $e^{k_j} w_j^2$; the base $b$ is not charged. Training picks $w$, $b$ minimising
 

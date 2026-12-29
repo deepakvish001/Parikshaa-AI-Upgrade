@@ -1,4 +1,4 @@
-`n` gharon ko `k` groups (ration vans) mein k-means se baanto, diye hue starting points se.
+`n` gharon ko `k` groups (ration vans) mein baanto, diye hue starting points se shuru karke.
 
 **`settle_vans(houses, starts, limit)` likho.** `houses` `(n, d)`, `starts` `(k, d)`, dono floats. Ek round:
 

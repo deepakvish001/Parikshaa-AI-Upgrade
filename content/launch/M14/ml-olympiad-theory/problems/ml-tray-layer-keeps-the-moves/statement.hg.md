@@ -1,4 +1,4 @@
-Trained layer ke sabse paas wali permutation-equivariant linear layer dhundho.
+Trained layer ke sabse paas wali wo linear layer dhundho jo diye moves maanti ho.
 
 **`keep_moves(W, moves)` likho.** `W` `(n, n, a, b)` floats, `moves` int64 `(g, n)`. Tray $j$ (0 se) length `b` ka input $x_j$ deta hai; length `a` ka output $y_i$ hai
 

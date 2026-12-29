@@ -1,4 +1,4 @@
-Har din ki sales ko pehle ke dinon ki sales ke softmax-weighted mix se predict karo, purane dinon par penalty ke saath.
+Har din ki sales ko pehle ke dinon ki sales ke weighted mix se predict karo, purane dinon par penalty ke saath.
 
 **`old_days_mix(notes, sales, prices)` likho.** `notes` `(n, d)`: har din ka note $x_i$. `sales` `(n, c)`: sales $v_i$. `prices` `(h,)`: har helper ki ek. Din $i$ aur **pehle** wale din $j < i$ ke liye:
 

@@ -1,4 +1,4 @@
-Score a pothole detector with average precision, where some real potholes are marked **hard** and neither rewarded nor punished.
+Score a pothole detector with one number, where some real potholes are marked **hard** and neither rewarded nor punished.
 
 **Write `finder_score(real, guess, line)`.** `real` `(m, 6)`: photo, `x1`, `y1`, `x2`, `y2`, hard (0 or 1). `guess` `(g, 6)`: photo, score, `x1`, `y1`, `x2`, `y2`. Either may have 0 rows. A box is `x1, y1, x2, y2` with `x1 < x2`, `y1 < y2`. **Overlap** = shared area / area covered together.
 

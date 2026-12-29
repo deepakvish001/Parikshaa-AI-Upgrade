@@ -1,4 +1,4 @@
-Do weighted k-means: draw the starting centres k-means++ style from given random numbers, then run the loop.
+Group weighted answers into `k` groups: draw the starting centres from given random numbers, then run the loop.
 
 **Write `group_answers(x, w, u, limit)`.** `x` `(n, d)`: answers; `w[i]`: homes that gave row `i` (may be 0); `u` holds `k` numbers `u[0], ..., u[k-1]`, each from 0, up to but not including 1; make `k` groups.
 

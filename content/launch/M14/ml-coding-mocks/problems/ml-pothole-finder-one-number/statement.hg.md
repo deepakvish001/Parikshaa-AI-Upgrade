@@ -1,4 +1,4 @@
-Gaddha (pothole) detector ko average precision se score karo, jahan kuch asli gaddhe **hard** mark hain aur unka na inaam na saza.
+Gaddha (pothole) detector ko ek number se score karo, jahan kuch asli gaddhe **hard** mark hain aur unka na inaam na saza.
 
 **`finder_score(real, guess, line)` likho.** `real` `(m, 6)`: photo, `x1`, `y1`, `x2`, `y2`, hard (0 ya 1). `guess` `(g, 6)`: photo, score, `x1`, `y1`, `x2`, `y2`. Kisi mein bhi 0 rows ho sakti hain. Box `x1, y1, x2, y2` hai, `x1 < x2`, `y1 < y2`. **Overlap** = common area / milkar ghera area.
 

@@ -1,4 +1,4 @@
-Overlap wale detection boxes ko delete karne ki jagah unke scores ghatao (soft-NMS).
+Overlap wale detection boxes ko delete karne ki jagah unke scores ghatao.
 
 **`fade_and_pick(boxes, scores, mode, value, floor, keep)` likho.** `boxes` `(n, 4)`, rows `x1, y1, x2, y2`, 0 se numbered.
 

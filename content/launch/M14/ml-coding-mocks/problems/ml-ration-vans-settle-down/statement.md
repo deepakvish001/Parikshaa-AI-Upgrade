@@ -1,4 +1,4 @@
-Cluster `n` houses into `k` groups (ration vans) with k-means, from given starting points.
+Cluster `n` houses into `k` groups (ration vans), starting from given starting points.
 
 **Write `settle_vans(houses, starts, limit)`.** `houses` `(n, d)`, `starts` `(k, d)`, both floats. One round:
 

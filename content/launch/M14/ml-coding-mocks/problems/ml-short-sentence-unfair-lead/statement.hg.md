@@ -1,4 +1,4 @@
-Beam search se best sentences banao, aur chhoti lines ke unfair fayde ko theek karo.
+Word-word karke best kuch lines rakhte hue sentences banao, aur chhoti lines ke unfair fayde ko theek karo.
 
 **`best_lines(table, beam, longest, alpha)` likho.** Words 0 se $V-1$; word 0 **end word** hai, aur usko rakhne wali line finished hai. `table[a][b]` word $a$ ke theek baad $b$ ka log-probability hai; row 0 pehle word ke liye. Rows ka koi fixed jod zaroori nahi.
 

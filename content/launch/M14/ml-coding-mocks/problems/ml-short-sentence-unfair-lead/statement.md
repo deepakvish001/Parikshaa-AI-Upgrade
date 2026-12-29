@@ -1,4 +1,4 @@
-Generate the best sentences with beam search, correcting for the unfair advantage of short lines.
+Generate the best sentences word by word, keeping the best few and correcting for the unfair advantage of short lines.
 
 **Write `best_lines(table, beam, longest, alpha)`.** Words are 0 to $V-1$; word 0 is the **end word**, and a line with it is finished. `table[a][b]` is the log-probability of $b$ right after $a$; row 0 is for the first word. Rows need not sum to anything.
 

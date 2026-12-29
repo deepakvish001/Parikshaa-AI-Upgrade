@@ -1,4 +1,4 @@
-Weighted k-means karo: starting centres diye random numbers se k-means++ tareeke se draw karo, phir loop chalao.
+Weighted jawabon ko `k` groups mein baanto: starting centres diye random numbers se draw karo, phir loop chalao.
 
 **`group_answers(x, w, u, limit)` likho.** `x` `(n, d)`: jawab; `w[i]`: row `i` dene wale ghar (0 ho sakta hai); `u` mein `k` numbers `u[0], ..., u[k-1]`, har ek 0 se 1 se kam; `k` groups banao.
 

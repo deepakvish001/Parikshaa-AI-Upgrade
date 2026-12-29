@@ -1,4 +1,4 @@
-Rent is the base times `n` multipliers. Split the gap between a flat's rent and the usual rent fairly among the `n` reasons (Shapley values).
+Rent is the base times `n` multipliers. Split the gap between a flat's rent and the usual rent fairly among the `n` reasons.
 
 **Write `share_the_gap(base, usual, flats)`.** `usual` is a 1-D array of `n` numbers, `flats` a 2-D array `(f, n)`, one flat per row.
 
