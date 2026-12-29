@@ -1,8 +1,9 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { BookOpen, Check, Play, Target, User } from "lucide-react";
 import { Bar, Box, RowLink, Tag, toneClass } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { useSettings } from "./data.tsx";
+import { lazy } from "../lazy-chunk.ts";
+import { Loading, useLearnConfig, useSettings } from "./data.tsx";
 import { art, PageHead } from "./page-head.tsx";
 import { askCache, bfs, bucketOf, bucketsOf, CACHE_SIZE, collisions, GRID, NOTEBOOK, PROJECTS, QUERIES, SOLUTIONS, TESTS, type Cache, type Found, type Project, type ProjectId } from "./project-demos.ts";
 import { screenOn } from "./screen-on.ts";
@@ -14,7 +15,15 @@ import "./learn-projects.css";
  * Projects (`build`): six things to build after the course, each with its finished self in small to play with
  * (project-demos.ts), and its steps to tick off, which this device keeps. From the approved mock (docs/learn/mock-v7
  * `projects`, `j-…`); no server part.
+ *
+ * While the site's switch `projects` is on, the projects with a clock and checks come first (./projects,
+ * docs/learn/PROJECTS-PLAN.md), and these six stand under them.
  */
+
+/** The projects with a clock: fetched where the switch is on, so the older page stays as light as it was. */
+const ProjectList = lazy(() => import("./projects/ProjectPages.tsx").then((m) => ({ default: m.ProjectList })));
+const ProjectOne = lazy(() => import("./projects/ProjectPages.tsx").then((m) => ({ default: m.ProjectOne })));
+const ProjectResult = lazy(() => import("./projects/ProjectResult.tsx").then((m) => ({ default: m.ProjectResult })));
 
 const PJ = {
   title: "Projects",
@@ -31,21 +40,54 @@ const PJ = {
   show: "What you show",
   learnFirst: "Read before",
   after: "After this",
+  own: "On your own laptop",
+  ownSub: "Bigger things, without a clock or checks. You tick the steps yourself.",
 } as const;
 
 /** What a finished one is, for an interview. */
 const SHOW = ["A page or a program anyone can run", "Its code, with a short README", "One hard part, explained in your words"] as const;
 
 export function Projects({ sub }: { readonly sub: string | null }) {
+  const { features } = useSettings();
+  const { settled } = useLearnConfig();
   const project = PROJECTS.find((p) => p.id === sub);
-  return project === undefined ? <List /> : <One key={project.id} project={project} />;
+  if (project !== undefined) return <One key={project.id} project={project} />;
+  // Which list it is, and whether an address is a project's, is known once the site's settings are.
+  if (!features.projects) return settled ? <List /> : <Loading />;
+  return (
+    <Suspense fallback={<Loading />}>
+      {sub === null ? (
+        <ProjectList>
+          <section className="pr-own" aria-labelledby="pj-own">
+            <h2 id="pj-own" className="ln-h3">
+              {PJ.own}
+            </h2>
+            <p>{PJ.ownSub}</p>
+            <Cards />
+          </section>
+        </ProjectList>
+      ) : sub.startsWith("run/") ? (
+        <ProjectResult key={sub} id={sub.slice("run/".length)} />
+      ) : (
+        <ProjectOne key={sub} slug={sub} />
+      )}
+    </Suspense>
+  );
 }
 
 function List() {
-  const config = useSettings();
   return (
     <div className="vk-stack">
       <PageHead title={PJ.title} sub={PJ.sub} />
+      <Cards />
+    </div>
+  );
+}
+
+function Cards() {
+  const config = useSettings();
+  return (
+    <>
       <ul className="vk-cards pj-grid">
         {PROJECTS.map((p) => (
           <li key={p.id}>
@@ -66,7 +108,7 @@ function List() {
           {null}
         </Box>
       ) : null}
-    </div>
+    </>
   );
 }
 

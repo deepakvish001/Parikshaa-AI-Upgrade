@@ -58,6 +58,8 @@ export const TestWorkspace = page("stage-tests", stageTests, (m) => m.TestWorksp
 const StudyPlans = page("study-plans", () => import("./LearnStudyPlans.tsx"), (m) => m.StudyPlans);
 // ---- The mock's own pages ----
 const Projects = page("build", () => import("./LearnProjects.tsx"), (m) => m.Projects);
+/** A project run's workspace: a focus screen, as a problem's. The editor comes with it, not with the list. */
+export const ProjectWork = page("project-work", () => import("./projects/ProjectWork.tsx"), (m) => m.ProjectWork);
 const Interview = page("interview", () => import("./LearnInterview.tsx"), (m) => m.Interview);
 // ---- Work with AI ----
 const AiLab = page("ai-track", () => import("./LearnAiLab.tsx"), (m) => m.AiLab);

@@ -121,6 +121,8 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 - **Public profile ka page (`/u/<username>`) aur share card:** `command: profile-page-on`, pehle `dry_run` ke saath. Profile ki screen,
   "Public profiles" aur "Profile page and share card" teeno switch ek saath on; har profile tab bhi private rehta jab tak learner khud na khole.
   Wapas: `profile-page-off` (sirf page ka switch band: `/u/...` turant 404). Vercel ka build bhi is commit ka ho, warna `/u/...` exam app kholta hai.
+- **Projects (LEARN row 197):** pehle Actions → *Content import (VM)* → `stages: PROJECTS`, `gates: full` (asli judge har hal chala kar dekhta hai).
+  Phir *Staging admin* → `command: projects-on`, pehle `dry_run` ke saath. Wapas: `projects-off` (learner ka kaam rehta hai). Page Projects ki screen `build` alag se on honi chahiye.
 - **Purane learners ki streak (deploy ke baad ek baar):** `command: streak-backfill`, pehle `dry_run` ke saath.
 - **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
   publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.
@@ -154,6 +156,11 @@ hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna pad
 | `org`, `site` | `parikshaa`, `demo` | kis organisation ki kis practice site me |
 
 Kya hota hai:
+
+**Kai stage ho to ek hi run me** (`stages` me sab ek saath, jaise `F8 F9 F12 F5`), alag-alag run nahi (29 Dec 2026): har run shuru me live rows
+dobara likhta hai aur har stage par poori site ka text padhta hai. Us din lagataar runs se Supabase ki disk ka burst kota khatam hua: import
+`statement timeout` aur `Storage answered 544` par gira, aur site kareeb 40 minute dheemi ya band rahi. Aisa dikhe to import rokiye, pages ki raftaar
+wapas aane dijiye, tab chalaiye. Database us din Nano se **Micro** kiya gaya.
 
 1. Sirf `main` se chalta hai (staging main ka code chalata hai): content pehle merge, phir import. Merge ke baad us
    commit ka *Deploy API (VM)* poora hone dijiye, phir import chalaiye: koi deploy chal raha ho ya line me ho to pehla

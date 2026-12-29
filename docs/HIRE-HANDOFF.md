@@ -91,7 +91,7 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 
 1. [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222): backend. Merge ho gaya, staging par hai.
 2. [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225): teeno taraf ke screens, strict test, video room. 29 Dec ko merge hui, staging par hai.
-   Job pages aur apply tab tak 503 jab tak officer ke do secrets `staging` environment me na hon (tracker, "Ruka hua kaam").
+   Officer aur LiveKit ki settings bhi lag gayi, job pages chalu.
 3. [#230](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/230), branch `claude/hire-base`: company settings, careers pata, company ko likhna, company ka
    sawaal, AI interview ke marks insaan ki haan se, pahunch aur mitaane ke tests. Khuli hai; merge owner ki haan par, jab CI hari ho aur `main` par
    koi Content import, Staging ya Deploy na chal raha ho.

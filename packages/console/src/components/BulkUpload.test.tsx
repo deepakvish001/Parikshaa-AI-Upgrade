@@ -332,7 +332,7 @@ describe("where an item stands", () => {
     const replaced = item(0, "a", { current: { version: 2, hash: "hash-a2", state: "draft", publishedVersion: null, publishedHash: null, uploadId: "up-2" } });
     expect(standingOf(replaced, UPLOAD)).toMatchObject({ badge: "Replaced", publishable: false });
     expect(standingOf(item(0, "kata", { type: "system-design" }), UPLOAD)).toMatchObject({ badge: "Draft", publishable: false, note: expect.stringContaining("no page for system design") });
-    expect(standingOf(item(0, "app", { type: "project" }), UPLOAD)).toMatchObject({ badge: "Draft", publishable: false });
+    expect(standingOf(item(0, "app", { type: "project" }), UPLOAD)).toMatchObject({ badge: "Draft", publishable: true });
   });
 
   it("can be published as a new version while the old one stays live", () => {

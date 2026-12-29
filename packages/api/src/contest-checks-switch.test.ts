@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { IdentityStore, LearnSettingsChanged, LearnSettingsStore, LedgerStore, pgliteExecutor, PracticeStore, staffScope } from "@parikshaa/store";
 import { setContestChecks, type ChecksSwitchDeps } from "./contest-checks-switch.js";
+import { setFeature } from "./feature-switch.js";
 import { LearnSettings } from "./learn-settings.js";
 import { freshDatabase } from "./testing/harness.js";
 
@@ -45,4 +46,16 @@ it("is off until turned on; a dry run writes nothing, a second run changes nothi
   expect(await on()).toBe(false);
   expect((await deps.ledger.listAudit(staffScope(A))).map((a) => a.action).filter((a) => a.startsWith("learn.contest_checks")).sort()).toEqual(["learn.contest_checks_off", "learn.contest_checks_on"]);
   expect(await setContestChecks(deps, { site: "nowhere", on: true, dryRun: false })).toEqual({ kind: "no_site" });
+});
+
+it("turns Projects on the same way, and nothing else with it", async () => {
+  const PROJECTS = { feature: "projects", action: "learn.projects", by: "learn-projects-cli" } as const;
+  const before = (await deps.settings.view(A)).config;
+  expect(await setFeature(deps, PROJECTS, { site: "demo", on: true, dryRun: true })).toEqual({ kind: "done", changed: true, dryRun: true });
+  expect((await deps.settings.view(A)).config).toEqual(before);
+  await setFeature(deps, PROJECTS, { site: "demo", on: true, dryRun: false });
+  expect((await deps.settings.view(A)).config).toEqual({ ...before, features: { ...before.features, projects: true } });
+  await setFeature(deps, PROJECTS, { site: "demo", on: false, dryRun: false });
+  expect((await deps.settings.view(A)).config).toEqual(before);
+  expect((await deps.ledger.listAudit(staffScope(A))).filter((a) => a.action.startsWith("learn.projects")).map((a) => [a.action, a.target]).sort()).toEqual([["learn.projects_off", "projects"], ["learn.projects_on", "projects"]]);
 });

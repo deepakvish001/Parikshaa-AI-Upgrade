@@ -1,8 +1,9 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
-import { encodeProject, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
+import { encodeProject, projectLanguagesOf, projectSetup, projectTests, projectVerdicts, projectVersions, serverRunOf, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
 import { bruteHeldTo, webCheck, webRun, webVersions } from "./content-rules.js";
-import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem, WebItem } from "./content/types.js";
+import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, Project2Item, SqlItem, WebItem } from "./content/types.js";
+import { isProject2 } from "./content/schema-file.js";
 
 /**
  * Gates 3–11 of a content upload, on the code runner (docs/content/
@@ -25,7 +26,7 @@ import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem,
  * Not checked yet, and said so in every report it applies to: mutation
  * (gate 10), the time-limit gate (PROBLEM-STANDARD §4c) and a starter's
  * reading time, variant sets after the first for DSA and SQL, and the runner
- * gates of projects and LLD katas (the platform has no page for them yet).
+ * gates of old projects (`project@1`) and LLD katas (the platform has no page for them yet).
  */
 
 export type Run = (request: RunRequest) => Promise<RunResult>;
@@ -450,6 +451,44 @@ async function web(item: WebItem, runner: Runner, out: GateOutcome, mode: GateMo
   if (!caughtHidden) out.warnings.push("wrong: no wrong answer fails a hidden check: hidden checks should catch what the shown ones let through");
 }
 
+// --- projects ----------------------------------------------------------------------------------
+
+/** How often a project's reference is run: a check that passes only sometimes would cost a learner points for nothing. */
+const REFERENCE_TIMES = 3;
+/** Over this a learner waits too long for a Submit's points; it is the judge's own time, so a slow machine is only warned of. */
+const PROJECT_SUBMIT_MS = 20_000;
+
+/**
+ * A project (`project@2`) in each of its languages, on the web judge: the reference gets all the points every time, the
+ * starter few, and each wrong answer loses the groups it is said to lose and no other.
+ */
+async function project2(item: Project2Item, runner: Runner, out: GateOutcome, mode: GateMode) {
+  if (mode === "produce") return;
+  const tests = projectTests(item.groups).map(({ id, input }) => ({ id, input, expected: "" }));
+  for (const language of projectLanguagesOf(item)) {
+    const side = item.languages[language]!;
+    const run = serverRunOf(projectSetup(item, side));
+    const judge = (files: WebFiles) => runner.all({ language: WEB_LANGUAGE, source: encodeProject(files, run), tests, limits: { timeMs: WEB_CHECK_MS, memoryMb: 1024 } });
+    const held = async (gate: string, files: WebFiles, what: Parameters<typeof projectVerdicts>[1]): Promise<RunResult | null> => {
+      const r = await judge(files);
+      const passed = new Set(r.compiled ? r.tests.filter((t) => t.status === "passed").map((t) => t.id) : []);
+      const problems = projectVerdicts(item, what, passed);
+      for (const m of problems) out.problems.push({ gate, message: `${language}: ${m}${what === "reference" ? ` (${webWhy(r) || "the judge's time ran out before every check was done"})` : ""}` });
+      return problems.length === 0 ? r : null;
+    };
+    const { starter, reference, wrong } = projectVersions(item, side);
+    let slowest = 0;
+    for (let i = 0; i < REFERENCE_TIMES; i++) {
+      const r = await held("reference", reference, "reference");
+      if (r === null) break;
+      if (r.compiled) slowest = Math.max(slowest, r.tests.reduce((n, t) => n + t.timeMs, 0));
+    }
+    if (slowest > PROJECT_SUBMIT_MS) out.warnings.push(`${language}: a Submit takes ${(slowest / 1000).toFixed(1)} s here, over ${PROJECT_SUBMIT_MS / 1000}: fewer checks, or fewer waits`);
+    await held("starter", starter, "starter");
+    for (const w of wrong) await held("wrong", w.files, w);
+  }
+}
+
 // --- MCQ ---------------------------------------------------------------------------------------
 
 /** The variant sets: each set's values, every string of the item filled from them. */
@@ -558,6 +597,7 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
     if (type === "dsa-problem") await dsa(item as DsaItem, runner, out, mode);
     else if (type === "sql-problem") await sql(item as SqlItem, runner, out, mode);
     else if (type === "web-problem") await web(item as WebItem, runner, out, mode);
+    else if (isProject2(item)) await project2(item as Project2Item, runner, out, mode);
     else if (type === "mcq") await mcq(item as McqItem, runner, out);
     else if (type === "lesson") {
       lessonSizes(item as LessonItem, out);
@@ -569,7 +609,7 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
     if (!(error instanceof NoRunner)) throw error;
     out.problems.push({
       gate: "runner",
-      message: type === "web-problem" ? "No web judge is set up on this server, so this item's checks could not be run. Set WEB_RUNNER_URL (packages/webjudge) and upload it again." :
+      message: type === "web-problem" || isProject2(item) ? "No web judge is set up on this server, so this item's checks could not be run. Set WEB_RUNNER_URL (packages/webjudge) and upload it again." :
         "No code runner is set up on this server for content checks, so this item's programs could not be run. Set CONTENT_RUNNER_URL or RUNNER_URL (the own runner: content checks never run on Judge0) and upload it again.",
     });
   }
