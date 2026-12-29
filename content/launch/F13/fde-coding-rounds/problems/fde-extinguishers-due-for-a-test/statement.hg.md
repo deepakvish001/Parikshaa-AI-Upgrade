@@ -1,12 +1,22 @@
-80 petrol pumps ki ek chain ek firm se fire extinguishers kiraaye par leti hai, aur firm ka system unki list page by page deta hai. Safety ki zimmedaar Ms. Rezwana ko har subah ek table chahiye: har pump par kitne extinguishers ka test baaki hai? Sabse bura hai unhe **kam** number dena: pump safe dikhta hai aur hota nahi.
+Har petrol pump ke liye gino ki `day` ko kitne fire extinguishers ka test baaki hai. **`due_by_site(client, day)` likho.**
 
-**`due_by_site(client, day)` likho.** `client` tumhe diya gaya hai:
+80 pumps ki ek chain ye table har subah kiraaye wali firm ke system se banati hai. **Kam** number dena sabse badi galti hai: pump safe dikhta hai aur hota nahi.
 
-- `client.page(mark)` ek page maangta hai aur `status` wala dict lautata hai. Mark `None` se shuru karo. Status `200` ke saath `items` bhi hai, ek list, aur `next`, agle page ka mark, ya aakhri page ke baad `null` (Python mein `None`). Kabhi kabhi fail hue jawab mein `retry_after` hota hai, seconds mein.
+**Client**
+
+- `client.page(mark)` ek page maangta hai aur `status` wala dict lautata hai. Mark `None` se shuru karo. Status `200` ke saath `items` bhi hai, ek list, aur `next`, agle page ka mark, ya aakhri page ke baad `null` (Python me `None`). Fail hue jawab me kabhi-kabhi `retry_after` hota hai, seconds me.
 - `client.sleep(s)` `s` second rukta hai.
 
-**Jab page fail ho.** Status `429`, `500`, `502`, `503` ya `504` ke baad **wahi page** dobara maango, **ek page ke liye lagataar zyada se zyada 4 tries**. Har nayi try se pehle `retry_after` second ruko agar diya ho, warna doosri, teesri aur chauthi try se pehle 1, 2 aur 4 second. Status `410` ka matlab hai ki tumhara mark purana ho gaya: pehle page se dobara shuru karo, aur **jo padha tha sab bhool jao**; tries bhi zero se shuru hoti hain. Aisa sirf ek baar karo. Koi bhi aur status, doosra `410`, ya chauthi fail try kaam ko khatam kar deta hai.
+**Jab page fail ho**
 
-**Kya gina jaata hai.** Item mein `id`, `site`, `version`, `test_by` (din, jaise `2026-05-01`, ya `null` agar kabhi test nahi hua) aur shayad `scrapped`: `true` hota hai. Tumhare padhte padhte list badalti hai, isliye ek hi `id` kai baar aa sakta hai, doosre pages par bhi: sirf **sabse bade `version`** wala item sach hai. Uska test baaki hai jab wo scrapped nahi hai aur `test_by` `day` se **pehle** ka hai ya `null` hai.
+1. Status `429`, `500`, `502`, `503` ya `504`: **wahi page** dobara maango, **ek page ke liye lagataar zyada se zyada 4 tries**. Har nayi try se pehle `retry_after` second ruko agar diya ho, warna doosri, teesri aur chauthi try se pehle 1, 2 aur 4 second.
+2. Status `410`: tumhara mark purana ho gaya. Pehle page se dobara shuru karo, **jo padha tha sab bhool jao**, aur tries zero se gino. Aisa sirf ek baar karo.
+3. Koi aur status, doosra `410`, ya chauthi fail try kaam khatam kar deta hai.
 
-`{"state": "done", "due": {site: number}}` return karo, sirf un sites ke saath jahan kam se kam ek baaki hai. Agar kaam beech mein khatam hua, to aisa dict return karo: `state`: `"stopped"`, `status`: aakhri status, aur `read`: pichhli shuruaat ke baad padhe alag alag ids ki ginti, aur **koi table nahi**.
+**Kya gina jaata hai**
+
+- Item me `id`, `site`, `version`, `test_by` (din, jaise `2026-05-01`, ya `null` agar kabhi test nahi hua) aur shayad `scrapped`: `true` hota hai.
+- Padhte waqt list badalti rehti hai, isliye ek `id` kai baar aa sakta hai, doosre pages par bhi. Sirf **sabse bade `version`** wala item sach hai.
+- Test baaki hai jab item scrapped nahi hai aur `test_by` `day` se **pehle** ka hai ya `null` hai.
+
+`{"state": "done", "due": {site: number}}` **return karo**, sirf un sites ke saath jahan kam se kam ek baaki hai. Kaam beech me khatam hua ho to **koi table nahi**, balki ye dict do: `state`: `"stopped"`, `status`: aakhri status, aur `read`: pichhli shuruaat ke baad padhe alag-alag ids ki ginti.

@@ -1,6 +1,6 @@
-**The round:** 60 minutes, one page from the customer, one small server.
+Build a server that keeps two customer lists alike, by the customer's rules, and shows a person the changes it may not decide. You have 60 minutes.
 
-> We sell and repair tractors in Karnal. The showroom has its customer list, the workshop has another, and it is the same farmers. A farmer gives his new number to the workshop, and the showroom goes on calling the old one. We tried "the newer list wins" once: it put back 300 old phone numbers. Please keep the two alike, by our rules.
+A tractor dealer's showroom and workshop each keep a list of the same farmers. They once tried "the newer list wins", and it put back old phone numbers.
 
 `systems.js` gives `showroom` and `workshop`. Both have `await list()` (all records), `await change(id, fields)` and `await add(fields)`, which gives the new id. The last two **throw** if the system refuses. A record is `{id, name, phone, village}`; nobody is ever deleted.
 
@@ -22,11 +22,11 @@ Two records in a pair are the same farmer. `base` holds the fields as they were 
 | Both, to different values: `village` | The **showroom's** goes to the workshop |
 | Both, to different values: `name` | A **conflict**: change neither, a person decides |
 
-- Send only fields that have to change, all fields of one record in one call.
-- A record without a pair: if a record without a pair on the other side has the same `phone`, they become a pair (with no `base`, every field that differs counts as changed by both). Otherwise add it to the other side.
-- If a system refuses one write, the others go on, and the next sync tries that one again.
-- The answer: `{"added": 0, "changed": 2, "conflicts": 1, "failed": 0}`: calls of `add` and of `change` that worked, conflicts that are open now, calls that were refused.
-- A second sync right after a good one writes nothing. Two syncs at the same moment, or a restart in between, add nobody twice.
+1. Send only fields that have to change, all fields of one record in one call.
+2. A record without a pair: if a record without a pair on the other side has the same `phone`, they become a pair. They have no `base`, so every field that differs counts as changed by both. Otherwise add it to the other side.
+3. If a system refuses one write, the others go on, and the next sync tries that one again.
+4. The answer is `{"added": 0, "changed": 2, "conflicts": 1, "failed": 0}`: calls of `add` and of `change` that worked, conflicts that are open now, calls that were refused.
+5. A second sync right after a good one writes nothing. Two syncs at the same moment, or a restart in between, add nobody twice.
 
 **`GET /conflicts`** gives those of the last sync that are still open, in the order of the pairs: `[{"id": "s-1", "field": "name", "showroom": "Gurnam Singh", "workshop": "Gurnam S. Virk"}]`; `id` is the showroom's.
 

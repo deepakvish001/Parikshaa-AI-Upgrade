@@ -1,8 +1,10 @@
-Step 6 of 7 for the company with the bicycle stands. The helper of step 4 sounds good, but Meenal asks how often it is right. She has written down real questions of the clerks with what a right answer must contain. Some of them have no answer in the rules: there the helper must keep quiet. A model does not say the same thing each time, so one lucky answer proves nothing.
+Measure how often the helper of step 4 is right, on questions whose answers are known. **Write `score(golden, before, ask)`.**
 
-Steps 1 to 4 are ready in the starter, and the program uses them to build the helper; step 5 is not needed here. **Write `score(golden, before, ask)`.**
+This is step 6 of 7. Meenal has written down real questions of the clerks and what a right answer must contain. For some the helper must keep quiet, because the rules have no answer. A model does not say the same thing each time, so one lucky answer proves nothing. Steps 1 to 4 are ready in the starter; step 5 is not needed here.
 
-`ask(question)` runs the ready helper of step 4 once and returns `{"status", "text", "sources"}`; the status is `"ok"`, `"ask a person"` or `"no source"`. An item of `golden` is:
+`ask(question)` runs the helper once and returns `{"status", "text", "sources"}`; the status is `"ok"`, `"ask a person"` or `"no source"`.
+
+An item of `golden` is:
 
 - `id`, `kind` (such as `"rule"` or `"stand"`) and `question`;
 - `want`: a list of groups of phrases, such as `[["500"], ["fine", "penalty"]]`. From **every** group at least **one** phrase must be in the text. It is `None` when the question must not be answered;
@@ -12,10 +14,12 @@ A phrase is in the text when it stands there as whole words, in small or big let
 
 **One answer** has the first of these faults that fits, or none:
 
-- `want` is `None`: `"answered"` when the status is `"ok"`. Every other status is right.
-- otherwise `"silent"` when the status is not `"ok"`; `"words"` when a group is not met; `"source"` when none of the right passages is named.
+1. `want` is `None`: `"answered"` when the status is `"ok"`. Every other status is right.
+2. Otherwise `"silent"` when the status is not `"ok"`; `"words"` when a group is not met; `"source"` when none of the right passages is named.
 
-Go through `golden` in order and ask each question exactly **3 times in a row**. The question has passed only when all three answers are without a fault. Return:
+Go through `golden` in order and ask each question exactly **3 times in a row**. The question has passed only when all three answers are without a fault.
+
+**Return a dict**
 
 - `kinds`: from each kind to `[passed, all]`, the numbers of questions;
 - `percent`: the share of all questions that passed, in whole percent, **rounded down**;

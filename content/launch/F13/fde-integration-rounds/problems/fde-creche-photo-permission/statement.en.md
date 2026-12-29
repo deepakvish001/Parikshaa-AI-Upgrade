@@ -1,8 +1,11 @@
-**The round:** 60 minutes, one page from the customer, one small server.
+Build a small server that keeps parents' yes and no answers and says whether a creche may use a child's photo or take the child on a trip. **Write four routes in `server.js`.** You have 60 minutes.
 
-> We run eleven creches in Pune. Parents tell us on paper if we may print their child's photo or take the child on a trip. In October a photo of little Ira was in our newsletter. Her mother had said no in August. We found her paper only later. We want one place that knows, that the printer can ask, and that can show us afterwards who said what. – Mrs Deshpande
+Mrs Deshpande's creches keep these answers on paper. A child's photo was printed in October, though the mother had said no in August.
 
-**Write four routes in `server.js`.** `book.js` keeps the book: `readBook()` gives all entries, oldest first, and `addToBook({child, purpose, answer, version, by})` adds one and gives it back with its `no` and `at`. The book stays after a restart. `texts.json` holds, for each purpose, the text that parents agree to and its present `version`.
+Given are
+
+- `book.js`: `readBook()` gives all entries, oldest first. `addToBook({child, purpose, answer, version, by})` adds one and gives it back with its `no` and `at`. The book stays after a restart.
+- `texts.json`: for each purpose, the text that parents agree to and its present `version`.
 
 | Route | Answer |
 |---|---|
@@ -13,10 +16,11 @@
 
 **The rules**
 
-- The **last** answer for a child and a purpose counts, whoever gave it. One purpose says nothing about another.
-- A yes is a yes to a text. When the text has changed since (its `version` is higher now), the old yes counts no more.
-- `may` is `true` only with `"said yes"`. Otherwise `why` is `"never asked"`, `"said no"`, or `"said yes to an old text"`.
-- A new yes must be for the present version: any other gets `409` with `{"error": "The text has changed", "version": 3}` and is not written. **A no is always taken**, whatever its version: a parent with last year's paper may still say no.
-- `400` with an `error` in your words: a purpose that is not in `texts.json` (on every route that has one), an `answer` other than `yes` or `no`, a `version` that is no whole number, `by` missing, empty or only spaces.
+1. The **last** answer for a child and a purpose counts, whoever gave it. One purpose says nothing about another.
+2. A yes is a yes to one text. If the text has changed since (its `version` is higher now), the old yes no longer counts.
+3. `may` is `true` only with `"said yes"`. Otherwise `why` is `"never asked"`, `"said no"`, or `"said yes to an old text"`.
+4. A new yes must be for the present version. Any other gets `409` with `{"error": "The text has changed", "version": 3}` and is not written.
+5. **A no is always taken**, whatever its version.
+6. `400` with an `error` in your words: a purpose that is not in `texts.json` (on every route that has one), an `answer` other than `yes` or `no`, a `version` that is no whole number, `by` missing, empty or only spaces.
 
 The server listens on `process.env.PORT`; you may use `express` and `zod`.

@@ -1,6 +1,6 @@
-Step 5 of 7 for the company with the bicycle stands. Every morning some stands hold too many cycles and others none. An agent will now propose moves, from one stand to another. Farid, who runs the van, says yes or no to each. He was promised two things: nothing is written without his yes, and what is written is exactly what he saw.
+Run an agent that proposes moving cycles between stands, and write a move only after a person said yes to exactly that. **Write `run_agent(planner, board, person, today)`.**
 
-Steps 1 to 3 are ready in the starter and have filled the board. The agent's model, Farid and the board are played by the program. **Write `run_agent(planner, board, person, today)`.**
+This is step 5 of 7. Every morning some stands hold too many cycles and others none. Farid, who runs the van, says yes or no to each move. Steps 1 to 3 are ready in the starter and have filled the board. The program plays the agent's model, Farid and the board.
 
 `planner.next(results)` gives the agent's next move; `results` is the list of the results so far. Call it at most **8** times. The moves:
 
@@ -18,4 +18,8 @@ Every move except `say` adds one result. If the 8th move is not `say`, return `{
 3. `{"error": "limit"}`: `a` has fewer than `n` cycles, or `b` would have more than its `allowed`.
 4. `{"error": "refused"}`: Farid has already said no to the same `a`, `b` and `n` in this run.
 
-Then ask with both lines, stand, cycles before and cycles after: `person.ask([[a, 20, 14], [b, 5, 11]])` gives `True` or `False`. A no gives the result `{"error": "refused"}`. Farid takes his time, and meanwhile other people change cards. So after a yes read both cards again. If **anything** on one of them has changed, its `version` too, write nothing: the result is `{"error": "stale"}`, and the agent may propose the same again later. Otherwise write the new `cycles` of `a`, then of `b`, with `board.write(stand, {"cycles": ...}, version)`, and the result is `{"ok": lines}` with the lines that Farid saw. A write with the right version always works here.
+**Then ask Farid** with both lines, stand, cycles before and cycles after: `person.ask([[a, 20, 14], [b, 5, 11]])` gives `True` or `False`.
+
+- A no gives the result `{"error": "refused"}`.
+- After a yes, read both cards again, for other people change cards meanwhile. If **anything** on one of them has changed, its `version` too, write nothing: the result is `{"error": "stale"}`, and the agent may propose the same again later.
+- Otherwise write the new `cycles` of `a`, then of `b`, with `board.write(stand, {"cycles": ...}, version)`. The result is `{"ok": lines}` with the lines that Farid saw. A write with the right version always works here.

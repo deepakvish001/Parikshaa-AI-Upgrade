@@ -1,17 +1,26 @@
-Hosur ke paas gulaab ugaane wali Mrs. Lakshmi ke greenhouse mein ek controller hai jo garmi aur paani sambhaalta hai. Monday ko technician aaya. Thursday ko gulaab thande hain, aur wo poochhti hain: "Usne kya badla?" Tumhare paas visit se pehle aur baad ki settings hain. Seedha text comparison poora laal hai, kyunki controller apne zones har baar naye order mein likhta hai.
+Controller ki visit se pehle aur baad ki settings compare karo, aur har farak ki list do. **`what_changed(before, after, hidden)` likho.**
 
-**`what_changed(before, after, hidden)` likho.** Dono settings aisi dikhti hain:
+Technician ke aane ke baad greenhouse thanda hai, aur maalkin Mrs. Lakshmi poochhti hain ki kya badla. Seedha text comparison bekaar hai: controller zones har baar naye order me likhta hai.
+
+Dono settings me hain
 
 - `common`: setting ke naam se uski value ka dict;
-- `zones`: dicts ki list. Har ek mein `id` hai, aur baaki saari entries us zone ki settings hain.
+- `zones`: dicts ki list. Har ek me `id` hai; baaki entries us zone ki settings hain.
 
 Value poora number, text, `true`, `false`, `null`, ya poore numbers ki list hoti hai.
 
-**Farakon ki list return karo**, har ek ek dict jisme `at` aur `what` hain:
+**Dicts ki list return karo**, har farak ke liye ek, `at` aur `what` ke saath:
 
-- Jo setting sirf `after` mein hai wo `added` hai, value `to` mein. Jo sirf `before` mein hai wo `removed` hai, value `from` mein. Jiski value badli wo `changed` hai, dono ke saath. Common setting `fan` ke liye `at` `fan` hai, aur `id` `Z2` wale zone ki setting `heat` ke liye `Z2.heat`.
-- Poora zone jo sirf ek taraf hai, **ek hi** entry hai: `at` uska `id`, `what` `added` ya `removed`, aur kuch nahi.
+- `added`: setting sirf `after` me hai. Value `to` me.
+- `removed`: sirf `before` me hai. Value `from` me.
+- `changed`: value alag hai. Dono do.
 
-Zones `id` se milte hain, list mein apni jagah se kabhi nahi. `null` bhi baaki jaisi ek value hai: jo setting `null` hai wo maujood hai. Alag kism ki values alag hain: `1` `true` nahi hai, aur `20` `"20"` nahi. List ek value hai, aur uska order matter karta hai.
+Common setting `fan` ka `at` `fan` hai, aur `id` `Z2` wale zone ki setting `heat` ka `Z2.heat`. Poora zone jo sirf ek taraf hai, **ek hi** entry hai: `at` uska `id`, `what` `added` ya `removed`, aur kuch nahi.
 
-Report technician ki firm ko jaati hai. Jis setting ka naam `hidden` list mein hai, uski har value ki jagah `"***"` likho, `common` mein bhi aur har zone mein bhi.
+**Rules**
+
+1. Zones `id` se milte hain, list me apni jagah se kabhi nahi.
+2. `null` bhi ek value hai: jo setting `null` hai wo maujood hai.
+3. Alag kism ki values alag hain: `1` `true` nahi, `20` `"20"` nahi.
+4. List ek value hai, aur uska order matter karta hai.
+5. Setting ka naam `hidden` list me ho to uski har value ki jagah `"***"` likho, `common` me bhi aur har zone me bhi.

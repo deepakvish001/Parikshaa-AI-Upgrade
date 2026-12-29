@@ -1,6 +1,6 @@
-**The round:** 60 minutes, one page from the customer, one small server.
+Build a server that turns each incoming mail into a ticket for one person, and keeps later mails with that person. **Write the routes in `server.js`.** You have 60 minutes.
 
-> Nirjhar makes water purifiers in Coimbatore. All customers write to one address. Four teams look into it: some mails are answered twice, some never. Give each mail to one person, tell the customer a number, and when they write again it must reach the same person.
+At a water purifier company four teams share one mailbox. Some mails are answered twice, some never.
 
 The mail service sends us each mail with `POST /mails`, and **sends it again if our `200` gets lost**:
 
@@ -8,7 +8,7 @@ The mail service sends us each mail with `POST /mails`, and **sends it again if 
 {"id": "m-1", "from": "sunita@home.example", "subject": "Water on the floor", "text": "It is leaking.", "auto": false}
 ```
 
-Given are `rules.json`, `teams.json`, and `sendMail({to, subject, text})` from `mailer.js`. Keeping tickets in memory is enough for this version. **Write the routes in `server.js`:**
+Given are `rules.json`, `teams.json`, and `sendMail({to, subject, text})` from `mailer.js`. Keeping tickets in memory is enough.
 
 | Route | Answer |
 |---|---|
@@ -22,7 +22,7 @@ An unknown ticket or team gets `404`.
 **What happens with a mail**
 
 1. An `id` that came before: the same answer again, and nothing else happens.
-2. `auto` is `true` (somebody's "I am on leave"): `{"ticket": null}`. No ticket and no mail, or two machines write to each other all night.
+2. `auto` is `true` (an automatic reply): `{"ticket": null}`. No ticket and no mail, or two machines write to each other all night.
 3. The subject has a number such as `[NW-1001]` (the first one counts) **and** the mail is from the same address as that ticket, in any case of letters: the mail joins the ticket. If it was closed, it is open again, with the same person.
 4. Every other mail, also one with a stranger's or an unknown number, is a new ticket.
 
