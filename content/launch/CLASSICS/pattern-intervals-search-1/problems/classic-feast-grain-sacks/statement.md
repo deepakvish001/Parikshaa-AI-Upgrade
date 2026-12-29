@@ -1,6 +1,6 @@
-The village of Bhelwa is collecting grain for a feast. There are `n` houses in one row, and house `i` gives a sack of `grain[i]` kilos if it is chosen.
+Choose at least `k` houses, no two next to each other, so that the heaviest chosen sack is as light as possible. There are `n` houses in one row, and house `i` gives a sack of `grain[i]` kilos if it is chosen.
 
-The headman must **choose at least `k` houses, and no two chosen houses may be next to each other**. He does not want any one family to feel the weight.
+You must **choose at least `k` houses, and no two chosen houses may be next to each other**.
 
 **Find the smallest possible value of the heaviest chosen sack.**
 
