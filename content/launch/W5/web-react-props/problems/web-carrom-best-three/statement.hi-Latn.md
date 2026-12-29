@@ -1,4 +1,4 @@
-Padosiyon ne teen shaam carrom khela, aur board par sabse achhe teen players ke naam aane chahiye. Abhi us par `Nobody yet` likha hai. **`best-three.jsx` me component `BestThree` ko poora karo.** Baaki files di hui hain.
+**`best-three.jsx` me component `BestThree` ko poora karo.** Ye carrom ke sabse achhe teen players ke naam dikhata hai, aur abhi `Nobody yet` likha hai. Baaki files di hui hain.
 
 Prop poori list ya object bhi ho sakta hai. Parent tumhe dono me se ek-ek deta hai, braces me:
 

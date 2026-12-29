@@ -1,4 +1,4 @@
-Ek gaushala har gaay ka note, tick aur chaara likh kar rakhti hai. Page taiyaar hai, par hook `useSaved` sab bhool jaata hai aur gaayon ko mila deta hai. **`useSaved` ko `use-saved.ts` me likho.** Baaki files fixed.
+**`useSaved` ko `use-saved.ts` me likho**: gaushala page ke note, tick, chaare ka `localStorage` hook; abhi sab bhool aur mila deta hai. Baaki files fixed.
 
 `const [value, setValue] = useSaved(key, first)`
 

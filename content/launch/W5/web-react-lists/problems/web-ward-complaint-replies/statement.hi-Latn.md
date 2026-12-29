@@ -1,4 +1,4 @@
-Ward office is page par shikayaton ka jawab deta hai. Abhi kai reply boxes saath khule rehte hain, box band hote hi aadha likha jawab kho jaata hai, aur **Send** kuch nahi karta. **`board.jsx`, `complaint-card.jsx` aur `reply-box.jsx` badlo.** Baaki files fixed hain. Texts, labels, class `complaint` aur `aria-expanded` waise hi rakho.
+**Complaints page ke `board.jsx`, `complaint-card.jsx` aur `reply-box.jsx` badlo.** Abhi kai reply boxes saath khule rehte hain, box band hote hi aadha likha jawab kho jaata hai, aur **Send** kuch nahi karta. Baaki files fixed hain. Texts, labels, class `complaint` aur `aria-expanded` waise hi rakho.
 
 - **Ek waqt me ek box.** **Reply** apne card ka box kholta hai aur baaki koi bhi box band karta hai. Wahi button phir dabao to box band. Har button ka `aria-expanded` isi hisaab se `true` ya `false` hai.
 - **Draft rukta hai.** Box phir kholo to tumhara chhoda hua text usme hai. Har card ka apna text hota hai.

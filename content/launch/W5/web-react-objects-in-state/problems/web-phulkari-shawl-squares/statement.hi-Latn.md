@@ -1,4 +1,4 @@
-Kavya sui uthane se pehle apni phulkari shawl screen par banati hai. **`shawl.jsx` me component `Shawl` ko chalao.** Baaki files fixed hain. Saare buttons ke naam aur id `line` waise hi rakho.
+**`shawl.jsx` me component `Shawl` ko chalao**: shawl ki kadhaai ka plan banane wala squares ka grid. Baaki files fixed hain. Saare buttons ke naam aur id `line` waise hi rakho.
 
 - **Colours.** Ek par `aria-pressed="true"` hota hai, shuru me `red` par. Colour chunna koi step nahi hai.
 - **Squares.** Click se square ko chuna hua colour milta hai. Uska naam `Row 2, column 3, empty` se `Row 2, column 3, red` ho jaata hai.
