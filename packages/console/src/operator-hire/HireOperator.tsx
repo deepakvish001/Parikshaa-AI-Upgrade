@@ -1,13 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, FileWarning, Flag, Ticket, type LucideIcon } from "lucide-react";
+import { lazy, Suspense } from "react";
 import type { ConsoleClient } from "../api.ts";
 import { operatorHire, type HireCompany } from "./api.ts";
-import { FindCandidate } from "./Candidate.tsx";
 import { Companies, outOfTests } from "./Companies.tsx";
 import { Complaints, HeldJobs } from "./Jobs.tsx";
 import { Bar, Box, dollars, Head, Loaded, None, Nums, type SectionTone } from "./kit.tsx";
 import { Weeks } from "./Weeks.tsx";
 import "./operator-hire.css";
+
+/** Asked for seldom, and by itself: loaded when it is opened. */
+const FindCandidate = lazy(() => import("./Candidate.tsx").then((m) => ({ default: m.FindCandidate })));
 
 /**
  * Hiring over every company, for Parikshaa's operators (docs/HIRE-V2.md §8; the mock's Super admin). It shows what the
@@ -37,7 +40,11 @@ export function HireOperator({
       {page === "hiring" ? <Companies client={client} open={company} onOpen={onCompany} /> : null}
       {page === "held" ? <HeldJobs client={client} onCompany={onCompany} /> : null}
       {page === "complaints" ? <Complaints client={client} onCompany={onCompany} /> : null}
-      {page === "candidate" ? <FindCandidate client={client} /> : null}
+      {page === "candidate" ? (
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <FindCandidate client={client} />
+        </Suspense>
+      ) : null}
       {page === "weeks" ? <Weeks client={client} /> : null}
     </div>
   );

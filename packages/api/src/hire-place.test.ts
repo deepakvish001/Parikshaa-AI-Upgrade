@@ -20,8 +20,9 @@ const call = (token: string | null, method: "GET" | "POST" | "PUT", url: string,
   app.inject({ method, url, remoteAddress: OPS_IP, ...(token === null ? {} : { headers: bearer(token) }), ...(payload === undefined ? {} : { payload }) });
 const asOwner = async (statement: string, params: unknown[] = []) => {
   await db.exec("RESET ROLE");
-  await sql.query(statement, params);
+  const rows = await sql.query(statement, params);
   await db.exec("SET ROLE parikshaa_app");
+  return rows;
 };
 const verify = (id: string) => asOwner(`UPDATE organisations SET verified_at = now(), verified_by = 'test' WHERE id = $1`, [id]);
 const careers = async (at: string) => call(null, "GET", `/hire/public/careers/${at}`);
