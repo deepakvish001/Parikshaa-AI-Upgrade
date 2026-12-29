@@ -1,6 +1,6 @@
-A cricket club has `k` scorers. Each scorer is a thread, and all of them write on **one scoreboard** at the same time. The board has five counters: `runs`, `wickets`, `balls`, `dots` and `boundaries`.
+`k` scorer threads write on **one scoreboard** at the same time. It has five counters: `runs`, `wickets`, `balls`, `dots` and `boundaries`.
 
-**Write the function `void recordBall(Board& board, int result)`.** `result` is `-1` for a wicket, otherwise it is the runs scored on the ball, `0` to `6`.
+**Write the function `void recordBall(Board& board, int result)`.** `result` is `-1` for a wicket, otherwise the runs scored on the ball, `0` to `6`.
 
 - Every call adds one to `balls`.
 - A wicket adds one to `wickets` and nothing else except `balls`.

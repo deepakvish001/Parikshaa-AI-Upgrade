@@ -1,14 +1,10 @@
-Ek mela ground me seats `R` rows aur `C` columns ke grid me hain. Tickets `1` se `R × C` tak numbered hain, aur wo **ring by ring** baante jaate hain, bahar se andar ki taraf.
+`R` rows aur `C` columns ke grid ko `1` se `R × C` tak **ring by ring** number kiya jaata hai, bahar se andar. **`q` numbers `k` me se har ek ki seat ki row aur column batao.** Rows aur columns 1 se.
 
-Ring 1 grid ka bahari border hai. Ring 2 us hisse ka border hai jo ring 1 hatane ke baad bachta hai, aur aise hi aage.
-
+- Ring 1 bahari border hai. Ring 2 ring 1 hatane ke baad bache hisse ka border, aur aage.
 - Har ring apni **top-left** seat se shuru hoti hai.
-- Rings 1, 3, 5, ... **clockwise** chali jaati hain: pehle right ki taraf.
-- Rings 2, 4, 6, ... **anticlockwise** chali jaati hain: pehle neeche ki taraf.
-- Agar ring ek akeli row hai, to use left se right chalte hain. Agar akela column hai, to upar se neeche.
-
-Agli ring agle ticket number se shuru hoti hai.
-
-**`q` ticket numbers `k` me se har ek ke liye uski seat ki row aur column batao.** Rows aur columns 1 se gine jaate hain.
+- Rings 1, 3, 5, ... **clockwise**: pehle right.
+- Rings 2, 4, 6, ... **anticlockwise**: pehle neeche.
+- Ek akeli row wali ring left se right; akela column upar se neeche.
+- Agli ring agle number se shuru hoti hai.
 
 Function `findSeat(R, C, k)` likho (Python aur C me: `find_seat`).
