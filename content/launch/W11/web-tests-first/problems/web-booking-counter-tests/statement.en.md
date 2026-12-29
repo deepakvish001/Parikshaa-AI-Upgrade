@@ -1,4 +1,4 @@
-The booking counter in Coimbatore weighs a parcel and names the price. `booking.js` has four small functions, and `book`, which joins them. The code is right. **Write `booking-test.js`** so that it is green on every right `booking.js`, and red when one of these rules is broken, in a small function or in the way `book` joins them.
+**Write `booking-test.js` so that it is green on every right `booking.js`, and red when one of these rules is broken**, in a small function or in the way `book` joins them. `booking.js` weighs a parcel and names the price; it has four small functions, and `book`. The code is right.
 
 | Call | What it gives |
 |---|---|

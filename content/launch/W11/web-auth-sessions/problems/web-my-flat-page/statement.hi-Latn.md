@@ -1,4 +1,4 @@
-Ek housing society ke teen pages ek hi flat ke hote hain: name plate, dues, aur main door kholne wala button. Demo ke liye har koi records ka pehla person tha. **`who.js` me `needPerson` likho.** Wo teeno routes se pehle chalta hai, pata karta hai ki request kisne bheji, aur jo logged in nahi hai use rok deta hai.
+**`who.js` me `needPerson` likho.** Wo ek flat ke teen routes (name plate, dues, main door kholne wala button) se pehle chalta hai, pata karta hai ki request kisne bheji, aur jo logged in nahi use rok deta hai.
 
 | Request | Jawab |
 |---|---|

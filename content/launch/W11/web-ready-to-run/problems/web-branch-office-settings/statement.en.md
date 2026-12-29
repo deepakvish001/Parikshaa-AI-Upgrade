@@ -1,4 +1,4 @@
-A courier company starts the same program in every branch. Only the settings differ, and they come from the environment. Last week the Ujjain branch opened with a wrong setting, and nobody saw it until the evening. **Finish `readSettings` in `settings.js`, and `.env.example`.** `office.js` calls it first, then opens the office.
+**Finish `readSettings` in `settings.js`, and `.env.example`, so that a wrong setting stops the program at once.** The settings come from the environment. `office.js` calls `readSettings` first, then opens the office.
 
 | Setting | Right when | If not given |
 |---|---|---|

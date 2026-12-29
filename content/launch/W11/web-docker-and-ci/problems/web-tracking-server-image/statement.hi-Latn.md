@@ -1,4 +1,4 @@
-Ek courier company ka tracking server Bhopal me Asha ke laptop par achha chalta hai. Branches me nahi: har machine par alag Node hai. **Image** server, uske packages aur sahi Node ko ek hi tukde me har branch tak le jaati hai. **`Dockerfile` aur `.dockerignore` likho.** Folder ki files `project.js` me likhi hain.
+**`Dockerfile` aur `.dockerignore` likho taaki tracking server har machine par ek jaisa chale.** **Image** server, uske packages aur sahi Node ko ek tukde me le jaati hai. Folder ki files `project.js` me likhi hain.
 
 - **Base:** official `node` image, aise version ke saath jo hilta nahi: do ya zyada numbers, jaise `22.12`.
 - **Folder:** sab kuch `/app` me hai.

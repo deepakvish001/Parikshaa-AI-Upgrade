@@ -1,4 +1,4 @@
-Ek courier company har branch me wahi program chalati hai. Sirf settings alag hoti hain, aur wo environment se aati hain. Pichle hafte Ujjain branch ek galat setting ke saath khul gayi, aur shaam tak kisi ko pata nahi chala. **`settings.js` me `readSettings` poora karo, aur `.env.example` bhi.** `office.js` pehle ise call karta hai, phir office kholta hai.
+**`settings.js` me `readSettings` aur `.env.example` poora karo taaki galat setting program ko turant rok de.** Settings environment se aati hain. `office.js` pehle `readSettings` call karta hai, phir office kholta hai.
 
 | Setting | Sahi kab | Na di ho to |
 |---|---|---|

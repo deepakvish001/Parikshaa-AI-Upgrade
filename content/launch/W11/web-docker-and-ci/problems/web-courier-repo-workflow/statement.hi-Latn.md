@@ -1,4 +1,4 @@
-Monday ko ek change `main` me gaya, aur Karad ke kisi counter se slip print nahi hui. Test ye galti pakad leta, par tests kisi ne chalaye hi nahi. Ab se GitHub chalayega. **`ci.yml` poori karo.** Kaam par ye file `.github/workflows/` me hoti hai.
+**`ci.yml` poori karo taaki GitHub `main` tak pahunchne se pehle har change jaanche.** Ek baar tests na chalane se saare counter band ho gaye the. Kaam par ye file `.github/workflows/` me hoti hai.
 
 **Kab:** `main` par har push par, aur har pull request par, chahe wo kisi bhi branch me jaana chahe. Kisi doosri branch par push se kuch shuru nahi hota.
 

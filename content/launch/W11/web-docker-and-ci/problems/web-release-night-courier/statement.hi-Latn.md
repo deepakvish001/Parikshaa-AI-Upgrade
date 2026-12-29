@@ -1,4 +1,4 @@
-Hubballi me parcel server ko naya version raat me milta hai. Is mahine do baar wo shuru to hua, par kabhi ready nahi hua. Dono baar Girish ko neend se uthaya gaya, aur kisi ko pata nahi tha ki pehle kaunsa version chal raha tha. **`release.yml` dobara likho**, taaki raat apna khayal khud rakhe.
+**`release.yml` phir se likho taaki kharab release khud wapas ho jaaye.** Parcel server ka naya version raat me jaata hai; do baar wo kabhi ready nahi hua, aur kisi ko pata nahi tha ki pehle kaunsa chal raha tha.
 
 Code ke saath chaar scripts hain. `NAME` ek version ka naam hai:
 

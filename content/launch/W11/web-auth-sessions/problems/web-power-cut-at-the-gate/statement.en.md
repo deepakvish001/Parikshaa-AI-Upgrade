@@ -1,6 +1,4 @@
-After every power cut a society's gate computer restarts and everybody must log in again: sessions live only in memory. A first repair wrote the ids into a file. Someone who came to mend the computer copied it and could go in as anybody.
-
-**Rewrite `sessions.js` so that sessions outlive a restart, and a copy of the file opens nothing.**
+**Rewrite `sessions.js` so that sessions outlive a restart, and a copy of the file opens nothing.** Today they live only in memory; a first repair wrote the ids into a file, which someone copied.
 
 | Function | |
 |---|---|

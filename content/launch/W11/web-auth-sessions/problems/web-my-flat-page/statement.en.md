@@ -1,4 +1,4 @@
-Three pages of a housing society belong to one flat: its name plate, its dues, and a button that opens the main door. For the demo everybody was the first person in the records. **Write `needPerson` in `who.js`.** It runs before all three routes, finds out who sent the request, and stops everybody who is not logged in.
+**Write `needPerson` in `who.js`.** It runs before three routes of one flat (name plate, dues, a button that opens the main door), finds out who sent the request, and stops everybody who is not logged in.
 
 | Request | Answer |
 |---|---|

@@ -1,6 +1,4 @@
-The sorting hub in Nagpur runs three copies of one server. A gateway stands before them and asks each copy two questions, again and again. If `/health` fails, it **stops that copy and starts it afresh**. If `/ready` says no, it **sends the copy no work for now** and asks again soon.
-
-Last night the database went away for a minute. All three copies were started afresh, over and over, and none of them came up. **Mend `server.js`.** `/belts` is right already.
+**Mend `server.js` so that `/health` and `/ready` answer different questions.** A gateway asks each copy both, again and again. If `/health` fails, it **stops that copy and starts it afresh**. If `/ready` says no, it **sends the copy no work for now** and asks again soon. Last night the database went away for a minute, all copies were restarted over and over, and none came up. `/belts` is right already.
 
 | Request | The question | Yes | No |
 |---|---|---|---|
