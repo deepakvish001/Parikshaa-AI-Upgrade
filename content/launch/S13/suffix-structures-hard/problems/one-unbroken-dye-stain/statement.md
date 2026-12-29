@@ -1,7 +1,5 @@
-A strand has `n` beads, and the string `s` of lowercase letters gives their types. For each pattern (a non-empty string) there is a special dye. When the dye of a pattern is poured on the strand, it finds every place where the pattern occurs and stains all beads of all these places. Places may overlap, and a bead can be stained more than once.
+**Count the different tidy patterns.** A strand is the string `s` of `n` lowercase letters. For a pattern (a non-empty string), stain all beads of all places where it occurs. Places may overlap.
 
-A pattern is **tidy** if it occurs at least once and the stained beads form one unbroken run. So there is no clean bead between two stained beads. Two places that only touch, one ending right before the other begins, leave no clean bead between them.
+A pattern is **tidy** if it occurs at least once and the stained beads form one unbroken run, with no clean bead between two stained ones. Two places that only touch, one ending right before the other begins, leave no clean bead.
 
-**Count the different tidy patterns.**
-
-Write the function `oneStain(s)` (in Python and C: `one_stain`) that returns this count.
+Write `oneStain(s)` (in Python and C: `one_stain`) that returns this count.

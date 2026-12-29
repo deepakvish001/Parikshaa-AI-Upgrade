@@ -1,7 +1,5 @@
-Ek chemist `n` beads ki strand par probes lagata hai. Beads ke types lowercase letters ki string `s` hain. Site `i` wo jagah hai jo bead `i` se shuru hokar daayein jaati hai, aur uske probe ki length `a[i]` hai.
+**Bond karne wale site pairs `(i, j)`, `i < j`, gino.** `n` beads ki strand lowercase letters ki string `s` hai. Site `i` bead `i` se shuru hokar right jaati hai, probe length `a[i]`.
 
-Do alag sites `i` aur `j` **bond** karti hain agar dono se strand kam se kam `a[i] + a[j]` beads tak same padhi jaaye. Yaani bead `i` se shuru hone wale `a[i] + a[j]` beads aur bead `j` se shuru hone wale `a[i] + a[j]` beads sab strand par hone chahiye, aur unke types usi kram me same hone chahiye. Dono stretches overlap kar sakte hain.
+Sites `i` aur `j` **bond** karti hain agar `i` se shuru `a[i] + a[j]` beads aur `j` se shuru `a[i] + a[j]` beads saare strand par hon aur unke types usi kram me same hon. Dono stretches overlap kar sakte hain.
 
-**Sites ke wo pairs `(i, j)` gino jinme `i < j` ho aur jo bond karte hain.**
-
-Function `bondingPairs(s, a)` likho (Python aur C me: `bonding_pairs`) jo ye ginti lautaye.
+`bondingPairs(s, a)` likho (Python aur C me: `bonding_pairs`) jo ye ginti lautaye.

@@ -1,7 +1,5 @@
-Ek strand me `n` beads hain, aur lowercase letters ki string `s` unke types batati hai. Har pattern (ek non-empty string) ke liye ek khaas dye hai. Jab kisi pattern ka dye strand par daala jaata hai, wo pattern ki har jagah dhoondhta hai aur un sab jagahon ke saare beads rang deta hai. Jagah overlap kar sakti hain, aur ek bead ek se zyada baar rang sakta hai.
+**Alag tidy patterns gino.** Strand `n` lowercase letters ki string `s` hai. Kisi pattern (non-empty string) ke liye us jagah ke saare beads rango jahan wo aata hai. Jagahein overlap kar sakti hain.
 
-Pattern **tidy** hai agar wo kam se kam ek baar aata hai aur range hue beads ek hi akhand run banate hain. Yaani do range hue beads ke beech koi saaf bead nahi hai. Jo do jagah sirf chhooti hain, ek theek doosri ke shuru hone se pehle khatam hoti hai, unke beech koi saaf bead nahi hota.
+Pattern **tidy** hai agar wo kam se kam ek baar aaye aur range beads ek akhand run banayein, do range beads ke beech koi saaf bead na ho. Jo jagahein sirf chhooti hain (ek theek doosri se pehle khatam), unke beech saaf bead nahi.
 
-**Alag-alag tidy patterns gino.**
-
-Function `oneStain(s)` likho (Python aur C me: `one_stain`) jo ye ginti lautaye.
+`oneStain(s)` likho (Python aur C me: `one_stain`) jo ye ginti lautaye.
