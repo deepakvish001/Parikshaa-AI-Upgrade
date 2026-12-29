@@ -33,7 +33,7 @@ function Job({ job }: { readonly job: PublicJob }) {
     <div className="hj-pg">
       <div className="hj-box hj-hero">
         <div className="hj-row hj-wrap hj-top1">
-          <Mono name={company.name} id={company.publicId} large />
+          <Mono name={company.name} id={company.publicId} logo={company.logo} large />
           <div className="hj-grow">
             <h1>{job.title}</h1>
             <p className="hj-sub">

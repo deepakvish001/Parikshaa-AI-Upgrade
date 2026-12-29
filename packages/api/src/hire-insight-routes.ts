@@ -12,6 +12,8 @@ import { z } from "zod";
 import { HireRefused } from "./hire.js";
 import type { HireInsight } from "./hire-insight.js";
 import { hireRefusals, hireStatus, roundKind } from "./hire-routes.js";
+import { attemptPlayback, attemptWatched } from "./proctoring-routes.js";
+import { reportResponse } from "./results-routes.js";
 import type { Actor, Permission } from "./staff-auth.js";
 
 /** Applicants side by side, a job's report, and what the final check needs (docs/HIRE-V2.md §3, §10 M2; H5b). */
@@ -32,7 +34,7 @@ const compared = z.object({
   roundId: z.string().nullable(),
   experienceYears: z.number().nullable().describe("As the applicant wrote it in their profile; null if they did not."),
   overall: z.number().nullable().describe("The mean of the rounds that have a score, by weight. Integrity is beside it, never in it."),
-  rounds: z.array(z.object({ id: z.string(), title: z.string(), kind: roundKind, status: roundStatus.nullable(), score: z.number().nullable(), rating: z.number().nullable(), recommendation: z.string().nullable() })).readonly(),
+  rounds: z.array(z.object({ id: z.string(), title: z.string(), kind: roundKind, status: roundStatus.nullable(), score: z.number().nullable(), rating: z.number().nullable(), ratedBy: z.enum(["person", "ai"]).nullable().describe("Whose marks the rating is; only a person's count."), recommendation: z.string().nullable() })).readonly(),
   sections: z.array(z.object({ title: z.string(), percent: z.number().nullable() })).readonly(),
   skills: z.array(z.object({ skill: z.string(), level: z.enum(["none", "some", "strong"]), quotes: z.array(z.string()).readonly(), unverified: z.boolean() })).readonly().describe("The AI's reading of the skills the job must have (AI: may be wrong)."),
   integrity: z.object({ level: z.enum(["not_checked", "clear", "review", "high"]), verdict: z.enum(["genuine", "not_genuine"]).nullable(), signs: z.array(z.string()).readonly(), passed: z.array(z.string()).readonly().describe("The checks that ran and found nothing.") }),
@@ -77,7 +79,7 @@ const finalCheck = z.object({
   test: z
     .object({
       attemptId: z.string(),
-      photos: z.object({ selfie: z.string().nullable(), id: z.string().nullable(), during: z.array(z.string()).readonly() }).describe("By id: read each at /attempts/{attemptId}/proctoring/photos/{id}."),
+      photos: z.object({ selfie: z.string().nullable(), id: z.string().nullable(), during: z.array(z.string()).readonly() }).describe("By id: read each at /hire/applications/{applicationId}/final-check/photos/{id}."),
       code: z.array(z.object({ question: z.string(), language: z.string(), source: z.string(), score: z.number().nullable(), max: z.number() })).readonly(),
       followUps: z.array(z.object({ question: z.string(), reply: z.string().nullable() })).readonly(),
     })
@@ -172,6 +174,56 @@ export function registerHireInsightRoutes(
       if (actor === null) return;
       try {
         const { image, type } = await deps.insight.finalCheckPhoto(actor, request.params.applicationId, request.params.photoId);
+        return reply.header("cache-control", "private, max-age=300").type(type).send(image);
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
+  );
+
+  const testParams = z.object({ applicationId: z.string().min(1).max(80), attemptId: z.string().min(1).max(200) });
+  routes.get(
+    "/hire/applications/:applicationId/tests/:attemptId",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "An applicant's test, for who decides on them",
+        description:
+          "The marks and answers, what the camera and the browser saw, how the code was written, and what was asked of the AI assistant. `attemptId` is one of the application's own results'. Needs hire:decide, and attempt:review or, for a job one manages, hire:interview.",
+        security: SECURED,
+        params: testParams,
+        response: {
+          200: z.object({
+            report: reportResponse,
+            watched: attemptWatched.nullable(),
+            playback: attemptPlayback,
+            assists: z.array(z.object({ questionId: z.string(), prompt: z.string(), reply: z.string(), code: z.string().nullable(), at: z.number() })).readonly(),
+          }),
+          ...hireRefusals,
+        },
+      },
+    },
+    async (request, reply) => {
+      const actor = await deps.staff(request, reply, "hire:decide");
+      if (actor === null) return;
+      try {
+        return reply.send(await deps.insight.test(actor, request.params.applicationId, request.params.attemptId));
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
+  );
+
+  routes.get(
+    "/hire/applications/:applicationId/tests/:attemptId/photos/:photoId",
+    {
+      schema: { tags: TAGS, summary: "A photo of an applicant's test, as an image", description: "For whoever may read the test.", security: SECURED, params: testParams.extend({ photoId: z.string().min(1).max(80) }) },
+    },
+    async (request, reply) => {
+      const actor = await deps.staff(request, reply, "hire:decide");
+      if (actor === null) return;
+      try {
+        const { image, type } = await deps.insight.testPhoto(actor, request.params.applicationId, request.params.attemptId, request.params.photoId);
         return reply.header("cache-control", "private, max-age=300").type(type).send(image);
       } catch (error) {
         return refused(reply, error);

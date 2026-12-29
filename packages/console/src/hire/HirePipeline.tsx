@@ -272,6 +272,17 @@ type OnTick = (ids: readonly string[], on: boolean) => void;
 
 /** Marks in the rounds of these kinds: the latest there are. */
 const marksIn = (p: Pipeline, r: PipelineRow, kinds: readonly string[]): number | null => p.job.rounds.filter((x) => kinds.includes(x.kind)).map((x) => r.rounds[x.id]?.score ?? null).filter((s) => s !== null).at(-1) ?? null;
+/** The interviews' marks; an AI's own until a person agrees, said to be so (B49). */
+function Talks({ p, r }: { p: Pipeline; r: PipelineRow }) {
+  const counted = marksIn(p, r, ["ai_interview", "interview"]);
+  const draft = p.job.rounds.map((x) => r.rounds[x.id]?.aiScore).filter((s) => s !== undefined).at(-1);
+  if (counted !== null || draft === undefined) return <Plain value={counted} />;
+  return (
+    <span className="hr-mut" title="By the AI. It counts once a person agrees">
+      {draft} AI<span className="visually-hidden">, not counted yet</span>
+    </span>
+  );
+}
 const Plain = ({ value }: { value: number | null }) => (value === null ? <NotYet /> : <>{Math.round(value)}</>);
 
 function Rows({ p, rows, total, ticked, onTick, onAll }: { p: Pipeline; rows: readonly PipelineRow[]; total: number; ticked: ReadonlySet<string>; onTick?: OnTick; onAll: () => void }) {
@@ -317,7 +328,7 @@ function Rows({ p, rows, total, ticked, onTick, onAll }: { p: Pipeline; rows: re
                 <Plain value={marksIn(p, r, ["assessment"])} />
               </td>
               <td className={cell({ ...COLUMNS.talks, className: "num" })}>
-                <Plain value={marksIn(p, r, ["ai_interview", "interview"])} />
+                <Talks p={p} r={r} />
               </td>
               <td>
                 <Marks value={r.overall} />

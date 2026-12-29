@@ -150,6 +150,14 @@ describe("a company's open jobs", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("shows a verified company's own line and logo", async () => {
+    fakeApi({ [CAREERS]: () => ({ body: careers({ company: { name: "Tarang Systems", publicId: COMPANY, verified: true, line: "We pay shops before breakfast.", logo: `/hire/public/careers/${COMPANY}/logo?v=1` } }) }) });
+    const { container } = renderHire(`/careers/${COMPANY}`);
+    expect(await screen.findByText("We pay shops before breakfast.")).toBeInTheDocument();
+    expect(container.querySelector("img")).toHaveAttribute("src", `/api/hire/public/careers/${COMPANY}/logo?v=1`);
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("says when none is open, and when there is no such company", async () => {
     fakeApi({ [CAREERS]: () => ({ body: careers({ jobs: [] }) }) });
     const first = renderHire(`/careers/${COMPANY}`);

@@ -91,7 +91,9 @@ function Side({ jobId, people }: { jobId: string; people: readonly Compared[] })
                 r.title,
                 (p) => mine(p)?.score,
                 (p) => {
-                  const status = mine(p)?.status;
+                  const x = mine(p);
+                  if (x?.ratedBy === "ai" && x.rating !== null) return `${Math.round(x.rating * 20)} by AI, not counted yet`;
+                  const status = x?.status;
                   return status == null || status === "pending" ? null : ROUND_STATUS[status];
                 },
               );

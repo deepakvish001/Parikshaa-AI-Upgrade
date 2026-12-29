@@ -336,7 +336,7 @@ describe("settings", () => {
   it("turns one's morning mail off, and shortens how long applications are kept", async () => {
     let on = true;
     const { calls, container } = openHiring("?hire=settings", {
-      "GET /hire/settings": { keepDays: 180, ownKeepDays: null },
+      "GET /hire/settings": { keepDays: 180, ownKeepDays: null, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } },
       "GET /hire/morning-mail": () => ({ on }),
       "PUT /hire/morning-mail": () => ({ on: (on = false) }),
       "PUT /hire/settings": () => refusal(422, "invalid", "Keep them between 30 and 3650 days"),
@@ -350,6 +350,25 @@ describe("settings", () => {
     await user.click(screen.getByRole("button", { name: "Shorten it" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Keep them between 30 and 3650 days");
     expect(calls.at(-1)?.body).toEqual({ keepDays: 5 });
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("keeps the company's words, sending each form with the rest as it stands", async () => {
+    const said = { line: "We pay shops before breakfast.", replyTo: "hire@tarang.example", rejectionLine: "", videoDays: null };
+    const { calls, container } = openHiring("?hire=settings", {
+      "GET /hire/settings": { keepDays: 180, ownKeepDays: null, company: { ...said, logoAt: null } },
+      "GET /hire/morning-mail": { on: true },
+      "PUT /hire/settings/company": ({ body }: { body: unknown }) => ({ keepDays: 180, ownKeepDays: null, company: { ...(body as object), logoAt: null } }),
+      "PUT /hire/settings/logo": () => refusal(422, "invalid", "Choose a square logo, at least 256 px a side: this is 300 × 200"),
+    });
+    const mail = within(await screen.findByRole("region", { name: "Mail" }));
+    expect(mail.getByRole("button", { name: "Save" })).toBeDisabled();
+    await user.type(mail.getByLabelText('One line in the "not moving on" mail'), "Thank you for your time.");
+    await user.click(mail.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(calls.find((c) => c.key === "PUT /hire/settings/company")?.body).toEqual({ ...said, rejectionLine: "Thank you for your time." }));
+    await user.upload(screen.getByLabelText("Logo picture"), new File([new Uint8Array([1, 2, 3])], "logo.png", { type: "image/png" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Choose a square logo, at least 256 px a side: this is 300 × 200");
+    expect(calls.find((c) => c.key === "PUT /hire/settings/logo")?.body).toEqual({ logo: "AQID" });
     expect(await violations(container)).toEqual([]);
   });
 });

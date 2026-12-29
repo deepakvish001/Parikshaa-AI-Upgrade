@@ -40,7 +40,7 @@ function under(a: Application, r: Round, result: RoundResult | undefined): strin
     // An AI interview may end before its questions do: said beside the rating, which is of the answers given.
     const { answered, questions } = result.detail;
     const part = typeof answered === "number" && typeof questions === "number" && answered < questions ? `, ${answered} of ${plural(questions, "question")} reached` : "";
-    return `${rating} of 5${result.detail["ratedBy"] === "ai" ? ", draft by AI" : ""}${part}`;
+    return `${rating} of 5${result.detail["ratedBy"] === "ai" ? ", by AI. Counts once a person agrees" : ""}${part}`;
   }
   if (result.detail["qualified"] === true) return "Over the pass mark";
   if (result.detail["qualified"] === false) return "Under the pass mark";
@@ -54,16 +54,19 @@ function Scores({ a, rounds }: { a: Application; rounds: readonly Round[] }) {
     <div className="hr-scores">
       {counted.map((r) => {
         const marks = marksOf(a, r);
+        const by = a.results.find((x) => x.roundId === r.id)?.detail;
+        // Shown, and shown as not counted (B49).
+        const draft = marks === null && by?.["ratedBy"] === "ai" && typeof by["rating"] === "number" ? Math.round(by["rating"] * 20) : null;
         const tab = TAB_OF[r.kind];
         const body = (
           <>
             <span>{r.title}</span>
-            <b className="num">{marks === null ? "-" : Math.round(marks)}</b>
+            <b className={draft === null ? "num" : "num hr-mut"}>{draft ?? (marks === null ? "-" : Math.round(marks))}</b>
             <Bar value={marks ?? 0} />
             <small>{under(a, r, a.results.find((x) => x.roundId === r.id))}</small>
           </>
         );
-        return marks !== null && tab !== undefined && hasTab(tab) ? (
+        return (marks !== null || draft !== null) && tab !== undefined && hasTab(tab) ? (
           <button key={r.id} type="button" className="hr-score" onClick={() => go({ page: "applicant", jobId: a.jobId, applicationId: a.id, tab }, { replace: true })}>
             {body}
           </button>

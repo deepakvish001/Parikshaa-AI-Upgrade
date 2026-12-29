@@ -53,6 +53,8 @@ export interface PipelineFilter {
 export interface RoundState {
   readonly status: RoundResultStatus;
   readonly score: number | null;
+  /** An AI interview the AI alone has marked: its marks, which count once a person agrees (B49). */
+  readonly aiScore?: number;
 }
 
 /** One row of the pipeline table. No contact details: those are the drawer's (S22). */
@@ -75,7 +77,7 @@ export interface PipelineRow {
   /** Every round it has a result in, by round id. */
   readonly rounds: Readonly<Record<string, RoundState>>;
   readonly screening: { readonly status: "done" | "failed" | "skipped"; readonly score: number | null; readonly recommendation: ScreenRecommendation | null } | null;
-  readonly integrity: { readonly level: IntegrityLevel; readonly verdict: "genuine" | "not_genuine" | null };
+  readonly integrity: { readonly level: IntegrityLevel; readonly verdict: "genuine" | "not_genuine" | null; /** What each sign says; only for who decides. */ readonly signs: readonly string[] };
   /** The candidate has written, and nobody has opened it. */
   readonly unread: boolean;
 }
@@ -156,11 +158,13 @@ export interface ApplicationDetail {
     readonly completedAt: string | null;
     /** The test's attempt, once it has begun: what its photos, answers and code hang on. */
     readonly attemptId: string | null;
+    /** The AI interview it stands on, once one is sent. */
+    readonly aiInterviewId: string | null;
     readonly decidedBy: string | null;
     readonly decidedAt: string | null;
   }[];
   readonly screening: PipelineRow["screening"];
-  readonly integrity: PipelineRow["integrity"];
+  readonly integrity: Omit<PipelineRow["integrity"], "signs">;
   /** As {@link PipelineRow.unread}. */
   readonly unread: boolean;
   /** Someone the company took on, whose own data has been erased: only the name and the record are left. */
@@ -318,12 +322,13 @@ export class HirePipelineStore {
       decided_at: string | Date | null;
       source: ApplicationSource;
       source_tag: string | null;
-      results: Record<string, { status: RoundResultStatus; score: string | number | null }> | string;
+      results: Record<string, { status: RoundResultStatus; score: string | number | null; ai: string | null }> | string;
       screen_status: "done" | "failed" | "skipped" | null;
       screen_score: number | null;
       recommendation: ScreenRecommendation | null;
       integrity: IntegrityLevel;
       verdict: "genuine" | "not_genuine" | null;
+      reasons: { severity: string; detail: string; confirmedBy?: string }[] | string | null;
       unread: boolean;
       total: number;
     }>(
@@ -332,7 +337,7 @@ export class HirePipelineStore {
                 a.decided_at, a.source, a.source_tag,
                 (a.status = 'active' AND a.round_since < $3::timestamptz - make_interval(days => j.review_sla_days)) AS past_sla,
                 s.status AS screen_status, s.score AS screen_score, s.recommendation,
-                coalesce(i.level, 'not_checked') AS integrity, i.verdict, ${UNREAD} AS unread
+                coalesce(i.level, 'not_checked') AS integrity, i.verdict, i.reasons, ${UNREAD} AS unread
            FROM hire_applications a
            JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
            LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
@@ -351,7 +356,7 @@ export class HirePipelineStore {
        )
        -- The total comes on a row of its own when the page is past the end (no page rows).
        SELECT t.total, p.*,
-              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score))
+              coalesce((SELECT jsonb_object_agg(r.round_id, jsonb_build_object('status', r.status, 'score', r.score, 'ai', CASE WHEN r.detail->>'ratedBy' = 'ai' THEN r.detail->>'rating' END))
                           FROM hire_round_results r WHERE r.org_id = p.org_id AND r.application_id = p.id), '{}'::jsonb) AS results
          FROM (SELECT count(*)::int AS total FROM shown) t LEFT JOIN page p ON true
         ORDER BY p.created_at, p.id`,
@@ -373,7 +378,7 @@ export class HirePipelineStore {
     return {
       total: rows[0]?.total ?? 0,
       rows: rows.filter((r) => r.id !== null).map((r) => {
-        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score) }]));
+        const results = Object.fromEntries(Object.entries(json(r.results)).map(([round, x]) => [round, { status: x.status, score: num(x.score), ...(x.ai == null ? {} : { aiScore: Math.round(Number(x.ai) * 20) }) }]));
         return {
           id: r.id,
           jobId: r.job_id,
@@ -391,7 +396,7 @@ export class HirePipelineStore {
           current: r.round_id === null ? null : (results[r.round_id] ?? null),
           rounds: results,
           screening: r.screen_status === null ? null : { status: r.screen_status, score: r.screen_score, recommendation: r.recommendation },
-          integrity: { level: r.integrity, verdict: r.verdict },
+          integrity: { level: r.integrity, verdict: r.verdict, signs: (r.reasons === null ? [] : json(r.reasons)).filter((x) => x.severity !== "info" || x.confirmedBy !== undefined).map((x) => x.detail) },
           unread: r.unread,
         };
       }),
@@ -508,10 +513,11 @@ export class HirePipelineStore {
         invited_at: string | Date | null;
         completed_at: string | Date | null;
         attempt_id: string | null;
+        ai_interview_id: string | null;
         decided_by: string | null;
         decided_at: string | Date | null;
       }>(
-        `SELECT r.round_id, r.status, r.score, r.detail, r.invited_at, r.completed_at, r.attempt_id, r.decided_by, r.decided_at
+        `SELECT r.round_id, r.status, r.score, r.detail, r.invited_at, r.completed_at, r.attempt_id, r.ai_interview_id, r.decided_by, r.decided_at
            FROM hire_round_results r JOIN hire_rounds x ON x.org_id = r.org_id AND x.id = r.round_id
           WHERE r.org_id = $1 AND r.application_id = $2 ORDER BY x.position`,
         [orgId, applicationId],
@@ -562,6 +568,7 @@ export class HirePipelineStore {
           invitedAt: isoOrNull(r.invited_at),
           completedAt: isoOrNull(r.completed_at),
           attemptId: r.attempt_id,
+          aiInterviewId: r.ai_interview_id,
           decidedBy: r.decided_by,
           decidedAt: isoOrNull(r.decided_at),
         })),

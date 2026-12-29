@@ -57,7 +57,6 @@ export interface IntegrityFacts {
   readonly twins: readonly Twin[];
   readonly results: readonly { readonly kind: RoundKind; readonly status: string; readonly score: number | null; readonly detail: Readonly<Record<string, unknown>>; readonly attemptId: string | null; readonly aiInterviewId: string | null }[];
   readonly screening: ScreeningResult | null;
-  readonly aiConcerns: readonly string[];
   /** Of the AI interview, over its answers (P8); null when its page counted nothing. */
   readonly room: { readonly pastedChars: number; readonly awayMs: number; /** The fastest answer of some length, in characters a second. */ readonly fastest: number } | null;
   /** For the latest test they took. */
@@ -150,10 +149,6 @@ export class HireIntegrityStore {
         [orgId, applicationId],
       );
       const [screened] = await tx.query<{ result: ScreeningResult | string | null }>(`SELECT result FROM hire_screenings WHERE org_id = $1 AND application_id = $2 AND status = 'done'`, [orgId, applicationId]);
-      const interviews = await tx.query<{ assessment: { concerns?: string[] } | string | null }>(
-        `SELECT assessment FROM ai_interviews WHERE org_id = $1 AND id = ANY($2)`,
-        [orgId, results.map((r) => r.ai_interview_id).filter((id) => id !== null)],
-      );
       const [room] = await tx.query<{ n: number; pasted: number; away: number; fastest: number | null }>(
         `SELECT count(*)::int AS n, coalesce(sum(pasted_chars), 0)::int AS pasted, coalesce(sum(away_ms), 0)::int AS away,
                 max(typed_chars * 1000.0 / greatest(took_ms, 1)) FILTER (WHERE typed_chars >= 200)::float8 AS fastest
@@ -212,7 +207,6 @@ export class HireIntegrityStore {
         twins: twins.map((t) => ({ applicationId: t.id, same: t.same })),
         results: results.map((r) => ({ kind: r.kind, status: r.status, score: r.score === null ? null : Number(r.score), detail: json(r.detail), attemptId: r.attempt_id, aiInterviewId: r.ai_interview_id })),
         screening: screened?.result == null ? null : json(screened.result),
-        aiConcerns: interviews.flatMap((i) => (i.assessment === null ? [] : (json(i.assessment).concerns ?? []))),
         room: (room?.n ?? 0) === 0 ? null : { pastedChars: room!.pasted, awayMs: room!.away, fastest: room!.fastest ?? 0 },
         test,
       };

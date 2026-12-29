@@ -35,6 +35,8 @@ const integrityLevel = z.enum(["not_checked", "clear", "review", "high"]);
 const source = z.enum(["link", "careers", "referral", "manual", "import"]);
 
 const roundState = z.object({ status: roundStatus, score: z.number().nullable().describe("0–100, when known.") });
+/** In a row. */
+const rowState = roundState.extend({ aiScore: z.number().optional().describe("An AI interview's marks by the AI alone: shown as its own, and counted once a person agrees (then they are the score).") });
 const screening = z
   .object({ status: z.enum(["done", "failed", "skipped"]), score: z.number().int().nullable(), recommendation: recommendation.nullable() })
   .nullable()
@@ -55,10 +57,10 @@ const pipelineRow = z.object({
   decidedAt: z.string().nullable(),
   source,
   sourceTag: z.string().nullable(),
-  current: roundState.nullable().describe("Its result in the current round."),
-  rounds: z.record(z.string(), roundState).describe("Its result in each round it has reached, by round id."),
+  current: rowState.nullable().describe("Its result in the current round."),
+  rounds: z.record(z.string(), rowState).describe("Its result in each round it has reached, by round id."),
   screening,
-  integrity,
+  integrity: integrity.extend({ signs: z.array(z.string()).readonly().describe("What each sign says; empty for who does not decide.") }),
   unread: z.boolean().describe("The candidate has written, and nobody who may decide has opened it. False to those who may not."),
 });
 
@@ -136,6 +138,7 @@ const applicationView = z.object({
         invitedAt: z.string().nullable(),
         completedAt: z.string().nullable(),
         attemptId: z.string().nullable().describe("The test's attempt, once it has begun."),
+        aiInterviewId: z.string().nullable().describe("The AI interview, once it is sent."),
         decidedBy: z.string().nullable(),
         decidedAt: z.string().nullable(),
       }),
