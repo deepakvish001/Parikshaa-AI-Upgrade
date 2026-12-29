@@ -264,9 +264,9 @@ describe.skipIf(!root)("the build too", () => {
       const r = await execute({ language: language as RunRequest["language"], source, tests: [{ id: "t", input: "2 3\n", expected: "5" }] }, { workRoot, slot: A });
       expect(r.compiled && r.tests[0]?.status, `${language}: ${JSON.stringify(r)}`).toBe("passed");
     }
-    // The JVM's own folder in /tmp among them (hsperfdata_…). Not the machine's own: systemd makes one for each service it
-    // starts meanwhile, as CI's does for every crash of another test.
-    expect((await readdir("/tmp")).filter((n) => !before.includes(n) && !n.startsWith("parikshaa-") && !n.startsWith("systemd-private-"))).toEqual([]);
+    // Whatever a build or a program leaves is its slot's: the JVM's own folder (hsperfdata_…) was. The machine's and the other
+    // test files', which run beside this one, are not.
+    expect((await readdir("/tmp")).filter((n) => !before.includes(n) && statSync(join("/tmp", n), { throwIfNoEntry: false })?.uid === A.uid)).toEqual([]);
     expect(await readdir(workRoot)).toEqual([]);
   }, 90_000);
 });
