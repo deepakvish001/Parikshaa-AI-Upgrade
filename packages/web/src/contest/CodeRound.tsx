@@ -65,8 +65,8 @@ export function CodeRound({ slug }: { readonly slug: string }) {
   const view = query.data;
   if (view === undefined || view.state === "off" || view.state === "finish_first") return null;
   return (
-    <section className="ct-card" aria-labelledby="ct-round-h">
-      <h2 className="ct-card-title" id="ct-round-h">
+    <section className="ct-card" aria-labelledby="ct-own-h">
+      <h2 className="ct-card-title" id="ct-own-h">
         <CodeXml aria-hidden="true" />
         Questions on your own code
       </h2>
@@ -145,7 +145,7 @@ function OpenRound({ view, busy, storage, onSend }: { readonly view: CodeRoundVi
           {leftInWords(left)}
         </span>
       </p>
-      <ol className="ct-round">
+      <ol className="ct-own">
         {view.asked.map((item, i) => (
           <li key={i}>
             <Question item={item} n={i + 1} answer={answers[i]!} disabled={busy || over} onAnswer={(input, text) => set(i, input, text)} />
@@ -179,7 +179,7 @@ function Question({ item, n, answer, disabled, onAnswer }: { readonly item: Code
       </legend>
       <Code item={item} />
       {q.change === null ? null : (
-        <dl className="ct-round-change">
+        <dl className="ct-own-change">
           <dt>Line {q.line} now</dt>
           <dd>
             <code>{q.change.from.trim()}</code>
@@ -191,9 +191,9 @@ function Question({ item, n, answer, disabled, onAnswer }: { readonly item: Code
         </dl>
       )}
       {q.kind === "change" ? (
-        <div className="ct-round-inputs">
+        <div className="ct-own-inputs">
           {q.inputs.map((input, k) => (
-            <label key={k} className="ct-round-choice">
+            <label key={k} className="ct-own-choice">
               <input type="radio" name={id} checked={answer[0] === String(k)} onChange={() => onAnswer(0, String(k))} />
               <pre>{input}</pre>
             </label>
@@ -205,7 +205,7 @@ function Question({ item, n, answer, disabled, onAnswer }: { readonly item: Code
             <span className="ct-small ct-muted" id={`${id}-in-${k}`}>
               Input{q.inputs.length > 1 ? ` ${k + 1}` : ""}
             </span>
-            <pre className="ct-round-pre" aria-labelledby={`${id}-in-${k}`} tabIndex={0} role="region">
+            <pre className="ct-own-pre" aria-labelledby={`${id}-in-${k}`} tabIndex={0} role="region">
               {input}
             </pre>
             <label htmlFor={`${id}-a-${k}`}>{q.kind === "value" ? `Value of ${q.variable}` : `Output${q.inputs.length > 1 ? ` on input ${k + 1}` : ""}`}</label>
@@ -220,7 +220,7 @@ function Question({ item, n, answer, disabled, onAnswer }: { readonly item: Code
 /** Their code as it was accepted, its lines numbered, the line asked about marked. */
 function Code({ item }: { readonly item: CodeRoundItem }) {
   return (
-    <div className="ct-round-code" role="region" tabIndex={0} aria-label={`Your code for problem ${item.letter}, ${LANGUAGE[item.language] ?? item.language}`}>
+    <div className="ct-own-code" role="region" tabIndex={0} aria-label={`Your code for problem ${item.letter}, ${LANGUAGE[item.language] ?? item.language}`}>
       <p className="ct-small ct-muted">
         Problem {item.letter} · <span data-content>{item.title}</span> · {LANGUAGE[item.language] ?? item.language}
       </p>
@@ -240,7 +240,7 @@ function Done({ view }: { readonly view: CodeRoundView }) {
     <>
       <p role="status">These questions are over. {view.asked.length === 0 ? "They change no score and no rank; what the code does shows here once the results are published." : "They changed no score and no rank."}</p>
       {view.asked.length === 0 ? null : (
-        <ol className="ct-round">
+        <ol className="ct-own">
           {view.asked.map((item, i) => (
             <li key={i}>
               <p data-content>
@@ -250,12 +250,12 @@ function Done({ view }: { readonly view: CodeRoundView }) {
                 <summary>Your code and the {item.question.inputs.length > 1 ? "inputs" : "input"}</summary>
                 <Code item={item} />
                 {item.question.inputs.map((input, k) => (
-                  <pre key={k} className="ct-round-pre">
+                  <pre key={k} className="ct-own-pre">
                     {input}
                   </pre>
                 ))}
               </details>
-              <dl className="ct-round-change">
+              <dl className="ct-own-change">
                 <dt>You answered</dt>
                 <dd>{item.review?.given == null ? "Nothing in time" : <code>{words(item, item.review.given)}</code>}</dd>
                 <dt>The program gives</dt>

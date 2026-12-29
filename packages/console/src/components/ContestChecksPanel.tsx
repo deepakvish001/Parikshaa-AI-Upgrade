@@ -54,14 +54,19 @@ function FindByCode({ api, contest, onOpenCandidate }: { api: ContestApi; contes
   const close = find.data?.matches.filter((m) => m.off > 0) ?? [];
   const row = (m: (typeof close)[number]) => (
     <li key={m.attemptId}>
-      <span className="mono">{m.mark}</span> · <b>{m.displayName}</b>{" "}
-      <span className="notice small">
-        {m.learnerName} · {m.learnerEmail}
-        {m.off === 0 ? "" : ` · ${plural(m.off, "character")} different`}
-      </span>{" "}
-      <button type="button" className="quiet" onClick={() => onOpenCandidate(m.attemptId)} aria-label={`Open ${m.displayName}`}>
-        Open
-      </button>
+      <div className="ct-found">
+        <span className="mono">{m.mark}</span>
+        <span>
+          <b>{m.displayName}</b>{" "}
+          <span className="notice small">
+            {m.learnerName} · {m.learnerEmail}
+            {m.off === 0 ? "" : ` · ${plural(m.off, "character")} different`}
+          </span>
+        </span>
+        <button type="button" className="quiet" onClick={() => onOpenCandidate(m.attemptId)} aria-label={`Open ${m.displayName}`}>
+          Open
+        </button>
+      </div>
     </li>
   );
   return (
@@ -69,7 +74,7 @@ function FindByCode({ api, contest, onOpenCandidate }: { api: ContestApi; contes
       <h3 id="ct-find-h">Whose page is this?</h3>
       <p className="notice small">Type the six characters from a photo of the contest&apos;s page. Each look-up is kept in the audit log.</p>
       <form
-        className="bar"
+        className="ct-find"
         onSubmit={(e) => {
           e.preventDefault();
           if (typed.trim() !== "") find.mutate(typed);

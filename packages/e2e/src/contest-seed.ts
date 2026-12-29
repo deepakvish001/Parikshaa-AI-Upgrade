@@ -119,6 +119,8 @@ export interface ContestOptions {
   readonly problems?: number;
   /** Anything else the wizard sets (results, feedback, scoring, identityReviewTop…). */
   readonly settings?: Record<string, unknown>;
+  /** The contest's own checks to turn on (docs/learn/PROOF-BUILD.md, P3), Learn's switch for them with it. */
+  readonly checks?: readonly ("order" | "watermark" | "hiddenNumbers" | "codeQuestions")[];
   /** Where the first {@link moveStart} puts the start, from now: within the lobby, which opens 30 minutes before it. */
   readonly startsInMs?: number;
   /** False: left a draft with its checklist done, for the console to schedule (its start 40 minutes away). */
@@ -166,6 +168,11 @@ export async function seedContest(base: string, hash: (password: string) => Prom
   // The owner alone decides, countersigns and hears appeals, as the owner said for now (§12.1).
   await owner.json("PUT", "/integrity/reviewers", { minReviewers: 1 });
 
+  if (options.checks !== undefined) {
+    const { config, version } = await owner.json<{ config: { features: object }; version: number }>("GET", "/practice-admin/learn-config");
+    await owner.json("PUT", "/practice-admin/learn-config", { config: { ...config, features: { ...config.features, contestChecks: true } }, version });
+  }
+
   const titles = ["Pair sum", "Range total", "Two counters"].slice(0, options.problems ?? 2);
   const problemIds: string[] = [];
   for (const t of titles) {
@@ -190,6 +197,7 @@ export async function seedContest(base: string, hash: (password: string) => Prom
       preset,
       languages: ["python", "cpp"],
       ...options.settings,
+      ...(options.checks === undefined ? {} : { checks: Object.fromEntries((["order", "watermark", "hiddenNumbers", "codeQuestions"] as const).map((id) => [id, options.checks!.includes(id)])) }),
     },
     201,
   );
