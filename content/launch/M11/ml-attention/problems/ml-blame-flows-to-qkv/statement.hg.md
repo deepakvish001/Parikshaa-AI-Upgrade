@@ -1,12 +1,12 @@
-Class ki charcha ke baad har listener ke paas ek note hai, jo speakers ki baaton ka mix hai. Teacher notes check karke batati hai ki unka har number kaise badalna chahiye. Ab ye blame wapas jaana hai: sawaalon tak, keys tak aur boli gayi baaton tak.
+Attention outputs par loss ka gradient diya hai; `Q`, `K` aur `V` ke gradients return karo.
 
-`n` listeners hain aur `m` speakers. Notes aise bane the:
+`n` listeners aur `m` speakers hain. Outputs (notes) aise bane the:
 
 $$S = \frac{Q K^\top}{\sqrt{d}} \qquad A = \text{softmax}(S) \qquad Out = A V$$
 
-Softmax $S$ ki har row ke saath chalta hai, aur sirf un speakers par jinhe sunne ki is listener ko **ijaazat** hai; baaki saare weights bilkul 0 hain. Jis listener ko kisi ki ijaazat nahi, uske saare weights 0 hain aur uska note 0 ki row hai.
+Softmax $S$ ki har row par chalta hai, aur sirf un speakers par jinhe sunna is listener ko **allowed** hai; baaki saare weights exact 0 hain. Jis listener ko koi allowed nahi, uske saare weights 0 hain aur note 0 ki row hai.
 
-Loss $L$ ek number hai jo notes par tika hai. Wo tumhe nahi dikhta, sirf notes par uska **gradient** dikhta hai, yaani notes ka koi number badhe to $L$ kitni tezi se badhta hai:
+Loss $L$ ek number hai jo notes par nirbhar hai. Tumhe wo nahi dikhta, sirf notes par uska gradient, jo batata hai ki unka koi number badhe to $L$ kitni tezi se badhta hai:
 
 $$G_{ic} = \frac{\partial L}{\partial Out_{ic}}$$
 
@@ -16,6 +16,6 @@ $$G_{ic} = \frac{\partial L}{\partial Out_{ic}}$$
 - `allow`: booleans, shape `(n, m)`; `allow[i, j]` true hai jab listener `i` speaker `j` ko sun sakta hai
 - `G`: floats, shape `(n, p)`
 
-Teen float arrays return karo: `Q`, `K` aur `V` ke liye $L$ ke gradients, har ek apne array ke shape mein. Scores 800 tak bade ho sakte hain. Inputs ko mat badalna.
+**Teen float arrays return karo**, `Q`, `K` aur `V` ke liye $L$ ke gradients, har ek apne array ki shape me. Scores 800 tak bade ho sakte hain. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.
