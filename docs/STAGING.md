@@ -250,7 +250,7 @@ maths, duplicate, version, doosri bhasha ke text, tasveer). Report me aisi line:
 
 **Naap (local, asli Postgres 16, 2 CPU par import, database tak 3 ms aur storage 40 ms ka banaya hua der, site par 8,668 problems):**
 S10 ke 300 DSA problems ka naya version, publish ke saath: **lagbhag 21 second (0.35 minute)** (pehle ke code se 69 s, wo bhi 633 problem wali chhoti site par
-aur bina explanation badle). Runner ki 0 request. Memory 835 MB se 330 MB. Isse andaaz: poore 8,668 (45 stage) lagbhag 10-20 minute; staging par
+aur bina explanation badle). Runner ki 0 request. Memory 835 MB se 330 MB. Isse andaaz: poore 8,668 (lagbhag 50 stage) lagbhag 10-20 minute; staging par
 napa nahi gaya, aur import ke shuru ka `reproject` + tests move isme nahi hai.
 
 ### Tests storage me (2 Dec 2026 se)

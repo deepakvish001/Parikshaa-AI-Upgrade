@@ -444,7 +444,6 @@ function handsOnTestsSha(task: Record<string, unknown>): string | null {
 }
 
 /**
-/**
  * A problem's words, which neither the runner's gates nor what they make read: what a writer changes in a new version
  * (docs/learn/PROOF-BUILD.md P4). A visible test's explanation is one too (`withoutWords`).
  */
@@ -1643,8 +1642,8 @@ export class ContentUploads {
       const ready = await settled(some.map((want) => this.#ready(actor.orgId, want, keptNow.get(`${want.namespace}:${want.slug}`) ?? null, upload.manifest)));
       const write = async (r: PublishReady | PublishRefused) => ("message" in r ? { refused: r } : this.#putLive(actor, site, r, upload.manifest));
       // A problem on the site already is a row of its own: those are written together. The rest (a new problem takes the
-      // next position, a lesson its quiz's and tasks' rows) one after another, in the upload's order.
-      const own = (r: PublishReady | PublishRefused) => "kept" in r && r.projection.kind === "problem" && r.kept.problemId !== null;
+      // next position, a lesson its quiz's and tasks' rows, a picture may be another item's too) one after another, in the upload's order.
+      const own = (r: PublishReady | PublishRefused) => "kept" in r && r.projection.kind === "problem" && r.kept.problemId !== null && !hasPictures(r.projection.media);
       const together = await settled(ready.map(async (r) => (own(r) ? write(r) : null)));
       for (const [i, r] of ready.entries()) results.push(together[i] ?? (await write(r)));
     }
