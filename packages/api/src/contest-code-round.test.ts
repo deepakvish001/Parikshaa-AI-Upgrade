@@ -152,6 +152,15 @@ describe("questions on one's own code after a contest", () => {
     expect(all.candidates.find((c) => c.displayName === "Bala")!.questions).toMatchObject({ state: "not_asked", correct: null });
   });
 
+  it("go with the whole contest's download, as a table", async () => {
+    const [table] = await w.contests.checks!.exportTables(w.org, id);
+    const lines = new TextDecoder().decode(table!.data).trim().split("\r\n");
+    expect(table!.path).toBe("checks.csv");
+    expect(lines).toHaveLength(1 + NAMES.length);
+    expect(lines.find((l) => l.includes("asha@example.com"))).toMatch(/"answered",2,1$/);
+    expect(await w.contests.checks!.exportTables(w.org, "nothing")).toEqual([]);
+  });
+
   it("ask two of the one accepted problem, wait for a busy judge, and close with their time", async () => {
     await submit("Bala", "B", "accepted by Bala");
     await finish("Bala");

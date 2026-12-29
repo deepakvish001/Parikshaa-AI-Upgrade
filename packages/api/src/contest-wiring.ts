@@ -316,7 +316,7 @@ export function contestServices(base: ContestBase): ContestServices {
     jobs: base.stores.exportJobs,
     source: exportJobSource(base.stores.exportJobs, base.proctor),
     // Lane C5a's tables and each candidate's report, events and code (contest-downloads.ts), for every kind of export.
-    files: withMcqTables(contestExportFiles(exportSource), () => services.mcq), // contest CB: the MCQ tables too
+    files: withChecksTable(withMcqTables(contestExportFiles(exportSource), () => services.mcq), () => services.checks), // contest CB: the MCQ tables too; P3: checks.csv
     identity: base.identity,
     audit: (orgId, entry) => base.ledger.appendAudit(staffScope(orgId), entry),
     keys: base.keys,
@@ -369,6 +369,19 @@ export function contestServices(base: ContestBase): ContestServices {
   services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
   // ---- end contest CB ----
   return services;
+}
+
+/** The whole contest's download with checks.csv beside its tables (P3), for a contest that has any of its own checks on. */
+export function withChecksTable<F extends ReturnType<typeof contestExportFiles>>(files: F, checks: () => ContestChecksReview | undefined): F {
+  return {
+    ...files,
+    async tables(orgId, contestId, kind) {
+      const own = await files.tables(orgId, contestId, kind);
+      const service = checks();
+      if (service === undefined || kind !== "everything") return own;
+      return [...own, ...(await service.exportTables(orgId, contestId)).map((t) => ({ path: t.path, compress: true, size: t.data.length, read: async () => t.data }))];
+    },
+  };
 }
 
 /** Lane C5a's export files with the contest's MCQ tables (contest CB) beside its own, for the kinds that carry tables. */

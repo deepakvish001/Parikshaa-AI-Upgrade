@@ -1,5 +1,6 @@
 import { contestChecksOf, MARK_CLOSE, markDistance, readMark, showMark, type ContestChecks, type OrgId } from "@parikshaa/core";
 import { staffScope, type CodeRoundRecord, type OwnTestsState, type SetMeasure } from "@parikshaa/store";
+import { csv } from "./contest-csv.js";
 import { over } from "./contest-code-round.js";
 import { ContestError } from "./contest-errors.js";
 import type { ContestStores } from "./contest-wiring.js";
@@ -88,6 +89,34 @@ export class ContestChecksReview {
         return { attemptId: e.attemptId, displayName: e.displayName, learnerName: e.learnerName, mark: mark === null ? null : showMark(mark), questions: roundView(rounds.get(e.attemptId), this.#now()) };
       }),
     };
+  }
+
+  /**
+   * checks.csv for the contest's whole download (contest-wiring.ts, with its permission): what each candidate was given,
+   * and how their questions came out. Nothing for a contest with none of the checks on.
+   */
+  async exportTables(orgId: OrgId, contestId: string): Promise<readonly { readonly path: string; readonly data: Uint8Array }[]> {
+    const scope = staffScope(orgId);
+    const contest = await this.#o.stores.contests.get(scope, contestId);
+    if (contest?.checks === undefined) return [];
+    const [papers, rounds, entrants] = await Promise.all([this.#o.stores.checks.papers(scope, contestId), this.#o.stores.checks.rounds(scope, contestId), this.#o.stores.contests.entrants(scope, contestId)]);
+    const rows = entrants.map((e) => {
+      const paper = papers.get(e.attemptId);
+      const round = roundView(rounds.get(e.attemptId), this.#now());
+      return [
+        e.attemptId,
+        e.displayName,
+        e.learnerName,
+        e.learnerEmail,
+        paper?.mark == null ? "" : showMark(paper.mark),
+        (paper?.letters ?? []).join(" "),
+        Object.entries(paper?.sets ?? {}).map(([letter, set]) => `${letter}:${set}`).join(" "),
+        round.state,
+        round.asked,
+        round.correct ?? "",
+      ];
+    });
+    return [{ path: "checks.csv", data: new TextEncoder().encode(csv([["attempt", "display_name", "account_name", "email", "page_code", "problem_order", "other_hidden_sets", "code_questions", "asked", "right"], ...rows])) }];
   }
 
   /**

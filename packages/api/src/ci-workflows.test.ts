@@ -722,6 +722,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "ml-page-off": "learn-family-page-cli.js --site 'demo' --family ml --off",
     "web-page-on": "learn-family-page-cli.js --site 'demo' --family web --on",
     "web-page-off": "learn-family-page-cli.js --site 'demo' --family web --off",
+    "contest-checks-on": "contest-checks-cli.js --site 'demo' --on",
+    "contest-checks-off": "contest-checks-cli.js --site 'demo' --off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
