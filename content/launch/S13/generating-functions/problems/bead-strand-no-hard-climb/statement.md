@@ -1,7 +1,7 @@
-A chemist strings glass beads on a wire. Beads come in `m` levels of hardness, from level `1` (softest) to level `m` (hardest). Level `i` comes in `c_i` different shades. There are plenty of beads of every level and shade.
+**Count the bead strands of exactly `n` beads with no `k` neighbouring beads of strictly climbing level, modulo `998244353`.** There are `m` hardness levels, `1` (softest) to `m` (hardest). Level `i` has `c_i` shades, with plenty of beads of each.
 
-A strand is a row of `n` beads, read from left to right. The wire breaks if somewhere on the strand there are `k` beads next to each other whose levels climb at every step, that is, each of them is on a **strictly higher** level than the bead just before it. Two beads of the same level never make a climb, even if their shades are different.
+A strand is read from left to right. It breaks if somewhere `k` beads next to each other are each on a **strictly higher** level than the bead just before. Two beads of the same level never make a climb, even with different shades.
 
-**Count the strands of exactly `n` beads that do not break, modulo `998244353`.** Two strands are different if at some place the beads have another level or another shade. A strand has a fixed left end, so do not turn it around.
+Two strands are different if at some place the level or the shade differs. The left end is fixed, so do not turn a strand around.
 
-Write the function `countStrands(n, k, shades)` (in Python and C: `count_strands`) that returns this number.
+Write `countStrands(n, k, shades)` (in Python and C: `count_strands`) that returns this number.
