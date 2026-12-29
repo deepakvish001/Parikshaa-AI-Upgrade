@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-society-chat-zone-loss",
+  "version": 1,
+  "title": "Society Chat Loses a Zone at Nine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "availability",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common question of losing a zone while people are connected.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Whole systems",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ online ≤ 5000000`, `0 ≤ messages ≤ 100000`\n- `kinds` has 3 rows: `1 ≤ people ≤ 200000`, `1 ≤ joins ≤ 5000`, `1 ≤ price ≤ 1000`\n- `1 ≤ back_s ≤ 600`, `0 ≤ history ≤ 50`, `100 ≤ store_ops ≤ 100000`\n- `0 ≤ safe ≤ 4`\n- `0 ≤ zone_price ≤ 1000`, other prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "online",
+      "type": "int",
+      "min": 1,
+      "max": 5000000
+    },
+    {
+      "name": "messages",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "safe",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sized-for-all-zones-alive.py"
+      },
+      "expect": "WA",
+      "why": "Counts the seats of all zones, although the design must hold with one of them gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-storm-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the stores for new messages only; the people who come back all read their old messages at the same moment."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-servers-first.py"
+      },
+      "expect": "WA",
+      "why": "Chooses zones and kind by the price of the servers and adds stores afterwards; quick servers can make the storm dearer than they save."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-three-zones.py"
+      },
+      "expect": "WA",
+      "why": "Takes three zones by habit; two can be cheaper when a zone is dear, and four need less spare room."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"online\": 240000, \"messages\": 6000, \"kinds\": [[10000, 100, 10], [20000, 400, 18], [40000, 100, 30]], \"back_s\": 60, \"history\": 10, \"store_ops\": 10000, \"safe\": 1, \"zone_price\": 100, \"store_price\": 30, \"copy_price\": 20, \"budget\": 965}\n{\"online\": 240000, \"messages\": 6000, \"kinds\": [[10000, 100, 10], [20000, 400, 18], [40000, 100, 30]], \"back_s\": 60, \"history\": 10, \"store_ops\": 10000, \"safe\": 1, \"zone_price\": 100, \"store_price\": 30, \"copy_price\": 20, \"budget\": 950}\n",
+          "expected": "{\"zones\": 2, \"kind\": 0, \"servers\": 24, \"stores\": 4, \"copies\": 2}\nroom:ok back:ok store:ok safe:ok cost:ok\nnull\nno design\n",
+          "explanation": "One zone is left, and its 24 servers keep 240000 people. They let in 2400 a second, so 120000 are back after 50 s. The stores get 6000 + 24000 = 30000 requests a second, and 4 machines may take 32000, which is 80% of 40000. The price is 2 × (100 + 240 + 120) + 40 = 960. For 950 nothing holds."
+        },
+        {
+          "input": "1\n{\"online\": 240000, \"messages\": 6000, \"kinds\": [[10000, 100, 10], [20000, 400, 18], [40000, 100, 30]], \"back_s\": 10, \"history\": 10, \"store_ops\": 10000, \"safe\": 1, \"zone_price\": 100, \"store_price\": 30, \"copy_price\": 20, \"budget\": 1150}\n",
+          "expected": "{\"zones\": 5, \"kind\": 1, \"servers\": 3, \"stores\": 2, \"copies\": 2}\nroom:ok back:ok store:ok safe:ok cost:ok\n",
+          "explanation": "Now everybody must be back within 10 s. With 5 zones only 48000 people lose their connection. The 12 servers left let in 4800 a second. The stores get 12000 + 48000 = 60000 requests, and 8 machines may take 64000, which is 80% of 80000. The price is 5 × (100 + 54 + 60) + 40 = 1110. With 2 zones 120000 people would come back at once, and the price would be over 2000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"online\": 1, \"messages\": 0, \"kinds\": [[1, 1, 1], [2, 2, 2], [3, 3, 3]], \"back_s\": 1, \"history\": 0, \"store_ops\": 100, \"safe\": 0, \"zone_price\": 0, \"store_price\": 1, \"copy_price\": 1, \"budget\": 5}\n",
+          "note": "one person, no messages, nothing to read"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"online\": 2000, \"messages\": 300, \"kinds\": [[1000, 50, 20], [900, 40, 30], [800, 30, 40]], \"back_s\": 10, \"history\": 5, \"store_ops\": 1000, \"safe\": 1, \"zone_price\": 10, \"store_price\": 30, \"copy_price\": 5, \"budget\": 170}\n",
+          "note": "room, time to come back, 80% of the stores, copies and budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"online\": 90000, \"messages\": 9000, \"kinds\": [[5000, 200, 9], [9000, 250, 14], [20000, 300, 25]], \"back_s\": 30, \"history\": 4, \"store_ops\": 8000, \"safe\": 4, \"zone_price\": 30, \"store_price\": 25, \"copy_price\": 10, \"budget\": 665}\n",
+          "note": "four copies must be left: only five zones can hold them"
+        },
+        {
+          "input": "1\n{\"online\": 5000000, \"messages\": 1000, \"kinds\": [[50000, 100, 10], [100000, 200, 15], [200000, 300, 20]], \"back_s\": 1, \"history\": 1, \"store_ops\": 50000, \"safe\": 1, \"zone_price\": 10, \"store_price\": 10, \"copy_price\": 10, \"budget\": 800}\n",
+          "note": "no money brings a million people back within 1 second"
+        },
+        {
+          "input": "1\n{\"online\": 60000, \"messages\": 4000, \"kinds\": [[4000, 900, 9], [8000, 100, 16], [16000, 50, 29]], \"back_s\": 20, \"history\": 0, \"store_ops\": 5000, \"safe\": 1, \"zone_price\": 20, \"store_price\": 40, \"copy_price\": 10, \"budget\": 415}\n",
+          "note": "nobody reads old messages, so quick servers do no harm"
+        },
+        {
+          "input": "1\n{\"online\": 100000, \"messages\": 2000, \"kinds\": [[10000, 500, 10], [10000, 100, 12], [20000, 900, 19]], \"back_s\": 60, \"history\": 30, \"store_ops\": 10000, \"safe\": 1, \"zone_price\": 50, \"store_price\": 50, \"copy_price\": 10, \"budget\": 770}\n",
+          "note": "a long history: the server that lets people in slowly is the cheap one in the end"
+        },
+        {
+          "input": "1\n{\"online\": 30000, \"messages\": 5000, \"kinds\": [[3000, 100, 10], [6000, 150, 18], [12000, 200, 33]], \"back_s\": 30, \"history\": 5, \"store_ops\": 6000, \"safe\": 0, \"zone_price\": 400, \"store_price\": 20, \"copy_price\": 30, \"budget\": 1100}\n",
+          "note": "copies need not outlive the zone, and zones are dear"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "storm"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "storm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "storm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "storm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix `zones` and `kind` first. There are only 12 such pairs.",
+    "For one pair, `room` and `back` each ask for a least number of servers. A server more than that lets people in faster and makes the storm on the stores bigger.",
+    "The cheapest servers can bring the dearest stores, so compare the whole price of all 12 pairs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(zones · kinds · copies · servers · stores)",
+      "space": "O(1)",
+      "summary": "Try every design that the budget can pay for and keep the first that holds. The full ranges have 600,000 designs for one case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(zones · kinds)",
+      "space": "O(1)",
+      "summary": "For each number of zones and each kind of server, three divisions give the fewest servers and then the fewest store machines. Keep the cheapest of these 12 designs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can faster connection servers make a zone loss worse?",
+    "back": "They let all lost people in at once, and each one reads old messages: the stores behind get the storm."
+  },
+  "related": [
+    "hld-wedding-card-short-links",
+    "hld-kabaddi-live-scores"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat 9 baje society chat ka ek zone gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ online ≤ 5000000`, `0 ≤ messages ≤ 100000`\n- `kinds` me 3 rows hain: `1 ≤ people ≤ 200000`, `1 ≤ joins ≤ 5000`, `1 ≤ price ≤ 1000`\n- `1 ≤ back_s ≤ 600`, `0 ≤ history ≤ 50`, `100 ≤ store_ops ≤ 100000`\n- `0 ≤ safe ≤ 4`\n- `0 ≤ zone_price ≤ 1000`, baaki prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Pehle `zones` aur `kind` tay karo. Aise sirf 12 jode hain.",
+        "Ek jode ke liye `room` aur `back` dono servers ki ek sabse kam ginti maangte hain. Usse ek bhi server zyada ho to log aur tezi se andar aate hain aur stores par toofan badhta hai.",
+        "Sabse saste servers ke saath sabse mehenge stores aa sakte hain, isliye saare 12 jodon ka poora daam milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wala har design aazmao aur pehla jo tike use rakho. Poori ranges me ek case ke 600,000 design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zones ki har ginti aur server ke har kind ke liye teen bhaag se sabse kam servers aur phir sabse kam store machines milti hain. In 12 design me se sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek zone bachta hai, aur uske 24 servers 240000 logon ko rakhte hain. Wo har second 2400 ko andar lete hain, yaani 120000 log 50 s me wapas. Stores ko har second 6000 + 24000 = 30000 requests milti hain, aur 4 machines 32000 le sakti hain, jo 40000 ka 80% hai. Daam 2 × (100 + 240 + 120) + 40 = 960 hai. 950 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab sabko 10 s me wapas aana hai. 5 zones ho to sirf 48000 logon ka connection tootta hai. Bache hue 12 servers har second 4800 ko andar lete hain. Stores ko 12000 + 48000 = 60000 requests milti hain, aur 8 machines 64000 le sakti hain, jo 80000 ka 80% hai. Daam 5 × (100 + 54 + 60) + 40 = 1110 hai. 2 zones hote to 120000 log ek saath lautte aur daam 2000 se upar chala jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tez connection servers zone jaane par haalat aur kyun bigaad sakte hain?",
+        "back": "Wo saare toote hue logon ko ek saath andar le lete hain, aur har ek purane messages padhta hai: toofan peeche ke stores par aata hai."
+      }
+    }
+  }
+}
