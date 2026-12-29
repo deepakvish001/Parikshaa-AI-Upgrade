@@ -1,13 +1,11 @@
-Nandgaon me kisan tractor bharne se pehle mandi ke rates padhte hain. Bada amount, chhoti unit aur nanha change aise dikhne chahiye jaise ek hi haath ne ek hi line par likhe hon. **`style.css` me CSS likho.** HTML pakka hai.
+**`style.css` me har rate ke hisse ek hi likhne ki line par lagao.** HTML pakka hai. Har `.card` ke `.rate` me `.amount`, `.unit` aur `.change` hain, isi order me.
 
-Har `.card` me ek `.rate` hai, aur uske andar `.amount`, `.unit` aur `.change` hain, isi order me.
+- Teeno saath-saath, `8px` door.
+- Left se shuru, fasal ke naam ke neeche. Khaali jagah right me.
+- Akshar ke pair ek seedhi line par. `g` ya `q` ki poonchh neeche latke. `.change` ka rangeen box nahi, sirf uske shabd gine jaate hain.
+- Amount ke teen size: `40px`, `.star` card par `64px`, `.small` par `28px`. Rule sab par chale.
+- 320 px se upar yahi, aur sideways scroll nahi.
 
-- Teenon saath-saath khade hain, beech me `8px`.
-- Wo left se shuru hote hain, fasal ke naam ke neeche. Khaali jagah right end par rehti hai.
-- Unke akshar ek hi seedhi line par tikte hain. `g` ya `q` jaisi poonchh us line se neeche latakti hai. `.change` ka rangeen box nahi gina jaata, sirf uske shabd.
-- Amount ke teen size hain: `40px`, `.star` card par `64px` aur `.small` card par `28px`. Rule in sab par chalta hai.
-- 320 px aur usse badi har screen par bhi yahi hai, aur page kabhi sideways scroll nahi karta.
+Type sizes, colours aur boxes diye hain; rehne do. Na dikhne wale `.mark` dots mat chhedo: checks unhe use karte hain.
 
-Type ke size, rang aur boxes diye hue hain; unhe rehne do. Na dikhne wale `.mark` dots ko mat chhedo: checks unhi se likhne ki line dhoondhte hain.
-
-Jaise, tomato card par `₹28` 64 px ke type me hai, aur `/ kg` aur `down ₹6` uske ankon ke neeche wale sire ki seedh me khade hain, na uske beech me, na usse neeche.
+Jaise, tomato card par `₹28` 64 px type me hai, aur `/ kg` aur `down ₹6` uske ankon ke neeche wale sire ki seedh me hain, beech me ya neeche nahi.
