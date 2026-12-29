@@ -1,11 +1,9 @@
-Raat ko track ka ek hissa marammat ke liye band hota hai. `g` gangs aur ek controller hain, har ek apne thread par. Ek raat aise chalti hai:
+**Class `BlockWork` likho** jo `g` gang threads aur ek controller thread ko coordinate kare. Har raat naya object banta hai, aur raat aise chalti hai:
 
 1. Har gang report karti hai ki wo site par pahunch gayi.
 2. Jab **saari** gangs report kar dein, controller overhead power kaatta hai.
 3. Power katne ke baad hi gangs kaam karti hain, apni apni raftaar se.
 4. Jab **har** gang ka kaam khatam ho jaaye, controller power wapas chalu karta hai.
-
-**Class `BlockWork` likho.** Har raat ke liye naya object banta hai.
 
 - `BlockWork(int gangs)`
 - `void gang(Runnable report, Runnable work) throws InterruptedException`: har gang thread ek baar call karta hai. Ye turant `report.run()` chalata hai, power katne ka intezaar karta hai, phir `work.run()` chalata hai.

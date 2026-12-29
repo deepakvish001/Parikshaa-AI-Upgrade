@@ -1,6 +1,4 @@
-A loco yard has `k` power points. An electric loco needs `need` of them **at the same time** to run its test. Each loco is a thread of its own.
-
-**Write the class `PowerYard`.**
+**Write the class `PowerYard`**: there are `k` power points, and a loco thread needs `need` of them **at the same time** to run its test.
 
 - `PowerYard(int k)`
 - `void use(int need, Runnable test) throws InterruptedException`: wait until the loco can take `need` points, run `test.run()` once while holding them, then give all of them back.

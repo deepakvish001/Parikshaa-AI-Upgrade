@@ -1,6 +1,4 @@
-To print an overdue slip, a library asks two computers at once. One answers how many **days** ago the book was lent, the other the **category** of the book (`1` to `5`). The answers come in any order, and nobody may sit and wait for them.
-
-**Write `static CompletableFuture<String> slip(CompletableFuture<Integer> days, CompletableFuture<Integer> category, Desk desk)`** in the class `Slips`. When you are called, neither future is done. Return at once a future that will hold the text of the slip.
+**Write `static CompletableFuture<String> slip(CompletableFuture<Integer> days, CompletableFuture<Integer> category, Desk desk)`** in the class `Slips`. `days` is how many **days** ago a book was lent and `category` (`1` to `5`) is its category. The answers come in any order. When you are called, neither future is done. Return at once a future that will hold the text of the overdue slip.
 
 The `desk` has four steps. Each of them must be called exactly once:
 

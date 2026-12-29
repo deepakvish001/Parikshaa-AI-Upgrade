@@ -1,6 +1,4 @@
-Post office mein ek hi franking machine hai. Speed post wale aur ordinary post wale do alag queues mein rukte hain. Ek waqt par ek hi insaan machine use karta hai.
-
-**Class `Franker` likho**, `Franker(ReentrantLock lock, int k)` ke saath, `lock` ke **do** `Condition` use karke. Constructor mein speed post wala pehle banao, ordinary wala doosra.
+**Class `Franker` likho**, `Franker(ReentrantLock lock, int k)` ke saath, `lock` ke **do** `Condition` use karke. Ye ek franking machine ek waqt mein ek thread ko deti hai; speed post aur ordinary post wale alag queues mein rukte hain. Constructor mein speed post wali condition pehle banao, ordinary wali doosri.
 
 - `void enter(boolean speed) throws InterruptedException` tab return karta hai jab machine caller ko mil jaaye. Free ho aur koi ruka na ho to turant. Warna caller apni kind ki condition par await karta hai.
 - `void leave()` machine use karne wala call karta hai. Koi ruka ho to machine seedha unmein se ek ko jaati hai; naya aane wala beech mein ghus nahi sakta.

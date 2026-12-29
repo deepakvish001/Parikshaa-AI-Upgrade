@@ -1,6 +1,4 @@
-Hospital ke ek ward mein screen par ek patient chart hai. Nurses use sirf **padhti** hain, aur kai ek saath padh sakti hain. Doctors us par **likhte** hain, aur likhne wala bilkul akela hona chahiye.
-
-**Class `ChartLock` likho**: `void startRead() throws InterruptedException`, `void endRead()`, `void startWrite() throws InterruptedException` aur `void endWrite()`.
+**Class `ChartLock` likho**: `void startRead() throws InterruptedException`, `void endRead()`, `void startWrite() throws InterruptedException` aur `void endWrite()`. Kai threads ek saath **padh** sakte hain, par writer bilkul akela hona chahiye.
 
 Rules:
 

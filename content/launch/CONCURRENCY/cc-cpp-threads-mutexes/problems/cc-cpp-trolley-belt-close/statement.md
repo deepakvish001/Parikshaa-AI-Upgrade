@@ -1,4 +1,4 @@
-A parcel belt at a railway parcel office has room for only `cap` parcels. Loaders put parcels on it and porters take them off, all in their own threads. In the evening the belt is **closed**.
+**Write the class `ParcelBelt`**, a queue shared by loader and porter threads. It has room for only `cap` parcels, and in the evening it is **closed**.
 
 **Write the class `ParcelBelt`.**
 - `ParcelBelt(int cap)` makes an empty belt.

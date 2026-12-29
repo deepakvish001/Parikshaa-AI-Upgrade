@@ -1,6 +1,4 @@
-On a film set, a crew of `t` editors renders clips. The assistant keeps handing in jobs, and at pack-up time closes the counter.
-
-**Write the class `CrewPool`**, a thread pool made by hand (do not use `ExecutorService` or other ready pools):
+**Write the class `CrewPool`**, a thread pool of `t` workers made by hand (do not use `ExecutorService` or other ready pools):
 
 - `CrewPool(int t)` starts `t` worker threads. The same `t` threads do all the jobs.
 - `boolean submit(Runnable job)`: puts the job at the back of one queue and returns `true`. After `shutdown()` it takes nothing and returns `false`.
