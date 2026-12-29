@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-invoice-of-ninety-pages",
+  "version": 1,
+  "title": "The invoice of ninety pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "overlapping-windows",
+      "stitch-by-position"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, document and tests; the common practice of reading a long document in parts that begin where the last one became uncertain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `size` and `lines`. In our documents an entry begins with a line that starts with `* `, and its further lines start with two spaces. All other lines belong to no entry. Your function does not need this: the model reads the lines.",
+  "output_format": "For every case one line of JSON: `calls`, a list of `[start, count]` for each call you made, and `entries`, what you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 2000, the lines of all cases together ≤ 10000`\n- `1 ≤ size ≤ 500, a line has at most 80 characters`\n- `a line that starts with two spaces always belongs to an entry above it`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "lines in one part"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A document without entries gives an empty list, after all its parts were read.",
+    "no_answer": "An entry without a printed number of pieces has pieces None, as the model returns it.",
+    "multiple_answers": "Two entries with the same goods and pieces at different lines are two entries."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-of-equal-length.py"
+      },
+      "expect": "WA",
+      "why": "Lets each part begin where the last one ended, so an entry on the cut comes back as two broken ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alike-means-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Throws an entry away when one with the same goods and pieces is there already, so real repeated boxes disappear."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lines-of-the-part.py"
+      },
+      "expect": "WA",
+      "why": "Returns the line numbers as the model gave them, so from the second part on every place is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stays-at-the-long-part.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the doubled length for all later parts, so after one long entry each call is bigger than the model was meant to read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-doubtful-one-too.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last entry of the part as well and then reads it again, so it is in the list twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 10, \"lines\": [\"Luma Lighting Co.\", \"* Hose, blue\", \"  two metres\", \"-- page 2 --\", \"  pieces 8\", \"* Tape\"]}\n",
+          "expected": "{\"calls\": [[0, 10]], \"entries\": [{\"first\": 1, \"goods\": \"Hose, blue two metres\", \"last\": 4, \"pieces\": 8}, {\"first\": 5, \"goods\": \"Tape\", \"last\": 5, \"pieces\": null}]}\n",
+          "explanation": "Ten lines are more than the document has, so one part reaches its end and all entries are whole. No number of pieces is printed for the tape."
+        },
+        {
+          "input": "2\n{\"size\": 5, \"lines\": [\"Luma Lighting Co.\", \"* Brass valve\", \"  pieces 40\", \"* Hose, blue\", \"  two metres\", \"-- page 2 --\", \"  pieces 8\"]}\n{\"size\": 2, \"lines\": [\"* Lamp\", \"  pieces 1\", \"* Lamp\", \"  pieces 1\", \"\", \"* Wire\", \"  red\", \"  thin\", \"  pieces 9\", \"* Tape\"]}\n",
+          "expected": "{\"calls\": [[0, 5], [3, 5]], \"entries\": [{\"first\": 1, \"goods\": \"Brass valve\", \"last\": 2, \"pieces\": 40}, {\"first\": 3, \"goods\": \"Hose, blue two metres\", \"last\": 6, \"pieces\": 8}]}\n{\"calls\": [[0, 2], [0, 4], [2, 2], [2, 4], [5, 2], [5, 4], [5, 8]], \"entries\": [{\"first\": 0, \"goods\": \"Lamp\", \"last\": 1, \"pieces\": 1}, {\"first\": 2, \"goods\": \"Lamp\", \"last\": 3, \"pieces\": 1}, {\"first\": 5, \"goods\": \"Wire red thin\", \"last\": 8, \"pieces\": 9}, {\"first\": 9, \"goods\": \"Tape\", \"last\": 9, \"pieces\": null}]}\n",
+          "explanation": "Document 1: the first part sees the hose without its pieces, because they stand on line 6. That entry is left out, and the next part starts at its first line, 3. Document 2: after two lines nobody can know that the first lamp is whole, so four are read. The second lamp is a second box and stays in the list. The wire needs two doublings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 1, \"lines\": [\"Luma Lighting Co.\"]}\n",
+          "note": "one line without an entry"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"lines\": [\"* Lamp\"]}\n",
+          "note": "one entry on one line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"size\": 4, \"lines\": [\"* Lamp\", \"  pieces 1\", \"* Wire\", \"  pieces 2\"]}\n{\"size\": 3, \"lines\": [\"* Lamp\", \"  pieces 1\", \"* Wire\", \"  pieces 2\"]}\n",
+          "note": "the part ends exactly with the document, and one line before it"
+        },
+        {
+          "input": "1\n{\"size\": 3, \"lines\": [\"* Lamp\", \"  pieces 1\", \"* Wire\", \"  pieces 2\", \"* Tape\", \"  pieces 3\", \"* Hook\"]}\n",
+          "note": "the last line of a part is the first line of an entry"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 3, \"lines\": [\"a\", \"\", \"-- page 2 --\", \"b\", \"c\", \"d\", \"e\"]}\n",
+          "note": "only other lines, several parts of them"
+        },
+        {
+          "input": "1\n{\"size\": 4, \"lines\": [\"Luma\", \"\", \"* Lamp\", \"  brass\", \"  with plug\", \"  pieces 7\", \"* Wire\", \"  pieces 2\"]}\n",
+          "note": "other lines first, so the only entry of a part does not begin at its start"
+        },
+        {
+          "input": "1\n{\"size\": 5, \"lines\": [\"* Lamp\", \"  pieces 1\", \"* Lamp\", \"  pieces 1\", \"* Lamp\", \"  pieces 1\", \"* Lamp\", \"  pieces 1\"]}\n",
+          "note": "four boxes of the same lamp"
+        },
+        {
+          "input": "1\n{\"size\": 3, \"lines\": [\"* Lamp\", \"  a\", \"  b\", \"  c\", \"  d\", \"  pieces 7\", \"* Wire\", \"* Tape\", \"* Hook\", \"* Hose\", \"* Nail\", \"* Rope\", \"* Pipe\"]}\n",
+          "note": "after a long entry the parts have the old length again"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"lines\": [\"* Lamp\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"* Wire\", \"\", \"\", \"\", \"\"]}\n",
+          "note": "a long gap after an entry: the part grows until the next entry or the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "gaps"
+        ],
+        [
+          4,
+          40,
+          30,
+          "long"
+        ],
+        [
+          5,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          40,
+          "long"
+        ],
+        [
+          7,
+          60,
+          40,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          2000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          80,
+          "long"
+        ],
+        [
+          22,
+          100,
+          80,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two numbers, where the part starts and how many lines it has. What are they after each of the steps 3, 4 and 5?",
+    "The model's `first` is a line in the part. Which number turns it into a line of the document?",
+    "One loop does it: call, stop at the end, otherwise look at the last entry. Compare its `first` with 0 before you decide whether to move on or to double."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l + c · e) per case",
+      "space": "O(l)",
+      "summary": "Read all entries straight from the whole text, as nobody with a real model could, and work the calls out from the entries' first lines alone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l) lines read per case, up to a small factor for repeated ones",
+      "space": "O(e)",
+      "summary": "One loop with a start and a count: keep all entries but the last, begin again where the last one began, and double when it began at the start."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The lines of a document stand in a row, coloured by their entry. Each step shows one part that the model reads. The entry at its end is doubtful, so the next part begins at that entry's first line. A control changes the length of a part.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Lines in one part","hi-Latn":"Ek part ki lines"},"values":["4","6","9"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Part 1 reads lines 0 to 3. Entry #2 may be cut, so the next part starts at line 3.","hi-Latn":"Part 1 lines 0 se 3 padhta hai. Entry #2 kati ho sakti hai, isliye agla part line 3 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["read","read","read","read","","","","","","","","","","","",""]],"tones":[["mute","good","good","bad",null,null,null,null,null,null,null,null,null,null,null,null],["main","main","main","main",null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"1","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"1","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"4","tone":"second"}]},{"caption":{"en":"Part 2 reads lines 3 to 6. Entry #3 may be cut, so the next part starts at line 6.","hi-Latn":"Part 2 lines 3 se 6 padhta hai. Entry #3 kati ho sakti hai, isliye agla part line 6 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","read","read","read","read","","","","","","","","",""]],"tones":[[null,null,null,"good","good","good","bad",null,null,null,null,null,null,null,null,null],[null,null,null,"main","main","main","main",null,null,null,null,null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"2","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"2","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"4","tone":"second"}]},{"caption":{"en":"Part 3 reads lines 6 to 9. Entry #4 may be cut, so the next part starts at line 7.","hi-Latn":"Part 3 lines 6 se 9 padhta hai. Entry #4 kati ho sakti hai, isliye agla part line 7 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","read","read","read","read","","","","","",""]],"tones":[[null,null,null,null,null,null,"good","bad","bad","bad",null,null,null,null,null,null],[null,null,null,null,null,null,"main","main","main","main",null,null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"3","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"3","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"4","tone":"second"}]},{"caption":{"en":"Part 4 reads lines 7 to 10. Entry #4 begins at its start and may be cut: read twice as many lines.","hi-Latn":"Part 4 lines 7 se 10 padhta hai. Entry #4 iske start par hi hai aur kati ho sakti hai: dugni lines padho."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","","read","read","read","read","","","","",""]],"tones":[[null,null,null,null,null,null,null,"bad","bad","bad","bad",null,null,null,null,null],[null,null,null,null,null,null,null,"main","main","main","main",null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"4","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"3","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"4","tone":"second"}]},{"caption":{"en":"Part 5 reads lines 7 to 14. Entry #6 may be cut, so the next part starts at line 14.","hi-Latn":"Part 5 lines 7 se 14 padhta hai. Entry #6 kati ho sakti hai, isliye agla part line 14 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","","read","read","read","read","read","read","read","read",""]],"tones":[[null,null,null,null,null,null,null,"good","good","good","good","good","good","good","bad",null],[null,null,null,null,null,null,null,"main","main","main","main","main","main","main","main",null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"5","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"5","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"8","tone":"second"}]},{"caption":{"en":"Part 6 reads lines 14 to 15. It reaches the end, so all its entries are whole.","hi-Latn":"Part 6 lines 14 se 15 padhta hai. Ye end tak pahuncha, isliye saari entries poori hain."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","","","","","","","","","read","read"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"good","good"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,"main","main"]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"6","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"6","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"4","tone":"second"}]}]},{"frames":[{"caption":{"en":"Part 1 reads lines 0 to 5. Entry #2 may be cut, so the next part starts at line 3.","hi-Latn":"Part 1 lines 0 se 5 padhta hai. Entry #2 kati ho sakti hai, isliye agla part line 3 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["read","read","read","read","read","read","","","","","","","","","",""]],"tones":[["mute","good","good","bad","bad","bad",null,null,null,null,null,null,null,null,null,null],["main","main","main","main","main","main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"1","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"1","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"6","tone":"second"}]},{"caption":{"en":"Part 2 reads lines 3 to 8. Entry #4 may be cut, so the next part starts at line 7.","hi-Latn":"Part 2 lines 3 se 8 padhta hai. Entry #4 kati ho sakti hai, isliye agla part line 7 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","read","read","read","read","read","read","","","","","","",""]],"tones":[[null,null,null,"good","good","good","good","bad","bad",null,null,null,null,null,null,null],[null,null,null,"main","main","main","main","main","main",null,null,null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"2","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"3","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"6","tone":"second"}]},{"caption":{"en":"Part 3 reads lines 7 to 12. Entry #5 may be cut, so the next part starts at line 12.","hi-Latn":"Part 3 lines 7 se 12 padhta hai. Entry #5 kati ho sakti hai, isliye agla part line 12 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","","read","read","read","read","read","read","","",""]],"tones":[[null,null,null,null,null,null,null,"good","good","good","good","good","bad",null,null,null],[null,null,null,null,null,null,null,"main","main","main","main","main","main",null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"3","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"4","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"6","tone":"second"}]},{"caption":{"en":"Part 4 reads lines 12 to 15. It reaches the end, so all its entries are whole.","hi-Latn":"Part 4 lines 12 se 15 padhta hai. Ye end tak pahuncha, isliye saari entries poori hain."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","","","","","","","read","read","read","read"]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,null,"good","good","good","good"],[null,null,null,null,null,null,null,null,null,null,null,null,"main","main","main","main"]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"4","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"6","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"Part 1 reads lines 0 to 8. Entry #4 may be cut, so the next part starts at line 7.","hi-Latn":"Part 1 lines 0 se 8 padhta hai. Entry #4 kati ho sakti hai, isliye agla part line 7 se shuru hoga."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["read","read","read","read","read","read","read","read","read","","","","","","",""]],"tones":[["mute","good","good","good","good","good","good","bad","bad",null,null,null,null,null,null,null],["main","main","main","main","main","main","main","main","main",null,null,null,null,null,null,null]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"1","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"3","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"9","tone":"second"}]},{"caption":{"en":"Part 2 reads lines 7 to 15. It reaches the end, so all its entries are whole.","hi-Latn":"Part 2 lines 7 se 15 padhta hai. Ye end tak pahuncha, isliye saari entries poori hain."},"panels":[{"type":"cells","rows":[["-","#1","#1","#2","#2","#2","#3","#4","#4","#4","#4","#4","#5","#5","#6","#6"],["","","","","","","","read","read","read","read","read","read","read","read","read"]],"tones":[[null,null,null,null,null,null,null,"good","good","good","good","good","good","good","good","good"],[null,null,null,null,null,null,null,"main","main","main","main","main","main","main","main","main"]],"rowNames":["entry","part"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"],"title":{"en":"Lines of the document","hi-Latn":"Document ki lines"}}],"readouts":[{"label":{"en":"Calls","hi-Latn":"Calls"},"value":"2","tone":"main"},{"label":{"en":"Whole entries","hi-Latn":"Poori entries"},"value":"6","tone":"good"},{"label":{"en":"Lines in this part","hi-Latn":"Is part ki lines"},"value":"9","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A long document is read in parts. How do you join the answers without losing or doubling an entry?",
+    "back": "The last entry of each part is doubtful, so leave it out and begin the next part at its first line. Tell entries apart by their place in the document, never by looking alike, and make the part longer when one entry fills it."
+  },
+  "related": [
+    "fde-cartons-over-two-pages",
+    "fde-three-papers-three-weights",
+    "fde-school-trip-list-cut-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nabbe page ka invoice",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `size` aur `lines`. Hamare documents mein entry us line se shuru hoti hai jo `* ` se shuru hai, aur uski aage ki lines do spaces se. Baaki saari lines kisi entry ki nahi hain. Tumhare function ko iski zaroorat nahi: lines model padhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls`, tumhari har call ke liye `[start, count]` ki list, aur `entries`, jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 2000, the lines of all cases together ≤ 10000`\n- `1 ≤ size ≤ 500, a line has at most 80 characters`\n- `a line that starts with two spaces always belongs to an entry above it`",
+      "statement_rules": {
+        "output_when_empty": "Bina entries wale document ka jawab khaali list hai, uske saare parts padhne ke baad.",
+        "no_answer": "Jis entry mein pieces chhape nahi hain uske pieces None hain, jaise model lautata hai.",
+        "multiple_answers": "Alag lines par ek jaise goods aur pieces wali do entries do hi entries hain."
+      },
+      "hints": [
+        "Do number rakho: part kahan shuru hota hai aur usme kitni lines hain. Kadam 3, 4 aur 5 mein se har ek ke baad wo kya hote hain?",
+        "Model ka `first` part ki line hai. Kaunsa number use document ki line banata hai?",
+        "Ek loop kaafi hai: call karo, end par ruko, warna aakhri entry dekho. Aage badhna hai ya dugna karna hai, ye tay karne se pehle uska `first` 0 se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari entries seedhe poore text se padho, jo asli model ke saath koi nahi kar sakta, aur calls sirf entries ki pehli lines se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Start aur count wala ek loop: aakhri ko chhod kar saari entries rakho, jahan aakhri shuru hui wahin se phir shuru karo, aur wo start par hi shuru hui ho to dugna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Document mein das se kam lines hain, isliye ek hi part uske end tak pahunchta hai aur saari entries poori hain. Tape ke pieces chhape hi nahi hain."
+            },
+            {
+              "explanation": "Document 1: pehla part hose ko bina pieces ke dekhta hai, kyunki wo line 6 par hain. Us entry ko chhod dete hain, aur agla part uski pehli line 3 se shuru hota hai. Document 2: do lines ke baad koi nahi keh sakta ki pehla lamp poora hai, isliye chaar padhi jaati hain. Doosra lamp doosra dabba hai aur list mein rehta hai. Wire ke liye do baar dugna karna padta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Document ki lines ek row mein hain. Har step ek part dikhata hai jo model padhta hai. Uske end wali entry par shaq hai, isliye agla part us entry ki pehli line se shuru hota hai. Ek control se part ki lambai badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Lamba document parts mein padha jaata hai. Jawab kaise jodein ki koi entry na chhoote na do baar aaye?",
+        "back": "Har part ki aakhri entry par shaq hota hai, isliye use chhodo aur agla part uski pehli line se shuru karo. Entries ko document mein unki jagah se pehchaano, ek jaisa dikhne se nahi, aur ek hi entry part bhar de to part lamba karo."
+      }
+    }
+  }
+}

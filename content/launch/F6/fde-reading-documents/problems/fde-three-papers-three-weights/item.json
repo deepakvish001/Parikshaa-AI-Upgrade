@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-three-papers-three-weights",
+  "version": 1,
+  "title": "Three papers, three weights",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "source-precedence",
+      "evidence-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, rules and tests; the common practice of deciding by the rank of the source and by evidence in the text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `papers` and `ranks`. No two papers have the same kind and the same revision. `text` and the values are words with single spaces between them.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of papers ≤ 30, 1 ≤ revision ≤ 100`\n- `0 ≤ number of fields in ranks ≤ 8, 1 ≤ kinds in a rank ≤ 6, no kind twice in one rank`\n- `0 ≤ length of text ≤ 400, 1 ≤ length of a value ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "papers",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "revision",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "fields",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without papers every field has the value None, from None and an empty list against.",
+    "ties": "A number of papers that agree never counts; only the rank does.",
+    "no_answer": "A torn deciding paper gives the value None together with its kind in from.",
+    "case": "Values and words are compared as they are, capital letters included."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-others-settle-a-torn-paper.py"
+      },
+      "expect": "WA",
+      "why": "Lets the other papers settle which of two values the deciding paper means, although the port does not accept them for this field."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-revision-fills-the-gap.py"
+      },
+      "expect": "WA",
+      "why": "Takes a field from the older revision when the new one is silent, although the supplier has withdrawn that paper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-torn-paper-is-passed-over.py"
+      },
+      "expect": "WA",
+      "why": "Lets the next paper decide when the most important one is torn, so nobody hears that its weight could not be read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-part-of-a-number-is-proof.py"
+      },
+      "expect": "WA",
+      "why": "Searches the text for the letters of the value, so a wrong 820 is proven by the 4820 in the text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-that-came.py"
+      },
+      "expect": "WA",
+      "why": "Takes the paper that stands last in the list for the newest one, but old mails arrive late as well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"invoice\", \"revision\": 1, \"text\": \"net 4820 kg value 12400 USD\", \"readers\": [{\"net_kg\": \"4820\", \"value\": \"12400\"}, {\"net_kg\": \"4820\", \"value\": \"14200\"}]}, {\"kind\": \"packing_list\", \"revision\": 2, \"text\": \"40 cartons net 4280 kg\", \"readers\": [{\"net_kg\": \"4280\"}, {\"net_kg\": null}]}, {\"kind\": \"bill_of_lading\", \"revision\": 1, \"text\": \"said to weigh 4820 kg\", \"readers\": [{\"net_kg\": \"4820\"}, {\"net_kg\": \"4820\"}]}], \"ranks\": {\"net_kg\": [\"packing_list\", \"bill_of_lading\", \"invoice\"], \"value\": [\"invoice\"]}}\n",
+          "expected": "{\"net_kg\": {\"against\": [\"bill_of_lading\", \"invoice\"], \"from\": \"packing_list\", \"value\": \"4280\"}, \"value\": {\"against\": [], \"from\": \"invoice\", \"value\": \"12400\"}}\n",
+          "explanation": "The packing list stands first in the rank, so its 4280 wins against two others. The value `14200` stands nowhere in the invoice, so only `12400` counts."
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"packing_list\", \"revision\": 2, \"text\": \"net 4280 gross 4820 port Mundra\", \"readers\": [{\"net_kg\": \"4280\", \"port\": \"Mundra\"}, {\"net_kg\": \"4820\", \"port\": \"Mundra\"}]}, {\"kind\": \"packing_list\", \"revision\": 1, \"text\": \"net 4280 origin Taiwan\", \"readers\": [{\"net_kg\": \"4280\", \"origin\": \"Taiwan\"}, {\"net_kg\": \"4280\", \"origin\": \"Taiwan\"}]}, {\"kind\": \"invoice\", \"revision\": 1, \"text\": \"net 4280 port Old Mundra\", \"readers\": [{\"net_kg\": \"4280\", \"port\": \"Old Mundra\"}, {\"net_kg\": \"4280\", \"port\": \"Mundra\"}]}], \"ranks\": {\"net_kg\": [\"packing_list\", \"invoice\"], \"origin\": [\"packing_list\", \"invoice\"], \"port\": [\"packing_list\", \"invoice\"]}}\n",
+          "expected": "{\"net_kg\": {\"against\": [], \"from\": \"packing_list\", \"value\": null}, \"origin\": {\"against\": [], \"from\": null, \"value\": null}, \"port\": {\"against\": [\"invoice\"], \"from\": \"packing_list\", \"value\": \"Mundra\"}}\n",
+          "explanation": "The new packing list is torn about the weight, so nobody decides it. The origin stood only in the withdrawn revision 1. For the port, the invoice is torn, because both `Mundra` and `Old Mundra` stand in its text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"papers\": [], \"ranks\": {\"net_kg\": [\"packing_list\"]}}\n",
+          "note": "no papers"
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"invoice\", \"revision\": 1, \"text\": \"\", \"readers\": [{}, {}]}], \"ranks\": {}}\n",
+          "note": "no field asked for"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"a\", \"revision\": 1, \"text\": \"4280\", \"readers\": [{\"w\": \"4280\"}, {}]}, {\"kind\": \"b\", \"revision\": 1, \"text\": \"4280 kg\", \"readers\": [{\"w\": \"4280\"}, {}]}, {\"kind\": \"c\", \"revision\": 1, \"text\": \"net 4280\", \"readers\": [{\"w\": \"4280\"}, {}]}], \"ranks\": {\"w\": [\"a\", \"b\", \"c\"]}}\n",
+          "note": "the value is the whole text, or stands at one of its ends"
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"a\", \"revision\": 1, \"text\": \"net 4280 kg\", \"readers\": [{\"w\": \"428\"}, {\"w\": \"280\"}]}, {\"kind\": \"b\", \"revision\": 1, \"text\": \"net 999\", \"readers\": [{\"w\": \"999\"}, {\"w\": \"99\"}]}], \"ranks\": {\"w\": [\"a\", \"b\"]}}\n",
+          "note": "a number inside a longer one is no proof, on either side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"invoice\", \"revision\": 10, \"text\": \"total 500\", \"readers\": [{\"total\": \"500\"}, {\"total\": \"500\"}]}, {\"kind\": \"invoice\", \"revision\": 9, \"text\": \"total 900\", \"readers\": [{\"total\": \"900\"}, {\"total\": \"900\"}]}], \"ranks\": {\"total\": [\"invoice\"]}}\n",
+          "note": "the older revision arrives last"
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"invoice\", \"revision\": 1, \"text\": \"total 500\", \"readers\": [{\"total\": \"500\"}, {\"total\": \"500\"}]}, {\"kind\": \"invoice\", \"revision\": 2, \"text\": \"see mail\", \"readers\": [{}, {\"total\": \"500\"}]}, {\"kind\": \"mail\", \"revision\": 1, \"text\": \"it is 700 now\", \"readers\": [{\"total\": \"700\"}, {\"total\": null}]}], \"ranks\": {\"total\": [\"invoice\", \"mail\"]}}\n",
+          "note": "the new revision is silent, the next kind decides"
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"a\", \"revision\": 1, \"text\": \"x 1\", \"readers\": [{\"w\": \"1\"}, {\"w\": \"1\"}]}, {\"kind\": \"b\", \"revision\": 1, \"text\": \"x 1\", \"readers\": [{\"w\": \"1\"}, {\"w\": \"1\"}]}, {\"kind\": \"c\", \"revision\": 1, \"text\": \"x 1\", \"readers\": [{\"w\": \"1\"}, {\"w\": \"1\"}]}, {\"kind\": \"d\", \"revision\": 1, \"text\": \"x 1\", \"readers\": [{\"w\": \"1\"}, {\"w\": \"1\"}]}, {\"kind\": \"e\", \"revision\": 1, \"text\": \"x 2\", \"readers\": [{\"w\": \"2\"}, {\"w\": \"2\"}]}], \"ranks\": {\"w\": [\"e\", \"d\", \"c\", \"b\", \"a\"]}}\n",
+          "note": "five papers say the same, the first of the rank says something else"
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"mail\", \"revision\": 1, \"text\": \"w 5\", \"readers\": [{\"w\": \"5\"}, {\"w\": \"5\"}]}, {\"kind\": \"invoice\", \"revision\": 1, \"text\": \"w 6\", \"readers\": [{\"w\": \"6\"}, {\"w\": \"6\"}]}], \"ranks\": {\"w\": [\"packing_list\", \"invoice\"], \"v\": [\"mail\"]}}\n",
+          "note": "a kind that is not in the rank is not asked, and one in the rank may not have come"
+        },
+        {
+          "input": "1\n{\"papers\": [{\"kind\": \"a\", \"revision\": 1, \"text\": \"Müller & Söhne\", \"readers\": [{\"buyer\": \"Müller & Söhne\"}, {\"buyer\": \"Müller & Söhne\"}]}, {\"kind\": \"b\", \"revision\": 1, \"text\": \"Müller & Söhne\", \"readers\": [{\"buyer\": \"Müller & Söhne\"}, {\"buyer\": \"Müller\"}]}], \"ranks\": {\"buyer\": [\"a\", \"b\"], \"x\": [\"b\"]}}\n",
+          "note": "torn further down counts as against, torn at the top gives no value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "torn"
+        ],
+        [
+          4,
+          40,
+          6,
+          "silent"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "torn"
+        ],
+        [
+          7,
+          60,
+          8,
+          "silent"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          30,
+          "torn"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          8,
+          "silent"
+        ],
+        [
+          22,
+          150,
+          8,
+          "torn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in three steps, each with its own small result: the papers that count, what one paper says about one field, and who decides.",
+    "For one paper and one field, make a **set** of the values that stand in the text. Its size is 0, 1 or 2, and these are the three cases.",
+    "Put a space at both ends of the text and of the value; then a plain search finds whole words only. For `against`, compare the sets."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · p · w) per case",
+      "space": "O(p)",
+      "summary": "Sort the papers by revision, compare word lists at every place of the text, and fill a table of all fields and kinds before anybody decides."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + f · k) text searches per case, k kinds in a rank",
+      "space": "O(p)",
+      "summary": "Keep the newest paper of each kind, turn what it says into a set of proven values, and let the first set in the rank that is not empty decide."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two sources give different values for one field. How should a program decide?",
+    "back": "By a rank that the customer has written down for each field, not by majority. Use only the newest version of each source and only values that stand in its text, and if the deciding source is unclear, ask a person. Always report who disagreed."
+  },
+  "related": [
+    "fde-ninety-eight-percent-sure",
+    "fde-show-me-where-it-says",
+    "fde-three-counts-of-active-members"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen kaagaz, teen wazan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `papers` aur `ranks`. Kinhi do papers ka kind aur revision dono ek jaise nahi hote. `text` aur values aise shabd hain jinke beech ek ek space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of papers ≤ 30, 1 ≤ revision ≤ 100`\n- `0 ≤ number of fields in ranks ≤ 8, 1 ≤ kinds in a rank ≤ 6, no kind twice in one rank`\n- `0 ≤ length of text ≤ 400, 1 ≤ length of a value ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Papers na hon to har field ki value None, from None aur against khaali list hai.",
+        "ties": "Kitne papers ek baat kehte hain isse fark nahi padta; sirf rank maayne rakhta hai.",
+        "no_answer": "Faisla karne wala paper torn ho to value None hai aur from mein uska kind hai.",
+        "case": "Values aur shabd jaise hain waise hi milaye jaate hain, capital letters bhi."
+      },
+      "hints": [
+        "Teen kadam mein karo, har ek ka apna chhota nateeja: kaunse papers gine jaate hain, ek paper ek field ke baare mein kya kehta hai, aur kaun faisla karta hai.",
+        "Ek paper aur ek field ke liye un values ka **set** banao jo text mein hain. Uska size 0, 1 ya 2 hai, aur yahi teen cases hain.",
+        "Text aur value dono ke siron par space lagao; tab seedhi search sirf poore shabd dhoondhti hai. `against` ke liye sets ko milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Papers ko revision se sort karo, text ki har jagah par shabdon ki list milao, aur faisle se pehle saare fields aur kinds ki poori table bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kind ka sabse naya paper rakho, jo wo kehta hai use saabit values ke set mein badlo, aur rank mein pehla set jo khaali nahi hai wahi faisla kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Packing list rank mein sabse upar hai, isliye uska 4280 do doosron se jeetta hai. Value `14200` invoice mein kahin nahi hai, isliye sirf `12400` gina jaata hai."
+            },
+            {
+              "explanation": "Nayi packing list wazan par torn hai, isliye koi faisla nahi karta. Origin sirf radd ho chuke revision 1 mein tha. Port ke liye invoice torn hai, kyunki `Mundra` aur `Old Mundra` dono uske text mein hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do sources ek field ke liye alag values dete hain. Program kaise faisla kare?",
+        "back": "Us rank se jo customer ne har field ke liye likh kar diya hai, majority se nahi. Har source ka sirf sabse naya version aur sirf wo values lo jo uske text mein hain, aur faisla karne wala source saaf na ho to insaan se poocho. Kaun alag bola, ye hamesha batao."
+      }
+    }
+  }
+}

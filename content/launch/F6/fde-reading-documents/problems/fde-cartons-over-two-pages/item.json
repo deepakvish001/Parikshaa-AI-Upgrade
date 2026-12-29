@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-cartons-over-two-pages",
+  "version": 1,
+  "title": "The carton list over two pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "table-stitching",
+      "running-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, packing list and tests; the common practice of joining a printed table that runs over several pages.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `pages`. The first row that rule 3 or 4 fits has all three cells filled, and its carton is neither `\"` nor `do`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of pages ≤ 20, 0 ≤ rows of a page ≤ 30`\n- `a pieces cell is empty or a whole number from 0 to 1000000 in digits`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "rows of one page"
+    },
+    {
+      "name": "pieces",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without goods rows, rows is an empty list; a printed sum must then be 0.",
+    "no_answer": "A printed sum with an empty pieces cell is not the right sum, so its page is doubtful."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-of-this-page-only.py"
+      },
+      "expect": "WA",
+      "why": "Starts the sum again on each page, but a printed \"carried forward\" holds the pieces of all pages so far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-lost-at-page-top.py"
+      },
+      "expect": "WA",
+      "why": "Joins the rest of a row only within a page, so the text at the top of the next page is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sums-counted-as-goods.py"
+      },
+      "expect": "WA",
+      "why": "Knows only the word \"total\", so a \"carried forward\" row is taken for goods and its pieces are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ditto-left-as-it-is.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the carton only for an empty cell and leaves the ditto marks in the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[[\"Carton\", \"Goods\", \"Pieces\"], [\"13\", \"Hose 2 m\", \"8\"], [\"14\", \"Taps, chrome\", \"40\"], [\"\", \"and brass, half inch\", \"\"]], [[\"Carton\", \"Goods\", \"Pieces\"], [\"\", \"Washers\", \"200\"], [\"\", \"TOTAL\", \"240\"]]]}\n",
+          "expected": "{\"doubt\": [2], \"rows\": [{\"carton\": \"13\", \"goods\": \"Hose 2 m\", \"pieces\": 8}, {\"carton\": \"14\", \"goods\": \"Taps, chrome and brass, half inch\", \"pieces\": 40}, {\"carton\": \"14\", \"goods\": \"Washers\", \"pieces\": 200}]}\n",
+          "explanation": "The row without pieces is the rest of the taps. The washers have an empty carton cell, so they are in carton 14 too. The pieces are 8 + 40 + 200 = 248, but page 2 prints 240."
+        },
+        {
+          "input": "2\n{\"pages\": [[[\"14\", \"Taps, chrome\", \"40\"], [\"\", \"Carried forward\", \"40\"]], [[\"Carton\", \"Goods\", \"Pieces\"], [\"\", \"Brought forward\", \"40\"], [\"\", \"and brass\", \"\"], [\"\\\"\", \"Washers\", \"200\"], [\"\", \"Total\", \"240\"]]]}\n{\"pages\": [[[\"A1\", \"Total station tripod\", \"3\"], [\"do\", \"Carton tape\", \"0\"], [\"\", \"\", \"\"]], [], [[\"\", \"blue\", \"\"], [\"\", \"total\", \"3\"]]]}\n",
+          "expected": "{\"doubt\": [], \"rows\": [{\"carton\": \"14\", \"goods\": \"Taps, chrome and brass\", \"pieces\": 40}, {\"carton\": \"14\", \"goods\": \"Washers\", \"pieces\": 200}]}\n{\"doubt\": [], \"rows\": [{\"carton\": \"A1\", \"goods\": \"Total station tripod\", \"pieces\": 3}, {\"carton\": \"A1\", \"goods\": \"Carton tape blue\", \"pieces\": 0}]}\n",
+          "explanation": "List 1: `and brass` on page 2 still belongs to the taps on page 1, and all printed sums are right. List 2: only a goods cell that is exactly `total` is a printed sum, and only a carton cell that is exactly `carton` is a heading. Page 2 is empty, so `blue` on page 3 belongs to the tape."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[]]}\n",
+          "note": "one page without rows"
+        },
+        {
+          "input": "1\n{\"pages\": [[[\"1\", \"Lamps\", \"5\"]]]}\n",
+          "note": "one row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"pages\": [[[\"\", \"Brought forward\", \"0\"], [\"1\", \"Lamps\", \"5\"]]]}\n{\"pages\": [[[\"\", \"Brought forward\", \"1\"], [\"1\", \"Lamps\", \"5\"]]]}\n",
+          "note": "a sum before any goods must be 0"
+        },
+        {
+          "input": "1\n{\"pages\": [[[\"1\", \"Lamps\", \"5\"], [\"\", \"carried forward\", \"4\"]], [[\"\", \"brought forward\", \"5\"], [\"2\", \"Hooks\", \"1\"], [\"\", \"total\", \"6\"]]]}\n",
+          "note": "a printed sum that is one too small on the first page only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [[[\"1\", \"Lamps\", \"5\"], [\"\", \"Total\", \"\"]]]}\n",
+          "note": "a sum with an empty pieces cell is not the rest of a row"
+        },
+        {
+          "input": "1\n{\"pages\": [[[\"1\", \"Lamps\", \"5\"], [\"\", \"total\", \"6\"], [\"\", \"carried forward\", \"7\"]], [[\"2\", \"Hooks\", \"5\"], [\"\", \"total\", \"10\"]]]}\n",
+          "note": "two wrong sums on one page: the page is named once"
+        },
+        {
+          "input": "1\n{\"pages\": [[[\"1\", \"Lamps\", \"5\"], [\"\", \"with shade\", \"\"], [\"\", \"carried forward\", \"5\"]], [[\"CARTON\", \"Goods\", \"Pieces\"], [\"\", \"brought forward\", \"5\"], [\"\", \"of blue\", \"\"], [\"\", \"glass\", \"\"]]]}\n",
+          "note": "the rest of a row comes in three pieces, with a sum and a heading between"
+        },
+        {
+          "input": "1\n{\"pages\": [[[\"K-9\", \"Lamps\", \"5\"], [\"\\\"\", \"Hooks\", \"1\"]], [[\"DO\", \"Ropes\", \"2\"], [\"\", \"Tape\", \"3\"], [\"K-10\", \"Wire\", \"4\"], [\"\\\"\", \"Nails\", \"5\"]]]}\n",
+          "note": "ditto marks go on over the page and over each other"
+        },
+        {
+          "input": "1\n{\"pages\": [[[\"total\", \"Lamps\", \"5\"], [\"\", \"Totals\", \"1\"], [\"2\", \"total weight tags\", \"3\"], [\"7\", \"TOTAL\", \"9\"]]]}\n",
+          "note": "the word total in the carton cell or inside the goods is nothing special"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "rest"
+        ],
+        [
+          3,
+          40,
+          4,
+          "ditto"
+        ],
+        [
+          4,
+          40,
+          3,
+          "clean"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "rest"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          20,
+          "long"
+        ],
+        [
+          12,
+          100,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "rest"
+        ],
+        [
+          22,
+          150,
+          10,
+          "ditto"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the pages for a moment: what must you still know from page 1 when the first row of page 2 arrives?",
+    "One list of goods rows and one running sum, both made before the loop over the pages, are enough. The last element of the list is \"the last goods row\".",
+    "Test the rules in the given order. A `total` row with an empty pieces cell must not be taken for the rest of a row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r^2) per case",
+      "space": "O(r)",
+      "summary": "First give each row its kind, then build every goods row by looking ahead for its rest and back for its carton, and add up afresh for each printed sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case, r rows on all pages",
+      "space": "O(r)",
+      "summary": "One pass over all rows with the list of goods rows and a running sum that go on from page to page."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The rows of two printed pages stand on the left and are read one after the other. On the right the joined list grows. A row at the top of page 2 finishes the last row of page 1, and the printed sums are compared with the running sum.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"printed","kind":"choice","label":{"en":"Printed total on page 2","hi-Latn":"Page 2 par chhapa total"},"values":["134","124"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Page 1 begins with its heading. It is left out.","hi-Latn":"Page 1 apni heading se shuru hota hai. Ise chhod dete hain."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"0","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 12 pieces in carton 5.","hi-Latn":"Nayi row: 12 pieces, carton 5 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"12","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 12 pieces, in the same carton 5.","hi-Latn":"Nayi row: 12 pieces, usi carton 5 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],[null,null,null],[null,null,null]],"tones":[[null,null,null],["good","good","good"],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"24","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 30 pieces in carton 6.","hi-Latn":"Nayi row: 30 pieces, carton 6 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope,","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"Printed sum 54, running sum 54: they agree.","hi-Latn":"Chhapa hua jod 54, chalta jod 54: dono barabar."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["good","good","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope,","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"Page 2 begins with its heading. It is left out.","hi-Latn":"Page 2 apni heading se shuru hota hai. Ise chhod dete hain."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope,","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"No pieces: this is the rest of the last row, which stands on page 1.","hi-Latn":"Pieces nahi: ye pichhli row ka baaki hissa hai, jo page 1 par hai."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope, blue","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 80 pieces in carton 7.","hi-Latn":"Nayi row: 80 pieces, carton 7 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope, blue","30"],["7","Hooks","80"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["good","good","good"]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"134","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"Printed sum 134, running sum 134: they agree.","hi-Latn":"Chhapa hua jod 134, chalta jod 134: dono barabar."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","134"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["good","good","good","good"]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope, blue","30"],["7","Hooks","80"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"134","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Page 1 begins with its heading. It is left out.","hi-Latn":"Page 1 apni heading se shuru hota hai. Ise chhod dete hain."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"0","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 12 pieces in carton 5.","hi-Latn":"Nayi row: 12 pieces, carton 5 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"12","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 12 pieces, in the same carton 5.","hi-Latn":"Nayi row: 12 pieces, usi carton 5 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],[null,null,null],[null,null,null]],"tones":[[null,null,null],["good","good","good"],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"24","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 30 pieces in carton 6.","hi-Latn":"Nayi row: 30 pieces, carton 6 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope,","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"Printed sum 54, running sum 54: they agree.","hi-Latn":"Chhapa hua jod 54, chalta jod 54: dono barabar."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["good","good","good","good"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope,","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"Page 2 begins with its heading. It is left out.","hi-Latn":"Page 2 apni heading se shuru hota hai. Ise chhod dete hain."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope,","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"No pieces: this is the rest of the last row, which stands on page 1.","hi-Latn":"Pieces nahi: ye pichhli row ka baaki hissa hai, jo page 1 par hai."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope, blue","30"],[null,null,null]],"tones":[[null,null,null],[null,null,null],["good","good","good"],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"54","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"A new row: 80 pieces in carton 7.","hi-Latn":"Nayi row: 80 pieces, carton 7 mein."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope, blue","30"],["7","Hooks","80"]],"tones":[[null,null,null],[null,null,null],[null,null,null],["good","good","good"]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"134","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"-","tone":"mute"}]},{"caption":{"en":"Printed sum 124, running sum 134: page 2 is doubtful.","hi-Latn":"Chhapa hua jod 124, chalta jod 134: page 2 par shaq hai."},"panels":[{"type":"cells","rows":[["p1","carton","goods","pieces"],["p1","5","Lamps","12"],["p1","\"","Shades","12"],["p1","6","Rope,","30"],["p1","","sum so far","54"],["p2","carton","goods","pieces"],["p2","","blue",""],["p2","7","Hooks","80"],["p2","","total","124"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["bad","bad","bad","bad"]],"colNames":["page","carton","goods","pieces"],"title":{"en":"Printed pages","hi-Latn":"Chhape hue pages"}},{"type":"cells","rows":[["5","Lamps","12"],["5","Shades","12"],["6","Rope, blue","30"],["7","Hooks","80"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["carton","goods","pieces"],"title":{"en":"One list","hi-Latn":"Ek list"}}],"readouts":[{"label":{"en":"Running sum","hi-Latn":"Chalta jod"},"value":"134","tone":"main"},{"label":{"en":"Doubtful pages","hi-Latn":"Shaq wale pages"},"value":"2","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A table runs over several pages. What must go on from one page to the next?",
+    "back": "The last goods row, because the next page may begin with the rest of it or with a ditto mark, and the running sum, because the printed \"carried forward\" checks that no row was lost."
+  },
+  "related": [
+    "fde-invoice-of-ninety-pages",
+    "fde-invoice-total-will-not-match",
+    "fde-one-bad-traveller-of-twelve"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do pages par cartons ki list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `pages`. Jis pehli row par rule 3 ya 4 lagta hai uske teeno cells bhare hain, aur uska carton na `\"` hai na `do`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of pages ≤ 20, 0 ≤ rows of a page ≤ 30`\n- `a pieces cell is empty or a whole number from 0 to 1000000 in digits`",
+      "statement_rules": {
+        "output_when_empty": "Maal ki rows na hon to rows khaali list hai; tab chhapa hua jod 0 hona chahiye.",
+        "no_answer": "Jis chhape hue jod ka pieces cell khaali hai wo sahi jod nahi hai, isliye uska page shaq wala hai."
+      },
+      "hints": [
+        "Thodi der pages ko bhool jao: jab page 2 ki pehli row aati hai tab page 1 se kya yaad hona chahiye?",
+        "Maal ki rows ki ek list aur ek chalta hua jod, dono pages ke loop se pehle bane hue, kaafi hain. List ka aakhri element hi \"pichhli maal ki row\" hai.",
+        "Rules diye hue kram mein dekho. Khaali pieces cell wali `total` row ko kisi row ka baaki hissa mat samajhna."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har row ko uska kind do, phir har maal ki row ke liye aage uska baaki hissa aur peeche uska carton dhoondho, aur har chhape hue jod ke liye shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari rows par ek hi pass, jisme maal ki rows ki list aur chalta hua jod ek page se doosre page tak chalte rehte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina pieces wali row taps ka baaki hissa hai. Washers ka carton cell khaali hai, isliye wo bhi carton 14 mein hain. Pieces 8 + 40 + 200 = 248 hain, par page 2 par 240 chhapa hai."
+            },
+            {
+              "explanation": "List 1: page 2 ka `and brass` ab bhi page 1 ke taps ka hai, aur saare chhape hue jod sahi hain. List 2: sirf wahi goods cell jo theek `total` hai chhapa hua jod hai, aur sirf wahi carton cell jo theek `carton` hai heading hai. Page 2 khaali hai, isliye page 3 ka `blue` tape ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Left mein do chhape hue pages ki rows hain jo ek ke baad ek padhi jaati hain. Right mein judi hui list badhti hai. Page 2 ki pehli row page 1 ki aakhri row ko poora karti hai, aur chhape hue jod chalte jod se milaye jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek table kai pages par chalti hai. Ek page se doosre page tak kya saath jaana chahiye?",
+        "back": "Pichhli maal ki row, kyunki agla page uske baaki hisse ya ditto mark se shuru ho sakta hai, aur chalta hua jod, kyunki chhapa hua \"carried forward\" batata hai ki koi row chhooti to nahi."
+      }
+    }
+  }
+}

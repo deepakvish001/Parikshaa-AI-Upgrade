@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-show-me-where-it-says",
+  "version": 1,
+  "title": "Show me where it says that",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "layout-text",
+      "provenance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, invoice layout and tests; the common practice of keeping the place of each extracted value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `labels` and `lines`. No label is there twice, also not in other capital letters.",
+  "output_format": "For every case one line of JSON: the dict you returned. Lines and columns are counted from 0.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines ≤ 60, a line has at most 100 characters`\n- `1 ≤ number of fields ≤ 8, 1 ≤ labels of a field ≤ 4`\n- `a label is 1 to 30 English letters, digits, dots and single spaces, with no space at its ends`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "fields",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without lines each field is None.",
+    "ties": "The first label cell that gives a value counts; below a label the leftmost cell that shares a column.",
+    "no_answer": "A field without a value anywhere is None."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-box-takes-a-label.py"
+      },
+      "expect": "WA",
+      "why": "Takes whatever stands next, so an empty order number becomes \"Date: 4 May 2026\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-number-in-the-row.py"
+      },
+      "expect": "WA",
+      "why": "Counts cells instead of comparing columns, so one empty box in the row below shifts every value after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-label.py"
+      },
+      "expect": "WA",
+      "why": "Gives up when the first label cell has an empty box, although the same field is filled in further down."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"labels\": {\"invoice_no\": [\"Invoice No\", \"Inv. No.\"], \"date\": [\"Date\"], \"total\": [\"Total\", \"Amount Due\"]}, \"lines\": [\"Luma Lighting Co.\", \"INVOICE NO: LX-20   Date :   4 May 2026\", \"\", \"Goods         Amount Due\", \"40 lamps        1,240.00\"]}\n",
+          "expected": "{\"date\": {\"end\": 39, \"line\": 1, \"start\": 29, \"value\": \"4 May 2026\"}, \"invoice_no\": {\"end\": 17, \"line\": 1, \"start\": 12, \"value\": \"LX-20\"}, \"total\": {\"end\": 24, \"line\": 4, \"start\": 16, \"value\": \"1,240.00\"}}\n",
+          "explanation": "The invoice number stands in the cell of its label, the date in the next cell. `Amount Due` has no colon, so its value stands below it, in the cell that shares columns with it."
+        },
+        {
+          "input": "2\n{\"labels\": {\"date\": [\"Date\"], \"port\": [\"Port\"]}, \"lines\": [\"Date of arrival: 9 May\", \"Date    Port\", \"        Mundra\", \"date:   2 May\"]}\n{\"labels\": {\"order_no\": [\"PO No\"], \"date\": [\"Date\"]}, \"lines\": [\"PO No:    Date: 4 May\"]}\n",
+          "expected": "{\"date\": {\"end\": 13, \"line\": 3, \"start\": 8, \"value\": \"2 May\"}, \"port\": {\"end\": 14, \"line\": 2, \"start\": 8, \"value\": \"Mundra\"}}\n{\"date\": {\"end\": 21, \"line\": 0, \"start\": 16, \"value\": \"4 May\"}, \"order_no\": null}\n",
+          "explanation": "Page 1: line 0 is no label cell for `Date`. In line 1 the box below the date is empty, because `Mundra` stands under the port. The third place gives the date. Page 2: the order number is empty, because the next cell is the label cell of the date."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"labels\": {\"total\": [\"Total\"]}, \"lines\": []}\n",
+          "note": "an empty page"
+        },
+        {
+          "input": "1\n{\"labels\": {\"total\": [\"Total\"]}, \"lines\": [\"Total:\"]}\n",
+          "note": "the label and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"labels\": {\"port\": [\"Port\"]}, \"lines\": [\"    Port\", \"Mumba\", \"Port: Kandla\"]}\n{\"labels\": {\"port\": [\"Port\"]}, \"lines\": [\"    Port\", \"Goa \", \"Port: Kandla\"]}\n",
+          "note": "one common column is enough, touching is not"
+        },
+        {
+          "input": "2\n{\"labels\": {\"port\": [\"Port\"]}, \"lines\": [\"Port\", \"   Goa\"]}\n{\"labels\": {\"port\": [\"Port\"]}, \"lines\": [\"Port\", \"    Goa\"]}\n",
+          "note": "on the right side: the last column and one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"labels\": {\"port\": [\"Port of loading\"]}, \"lines\": [\"  Port of loading\", \"Goa   Kochi\", \"x\"]}\n",
+          "note": "two cells below the label: the leftmost"
+        },
+        {
+          "input": "1\n{\"labels\": {\"date\": [\"Date\"], \"due\": [\"Date Due\"]}, \"lines\": [\"Date Due: 9 May at 10:30\", \"Date : 2 May\"]}\n",
+          "note": "a label that begins like another one, and a value with colons in it"
+        },
+        {
+          "input": "1\n{\"labels\": {\"total\": [\"Total\"]}, \"lines\": [\"Total  : 400\", \" 380\"]}\n",
+          "note": "two spaces before the colon: two cells, and the label stands alone"
+        },
+        {
+          "input": "1\n{\"labels\": {\"date\": [\"Date\"], \"port\": [\"Port\"]}, \"lines\": [\"Date\", \"Port\", \"Goa\", \"DATE: 1 May\"]}\n",
+          "note": "below the label stands another label"
+        },
+        {
+          "input": "1\n{\"labels\": {\"buyer\": [\"Buyer\"], \"total\": [\"Total\"]}, \"lines\": [\"श्री गणेश ट्रेडर्स   Buyer:   Müller & Söhne   Total\", \"                                             99.50\"]}\n",
+          "note": "text that is not English next to the fields"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "boxes"
+        ],
+        [
+          3,
+          40,
+          8,
+          "empty"
+        ],
+        [
+          4,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          12,
+          "boxes"
+        ],
+        [
+          6,
+          60,
+          12,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "boxes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "empty"
+        ],
+        [
+          22,
+          100,
+          30,
+          "boxes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut every line into cells once and keep start and end with each. A pattern like \"words with single spaces between\" does it.",
+    "A small helper that says \"is this cell a label cell, and where does the text after the colon begin?\" is used in all three rules.",
+    "Two pieces share a column when each begins before the other ends. For rule 1 the start of the value is the start of the cell plus what stands before the value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · c · g) per case",
+      "space": "O(c)",
+      "summary": "Mark each column of a line that belongs to a cell, read the cells off, and for each field try every cell of the page as its label."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c · f) per case, c cells and f labels",
+      "space": "O(c)",
+      "summary": "Cut all lines into cells with their columns, ask a helper which field a cell labels, and let the first label cell that yields a value win."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why keep the line and the columns of each value that you take from a document?",
+    "back": "A person can check it with one look, and a value that has no place in the text was made up. Take the value from the text at that place, never typed anew."
+  },
+  "related": [
+    "fde-nineteen-papers-one-scan",
+    "fde-three-papers-three-weights",
+    "fde-nobody-said-the-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dikhao kahan likha hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `labels` aur `lines`. Koi label do baar nahi aata, alag capital letters mein bhi nahi.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict. Lines aur columns 0 se gine jaate hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines ≤ 60, a line has at most 100 characters`\n- `1 ≤ number of fields ≤ 8, 1 ≤ labels of a field ≤ 4`\n- `a label is 1 to 30 English letters, digits, dots and single spaces, with no space at its ends`",
+      "statement_rules": {
+        "output_when_empty": "Lines na hon to har field None hai.",
+        "ties": "Pehla label cell jo value de wahi gina jaata hai; label ke neeche common column wala sabse left cell.",
+        "no_answer": "Jis field ki value kahin nahi mili wo None hai."
+      },
+      "hints": [
+        "Har line ko ek baar cells mein kaato aur har cell ke saath uska start aur end rakho. \"Shabd jinke beech ek hi space ho\" wala pattern ye kar deta hai.",
+        "Ek chhota helper jo bataye \"ye cell label cell hai kya, aur colon ke baad ka text kahan se shuru hota hai?\" teeno rules mein kaam aata hai.",
+        "Do tukdon ka column common tab hota hai jab dono doosre ke khatam hone se pehle shuru hon. Rule 1 mein value ka start cell ka start hai, plus jo value se pehle likha hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ke har us column par nishaan lagao jo cell ka hai, cells wahan se padho, aur har field ke liye page ke har cell ko label maan kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari lines ko columns ke saath cells mein kaato, helper se poocho ki cell kis field ka label hai, aur jo label cell pehle value de wahi jeete."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Invoice number apne label ke hi cell mein hai, date agle cell mein. `Amount Due` mein colon nahi hai, isliye uski value neeche hai, us cell mein jiske columns uske saath common hain."
+            },
+            {
+              "explanation": "Page 1: line 0 `Date` ka label cell nahi hai. Line 1 mein date ke neeche ka khaana khaali hai, kyunki `Mundra` port ke neeche hai. Teesri jagah date deti hai. Page 2: order number khaali hai, kyunki agla cell date ka label cell hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Document se nikali har value ki line aur columns kyun rakhein?",
+        "back": "Insaan use ek nazar mein jaanch sakta hai, aur jis value ki text mein jagah hi nahi wo banayi hui hai. Value usi jagah ke text se lo, naye sire se mat likho."
+      }
+    }
+  }
+}

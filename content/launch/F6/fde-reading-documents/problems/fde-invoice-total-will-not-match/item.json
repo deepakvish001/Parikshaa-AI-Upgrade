@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-invoice-total-will-not-match",
+  "version": 1,
+  "title": "The invoice whose total will not match",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "llm",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "cross-check",
+      "single-fault-diagnosis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, customer, invoice and tests; the common practice of checking read numbers against each other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f6",
+      "module": "Reading their documents",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: an invoice.",
+  "output_format": "For every case one line of JSON: `ok` and `fixes`, sorted by line, then by field.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 40`\n- `1 ≤ qty ≤ 10^5, 1 ≤ price ≤ 10^7, 1 ≤ amount ≤ 10^12`\n- `0 ≤ subtotal, freight, discount, total ≤ 10^14`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "total",
+      "type": "int64",
+      "min": 0,
+      "max": 100000000000000,
+      "note": "cents"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An invoice always has at least one line.",
+    "multiple_answers": "All fixes are given, in any order.",
+    "no_answer": "When no single digit repairs the invoice, ok is False and fixes is empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-value-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the digit test, so it offers a freight of 40 for a freight of 140, which the reader could never have mixed up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-its-own-line.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a value that repairs its own rule without checking the rest, so it offers an amount that breaks the subtotal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-bottom-is-suspect.py"
+      },
+      "expect": "WA",
+      "why": "Trusts quantities and prices and repairs only amounts and the four numbers at the bottom."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-fix-is-the-fix.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first repair that works, so the clerk never hears that the freight could be the bad number too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"lines\": [{\"qty\": 40, \"price\": 250, \"amount\": 70000}, {\"qty\": 12, \"price\": 175, \"amount\": 2100}], \"subtotal\": 12100, \"freight\": 900, \"discount\": 0, \"total\": 13000}\n{\"lines\": [{\"qty\": 2, \"price\": 500, \"amount\": 1000}], \"subtotal\": 1000, \"freight\": 140, \"discount\": 40, \"total\": 1100}\n",
+          "expected": "{\"fixes\": [{\"field\": \"amount\", \"line\": 1, \"value\": 10000}], \"ok\": false}\n{\"fixes\": [], \"ok\": true}\n",
+          "explanation": "Invoice 1: 40 times 250 is 10000, one digit away from 70000, and then the subtotal is right as well. Invoice 2 adds up."
+        },
+        {
+          "input": "2\n{\"lines\": [{\"qty\": 3, \"price\": 400, \"amount\": 1200}], \"subtotal\": 1200, \"freight\": 300, \"discount\": 0, \"total\": 1400}\n{\"lines\": [{\"qty\": 5, \"price\": 30, \"amount\": 130}, {\"qty\": 1, \"price\": 90, \"amount\": 90}], \"subtotal\": 220, \"freight\": 0, \"discount\": 0, \"total\": 220}\n",
+          "expected": "{\"fixes\": [{\"field\": \"freight\", \"line\": 0, \"value\": 200}, {\"field\": \"total\", \"line\": 0, \"value\": 1500}], \"ok\": false}\n{\"fixes\": [], \"ok\": false}\n",
+          "explanation": "Invoice 1 has two fixes. A discount of 100 would add up too, but `0` cannot turn into `100`. Invoice 2: an amount of 150 is right in its line but breaks the subtotal, so more than one digit is wrong."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 1, \"price\": 1, \"amount\": 1}], \"subtotal\": 1, \"freight\": 0, \"discount\": 0, \"total\": 1}\n",
+          "note": "one line that adds up"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 1, \"price\": 1, \"amount\": 1}], \"subtotal\": 1, \"freight\": 0, \"discount\": 0, \"total\": 7}\n",
+          "note": "a single digit is wrong in the smallest invoice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 1, \"price\": 1000, \"amount\": 1000}], \"subtotal\": 1000, \"freight\": 140, \"discount\": 0, \"total\": 1040}\n",
+          "note": "a leading digit must not become 0: freight 140 cannot be 40"
+        },
+        {
+          "input": "2\n{\"lines\": [{\"qty\": 10, \"price\": 7, \"amount\": 63}], \"subtotal\": 63, \"freight\": 0, \"discount\": 0, \"total\": 63}\n{\"lines\": [{\"qty\": 1, \"price\": 1299, \"amount\": 1299}], \"subtotal\": 1299, \"freight\": 0, \"discount\": 0, \"total\": 1300}\n",
+          "note": "from 10 to 9 the count of digits changes, two digits off are too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 17, \"price\": 250, \"amount\": 3000}, {\"qty\": 2, \"price\": 99, \"amount\": 198}], \"subtotal\": 3198, \"freight\": 50, \"discount\": 8, \"total\": 3240}\n",
+          "note": "the quantity is wrong, and only the quantity"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 6, \"price\": 185, \"amount\": 810}], \"subtotal\": 810, \"freight\": 0, \"discount\": 0, \"total\": 810}\n",
+          "note": "the price is wrong"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 6, \"price\": 100, \"amount\": 600}, {\"qty\": 1, \"price\": 40, \"amount\": 40}], \"subtotal\": 840, \"freight\": 20, \"discount\": 10, \"total\": 650}\n",
+          "note": "the subtotal is wrong: two rules break, one digit repairs both"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 2, \"price\": 1000, \"amount\": 2000}], \"subtotal\": 2000, \"freight\": 500, \"discount\": 300, \"total\": 2100}\n",
+          "note": "freight, discount and total are all possible"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 2, \"price\": 3, \"amount\": 8}, {\"qty\": 4, \"price\": 4, \"amount\": 8}], \"subtotal\": 16, \"freight\": 0, \"discount\": 0, \"total\": 16}\n",
+          "note": "two lines are wrong: no single digit repairs both"
+        },
+        {
+          "input": "1\n{\"lines\": [{\"qty\": 7, \"price\": 30, \"amount\": 200}], \"subtotal\": 200, \"freight\": 0, \"discount\": 0, \"total\": 200}\n",
+          "note": "the quantity does not divide the amount"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "round"
+        ],
+        [
+          3,
+          40,
+          2,
+          "round"
+        ],
+        [
+          4,
+          30,
+          3,
+          "two"
+        ],
+        [
+          5,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          20,
+          3,
+          "big"
+        ],
+        [
+          7,
+          40,
+          1,
+          "round"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          40,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          3,
+          "round"
+        ],
+        [
+          22,
+          100,
+          1,
+          "round"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you knew that only the `total` can be wrong, what would its value have to be? Ask the same about every other number.",
+    "Each number has only one value worth trying, the one that its own rule asks for. Two tests remain: is it one digit away, and does the whole invoice add up with it?",
+    "Put the value in, run the full check, and put the old value back. The full check catches a repair that is right in its line but breaks the subtotal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l^2 · d) per case",
+      "space": "O(l)",
+      "summary": "Try every other digit at every place of every number and run the full check each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l^2) per case, l lines",
+      "space": "O(l)",
+      "summary": "Work out for every number the one value that its rule asks for, keep it if it is one digit away, and test the whole invoice with it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An invoice was read by a machine and does not add up. How do you find the misread number without a person?",
+    "back": "Its numbers check each other. For each number ask which value its rule wants, keep it only if the reader could have mixed the two up, and test the whole invoice with it. One fix: propose it. Several or none: a person looks."
+  },
+  "related": [
+    "fde-cartons-over-two-pages",
+    "fde-ninety-eight-percent-sure",
+    "fde-ledger-page-that-disagrees"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Invoice jiska total nahi milta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: ek invoice.",
+      "output_format": "Har case ke liye JSON ki ek line: `ok` aur `fixes`, pehle line se, phir field se sort kiye hue.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of lines ≤ 40`\n- `1 ≤ qty ≤ 10^5, 1 ≤ price ≤ 10^7, 1 ≤ amount ≤ 10^12`\n- `0 ≤ subtotal, freight, discount, total ≤ 10^14`",
+      "statement_rules": {
+        "output_when_empty": "Invoice mein kam se kam ek line hamesha hoti hai.",
+        "multiple_answers": "Saare fixes dene hain, kisi bhi kram mein.",
+        "no_answer": "Jab koi ek digit invoice ko theek na kar sake, ok False hai aur fixes khaali."
+      },
+      "hints": [
+        "Agar pata ho ki sirf `total` galat ho sakta hai, to uski value kya honi chahiye? Yahi har doosre number ke liye poocho.",
+        "Har number ke liye ek hi value try karne layak hai, jo uska apna rule maangta hai. Do jaanch bachti hain: kya wo ek digit door hai, aur kya us se poore invoice ka hisaab milta hai?",
+        "Value daalo, poori jaanch chalao, aur purani value wapas rakho. Poori jaanch us repair ko pakadti hai jo apni line mein sahi hai par subtotal bigaad deti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har number ki har jagah par har doosra digit rakh kar dekho aur har baar poori jaanch chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har number ke liye wo ek value nikalo jo uska rule maangta hai, ek digit door ho to rakho, aur us ke saath poore invoice ko jaancho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Invoice 1: 40 guna 250 hai 10000, jo 70000 se ek digit door hai, aur tab subtotal bhi sahi hai. Invoice 2 ka hisaab milta hai."
+            },
+            {
+              "explanation": "Invoice 1 ke do fixes hain. 100 ka discount bhi hisaab mila deta, par `0` badal kar `100` nahi ho sakta. Invoice 2: amount 150 apni line mein sahi hai par subtotal bigaad deta hai, isliye ek se zyada digit galat hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Machine ne invoice padha aur hisaab nahi milta. Insaan ke bina galat padha number kaise milega?",
+        "back": "Uske numbers ek doosre ko jaanchte hain. Har number ke liye poocho ki uska rule kaunsi value chahta hai, use tabhi rakho jab padhne wala dono mein confuse ho sakta ho, aur poore invoice ko us ke saath jaancho. Ek fix: suggest karo. Kai ya koi nahi: insaan dekhe."
+      }
+    }
+  }
+}
