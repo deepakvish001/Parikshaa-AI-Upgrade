@@ -1,7 +1,9 @@
-The locksmith guild has a round lock with `n` pin holes in a circle, numbered `0` to `n - 1`. Hole `i` can take a tooth of height at most `b_i`. There is also a round key with `n` teeth in a circle. Tooth `j` has height `a_j`.
+Find the least work needed to file a round key so it fits a round lock, over all turns.
 
-The key can be put in after turning it by `r` steps, `0 ≤ r < n`. Then tooth `(i + r) mod n` sits over hole `i`. A tooth that is taller than its hole must be filed down to fit, and filing off one unit of height costs one unit of work. A tooth shorter than its hole needs nothing.
+- The lock has `n` holes in a circle, numbered `0` to `n - 1`. Hole `i` takes a tooth of height at most `b_i`.
+- The key has `n` teeth in a circle. Tooth `j` has height `a_j`.
+- Turned by `r` steps (`0 ≤ r < n`), tooth `(i + r) mod n` sits over hole `i`.
+- A tooth taller than its hole must be filed down, one unit of height costing one unit of work. A shorter tooth needs nothing.
+- Each turn starts from the unfiled key.
 
-**Find the least total work over all turns `r`, the smallest turn that needs that work, and the number of turns that need it.** Each turn is judged on its own, starting from the unfiled key.
-
-Write the function `bestTurn(n, a, b)` (in Python and C: `best_turn`) that returns these three numbers.
+Write the function `bestTurn(n, a, b)` (in Python and C: `best_turn`). **Return the least total work over all `r`, the smallest turn needing it, and the number of turns needing it.**
