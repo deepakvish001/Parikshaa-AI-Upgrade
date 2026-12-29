@@ -1,14 +1,16 @@
-An auto union guesses fares with a rule: `fare = x · w + b`. Here `x` holds `d` numbers of a ride (distance, waiting time and so on), `w` holds one price for each of them, and `b` is the fixed part that every ride pays.
+Return the loss of a weighted linear model with an L2 penalty, and its derivatives for `b` and `w`.
 
-Some old bills are hard to read, so ride $i$ has a trust $s_i \ge 0$. A ride with trust 0 is not used at all. The loss of a guess is
+A fare is guessed as `fare = x · w + b`, where `x` holds `d` numbers of a ride. Ride $i$ has trust $s_i \ge 0$; 0 means unused. The loss is
 
 $$L(w, b) = \frac{\sum_i s_i \,(x_i \cdot w + b - y_i)^2}{\sum_i s_i} + \lambda \sum_k w_k^2$$
 
-The second part keeps the prices small. The fixed part `b` is **not** in it. If all trusts are 0, the first part is 0.
+`b` is **not** in the penalty. If all trusts are 0, the first part is 0.
 
-**Write `loss_and_pull(X, y, s, w, b, lam)`.** Return three things: the loss, the derivative $\partial L / \partial b$, and the array of the `d` derivatives $\partial L / \partial w_k$.
+**Write `loss_and_pull(X, y, s, w, b, lam)`.**
 
-- `X` has shape `(n, d)`, `s` has shape `(n,)` and `w` has shape `(d,)`; `b` and `lam` are plain floats.
-- `y` comes as a column of shape `(n, 1)`, just as it was read from the sheet.
+**Return three things:** the loss, $\partial L / \partial b$, and the array of the `d` derivatives $\partial L / \partial w_k$.
 
-Do not change the inputs. The program around your function calls it once for each of up to 1000 guesses `(w, b)` on the same rides, and prints the results.
+- `X` is `(n, d)`, `s` `(n,)`, `w` `(d,)`; `b` and `lam` are floats.
+- `y` is a column of shape `(n, 1)`.
+
+Do not change the inputs. The surrounding program calls it for up to 1000 guesses `(w, b)` on the same rides and prints the results.
