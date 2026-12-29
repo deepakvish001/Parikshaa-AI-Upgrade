@@ -37,6 +37,8 @@ export interface HireCompany {
   /** This month, in millionths of a dollar. */
   readonly modelCostMicroUsd: number;
   readonly verification: Verification | null;
+  /** As the company says it. `address`: of its careers page, null until it has one of its own. */
+  readonly place: { readonly city: string; readonly people: number | null; readonly address: string | null };
 }
 
 export interface OperatorJob {
@@ -87,6 +89,7 @@ export const operatorHire = (client: ConsoleClient) => ({
   companies: async () => (await client.request<{ companies: HireCompany[] }>(at("companies"))).companies,
   verify: (publicId: string, seen: Verification) => client.request<HireCompany>(at("companies", publicId, "verify"), post(seen)),
   unverify: (publicId: string, reason: string) => client.request<HireCompany>(at("companies", publicId, "unverify"), post({ reason })),
+  readdress: (publicId: string, address: string, reason: string) => client.request<{ address: string }>(at("companies", publicId, "address"), post({ address, reason })),
   held: async () => (await client.request<{ jobs: OperatorJob[] }>(at("held"))).jobs,
   decideHeld: (job: OperatorJob, open: boolean, reason: string) => client.request<OperatorJob>(at("held", job.company.publicId, job.id), post({ open, reason })),
   reports: async () => (await client.request<{ jobs: ReportedJob[] }>(at("reports"))).jobs,

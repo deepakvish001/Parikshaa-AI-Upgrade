@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type LucideIcon } from "lucide-react";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -123,6 +123,7 @@ export function Ask({
   go,
   danger = true,
   whole = true,
+  start,
   pending,
   error,
   onGo,
@@ -138,6 +139,8 @@ export function Ask({
   danger?: boolean;
   /** What else the dialog asks is filled in. */
   whole?: boolean;
+  /** The dialog's own first field, where it has one: writing begins there. */
+  start?: RefObject<HTMLInputElement | null>;
   pending: boolean;
   error: unknown;
   onGo: (reason: string) => void;
@@ -149,7 +152,7 @@ export function Ask({
   const id = useId();
   const ready = whole && (why === undefined || reason.trim().length >= MIN_WHY) && (word === undefined || typed.trim().toLowerCase() === word.is.trim().toLowerCase());
   return (
-    <Dialog label={title} className="oh-dlg" onClose={onClose} {...(why === undefined && word === undefined ? {} : { initialFocus: first })}>
+    <Dialog label={title} className="oh-dlg" onClose={onClose} {...(why === undefined && word === undefined ? {} : { initialFocus: start ?? first })}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

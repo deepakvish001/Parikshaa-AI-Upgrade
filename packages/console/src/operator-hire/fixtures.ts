@@ -20,8 +20,9 @@ export const tarang: HireCompany = {
   hired: 5,
   modelCostMicroUsd: 12_340_000,
   verification: { website: "https://tarang.example", workEmailMatches: true, registration: "29ABCDE1234F1Z5", linkedin: null, spokeToOwner: false, note: "Found on the GST site." },
+  place: { city: "Bengaluru", people: 120, address: "tarang" },
 };
-export const saaras: HireCompany = { ...tarang, publicId: "PKC-SAARAS", name: "Saaras Logistics", verified: null, verification: null, openJobs: 1, heldJobs: 1, applications30d: 12, tests30d: 0, inTests: 0, inAiInterviews: 0, plan: { mode: "prepaid", pricePaise: 4000, testsLeft: 0 }, aiCapMicroUsd: null, hired: 0, modelCostMicroUsd: 0 };
+export const saaras: HireCompany = { ...tarang, publicId: "PKC-SAARAS", name: "Saaras Logistics", verified: null, verification: null, place: { city: "", people: null, address: null }, openJobs: 1, heldJobs: 1, applications30d: 12, tests30d: 0, inTests: 0, inAiInterviews: 0, plan: { mode: "prepaid", pricePaise: 4000, testsLeft: 0 }, aiCapMicroUsd: null, hired: 0, modelCostMicroUsd: 0 };
 export const kohra: HireCompany = { ...tarang, publicId: "PKC-KOHRA2", name: "Kohra Cloud", suspended: { at: "2026-12-20T06:00:00.000Z", reason: "Tests not paid for" }, openJobs: 0, applications30d: 0, tests30d: 0, inTests: 0, inAiInterviews: 0, plan: { mode: "invoiced", pricePaise: 5000, testsLeft: null }, hired: 1 };
 
 export const held: OperatorJob = {

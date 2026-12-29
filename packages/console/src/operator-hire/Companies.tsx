@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, BadgeCheck, CircleCheck, CircleDashed, Pause, Play, Plus, Search } from "lucide-react";
 import { useToast } from "@parikshaa/brand/ui";
 import type { ConsoleClient } from "../api.ts";
+import { careersUrl } from "../hire/hire-links.ts";
 import { operatorHire, type HireCompany, type Verification } from "./api.ts";
-import { Ask, Box, day, dollars, Head, Loaded, Mono, None, Nums, Tag, Trouble } from "./kit.tsx";
+import { Ask, Box, day, dollars, Head, Loaded, Mono, None, Nums, plural, Tag, Trouble } from "./kit.tsx";
 
 /** Companies that hire: those to be looked at first, and one company with "Is it real?" (B40). */
 
@@ -42,15 +43,15 @@ export function Companies({ client, open, onOpen }: { client: ConsoleClient; ope
         const one = open === null ? undefined : all.find((c) => c.publicId === open);
         if (one !== undefined) return <Company key={one.publicId} client={client} company={one} onBack={() => onOpen(null)} />;
         const q = find.trim().toLowerCase();
-        const rows = all.filter((c) => (show === "all" || (show === "check" ? toCheck(c) : c.suspended !== null)) && (q === "" || c.name.toLowerCase().includes(q) || c.publicId.toLowerCase().includes(q)));
+        const rows = all.filter((c) => (show === "all" || (show === "check" ? toCheck(c) : c.suspended !== null)) && (q === "" || c.name.toLowerCase().includes(q) || c.publicId.toLowerCase().includes(q) || c.place.city.toLowerCase().includes(q)));
         return (
           <>
             <Head title="Hiring companies" />
             <div className="oh-tools">
               <label className="oh-find">
                 <Search aria-hidden="true" />
-                <span className="visually-hidden">Company or Company ID</span>
-                <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Company or Company ID" autoComplete="off" />
+                <span className="visually-hidden">Company, Company ID or city</span>
+                <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Company, Company ID or city" autoComplete="off" />
               </label>
               <div className="oh-seg" role="group" aria-label="Which">
                 {SHOW.map(([id, label]) => (
@@ -86,7 +87,7 @@ export function Companies({ client, open, onOpen }: { client: ConsoleClient; ope
                               <button type="button" className="crumb oh-nm" id={`oh-c-${c.publicId}`} onClick={() => onOpen(c.publicId)}>
                                 {c.name}
                               </button>
-                              <span className="oh-mut">{c.publicId}</span>
+                              <span className="oh-mut">{c.place.city === "" ? c.publicId : `${c.publicId}, ${c.place.city}`}</span>
                             </span>
                           </span>
                         </td>
@@ -116,7 +117,7 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
   const toast = useToast();
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
-  const [asking, setAsking] = useState<"pause" | "unverify" | "tests" | null>(null);
+  const [asking, setAsking] = useState<"pause" | "unverify" | "tests" | "address" | null>(null);
   const done = async (message: string) => {
     await Promise.all([queryClient.invalidateQueries({ queryKey: ["oh"] }), queryClient.invalidateQueries({ queryKey: ["operator-companies"] })]);
     setAsking(null);
@@ -124,6 +125,9 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
   };
   const api = operatorHire(client);
   const pause = useMutation({ mutationFn: (reason: string) => client.suspendOrg(c.publicId, reason), onSuccess: () => done(`${c.name} is paused`) });
+  const field = useRef<HTMLInputElement>(null);
+  const [address, setAddress] = useState("");
+  const move = useMutation({ mutationFn: (reason: string) => api.readdress(c.publicId, address.trim(), reason), onSuccess: (now) => done(`The careers page is at ${now.address} now`) });
   const [tests, setTests] = useState("100");
   const wanted = Number(tests);
   const add = useMutation({ mutationFn: (note: string) => client.grantOrgCredits(c.publicId, wanted, note), onSuccess: () => done(`${c.name} has ${wanted.toLocaleString("en-IN")} more tests`) });
@@ -134,6 +138,8 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
     pause.reset();
     unverify.reset();
     add.reset();
+    move.reset();
+    setAddress("");
   };
   return (
     <>
@@ -149,7 +155,7 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
           <h2 ref={title} tabIndex={-1}>
             {c.name}
           </h2>
-          <p>{c.publicId}</p>
+          <p>{[c.publicId, c.place.city, c.place.people === null ? "" : `about ${plural(c.place.people, "person", "people")}`].filter((x) => x !== "").join(", ")}</p>
         </div>
         <StateTag company={c} />
         {c.suspended === null ? (
@@ -199,6 +205,26 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
           <Fact name="In a test or an AI interview now">{c.inTests + c.inAiInterviews}</Fact>
         </ul>
       </Box>
+      <Box
+        title="Careers page"
+        {...(c.verified === null
+          ? {}
+          : {
+              right: (
+                <button type="button" className="secondary" onClick={() => setAsking("address")}>
+                  Change it
+                </button>
+              ),
+            })}
+      >
+        <p className="oh-line">
+          <a href={careersUrl(c.place.address ?? c.publicId)} target="_blank" rel="noreferrer">
+            {careersUrl(c.place.address ?? c.publicId).replace(/^https?:\/\//, "")}
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
+        {c.place.address === null ? <p className="oh-line oh-mut">{c.verified === null ? "It opens by their Company ID. They can have an address of their own once they are checked: a name nobody has checked could be someone else's." : "They have not picked an address of their own, so it opens by their Company ID."}</p> : null}
+      </Box>
       {c.verified === null ? <IsItReal client={client} company={c} onDone={() => done(`${c.name} is checked. They can hire without the limits now.`)} /> : <Checked company={c} at={c.verified.at} onTakeBack={() => setAsking("unverify")} />}
       {asking === "pause" ? (
         <Ask title={`Pause ${c.name}?`} why="Why (the owner is told)" go="Pause" pending={pause.isPending} error={pause.error} onGo={(reason) => pause.mutate(reason)} onClose={close}>
@@ -206,12 +232,21 @@ function Company({ client, company: c, onBack }: { client: ConsoleClient; compan
         </Ask>
       ) : null}
       {asking === "tests" ? (
-        <Ask title={`Add tests for ${c.name}`} why="What they are for (it is on their account)" go="Add them" pending={add.isPending} danger={false} whole={wanted >= 1 && wanted <= 100_000 && Number.isInteger(wanted)} error={add.error} onGo={(note) => add.mutate(note)} onClose={close}>
+        <Ask title={`Add tests for ${c.name}`} start={field} why="What they are for (it is on their account)" go="Add them" pending={add.isPending} danger={false} whole={wanted >= 1 && wanted <= 100_000 && Number.isInteger(wanted)} error={add.error} onGo={(note) => add.mutate(note)} onClose={close}>
           <label className="oh-f">
             <span>How many tests</span>
-            <input type="number" min={1} max={100000} step={1} value={tests} onChange={(e) => setTests(e.target.value)} />
+            <input ref={field} type="number" min={1} max={100000} step={1} value={tests} onChange={(e) => setTests(e.target.value)} />
           </label>
           <p>They are given without payment.</p>
+        </Ask>
+      ) : null}
+      {asking === "address" ? (
+        <Ask title={`Change the careers address of ${c.name}`} start={field} why="Why, for the audit log" go="Change it" pending={move.isPending} danger={false} whole={address.trim() !== "" && address.trim().toLowerCase() !== c.place.address} error={move.error} onGo={(reason) => move.mutate(reason)} onClose={close}>
+          <label className="oh-f">
+            <span>New name, after {careersUrl("").replace(/^https?:\/\//, "")}</span>
+            <input ref={field} value={address} onChange={(e) => setAddress(e.target.value)} maxLength={100} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+          </label>
+          <p>{c.place.address === null ? "Their Company ID keeps opening the same page." : `"${c.place.address}" keeps opening the same company, and nobody else can have it.`}</p>
         </Ask>
       ) : null}
       {asking === "unverify" ? (

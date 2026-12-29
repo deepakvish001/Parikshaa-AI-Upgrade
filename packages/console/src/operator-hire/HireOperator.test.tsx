@@ -84,9 +84,9 @@ describe("hiring companies", () => {
     await user.click(screen.getByRole("button", { name: "To check" }));
     expect(screen.queryByRole("button", { name: "Tarang Systems" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "All" }));
-    await user.type(screen.getByLabelText("Company or Company ID"), "pkc-tar");
+    await user.type(screen.getByLabelText("Company, Company ID or city"), "pkc-tar");
     expect(screen.getAllByRole("row")).toHaveLength(2);
-    await user.type(screen.getByLabelText("Company or Company ID"), "zzz");
+    await user.type(screen.getByLabelText("Company, Company ID or city"), "zzz");
     expect(screen.getByText("No company here.")).toBeInTheDocument();
   });
 
@@ -149,6 +149,7 @@ describe("hiring companies", () => {
     await user.click(within(plan).getByRole("button", { name: "Add tests" }));
     const dialog = screen.getByRole("dialog", { name: "Add tests for Tarang Systems" });
     const go = within(dialog).getByRole("button", { name: "Add them" });
+    expect(within(dialog).getByLabelText("How many tests")).toHaveFocus();
     await user.type(within(dialog).getByLabelText("What they are for (it is on their account)"), "Paid by bank transfer");
     await user.clear(within(dialog).getByLabelText("How many tests"));
     expect(go).toBeDisabled();
@@ -161,6 +162,48 @@ describe("hiring companies", () => {
     await user.click(screen.getByRole("button", { name: "Kohra Cloud" }));
     // Nothing is added to a plan that is invoiced.
     expect(screen.queryByRole("button", { name: "Add tests" })).toBeNull();
+  });
+
+  it("shows the careers address, and changes it for a reason; the old one is said to stay theirs", async () => {
+    let now = tarang;
+    let refuse = true;
+    const { user, posts } = await open("Hiring companies", {
+      "GET /operator/hire/companies": () => ({ companies: [now, saaras] }),
+      "POST /operator/hire/companies/PKC-TARANG/address": () => {
+        if (refuse) return refused(422, "invalid", "Another company has this address");
+        now = { ...tarang, place: { ...tarang.place, address: "tarang-pay" } };
+        return { address: "tarang-pay" };
+      },
+    });
+    expect((await screen.findByRole("button", { name: "Tarang Systems" })).closest("tr")).toHaveTextContent("PKC-TARANG, Bengaluru");
+    await user.click(screen.getByRole("button", { name: "Tarang Systems" }));
+    expect(screen.getByText("PKC-TARANG, Bengaluru, about 120 people")).toBeInTheDocument();
+    const box = screen.getByRole("region", { name: "Careers page" });
+    expect(within(box).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/\/careers\/tarang$/));
+    await user.click(within(box).getByRole("button", { name: "Change it" }));
+    const dialog = screen.getByRole("dialog", { name: "Change the careers address of Tarang Systems" });
+    expect(dialog).toHaveTextContent('"tarang" keeps opening the same company, and nobody else can have it.');
+    const go = within(dialog).getByRole("button", { name: "Change it" });
+    expect(within(dialog).getByLabelText(/^New name, after/)).toHaveFocus();
+    await user.type(within(dialog).getByLabelText("Why, for the audit log"), "They changed their name");
+    const field = within(dialog).getByLabelText(/^New name, after/);
+    await user.type(field, "Tarang");
+    // The one it has already is no change.
+    expect(go).toBeDisabled();
+    await user.type(field, "-Pay ");
+    await axeClean(dialog);
+    await user.click(go);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Another company has this address");
+    refuse = false;
+    await user.click(go);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(posts().at(-1)).toEqual({ call: "POST /operator/hire/companies/PKC-TARANG/address", body: { address: "Tarang-Pay", reason: "They changed their name" } });
+    expect(within(screen.getByRole("region", { name: "Careers page" })).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/\/careers\/tarang-pay$/));
+    await user.click(screen.getByRole("button", { name: "Hiring companies" }));
+    await user.click(screen.getByRole("button", { name: "Saaras Logistics" }));
+    expect(screen.getByRole("region", { name: "Careers page" })).toHaveTextContent("They can have an address of their own once they are checked");
+    expect(within(screen.getByRole("region", { name: "Careers page" })).queryByRole("button")).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Careers page" })).getByRole("link")).toHaveAttribute("href", expect.stringMatching(/\/careers\/PKC-SAARAS$/));
   });
 
   it("pauses one, and opens a paused one again", async () => {

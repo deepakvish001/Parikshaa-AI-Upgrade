@@ -116,6 +116,10 @@ describe("the short careers address", () => {
     expect(await mine()).toBe("acme");
     expect((await change(staff["ops"]!, "acme-pay")).json()).toEqual({ address: "acme-pay" });
     expect(await mine()).toBe("acme-pay");
+    // As the operator's own page reads it.
+    await asOwner(`UPDATE organisations SET kind = 'company' WHERE id = 'acme'`);
+    const listed = (await call(staff["ops"]!, "GET", "/operator/hire/companies")).json().companies.find((c: { publicId: string }) => c.publicId === company["acme"]);
+    expect(listed.place).toEqual({ city: "", people: null, address: "acme-pay" });
     for (const at of ["acme", "acme-pay"]) expect((await careers(at)).json().company.publicId, at).toBe(company["acme"]);
     // Back to the first, which was always theirs.
     expect((await change(staff["ops"]!, "acme")).json()).toEqual({ address: "acme" });
