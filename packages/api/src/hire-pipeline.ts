@@ -50,7 +50,7 @@ export const MAX_TEXT = 2000;
 
 export interface HirePipelineOptions {
   readonly jobs: HireStore;
-  /** The jobs this actor sees (`Hire.jobs`). */
+  /** The jobs this actor sees (`Hire.titles`). */
   readonly list: (actor: Actor) => Promise<readonly { readonly id: string; readonly title: string }[]>;
   readonly pipeline: HirePipelineStore;
   readonly screenings: Pick<HireScreeningStore, "screening">;
@@ -246,7 +246,10 @@ export class HirePipeline {
   /** What waits for the company, over the jobs this actor sees. */
   async home(actor: Actor): Promise<HireHome> {
     this.#require(actor, "hire:review");
-    const [jobs, standings] = await Promise.all([this.#o.list(actor), this.#o.pipeline.standings(actor.orgId)]);
+    // A hiring manager's few jobs are counted alone; for everyone else, all of them, while their titles are read.
+    const manager = actor.kind === "user" && actor.role === "hiring_manager";
+    const listed = this.#o.list(actor);
+    const [jobs, standings] = await Promise.all([listed, manager ? listed.then((mine) => this.#o.pipeline.standings(actor.orgId, mine.map((j) => j.id))) : this.#o.pipeline.standings(actor.orgId)]);
     const found = jobs.flatMap((job) => {
       const asks = new Map<Ask, { n: number; most: number; roundId: string | null }>();
       const add = (ask: Ask, n: number, roundId: string | null) => {
@@ -276,11 +279,12 @@ export class HirePipeline {
     const jobs = await this.#o.list(actor);
     const { total, rows } = await this.#o.pipeline.inRounds(actor.orgId, jobs.map((j) => j.id), kinds, new Date(this.#now()));
     const placed = new Set(rows.map((r) => r.jobId));
-    const found = (await Promise.all(jobs.filter((j) => placed.has(j.id)).map((j) => this.#o.jobs.job(actor.orgId, j.id)))).filter((j) => j !== null);
+    const found = await this.#o.jobs.jobsNamed(actor.orgId, [...placed]);
+    const roundsOf = new Map(found.map((j) => [j.id, j.rounds]));
     return {
       total,
       jobs: found.map((j) => ({ id: j.id, title: j.title, location: j.location, rounds: j.rounds.filter((r) => kinds.includes(r.kind)).map((r) => ({ id: r.id, kind: r.kind, title: r.title, position: r.position, config: r.config })) })),
-      rows: rows.map((r) => ({ ...r, overall: overall(found.find((j) => j.id === r.jobId)?.rounds ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
+      rows: rows.map((r) => ({ ...r, overall: overall(roundsOf.get(r.jobId) ?? [], (round) => r.rounds[round]?.score, r.screening?.score ?? null) })),
     };
   }
 

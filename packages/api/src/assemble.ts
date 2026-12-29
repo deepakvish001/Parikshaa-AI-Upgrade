@@ -423,7 +423,7 @@ export function assemble(o: AssembleOptions): {
   const hireScreening = new HireScreening({ settled: (orgId, id) => hireIntegrity.heard(orgId, id), store: hireScreeningStore, applications: hireApplicationStore, jobs: hireStore, identity, exams: service, outbox: new OutboxStore(o.sql) });
   const hirePipeline = new HirePipeline({
     jobs: hireStore,
-    list: (actor) => hire.jobs(actor),
+    list: (actor) => hire.titles(actor),
     pipeline: hirePipelineStore,
     screenings: hireScreeningStore,
     identity,

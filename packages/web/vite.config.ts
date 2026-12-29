@@ -74,10 +74,10 @@ export default defineConfig(({ command }) => ({
               includeDependenciesRecursively: false,
             },
             // What Hire's pages and rooms share (src/hire/: the kit, client, words and forms), in one chunk of its own
-            // (`hire-*.js`) for the same reason: a new page or room then moves none of it. Nothing here imports a page.
+            // (`hire-*.js`) for the same reason: a new page or room then moves none of it. Nothing here imports a page, and ReportJob is the job page's alone.
             {
               name: "hire",
-              test: (id: string) => /packages[\\/]web[\\/]src[\\/]hire[\\/](?!Hire|Shell|SignIn)[\w-]+\.tsx?$/.test(id),
+              test: (id: string) => /packages[\\/]web[\\/]src[\\/]hire[\\/](?!Hire|Shell|SignIn|ReportJob)[\w-]+\.tsx?$/.test(id),
               includeDependenciesRecursively: false,
             },
           ],

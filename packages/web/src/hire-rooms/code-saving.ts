@@ -34,7 +34,7 @@ const keep = (id: string, written: Written | null): void => {
   }
 };
 
-export function useCodeSaving(client: RoomsClient, id: string, from: Written) {
+export function useCodeSaving(client: Pick<RoomsClient, "saveCode">, id: string, from: Written) {
   const [written, setWritten] = useState<Written>(() => unsent(id) ?? from);
   const [saving, setSaving] = useState<Saving>("saved");
   const latest = useRef(written);
