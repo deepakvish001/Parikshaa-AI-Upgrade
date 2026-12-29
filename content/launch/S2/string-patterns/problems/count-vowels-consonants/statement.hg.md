@@ -1,8 +1,4 @@
-Har Saturday raat Kaveri hostel ke ladke **Swar aur Vyanjan** naam ka word game khelte hain. Ek player ek word bolta hai, aur scorer use whiteboard par likhta hai, kabhi small letters me, kabhi capitals me, kabhi mila-jula, jaise `Idli` ya `SKY`. Team ko har **vowel** par points milte hain aur har **consonant** par points kat'te hain, isliye scorer ko dono ginne padte hain.
-
-Vowels hain `a`, `e`, `i`, `o` aur `u`, **small ya capital**. Baaki har letter consonant hai, aur isme **`y`** bhi aata hai: yahan `y` aur `Y` consonants hain.
-
-Tumhe `t` words milte hain. **Har word ke liye vowels ki ginti aur consonants ki ginti print karo.**
+Tumhe `t` words milte hain, small letters, capitals ya mix me, jaise `Idli` ya `SKY`. **Har word ke vowels ki ginti aur consonants ki ginti print karo.** Vowels `a`, `e`, `i`, `o` aur `u` hain, **small ya capital**. Baaki har letter consonant hai, **`y`** bhi: yahan `y` aur `Y` consonants hain.
 
 Do functions likho:
 

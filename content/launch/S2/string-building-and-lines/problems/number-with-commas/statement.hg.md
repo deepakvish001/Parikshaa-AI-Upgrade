@@ -1,8 +1,6 @@
-Meena didi Jaipur ki ek chhoti handicraft export shop ka hisaab rakhti hain. Shop doosre deshon ke kharidaron ko invoices bhejti hai, aur unhe har amount **international style** me chahiye: **right se gine gaye 3 digits** ke har group se pehle ek comma. To `1234567` likha jaata hai `1,234,567`, aur `1000` likha jaata hai `1,000`.
+Tumhe `t` amounts milte hain. **Har ek ko international style me print karo**: **right se ginte hue** har **3 digits** ke group se pehle comma. To `1234567` `1,234,567` likha jaata hai, aur `1000` `1,000`.
 
-Kuch amounts **negative** hain (wo paisa jo shop ko wapas dena hai). Negative amount apna minus sign aage rakhta hai, aur commas sirf digits ke beech jaate hain: `-1000` hai `-1,000`, kabhi `-,1000` ya `-,1,000` nahi. 1 se 3 digits wale numbers, aur `0`, me koi comma nahi lagta.
-
-Tumhe `t` amounts milte hain. **Har amount uske commas ke saath print karo.**
+**Negative** amount me minus sign aage rehta hai aur commas sirf digits ke beech aate hain: `-1000` `-1,000` hai, kabhi `-,1000` ya `-,1,000` nahi. 1 se 3 digit wale numbers aur `0` me koi comma nahi.
 
 Function `withCommas(x)` likho. Ise ek integer milta hai aur ye commas wala text lautata hai. Iske aas-paas ka program numbers padhta hai aur tumhara function jo lautaye wo print karta hai.
 

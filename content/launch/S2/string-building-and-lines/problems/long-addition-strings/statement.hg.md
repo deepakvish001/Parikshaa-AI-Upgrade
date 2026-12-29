@@ -1,8 +1,6 @@
-Pune Science Mela me Class 8 ek booth chalati hai jiska naam hai **The Big Number Counter**. Visitor lambi kaagaz ki pattiyon par do bahut bade numbers likhta hai, aur booth ka program unhe jodta hai. Kuch numbers me ek laakh digits hote hain, kisi bhi integer type ke liye bahut zyada, isliye program ko waise jodna hoga jaise humne school me seekha: **digit-dar-digit, right se, carry ke saath**.
+Class 8 ke booth par tumhe text me bahut bade numbers ke `t` pairs milte hain. **Har pair ka sum print karo.** Kuch me ek lakh digits hain, kisi bhi integer type se bahut zyada, to school ki tarah jodo: **digit by digit, right se, carry ke saath**.
 
-Visitors laparwah hain. Kabhi-kabhi wo number **zeros** se shuru karte hain, jaise `0099`. Jod **bina leading zeros ke** print hona chahiye: `0099 + 1` hai `100`. Agar jod zero ho, to ek akela `0` print karo.
-
-Tumhe numbers ki `t` jodiyan milti hain. **Har jodi ke liye jod print karo.**
+Number **zeros** se shuru ho sakta hai, jaise `0099`. Sum **bina leading zeros** ke print karo: `0099 + 1` `100` hai. Sum zero ho to sirf ek `0` print karo.
 
 Function `addStrings(a, b)` likho. Ise dono numbers digits ki strings ki tarah milte hain aur ye unka jod string ki tarah lautata hai. Iske aas-paas ka program numbers padhta hai aur tumhara function jo lautaye wo print karta hai.
 
