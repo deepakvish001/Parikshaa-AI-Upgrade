@@ -1,7 +1,3 @@
-College fest me ek ajeeb score meter hai. Wo `0` se shuru hota hai. Jab agla judge `v` number deta hai, to meter use jodta nahi. Wo dikhata hai **`v` minus pehle jo dikh raha tha**.
+**Wo stretches gino jinke baad meter theek `T` dikhata hai.** Do stretches alag hain agar shuru ya end wala judge alag ho. Function `countStretches(a, target)` likho (Python aur C me: `count_stretches`) jo ye ginti lautaye.
 
-`n` judges ek line me baithe hain, aur judge `i` `a[i]` number dega. Tum saath-saath baithe judges ka koi bhi stretch chun sakte ho, meter ko `0` karo, aur unhe baayein se daayein number dene do.
-
-**Wo stretches gino jinke baad meter theek `T` dikhata hai.** Do stretches alag hain agar unka shuru ya end wala judge alag hai.
-
-Function `countStretches(a, target)` likho (Python aur C me: `count_stretches`) jo ye ginti lautaye.
+Score meter `0` se shuru hota hai. Agla judge `v` de to meter jodta nahi: wo **`v` minus pehle jo dikh raha tha** dikhata hai. `n` judges ek line me hain, judge `i` `a[i]` deta hai. Saath-saath wale judges ka koi stretch chuno, meter `0` karo, aur baayein se daayein number lo.
