@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-parcel-office-four-needs",
+  "version": 1,
+  "title": "Four Needs of a Railway Parcel Office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage",
+      "cost"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common tension between batching, compression, machines and disks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Within a tight budget",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤ scans ≤ 100000`, `1 ≤ scan_us ≤ 10000`, `1 ≤ batch_us ≤ 100000`\n- `1 ≤` rows of `zips` `≤ 5`, the first is `[100, 0]`, `left` falls to 1 at the least, `us` rises to 10000 at most\n- `1 ≤ limit_ms ≤ 10000`, `0 ≤ lose ≤ 20000`\n- `1 ≤ total_gb ≤ 10^6`, `1 ≤ disk_gb ≤ 20000`\n- `1 ≤ machine_price, disk_price ≤ 10000`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "cases"
+    },
+    {
+      "name": "scans",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "lose",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-batch-the-power-cut-allows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the biggest batch that is safe, to save disk work; its first scan then waits too long for the batch to fill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-write-each-scan-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Writes each scan alone because nothing may wait or be lost; the disk work of every write then needs far more machines."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strongest-zip-always.py"
+      },
+      "expect": "WA",
+      "why": "Takes the strongest compression to save disks and forgets that its work has to be done by machines, which cost more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-zip.py"
+      },
+      "expect": "WA",
+      "why": "Leaves compression out because it makes the work slower; when disks are the dear part, that is the costlier choice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-that-batches-fill-slower.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the work of a batch as its delay; with many machines each batch waits longer for its scans."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"scans\": 1000, \"scan_us\": 500, \"batch_us\": 5000, \"zips\": [[100, 0], [60, 200], [40, 900]], \"limit_ms\": 50, \"lose\": 60, \"total_gb\": 10000, \"disk_gb\": 1000, \"machine_price\": 100, \"disk_price\": 30, \"budget\": 400}\n{\"scans\": 1000, \"scan_us\": 500, \"batch_us\": 5000, \"zips\": [[100, 0], [60, 200], [40, 900]], \"limit_ms\": 50, \"lose\": 60, \"total_gb\": 10000, \"disk_gb\": 1000, \"machine_price\": 100, \"disk_price\": 30, \"budget\": 370}\n",
+          "expected": "{\"machines\": 2, \"disks\": 3, \"batch\": 6, \"zip\": 1}\nfresh:ok power_cut:ok room:ok cost:ok\nnull\nno design\n",
+          "explanation": "Zip 1 leaves 6000 GB: 3 disks in each of 2 machines, price 380. A machine gets 500 scans a second. A batch of 6 fills in 10 ms and is 9.2 ms of work at 77% busy, so 39.4 ms: about 49.4 in all. Without zip it takes 10 disks: 500 on 2 machines. On 1 machine that is 400, but it cannot keep up. Zip 2 needs 4 disks, but its work is too slow on 2 machines. For 370 nothing holds."
+        },
+        {
+          "input": "1\n{\"scans\": 1000, \"scan_us\": 500, \"batch_us\": 5000, \"zips\": [[100, 0], [60, 200], [40, 900]], \"limit_ms\": 50, \"lose\": 4, \"total_gb\": 10000, \"disk_gb\": 1000, \"machine_price\": 100, \"disk_price\": 30, \"budget\": 650}\n",
+          "expected": "{\"machines\": 4, \"disks\": 2, \"batch\": 2, \"zip\": 1}\nfresh:ok power_cut:ok room:ok cost:ok\n",
+          "explanation": "Now a power cut may take only 4 scans. On 2 machines the batch is 3 at most, and so many small writes overload them. 4 machines with a batch of 2 keep up at 80% busy: 4 ms to fill and 32 ms of work. The price is 640."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"scans\": 1, \"scan_us\": 1, \"batch_us\": 1, \"zips\": [[100, 0]], \"limit_ms\": 1, \"lose\": 0, \"total_gb\": 1, \"disk_gb\": 1, \"machine_price\": 1, \"disk_price\": 1, \"budget\": 2}\n",
+          "note": "one scan a second and one disk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"scans\": 100, \"scan_us\": 1000, \"batch_us\": 4000, \"zips\": [[100, 0]], \"limit_ms\": 10, \"lose\": 0, \"total_gb\": 1200, \"disk_gb\": 100, \"machine_price\": 50, \"disk_price\": 10, \"budget\": 170}\n",
+          "note": "half busy and fresh to the microsecond, the room exact and the budget to the last rupee"
+        },
+        {
+          "input": "1\n{\"scans\": 1000, \"scan_us\": 100, \"batch_us\": 7000, \"zips\": [[100, 0]], \"limit_ms\": 200, \"lose\": 8, \"total_gb\": 100, \"disk_gb\": 100, \"machine_price\": 50, \"disk_price\": 10, \"budget\": 60}\n",
+          "note": "the power cut allows exactly this batch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"scans\": 500, \"scan_us\": 200, \"batch_us\": 4000, \"zips\": [[100, 0], [50, 300]], \"limit_ms\": 30, \"lose\": 0, \"total_gb\": 4000, \"disk_gb\": 1000, \"machine_price\": 100, \"disk_price\": 20, \"budget\": 380}\n",
+          "note": "nothing may be lost: every scan is written at once"
+        },
+        {
+          "input": "1\n{\"scans\": 500, \"scan_us\": 200, \"batch_us\": 40000, \"zips\": [[100, 0], [50, 300]], \"limit_ms\": 30, \"lose\": 500, \"total_gb\": 4000, \"disk_gb\": 1000, \"machine_price\": 1, \"disk_price\": 1, \"budget\": 1000000}\n",
+          "note": "one write takes longer than the limit: no money helps"
+        },
+        {
+          "input": "1\n{\"scans\": 200, \"scan_us\": 100, \"batch_us\": 2000, \"zips\": [[100, 0], [90, 200]], \"limit_ms\": 100, \"lose\": 50, \"total_gb\": 30000, \"disk_gb\": 1000, \"machine_price\": 100, \"disk_price\": 5, \"budget\": 435}\n",
+          "note": "the data asks for more machines than the work does, as a machine has 12 places for disks"
+        },
+        {
+          "input": "1\n{\"scans\": 1000, \"scan_us\": 300, \"batch_us\": 5000, \"zips\": [[100, 0], [60, 300], [30, 900]], \"limit_ms\": 60, \"lose\": 50, \"total_gb\": 10000, \"disk_gb\": 1000, \"machine_price\": 20, \"disk_price\": 100, \"budget\": 370}\n",
+          "note": "cheap machines and dear disks: the strongest zip wins"
+        },
+        {
+          "input": "1\n{\"scans\": 2000, \"scan_us\": 300, \"batch_us\": 5000, \"zips\": [[100, 0], [90, 1500]], \"limit_ms\": 60, \"lose\": 80, \"total_gb\": 2000, \"disk_gb\": 1000, \"machine_price\": 100, \"disk_price\": 20, \"budget\": 250}\n",
+          "note": "the strongest zip is a trap: its work alone needs two more machines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "disks"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "work"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "disks"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "work"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          8,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "large",
+          "work"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          8,
+          "large",
+          "disks"
+        ],
+        [
+          10,
+          8,
+          "large",
+          "mix"
+        ],
+        [
+          11,
+          8,
+          "large",
+          "work"
+        ],
+        [
+          12,
+          8,
+          "large",
+          "disks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what each number does to each need. More machines make each one less busy, but their batches fill more slowly.",
+    "`batch` has no price. So the cost depends on `zip`, `machines` and `disks` only, and `disks` follows from the first two.",
+    "Go through every `zip` with every `machines`. When the pair fits the budget, look for any `batch` from 1 to 200 that holds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(zips · machines · disks · batches)",
+      "space": "O(1)",
+      "summary": "Try every design that has no more machines than the budget can pay. With all ranges full that is 1.2 million designs a case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(zips · machines · batches)",
+      "space": "O(1)",
+      "summary": "For each zip level and each number of machines the disks follow from the room. If that pair fits the budget, try the batch sizes; the first that is fresh and safe gives a design."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Batches are used to save disk work. Why can more machines make data later?",
+    "back": "The scans are split over more batches, so each batch fills more slowly, and a power cut loses more open batches."
+  },
+  "related": [
+    "hld-gym-bill-down-a-third",
+    "hld-book-exchange-three-prices",
+    "hld-dairy-dashboard-live-or-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Railway parcel office ki chaar zarooratein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Sahi design kai ho sakte hain; expected output unme se sirf ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤ scans ≤ 100000`, `1 ≤ scan_us ≤ 10000`, `1 ≤ batch_us ≤ 100000`\n- `1 ≤` `zips` ki rows `≤ 5`, pehli `[100, 0]` hai, har row me `left` pehle se kam (kam se kam 1) aur `us` pehle se zyada (zyada se zyada 10000)\n- `1 ≤ limit_ms ≤ 10000`, `0 ≤ lose ≤ 20000`\n- `1 ≤ total_gb ≤ 10^6`, `1 ≤ disk_gb ≤ 20000`\n- `1 ≤ machine_price, disk_price ≤ 10000`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Likho ki har number har zaroorat ke saath kya karta hai. Zyada machines se har ek kam busy hoti hai, par unke batch dheere bharte hain.",
+        "`batch` ka koi daam nahi. Isliye cost sirf `zip`, `machines` aur `disks` par nirbhar hai, aur `disks` pehle do se nikal aata hai.",
+        "Har `zip` ko har `machines` ke saath dekho. Jodi budget me aaye to 1 se 200 tak koi bhi `batch` dhoondo jo tike."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo design aazmao jisme budget se zyada machines na hon. Poori ranges me ye har case me 12 lakh design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har zip level aur machines ki har ginti ke liye disks room se nikal aati hain. Jodi budget me aaye to batch sizes aazmao; pehla jo fresh aur safe ho wahi design de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Zip 1 se 6000 GB bachte hain: 2 machines, har ek me 3 disks, daam 380. Ek machine ko har second 500 scans milte hain. 6 ka batch 10 ms me bharta hai aur 9.2 ms ka kaam hai, 77% busy par, yaani 39.4 ms: kul lagbhag 49.4. Bina zip ke 10 disks lagti hain: 2 machines par daam 500. 1 machine par daam 400 hai, par wo saath nahi de paati. Zip 2 ko 4 disks chahiye, par uska kaam 2 machines par bahut dheema hai. 370 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab bijli jaane par sirf 4 scans kho sakte hain. 2 machines par batch zyada se zyada 3 hai, aur itne chhote batches se wo overload ho jaati hain. Batch 2 ho to 4 machines 80% busy par kaam sambhaal leti hain: bharne me 4 ms aur kaam me 32 ms. Daam 640 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Batches disk ka kaam bachate hain. Zyada machines se data late kyun ho sakta hai?",
+        "back": "Scans zyada batches me bant jaate hain, isliye har batch dheere bharta hai, aur bijli jaane par zyada khule batch jaate hain."
+      }
+    }
+  }
+}
