@@ -85,21 +85,19 @@ function yearBox(d: ProfilePageData): string {
 
 // --- a line over time -----------------------------------------------------------------------------------------
 
-/** Points in the order they came, evenly apart; the numbers at the left are the lowest and the highest. */
-function lineSvg(points: readonly number[], label: string): string {
-  const [w, h, left, pad] = [640, 170, 46, 14];
-  const low = Math.min(...points);
-  const high = Math.max(...points);
-  const x = (i: number) => (points.length === 1 ? left + (w - left) / 2 : left + pad + (i * (w - left - pad * 2)) / (points.length - 1));
-  const y = (v: number) => (high === low ? h / 2 : pad + ((high - v) * (h - pad * 2)) / (high - low));
-  const at = points.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`);
-  const marks = high === low ? [high] : [high, low];
-  return `<svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="${e(label)}">${marks.map((v) => `<path class="gl" d="M${left} ${y(v)}H${w}"/><text x="0" y="${y(v) + 5}">${v}</text>`).join("")}<path class="gp" d="M${at.join("L")}"/>${points.length > 40 ? "" : at.map((p) => `<circle cx="${p.split(" ")[0]}" cy="${p.split(" ")[1]}" r="4"/>`).join("")}</svg>`;
+/**
+ * Points in the order they came, evenly apart; at the left the highest and the lowest. The drawing is stretched to its
+ * box, so its lines keep their width and the numbers are words of the page: both read alike on a phone and a laptop.
+ */
+function lineHtml(points: readonly number[], label: string): string {
+  const [low, high] = [Math.min(...points), Math.max(...points)];
+  const at = points.map((v, i) => `${(points.length === 1 ? 50 : 2 + (i * 96) / (points.length - 1)).toFixed(2)} ${(high === low ? 50 : 6 + ((high - v) * 88) / (high - low)).toFixed(2)}`);
+  return `<div class="gr"><p aria-hidden="true"><span>${high}</span>${high === low ? "" : `<span>${low}</span>`}</p><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${e(label)}"><path class="gl" d="${high === low ? "M0 50H100" : "M0 6H100M0 94H100"}"/><path class="gp" d="M${at.join("L")}"/>${points.length > 40 ? "" : `<path class="gd" d="${at.map((p) => `M${p}h0`).join("")}"/>`}</svg></div>`;
 }
 
 function proofBox(p: ShownProof): string {
   const scored = p.score === null ? "" : `<div><dt>Pramaan Score</dt><dd>${count(p.score)}<small> of 900</small></dd></div>`;
-  const line = p.history.length < 2 ? "" : `<div class="in1">${lineSvg(p.history.map((x) => x.score), `The score went from ${p.history[0]!.score} to ${p.history.at(-1)!.score} between ${DATE.format(new Date(p.history[0]!.at))} and ${DATE.format(new Date(p.history.at(-1)!.at))}`)}</div>`;
+  const line = p.history.length < 2 ? "" : `<div class="in1">${lineHtml(p.history.map((x) => x.score), `The score went from ${p.history[0]!.score} to ${p.history.at(-1)!.score} between ${DATE.format(new Date(p.history[0]!.at))} and ${DATE.format(new Date(p.history.at(-1)!.at))}`)}</div>`;
   return box("proof", "Checked, with evidence", `<dl class="nums">${scored}<div><dt>Verified solves</dt><dd>${count(p.verified)}<small> of ${count(p.solved)} solved</small></dd></div></dl>${line}<p class="in1 meta">Verified: after the solution passed, they answered questions about their own code.</p>`, "", " o2");
 }
 
@@ -108,8 +106,8 @@ function contestsBox(c: NonNullable<ProfilePageData["contests"]>): string {
   return box(
     "contests",
     "Contests",
-    `${c.history.length < 2 ? "" : `<div class="in1">${lineSvg(c.history.map((x) => x.after), `Rating after each of ${c.history.length} contests: ${c.history[0]!.after} after the first, ${c.history.at(-1)!.after} now`)}</div>`}<table class="ct"><thead><tr><th scope="col">Contest</th><th scope="col">Rank</th><th scope="col">Rating</th></tr></thead><tbody>${latest
-      .map((x) => `<tr><th scope="row">${e(x.contest === "" ? "Contest" : x.contest)}<span class="meta">${when(x.at)}</span></th><td>${count(x.rank)}<span class="meta"> of ${count(x.field)}</span></td><td>${x.after}</td></tr>`)
+    `${c.history.length < 2 ? "" : `<div class="in1">${lineHtml(c.history.map((x) => x.after), `Rating after each of ${c.history.length} contests: ${c.history[0]!.after} after the first, ${c.history.at(-1)!.after} now`)}</div>`}<table class="ct"><thead><tr><th scope="col">Contest</th><th scope="col">Rank</th><th scope="col">Rating</th></tr></thead><tbody>${latest
+      .map((x) => `<tr><th scope="row">${e(x.contest === "" ? "Contest" : x.contest)}<span class="meta">${when(x.at)}</span></th><td>${count(x.rank)}<span class="meta"> of ${count(Math.max(x.field, x.rank))}</span></td><td>${x.after}</td></tr>`)
       .join("")}</tbody></table>${c.history.length > latest.length ? `<p class="in1 meta">The last ${latest.length} of ${count(c.history.length)}.</p>` : ""}`,
     c.rating === null ? "" : `<p><b>${c.rating}</b>${c.title === "" ? "" : `, ${e(c.title)}`}</p>`,
   );
@@ -145,7 +143,7 @@ const topicsBox = (topics: ProfilePageData["topics"]) =>
 /** A link a learner gave: never vouched for, and nothing passes to it. */
 const out = (l: { readonly url: string; readonly label: string }) => `<a href="${e(l.url)}" rel="noopener noreferrer nofollow ugc">${e(l.label)}</a>`;
 const links = (id: string, title: string, list: readonly ProfileLink[], unverified: boolean) =>
-  box(id, title, `<ul class="en">${list.map((l) => `<li>${out(l)}${unverified ? `<span class="meta">${e(new URL(l.url).hostname.replace(/^www\./, ""))}. Not verified</span>` : ""}</li>`).join("")}</ul>`);
+  box(id, title, `<ul class="en">${list.map((l) => `<li>${out(l)}${unverified ? `<span class="meta">${e(new URL(l.url).hostname.replace(/^www\./, ""))}. Not verified</span>` : ""}</li>`).join("")}</ul>`, "", " o9");
 
 function written(d: ProfilePageData): { readonly left: string; readonly main: string } {
   const b = d.body;
@@ -155,7 +153,7 @@ function written(d: ProfilePageData): { readonly left: string; readonly main: st
     b.education.length === 0 ? "" : box("studies", "Studies", `<ul class="en">${b.education.map((s) => `<li><b>${e(s.place)}</b>${s.course === "" ? "" : `<span>${e(s.course)}</span>`}<span class="meta">${span(s.from, s.to)}</span></li>`).join("")}</ul>`, theirs),
   ];
   const left = [
-    b.skills.length === 0 ? "" : box("skills", "Skills", `<ul class="sk">${b.skills.map((s) => `<li>${e(s)}</li>`).join("")}</ul>`),
+    b.skills.length === 0 ? "" : box("skills", "Skills", `<ul class="sk">${b.skills.map((s) => `<li>${e(s)}</li>`).join("")}</ul>`, "", " o9"),
     b.coding.length === 0 ? "" : links("coding", "On other coding sites", b.coding, true),
     b.social.length === 0 ? "" : links("social", "Elsewhere", b.social, false),
     b.other.length === 0 ? "" : links("other", "Other links", b.other, false),
@@ -178,14 +176,14 @@ const CSS = `
 .pf h1{font-size:28px;line-height:1.2}.pb h2,.pb h3{font-size:17px;line-height:1.35}.pb .bh p{color:var(--ink)}.in1{padding:12px 18px;margin:0}.who1{display:grid;gap:12px;justify-items:start}.who1 p{margin:0}.who1 .un{color:var(--ink2)}.fc{display:grid;gap:6px;margin:0;padding:0;list-style:none;color:var(--ink2);font-size:15px}.fc li{display:flex;gap:9px;align-items:center}.fc .ic{color:var(--ink3)}
 .ini1{display:grid;place-items:center;width:72px;height:72px;border-radius:18px;background:var(--fill);color:var(--on);font-size:32px;font-weight:600}
 .heat{overflow-x:auto;padding:14px 18px 4px}.heat svg{display:block;width:100%}.pb svg text{fill:var(--ink3);font-size:12px}.h0{fill:var(--sunk)}.h1{fill:color-mix(in srgb,var(--ok) 32%,var(--panel))}.h2{fill:color-mix(in srgb,var(--ok) 54%,var(--panel))}.h3{fill:color-mix(in srgb,var(--ok) 77%,var(--panel))}.h4{fill:var(--ok)}
-.gr{display:block;width:100%;height:auto}.gr text{font-size:14px}.gl{stroke:var(--row)}.gp{fill:none;stroke:var(--fill);stroke-width:2.5;stroke-linejoin:round}.gr circle{fill:var(--fill);stroke:var(--panel);stroke-width:2}
+.gr{display:flex;gap:12px;height:170px}.gr p{display:flex;flex-direction:column;justify-content:space-between;margin:0;color:var(--ink3);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}.gr svg{flex:1;min-width:0;height:100%}.gr path{vector-effect:non-scaling-stroke}.gl{fill:none;stroke:var(--row)}.gp{fill:none;stroke:var(--fill);stroke-width:2.5;stroke-linejoin:round}.gd{stroke:var(--fill);stroke-width:9;stroke-linecap:round}
 .nums{display:flex;flex-wrap:wrap;gap:14px 44px;margin:0;padding:16px 18px 6px}.nums dt{color:var(--ink2);font-size:15px}.nums dd{margin:0;font-size:38px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}.nums small{font-size:15px;font-weight:450;color:var(--ink3)}
 .ct{width:100%;border-collapse:collapse;font-size:15px}.ct :is(th,td){padding:10px 18px;border:0;border-top:1px solid var(--row);text-align:right;font-weight:450;font-variant-numeric:tabular-nums;background:none}.ct :is(th:first-child){text-align:left}.ct thead th{color:var(--ink3);font-size:14px}.ct tbody th{color:var(--ink)}.ct tbody th .meta{display:block}
 .kd{padding:12px 18px;border-top:1px solid var(--row)}.bh+.kd{border-top:0}.kd h3{display:flex;justify-content:space-between}.kd ul{list-style:none;margin:6px 0 0;padding:0}.kd li{display:flex;justify-content:space-between;min-height:30px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
 .tp{list-style:none;margin:0;padding:8px 18px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}.tp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:6px 0;font-size:15px}.br{grid-row:2;grid-column:1/-1;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}.br i{display:block;height:100%;border-radius:3px;background:var(--ok)}
 .en,.bd{list-style:none;margin:0;padding:0}.en li,.bd li{display:grid;gap:3px;padding:12px 18px;border-top:1px solid var(--row);font-size:15px}.en li:first-child,.bd li:first-child{border-top:0}.en p{margin:0;color:var(--ink2)}.en a{display:inline-block;padding:4px 0;justify-self:start}.sk{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:14px 18px;list-style:none;font-size:15px}.sk li{padding:4px 11px;border:1px solid var(--line);border-radius:8px}.bd li{grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center}.bd .ic{grid-row:span 2;color:var(--med)}
 .shr{width:100%}.shr summary{list-style:none;width:max-content;min-height:42px}.shr summary::-webkit-details-marker{display:none}.shr>div{margin-top:14px;font-size:15px}.shr .btns{margin-top:12px}.shr img{display:block;width:100%;height:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}.ad{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ad input{flex:1 1 150px;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:var(--page);color:var(--ink);font:inherit;font-size:14px}.shr .btn.sm{min-height:40px}
-@media (max-width:900px){.pf{grid-template-columns:minmax(0,1fr)}.pf>div{display:contents}.pf .o1{order:-3}.pf .o2{order:-2}}@media (max-width:560px){.tp{grid-template-columns:minmax(0,1fr)}.ct :is(th,td){padding:10px 12px}}
+@media (max-width:900px){.pf{grid-template-columns:minmax(0,1fr)}.pf>div{display:contents}.pf .o1{order:-3}.pf .o2{order:-2}.pf .o9{order:1}}@media (max-width:560px){.tp{grid-template-columns:minmax(0,1fr)}.ct :is(th,td){padding:10px 12px}}
 `.replace(/\n/g, "");
 
 export function profileHtml(f: PublicFrame, d: ProfilePageData): string {

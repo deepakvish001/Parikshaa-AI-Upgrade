@@ -111,13 +111,16 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
   `robots.txt`), API ki setting chhoot jaaye tab bhi.
 - **Starter landing page lagana:** Actions → *Staging admin* → `command: landing-on`, `site: demo`. Pehle `dry_run` par
   tick rehne dein: log batata hai kya hoga. Phir tick hata kar dobara. Page save aur publish hota, sirf landing ka switch
-  on hota, audit log me likha jaata. (`dry_run` jin commands me hai: `landing-on/off`, `open-for-review`, `close-for-review`, `streak-backfill`. Baaki command tick rehne par chalte hi nahi, wajah likh dete hain.)
+  on hota, audit log me likha jaata. (`dry_run` jin commands me hai: `landing-on/off`, `open-for-review`, `close-for-review`, `streak-backfill`, `profile-page-on/off`. Baaki command tick rehne par chalte hi nahi, wajah likh dete hain.)
   Courses band ho to starter page khud nahi dikhta, Courses on hote hi wapas aata hai. Staff ka badla hua text kabhi nahi badalta; log me "LEFT AS IT IS" aata.
 - **Wapas:** `command: landing-off` (sirf switch off; text console me rehta).
 - **Saare naye pages dekhne ke liye kholna (sirf staging):** `command: open-for-review`, `site: demo`: pehle `dry_run` tick ke saath (list
   dikhegi), phir bina tick. Pricing, referral, Hall of Fame aur legal pages band hi rehte. Wapas: `close-for-review` har switch ko
   pehle jaisa karta; beech me kisi ne koi switch badla ho to use chhod deta aur bata deta. `PUBLIC_URL` ke host me `staging` na ho to
   command chalta hi nahi.
+- **Public profile ka page (`/u/<username>`) aur share card:** `command: profile-page-on`, pehle `dry_run` ke saath. Profile ki screen,
+  "Public profiles" aur "Profile page and share card" teeno switch ek saath on; har profile tab bhi private rehta jab tak learner khud na khole.
+  Wapas: `profile-page-off` (sirf page ka switch band: `/u/...` turant 404). Vercel ka build bhi is commit ka ho, warna `/u/...` exam app kholta hai.
 - **Purane learners ki streak (deploy ke baad ek baar):** `command: streak-backfill`, pehle `dry_run` ke saath.
 - **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
   publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.

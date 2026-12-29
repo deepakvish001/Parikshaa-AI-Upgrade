@@ -37,6 +37,8 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   const { site, day, at } = await seeded(page, request, "dark");
   await page.setViewportSize({ width: 1440, height: 900 });
   const code = day.code!;
+  // One person's on every site there is: another run may hold the last one.
+  const username = `asha-${unique()}`;
 
   // A list of one's own, made empty and filled from the site's code problems.
   await page.goto(at("/lists"));
@@ -126,7 +128,7 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   await clean(page);
   await page.getByRole("button", { name: "Share" }).click();
   const share = page.getByRole("dialog", { name: "Share your profile" });
-  await share.getByRole("textbox").fill("asha-v");
+  await share.getByRole("textbox").fill(username);
   await share.getByRole("checkbox", { name: "By topic" }).uncheck();
   await share.getByRole("checkbox", { name: "I am 18 or older" }).check();
   await clean(page);
@@ -134,7 +136,7 @@ test("lists, a company, a write-up and the profile on a laptop", async ({ page, 
   await expect(page.getByText("Anyone with its address can open your profile", { exact: false })).toBeVisible();
 
   const visitor = await (await browser.newContext()).newPage();
-  await visitor.goto(new URL(`/practice/${site}/profile/asha-v?learn_v2=1`, page.url()).href);
+  await visitor.goto(new URL(`/practice/${site}/profile/${username}?learn_v2=1`, page.url()).href);
   await expect(visitor.getByRole("heading", { level: 1, name: "Asha Verma" })).toBeVisible();
   await expect(visitor.getByRole("region", { name: "Projects" })).toContainText("Bus tracker");
   await expect(visitor.getByRole("region", { name: "By topic" })).toHaveCount(0);

@@ -86,9 +86,9 @@ export class ProfilePages {
         ...(proof === null || proof.score === null ? [] : [[proof.score, "Pramaan Score"] as const]),
         ...(proof === null || proof.verified === 0 ? [] : [[proof.verified, "Verified solves"] as const]),
         ...(solved === 0 ? [] : [[solved, "Problems solved"] as const]),
-        ...(contests === null || contests.rating === null ? [] : [[contests.rating, "Contest rating"] as const]),
+        ...(contests === null || contests.rating === null ? [] : [[String(contests.rating), "Contest rating"] as const]),
         ...(view.totals === null || view.totals.activeDays === 0 ? [] : [[view.totals.activeDays, "Active days, one year"] as const]),
-      ].map(([value, what]) => ({ value: value.toLocaleString("en-IN"), what })),
+      ].map(([value, what]) => ({ value: typeof value === "string" ? value : value.toLocaleString("en-IN"), what })),
     };
     return { view, proof, contests, card };
   }
