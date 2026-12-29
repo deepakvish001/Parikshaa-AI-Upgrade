@@ -1,5 +1,7 @@
-On a tour, Priya has a free window of exactly `t` minutes before her bus. There are `n` places nearby, and visiting place `i` takes exactly `d[i]` minutes, travel included. Each place can be visited once. She does not want to sit idle or be late, so the visit times must add up to **exactly** `t`.
+Choose as many places as possible whose visit times add up to exactly `t`.
 
-**Among all choices that fill the window exactly, what is the largest number of places she can visit?** Print `-1` if no choice fills it exactly.
+You have exactly `t` minutes. There are `n` places, and visiting place `i` takes `d[i]` minutes. Each place can be visited once. The visit times must add up to **exactly** `t`.
+
+**Return the largest number of places among all choices that fill the window exactly.** Print `-1` if no choice fills it exactly.
 
 Write the function `mostPlaces(n, t, d)` (in Python and C: `most_places`) that returns that number.

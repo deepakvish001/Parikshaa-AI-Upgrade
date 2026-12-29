@@ -1,7 +1,9 @@
-Meera is seating `n` guests at a wedding dinner. She has as many tables as she likes, and each table seats **at most `s` guests**. Every guest sits at exactly one table.
+Split `n` guests into tables of at most `s` people so that the total happiness is as large as possible.
 
-For each two guests `i` and `j` she knows a number `like[i][j]`. If they share a table, the evening's happiness changes by that number. It can be negative. Guests at different tables add nothing.
+You have as many tables as you like, each seats **at most `s` guests**, and every guest sits at exactly one table.
 
-**Find the largest total happiness of a seating.**
+For each two guests `i` and `j` there is a number `like[i][j]`. If they share a table, the happiness changes by that number, which can be negative. Guests at different tables add nothing.
+
+**Return the largest total happiness of a seating.**
 
 Write the function `happiestSeating(like, s)` (in Python and C: `happiest_seating`) that returns it.
