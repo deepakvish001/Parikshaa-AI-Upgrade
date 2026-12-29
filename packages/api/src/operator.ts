@@ -5,6 +5,7 @@ import { admitted, networkProblem } from "./lab.js";
 import { organisationId } from "./onboarding.js";
 import type { ExamService } from "./service.js";
 import { hashPassword, type Actor } from "./staff-auth.js";
+import { isEmailAddress } from "./linear-text.js";
 
 /**
  * Parikshaa's operator (docs/F1-GO-LIVE-PLAN.md §3, G1): the people who run
@@ -73,7 +74,6 @@ export interface NewCompany {
   readonly credits: number;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** How long an owner's invitation to set a password lasts: long enough for a week away. */
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -151,7 +151,7 @@ export class OperatorService {
     const ownerEmail = input.ownerEmail.trim();
     if (name.length < 2 || name.length > 120) throw new OperatorRefused("invalid", "Give the organisation's name");
     if (ownerName.length < 1 || ownerName.length > 120) throw new OperatorRefused("invalid", "Give the owner's name");
-    if (!EMAIL.test(ownerEmail) || ownerEmail.length > 320) throw new OperatorRefused("invalid", "Give the owner's work email address");
+    if (!isEmailAddress(ownerEmail) || ownerEmail.length > 320) throw new OperatorRefused("invalid", "Give the owner's work email address");
     if (!(input.pricePerAttemptRupees > 0) || input.pricePerAttemptRupees > 100_000) throw new OperatorRefused("invalid", "Give a price per attempt in rupees");
     if (!Number.isInteger(input.credits) || input.credits < 0 || input.credits > 100_000) throw new OperatorRefused("invalid", "Credits are a whole number, up to 100,000");
     if ((await this.#o.identity.findUserByEmail(ownerEmail)) !== null) {

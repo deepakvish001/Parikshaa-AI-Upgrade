@@ -3,6 +3,7 @@ import type { BlindIndex, CandidateStore, HireFacts, HireOperatorStore, HirePlac
 import type { Candidates } from "./candidates.js";
 import { newPublicCode } from "./hire.js";
 import { readAddress } from "./hire-place.js";
+import { isHttpsLink } from "./linear-text.js";
 import { OperatorRefused, type OperatorService } from "./operator.js";
 import type { ExamService } from "./service.js";
 import type { Actor } from "./staff-auth.js";
@@ -136,7 +137,7 @@ export class HireOperator {
     const registration = seen.registration.trim().toUpperCase().replace(/\s+/g, "");
     if (!GSTIN.test(registration) && !CIN.test(registration)) throw new OperatorRefused("invalid", "Give the company's GSTIN or CIN, as it is registered");
     if (!seen.workEmailMatches && !seen.spokeToOwner) throw new OperatorRefused("invalid", "Match the owner's address to the website, or speak to them, before you say the company is real");
-    for (const link of [seen.website, ...(seen.linkedin === null ? [] : [seen.linkedin])]) if (!/^https:\/\/[^\s/]+\.[^\s]+$/.test(link)) throw new OperatorRefused("invalid", "Give links that start with https://");
+    for (const link of [seen.website, ...(seen.linkedin === null ? [] : [seen.linkedin])]) if (!isHttpsLink(link)) throw new OperatorRefused("invalid", "Give links that start with https://");
     await this.#o.store.verify(org.id, actor.id, { ...seen, registration, note: seen.note.trim().slice(0, 1000) }, new Date(this.#now()));
     await this.#audit(actor, org, ["org.verified", "operator.company_verified"], org.publicId, { workEmailMatches: seen.workEmailMatches, spokeToOwner: seen.spokeToOwner });
     return this.#company((await this.#o.identity.getOrganisation(org.id))!);

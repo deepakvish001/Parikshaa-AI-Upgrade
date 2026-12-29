@@ -75,7 +75,7 @@ async function write() {
     }));
   const total = (key) => finished.reduce((n, a) => n + a.dropped[key], 0);
   const dropped = { failedAsks: finished.filter((a) => a.status === "failed").length, invalid: total("invalid"), alike: total("alike"), reference: total("reference") };
-  writeFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), dropped, drafts }, null, 2)}\n`);
+  writeFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), dropped, drafts }, null, 2)}\n`, { flag: "wx" }); // Never over a file that came meanwhile.
   console.log(`${drafts.length} drafts in ${file}. Now a person reads them.`);
 }
 

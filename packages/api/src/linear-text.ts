@@ -44,6 +44,14 @@ export function isBareEmailAddress(text: string): boolean {
   return hasEmailShape(text, SPACE_OR_LIST_MARK);
 }
 
+/** Whether `text` has the shape of an https link to a name with a dot in it: what `/^https:\/\/[^\s/]+\.[^\s]+$/` tested. */
+export function isHttpsLink(text: string): boolean {
+  if (!text.startsWith("https://") || /\s/.test(text)) return false;
+  const rest = text.slice("https://".length);
+  const dot = rest.indexOf(".", 1);
+  return dot > 0 && dot < rest.length - 1 && !rest.slice(0, dot).includes("/");
+}
+
 /**
  * `text` on one line: each run of white space that holds a line break becomes one space, and any other run stays as it
  * is. What replacing the global pattern `\s*\n\s*` with `" "` gave: that pattern is tried from each space of a long run
