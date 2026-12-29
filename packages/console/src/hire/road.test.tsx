@@ -37,7 +37,7 @@ interface Identity {
 }
 interface Harness {
   freshDatabase(): Promise<Database>;
-  wire(sql: unknown, options: object): Promise<{ app: Api; handlers: { webhook: unknown }; identity: Identity }>;
+  wire(sql: unknown, options: object): Promise<{ app: Api; handlers: { webhook: unknown }; identity: Identity; hireTests: { tick(): Promise<{ marked: number }> } }>;
   addOrganisation(identity: unknown, id: string, name: string): Promise<string>;
   addStaff(identity: unknown, org: string, email: string, role: string, name?: string): Promise<string>;
   signIn(app: Api, email: string): Promise<string>;
@@ -50,6 +50,9 @@ let app: Api;
 let db: Database;
 let company: string;
 let settle: () => Promise<void>;
+let marking: () => Promise<{ marked: number }>;
+/** How far the API's clock is ahead of ours. */
+let ahead = 0;
 const staff: Record<string, string> = {};
 
 const call = (token: string | null, method: string, url: string, payload?: unknown): Promise<Answer> =>
@@ -89,10 +92,11 @@ beforeAll(async () => {
   ]);
   db = await harness.freshDatabase();
   const sql = pgliteExecutor(db);
-  const wired = await harness.wire(sql, { client: fakeModel().client, mailer: { send: async (m: (typeof sent)[number]) => void sent.push(m) }, operators: ["ops@parikshaa.test"] });
+  const wired = await harness.wire(sql, { client: fakeModel().client, mailer: { send: async (m: (typeof sent)[number]) => void sent.push(m) }, operators: ["ops@parikshaa.test"], now: () => Date.now() + ahead });
+  marking = () => wired.hireTests.tick();
   app = wired.app;
   settle = async () => {
-    const worker = new DeliveryWorker({ outbox: new OutboxStore(sql), handlers: { webhook: wired.handlers.webhook }, now: () => Date.now() + 3_600_000 });
+    const worker = new DeliveryWorker({ outbox: new OutboxStore(sql), handlers: { webhook: wired.handlers.webhook }, now: () => Date.now() + ahead + 3_600_000 });
     while ((await worker.tick()) > 0);
   };
   const acme = await harness.addOrganisation(wired.identity, "acme", "Acme Fintech");
@@ -369,19 +373,65 @@ describe("the company, on the real API", () => {
       await ask(attempt.token, "POST", "/attempts/me/submit");
       await settle();
       await hiring(address);
-      const answers = await screen.findByRole("region", { name: "Answers" }, { timeout: 10_000 });
-      // It waits to be marked, and gives the round no score, until someone asks.
+      await screen.findByRole("region", { name: "Answers" }, { timeout: 10_000 });
+      // Every answer has its key: it is marked by itself a while after, with nobody asking.
       const score = async () => (await ask<{ results: { score: number | null }[] }>(staff["owner"]!, "GET", `/hire/applications/${ravi.id}`)).results[0]!.score;
       expect(await score()).toBeNull();
-      await user.click(await button("Mark it now"));
-      expect((await text("1 of 2 marks")).parentElement).toHaveTextContent("50%");
-      expect(within(answers).getByText("1. 2 + 2?").closest("details")).toHaveTextContent("1 of 14");
-      expect(within(answers).getByText("2. 3 + 3?").closest("details")).toHaveTextContent("0 of 15");
+      await text("Handed in, and being marked.");
+      expect(screen.queryByRole("button", { name: "Mark it now" })).toBeNull();
+      ahead += 16 * 60_000;
+      expect((await marking()).marked).toBe(1);
       await settle();
+      await hiring(address);
+      expect((await text("1 of 2 marks")).parentElement).toHaveTextContent("50%");
+      const marked = await screen.findByRole("region", { name: "Answers" });
+      expect(within(marked).getByText("1. 2 + 2?").closest("details")).toHaveTextContent("1 of 14");
+      expect(within(marked).getByText("2. 3 + 3?").closest("details")).toHaveTextContent("0 of 15");
       expect(await score()).toBe(50);
       const photos = await screen.findByRole("region", { name: "Photos from the test" });
       await waitFor(() => expect(within(photos).getAllByRole("img")).toHaveLength(3));
       expect(screen.getByRole("region", { name: "What the browser noted" })).toHaveTextContent("Left the test's tab1");
+    },
+    120_000,
+  );
+
+  it(
+    "marks the tests of those chosen that wait for a person, after saying what is read",
+    async () => {
+      await ask(staff["owner"]!, "POST", "/exams", {
+        id: "read",
+        title: "Read by someone",
+        questions: [
+          { id: "q1", kind: "mcq", stem: "2 + 2?", maxScore: 1, rubric: [], options: ["3", "4"], correctIndex: 1 },
+          { id: "q2", kind: "code", stem: "Find a duplicate.", maxScore: 10, rubric: [{ id: "r1", description: "Finds it", weight: 1 }], language: "python" },
+        ],
+        policy: { durationMs: 3_600_000, allowRevision: true, vivaTriggerRatio: 0.99 },
+      });
+      const j = await job([{ kind: "assessment", title: "Online test", config: { examId: "read", daysToComplete: 2, aiRule: "off" } }], { title: "Python developer" });
+      const people = [await applicant("Sana Ali", "sana@example.com", "9833333333", j.publicCode!), await applicant("Tara Bose", "tara@example.com", "9844444444", j.publicCode!)];
+      await ask(staff["owner"]!, "POST", `/hire/jobs/${j.id}/applications/send-test`, { ids: people.map((p) => p.id) });
+      for (const p of people) {
+        const { token } = await ask<{ token: string }>(p.token, "POST", `/candidate/applications/${p.id}/test`, {});
+        await ask(token, "POST", "/attempts/me/answers", { questionId: "q1", answer: "1" });
+        await ask(token, "POST", "/attempts/me/answers", { questionId: "q2", answer: "print(1)" });
+        await ask(token, "POST", "/attempts/me/submit");
+      }
+      await settle();
+      ahead += 16 * 60_000;
+      expect((await marking()).marked).toBe(0);
+      const scores = () => Promise.all(people.map(async (p) => (await ask<{ results: { score: number | null }[] }>(staff["owner"]!, "GET", `/hire/applications/${p.id}`)).results[0]!.score));
+      expect(await scores()).toEqual([null, null]);
+
+      await hiring(`?hire=${j.id}`);
+      for (const name of ["Sana Ali", "Tara Bose"]) await user.click(await screen.findByRole("checkbox", { name: `Choose ${name}` }, { timeout: 10_000 }));
+      await user.click(await button("More for those chosen"));
+      await user.click(screen.getByRole("menuitem", { name: "Mark the test (2)" }));
+      await text(/The AI reads the answers that have no key and no tests/);
+      await user.click(await button("Mark 2 tests"));
+      await text(/2 tests marked\./);
+      await closed();
+      await settle();
+      for (const s of await scores()) expect(s).toEqual(expect.any(Number));
     },
     120_000,
   );

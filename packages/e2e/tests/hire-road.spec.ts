@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { StaffSecrets } from "@parikshaa/api/secrets";
-import { dayAfterRejection, SECRET } from "../src/database.js";
+import { confirmLearner, dayAfterRejection, JOBS_PROBLEM, LEARN_AND_JOBS, proveAddress, SECRET } from "../src/database.js";
 import { mail, mailsTo, nextCode, operatorSignIn, person, resume, unique } from "./hire-support.js";
 
 /**
@@ -306,4 +306,71 @@ test("one who withdraws is let go at once, on both sides", async ({ browser, bas
   // Taking it back is not for good: they may apply to the same job again.
   await home.goto(link);
   await expect(home.getByRole("link", { name: "Apply", exact: true })).toBeVisible();
+});
+
+test("one who comes from Learn applies with the same account, shares the record, and stops", async ({ browser, baseURL }) => {
+  test.setTimeout(150_000);
+  const [desk, home] = await Promise.all([person(browser, baseURL), person(browser, baseURL)]);
+  const email = `tara-${unique()}@example.com`;
+  const learn = `/practice/${LEARN_AND_JOBS}`;
+
+  // A learner with a confirmed address and one question solved, signed in to Learn with a password.
+  const signedUp = await home.request.post(`/api${learn}/signup`, { data: { name: "Tara Bose", email, password: "practice every single day" } });
+  expect(signedUp.status(), await signedUp.text()).toBeLessThan(300);
+  const bearer = { authorization: `Bearer ${((await signedUp.json()) as { token: string }).token}` };
+  const solved = await home.request.post(`/api${learn}/problems/${JOBS_PROBLEM}/submit`, { headers: bearer, data: { language: "python", answer: "print(int(input()))" } });
+  expect(solved.status(), await solved.text()).toBeLessThan(300);
+  expect(await solved.text()).toContain("passed");
+  await confirmLearner(email);
+  await home.goto(`${learn}/signin?learn_v2=1`);
+  await home.getByLabel("Email").fill(email);
+  await home.getByLabel("Password", { exact: true }).fill("practice every single day");
+  await home.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect.poll(() => home.evaluate((site) => localStorage.getItem(`parikshaa.practice.${site}.session`), LEARN_AND_JOBS)).not.toBeNull();
+
+  const company = await signUp(desk);
+  const link = await postJob(company, "Report writer", null, SHORT);
+  await home.goto(link);
+  await home.getByRole("link", { name: "Apply", exact: true }).click();
+  // A password alone does not open Jobs, which holds a resume and offers: the mailed code, this once.
+  await home.getByRole("button", { name: "Go on with my Learn account" }).click();
+  await expect(home.getByText(/^Enter the code we send to your email/)).toBeVisible();
+  const code = await nextCode(email, async () => {
+    await home.getByRole("textbox", { name: "Email" }).fill(email);
+    await home.getByRole("button", { name: "Email me a code" }).click();
+  });
+  await home.getByLabel("Six-digit code").fill(code);
+  await home.getByRole("button", { name: "Sign in", exact: true }).click();
+  await home.getByRole("textbox", { name: "Name" }).fill("Tara Bose");
+  await home.getByTestId("resume-file").setInputFiles(resume(["Tara Bose", email, `Writes weekly reports. ${unique()}`]));
+  await expect(home.getByText(/^Added/)).toBeVisible();
+  await next(home);
+  await home.getByRole("group", { name: /Can you work from Pune/ }).getByRole("radio", { name: "Yes" }).check();
+  await next(home);
+  const share = home.getByRole("checkbox", { name: `Share my Learn record with ${company.name}` });
+  await expect(share).not.toBeChecked();
+  await expect(home.getByText("1 problem solved: 1 easy, 0 medium, 0 hard")).toBeVisible();
+  await share.check();
+  await home.getByRole("checkbox", { name: /I am 18 or older/ }).check();
+  await home.getByRole("button", { name: "Send application" }).click();
+  await expect(home.getByText("Learn record: shared")).toBeVisible();
+
+  // What the company is given is what she was shown, and nothing the moment she stops.
+  const application = home.url().split("/my/")[1]!;
+  const seen = async () => (await desk.request.get(`/api/hire/applications/${application}/learn-record`, { headers: { authorization: `Bearer ${company.token}` } })).json();
+  expect(await seen()).toEqual({ shared: true, record: { solved: { total: 1, easy: 1, medium: 0, hard: 0 }, contests: null, proof: null, projects: [] } });
+  await home.getByRole("button", { name: "Stop sharing my Learn record" }).click();
+  await expect(home.getByText("Learn record: not shared")).toBeVisible();
+  expect(await seen()).toEqual({ shared: false });
+
+  // Out of Jobs and in again from Learn: no code, once Learn knows the address is hers (as signing in with Google shows).
+  await home.getByRole("button", { name: "Sign out" }).click();
+  await proveAddress(email);
+  await home.goto("/my");
+  await home.getByRole("button", { name: "Go on with my Learn account" }).click();
+  await expect(home.getByRole("heading", { level: 1, name: "My applications" })).toBeVisible();
+  await home.getByRole("button", { name: "Open Learn" }).click();
+  await expect(home).toHaveURL(new RegExp(`${learn}`));
+  const me = await home.evaluate(async (site) => (await fetch(`/api/practice/${site}/me`, { headers: { authorization: `Bearer ${localStorage.getItem(`parikshaa.practice.${site}.session`)}` } })).json(), LEARN_AND_JOBS);
+  expect(me).toMatchObject({ email });
 });

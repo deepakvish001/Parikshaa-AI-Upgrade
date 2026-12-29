@@ -3,12 +3,14 @@
 // is missing (Hire, docs/hire/lanes/L7.md). It matches questions to sections as a job's test does (api job-test.ts).
 //
 //   npm run build && node scripts/library-gaps.mjs            # the subjects that are short, then each role, as Markdown
+//   node scripts/library-gaps.mjs --waiting                   # as it would be with the packs that wait for the owner
 
 import { fits } from "../packages/api/dist/job-test.js";
 import { builtInLibrary } from "../packages/api/dist/library-content.js";
+import { packDrafts, WAITING_PACKS } from "../packages/api/dist/library-packs.js";
 import { ROLES } from "../packages/api/dist/roles.js";
 
-const library = builtInLibrary();
+const library = [...builtInLibrary(), ...(process.argv.includes("--waiting") ? WAITING_PACKS.flatMap(packDrafts) : [])];
 const subjects = new Map();
 const roles = ROLES.map((role) => {
   const used = new Set();

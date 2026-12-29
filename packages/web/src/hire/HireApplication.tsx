@@ -8,7 +8,8 @@ import { Icon } from "./icons.tsx";
 import { JobText } from "./JobText.tsx";
 import { Ask, Box, Button, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Refused } from "./kit.tsx";
 import { HireError } from "./client.ts";
-import { mineKey, useApplication, useMe } from "./queries.ts";
+import { ShareWith } from "./Learn.tsx";
+import { learnKey, mineKey, useApplication, useMe } from "./queries.ts";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
 import { aiTag, ago, day, plural, standingOf, STEP, type Standing } from "./words.ts";
@@ -104,6 +105,7 @@ function Application({ a }: { readonly a: MyApplication }) {
                 ["trash-2", a.status === "withdrawn" ? "Erased within 30 days of withdrawing" : "Erased after the days its notice gave, or within 30 days if you withdraw"],
               ]}
             />
+            {a.status === "withdrawn" ? null : <ShareWith id={a.id} company={a.company.name} />}
             {a.job.code === null || a.job.closed || a.company.paused ? null : (
               <Link to={hrefs.job(a.company.publicId, a.job.code)} className="hj-link">
                 Read the job again
@@ -198,6 +200,8 @@ function Withdraw({ a }: { readonly a: MyApplication }) {
       setOpen(false);
       queries.setQueryData([...mineKey, "applications", a.id], now);
       void queries.invalidateQueries({ queryKey: [...mineKey, "applications"] });
+      // Sharing ends with it.
+      void queries.invalidateQueries({ queryKey: learnKey });
     },
   });
   return (

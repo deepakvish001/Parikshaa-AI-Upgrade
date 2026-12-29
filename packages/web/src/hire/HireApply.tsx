@@ -7,7 +7,8 @@ import { useInvited } from "./invited.ts";
 import { Area, Box, Button, ButtonLink, Choices, Field, Head, Link, Loading, Nothing, NotLoaded, Note, Refused, Tick } from "./kit.tsx";
 import { JobMissing } from "./job-parts.tsx";
 import { formOf, LINKS, NUMBERS, numberOf, profileOf, type FormFaults, type ProfileForm } from "./profile-form.ts";
-import { mineKey, useApplications, useJob, useProfile } from "./queries.ts";
+import { learnKey, mineKey, useApplications, useJob, useLearn, useProfile } from "./queries.ts";
+import { isEmptyRecord, Record } from "./Learn.tsx";
 import { Resume } from "./Resume.tsx";
 import { cameFrom, hrefs, navigate } from "./routes.ts";
 import { SignIn } from "./SignIn.tsx";
@@ -100,6 +101,10 @@ function Steps({ job, profile, onNotice }: { readonly job: PublicJob; readonly p
   const [noResume, setNoResume] = useState(false);
   const [wrong, setWrong] = useState<Readonly<Record<string, string>>>({});
   const [adult, setAdult] = useState(false);
+  // Off each time the page is opened: showing it is said yes to here and now, never remembered from before.
+  const [shareLearn, setShareLearn] = useState(false);
+  const learn = useLearn().data;
+  const record = learn === undefined || learn.site === null || learn.record === null || isEmptyRecord(learn.record) ? null : learn.record;
   const [index, setIndex] = useState(0);
   // The one link asked for here: the first they have given.
   const [link] = useState(() => LINKS.find((key) => form[key] !== "") ?? "github");
@@ -140,12 +145,13 @@ function Steps({ job, profile, onNotice }: { readonly job: PublicJob; readonly p
         const answer = (draft.answers[q.id] ?? "").trim();
         if (answer !== "") answers[q.id] = q.kind === "number" ? numberOf(answer)! : answer;
       }
-      return client.apply({ company: job.company.publicId, code: job.code, answers, noticeHash: job.notice.hash, adult, aiOptOut: draft.aiOptOut, deviceReady: asksDevice && draft.device !== null ? draft.device === "yes" : null, ...came });
+      return client.apply({ company: job.company.publicId, code: job.code, answers, noticeHash: job.notice.hash, adult, aiOptOut: draft.aiOptOut, shareLearn: shareLearn && record !== null, deviceReady: asksDevice && draft.device !== null ? draft.device === "yes" : null, ...came });
     },
     onSuccess: async ({ id, status }) => {
       drop();
       await queries.invalidateQueries({ queryKey: [...mineKey, "applications"] });
       void queries.invalidateQueries({ queryKey: [...mineKey, "invitations"] });
+      void queries.invalidateQueries({ queryKey: learnKey });
       if (status !== "active") return;
       toast("Sent. We have written to your email too.", "success");
       navigate(hrefs.application(id), { replace: true });
@@ -282,6 +288,14 @@ function Steps({ job, profile, onNotice }: { readonly job: PublicJob; readonly p
                 <Tick checked={draft.aiOptOut} onChecked={(next) => change({ aiOptOut: next })} hint="Otherwise an AI may read it to help the team, and a person still decides.">
                   Have a person read my application without AI
                 </Tick>
+                {record === null ? null : (
+                  <section className="hj-form hj-share" aria-label="Your Learn record">
+                    <Tick checked={shareLearn} onChecked={setShareLearn} hint={`Off unless you tick it. ${job.company.name} then sees this, as it stands on the day they look, until you stop. You can stop any day.`}>
+                      Share my Learn record with {job.company.name}
+                    </Tick>
+                    <Record record={record} />
+                  </section>
+                )}
                 <Tick checked={adult} onChecked={setAdult}>
                   I am 18 or older, and I have read the notice above
                 </Tick>

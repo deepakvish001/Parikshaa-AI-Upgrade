@@ -74,6 +74,7 @@ describe("applying", () => {
       noticeHash: "notice-1",
       adult: true,
       aiOptOut: true,
+      shareLearn: false,
       deviceReady: false,
       source: "referral",
       sourceTag: "linkedin",
