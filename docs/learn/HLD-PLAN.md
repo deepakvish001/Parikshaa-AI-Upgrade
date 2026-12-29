@@ -1,6 +1,6 @@
 # HLD Problems: system design ka poora course (plan, 29 Dec 2026)
 
-Owner (29 Dec 2026): "Parikshaa Learn me HLD (system design) ka poora course banao, LLD Problems jaisa hi: apna page `/hld`, sidebar me LLD Problems ke theek neeche. Poora end to end, parallel, jaldi." Tracker row 200. Haan pehle se mili hai; **merge aur staging owner ki alag haan se**. LLD ([PR #231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231)) alag rehta hai: HLD usi branch ke upar bana hai, aur uska PR sirf HLD ke badlaav dikhata hai.
+Owner (29 Dec 2026): "Parikshaa Learn me HLD (system design) ka poora course banao, LLD Problems jaisa hi: apna page `/hld`, sidebar me LLD Problems ke theek neeche. Poora end to end, parallel, jaldi." Tracker row 200. Haan pehle se mili hai; **merge aur staging owner ki alag haan se**. LLD ([PR #231](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/231)) alag rakha: HLD usi branch ke upar bana, aur 29 Dec ko #231 ke merge ke baad `main` par aaya.
 
 **11 stage, 104 chapter, 380 sawaal, sab apne: Basic 110, Medium 170, Advanced 100.** 148 choice, 92 number, 140 Python (un me 45 simulator). Page staff ke kholne tak band. **Status (29 Dec 2026): sab bana, draft [#PRNUM](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/PRNUM).**
 
@@ -66,7 +66,7 @@ AI se pass ya fail kabhi nahi (tracker ka faisla, 19 Oct 2026).
 
 ## 6. Staging par live karna (sirf owner ki haan ke baad)
 
-1. LLD ki PR `main` me, phir HLD ki PR ka CI hara aur merge; *Deploy API (VM)* aur *Deploy pages (Vercel)* hare.
+1. HLD ki PR ka CI hara aur merge; *Deploy API (VM)* aur *Deploy pages (Vercel)* hare.
 2. *Content import (VM)*, `main` se: `stages` `H0`, `publish` off, `gates` `produce`, `concurrency` `settings`, `reproject` `import`, `visuals` `none`. Sab PASS ho to wahi `publish` on.
 3. Phir `H1 H2 H3 H4 H5`, phir `H6 H7 H8 H9 H10`, ek khatam hone par hi agla.
 4. *Staging admin* → `hld-page-on` (dry run, phir asli). Band: `hld-page-off`.
