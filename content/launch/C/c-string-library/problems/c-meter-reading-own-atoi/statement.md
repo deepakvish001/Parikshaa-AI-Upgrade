@@ -1,4 +1,4 @@
-A village water office types meter readings by hand, and many are wrong. **Write `int read_meter(const char *s, long long lo, long long hi, long long *value)`.**
+**Write `int read_meter(const char *s, long long lo, long long hi, long long *value)`**, which parses a typed meter reading.
 
 A good text is: any number of spaces, then at most one sign `+` or `-`, then one or more digits, then any number of spaces, and nothing else.
 
