@@ -1,9 +1,11 @@
-Airport parking lot me bays ki rows hain, aur har row me columns `1` se `w` tak `w` bays hain. Rows jitni chahiye utni hain.
+Har walk ke liye bay `x` se bay `y` tak kam se kam steps batao.
 
-Bays ke number saanp ki tarah chalte hain. Row 1 me bays `1` se `w` left se right hain. Row 2 me agle `w` numbers right se left hain. Row 3 phir left se right, aur aise hi aage.
+- Har row me columns `1` se `w` tak `w` bays; rows jitni chahiye.
+- Numbering saanp jaisi: row 1 me `1` se `w` left se right, row 2 me agle `w` right se left, row 3 phir left se right.
+- Ek step: row me agla column, ya agli row.
+- Row **sirf side paths par** badalti hai: left me column `0`, right me column `w + 1`.
+- `q` walks hain.
 
-Ek pilot bay `x` se bay `y` tak paidal jaata hai. Ek step me wo usi row me agle column me, ya agli row me jaata hai. Rows ke beech gaadiyan raasta rokti hain, isliye wo row **sirf do side paths par** badal sakta hai: left me column `0` aur right me column `w + 1`.
+**Har walk ke kam se kam steps batao.**
 
-Tumhe `q` walks milti hain. **Har walk ke liye kam se kam steps batao.**
-
-Function `walkSteps(w, queries)` likho (Python aur C me: `walk_steps`) jo har walk ke liye ek number lautaye.
+Function `walkSteps(w, queries)` likho (Python aur C me: `walk_steps`) jo har walk ka ek number lautaye.

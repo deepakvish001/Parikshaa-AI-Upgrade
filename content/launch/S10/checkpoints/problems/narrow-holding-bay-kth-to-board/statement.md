@@ -1,12 +1,10 @@
-Beside a jet bridge there is a long, very narrow waiting bay with a single opening. People in it cannot pass each other. `n` passengers, numbered `1` to `n`, stand in a queue outside in this order.
+Count the boarding orders in which passenger `x` is the `k`-th to board.
 
-Again and again, one of two things happens:
+- `n` passengers, numbered `1` to `n`, queue in this order.
+- They can board only through a narrow bay with one opening, where nobody can pass another.
+- Again and again, either the next passenger of the queue walks into the bay, or the one nearest the opening (who walked in last) leaves and boards.
+- This goes on until all `n` have boarded. Different choices give different boarding orders.
 
-- the next passenger of the queue walks into the bay, or
-- the passenger nearest the opening (the one who walked in last among those still inside) leaves the bay and boards the aircraft.
-
-This goes on until all `n` have boarded. Passengers can board only through the bay. Different choices give different **boarding orders**.
-
-**Count the boarding orders in which passenger `x` is the `k`-th person to board. Print the count modulo `1000000007`.**
+**Count the orders with passenger `x` as the `k`-th to board, modulo `1000000007`.**
 
 Write the function `boardingOrders(n, x, k)` (in Python and C: `boarding_orders`).

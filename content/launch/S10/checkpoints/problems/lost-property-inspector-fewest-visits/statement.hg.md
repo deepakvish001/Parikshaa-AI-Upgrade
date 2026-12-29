@@ -1,7 +1,9 @@
-Ek airport ke lost-and-found office me `n` cheezein aayi thi. Cheez `i` office me din `a[i]` se din `b[i]` tak rahi, dono din shaamil.
+Har item dekhne ke kam se kam visit din, aur us size ke din-sets ki ginti batao.
 
-Ek inspector kuch din chun kar visit karegi. Visit wale din wo har wo cheez dekhti hai jo us din office me hai. Use **har cheez kam se kam ek baar** dekhni hai, aur wo kam se kam dino par aana chahti hai.
+- `n` items hain. Item `i` office me din `a[i]` se din `b[i]` tak thi, dono shamil.
+- Visit wale din inspector us din office me har item dekhti hai.
+- Use **har item kam se kam ek baar** dekhni hai, kam se kam dino me.
 
-**Visit dino ki sabse chhoti ginti nikalo, aur us size ke kitne alag din-sets kaam karte hain ye gino.** Ginti ko `1000000007` se modulo karke print karo. Do sets alag hain agar koi din ek me hai aur doosre me nahi.
+**Sabse kam visit dino ki ginti, aur us size ke kitne alag din-sets kaam karte hain, batao**, modulo `1000000007`. Koi din ek set me ho aur doosre me nahi to sets alag.
 
 Function `planVisits(a, b)` likho (Python aur C me: `plan_visits`) jo dono numbers lautaye.

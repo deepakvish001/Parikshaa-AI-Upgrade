@@ -1,12 +1,10 @@
-Ek jet bridge ke bagal me ek lambi, bahut patli waiting bay hai jiska ek hi muh hai. Usme log ek doosre ko cross nahi kar sakte. `n` passengers, `1` se `n` tak numbered, bahar isi order me queue me khade hain.
+Wo boarding orders gino jinme passenger `x` `k`-va board kare.
 
-Baar-baar do me se ek cheez hoti hai:
+- `n` passengers, `1` se `n`, isi order me queue me hain.
+- Board sirf ek patli bay se hota hai jiska ek muh hai, jahan koi kisi ko cross nahi kar sakta.
+- Baar-baar: queue ka agla bay me jaata hai, ya muh ke sabse paas wala (jo sabse baad me gaya) nikal kar board karta hai.
+- Jab tak saare `n` board na kar lein. Alag choices se alag orders.
 
-- queue ka agla passenger bay me chala jaata hai, ya
-- muh ke sabse paas wala passenger (andar walon me jo sabse baad me gaya) bay se nikal kar aircraft me board karta hai.
-
-Ye tab tak chalta hai jab tak saare `n` board na kar lein. Board sirf bay se hokar kar sakte hain. Alag choices se alag **boarding orders** bante hain.
-
-**Un boarding orders ko gino jinme passenger `x` board karne wala `k`-va insaan hai. Count modulo `1000000007` print karo.**
+**Passenger `x` ke `k`-va hone wale orders modulo `1000000007` me gino.**
 
 Function `boardingOrders(n, x, k)` likho (Python aur C me: `boarding_orders`).
