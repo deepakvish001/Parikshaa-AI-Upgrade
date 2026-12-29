@@ -1,17 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CircleCheck, FileText, IdCard, IndianRupee, Mail, MessageCircleQuestion } from "lucide-react";
-import { roomError, type DeclineReason, type MyOffer, type RoomApplication, type RoomError } from "./client.ts";
-import { CodeDialog } from "./CodeDialog.tsx";
-import { applicationHref, dateWords, Loading, Tag, Tile, To, Trouble, useLoaded, type RoomProps } from "./parts.tsx";
-import { Refusal } from "./InterviewTime.tsx";
+import type { MyApplication } from "../hire/client.ts";
+import { Area, Box, Button, ButtonLink, Mono, Note, Tag } from "../hire/kit.tsx";
+import { useMe } from "../hire/queries.ts";
+import type { RoomProps } from "../hire/rooms.ts";
+import { hrefs } from "../hire/routes.ts";
+import { day } from "../hire/words.ts";
+import { roomError, useRooms, type DeclineReason, type MyOffer, type RoomError, type RoomsClient } from "./client.ts";
+import { CodeAsk } from "./CodeAsk.tsx";
+import { Failed, Points, Trouble, useLoaded, Waiting } from "./room-kit.tsx";
 
 /**
- * The offer (docs/HIRE-V2.md §10 S13, S19, P17, B31–B33; mock `offer-be`): read signed in, never by a link, its letter,
- * one answer with a fresh mailed code, what happens next, and "still coming?" before joining. In the portal's shell.
+ * The offer, and joining (docs/HIRE-V2.md §10 S13, S19, P17, B31–B33; mock `offer-be`): read signed in, never by a link,
+ * its letter, one answer with a fresh mailed code, what happens next, and "still coming?" before the day. One page for
+ * both of the portal's rooms: once accepted, it is the page of joining.
  */
 
 const rupees = (lakh: number): string => `₹${Math.round(lakh * 100_000).toLocaleString("en-IN")}`;
-const firstName = (name: string | null): string | null => name?.trim().split(/\s+/)[0] || null;
 const DECLINE: readonly (readonly [DeclineReason, string])[] = [
   ["ctc", "The pay"],
   ["another_offer", "I have taken another offer"],
@@ -22,29 +26,34 @@ const DECLINE: readonly (readonly [DeclineReason, string])[] = [
 ];
 const MAX_NOTE = 2_000;
 
-export default function OfferPage({ client, applicationId: id, me, nav }: RoomProps) {
-  const { it, again, put } = useLoaded(async () => {
-    const [application, offer] = await Promise.all([client.application(id), client.offer(id)]);
-    return { application, offer };
-  }, id);
-  return (
-    <div className="hr pg">
-      {it.state === "loading" ? (
-        <Loading label="Opening your offer…" />
-      ) : it.state === "error" ? (
-        <Trouble error={it.error} retry={again} nav={nav} applicationId={id} />
-      ) : (
-        <Offer client={client} applicationId={id} me={me} nav={nav} application={it.data.application} offer={it.data.offer} onOffer={(offer) => put({ application: it.data.application, offer })} again={again} />
-      )}
-    </div>
-  );
+export default function OfferPage({ application, client, refresh }: RoomProps) {
+  const rooms = useRooms(client);
+  const { it, again, put } = useLoaded(() => rooms.offer(application.id), application.id);
+  if (it.state === "loading") return <Waiting label="Opening your offer…" />;
+  if (it.state === "error") return <Trouble error={it.error} retry={again} applicationId={application.id} />;
+  return <Offer application={application} rooms={rooms} offer={it.data} again={again} onAnswered={(offer) => (put(offer), void refresh())} />;
 }
 
-function Offer({ client, applicationId: id, me, nav, application, offer, onOffer, again }: RoomProps & { readonly application: RoomApplication; readonly offer: MyOffer; readonly onOffer: (offer: MyOffer) => void; readonly again: () => void }) {
+function titleOf(status: MyOffer["status"], name: string | null): string {
+  switch (status) {
+    case "sent":
+      return `${name === null ? "We" : `${name}, we`} would like you to join us`;
+    case "accepted":
+      return name === null ? "Welcome" : `Welcome, ${name}`;
+    case "declined":
+      return "You declined this offer";
+    case "withdrawn":
+      return "This offer was withdrawn";
+    case "expired":
+      return "The time to answer this offer is over";
+  }
+}
+
+function Offer({ application, rooms, offer, again, onAnswered }: { readonly application: MyApplication; readonly rooms: RoomsClient; readonly offer: MyOffer; readonly again: () => void; readonly onAnswered: (offer: MyOffer) => void }) {
+  const me = useMe();
   const [asking, setAsking] = useState<"accept" | "decline" | null>(null);
   const [reason, setReason] = useState<DeclineReason | "">("");
   const heading = useRef<HTMLHeadingElement>(null);
-  const name = firstName(me.name);
   const answered = useRef(false);
   useLayoutEffect(() => {
     if (!answered.current) return;
@@ -54,126 +63,120 @@ function Offer({ client, applicationId: id, me, nav, application, offer, onOffer
 
   const answer = async (accept: boolean, code: string) => {
     try {
-      const next = await client.answerOffer(id, { offerId: offer.id, accept, code, ...(accept || reason === "" ? {} : { reason }) });
+      const next = await rooms.answerOffer(application.id, { offerId: offer.id, accept, code, ...(accept || reason === "" ? {} : { reason }) });
       answered.current = true;
       setAsking(null);
-      onOffer(next);
+      onAnswered(next);
     } catch (caught) {
       const failed = roomError(caught);
       // Changed, answered in another tab, or past its day: what stands now is what to read.
-      if (failed.is("changed") || failed.is("answered") || failed.is("expired")) {
-        setAsking(null);
-        return again();
-      }
-      throw failed;
+      if (!failed.is("changed") && !failed.is("answered") && !failed.is("expired")) throw failed;
+      setAsking(null);
+      again();
     }
   };
 
   const { status } = offer;
-  const title =
-    status === "accepted"
-      ? name === null ? "Welcome" : `Welcome, ${name}`
-      : status === "declined"
-        ? "You declined this offer"
-        : status === "withdrawn"
-          ? "This offer was withdrawn"
-          : status === "expired"
-            ? "The time to answer this offer is over"
-            : `${name === null ? "We" : `${name}, we`} would like you to join us`;
-  const parts = [
-    ["Fixed", offer.fixedLpa],
-    ["Variable", offer.variableLpa],
-  ] as const;
+  const { paused } = application.company;
+  const live = status === "sent" || status === "accepted";
+  const parts = (
+    [
+      ["Fixed", offer.fixedLpa],
+      ["Variable", offer.variableLpa],
+    ] as const
+  ).filter((p): p is readonly ["Fixed" | "Variable", number] => p[1] !== null);
   return (
-    <>
-      <article className="box ofr">
-        <header>
-          <span className="mn" aria-hidden="true">
-            {offer.company.trim().charAt(0).toUpperCase()}
-          </span>
+    <div className="hj-pg hj-pg-narrow">
+      <article className="hj-box hr-offer">
+        <div className="hj-row">
+          <Mono name={offer.company} id={application.company.publicId} large />
           <div>
             <b>{offer.company}</b>
-            <span className="mut sm">{offer.location}</span>
+            <p className="hj-mut">{offer.location}</p>
           </div>
-        </header>
+        </div>
         <h1 ref={heading} tabIndex={-1}>
-          {title}
+          {titleOf(status, me.data?.name?.trim().split(/\s+/)[0] || null)}
         </h1>
         <p>
-          {status === "sent" || status === "accepted" ? "You would start as " : "It was for "}
+          {live ? "You would start as " : "It was for "}
           <b>{offer.title}</b>
           {offer.location === "" ? null : <> in {offer.location}</>}
           {offer.joiningDate === null ? null : (
             <>
               {" "}
-              on <b>{dateWords(offer.joiningDate)}</b>
+              on <b>{day(offer.joiningDate)}</b>
             </>
           )}
           .
         </p>
-        <div className="pay">
+        <div className="hr-pay">
           <div>
-            <b className="num">{rupees(offer.ctcLpa)}</b>
+            <b>{rupees(offer.ctcLpa)}</b>
             <span>a year</span>
           </div>
-          {offer.fixedLpa === null && offer.variableLpa === null ? null : (
+          {parts.length === 0 ? null : (
             <dl>
-              {parts.map(([label, lakh]) =>
-                lakh === null ? null : (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd className="num">{rupees(lakh)}</dd>
-                  </div>
-                ),
-              )}
+              {parts.map(([label, lakh]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{rupees(lakh)}</dd>
+                </div>
+              ))}
             </dl>
           )}
         </div>
-        {offer.note.trim() === "" ? null : <p className="qte">{offer.note}</p>}
-        {status === "sent" ? <p className="sub">Your documents are asked for only after you accept, and no money is ever asked for.</p> : null}
-        {status === "sent" && application.company.paused ? (
-          <p className="sub" role="status">
-            This company's account is paused, so your offer waits. You cannot answer it now.
-          </p>
-        ) : null}
-        <div className="row wrap">
+        {offer.note.trim() === "" ? null : <p className="hr-quote">{offer.note}</p>}
+        {status === "sent" ? <p className="hj-sub">Your documents are asked for only after you accept, and no money is ever asked for.</p> : null}
+        {status === "sent" && paused ? <Note tone="wait">This company's account is paused, so your offer waits. You cannot answer it now.</Note> : null}
+        <div className="hj-row hj-wrap">
           {status === "sent" ? (
             <>
-              <button type="button" className="btn grn l" disabled={application.company.paused} onClick={() => setAsking("accept")}>
+              <Button look="go" size="l" disabled={paused} onClick={() => setAsking("accept")}>
                 Accept offer
-              </button>
-              <button type="button" className="btn l" disabled={application.company.paused} onClick={() => setAsking("decline")}>
+              </Button>
+              <Button size="l" disabled={paused} onClick={() => setAsking("decline")}>
                 Decline
-              </button>
-              <span className="mut sm">Answer by {dateWords(offer.expiresOn)}</span>
+              </Button>
+              <span className="hj-mut">Answer by {day(offer.expiresOn)}</span>
             </>
           ) : status === "accepted" ? (
-            <Tag tone="g" icon={CircleCheck}>
-              Accepted{offer.respondedAt === null ? "" : ` ${dateWords(inIndia(offer.respondedAt))}`}
+            <Tag tone="good" icon="check">
+              Accepted{offer.respondedAt === null ? "" : ` ${day(offer.respondedAt)}`}
             </Tag>
           ) : (
             <>
-              <p className="sub grow">{status === "declined" ? "The company has been told." : status === "expired" ? `The last day was ${dateWords(offer.expiresOn)}. Write to the company if you still want to join.` : "Write to the company if you have a question."}</p>
-              <To nav={nav} href={applicationHref(id)} className="btn">
-                Your application
-              </To>
+              <p className="hj-sub hj-grow">{status === "declined" ? "The company has been told." : status === "expired" ? `The last day was ${day(offer.expiresOn)}. Write to the company if you still want to join.` : "Write to the company if you have a question."}</p>
+              <ButtonLink to={hrefs.application(application.id)}>Your application</ButtonLink>
             </>
           )}
         </div>
-        {status === "sent" || status === "accepted" ? <Letter client={client} applicationId={id} nav={nav} accepted={status === "accepted"} /> : null}
+        {live ? <Letter id={application.id} rooms={rooms} accepted={status === "accepted"} /> : null}
       </article>
-      {status === "accepted" ? <Next offer={offer} /> : null}
-      {status === "accepted" ? <Coming client={client} applicationId={id} nav={nav} offer={offer} /> : null}
+      {status === "accepted" ? (
+        <>
+          <Box title="What happens next">
+            <Points
+              items={[
+                ["mail", `${offer.company} has been told, and will write to you before you join`],
+                ["id-card", "They ask for your documents now, not before"],
+                ["indian-rupee", "Nobody may ask you for money: not for a laptop, training or a deposit. If someone does, do not pay, and report the job"],
+              ]}
+            />
+          </Box>
+          <Coming id={application.id} rooms={rooms} offer={offer} />
+        </>
+      ) : null}
       {asking === "accept" ? (
-        <CodeDialog title="Accept this offer?" confirm="Accept offer" tone="grn" email={me.email} client={client} onConfirm={(code) => answer(true, code)} onClose={() => setAsking(null)} onSignIn={() => nav.signIn()}>
+        <CodeAsk title="Accept this offer?" confirm="Accept offer" look="go" rooms={rooms} onConfirm={(code) => answer(true, code)} onClose={() => setAsking(null)}>
           <p>
             {offer.title} at {offer.company}, {rupees(offer.ctcLpa)} a year. The company is told now, and you cannot take it back here.
           </p>
-        </CodeDialog>
+        </CodeAsk>
       ) : asking === "decline" ? (
-        <CodeDialog title="Decline this offer?" confirm="Decline" tone="dng" email={me.email} client={client} ready={reason !== ""} onConfirm={(code) => answer(false, code)} onClose={() => setAsking(null)} onSignIn={() => nav.signIn()}>
+        <CodeAsk title="Decline this offer?" confirm="Decline" look="danger" rooms={rooms} ready={reason !== ""} onConfirm={(code) => answer(false, code)} onClose={() => setAsking(null)}>
           <p>The company is told now, with the reason you choose. You cannot accept it later.</p>
-          <label className="fl1">
+          <label className="hr-select hr-select-wide">
             <span>Why are you declining?</span>
             <select value={reason} onChange={(event) => setReason(event.target.value as DeclineReason | "")}>
               <option value="">Choose a reason</option>
@@ -184,23 +187,20 @@ function Offer({ client, applicationId: id, me, nav, application, offer, onOffer
               ))}
             </select>
           </label>
-        </CodeDialog>
+        </CodeAsk>
       ) : null}
-    </>
+    </div>
   );
 }
 
-/** The day a moment falls on in India, as `2026-12-29`. */
-const inIndia = (iso: string): string => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
-
-function Letter({ client, applicationId: id, nav, accepted }: Pick<RoomProps, "client" | "applicationId" | "nav"> & { readonly accepted: boolean }) {
+function Letter({ id, rooms, accepted }: { readonly id: string; readonly rooms: RoomsClient; readonly accepted: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RoomError | null>(null);
   const save = async () => {
     setBusy(true);
     setError(null);
     try {
-      const url = URL.createObjectURL(await client.letter(id));
+      const url = URL.createObjectURL(await rooms.letter(id));
       const link = Object.assign(document.createElement("a"), { href: url, download: "offer.pdf" });
       document.body.append(link);
       link.click();
@@ -212,60 +212,36 @@ function Letter({ client, applicationId: id, nav, accepted }: Pick<RoomProps, "c
     setBusy(false);
   };
   return (
-    <div>
-      <button type="button" className="btn" disabled={busy} onClick={() => void save()}>
-        <FileText className="i" aria-hidden="true" />
-        {busy ? "Making the letter…" : accepted ? "Download the letter, with your acceptance (PDF)" : "Download the letter (PDF)"}
-      </button>
-      {error === null ? null : <Refusal error={error} nav={nav} />}
+    <div className="hr-say">
+      <Button icon="file-text" busy={busy} onClick={() => void save()}>
+        {busy ? "Making the letter…" : accepted ? "Letter with your acceptance (PDF)" : "Download the letter (PDF)"}
+      </Button>
+      {error === null ? null : <Failed error={error} />}
     </div>
   );
 }
 
-function Next({ offer }: { readonly offer: MyOffer }) {
-  return (
-    <section className="box" aria-label="What happens next">
-      <div className="bh">
-        <h2>What happens next</h2>
-      </div>
-      <div className="bb">
-        <ol className="kr">
-          <li>
-            <Mail className="i" aria-hidden="true" />
-            {offer.company} has been told, and will write to you before you join
-          </li>
-          <li>
-            <IdCard className="i" aria-hidden="true" />
-            They ask for your documents now, not before
-          </li>
-          <li>
-            <IndianRupee className="i" aria-hidden="true" />
-            Nobody may ask you for money: not for a laptop, training or a deposit. If someone does, write to us
-          </li>
-        </ol>
-      </div>
-    </section>
-  );
-}
+/** The day it is in India, as `2026-12-29`. */
+const today = (now: number): string => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
 /** Between accepting and joining (P17): all is well, or something to talk about. */
-function Coming({ client, applicationId: id, nav, offer }: Pick<RoomProps, "client" | "applicationId" | "nav"> & { readonly offer: MyOffer }) {
+function Coming({ id, rooms, offer }: { readonly id: string; readonly rooms: RoomsClient; readonly offer: MyOffer }) {
   const [talk, setTalk] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [told, setTold] = useState<"coming" | "talk" | null>(null);
   const [error, setError] = useState<RoomError | null>(null);
-  const box = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (talk) box.current?.focus();
+    if (talk) box.current?.querySelector("textarea")?.focus();
   }, [talk]);
   // Once the day has passed there is nothing to confirm.
-  if (offer.joiningDate !== null && inIndia(new Date(client.now()).toISOString()) > offer.joiningDate) return null;
+  if (offer.joiningDate !== null && today(rooms.now()) > offer.joiningDate) return null;
   const say = async (coming: boolean) => {
     setBusy(true);
     setError(null);
     try {
-      await client.joining(id, coming, coming ? "" : note.trim());
+      await rooms.joining(id, coming, coming ? "" : note.trim());
       setTold(coming ? "coming" : "talk");
       setTalk(false);
     } catch (caught) {
@@ -274,52 +250,44 @@ function Coming({ client, applicationId: id, nav, offer }: Pick<RoomProps, "clie
     setBusy(false);
   };
   return (
-    <section className="box" aria-label="Before you join">
-      <div className="bh">
-        <h2>{offer.joiningDate === null ? "Still coming?" : `Still coming on ${dateWords(offer.joiningDate)}?`}</h2>
-      </div>
-      <div className="bb stackg">
-        <div role="status">
-          {told === null ? null : (
-            <p className="row">
-              <Tile icon={told === "coming" ? CircleCheck : MessageCircleQuestion} tone={told === "coming" ? 8 : 3} />
-              <span className="grow">{told === "coming" ? `Good. ${offer.company} knows that you are coming.` : `${offer.company} has your message and will write to you.`}</span>
-            </p>
-          )}
-        </div>
-        {told === null ? <p className="sub">Say so when you are sure. If something has changed, tell them early: it is easier to talk now than on the day.</p> : null}
-        {talk ? (
-          <label className="fl1">
-            <span>What do you want to talk about?</span>
-            <textarea ref={box} rows={4} maxLength={MAX_NOTE} value={note} readOnly={busy} onChange={(event) => setNote(event.target.value)} />
-          </label>
-        ) : null}
-      </div>
-      {error === null ? null : <Refusal error={error} nav={nav} />}
-      <div className="sh-f">
-        {talk ? (
+    <Box
+      title={offer.joiningDate === null ? "Still coming?" : `Still coming on ${day(offer.joiningDate)}?`}
+      foot={
+        talk ? (
           <>
-            <span className="grow" />
-            <button type="button" className="btn" disabled={busy} onClick={() => setTalk(false)}>
+            <span className="hj-grow" />
+            <Button disabled={busy} onClick={() => setTalk(false)}>
               Not now
-            </button>
-            <button type="button" className="btn pri" disabled={busy || note.trim() === ""} onClick={() => void say(false)}>
+            </Button>
+            <Button look="primary" busy={busy} disabled={!busy && note.trim() === ""} onClick={() => void say(false)}>
               {busy ? "Sending…" : "Send"}
-            </button>
+            </Button>
           </>
         ) : (
           <>
             {told === "coming" ? null : (
-              <button type="button" className="btn pri" disabled={busy} onClick={() => void say(true)}>
+              <Button look="primary" busy={busy} onClick={() => void say(true)}>
                 Yes, I am coming
-              </button>
+              </Button>
             )}
-            <button type="button" className="btn" disabled={busy} onClick={() => setTalk(true)}>
+            <Button disabled={busy} onClick={() => setTalk(true)}>
               I want to talk first
-            </button>
+            </Button>
           </>
-        )}
-      </div>
-    </section>
+        )
+      }
+    >
+      {told === null ? (
+        <p className="hj-sub">Say so when you are sure. If something has changed, tell them early: it is easier to talk now than on the day.</p>
+      ) : (
+        <Note tone="good">{told === "coming" ? `Good. ${offer.company} knows that you are coming.` : `${offer.company} has your message and will write to you.`}</Note>
+      )}
+      {talk ? (
+        <div ref={box}>
+          <Area label="What do you want to talk about?" rows={4} maxLength={MAX_NOTE} value={note} readOnly={busy} onValue={setNote} />
+        </div>
+      ) : null}
+      {error === null ? null : <Failed error={error} />}
+    </Box>
   );
 }

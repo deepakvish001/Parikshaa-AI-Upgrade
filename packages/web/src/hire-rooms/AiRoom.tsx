@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
-import { CircleCheck, CircleX, ClipboardPaste, Clock3, Eye, MessagesSquare, PanelTop, Play, RotateCcw, Sparkles, UserRoundCheck, WifiOff } from "lucide-react";
-import { Dialog } from "@parikshaa/brand/ui";
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent } from "react";
+import type { MyApplication } from "../hire/client.ts";
+import { Ask, Button, ButtonLink } from "../hire/kit.tsx";
+import type { RoomProps } from "../hire/rooms.ts";
+import { hrefs } from "../hire/routes.ts";
+import { moment, plural, time } from "../hire/words.ts";
 import { forgetDraft, useAnswerDraft } from "./answer-draft.ts";
-import { roomError, type AiRoomView, type AiRule, type RoomApplication, type RoomError } from "./client.ts";
-import { Code, LanguageSelect } from "./Code.tsx";
-import { about, applicationHref, Card, Clock, Frame, Loading, minutesWords, RULE, stepOf, Tag, timeInIndia, To, Trouble, useLoaded, useNow, useOnline, whenInIndia, type RoomProps } from "./parts.tsx";
+import { roomError, useRooms, type AiRoomView, type RoomError, type RoomsClient } from "./client.ts";
+import { Code, LanguageSelect } from "./RoomCode.tsx";
+import { Mark } from "./icons.tsx";
+import { about, Card, Clock, Failed, Frame, Points, Rule, sentence, stepOf, Trouble, useLoaded, useNow, useOnline, Waiting } from "./room-kit.tsx";
 
 /**
  * The AI interview (docs/HIRE-V2.md §10 P8, B25, B26, B38; mock `ai-room`): what it is before it begins, then the
@@ -17,122 +21,90 @@ const MAX_CODE = 40_000;
 /** What is written is sent by itself this long before the end, when the server would no longer take it. */
 const LAST_CALL_MS = 6_000;
 
-export default function AiRoom(props: RoomProps) {
-  const { client, applicationId: id, nav } = props;
-  const { it, again, put } = useLoaded(async () => {
-    const [application, room] = await Promise.all([client.application(id), client.ai(id)]);
-    return { application, room };
-  }, id);
-  const back = applicationHref(id);
+export default function AiRoom({ application, client, refresh, leave }: RoomProps) {
+  const rooms = useRooms(client);
+  const { id } = application;
+  const { it, again, put } = useLoaded(() => rooms.ai(id), id);
+  const frame = { back: hrefs.application(id), title: "AI interview", sub: about(application) };
   if (it.state !== "ready")
-    return (
-      <Frame nav={nav} back={back} title="AI interview" sub="" main="dn1">
-        {it.state === "loading" ? <Loading label="Opening your interview…" /> : <Trouble error={it.error} retry={again} nav={nav} applicationId={id} />}
-      </Frame>
-    );
-  const { application, room } = it.data;
-  const show = (next: AiRoomView) => put({ application, room: next });
-  if (room.status === "invited") return <Before {...props} application={application} room={room} onRoom={show} />;
-  if (room.status === "in_progress") return <Talk {...props} application={application} room={room} onRoom={show} />;
-  return <After {...props} application={application} room={room} />;
+    return <Frame {...frame}>{it.state === "loading" ? <Waiting label="Opening your interview…" /> : <Trouble error={it.error} retry={again} applicationId={id} />}</Frame>;
+  const room = it.data;
+  const show = (next: AiRoomView) => {
+    put(next);
+    // The application's page says "in progress", then "with the team".
+    if (next.status !== room.status) void refresh();
+  };
+  const inside = { application, rooms, room, frame };
+  if (room.status === "invited") return <Before {...inside} onRoom={show} />;
+  if (room.status === "in_progress") return <Talk {...inside} onRoom={show} leave={leave} />;
+  return <After {...inside} />;
 }
 
-interface Inside extends RoomProps {
-  readonly application: RoomApplication;
+interface Inside {
+  readonly application: MyApplication;
+  readonly rooms: RoomsClient;
   readonly room: AiRoomView;
+  readonly frame: { readonly back: string; readonly title: string; readonly sub: string };
 }
 
-const ruleOf = (application: RoomApplication): AiRule | null => stepOf(application, "ai_interview")?.aiRule ?? null;
-
-function Before({ client, applicationId: id, nav, application, room, onRoom }: Inside & { readonly onRoom: (room: AiRoomView) => void }) {
+function Before({ application, rooms, room, frame, onRoom }: Inside & { readonly onRoom: (room: AiRoomView) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RoomError | null>(null);
-  const rule = ruleOf(application);
   const start = async () => {
     setBusy(true);
     setError(null);
     try {
-      onRoom(await client.startAi(id));
+      onRoom(await rooms.startAi(application.id));
     } catch (caught) {
       const failed = roomError(caught);
       // It may have begun all the same, with the first question not asked yet: then the room is where to be.
-      const now = failed.kind === "signed_out" ? null : await client.ai(id).catch(() => null);
+      const now = failed.kind === "signed_out" ? null : await rooms.ai(application.id).catch(() => null);
       if (now !== null && now.status !== "invited") return onRoom(now);
       setError(failed);
       setBusy(false);
     }
   };
   return (
-    <Frame nav={nav} back={applicationHref(id)} title="AI interview" sub={about(application)} main="dn1">
-      <Card icon={MessagesSquare} tone={1} title="Before you begin">
-        <ul className="kr">
-          <li>
-            <Clock3 className="i" aria-hidden="true" />
-            <span>
-              {room.questions} questions, each with one follow-up, in at most {minutesWords(room.minutes)}. The clock starts when you press Start and does not stop.
-            </span>
-          </li>
-          <li>
-            <Sparkles className="i" aria-hidden="true" />
-            <span>The interviewer is an AI, and you write to each other. It knows the job and your resume, but not your name or contact details.</span>
-          </li>
-          <li>
-            <UserRoundCheck className="i" aria-hidden="true" />
-            <span>A person at {application.company.name} reads all of it and decides. The AI decides nothing.</span>
-          </li>
-          <li>
-            <RotateCcw className="i" aria-hidden="true" />
-            <span>If the page closes or your internet drops, open it again and go on where you were. The clock keeps running.</span>
-          </li>
-        </ul>
-        {rule === null ? null : (
-          <div className="row wrap">
-            <Tag tone={RULE[rule].tone} icon={Sparkles}>
-              {RULE[rule].tag}
-            </Tag>
-            <span className="sub grow">{RULE[rule].say}</span>
-          </div>
-        )}
-        <div className="told" role="note" aria-label="What is counted">
-          <Eye className="i" aria-hidden="true" />
-          <div>
+    <Frame {...frame}>
+      <Card icon="messages-square" tone={1} title="Before you begin">
+        <Points
+          items={[
+            ["clock", `${plural(room.questions, "question")}, each with one follow-up, in at most ${plural(room.minutes, "minute")}. The clock starts when you press Start and does not stop.`],
+            ["sparkles", "The interviewer is an AI, and you write to each other. It knows the job and your resume, but not your name or contact details."],
+            ["user-round-check", `A person at ${application.company.name} reads all of it and decides. The AI decides nothing.`],
+            ["rotate-ccw", "If the page closes or your internet drops, open it again and go on where you were. The clock keeps running."],
+          ]}
+        />
+        <Rule step={stepOf(application, "ai_interview")} says />
+        <div className="hj-note" role="note" aria-label="What is counted">
+          <p>
             <b>What is counted.</b> With each answer, this page sends how many times you pasted, how many characters that was, and how long the page was out of view. The team can see it. It rejects nobody by itself.
-          </div>
+          </p>
         </div>
-        {error === null ? null : <Said error={error} nav={nav} />}
-        <div className="row wrap">
-          <button type="button" className="btn grn l" disabled={busy} onClick={() => void start()}>
-            <Play className="i" aria-hidden="true" />
+        {error === null ? null : <Said error={error} />}
+        <div className="hj-row hj-wrap">
+          <Button look="go" size="l" icon="play" busy={busy} onClick={() => void start()}>
             {busy ? "Starting…" : "Start the interview"}
-          </button>
-          {application.aiInterview === null ? null : <span className="mut sm">Begin by {whenInIndia(application.aiInterview.closesAt)}, India time</span>}
+          </Button>
+          {application.aiInterview === null ? null : <span className="hj-mut">Begin by {moment(application.aiInterview.closesAt)}</span>}
         </div>
       </Card>
     </Frame>
   );
 }
 
-/** Why the last thing pressed did not go through. */
-function Said({ error, nav }: { readonly error: RoomError; readonly nav: RoomProps["nav"] }) {
+/** Why the last thing pressed did not go through. What was written is kept whatever it was. */
+function Said({ error }: { readonly error: RoomError }) {
+  if (error.kind === "refused" && !error.is("spend_cap_reached")) return <Failed error={error} />;
   return (
-    <div className="err" role="alert">
-      {error.kind === "offline"
-        ? "Not sent: you are not connected. What you wrote is kept here. Try again once you are back."
-        : error.kind === "signed_out"
-          ? "You have been signed out. What you wrote is kept in this tab. "
-          : error.is("spend_cap_reached") || error.kind === "server"
-            ? "The interviewer cannot reply just now. That is on our side, not yours. Try again in a moment."
-            : `${error.message}.`}
-      {error.kind === "signed_out" ? (
-        <button type="button" className="btn s" onClick={() => nav.signIn()}>
-          Sign in
-        </button>
-      ) : null}
-    </div>
+    <p className="hj-error" role="alert">
+      {error.kind === "offline" ? "Not sent: you are not connected. What you wrote is kept here. Try again once you are back." : "The interviewer cannot reply just now. That is on our side, not yours. Try again in a moment."}
+    </p>
   );
 }
 
-function Talk({ client, applicationId: id, nav, application, room, onRoom }: Inside & { readonly onRoom: (room: AiRoomView) => void }) {
+function Talk({ application, rooms: client, room, frame, onRoom, leave }: Inside & { readonly onRoom: (room: AiRoomView) => void; readonly leave: () => void }) {
+  const { id } = application;
   const now = useNow(client);
   const online = useOnline();
   const { draft, put, pasted, signals } = useAnswerDraft(id, room.turns.length);
@@ -142,7 +114,7 @@ function Talk({ client, applicationId: id, nav, application, room, onRoom }: Ins
   const [leaving, setLeaving] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const talk = useRef<HTMLDivElement>(null);
-  const rule = ruleOf(application);
+  const step = useMemo(() => stepOf(application, "ai_interview"), [application]);
 
   const left = room.endsAt === null ? null : Date.parse(room.endsAt) - now;
   const theirTurn = room.turns.at(-1)?.speaker !== "interviewer";
@@ -241,86 +213,78 @@ function Talk({ client, applicationId: id, nav, application, room, onRoom }: Ins
 
   return (
     <Frame
-      nav={nav}
-      back={applicationHref(id)}
+      {...frame}
       onLeave={() => setLeaving(true)}
-      title="AI interview"
-      sub={about(application)}
       middle={left === null ? null : <Clock left={left} />}
       right={
-        <span className="live3">
-          <ClipboardPaste className="i" aria-hidden="true" />
-          <Eye className="i" aria-hidden="true" />
-          <span className="hide">Pastes and time away are counted</span>
+        <span className="hr-told">
+          <Mark name="clipboard-paste" />
+          <Mark name="eye" />
+          <span>Pastes and time away are counted</span>
         </span>
       }
-      main="air"
+      layout="talk"
     >
-      <section className="box fill" aria-label="Your code" onPasteCapture={onPaste} onDropCapture={onDrop}>
-        <div className="bh">
+      <section className="hj-box hr-fill" aria-label="Your code" onPasteCapture={onPaste} onDropCapture={onDrop}>
+        <div className="hj-bh">
           <h2>
-            <PanelTop className="i" aria-hidden="true" />
+            <Mark name="panel-top" />
             Your canvas
           </h2>
-          <span className="grow" />
+          <span className="hj-grow" />
           <LanguageSelect value={draft.language} onChange={(language) => put({ language })} />
         </div>
         <Code value={draft.code} language={draft.language} label="Your code" disabled={busy} onChange={(code) => put({ code })} />
-        <div className="sh-f">
-          <span className="mut sm grow">What is here goes with your answer when you press Send. Leave it empty if you need no code.</span>
-          {rule === null ? null : (
-            <Tag tone={RULE[rule].tone} icon={Sparkles}>
-              {RULE[rule].tag}
-            </Tag>
-          )}
+        <div className="hj-foot">
+          <span className="hj-mut hj-grow">What is here goes with your answer when you press Send. Leave it empty if you need no code.</span>
+          <Rule step={step} />
         </div>
       </section>
-      <section className="box fill" aria-label="Conversation with the AI interviewer" onPasteCapture={onPaste} onDropCapture={onDrop}>
-        <div className="aih">
-          <span className={busy ? "orb on" : "orb"} aria-hidden="true">
+      <section className="hj-box hr-fill" aria-label="Conversation with the AI interviewer" onPasteCapture={onPaste} onDropCapture={onDrop}>
+        <div className="hr-ai">
+          <span className={busy ? "hr-orb hr-orb-on" : "hr-orb"} aria-hidden="true">
             <i />
             <i />
             <i />
             <i />
             <i />
           </span>
-          <div className="grow">
+          <div className="hj-grow">
             <h2>AI interviewer</h2>
-            <p className="mut sm">
+            <p className="hj-mut">
               An AI, not a person. Question {Math.max(room.asked, 1)} of {room.questions}.
             </p>
           </div>
         </div>
-        <div className="scr" ref={talk} role="log" aria-label="Conversation" tabIndex={0}>
-          <ul className="ait">
+        <div className="hr-scroll" ref={talk} role="log" aria-label="Conversation" tabIndex={0}>
+          <ul className="hr-talk">
             <Turns room={room} />
             {sending === null ? null : <Mine text={sending.text} code={sending.code} />}
             {busy ? (
               <li>
-                <p className="mut">Reading your answer…</p>
+                <p className="hj-mut">Reading your answer…</p>
               </li>
             ) : null}
           </ul>
         </div>
-        <form className="ans" onSubmit={submit}>
-          {error === null ? null : <Said error={error} nav={nav} />}
+        <form className="hr-answer" onSubmit={submit}>
+          {error === null ? null : <Said error={error} />}
           {online ? null : (
-            <p className="row sm" role="status">
-              <WifiOff className="i" aria-hidden="true" />
+            <p className="hj-mut" role="status">
               You are not connected. Keep writing: it stays in this tab. The clock is still running.
             </p>
           )}
           {theirTurn && !busy && !over ? (
-            <div className="row wrap">
-              <p className="grow sub">Your answer is saved, but the next question has not come.</p>
-              <button type="button" className="btn pri" onClick={() => void ask()}>
+            <div className="hj-row hj-wrap">
+              <p className="hj-grow hj-sub">Your answer is saved, but the next question has not come.</p>
+              <Button look="primary" onClick={() => void ask()}>
                 Ask for it
-              </button>
+              </Button>
             </div>
           ) : (
             <>
               <label>
-                <span className="vh">Your answer</span>
+                <span className="hj-vh">Your answer</span>
                 <textarea
                   ref={box}
                   rows={3}
@@ -337,38 +301,36 @@ function Talk({ client, applicationId: id, nav, application, room, onRoom }: Ins
                   }}
                 />
               </label>
-              <div className="row">
-                <p id="hr-answer-help" className={tooLong ? "err grow" : "mut sm grow"}>
+              <div className="hj-row">
+                <p id="hr-answer-help" className={tooLong ? "hj-error hj-grow" : "hj-mut hj-grow"}>
                   {tooLong
                     ? `Too long: at most ${MAX_TEXT.toLocaleString("en-IN")} characters of words and ${MAX_CODE.toLocaleString("en-IN")} of code.`
-                    : "If the time runs out, what you have written is sent as it is."}
+                    : "If the time runs out, what you have written is sent as it is. "}
+                  {tooLong ? null : <span className="hr-narrow">Pastes and time away are counted.</span>}
                 </p>
-                <button type="submit" className="btn pri" disabled={busy || empty || tooLong || over}>
+                <Button type="submit" look="primary" busy={sending !== null} disabled={!busy && (empty || tooLong || over)}>
                   {sending === null ? "Send" : "Sending…"}
-                </button>
+                </Button>
               </div>
             </>
           )}
         </form>
       </section>
       {leaving ? (
-        <Dialog label="Leave the interview?" onClose={() => setLeaving(false)}>
-          <div className="bh">
-            <h2>Leave the interview?</h2>
-          </div>
-          <div className="bb">
-            <p className="sub">The clock keeps running. You can come back from your application{room.endsAt === null ? "" : ` until the time is over, at ${timeInIndia(room.endsAt)}`}.</p>
-          </div>
-          <div className="sh-f">
-            <span className="grow" />
-            <button type="button" className="btn pri" onClick={() => setLeaving(false)}>
-              Stay
-            </button>
-            <button type="button" className="btn" onClick={() => nav.go(applicationHref(id))}>
-              Leave
-            </button>
-          </div>
-        </Dialog>
+        <Ask
+          title="Leave the interview?"
+          onClose={() => setLeaving(false)}
+          foot={
+            <>
+              <Button look="primary" onClick={() => setLeaving(false)}>
+                Stay
+              </Button>
+              <Button onClick={leave}>Leave</Button>
+            </>
+          }
+        >
+          <p className="hj-sub">{sentence(`The clock keeps running. You can come back from your application${room.endsAt === null ? "" : ` until the time is over, at ${time(room.endsAt)} India time`}`)}</p>
+        </Ask>
       ) : null}
     </Frame>
   );
@@ -376,8 +338,8 @@ function Talk({ client, applicationId: id, nav, application, room, onRoom }: Ins
 
 function Mine({ text, code }: { readonly text: string; readonly code: string | null }) {
   return (
-    <li className="me">
-      <span className="vh">You: </span>
+    <li className="hr-me">
+      <span className="hj-vh">You: </span>
       {text === "" ? null : <p>{text}</p>}
       {code === null || code === "" ? null : (
         <pre tabIndex={0} aria-label="The code you sent">
@@ -394,41 +356,39 @@ function Turns({ room }: { readonly room: AiRoomView }) {
       <Mine key={i} text={turn.body} code={turn.code} />
     ) : (
       <li key={i}>
-        <span className="vh">Interviewer: </span>
+        <span className="hj-vh">Interviewer: </span>
         <p>{turn.body}</p>
       </li>
     ),
   );
 }
 
-function After({ applicationId: id, nav, application, room }: Inside) {
-  useEffect(() => forgetDraft(id), [id]);
+function After({ application, room, frame }: Inside) {
+  useEffect(() => forgetDraft(application.id), [application.id]);
   const off = room.status === "cancelled";
   const answers = room.turns.filter((t) => t.speaker === "candidate").length;
   return (
-    <Frame nav={nav} back={applicationHref(id)} title="AI interview" sub={about(application)} main="dn1">
-      <Card icon={off ? CircleX : CircleCheck} tone={off ? 3 : 8} title={off ? "This interview was called off" : "The interview is over"}>
-        <p className="sub" role="status">
+    <Frame {...frame}>
+      <Card icon={off ? "circle-x" : "circle-check"} tone={off ? 3 : 8} title={off ? "This interview was called off" : "The interview is over"}>
+        <p className="hj-sub" role="status">
           {off ? "Nothing is asked of you now. Your application page says what comes next." : `Thank you. A person at ${application.company.name} reads it next, and you will hear from them.`}
         </p>
         {off ? null : (
           <>
-            <p className="mut">
-              {answers === 0 ? "No answer was sent." : `${answers} ${answers === 1 ? "answer" : "answers"} sent.`}
-            </p>
+            <p className="hj-mut">{answers === 0 ? "No answer was sent." : `${plural(answers, "answer")} sent.`}</p>
             {room.turns.length === 0 ? null : (
               <details>
                 <summary>Read the conversation</summary>
-                <ul className="ait">
+                <ul className="hr-talk">
                   <Turns room={room} />
                 </ul>
               </details>
             )}
           </>
         )}
-        <To nav={nav} href={applicationHref(id)} className="btn pri">
+        <ButtonLink to={frame.back} look="primary">
           Track your application
-        </To>
+        </ButtonLink>
       </Card>
     </Frame>
   );

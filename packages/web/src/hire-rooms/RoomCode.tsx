@@ -16,7 +16,7 @@ const LANGUAGES = [
   ["text", "Plain text"],
 ] as const;
 
-const Plain = (props: ComponentProps<typeof TheEditor>) => <PlainCode {...props} className="plain" />;
+const Plain = (props: ComponentProps<typeof TheEditor>) => <PlainCode {...props} className="hr-plain-code" />;
 const Editor = lazy<ComponentType<ComponentProps<typeof TheEditor>>>(() => import("../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), Plain);
 
 /** The exam's own editor in a room's box; a plain text box until it comes, and in its place if it never does. */
@@ -24,7 +24,7 @@ export function Code({ value, language, label, disabled = false, onChange }: { r
   const { dark } = useTheme();
   const props = { value, language, label, disabled, onChange, dark, fontSize: 14 };
   return (
-    <div className="ced">
+    <div className="hr-code">
       <Suspense fallback={<Plain {...props} />}>
         <Editor {...props} />
       </Suspense>
@@ -34,8 +34,8 @@ export function Code({ value, language, label, disabled = false, onChange }: { r
 
 export function LanguageSelect({ value, onChange }: { readonly value: string; readonly onChange: (language: string) => void }) {
   return (
-    <label className="sel">
-      <span className="vh">Language</span>
+    <label className="hr-select">
+      <span className="hj-vh">Language</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         {LANGUAGES.map(([key, name]) => (
           <option key={key} value={key}>

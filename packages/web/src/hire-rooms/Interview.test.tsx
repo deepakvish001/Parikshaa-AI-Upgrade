@@ -1,22 +1,20 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomsClient } from "./client.ts";
 import InterviewTime from "./InterviewTime.tsx";
 import LiveRoom from "./LiveRoom.tsx";
-import { at, axeProblems, broke, fakeClient, fakeNav, INTERVIEW, JUDGED, LIVE, ME, offline, refused, signedOut, T0 } from "./testing.tsx";
+import { at, axeProblems, broke, HOME, ID, INTERVIEW, JUDGED, LIVE, offline, openRoom, refused, T0 } from "./testing.tsx";
 import { callAddress } from "./VideoCall.tsx";
 
 /** The interview with people: its time, and its room (docs/HIRE-V2.md §10 P10, B25, B27). */
 
+vi.mock("./client.ts", async (real) => (await import("./mocks.ts")).plainClient(real));
+vi.mock("../hire/queries.ts", async (real) => (await import("./mocks.ts")).plainMe(real));
 vi.mock("../components/CodeEditor.tsx", () => ({
   CodeEditor: ({ value, label, disabled, onChange }: { value: string; label: string; disabled: boolean; onChange: (v: string) => void }) => <textarea aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} />,
 }));
 
-const open = (Room: typeof LiveRoom, over: Partial<Record<keyof RoomsClient, unknown>>) => {
-  const client = fakeClient({ application: vi.fn(async () => at("interview")), ...over });
-  const nav = fakeNav();
-  return { client, nav, ...render(<Room client={client} applicationId="app-1" me={ME} nav={nav} />) };
-};
+const open = (Room: typeof LiveRoom, over: Partial<Record<keyof RoomsClient, unknown>>, kind: "interview" | "final_check" = "interview") => openRoom(Room, over, at(kind));
 const press = (name: RegExp | string) => fireEvent.click(screen.getByRole("button", { name }));
 const booked = (inMinutes: number) => ({ ...INTERVIEW, state: "scheduled" as const, slots: [], scheduledAt: new Date(T0 + inMinutes * 60_000).toISOString() });
 
@@ -33,15 +31,15 @@ describe("its time", () => {
   it("offers the times in India's clock, and books the one chosen", async () => {
     const taken = { ...INTERVIEW, state: "scheduled", slots: [], scheduledAt: INTERVIEW.slots[0]! };
     const { client } = open(InterviewTime, { interview: vi.fn(async () => INTERVIEW), choose: vi.fn(async () => taken) });
-    const first = await screen.findByRole("radio", { name: /Fri, 8 Jan, 11:00 am/ });
-    expect(screen.getByRole("radio", { name: /Sat, 9 Jan, 2:30 pm/ })).toBeInTheDocument();
+    const first = await screen.findByRole("radio", { name: /Fri, 8 Jan 2027, 11 am India time/ });
+    expect(screen.getByRole("radio", { name: /Sat, 9 Jan 2027, 2:30 pm/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Book this time" })).toBeDisabled();
     expect(await axeProblems()).toEqual([]);
     fireEvent.click(first);
     press("Book this time");
-    expect(await screen.findByText("Booked for Fri, 8 Jan, 11:00 am, India time.")).toBeInTheDocument();
-    expect(client.choose).toHaveBeenCalledWith("app-1", INTERVIEW.slots[0]);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+    expect(await screen.findByText("Booked for Fri, 8 Jan 2027, 11 am India time.")).toBeInTheDocument();
+    expect(client.choose).toHaveBeenCalledWith(ID, INTERVIEW.slots[0]);
+    expect(screen.getByRole("heading", { level: 1 }).firstElementChild).toHaveFocus();
     expect(screen.getByRole("button", { name: "Open the room" })).toBeDisabled();
     expect(await axeProblems()).toEqual([]);
   });
@@ -65,7 +63,7 @@ describe("its time", () => {
     fireEvent.change(box, { target: { value: " After 6 pm " } });
     press("Send");
     expect(await screen.findByRole("heading", { name: "You asked for another time" })).toBeVisible();
-    expect(client.askAnotherTime).toHaveBeenCalledWith("app-1", "After 6 pm");
+    expect(client.askAnotherTime).toHaveBeenCalledWith(ID, "After 6 pm");
     expect(screen.queryByRole("button", { name: "Ask for another time" })).toBeNull();
   });
 
@@ -86,18 +84,17 @@ describe("its time", () => {
   });
 
   it("opens the room's door a quarter of an hour before", async () => {
-    const { nav } = open(InterviewTime, { interview: vi.fn(async () => booked(16)) });
+    open(InterviewTime, { interview: vi.fn(async () => booked(16)) });
     expect(await screen.findByRole("button", { name: "Open the room" })).toBeDisabled();
     vi.setSystemTime(T0 + 61_000);
     act(() => void vi.advanceTimersByTime(1_000));
-    fireEvent.click(screen.getByRole("link", { name: "Open the room" }));
-    expect(nav.go).toHaveBeenCalledWith("/my/app-1/interview/room");
+    expect(screen.getByRole("link", { name: "Open the room" })).toHaveAttribute("href", `${HOME}/interview`);
   });
 
   it("asks for the photo ID in a final check", async () => {
-    open(InterviewTime, { application: vi.fn(async () => at("final_check")), interview: vi.fn(async () => booked(600)) });
+    open(InterviewTime, { interview: vi.fn(async () => booked(600)) }, "final_check");
     expect(await screen.findByRole("heading", { level: 1, name: "Final check" })).toBeVisible();
-    expect(screen.getByText(/Keep the photo ID you showed at the test/)).toBeVisible();
+    expect(screen.getByText(/The photo ID you showed at the test/)).toBeVisible();
   });
 
   it("says when there is no interview", async () => {
@@ -129,11 +126,11 @@ describe("the room", () => {
     expect(client.saveCode).not.toHaveBeenCalled();
     await wait(800);
     expect(client.saveCode).toHaveBeenCalledTimes(1);
-    expect(client.saveCode).toHaveBeenCalledWith("app-1", "ab", "javascript");
+    expect(client.saveCode).toHaveBeenCalledWith(ID, "ab", "javascript");
     expect(screen.getByText("Saved")).toBeVisible();
     fireEvent.change(screen.getByRole("combobox", { name: "Language" }), { target: { value: "python" } });
     await wait(800);
-    expect(client.saveCode).toHaveBeenLastCalledWith("app-1", "ab", "python");
+    expect(client.saveCode).toHaveBeenLastCalledWith(ID, "ab", "python");
   });
 
   it("tries again until it is saved, says so, and keeps it over a reload", async () => {
@@ -148,7 +145,7 @@ describe("the room", () => {
     const { client } = inside();
     expect(await box()).toHaveValue("kept");
     await wait(50);
-    expect(client.saveCode).toHaveBeenCalledWith("app-1", "kept", "javascript");
+    expect(client.saveCode).toHaveBeenCalledWith(ID, "kept", "javascript");
     expect(sessionStorage.length).toBe(0);
   });
 
@@ -156,17 +153,7 @@ describe("the room", () => {
     const { client } = inside();
     fireEvent.change(await box(), { target: { value: "last words" } });
     act(() => void window.dispatchEvent(new Event("pagehide")));
-    expect(client.saveCode).toHaveBeenCalledWith("app-1", "last words", "javascript", true);
-  });
-
-  it("offers to sign in again when the session ended, with the code kept", async () => {
-    const { nav } = inside({ saveCode: vi.fn(async () => Promise.reject(signedOut())) });
-    fireEvent.change(await box(), { target: { value: "mine" } });
-    await wait(800);
-    expect(screen.getByRole("alert")).toHaveTextContent(/Your code is kept in this tab/);
-    press("Sign in");
-    expect(nav.signIn).toHaveBeenCalled();
-    expect(sessionStorage.getItem("parikshaa.hire.code.app-1")).toContain("mine");
+    expect(client.saveCode).toHaveBeenCalledWith(ID, "last words", "javascript");
   });
 
   it("takes a changed problem without touching the code, and closes when the interviewer ends it", async () => {
@@ -197,11 +184,11 @@ describe("the room", () => {
   });
 
   it("asks before leaving", async () => {
-    const { nav } = inside();
+    const { leave } = inside();
     await box();
     press("Leave");
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Leave" }));
-    expect(nav.go).toHaveBeenCalledWith("/my/app-1");
+    expect(leave).toHaveBeenCalled();
   });
 
   it("sends nobody to an address that is not https", () => {

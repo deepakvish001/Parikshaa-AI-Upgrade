@@ -1,11 +1,13 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AiRoom from "./AiRoom.tsx";
 import type { AiRoomView, RoomsClient } from "./client.ts";
-import { AI_ROOM, APPLICATION, asked, axeProblems, broke, fakeClient, fakeNav, JUDGED, ME, offline, QUESTION, refused, setHidden, signedOut, T0 } from "./testing.tsx";
+import { AI_ROOM, asked, at, axeProblems, broke, HOME, JUDGED, offline, openRoom, QUESTION, refused, setHidden, T0 } from "./testing.tsx";
 
 /** The AI interview's room (docs/HIRE-V2.md §10 B25, B38). */
 
+vi.mock("./client.ts", async (real) => (await import("./mocks.ts")).plainClient(real));
+vi.mock("../hire/queries.ts", async (real) => (await import("./mocks.ts")).plainMe(real));
 vi.mock("../components/CodeEditor.tsx", () => ({
   CodeEditor: ({ value, label, disabled, onChange }: { value: string; label: string; disabled: boolean; onChange: (v: string) => void }) => <textarea aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} />,
 }));
@@ -13,12 +15,7 @@ vi.mock("../components/CodeEditor.tsx", () => ({
 const turn = (speaker: "interviewer" | "candidate", body: string, code: string | null = null) => ({ speaker, kind: speaker === "candidate" ? ("answer" as const) : ("follow_up" as const), body, code, language: null, at: new Date(T0).toISOString() });
 const after = (room: AiRoomView, answer: string, next?: string): AiRoomView => ({ ...room, turns: [...room.turns, turn("candidate", answer), ...(next === undefined ? [] : [turn("interviewer", next)])] });
 
-const open = (over: Partial<Record<keyof RoomsClient, unknown>>) => {
-  const client = fakeClient(over);
-  const nav = fakeNav();
-  const view = render(<AiRoom client={client} applicationId="app-1" me={ME} nav={nav} />);
-  return { client, nav, ...view };
-};
+const open = (over: Partial<Record<keyof RoomsClient, unknown>>) => openRoom(AiRoom, over, at("ai_interview"));
 const answerBox = () => screen.findByRole("textbox", { name: "Your answer" });
 const type = async (text: string) => fireEvent.change(await answerBox(), { target: { value: text } });
 const press = (name: RegExp | string) => fireEvent.click(screen.getByRole("button", { name }));
@@ -40,7 +37,7 @@ describe("before it begins", () => {
     expect(screen.getByText(/4 questions, each with one follow-up, in at most 30 minutes/)).toBeVisible();
     expect(screen.getByText(/The AI decides nothing/)).toBeVisible();
     expect(screen.getByRole("note", { name: "What is counted" })).toHaveTextContent(/how many times you pasted.*how long the page was out of view.*The team can see it/);
-    expect(screen.getByText("AI help off")).toBeVisible();
+    expect(screen.getByText("AI off")).toBeVisible();
     expect(client.startAi).not.toHaveBeenCalled();
     expect(await axeProblems()).toEqual([]);
     press("Start the interview");
@@ -60,18 +57,12 @@ describe("before it begins", () => {
 
   it.each([
     ["over", () => refused("closed", "The time to begin this interview is over: ask the company for more"), /The time to begin this interview is over/],
-    ["signed out", signedOut, /You have been signed out/],
     ["not connected", offline, /This page opens by itself once you are back/],
     ["broken", broke, /Something went wrong on our side/],
   ])("says so when it is %s", async (_, error, words) => {
-    const { nav } = open({ ai: vi.fn(async () => Promise.reject(error())) });
+    open({ ai: vi.fn(async () => Promise.reject(error())) });
     expect(await screen.findByText(words)).toBeVisible();
     expect(await axeProblems()).toEqual([]);
-    const signIn = screen.queryByRole("button", { name: "Sign in" });
-    if (signIn !== null) {
-      fireEvent.click(signIn);
-      expect(nav.signIn).toHaveBeenCalled();
-    }
   });
 
   it("opens by itself once the network is back", async () => {
@@ -97,12 +88,12 @@ describe("the conversation", () => {
     const code = await screen.findByRole("textbox", { name: "Your code" });
     fireEvent.paste(code, { clipboardData: { getData: () => "x = 1" } });
     fireEvent.change(code, { target: { value: "x = 1" } });
-    act(() => setHidden(true));
+    setHidden(true);
     vi.setSystemTime(T0 + 9_000);
-    act(() => setHidden(false));
+    setHidden(false);
     press("Send");
     expect(await screen.findByText("And in the same instant?")).toBeVisible();
-    expect(client.answerAi).toHaveBeenCalledWith("app-1", { text: "Two requests, one key.", code: "x = 1", language: "python", signals: { pastes: 2, pastedChars: 17, awayMs: 9_000 } });
+    expect(client.answerAi).toHaveBeenCalledWith(at("ai_interview").id, { text: "Two requests, one key.", code: "x = 1", language: "python", signals: { pastes: 2, pastedChars: 17, awayMs: 9_000 } });
     expect(await answerBox()).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Your code" })).toHaveValue("");
     expect(await answerBox()).toHaveFocus();
@@ -194,31 +185,30 @@ describe("the conversation", () => {
   });
 
   it("asks before leaving", async () => {
-    const { nav } = open({ ai: vi.fn(async () => asked()) });
+    const { leave } = open({ ai: vi.fn(async () => asked()) });
     await answerBox();
     press("Leave this room");
     const dialog = screen.getByRole("dialog", { name: "Leave the interview?" });
     expect(dialog).toHaveTextContent(/The clock keeps running/);
     fireEvent.click(within(dialog).getByRole("button", { name: "Leave" }));
-    expect(nav.go).toHaveBeenCalledWith("/my/app-1");
+    expect(leave).toHaveBeenCalled();
   });
 });
 
 describe("once it is over", () => {
   it("thanks them, shows their own conversation, and forgets what was kept in the tab", async () => {
-    sessionStorage.setItem("parikshaa.hire.answer.app-1", "{}");
-    const { nav } = open({ ai: vi.fn(async () => ({ ...after(asked(), "My answer"), status: "done" })) });
+    sessionStorage.setItem(`parikshaa.hire.draft.answer.${at("ai_interview").id}`, "{}");
+    open({ ai: vi.fn(async () => ({ ...after(asked(), "My answer"), status: "done" })) });
     expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
     expect(screen.getByText("1 answer sent.")).toBeVisible();
     expect(sessionStorage.length).toBe(0);
     expect(document.body.textContent).not.toMatch(JUDGED);
     expect(await axeProblems()).toEqual([]);
-    fireEvent.click(screen.getByRole("link", { name: "Track your application" }));
-    expect(nav.go).toHaveBeenCalledWith("/my/app-1");
+    expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
   });
 
   it("says that it was called off", async () => {
-    open({ ai: vi.fn(async () => ({ ...AI_ROOM, status: "cancelled" })), application: vi.fn(async () => APPLICATION) });
+    open({ ai: vi.fn(async () => ({ ...AI_ROOM, status: "cancelled" })) });
     expect(await screen.findByRole("heading", { name: "This interview was called off" })).toBeVisible();
   });
 });

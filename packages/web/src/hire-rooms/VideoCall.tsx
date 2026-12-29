@@ -1,5 +1,5 @@
-import { ExternalLink, Video } from "lucide-react";
-import { Tile } from "./parts.tsx";
+import { Mark } from "./icons.tsx";
+import { Sign } from "./room-kit.tsx";
 
 /**
  * The people in the room: the one place in it for video. Today it is the call's link, opened beside the room. Video of
@@ -25,16 +25,16 @@ export function callAddress(url: string): { readonly href: string; readonly host
 export function VideoCall({ meetingUrl, interviewer }: VideoCallProps) {
   const call = callAddress(meetingUrl);
   return (
-    <section className="box vcl" aria-label="Video call">
-      <Tile icon={Video} />
+    <section className="hj-box hr-call" aria-label="Video call">
+      <Sign icon="video" />
       <h2>{interviewer} meets you on a video call</h2>
       {call === null ? (
-        <p>The call has no link yet. Write to the company if it is not here when your interview begins.</p>
+        <p className="hj-mut">The call has no link yet. Write to the company if it is not here when your interview begins.</p>
       ) : (
         <>
-          <p>It opens in a new tab, at {call.host}. Keep this page open too: your code is here.</p>
-          <a className="btn pri" href={call.href} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="i" aria-hidden="true" />
+          <p className="hj-mut">It opens in a new tab, at {call.host}. Keep this page open too: your code is here.</p>
+          <a className="hj-btn hj-btn-primary" href={call.href} target="_blank" rel="noopener noreferrer">
+            <Mark name="external-link" />
             Join the call
           </a>
         </>

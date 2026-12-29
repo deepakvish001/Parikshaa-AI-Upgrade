@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { roomError, type RoomError, type RoomsClient } from "./client.ts";
+import { DRAFTS } from "../hire/context.tsx";
+import { roomError, type RoomsClient } from "./client.ts";
 
 /**
  * The code of an interview, saved as it is typed: one save at a time and always the newest, tried again until it goes
- * through, sent once more as the page is left, and kept in this tab meanwhile so that a reload loses nothing.
+ * through, sent at once when the page goes out of view or is left, and kept in this tab meanwhile so that a reload loses nothing.
  */
 
 export type Saving = "saved" | "saving" | "waiting" | "refused";
 const TYPED_MS = 700;
 const AGAIN_MS = [2_000, 5_000, 10_000];
-const KEY = "parikshaa.hire.code.";
+const KEY = `${DRAFTS}code.`;
 
 interface Written {
   readonly code: string;
@@ -36,12 +37,12 @@ const keep = (id: string, written: Written | null): void => {
 export function useCodeSaving(client: RoomsClient, id: string, from: Written) {
   const [written, setWritten] = useState<Written>(() => unsent(id) ?? from);
   const [saving, setSaving] = useState<Saving>("saved");
-  const [error, setError] = useState<RoomError | null>(null);
   const latest = useRef(written);
   const sent = useRef(from);
   const busy = useRef(false);
   const failures = useRef(0);
   const closed = useRef(false);
+  const here = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Left unsent by the page before this one.
   const found = useRef(written.code !== from.code || written.language !== from.language);
@@ -57,14 +58,13 @@ export function useCodeSaving(client: RoomsClient, id: string, from: Written) {
       await client.saveCode(id, now.code, now.language);
       sent.current = now;
       failures.current = 0;
-      setError(null);
     } catch (caught) {
-      const failed = roomError(caught);
-      setError(failed);
       busy.current = false;
-      if (failed.kind === "refused" || failed.kind === "signed_out") {
-        // The interview is over, or who is writing is not known: trying again would not help.
-        closed.current = failed.kind === "refused";
+      if (!here.current) return;
+      const failed = roomError(caught);
+      if (failed.kind === "refused") {
+        // The interview is over: trying again would not help.
+        closed.current = true;
         return setSaving("refused");
       }
       setSaving("waiting");
@@ -99,21 +99,28 @@ export function useCodeSaving(client: RoomsClient, id: string, from: Written) {
   );
 
   useEffect(() => {
+    here.current = true;
     if (found.current) void save();
     found.current = false;
     const online = () => void save();
     const leaving = () => {
-      if (differs() && !closed.current) void client.saveCode(id, latest.current.code, latest.current.language, true).catch(() => undefined);
+      if (differs() && !closed.current) void client.saveCode(id, latest.current.code, latest.current.language).catch(() => undefined);
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") void save();
     };
     window.addEventListener("online", online);
     window.addEventListener("pagehide", leaving);
+    document.addEventListener("visibilitychange", hidden);
     return () => {
       window.removeEventListener("online", online);
       window.removeEventListener("pagehide", leaving);
+      document.removeEventListener("visibilitychange", hidden);
       clearTimeout(timer.current);
+      here.current = false;
       leaving();
     };
   }, [client, id, save]);
 
-  return { written, write, saving, error };
+  return { written, write, saving };
 }

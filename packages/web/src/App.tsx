@@ -140,7 +140,7 @@ const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(
 
 
 /** `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the token ran out; where to go once it is over. */
-interface AppProps {
+export interface AppProps {
   readonly client?: ParikshaaClient;
   readonly onExpired?: () => void;
   readonly onward?: ReactNode;

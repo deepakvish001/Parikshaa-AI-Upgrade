@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DRAFTS } from "../hire/context.tsx";
 import type { AnswerSignals } from "./client.ts";
 
 /**
@@ -20,7 +21,8 @@ export interface AnswerDraft {
   readonly awaySince: number | null;
 }
 
-const KEY = "parikshaa.hire.answer.";
+/** Under the portal's own name for drafts, so that signing out takes them away. */
+const KEY = `${DRAFTS}answer.`;
 /** A reload hides the page for a moment: that is not going away. */
 const RELOAD_MS = 5_000;
 /** What the API takes at most. */

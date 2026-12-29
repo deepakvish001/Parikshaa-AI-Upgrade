@@ -1,34 +1,27 @@
 import axe from "axe-core";
+import type { ComponentType } from "react";
+import { act, render, type RenderResult } from "@testing-library/react";
 import { vi, type Mock } from "vitest";
 import type { Briefing } from "../api.ts";
-import { RoomError, type AiRoomView, type LiveRoomView, type MyInterview, type MyOffer, type RoomApplication, type RoomsClient } from "./client.ts";
-import type { RoomNav } from "./parts.tsx";
+import type { HireClient, MyApplication } from "../hire/client.ts";
+import type { RoomProps } from "../hire/rooms.ts";
+import { application } from "../hire/testing.tsx";
+import { RoomError, type AiRoomView, type LiveRoomView, type MyInterview, type MyOffer, type RoomsClient } from "./client.ts";
 
-/** What the rooms' tests stand on: answers shaped as the API gives them, and a client that gives them. */
+/**
+ * What the rooms' tests stand on: answers shaped as the API gives them (contract.test.ts), and a room drawn on its own
+ * over a client that gives them. A test file that draws one mocks `./client.ts` and `../hire/queries.ts` with mocks.ts.
+ */
 
-export const APPLICATION: RoomApplication = {
-  id: "app-1",
-  company: { name: "Tarang Systems", paused: false },
-  job: { title: "Backend engineer" },
-  steps: [
-    { kind: "screen", title: "Screening", current: false, aiRule: null },
-    { kind: "assessment", title: "Online test", current: false, aiRule: "limited" },
-    { kind: "ai_interview", title: "AI interview", current: true, aiRule: "off" },
-    { kind: "interview", title: "Live interview", current: false, aiRule: null },
-    { kind: "offer", title: "Offer", current: false, aiRule: null },
-  ],
-  test: null,
-  aiInterview: null,
-};
-export const at = (kind: RoomApplication["steps"][number]["kind"], over: Partial<RoomApplication> = {}): RoomApplication => ({
-  ...APPLICATION,
-  steps: [...APPLICATION.steps.filter((s) => s.kind !== kind).map((s) => ({ ...s, current: false })), { kind, title: kind, current: true, aiRule: "off" }],
-  ...over,
-});
+/** The application, standing in a step of this kind. */
+export const at = (kind: MyApplication["steps"][number]["kind"], over: Partial<MyApplication> = {}): MyApplication =>
+  application({ test: null, steps: application().steps.map((s) => ({ ...s, state: "waiting", current: s.kind === kind, aiRule: s.kind === kind ? "off" : s.aiRule })), ...over });
+export const ID = application().id;
+export const HOME = `/my/${ID}`;
 
 export const T0 = Date.parse("2026-12-29T05:30:00Z");
 export const QUESTION = "One tap can pay twice. How would you prove it happens?";
-export const AI_ROOM: AiRoomView = { minutes: 30, questions: 4, asked: 0, status: "invited", endsAt: null, turns: [] };
+export const AI_ROOM: AiRoomView = { title: "AI interview", candidateName: "Dev Sharma", startedAt: null, minutes: 30, questions: 4, asked: 0, status: "invited", endsAt: null, turns: [] };
 export const asked = (over: Partial<AiRoomView> = {}): AiRoomView => ({
   ...AI_ROOM,
   asked: 1,
@@ -47,6 +40,8 @@ export const INTERVIEW: MyInterview = {
   meetingUrl: null,
 };
 export const LIVE: LiveRoomView = {
+  title: "Live interview",
+  candidateName: "Dev Sharma",
   interviewer: "Meghna Bose",
   scheduledAt: new Date(T0).toISOString(),
   minutes: 45,
@@ -71,6 +66,8 @@ export const OFFER: MyOffer = {
   respondedAt: null,
 };
 export const BRIEFING: Briefing = {
+  seat: null,
+  arrangements: null,
   title: "Backend engineer test",
   candidate: { name: "Dev Sharma", ref: "r1" },
   started: false,
@@ -107,13 +104,18 @@ export function fakeClient(over: Partial<Record<keyof RoomsClient, unknown>> = {
   const names = ["ai", "startAi", "answerAi", "interview", "choose", "askAnotherTime", "room", "saveCode", "briefing", "openTest", "offer", "letter", "stepUp", "answerOffer", "joining"] as const;
   return {
     now: vi.fn(() => Date.now()),
-    application: vi.fn(async () => APPLICATION),
     ...Object.fromEntries(names.map((n) => [n, unasked(n)])),
     ...over,
   } as unknown as FakeClient;
 }
-export const fakeNav = (): RoomNav & { readonly go: Mock; readonly signIn: Mock } => ({ go: vi.fn(), signIn: vi.fn() });
-export const ME = { name: "Dev Sharma", email: "dev@example.com" };
+/** The room on its own. */
+export function openRoom(Screen: ComponentType<RoomProps>, over: Partial<Record<keyof RoomsClient, unknown>> = {}, of: MyApplication = application()): RenderResult & { readonly client: FakeClient; readonly refresh: Mock; readonly leave: Mock } {
+  const client = fakeClient(over);
+  const refresh = vi.fn(async () => undefined);
+  const leave = vi.fn();
+  window.history.replaceState(null, "", `${HOME}/room`);
+  return { client, refresh, leave, ...render(<Screen application={of} client={client as unknown as HireClient} refresh={refresh} leave={leave} rest="" />) };
+}
 export const refused = (problem: string, message: string) => new RoomError("refused", "conflict", message, [problem]);
 export const offline = () => new RoomError("offline", "offline", "We could not reach Parikshaa. Check your connection.");
 export const signedOut = () => new RoomError("signed_out", "unauthenticated", "Sign in again to go on.");
@@ -133,5 +135,5 @@ export const JUDGED = /score|rating|integrity|suspicio|genuine|flagged|recommend
 /** The page goes out of view, or comes back. */
 export function setHidden(hidden: boolean): void {
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (hidden ? "hidden" : "visible") });
-  document.dispatchEvent(new Event("visibilitychange"));
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
 }

@@ -1,69 +1,34 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { roomsClient, type RoomError } from "./client.ts";
-import { roomAt } from "./index.tsx";
+import { describe, expect, it, vi } from "vitest";
+import { HireError } from "../hire/client.ts";
+import { roomError, roomsOf } from "./client.ts";
 
-/** What the rooms send and how they read a refusal. */
+/** What the rooms add to the portal's client: the server's clock, and a refusal sorted by what a candidate can do. */
 
-const answer = (status: number, body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers });
-const fetched = vi.fn<typeof fetch>();
-beforeEach(() => {
-  fetched.mockReset();
-  vi.stubGlobal("fetch", fetched);
-});
-afterEach(() => vi.unstubAllGlobals());
-const failure = async (work: Promise<unknown>): Promise<RoomError> => work.then(() => Promise.reject(new Error("It went through")), (error: RoomError) => error);
+const answering = (headers: Record<string, string> = {}) => ({ fetch: vi.fn(async () => new Response("{}", { headers })), stepUp: vi.fn(async () => ({ ok: true })) });
 
 describe("the rooms' client", () => {
-  it("sends the token it has now, and an answer whole", async () => {
-    let token: string | null = "pc_one";
-    const client = roomsClient(() => token);
-    fetched.mockImplementation(async () => answer(200, {}));
-    await client.ai("a/b");
-    expect(fetched.mock.calls[0]![0]).toBe("/api/candidate/applications/a%2Fb/ai-interview");
-    token = "pc_two";
-    const sent = { text: "Yes", code: null, language: null, signals: { pastes: 1, pastedChars: 3, awayMs: 0 } };
-    await client.answerAi("a", sent);
-    const init = fetched.mock.calls[1]![1]!;
-    expect(new Headers(init.headers).get("authorization")).toBe("Bearer pc_two");
-    expect(JSON.parse(String(init.body))).toEqual(sent);
+  it("keeps the server's clock when this device's is wrong, and this device's when they agree", async () => {
+    await roomsOf(answering({ date: new Date(Date.now() + 600_000).toUTCString() })).ai("a");
+    const later = roomsOf(answering({ date: new Date().toUTCString() }));
+    // A client made anew with the session still knows.
+    expect(Math.abs(later.now() - Date.now() - 600_000)).toBeLessThan(2_000);
+    await later.ai("a");
+    expect(Math.abs(later.now() - Date.now())).toBeLessThan(5);
   });
 
-  it("claims no JSON where it sends none: the server refuses an empty body that says it is JSON", async () => {
-    fetched.mockImplementation(async () => answer(200, {}));
-    await roomsClient(() => "pc").startAi("a");
-    expect(new Headers(fetched.mock.calls[0]![1]!.headers).has("content-type")).toBe(false);
-  });
+  it.each([
+    [new HireError(0, "offline", "x"), "offline"],
+    [new HireError(401, "unauthenticated", "x"), "signed_out"],
+    [new HireError(409, "conflict", "x", ["slot_gone"]), "refused"],
+    [new HireError(410, "window_closed", "x"), "refused"],
+    [new HireError(429, "too_many", "x"), "server"],
+    [new HireError(502, "request_failed", "x"), "server"],
+    [new HireError(403, "browser_check", "x"), "server"],
+    [new TypeError("x"), "server"],
+  ])("sorts %s as %s", (error, kind) => expect(roomError(error).kind).toBe(kind));
 
-  it("tells a refusal, a lost session, a server's fault and no connection apart", async () => {
-    const client = roomsClient(() => "pc");
-    fetched.mockImplementationOnce(async () => answer(409, { error: "conflict", message: "That time is gone", problems: ["slot_gone"] }));
-    const gone = await failure(client.choose("a", "s"));
-    expect([gone.kind, gone.message, gone.is("slot_gone")]).toEqual(["refused", "That time is gone", true]);
-    fetched.mockImplementationOnce(async () => answer(401, { error: "unauthenticated" }));
-    expect((await failure(client.offer("a"))).kind).toBe("signed_out");
-    fetched.mockImplementationOnce(async () => new Response("<html>", { status: 502 }));
-    expect((await failure(client.offer("a"))).kind).toBe("server");
-    fetched.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    expect((await failure(client.offer("a"))).kind).toBe("offline");
-    fetched.mockImplementationOnce(async () => answer(410, { error: "window_closed", closesAt: "2027-01-01T00:00:00Z" }));
-    expect((await failure(client.openTest("a", {}))).detail["closesAt"]).toBe("2027-01-01T00:00:00Z");
-  });
-
-  it("keeps the server's clock when this device's is wrong", async () => {
-    const client = roomsClient(() => "pc");
-    fetched.mockImplementationOnce(async () => answer(200, {}, { date: new Date(Date.now() + 600_000).toUTCString() }));
-    await client.ai("a");
-    expect(Math.abs(client.now() - Date.now() - 600_000)).toBeLessThan(2_000);
-    fetched.mockImplementationOnce(async () => answer(200, {}, { date: new Date().toUTCString() }));
-    await client.ai("a");
-    expect(Math.abs(client.now() - Date.now())).toBeLessThan(5);
-  });
-});
-
-describe("the rooms' addresses", () => {
-  it("are under the application", () => {
-    expect(roomAt("/my/app-1/interview/room")).toEqual({ applicationId: "app-1", room: "interview/room" });
-    expect(roomAt("/my/app-1/test/")).toEqual({ applicationId: "app-1", room: "test" });
-    for (const other of ["/my", "/my/app-1", "/my/app-1/constructor", "/my/app-1/offer/letter", "/my/%/offer"]) expect(roomAt(other)).toBeNull();
+  it("knows a refusal by its code or by one of its problems", () => {
+    const error = roomError(new HireError(409, "conflict", "x", ["slot_gone"], { closesAt: "y" }));
+    expect([error.is("slot_gone"), error.is("conflict"), error.is("closed"), error.detail["closesAt"]]).toEqual([true, true, false, "y"]);
   });
 });

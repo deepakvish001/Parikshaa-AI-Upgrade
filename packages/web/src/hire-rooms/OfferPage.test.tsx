@@ -1,17 +1,16 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { RoomsClient } from "./client.ts";
 import OfferPage from "./OfferPage.tsx";
-import { at, axeProblems, fakeClient, fakeNav, JUDGED, ME, OFFER, offline, refused, T0 } from "./testing.tsx";
+import { at, axeProblems, ID, JUDGED, OFFER, offline, openRoom, refused, T0 } from "./testing.tsx";
 
 /** The offer (docs/HIRE-V2.md §10 S13, P17, B31–B33). */
 
+vi.mock("./client.ts", async (real) => (await import("./mocks.ts")).plainClient(real));
+vi.mock("../hire/queries.ts", async (real) => (await import("./mocks.ts")).plainMe(real));
+
 const ACCEPTED = { ...OFFER, status: "accepted" as const, respondedAt: new Date(T0).toISOString() };
-const open = (over: Partial<Record<keyof RoomsClient, unknown>> = {}) => {
-  const client = fakeClient({ now: vi.fn(() => T0), application: vi.fn(async () => at("offer")), offer: vi.fn(async () => OFFER), stepUp: vi.fn(async () => undefined), ...over });
-  const nav = fakeNav();
-  return { client, nav, ...render(<OfferPage client={client} applicationId="app-1" me={ME} nav={nav} />) };
-};
+const open = (over: Partial<Record<keyof RoomsClient, unknown>> = {}, of = at("offer")) => openRoom(OfferPage, { now: vi.fn(() => T0), offer: vi.fn(async () => OFFER), stepUp: vi.fn(async () => undefined), ...over }, of);
 const press = (name: RegExp | string) => fireEvent.click(screen.getByRole("button", { name }));
 const enter = async (code: string) => fireEvent.change(await screen.findByRole("textbox", { name: "Code from the email" }), { target: { value: code } });
 
@@ -19,7 +18,7 @@ describe("the offer", () => {
   it("says what is offered, in rupees, and sends no code until an answer is chosen", async () => {
     const { client } = open({ offer: vi.fn(async () => ({ ...OFFER, note: "We liked your payout service." })) });
     expect(await screen.findByRole("heading", { level: 1, name: "Dev, we would like you to join us" })).toBeVisible();
-    for (const words of ["₹17,00,000", "₹15,00,000", "₹2,00,000", "8 Feb 2027", "We liked your payout service.", "Answer by 5 Jan 2027"]) expect(screen.getByText(words)).toBeVisible();
+    for (const words of ["₹17,00,000", "₹15,00,000", "₹2,00,000", "8 Feb 2027", "We liked your payout service.", /^Answer by 5 Jan/]) expect(screen.getByText(words)).toBeVisible();
     expect(client.stepUp).not.toHaveBeenCalled();
     expect(document.body.textContent).not.toMatch(JUDGED);
     expect(await axeProblems()).toEqual([]);
@@ -37,7 +36,7 @@ describe("the offer", () => {
     await enter("123 456");
     fireEvent.click(accept);
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome, Dev" })).toHaveFocus();
-    expect(client.answerOffer).toHaveBeenCalledWith("app-1", { offerId: "offer-1", accept: true, code: "123456" });
+    expect(client.answerOffer).toHaveBeenCalledWith(ID, { offerId: "offer-1", accept: true, code: "123456" });
     expect(client.stepUp).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("heading", { name: "What happens next" })).toBeVisible();
     expect(screen.getByText(/Nobody may ask you for money/)).toBeVisible();
@@ -55,7 +54,7 @@ describe("the offer", () => {
     fireEvent.change(within(dialog).getByRole("combobox", { name: "Why are you declining?" }), { target: { value: "location" } });
     fireEvent.click(decline);
     expect(await screen.findByRole("heading", { level: 1, name: "You declined this offer" })).toBeVisible();
-    expect(client.answerOffer).toHaveBeenCalledWith("app-1", { offerId: "offer-1", accept: false, reason: "location", code: "123456" });
+    expect(client.answerOffer).toHaveBeenCalledWith(ID, { offerId: "offer-1", accept: false, reason: "location", code: "123456" });
     expect(screen.queryByRole("button", { name: "Accept offer" })).toBeNull();
   });
 
@@ -97,7 +96,7 @@ describe("the offer", () => {
   });
 
   it("cannot be answered while the company is paused", async () => {
-    open({ application: vi.fn(async () => at("offer", { company: { name: "Tarang Systems", paused: true } })) });
+    open({}, at("offer", { company: { name: "Tarang Systems", publicId: "PKC-1", paused: true } }));
     expect(await screen.findByText(/your offer waits/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Accept offer" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Decline" })).toBeDisabled();
@@ -111,7 +110,7 @@ describe("the offer", () => {
     await screen.findByRole("heading", { level: 1 });
     press("Download the letter (PDF)");
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
-    expect(client.letter).toHaveBeenCalledWith("app-1");
+    expect(client.letter).toHaveBeenCalledWith(ID);
     click.mockRestore();
   });
 });
@@ -122,7 +121,7 @@ describe("before joining", () => {
     expect(await screen.findByRole("heading", { name: "Still coming on 8 Feb 2027?" })).toBeVisible();
     press("Yes, I am coming");
     expect(await screen.findByText("Good. Tarang Systems knows that you are coming.")).toBeVisible();
-    expect(client.joining).toHaveBeenCalledWith("app-1", true, "");
+    expect(client.joining).toHaveBeenCalledWith(ID, true, "");
   });
 
   it("sends what they want to talk about, and keeps it when it did not go", async () => {
@@ -138,7 +137,7 @@ describe("before joining", () => {
     expect(box).toHaveValue("My exams end on 12 Feb");
     press("Send");
     expect(await screen.findByText(/has your message/)).toBeVisible();
-    expect(joining).toHaveBeenLastCalledWith("app-1", false, "My exams end on 12 Feb");
+    expect(joining).toHaveBeenLastCalledWith(ID, false, "My exams end on 12 Feb");
   });
 
   it("asks no more once the joining day has passed", async () => {

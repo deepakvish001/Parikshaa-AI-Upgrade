@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { CalendarClock, CircleCheck, CircleX, CodeXml, PhoneOff } from "lucide-react";
-import { Dialog } from "@parikshaa/brand/ui";
 import { Markdown } from "@parikshaa/brand/markdown";
-import { roomError, type LiveRoomView, type RoomApplication, type RoomError } from "./client.ts";
-import { Code, LanguageSelect } from "./Code.tsx";
+import type { MyApplication } from "../hire/client.ts";
+import { Ask, Button, ButtonLink } from "../hire/kit.tsx";
+import type { RoomProps } from "../hire/rooms.ts";
+import { hrefs } from "../hire/routes.ts";
+import { moment } from "../hire/words.ts";
+import { roomError, useRooms, type LiveRoomView, type RoomsClient } from "./client.ts";
+import { Code, LanguageSelect } from "./RoomCode.tsx";
 import { useCodeSaving, type Saving } from "./code-saving.ts";
+import { Mark } from "./icons.tsx";
 import { EARLY_MS } from "./InterviewTime.tsx";
-import { about, applicationHref, Card, Clock, clockWords, cx, Frame, Loading, stepOf, To, Trouble, useLoaded, useNow, whenInIndia, type RoomProps } from "./parts.tsx";
+import { about, Card, Clock, clockWords, cx, Frame, stepOf, Trouble, useLoaded, useNow, Waiting } from "./room-kit.tsx";
 import { VideoCall } from "./VideoCall.tsx";
 
 /**
@@ -18,179 +22,164 @@ import { VideoCall } from "./VideoCall.tsx";
 /** The interviewer may change the problem, or end the interview: the room is read again this often. */
 const READ_MS = 15_000;
 
-export default function LiveRoom(props: RoomProps) {
-  const { client, applicationId: id, nav } = props;
-  const { it, again, put } = useLoaded(async () => {
-    const [application, mine] = await Promise.all([client.application(id), client.interview(id)]);
-    return { application, mine };
-  }, id);
-  const now = useNow(client);
-  const data = it.state === "ready" ? it.data : null;
-  const starts = data === null || data.mine.scheduledAt === null ? null : Date.parse(data.mine.scheduledAt);
+interface Bar {
+  readonly back: string;
+  readonly title: string;
+  readonly sub: string;
+}
+
+export default function LiveRoom({ application, client, refresh, leave }: RoomProps) {
+  const rooms = useRooms(client);
+  const { id } = application;
+  const { it, again, put } = useLoaded(() => rooms.interview(id), id);
+  const now = useNow(rooms);
+  const starts = it.state === "ready" && it.data.scheduledAt !== null ? Date.parse(it.data.scheduledAt) : null;
   const early = starts !== null && starts - now > EARLY_MS;
 
   // Moved while they wait at the door: the new time is shown.
   useEffect(() => {
-    if (!early || data === null) return;
-    const timer = setInterval(() => void client.interview(id).then((mine) => put({ application: data.application, mine }), () => undefined), 60_000);
+    if (!early) return;
+    const timer = setInterval(() => void rooms.interview(id).then(put, () => undefined), 60_000);
     return () => clearInterval(timer);
-  }, [client, id, early, data, put]);
+  }, [rooms, id, early, put]);
 
-  if (it.state !== "ready" || starts === null)
+  const bar: Bar = { back: hrefs.application(id), title: stepOf(application, "interview", "final_check")?.kind === "final_check" ? "Final check" : "Live interview", sub: about(application) };
+  if (it.state !== "ready") return <Frame {...bar}>{it.state === "loading" ? <Waiting label="Opening the room…" /> : <Trouble error={it.error} retry={again} applicationId={id} />}</Frame>;
+  const times = (
+    <ButtonLink to={hrefs.room(id, "time")} icon="calendar-clock">
+      {starts === null ? "See your interview" : "Your time, or ask for another"}
+    </ButtonLink>
+  );
+  if (starts === null || it.data.scheduledAt === null)
     return (
-      <Frame nav={nav} back={applicationHref(id, "interview")} title="Interview" sub="" main="dn1">
-        {it.state === "loading" ? (
-          <Loading label="Opening the room…" />
-        ) : it.state === "error" ? (
-          <Trouble error={it.error} retry={again} nav={nav} applicationId={id} />
-        ) : (
-          <Card icon={CalendarClock} tone={3} title="Your interview has no time yet">
-            <To nav={nav} href={applicationHref(id, "interview")} className="btn pri">
-              See your interview
-            </To>
-          </Card>
-        )}
-      </Frame>
-    );
-  const { application } = it.data;
-  const title = stepOf(application, "interview", "final_check")?.kind === "final_check" ? "Final check" : "Live interview";
-  if (early)
-    return (
-      <Frame nav={nav} title={title} sub={about(application)} back={applicationHref(id, "interview")} main="dn1">
-        <Card icon={CalendarClock} title={whenInIndia(starts)}>
-          <p className="sub">
-            India time. The room opens 15 minutes before{starts - now < 86_400_000 ? <>, in {clockWords(starts - now - EARLY_MS)}</> : null}. Leave this page open and you are let in.
-          </p>
-          <To nav={nav} href={applicationHref(id, "interview")} className="btn">
-            See your time
-          </To>
+      <Frame {...bar}>
+        <Card icon="calendar-clock" tone={3} title="Your interview has no time yet">
+          {times}
         </Card>
       </Frame>
     );
-  return <Room {...props} application={application} title={title} now={now} />;
+  if (early)
+    return (
+      <Frame {...bar}>
+        <Card icon="calendar-clock" title={moment(it.data.scheduledAt)}>
+          <p className="hj-sub">The room opens 15 minutes before{starts - now < 86_400_000 ? <>, in {clockWords(starts - now - EARLY_MS)}</> : null}. Leave this page open and you are let in.</p>
+          {times}
+        </Card>
+      </Frame>
+    );
+  return <Room application={application} rooms={rooms} bar={bar} now={now} refresh={refresh} leave={leave} />;
 }
 
-function Room({ client, applicationId: id, nav, application, title, now }: RoomProps & { readonly application: RoomApplication; readonly title: string; readonly now: number }) {
-  const { it, again, put } = useLoaded(() => client.room(id), id);
+function Room({ application, rooms, bar, now, refresh, leave }: { readonly application: MyApplication; readonly rooms: RoomsClient; readonly bar: Bar; readonly now: number; readonly refresh: () => Promise<void>; readonly leave: () => void }) {
+  const { id } = application;
+  const { it, again, put } = useLoaded(() => rooms.room(id), id);
   const [gone, setGone] = useState(false);
   const open = it.state === "ready" && it.data.status === "scheduled" && !gone;
 
   useEffect(() => {
     if (!open) return;
     const read = () =>
-      void client.room(id).then(put, (caught: unknown) => {
+      void rooms.room(id).then(put, (caught: unknown) => {
         // Scored, or called off: it is no longer theirs to open.
-        if (roomError(caught).kind === "refused") setGone(true);
+        if (roomError(caught).kind !== "refused") return;
+        setGone(true);
+        void refresh();
       });
     const timer = setInterval(read, READ_MS);
     return () => clearInterval(timer);
-  }, [client, id, open, put]);
+  }, [rooms, id, open, put, refresh]);
 
-  const frame = { nav, title, sub: about(application) };
-  if (it.state !== "ready")
-    return (
-      <Frame {...frame} back={applicationHref(id, "interview")} main="dn1">
-        {it.state === "loading" ? <Loading label="Opening the room…" /> : <Trouble error={it.error} retry={again} nav={nav} applicationId={id} />}
-      </Frame>
-    );
+  if (it.state !== "ready") return <Frame {...bar}>{it.state === "loading" ? <Waiting label="Opening the room…" /> : <Trouble error={it.error} retry={again} applicationId={id} />}</Frame>;
   if (!open) {
     const off = it.data.status === "cancelled";
     return (
-      <Frame {...frame} back={applicationHref(id)} main="dn1">
-        <Card icon={off ? CircleX : CircleCheck} tone={off ? 3 : 8} title={off ? "This interview was called off" : "This interview is over"}>
-          <p className="sub" role="status">
+      <Frame {...bar}>
+        <Card icon={off ? "circle-x" : "circle-check"} tone={off ? 3 : 8} title={off ? "This interview was called off" : "This interview is over"}>
+          <p className="hj-sub" role="status">
             {off ? "Your application page says what comes next." : `Thank you. ${application.company.name} will write to you about what comes next.`}
           </p>
-          <To nav={nav} href={applicationHref(id)} className="btn pri">
+          <ButtonLink to={bar.back} look="primary">
             Track your application
-          </To>
+          </ButtonLink>
         </Card>
       </Frame>
     );
   }
-  return <Inside {...frame} client={client} applicationId={id} room={it.data} now={now} />;
+  return <Inside id={id} rooms={rooms} bar={bar} room={it.data} now={now} leave={leave} />;
 }
 
 const SAYS: Readonly<Record<Saving, string>> = { saved: "Saved", saving: "Saving…", waiting: "Not saved yet. Trying again", refused: "Not saved" };
 
-function Inside({ client, applicationId: id, nav, title, sub, room, now }: Pick<RoomProps, "client" | "applicationId" | "nav"> & { readonly title: string; readonly sub: string; readonly room: LiveRoomView; readonly now: number }) {
-  const { written, write, saving, error } = useCodeSaving(client, id, { code: room.code, language: room.language });
+function Inside({ id, rooms, bar, room, now, leave }: { readonly id: string; readonly rooms: RoomsClient; readonly bar: Bar; readonly room: LiveRoomView; readonly now: number; readonly leave: () => void }) {
+  const { written, write, saving } = useCodeSaving(rooms, id, { code: room.code, language: room.language });
   const [ending, setEnding] = useState(false);
   const starts = Date.parse(room.scheduledAt);
   const left = starts + room.minutes * 60_000 - now;
-  const leave = () => nav.go(applicationHref(id));
   return (
     <Frame
-      nav={nav}
-      back={applicationHref(id)}
+      {...bar}
       onLeave={() => setEnding(true)}
-      title={title}
-      sub={sub}
-      main="lvm"
+      layout="live"
       foot={
-        <footer className="lvf">
-          {starts > now ? (
-            <span className="tmr num" role="timer">
-              Begins in {clockWords(starts - now)}
-            </span>
-          ) : left > 0 ? (
-            <Clock left={left} />
-          ) : (
-            <span className="mut">The planned time is over. Go on for as long as you are asked to.</span>
-          )}
-          <span className="sp" aria-hidden="true" />
-          <button type="button" className="end" onClick={() => setEnding(true)}>
-            <PhoneOff className="i" aria-hidden="true" />
+        <div className="hr-foot">
+          {starts > now ? <span className="hr-clock">Begins in {clockWords(starts - now)}</span> : left > 0 ? <Clock left={left} /> : <span className="hj-mut">The planned time is over. Go on for as long as you are asked to.</span>}
+          <span className="hr-rule" aria-hidden="true" />
+          <button type="button" className="hr-end" onClick={() => setEnding(true)}>
+            <Mark name="phone-off" />
             Leave
           </button>
-        </footer>
+        </div>
       }
     >
-      <section className="box fill" aria-label="The problem">
-        <div className="bh">
+      <section className="hj-box hr-fill" aria-label="The problem">
+        <div className="hj-bh">
           <h2>The problem</h2>
         </div>
-        <div className="scr" tabIndex={0} role="group" aria-label="The problem, in full">
-          {room.problem.trim() === "" ? <p className="stm">Your interviewer will put the problem here.</p> : <Markdown source={room.problem} className="stm" userText />}
+        <div className="hr-scroll" tabIndex={0} role="group" aria-label="The problem, in full">
+          {room.problem.trim() === "" ? <p className="hr-problem">Your interviewer will put the problem here.</p> : <Markdown source={room.problem} className="hr-problem" userText />}
         </div>
       </section>
-      <section className="box fill" aria-label="Shared code">
-        <div className="bh">
+      <section className="hj-box hr-fill" aria-label="Shared code">
+        <div className="hj-bh">
           <h2>
-            <CodeXml className="i" aria-hidden="true" />
+            <Mark name="code-xml" />
             Shared code
           </h2>
           <LanguageSelect value={written.language} onChange={(language) => write({ language })} />
-          <span className="grow" />
+          <span className="hj-grow" />
           <Said saving={saving} />
         </div>
         <Code value={written.code} language={written.language} label="Shared code" onChange={(code) => write({ code })} />
-        <div className="sh-f">
-          <span className="mut sm grow">The panel sees your code as you type. It is not run here: talk them through it.</span>
+        <div className="hj-foot">
+          {saving === "refused" ? (
+            <p className="hj-error hj-grow" role="alert">
+              Your code could not be saved: the interview is not open any more. Copy it if you need it.
+            </p>
+          ) : (
+            <span className="hj-mut hj-grow">The panel sees your code as you type. It is not run here: talk them through it.</span>
+          )}
         </div>
-        {error === null || saving !== "refused" ? null : <Lost error={error} nav={nav} />}
       </section>
-      <div className="lvsd">
+      <div className="hr-people">
         <VideoCall applicationId={id} meetingUrl={room.meetingUrl} interviewer={room.interviewer} />
       </div>
       {ending ? (
-        <Dialog label="Leave the room?" onClose={() => setEnding(false)}>
-          <div className="bh">
-            <h2>Leave the room?</h2>
-          </div>
-          <div className="bb">
-            <p className="sub">{saving === "saved" ? "Your code is saved. " : "Your code is being saved: wait a moment if you can. "}You can come back until the interviewer ends the interview. The video call is a tab of its own.</p>
-          </div>
-          <div className="sh-f">
-            <span className="grow" />
-            <button type="button" className="btn pri" onClick={() => setEnding(false)}>
-              Stay
-            </button>
-            <button type="button" className="btn dng" onClick={leave}>
-              Leave
-            </button>
-          </div>
-        </Dialog>
+        <Ask
+          title="Leave the room?"
+          onClose={() => setEnding(false)}
+          foot={
+            <>
+              <Button look="primary" onClick={() => setEnding(false)}>
+                Stay
+              </Button>
+              <Button look="danger" onClick={leave}>
+                Leave
+              </Button>
+            </>
+          }
+        >
+          <p className="hj-sub">{saving === "saved" ? "Your code is saved. " : "Your code is being saved: wait a moment if you can. "}You can come back until the interviewer ends the interview. The video call is a tab of its own.</p>
+        </Ask>
       ) : null}
     </Frame>
   );
@@ -205,25 +194,12 @@ function Said({ saving }: { readonly saving: Saving }) {
     was.current = wrong || (was.current && saving !== "saved");
   }, [wrong, saving]);
   return (
-    <span className={cx("who1", wrong && "no")}>
+    <span className={cx("hr-saving", wrong && "hr-bad")}>
       <i aria-hidden="true" />
       <span aria-hidden="true">{SAYS[saving]}</span>
-      <span className="vh" role="status">
-        {wrong ? "Your code is not saved. We keep trying." : back ? "Your code is saved again." : ""}
+      <span className="hj-vh" role="status">
+        {saving === "waiting" ? "Your code is not saved. We keep trying." : back ? "Your code is saved again." : ""}
       </span>
     </span>
-  );
-}
-
-function Lost({ error, nav }: { readonly error: RoomError; readonly nav: RoomProps["nav"] }) {
-  return (
-    <div className="sh-f err" role="alert">
-      <span className="grow">{error.kind === "signed_out" ? "You have been signed out. Your code is kept in this tab: sign in and it is saved." : "Your code could not be saved: the interview is not open any more. Copy it if you need it."}</span>
-      {error.kind === "signed_out" ? (
-        <button type="button" className="btn s" onClick={() => nav.signIn()}>
-          Sign in
-        </button>
-      ) : null}
-    </div>
   );
 }

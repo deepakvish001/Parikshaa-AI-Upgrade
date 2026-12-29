@@ -1,41 +1,43 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CameraUnavailable, openCamera } from "../camera.ts";
 import { shareScreen, ScreenShareUnavailable } from "../screen.ts";
+import type { AppProps } from "../App.tsx";
 import type { Briefing } from "../api.ts";
+import { ExamPage } from "../exam-page.ts";
+import type { RoomProps } from "../hire/rooms.ts";
 import { RoomError, type RoomsClient } from "./client.ts";
 import TestDoor, { stepsOf } from "./TestDoor.tsx";
-import { at, axeProblems, BRIEFING, fakeClient, fakeNav, JUDGED, ME, offline, refused, T0 } from "./testing.tsx";
+import { at, axeProblems, BRIEFING, HOME, ID, JUDGED, offline, openRoom, refused, T0 } from "./testing.tsx";
 
 /** The door to a job's test (docs/HIRE-V2.md §10 P12, B23). */
 
-const seams = vi.hoisted(() => ({ screenEnded: [] as (() => void)[], cameraStop: vi.fn(), shareStop: vi.fn(), exam: vi.fn(), shared: false }));
+vi.mock("./client.ts", async (real) => (await import("./mocks.ts")).plainClient(real));
+vi.mock("../hire/queries.ts", async (real) => (await import("./mocks.ts")).plainMe(real));
+
+const seams = vi.hoisted(() => ({ screenEnded: [] as (() => void)[], cameraStop: vi.fn(), shareStop: vi.fn(), shared: false }));
 vi.mock("../camera.ts", async (real) => ({ ...(await real<object>()), openCamera: vi.fn(async () => ({ stream: {} as MediaStream, capture: () => "", onEnded: () => undefined, stop: seams.cameraStop })) }));
 vi.mock("../voice.ts", async (real) => ({ ...(await real<object>()), checkMicrophone: vi.fn(async () => undefined) }));
 vi.mock("../screen.ts", async (real) => {
   const share = { stream: {} as MediaStream, onEnded: (l: () => void) => seams.screenEnded.push(l), stop: seams.shareStop };
   return { ...(await real<object>()), shareScreen: vi.fn(async () => ((seams.shared = true), share)), currentShare: () => (seams.shared ? share : null) };
 });
-vi.mock("../App.tsx", () => ({
-  App: (props: { onExpired: () => void; onward: React.ReactNode }) => {
-    seams.exam();
-    return (
-      <div>
-        The exam page
-        <button type="button" onClick={props.onExpired}>
-          Token over
-        </button>
-        {props.onward}
-      </div>
-    );
-  },
-}));
+const Exam = ({ onExpired, onward }: AppProps) => (
+  <div>
+    The exam page
+    <button type="button" onClick={onExpired}>
+      Token over
+    </button>
+    {onward}
+  </div>
+);
+const Door = (props: RoomProps) => (
+  <ExamPage value={Exam}>
+    <TestDoor {...props} />
+  </ExamPage>
+);
 
-const open = (over: Partial<Record<keyof RoomsClient, unknown>> = {}) => {
-  const client = fakeClient({ application: vi.fn(async () => at("assessment")), briefing: vi.fn(async () => BRIEFING), openTest: vi.fn(async () => ({ token: "eyJ1", resumed: false })), ...over });
-  const nav = fakeNav();
-  return { client, nav, ...render(<TestDoor client={client} applicationId="app-1" me={ME} nav={nav} />) };
-};
+const open = (over: Partial<Record<keyof RoomsClient, unknown>> = {}) => openRoom(Door, { briefing: vi.fn(async () => BRIEFING), openTest: vi.fn(async () => ({ token: "eyJ1", attemptId: "a", resumed: false })), ...over }, at("assessment"));
 const press = (name: RegExp | string) => fireEvent.click(screen.getByRole("button", { name }));
 const plain: Briefing = { ...BRIEFING, notice: null, proctored: false, proctoring: null };
 const no = (code: string, detail: object = {}) => new RoomError("refused", code, code, [], detail as Record<string, unknown>);
@@ -63,7 +65,7 @@ describe("the steps", () => {
   });
 
   it("are done one at a time, start nothing until the last, then open the exam page with the token", async () => {
-    const { client, nav } = open();
+    const { client, refresh } = open();
     await screen.findByRole("heading", { name: "What is kept about you" });
     expect(await axeProblems()).toEqual([]);
     expect(screen.getByRole("button", { name: /^Whole screen/ })).toBeDisabled();
@@ -83,7 +85,7 @@ describe("the steps", () => {
     press("Next");
 
     expect(screen.getByText(/75 minutes, 4 questions/)).toBeVisible();
-    expect(screen.getByText("AI help off")).toBeVisible();
+    expect(screen.getByText("AI off")).toBeVisible();
     expect(await axeProblems()).toEqual([]);
     expect(document.body.textContent).not.toMatch(JUDGED);
     expect(client.openTest).not.toHaveBeenCalled();
@@ -91,12 +93,12 @@ describe("the steps", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /I know that this is recorded: a photo of you and your ID; photos from your camera; when you leave the page/ }));
     press("Start the test");
     expect(await screen.findByText("The exam page")).toBeVisible();
-    expect(client.openTest).toHaveBeenCalledWith("app-1", { consent: { noticeVersion: 2 }, camera: true });
+    expect(client.openTest).toHaveBeenCalledWith(ID, { consent: { noticeVersion: 2 }, camera: true });
     // The exam opens the camera for itself; the screen stays shared.
     expect(seams.cameraStop).toHaveBeenCalled();
     expect(seams.shareStop).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("link", { name: "Track your application" }));
-    expect(nav.go).toHaveBeenCalledWith("/my/app-1");
+    expect(refresh).toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
   });
 
   it("asks for the screen again when sharing stops before the start", async () => {
@@ -135,7 +137,7 @@ describe("when it is not to be opened now", () => {
   it("waits with them until it opens", async () => {
     const opensAt = new Date(T0 + 3_600_000).toISOString();
     open({ briefing: vi.fn(async () => ({ ...plain, opensAt })) });
-    expect(await screen.findByRole("heading", { name: "Opens on Tue, 29 Dec, 12:00 pm" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Opens on Tue, 29 Dec, 12 pm India time" })).toBeVisible();
     vi.setSystemTime(T0 + 3_600_000);
     act(() => void vi.advanceTimersByTime(1_000));
     expect(await screen.findByRole("button", { name: "Start the test" })).toBeVisible();
@@ -143,7 +145,7 @@ describe("when it is not to be opened now", () => {
 
   it.each([
     ["window_closed", { closesAt: new Date(T0).toISOString() }, "The time for this test is over"],
-    ["not_open_yet", { opensAt: new Date(T0 + 7_200_000).toISOString() }, "Opens on Tue, 29 Dec, 1:00 pm"],
+    ["not_open_yet", { opensAt: new Date(T0 + 7_200_000).toISOString() }, "Opens on Tue, 29 Dec, 1 pm India time"],
     ["waiting_for_start", {}, "Waiting for the start"],
     ["outside_network", {}, "This test opens only from the place it is held"],
     ["out_of_credits", {}, "The test cannot open right now"],
@@ -172,7 +174,7 @@ describe("when it is not to be opened now", () => {
     press("Start the test");
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     expect(await screen.findByText("The exam page")).toBeVisible();
-    expect(openTest).toHaveBeenLastCalledWith("app-1", { consent: { noticeVersion: 2 } });
+    expect(openTest).toHaveBeenLastCalledWith(ID, { consent: { noticeVersion: 2 } });
   });
 
   it("says when there is no test", async () => {
