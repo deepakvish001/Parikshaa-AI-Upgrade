@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { asksAbout, isWebQuestion, limitsFor, RESULT_MARKER, runnable, sampleTests, type CodeAnswerGiven, type CodeQuestion, type CodeQuestionKind, type CodeQuestionLanguage, type ShownCodeQuestion } from "@parikshaa/core";
 import type { RunRequest, RunResult } from "@parikshaa/runner";
 import { inputsLike, seeded, shuffled, small } from "./code-inputs.js";
-import { changesOf, probed, saidValues, type LineChange, type SaidValue } from "./code-probe.js";
+import { changesOf, probed, saidValues, tooLong, type LineChange, type SaidValue } from "./code-probe.js";
 
 /**
  * The question engine: questions on somebody's own accepted code, made and answered by running that code on the judge
@@ -83,6 +83,7 @@ export class CodeQuestions implements CodeQuestionEngine {
   make = async (ask: CodeQuestionAsk): Promise<readonly MadeCodeQuestion[]> => {
     const { question, language, source, seed } = ask;
     if (!asksAbout(language) || isWebQuestion(question) || ask.count < 1) return [];
+    if (tooLong(source)) return [];
     const samples = sampleTests(question).map((t) => t.input.replace(/\r\n?/g, "\n").trimEnd());
     const fresh = inputsLike(samples, question.signature, QUESTION_BUDGET.inputs, seed);
     if (fresh.length === 0) return [];
