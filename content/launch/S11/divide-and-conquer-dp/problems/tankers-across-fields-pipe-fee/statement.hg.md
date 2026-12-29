@@ -1,8 +1,8 @@
-Ek gaon ke paas kuen ke paani ke `W` tankers aur `m` khet hain. Har khet ko tum tankers ki ek poori sankhya dete ho, `0` bhi ho sakti hai. Diya hua total **zyada se zyada** `W` hai.
+`W` tankers aur `m` khet hain. Har khet ko tankers ki poori sankhya do, `0` bhi ho sakti hai; diya hua total **zyada se zyada** `W` ho.
 
-Khet `i` **blocks** me kamata hai. Uske pehle `loads` tankers har ek `rate` rupaye kamate hain, agla block apna rate kamata hai, aur aise hi aage. Ek khet ke rates agle block me **kabhi badhte nahi**. Khet apne blocks ke total size se zyada paani nahi le sakta.
+Khet `i` **blocks** me kamata hai: pehle `loads` tankers har ek `rate` rupaye, agla block apna rate, aur aise hi. Ek khet ke rates agle block me **kabhi badhte nahi**. Khet apne blocks ke total size se zyada paani nahi le sakta.
 
-Kisi khet ko zara bhi paani dene ke liye pehle pipe bichhana padta hai, jiski fee `fee[i]` rupaye **ek baar** lagti hai. `0` tankers wale khet par na kharch hai na kamaai.
+Kisi khet ko zara bhi paani dene ke liye uski pipe fee `fee[i]` rupaye **ek baar** lagti hai. `0` tankers wale khet par na kharch hai na kamaai.
 
 **Sabse bada total batao: kamaai minus fees.**
 
