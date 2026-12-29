@@ -1,4 +1,4 @@
-Sports meet ka registration desk galat form ko kai shakalon me mana karta hai: kabhi zod ka apna text, kabhi Express ka HTML page, kabhi bas ek line. Schools ki app inme se kuch bhi theek se nahi dikha paati. **`errors.js` me `answerError` likho**, saare routes ke peeche ka ek hi error handler. Baaki files taiyaar hain. Server `process.env.PORT` par sunta hai.
+**`errors.js` me `answerError` likho**, registration desk ke saare routes ka ek error handler, taaki har error ek hi shape me jaaye. Baaki files taiyaar hain. Server `process.env.PORT` par sunta hai.
 
 Har error ek hi shape me jaata hai:
 

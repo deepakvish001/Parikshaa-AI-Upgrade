@@ -1,4 +1,4 @@
-Meet ki results sheets ek purane scanner se line-line karke aati hain aur CSV bankar jaati hain. Scanner atak jaaye to district office ko aisi cheez milti hai jo na sheet hai, na error. **`server.js` me route aur error handler dobara likho.** `sheets.js` aur `office.js` aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**`server.js` ka route aur error handler dobara likho**, jo sports results ko line-by-line CSV me bhejte hain, taaki beech me hui galti aur poori sheet me farak pata chale. Lines ek purane scanner se aati hain jo atak sakta hai. `sheets.js` aur `office.js` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 `openSheet(event)` ek baar me ek line deta hai. Har line aate hi bhejo; pehle poori sheet jama mat karo.
 

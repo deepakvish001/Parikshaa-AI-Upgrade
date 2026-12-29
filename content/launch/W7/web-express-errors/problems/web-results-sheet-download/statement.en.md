@@ -1,4 +1,4 @@
-The meet's results come from an old scanner, line by line, and leave as CSV. When the scanner jams, the district office gets something that is neither sheet nor error. **Rewrite the route and the error handler in `server.js`.** `sheets.js` and `office.js` cannot be changed. The server listens on `process.env.PORT`.
+**Rewrite the route and the error handler in `server.js`**, which send sports results as CSV line by line, so that a failure half way can be told apart from a whole sheet. The lines come from an old scanner that may jam. `sheets.js` and `office.js` cannot be changed. The server listens on `process.env.PORT`.
 
 `openSheet(event)` gives one line at a time. Send each as it comes; never collect the sheet first.
 

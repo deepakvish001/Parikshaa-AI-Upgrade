@@ -1,4 +1,4 @@
-Bhopal ki city buses ka ek hi complaint box hai, aur callers do tarah ke: hamare page par form bharne wale log, aur hamara phone app, jo JSON bhejta hai. Dono ke addresses wahi hain. **`server.js` poora karo.** Box (`complaints.js`) aur pages (`pages.js`) aap badal nahi sakte.
+**City bus complaint box ka `server.js` poora karo**, jise web page ka form bhi use karta hai aur JSON bhejne wali phone app bhi. Dono ke address same hain. Box (`complaints.js`) aur pages (`pages.js`) badal nahi sakte.
 
 **`POST /complaints`**, saath me `bus` aur `text`:
 

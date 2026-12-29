@@ -1,4 +1,4 @@
-The city buses of Bhopal have one complaint box and two kinds of callers: people with the form on our page, and our phone app, which sends JSON. Both use the same addresses. **Finish `server.js`.** You cannot change the box (`complaints.js`) and the pages (`pages.js`).
+**Finish `server.js`** of a city bus complaint box, used both by a form on a web page and by a phone app that sends JSON. Both use the same addresses. You cannot change the box (`complaints.js`) and the pages (`pages.js`).
 
 **`POST /complaints`** with `bus` and `text`:
 

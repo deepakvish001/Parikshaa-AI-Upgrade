@@ -1,4 +1,4 @@
-A volunteer is making a small app for the library. The app is a program, so it cannot use a sentence like "3 books": it needs **JSON**. **Finish `server.js`** so that all three addresses answer with the data itself.
+**Finish `server.js`** so that all three library addresses answer with the data itself, as **JSON**, because a program reads them.
 
 The data is in `data.js`, which you cannot change. It holds the array `shelf`, the object `timings` and the array `newBooks`. The librarian edits this file, so send what is in it, and do not type the books again.
 

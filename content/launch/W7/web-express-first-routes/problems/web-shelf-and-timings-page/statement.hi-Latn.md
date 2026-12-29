@@ -1,4 +1,4 @@
-Ek volunteer library ke liye chhota app bana raha hai. App ek program hai, isliye "3 books" jaisa vaakya uske kaam ka nahi: use **JSON** chahiye. **`server.js` poora karo** taaki teeno address jawab me data hi dein.
+**`server.js` poora karo** taaki library ke teeno address data ko hi **JSON** me dein, kyunki unhe ek program padhta hai.
 
 Data `data.js` me hai, jise aap badal nahi sakte. Usme array `shelf`, object `timings` aur array `newBooks` hain. Librarian ye file badalta rehta hai, isliye jo usme hai wahi bhejo, books dobara type mat karo.
 

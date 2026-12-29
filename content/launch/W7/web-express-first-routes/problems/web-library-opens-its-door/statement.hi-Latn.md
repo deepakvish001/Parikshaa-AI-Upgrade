@@ -1,4 +1,4 @@
-Sonpur gaon ki library un teen sawaalon ka jawab dena chahti hai jo log din bhar phone par poochhte hain. **`server.js` poora karo** taaki ye address jawab dein:
+**Gaon ki library ka `server.js` poora karo** taaki ye teen address jawab dein:
 
 | Request | Jawab |
 |---|---|

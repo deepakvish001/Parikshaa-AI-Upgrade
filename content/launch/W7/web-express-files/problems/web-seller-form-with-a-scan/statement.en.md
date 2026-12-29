@@ -1,4 +1,4 @@
-Sellers fill in a form with a scan of the cover and, if they like, one of the back. The first version believes everything and leaves files lying about. **Write `form.js` anew:** its default export answers `POST /listings`.
+**Write `form.js` anew:** its default export answers `POST /listings`, a book seller's form with a cover scan and, optionally, a back scan.
 
 All else is given and read-only. `req.body` holds the bytes of the whole form (`multipart/form-data`). `save` and `remove` in `disk.js`, `kindOf` in `kinds.js`, `add` in `listings.js` and `LIMIT` in `settings.js` do what their comments say.
 

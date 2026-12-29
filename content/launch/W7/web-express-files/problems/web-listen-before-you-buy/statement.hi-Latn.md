@@ -1,4 +1,4 @@
-Book market ka ek stall audio books bechta hai, aur buyer paise dene se pehle sun sakta hai. Jab buyer beech me kood jaata hai, to player sirf kuch bytes maangta hai. Pehla version hamesha shuru se bajata hai. **`listen.js` poora karo:** uska default export `GET /recordings/:id` ka jawab deta hai.
+**`listen.js` poora karo:** uska default export audio books ke liye `GET /recordings/:id` ka jawab deta hai aur sirf wahi bytes bhejta hai jo player maange. Pehla version hamesha shuru se bajata hai.
 
 `tapes.js` diya hua aur read-only hai, baaki sab bhi: `sizeOf(id)` aur `read(id, from, to)`, jo bytes tukdon me deta hai, `from` aur `to` dono gine hue.
 

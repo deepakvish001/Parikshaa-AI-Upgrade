@@ -1,4 +1,4 @@
-Sellers listing ke saath kitab ke cover ka scan bhejte hain. Pehla `covers.js` file ke baare me phone ki har baat maan leta hai. **`covers.js` naye sire se likho.** `settings.js` (`LIMIT` bytes me, aur `folder`) aur `server.js` diye hue aur read-only hain; `GET /folder` batata hai ki disk par kya pada hai.
+**`covers.js` naye sire se likho**: wo kitaab ke cover ka scan upload leta hai aur phone ki baat par nahi, file ke bytes par bharosa karta hai. `settings.js` (`LIMIT` bytes me, aur `folder`) aur `server.js` diye hue aur read-only hain; `GET /folder` batata hai ki disk par kya pada hai.
 
 **`POST /covers`**, body khud file hai:
 
