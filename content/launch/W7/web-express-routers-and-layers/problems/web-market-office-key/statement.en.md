@@ -1,4 +1,4 @@
-The Sunday book market has one API for two kinds of people. Anybody may look at the stalls; the rent is for the market office alone, which sends a key. The office's routes are written, but they ask for no key and are not served yet. **Finish `office.js` and `server.js`.**
+**Finish `office.js` and `server.js`** so that the stalls of a book market stay open to anybody, while the routes under `/office/` need the office key. The office's routes are written, but they ask for no key and are not served yet.
 
 The key is in `process.env.OFFICE_KEY` and comes in the header `X-Office-Key`.
 

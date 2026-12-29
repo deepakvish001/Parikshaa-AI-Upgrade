@@ -1,4 +1,4 @@
-At a blood donation camp every donor gets something to eat before going home. Farida writes down what leaves the snack counter. The page already shows her register and its total. There is no way to add to it yet.
+**Add a form to a snack counter's register page** and finish its server action. The page shows the packets given at a blood donation camp and their total.
 
 **In `app/page.tsx`**, put a form below the total with
 

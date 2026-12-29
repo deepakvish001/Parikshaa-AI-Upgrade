@@ -1,4 +1,4 @@
-On Sunday morning stalls add and sell books every minute, while buyers scroll through the newest. With page numbers they saw some books twice and others never. **Write `newestBooks` in `feed.js`: it answers `GET /books`.** The rest is read-only: `server.js` listens on `process.env.PORT` and has the stalls' routes, `shelf.js` holds the books. You may import `express`.
+**Write `newestBooks` in `feed.js`: it answers `GET /books`** with the newest books, in pieces. Books are added and sold while buyers scroll, so page numbers would repeat some and miss others. All else is read-only: `server.js` listens on `process.env.PORT`, `shelf.js` holds the books. You may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|
@@ -8,12 +8,12 @@ On Sunday morning stalls add and sell books every minute, while buyers scroll th
 | `DELETE` (given) | `/books/:id` | none | `204` | nothing |
 
 - `items`: whole books, the latest `addedAt` first; at equal times the larger `id` first. At most `limit`, which is always good; not sent: `3`.
-- `next`: a cursor, a text of your own making. Sent back as `after`, it gives the books that follow, also with another `limit`. It holds only letters, digits, `-`, `_`, `.` and `~`. If nothing follows now, `next` is `null`.
-- **Whatever is added or sold in between, following `next` shows no book twice and leaves out none that was there all the time.** A new book whose place is already behind the buyer is not shown to him.
-- A cursor still works when the last book he saw has been sold, and after the server has restarted. If all that followed is sold, `items` is `[]`.
+- `next`: a cursor, your own text of letters, digits, `-`, `_`, `.` and `~` only. Sent back as `after`, it gives the books that follow, also with another `limit`. If nothing follows now, `next` is `null`.
+- **Whatever is added or sold in between, following `next` shows no book twice and misses none that was there all the time.** A new book placed behind the buyer is not shown.
+- A cursor works even if the last book seen is sold, and after a server restart. If all that followed is sold, `items` is `[]`.
 - No cursor, so `400`: an empty `after`, `after` sent twice, or a made up text such as `abc` or `12345`.
 
-`GET /books?limit=2` gives, with your own cursor:
+`GET /books?limit=2` gives:
 
 ```json
 {

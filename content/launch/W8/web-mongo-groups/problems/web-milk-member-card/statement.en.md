@@ -1,4 +1,4 @@
-Each member of the Panchganga milk cooperative gets a card: who they are, when they last came, and what they have poured so far. Each pour is one document in the collection `pours`, with the moment `at` as a `Date`:
+**Finish `memberCards()` in `reports.js`**: a card for each milk member. Each pour is a document in `pours`, with the moment `at` as a `Date`:
 
 ```js
 { member: 14, name: "Savita Patil", at: new Date("2026-12-01T05:15:00+05:30"), litres: 6.5 }
@@ -6,7 +6,7 @@ Each member of the Panchganga milk cooperative gets a card: who they are, when t
 
 Some centres send their pours late, so the documents do not stand in order of time.
 
-**Finish `memberCards()` in `reports.js`.** It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
+It gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file.
 
 **`GET /reports/cards`** answers `200` and one card for each member who has a pour, the smallest member number first:
 

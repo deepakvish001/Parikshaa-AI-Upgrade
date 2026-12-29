@@ -1,6 +1,4 @@
-Dopahar ko scooter start karne se pehle Santosh apne phone par Annapurna Tiffins ka delivery page kholta hai. Usme har area ka ek tick box hai. Wo apne raaste ke areas tick karta hai, aur page har tick ko address me daal deta hai: `/deliveries?area=Camp&area=Kothrud`. Server unhe dekhta hi nahi. Wo hamesha poore Pune ki saari deliveries bhej deta hai.
-
-**`server.js` me `GET /deliveries` badlo**, taaki wo sirf maange hue areas bheje. Deliveries `deliveries.js` me hain, use aap badal nahi sakte. Har jawab ka status `200` hai, aur jawab poori deliveries ki list hai.
+**`server.js` me `GET /deliveries` badlo** taaki wo sirf maange gaye areas bheje, jaise `/deliveries?area=Camp&area=Kothrud` me. Abhi wo hamesha saari deliveries bhejta hai. Deliveries `deliveries.js` me hain, use badal nahi sakte. Har jawab ka status `200` hai aur wo poori deliveries ki list hai.
 
 | Address | List |
 |---|---|

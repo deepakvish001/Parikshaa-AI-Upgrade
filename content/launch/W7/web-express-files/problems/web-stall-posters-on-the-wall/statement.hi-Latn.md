@@ -1,4 +1,4 @@
-Sunday book market apne posters ek chhoti site par lagata hai. Stalls ki list ban chuki hai; posters aise diye ja rahe hain ki bahut kuch bahar chala jaata hai. **`server.js` poora karo.**
+**Book market ki chhoti site ka `server.js` poora karo** taaki sirf public cheezein bahar jaayein. Abhi posters aise diye jaate hain ki bahut zyada cheezein bahar chali jaati hain.
 
 Folder `public/` me jo kuch hai wo visitors ke liye hai. Uske bagal me jo hai wo nahi: `sellers.json` me sellers ke phone number hain. Ye saari files di hui aur read-only hain.
 

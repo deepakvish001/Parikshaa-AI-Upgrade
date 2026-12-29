@@ -1,4 +1,4 @@
-Ek college ka khoya-paaya desk notebook se ek chhoti API par aa raha hai. Login aur list ban chuke hain. **`server.js` poora karo**: item jodna, claim karna, log aur errors. Register `store.js` rakhta hai (`load()` aur `save(items)`), use aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**College ke lost and found desk ka `server.js` poora karo**: item jodna, use claim karna, log aur errors. Login aur list ban chuke hain. Register `store.js` rakhta hai (`load()` aur `save(items)`); use badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 **`POST /items`** `{"title": "Blue umbrella", "place": "Gate 2"}`, sirf staff ke liye:
 

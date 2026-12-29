@@ -1,4 +1,4 @@
-In exam months the reading room is full by nine, so a tablet at the door gives out the seats. **Write `server.js`** to this contract; no request has a body.
+**Write `server.js`** for an API that gives out the seats of a reading room, to this contract; no request has a body.
 
 | Request | Status | Answer |
 |---|---|---|

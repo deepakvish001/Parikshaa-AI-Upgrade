@@ -1,6 +1,6 @@
-Every packet at Sharma Kirana Store has a code. It makes a good `_id`: you may give the `_id` yourself, and no two documents of a collection can have the same one. A code is **text**: `"0081"` and `"81"` are two different codes.
+**Finish `code.js`** for the collection `products`. The code on a packet is the `_id`; no two documents can have the same one. A code is **text**: `"0081"` and `"81"` differ.
 
-**Finish `code.js`** for the collection `products`. A document: `{ _id: "0081", name: "Parle-G 100 g", price: 10 }`, the price a number of rupees.
+A document: `{ _id: "0081", name: "Parle-G 100 g", price: 10 }`, the price a number of rupees.
 
 | Command | Case | Prints | Exit code |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-Library ki photo wall online ja rahi hai. Us par jo laga hai wo folder `wall/` me hai. **`server.js` poora karo** taaki browser har file maang sake. Server `process.env.PORT` par sunta hai.
+**`server.js` poora karo** taaki browser folder `wall/` (library ki photo wall) ki har file maang sake. Server `process.env.PORT` par sunta hai.
 
 | `GET` | Status | Jawab |
 |---|---|---|

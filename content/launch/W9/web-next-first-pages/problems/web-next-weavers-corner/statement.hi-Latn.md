@@ -1,4 +1,4 @@
-Handloom fair ki site par weavers ka ek corner hai: `/weavers`, `/weavers/dyes` aur `/weavers/looms`. In sab pages par ek chhota menu aur ek field "Question for the weavers" hai. Log likhna shuru karte hain, kuch dekhne ke liye `Dyes` par click karte hain, aur unka sawaal gayab. Links sahi hain, wo site ko naye sire se load nahi karte.
+**Aisa karo ki teen weaver pages** (`/weavers`, `/weavers/dyes`, `/weavers/looms`) **me ghoomte waqt visitor ka sawaal bana rahe.** Har page par chhota menu aur "Question for the weavers" field hai, aur link click karne par type kiya hua kho jaata hai.
 
 Teeno pages apna-apna menu aur apni-apni field laate hain: `app/weavers` ki files dekho.
 

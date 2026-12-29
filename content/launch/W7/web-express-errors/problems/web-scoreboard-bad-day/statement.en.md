@@ -1,4 +1,4 @@
-The big scoreboard at a sports meet asks a small API for its numbers. When a sheet cannot be read, the board gets Express's own HTML error page, and once the whole ground read the inner words of an error. **Mend `server.js`** so that every fault gets one short JSON answer.
+**Mend `server.js`** of a scoreboard API so that every fault gets one short JSON answer. Today, when a sheet cannot be read, the caller gets Express's own HTML error page with the inner words of the error.
 
 | Address | Sheet | When the sheet can be read |
 |---|---|---|

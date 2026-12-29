@@ -1,4 +1,4 @@
-Shaam ke chhe baje aadha Chennai bus stop par khada hota hai aur poochhta hai ki agli bus kab aayegi. Har baar hamara server bus depot se poochhta hai, jo slow hai aur kam hi calls leta hai. **`board.js` me `nextBuses(stop)` aur `forgetBus(bus)` likho**, taaki ek jawab bahut logon ke kaam aaye.
+**`board.js` me `nextBuses(stop)` aur `forgetBus(bus)` likho**, taaki kisi stop ki agli buses ka ek hi jawab bahut logon ke kaam aaye. Bus depot se poochna slow hai aur kam hi calls allowed hain.
 
 `server.js` aapke functions ko call karta hai aur `process.env.PORT` par sunta hai; `depot.js` depot hai. Dono taiyaar hain.
 

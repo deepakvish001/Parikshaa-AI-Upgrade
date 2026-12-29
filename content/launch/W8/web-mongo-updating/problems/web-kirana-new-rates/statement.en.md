@@ -1,10 +1,8 @@
-Imran has put the wholesaler's new `cost` on the cards; now the prices of a whole shelf must follow. A card in `products`, all money in paise:
+**Write `setRates(products, category)` in `rates.js`**, which sets new prices for a whole shelf from the `cost` on each card. `server.js` calls it for `POST /rates` with `{"category": "dal"}`. A card in `products`, all money in paise:
 
 ```json
 { "_id": "0417", "name": "Toor dal 1 kg", "category": "dal", "cost": 15000, "margin": 10, "mrp": 18500, "price": 15800 }
 ```
-
-**Write `setRates(products, category)` in `rates.js`.** `server.js` calls it for `POST /rates` with `{"category": "dal"}`.
 
 For every item of this category that has a `cost`:
 

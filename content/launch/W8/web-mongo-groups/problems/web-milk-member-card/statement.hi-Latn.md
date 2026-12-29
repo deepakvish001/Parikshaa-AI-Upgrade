@@ -1,4 +1,4 @@
-Panchganga milk cooperative ke har member ko ek card milta hai: naam, aakhri pour, aur ab tak ka saara doodh. Har pour collection `pours` me ek document hai, aur pal `at` ek `Date` hai:
+**`reports.js` me `memberCards()` poora karo**: har member ka card. Har pour `pours` me, pal `at` ek `Date` hai:
 
 ```js
 { member: 14, name: "Savita Patil", at: new Date("2026-12-01T05:15:00+05:30"), litres: 6.5 }
@@ -6,7 +6,7 @@ Panchganga milk cooperative ke har member ko ek card milta hai: naam, aakhri pou
 
 Kuch centres apne pours der se bhejte hain, isliye documents samay ke order me nahi rakhe hain.
 
-**`reports.js` me `memberCards()` poora karo.** Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
 
 **`GET /reports/cards`** ka jawab `200` aur har us member ka ek card hai jiska koi pour ho, sabse chhota member number pehle:
 

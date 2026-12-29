@@ -1,4 +1,4 @@
-Ek sports meet me purana stopwatch box lanes ka time naapta hai. Uska software, `stopwatch.js`, promises se pehle ke zamane ka hai, aur ek dheeli cable poora server band karne ke liye kaafi hai. **`server.js` me `GET /lanes/:lane` theek karo aur `GET /lanes` likho.** `stopwatch.js` ko aap badal nahi sakte, na `lanes.json` me rakhe uske data ko. Server `process.env.PORT` par sunta hai.
+**`server.js` me `GET /lanes/:lane` theek karo aur `GET /lanes` likho.** Times `stopwatch.js` se aate hain, jo callbacks wala purana code hai, aur aaj uski ek kharabi poora server rok deti hai. `stopwatch.js` aur uska data `lanes.json` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 `stopwatch.js` se milta hai:
 

@@ -1,4 +1,4 @@
-Donors `/` par apni bookings dekhte hain, aur desk ko phone kiye bina cancel karna chahte hain.
+**Har aane wali booking par Cancel button lagao aur `cancelBooking` poora karo** taaki donors sirf apni booking cancel kar sakein, kisi aur ki nahi.
 
 **`app/page.tsx` me** har aane wali booking ko ek button **Cancel** do. Uske accessible name me time bhi ho, jaise `Cancel Sunday 16:00`, taaki screen reader ke liye do buttons ek jaise na hon. Jis booking ka khoon diya ja chuka (`given`), uska button nahi hota, uski jagah text `Given, thank you` hota hai.
 

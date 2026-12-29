@@ -1,10 +1,10 @@
-The accounting year of the Panchganga milk cooperative runs from April to March. When it is closed, the ledger gets one page for each month. The pours are in the collection `pours`; `at` is a `Date`:
+**Finish `closeYear(db, year)` in `reports.js`**, which writes a milk cooperative's ledger, one page for each month from April to March. The pours are in the collection `pours`; `at` is a `Date`:
 
 ```js
 { litres: 6.5, at: new Date("2026-05-04T06:10:00+05:30") }
 ```
 
-**Finish `closeYear(db, year)` in `reports.js`.** It writes into the collection `ledger`. `year` is a number: `2026` means April 2026 to March 2027. For **every** one of these twelve months one document stands there afterwards:
+It writes into the collection `ledger`. `year` is a number: `2026` means April 2026 to March 2027. For **every** one of these twelve months one document stands there afterwards:
 
 | Field | |
 |---|---|

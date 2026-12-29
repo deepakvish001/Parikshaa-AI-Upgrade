@@ -1,4 +1,4 @@
-Stall ka app kam data wale phones par chalta hai. Use sirf wahi fields chahiye jo wo dikhata hai, aur agle page ka address. **`server.js` me `GET /books` poora karo.** `books.js` (read-only) ka `findPage` aapke liye search karta hai aur page kaatta hai. Server `process.env.PORT` par sunta hai, aur aap `express` import kar sakte hain.
+**`server.js` me `GET /books` poora karo** taaki wo sirf maange gaye fields aur agle page ka address bheje. `books.js` (read-only) ka `findPage` search karke page kaat deta hai. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|

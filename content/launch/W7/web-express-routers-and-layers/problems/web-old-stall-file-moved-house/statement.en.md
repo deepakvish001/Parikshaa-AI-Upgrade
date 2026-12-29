@@ -1,4 +1,4 @@
-For years Farida's book stall has run from one file, `old-stall.js`. It works, and nobody dares to touch it. **Take it apart into `app.js`, `books.js` and `holds.js` so that no caller notices.** A hold is a book kept aside for somebody.
+**Split the one-file book stall server `old-stall.js` into `app.js`, `books.js` and `holds.js` so that no caller notices.** A hold is a book kept aside for somebody.
 
 | File | Exports | What it is |
 |---|---|---|

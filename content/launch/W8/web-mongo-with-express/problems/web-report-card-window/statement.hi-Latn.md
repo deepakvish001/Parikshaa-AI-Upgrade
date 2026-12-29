@@ -1,6 +1,4 @@
-Parents roll number aur kaagaz ki slip par likha secret code daalte hain, aur report card khul jaata hai. Aaj kisi ne bina code ke ek card khol liya. Aur jab database kisi cheez ke liye mana karta hai, to uske apne shabd parent ke phone par dikh jaate hain.
-
-Cards MongoDB me hain; `db.js` aapko collection deta hai aur ek document dikhata hai. **`server.js` ka route safe banao:**
+Cards MongoDB me hain; `db.js` collection deta hai aur ek document dikhata hai. **`server.js` ka route safe banao**, jahan parents roll number aur secret code se report card kholte hain. Aaj kisi ne bina code ke card khol liya, aur database ke error parents ke phone par dikhte hain.
 
 `POST /report-cards/open`, body `{"roll": 14, "code": "mango-tree"}`
 

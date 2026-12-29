@@ -1,4 +1,4 @@
-Blood donation camp me har donor ghar jaane se pehle kuch khaata hai. Farida likhti hai ki snack counter se kya-kya gaya. Page uska register aur total pehle se dikhata hai. Abhi usme kuch jodne ka tareeka nahi hai.
+**Snack counter ke register page par form jodo** aur uska server action poora karo. Page blood donation camp me diye packets aur total dikhata hai.
 
 **`app/page.tsx` me**, total ke neeche ek form lagao jisme ye hon:
 

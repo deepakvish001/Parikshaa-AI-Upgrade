@@ -1,4 +1,4 @@
-Indore ke bus pass counter par clerk subah shift kholta hai aur ghar jaane se pehle band karta hai. **`counter.js` me teeno routes likho.** Ye ek router hai jise `server.js` `/counter` par lagata hai. Khuli shifts `shifts.js` rakhta hai. In dono ko aap badal nahi sakte.
+**`counter.js` ke teen routes likho**, ek router jise `server.js` `/counter` par lagata hai, taaki clerk shift khol aur band kar sake. Khuli shifts `shifts.js` rakhta hai. Ye dono files badal nahi sakte.
 
 | Request | Jawab |
 |---|---|

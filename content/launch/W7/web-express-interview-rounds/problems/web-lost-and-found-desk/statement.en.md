@@ -1,4 +1,4 @@
-A college's lost and found desk moves from a notebook to a small API. The login and the list are done. **Finish `server.js`**: adding an item, claiming it, the log and the errors. `store.js` keeps the register (`load()` and `save(items)`); you cannot change it. The server listens on `process.env.PORT`.
+**Finish `server.js`** of a college's lost and found desk: adding an item, claiming it, the log and the errors. The login and the list are done. `store.js` keeps the register (`load()` and `save(items)`); you cannot change it. The server listens on `process.env.PORT`.
 
 **`POST /items`** `{"title": "Blue umbrella", "place": "Gate 2"}`, for staff alone:
 

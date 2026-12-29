@@ -1,4 +1,4 @@
-"Wo C++ wali kitab hai kya?" Buyers din bhar stall par naam se poochte hain. **`server.js` me `GET /books` ki search likho.** Kitabein `books.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai, aur aap `express` import kar sakte hain.
+**`server.js` me `GET /books` ka search likho**, taaki buyer naam ke hisse se kitab dhoondh sake. Kitabein `books.js` me hain, use badal nahi sakte. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|

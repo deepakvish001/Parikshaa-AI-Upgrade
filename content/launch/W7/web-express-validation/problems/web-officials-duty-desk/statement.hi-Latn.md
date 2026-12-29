@@ -1,4 +1,4 @@
-Duty desk sports meet ke officials ki list rakhta hai. `server.js` ke routes taiyaar hain; wo `process.env.PORT` par sunta hai. Har route `validate({ params, query, body })` ke peeche hai, sirf `req.valid` padhta hai. **`validate.js`, yaani middleware, aur `schemas.js`, yaani uske niyam, likho.**
+**`validate.js` (middleware) aur `schemas.js` (uske rules) likho**, sports meet ki officials list ke liye. `server.js` ke routes taiyaar hain; wo `process.env.PORT` par sunta hai. Har route `validate({ params, query, body })` ke peeche hai aur sirf `req.valid` padhta hai.
 
 | Request | Field | Niyam | Agar na bheji jaaye |
 |---|---|---|---|

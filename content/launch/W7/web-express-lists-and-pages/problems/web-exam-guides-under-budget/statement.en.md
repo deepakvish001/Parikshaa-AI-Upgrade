@@ -1,4 +1,4 @@
-A month before the clerk exam, students come to the stall with little money and one question: what can I get for it? **Finish `GET /guides` in `server.js`.** You cannot change `guides.js`, which holds the guides, nor `order.js`, whose `inOrder(list, sort)` does the sorting for you. The server listens on `process.env.PORT`, and you may import `express`.
+**Finish `GET /guides` in `server.js`**, so that students can filter a stall's exam guides by subject, price and stock. You cannot change `guides.js`, which holds the guides, nor `order.js`, whose `inOrder(list, sort)` does the sorting for you. The server listens on `process.env.PORT`, and you may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

@@ -1,4 +1,4 @@
-Library ke darwaze par ek ladka har aane wale ke liye button dabata hai. Librarian apni desk se number dekhti hai. **`server.js` poora karo**: dono ek hi address use karte hain, `/visitors`, par do alag method se.
+**`server.js` poora karo** taaki wo library ke visitors gine: dono routes ka address ek hai, `/visitors`, par method do hain.
 
 | Request | Kya karta hai | Status | Jawab |
 |---|---|---|---|

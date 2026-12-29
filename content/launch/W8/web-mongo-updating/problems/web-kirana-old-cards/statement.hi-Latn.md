@@ -1,11 +1,11 @@
-Saalon pehle Sharma aunty packets darjan me ginti thi. Imran ab ek-ek piece ginta hai, isliye collection `products` me do tarah ke cards hain:
+**`tidy.js` likho**, taaki `node tidy.js` har purane card (darjan me ginti) ko naye form (ek-ek piece) me laaye. `products` me dono hain:
 
 ```
 old: { name: "Agarbatti", price: 15, qty: 3, note: "ask Verma ji" }
 new: { name: "Match box", price: 2, stock: 40 }
 ```
 
-**`tidy.js` likho**, taaki `node tidy.js` har purane card ko naye roop me le aaye. Upar wala card aisa ban jaata hai:
+Upar wala card aisa ban jaata hai:
 
 ```
 { name: "Agarbatti", price: 15, stock: 36, tidiedAt: <now> }

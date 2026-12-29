@@ -1,4 +1,4 @@
-Settlement ke din cooperative members ko doodh ke paise deti hai. Shuru me chaar collections hain:
+**`settlements.js` me `settle(member)` dobara likho**, jo member ko doodh ka paisa de: poora ya kuch nahi, har payment par ek SMS. Shuru me chaar collections:
 
 | Collection | Ek document | |
 |---|---|---|
@@ -7,7 +7,7 @@ Settlement ke din cooperative members ko doodh ke paise deti hai. Shuru me chaar
 | `counters` | `{ "_id": "payments", "last": 6 }` | aakhri diya gaya number |
 | `cash` | `{ "_id": "main", "paise": 200000 }` | sabka paisa; bas ek document |
 
-**`settlements.js` me `settle(member)` ko dobara likho.** Baaki files read-only hain: `server.js` use bulata hai, `db.js` `client` aur `db` deta hai, `sms.js` ka `sendSms(payment)` SMS bhejta hai.
+Baaki files read-only hain: `server.js` use bulata hai, `db.js` `client` aur `db` deta hai, `sms.js` ka `sendSms(payment)` SMS bhejta hai.
 
 **`POST /settlements/14`** member 14 ke saare unpaid pours ke paise deta hai:
 
@@ -24,6 +24,6 @@ Poora settlement agle number ka ek payment likhta hai, wahi number apne har pour
 - **Numbers me koi gap nahi**, tab bhi jab koi settlement fail hua ho.
 - Ek hi pal me kai requests: jise paise mil sakte hain use `201`; wahi member do baar aaye to paise ek baar.
 
-Database ki line hamesha achhi nahi. Do checks me ek write fail hoti hai, ya database poore ho chuke settlement ko aakhri kadam par lauta deta hai. Write fail ho to jawab `500` (throw kiya error yahi karta hai). Aakhri kadam par lautne ke baad bhi member ko `201` hi milna chahiye.
+Database line kharab ho sakti hai. Do checks me write fail hoti hai, ya database settlement ko aakhri step par lauta deta hai. Write fail par `500` (throw karne se). Aakhri step par lautne ke baad bhi `201` milna chahiye.
 
 `GET /books` taiyaar hai aur cash, payments aur pours dikhata hai.

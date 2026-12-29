@@ -1,4 +1,4 @@
-Repair shops ki ek chain me technician wahi brand khol sakta hai jiski training usne li hai. Ek technician **zyada se zyada das** brands jaanta hai. Ek brand ke **hazaaron** technicians hote hain. Purana program technicians ki list brand ke andar rakhta tha, aur Vivo ka document bahut bada ho gaya hai.
+**Repair shops ki chain ke liye `training.js` dobara likho**, jahan technician sirf wahi brand khol sakta hai jiski training mili hai. Ek technician **max das** brands jaanta hai, par ek brand ke **hazaron** technicians hain, isliye brand ke andar technicians ki list bahut badi ho gayi.
 
 Data pehle hi naye shape me aa chuka hai. Technician ka document ab aisa hai:
 
@@ -7,7 +7,7 @@ Data pehle hi naye shape me aa chuka hai. Technician ka document ab aisa hai:
  "brands": [{"id": "mi", "name": "Mi", "since": 2021}, {"id": "philips", "name": "Philips", "since": 2019}]}
 ```
 
-Brand `{"_id": "mi", "name": "Mi"}` hai, aur usme kabhi kuch aur nahi hota. Is shape ke liye **`training.js` dobara likho**; `server.js` aur `db.js` taiyaar hain.
+Brand `{"_id": "mi", "name": "Mi"}` hai, aur usme kabhi kuch aur nahi hota. `server.js` aur `db.js` taiyaar hain.
 
 | Function | Kaun use karta hai | Kya deta hai |
 |---|---|---|

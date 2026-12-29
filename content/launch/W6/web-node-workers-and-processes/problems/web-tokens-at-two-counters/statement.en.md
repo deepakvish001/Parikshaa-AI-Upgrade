@@ -1,4 +1,4 @@
-On exam days the reading room gives out tokens at **two counters**. Each is a process of its own, and the callers are shared out between them. One process more, the office, starts them and keeps the book. **Write `office.js` and `ask.js`**, so that both counters give tokens from one count. All else is read-only; the server listens on `process.env.PORT`.
+**Write `office.js` and `ask.js`** so that **two counters** give out tokens from one count. Each counter is a process of its own, and callers are shared out between them. One more process, the office, starts them and keeps the book. All else is read-only; the server listens on `process.env.PORT`.
 
 | Request | Status | Answer |
 |---|---|---|

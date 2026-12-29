@@ -1,4 +1,4 @@
-Warranty wali repair ka paisa company shop ko deti hai. Har mahine shop har brand ko uske claims ki file bhejti hai. File sahi hai, par uske liye program us brand ke aaj tak ke saare claims padhta hai aur poora mahina memory me pakde rakhta hai. **`claims.js` dobara likho.** Baaki files taiyaar hain.
+**`claims.js` dobara likho**, jo ek brand ke ek mahine ke warranty claims ki file likhta hai. Abhi wo brand ke saare claims padhta hai aur poora mahina memory me rakhta hai. Baaki files taiyaar hain.
 
 `GET /claims.csv?brand=Vivo&month=2026-02` `writeClaims(brand, month, out)` ko bulata hai:
 

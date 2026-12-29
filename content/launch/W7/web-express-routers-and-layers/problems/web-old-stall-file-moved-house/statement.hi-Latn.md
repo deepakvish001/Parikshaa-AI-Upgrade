@@ -1,4 +1,4 @@
-Saalon se Farida ka book stall ek hi file se chalta hai, `old-stall.js`. Wo kaam karti hai, aur use chhune ki himmat koi nahi karta. **Use `app.js`, `books.js` aur `holds.js` me baant do, aise ki kisi caller ko pata na chale.** Hold matlab kisi ke liye alag rakhi hui kitab.
+**Ek file wale book stall server `old-stall.js` ko `app.js`, `books.js` aur `holds.js` me baanto, bina kisi caller ko pata chale.** Hold matlab kisi ke liye alag rakhi gayi kitab.
 
 | File | Exports | Wo kya hai |
 |---|---|---|

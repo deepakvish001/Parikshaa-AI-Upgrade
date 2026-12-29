@@ -1,4 +1,4 @@
-Screens at Pune's bus stops ask for their route map every minute. It changes twice a month, yet it is drawn anew each time, which is costly. **Write `answerMap` in `answer.js`**, which answers `GET /maps/:route`. `maps.js` gives `stamp(route)`, quick, and `draw(route, kind)`, slow.
+**Write `answerMap` in `answer.js`**, which answers `GET /maps/:route`, so that a map the caller already has is not drawn again. Drawing is costly. `maps.js` gives `stamp(route)`, quick, and `draw(route, kind)`, slow.
 
 **Which kind.** `Accept` decides: `application/json` or `image/svg+xml`. Anything will do: JSON. Neither will do: `406` and `{"error": "..."}`. An unknown route: `404` and `{"error": "No such route"}`.
 

@@ -1,4 +1,4 @@
-Spelling week chal raha hai. Students ek ek karke teacher ki table par aate hain, bees shabdon ki spelling batate hain, aur score unki class ke board par jaata hai. Kai teachers score bhejte hain, aksar ek hi pal me. Board chhota rehna chahiye, par abhi wo bas badhta jaata hai.
+**`boards.js` me `addScore(boards, cls, { name, score })` poora karo** taaki class ka spelling board chhota rahe, kai scores ek saath aayein tab bhi. `boards` collection hai. Ek document ek class ka board hai:
 
 Ek document ek class ka board hai:
 
@@ -8,7 +8,7 @@ Ek document ek class ka board hai:
  "last": ["Meher", "Tashi"]}
 ```
 
-**`boards.js` me `addScore(boards, cls, { name, score })` poora karo.** `boards` collection hai. Iske baad:
+`addScore` ke baad:
 
 - `top` me sabse achhi **paanch** baariyan hain, bade score se chhote tak. Barabar score naam ke hisaab se, A se Z, tab bhi jab isi se tay hota ho ki paanchva kaun hai.
 - `last` me aakhri **teen** aane walon ke naam hain, sabse purana pehle, sabse naya ant me, chahe wo `top` me hon ya nahi.

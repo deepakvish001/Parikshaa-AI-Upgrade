@@ -1,6 +1,4 @@
-At six in the morning the cook at Annapurna Tiffins opens one page on the kitchen's tablet: today's orders. The page asks for `GET /orders/today`, and the server answers `400`, "An order id has digits only". Santosh, who drives the scooter, has the same trouble with `GET /orders/pending`.
-
-**In `server.js`, add these two addresses.** The orders are in `orders.js`, the day is in `clock.js`; you cannot change either.
+**In `server.js`, add `GET /orders/today` and `GET /orders/pending`.** Today both get `400`, "An order id has digits only". The orders are in `orders.js`, the day is in `clock.js`; you cannot change either.
 
 | Request | Status | Answer |
 |---|---|---|

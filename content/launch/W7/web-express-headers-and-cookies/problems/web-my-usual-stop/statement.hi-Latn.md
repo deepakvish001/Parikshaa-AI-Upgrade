@@ -1,4 +1,4 @@
-Mumbai me bahut log roz subah usi ek bus stop ka board kholte hain. Page ko wo stop yaad rehna chahiye, bina login ke: har insaan ka **apna browser** use cookie me rakhta hai. **`server.js` ke teeno routes poore karo.** Stops `stops.js` me hain, jise aap badal nahi sakte.
+**`server.js` ke teen routes poore karo** taaki har insaan ka **apna browser** uska bus stop cookie me yaad rakhe, bina login ke. Stops `stops.js` me hain, use badal nahi sakte.
 
 | Request | Jawab |
 |---|---|

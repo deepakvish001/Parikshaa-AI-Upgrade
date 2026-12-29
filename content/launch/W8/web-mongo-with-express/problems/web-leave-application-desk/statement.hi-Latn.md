@@ -1,4 +1,4 @@
-Interview, 30 minute. Students leave ke liye apply karte hain, teachers faisla karte hain. **`server.js` me API likho.** Starter `process.env.PORT` par sunta hai aur uske paas MongoDB collection `leaves` hai, jisme sab kuch rehta hai.
+Interview, 30 minute. **`server.js` me API likho** jahan students leave apply karte hain aur teachers faisla karte hain. Starter `process.env.PORT` par sunta hai aur usme MongoDB collection `leaves` hai, jahan sab kuch rakha jaata hai.
 
 List ke siwa har `200` aur `201` ka jawab application hai, jaisi wo ab hai. `roll` poora number hai, `from` aur `to` isi roop me din hain, `from` `to` ke baad nahi, aur `state` `waiting`, `granted` ya `refused` hai:
 

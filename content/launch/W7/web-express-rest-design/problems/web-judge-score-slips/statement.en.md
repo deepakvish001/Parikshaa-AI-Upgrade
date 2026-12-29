@@ -1,4 +1,4 @@
-Judges at a sports meet send scores from a phone. For every fault it says "Slip not accepted", so a judge cannot tell whether to log in, correct the score or walk to another ground. **Finish `POST /rounds/:id/slips` in `server.js`** so that the status tells it. `judges.js` and `rounds.js` cannot be changed. The server listens on `process.env.PORT`.
+**Finish `POST /rounds/:id/slips` in `server.js`**, where judges send scores, so that the status tells a judge what to do: log in, correct the score or go to another ground. Today every fault says "Slip not accepted". `judges.js` and `rounds.js` cannot be changed. The server listens on `process.env.PORT`.
 
 The judge sends `Authorization: Bearer <token>` and the body `{"score": 8.5}`. A good slip is saved: `201` and the slip. A bad one may have several faults. Look in this order and answer the **first** that fits:
 

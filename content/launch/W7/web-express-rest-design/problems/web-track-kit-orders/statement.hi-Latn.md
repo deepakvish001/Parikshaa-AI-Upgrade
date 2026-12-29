@@ -1,4 +1,4 @@
-Lahaul aur Spiti ke school meet ke liye joote aur bib phone se mangate hain, aur line kharab hai. Jawab na aaye to phone order dobara bhejta hai, aur store use do baar pack kar deta hai. Isliye ab order ke saath header `Idempotency-Key` aata hai, ek text jo phone har retry me wahi ka wahi bhejta hai. **`server.js` me `POST /orders` poora karo.** `orders.js` aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**`server.js` me `POST /orders` poora karo** taaki kharab line par dobara bheja order do baar pack na ho. Har order me header `Idempotency-Key` hota hai, ek text jo har retry me same rehta hai. `orders.js` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 Header `X-School` hamesha aata hai. `GET /orders`, yaani is school ke orders, bana hua hai.
 

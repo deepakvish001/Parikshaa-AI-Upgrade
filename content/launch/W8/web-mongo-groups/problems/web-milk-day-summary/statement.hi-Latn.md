@@ -1,10 +1,10 @@
-Panchganga milk cooperative ke secretary har shaam bade register me ek line likhte hain: aaj ka din kaisa raha? Saare centres ke pours collection `pours` me hain:
+**`reports.js` me `daySummary(pours, day)` poora karo**: ek din ka hisaab ek object me. Pours `pours` me hain:
 
 ```json
 { "member": 14, "centre": "Kagal", "day": "2026-12-01", "session": "morning", "litres": 6.5, "fat": 4 }
 ```
 
-Har pour me ye saari fields hoti hain. **`reports.js` me `daySummary(pours, day)` poora karo.** Ise collection aur ek din milta hai, aur ye ek object deta hai, list nahi. `server.js` wahi object bhej deta hai; us file ko aap badal nahi sakte.
+Har pour me ye saari fields hoti hain. Ise collection aur ek din milta hai, aur ye ek object deta hai, list nahi. `server.js` wahi object bhej deta hai; us file ko aap badal nahi sakte.
 
 **`GET /reports/day?day=2026-12-01`** ka jawab `200` aur ye object hai:
 

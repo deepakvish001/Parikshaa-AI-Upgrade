@@ -1,4 +1,4 @@
-"Maine apna donor card khola aur usme **Card of Ravi** likha tha." Aaj chhe logon ne ye likha. Ek din pehle kisi ne page ko tez karne ke liye use rakhna shuru kiya tha. Rakha hua function cookies nahi padh sakta, isliye usne ghuma-phira kar raasta nikaal liya.
+**Donor card page theek karo jo logon ko ek doosre ke card dikhata hai.** Use tez karne ke liye cache kiya gaya, aur ab Asha ko "Card of Ravi" dikh sakta hai. Chaar files tumhari: `app/card/page.tsx`, `lib/card.ts`, `lib/who.ts` aur `app/api/card/route.ts`. Jaise chaho badlo. Page ke texts wahi rahenge.
 
 Ise theek karo. Chaar files tumhari hain: `app/card/page.tsx`, `lib/card.ts`, `lib/who.ts` aur `app/api/card/route.ts`. Inhe jaise chaho badlo. Page ke texts wahi rehte hain.
 

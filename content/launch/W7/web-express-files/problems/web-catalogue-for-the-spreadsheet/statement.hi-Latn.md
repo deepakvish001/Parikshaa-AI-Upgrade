@@ -1,4 +1,4 @@
-Book market apni poori catalogue CSV file me deta hai. Pehla version comma par ladkhadata hai, aur ek bhi bhejne se pehle saari kitabein padh leta hai. **`spreadsheet.js` naye sire se likho:** uska default export `GET /catalogue.csv` ka jawab deta hai.
+**`spreadsheet.js` naye sire se likho:** uska default export `GET /catalogue.csv` par kitaabon ka catalogue CSV me deta hai. Pehla version comma par atakta hai aur ek bhi book bhejne se pehle sab padh leta hai.
 
 Baaki sab read-only hai. `catalogue.js` ka `readBooks()` kitabein ek-ek karke deta hai (`for await`), aur kabhi bhi toot sakta hai.
 

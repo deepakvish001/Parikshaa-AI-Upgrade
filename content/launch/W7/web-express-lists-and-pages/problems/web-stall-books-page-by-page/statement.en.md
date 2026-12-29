@@ -1,4 +1,4 @@
-A second-hand stall puts its books on the net. On a phone the whole list is too long, so the buyer gets it in pieces. **Finish `GET /books` in `server.js`.** The books are in `books.js`, which you cannot change. The server listens on `process.env.PORT`, and you may import `express`.
+**Finish `GET /books` in `server.js`** so that the buyer gets a stall's long book list in pages. The books are in `books.js`, which you cannot change. The server listens on `process.env.PORT`, and you may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

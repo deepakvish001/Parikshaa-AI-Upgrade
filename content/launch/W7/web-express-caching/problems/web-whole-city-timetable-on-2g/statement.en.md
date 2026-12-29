@@ -1,4 +1,4 @@
-Mysuru's bus app loads every trip of the day at once. On a 2G phone that takes far too long. **Write `sendSmaller(req, res, { type, body })` in `smaller.js`.** Every route of the ready `server.js` answers through it. `type` is the `Content-Type`, `body` a text, or a Buffer for the photo.
+**Write `sendSmaller(req, res, { type, body })` in `smaller.js`**, which packs large text answers so that they load fast on slow phones. Every route of the ready `server.js` answers through it. `type` is the `Content-Type`, `body` a text, or a Buffer for the photo.
 
 Send the body packed with **gzip** when all three hold:
 

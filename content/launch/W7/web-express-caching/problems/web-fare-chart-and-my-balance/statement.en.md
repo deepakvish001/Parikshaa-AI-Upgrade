@@ -1,4 +1,4 @@
-On Nagpur's city bus site an old notice stays on phones, and an office network's shared cache could show one passenger's balance to another. **Finish `server.js`** so that every answer carries the right `Cache-Control` header.
+**Finish `server.js`** of a city bus site so that every answer carries the right `Cache-Control` header. Today old answers stay on phones, and a shared cache could show one passenger's balance to another.
 
 | Answer | Who may keep it, how long | Directives |
 |---|---|---|

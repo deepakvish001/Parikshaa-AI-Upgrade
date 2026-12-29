@@ -1,4 +1,4 @@
-Every evening Bhola counts the full water cans in the blocks of Sarayu hostel. The program asks for each block's number, but it prints something else. **Finish `evening.js`.**
+**Finish `evening.js`**: it prints how many full water cans each of the typed blocks has, and the total. Today it prints something else.
 
 ```
 node evening.js A C D

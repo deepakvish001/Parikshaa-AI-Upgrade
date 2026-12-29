@@ -1,6 +1,4 @@
-Sharma aunty apni shelves brand ke hisaab se laga rahi hain. Packets me ek field `brand` hota hai. Khule saamaan me, jaise bori wali cheeni, **`brand` field hota hi nahi**.
-
-Aaj naya kya hai: filter ek poori list ke baare me pooch sakta hai, ya khud field ke baare me.
+**`brands.js` ke teen functions likho** jo dukaan ka saamaan brand se dhoondhte hain. Packets me `brand` field hai. Khula saamaan, jaise bori se cheeni, me `brand` field **hoti hi nahi**.
 
 | Filter | Kya poochta hai |
 |---|---|
@@ -9,7 +7,7 @@ Aaj naya kya hai: filter ek poori list ke baare me pooch sakta hai, ya khud fiel
 | `{ category: { $ne: "dal" } }` | kya ye iske alawa kuch hai? |
 | `{ category: { $exists: true } }` | kya document me ye field hai? |
 
-**`brands.js` ke teeno functions likho.** `server.js` taiyaar hai. Wo `names` ko list bana kar deta hai, aur inhe call karta hai:
+`server.js` taiyaar hai. Wo `names` ko list bana kar deta hai, aur inhe call karta hai:
 
 | Address | Function | Kya dhoondhta hai |
 |---|---|---|

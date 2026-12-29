@@ -1,4 +1,4 @@
-Sunday subah stalls har minute kitabein jodte aur bechte hain, aur buyers sabse nayi scroll karte hain. Page numbers ke saath unhe kuch kitabein do baar dikhin aur kuch kabhi nahi. **`feed.js` me `newestBooks` likho: wahi `GET /books` ka jawab deta hai.** Baaki read-only hai: `server.js` `process.env.PORT` par sunta hai aur usme stalls ke routes hain, `shelf.js` me kitabein hain. Aap `express` import kar sakte hain.
+**`feed.js` me `newestBooks` likho: ye `GET /books` ka jawab deta hai**, nayi kitabein tukdon me. Scroll ke waqt kitabein judti-bikti hain, to page numbers se kuch dobara aur kuch gayab hoti. Baaki read-only hai: `server.js` `process.env.PORT` par sunta hai, `shelf.js` me kitabein hain. `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|

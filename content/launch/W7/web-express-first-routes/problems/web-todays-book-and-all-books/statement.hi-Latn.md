@@ -1,4 +1,4 @@
-Library ka register online hai, aur gate par ek chhoti screen aaj ki book dikhati hai. Par screen khaali rehti hai: `GET /books/today` ka jawab `404` aur "No such book" hai, jabki uska route file me hai. **`server.js` theek karo aur poora karo** taaki chaaron address jawab dein:
+**Library ka `server.js` theek aur poora karo** taaki chaaron address jawab dein. Abhi `GET /books/today` `404` aur "No such book" deta hai, jabki file me uska route hai.
 
 | Request | Status | Jawab |
 |---|---|---|

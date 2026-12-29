@@ -1,4 +1,4 @@
-The box of udhaar slips is full. Slips paid long ago can go; one that is **not paid** is money and must never be lost. Every slip is a document in `slips`:
+**Write the two functions in `slips.js`** that remove old udhaar (credit) slips of a shop. A slip that is **not paid** is money and must never be lost. Every slip is a document in `slips`:
 
 ```
 { _id: "S-104", customer: "Farida", paise: 18000, paidOn: <a date> }
@@ -6,7 +6,7 @@ The box of udhaar slips is full. Slips paid long ago can go; one that is **not p
 
 `paidOn` is a date when the money has come, and `null` when it has not. Some old slips have no `paidOn` at all; they stay too.
 
-**Write the two functions in `slips.js`.** `server.js` is ready and calls them.
+`server.js` is ready and calls them.
 
 `removeSlip(slips, id)`, for `DELETE /slips/S-104`, takes out this one slip:
 

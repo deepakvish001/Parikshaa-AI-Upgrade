@@ -1,4 +1,4 @@
-Pune ke bus pass ke liye nayi API aa rahi hai, `/v2`. Purane phone `/v1` par hi rahenge, aur unke liye kuch badalna nahi chahiye. Aaj `/v1` apne pass khud rakhta hai. **`server.js` dobara likho**, taaki dono version `passes.js` par chalein. Pass wahi rakhta aur jaanchta hai. Us file ko aap badal nahi sakte.
+**Bus pass API ka `server.js` dobara likho** taaki purana `/v1`, jo badalna nahi chahiye, aur naya `/v2` dono `passes.js` par chalein. Wo passes rakhta aur check karta hai, use badal nahi sakte. Abhi `/v1` apne alag passes rakhta hai.
 
 Ek hi pass, `/v1` me aur `/v2` me:
 

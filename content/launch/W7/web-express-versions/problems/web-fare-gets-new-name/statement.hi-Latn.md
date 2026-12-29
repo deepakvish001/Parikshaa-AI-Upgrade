@@ -1,4 +1,4 @@
-Kochi ki fare API `fare` rupees me bhejti hai. Naya naam `farePaise` hai, paise me. Saari apps ek hi din me nahi badal sakti, isliye kaam do step me hoga. **Dono `server.js` me likho.** Environment me `STEP` `1` ya `2` hota hai; na ho to `1`. Fares `fares.js` rakhta hai, use aap badal nahi sakte.
+**`server.js` me dono steps likho** jo fare API ko rupees wale `fare` se paise wale `farePaise` par le jaayein, kyunki saari apps ek din me nahi badal sakti. Environment me `STEP` `1` ya `2` hai; na ho to `1`. Fares `fares.js` rakhta hai, use badal nahi sakte.
 
 **Step 1: dono naam**
 

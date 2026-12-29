@@ -1,4 +1,4 @@
-Schools apne relay squad ki sheet meet office ko bhejte hain, haath se type karke ya apne software se. **`server.js` me `POST /squads` poora karo.** `GET /squads`, yaani saved squads ki list, taiyaar hai. Server `process.env.PORT` par sunta hai.
+**`server.js` me `POST /squads` poora karo**, jo school ka relay squad save karta hai aur ek jawab me har galat jagah batata hai. Saved squads ki list `GET /squads` taiyaar hai. Server `process.env.PORT` par sunta hai.
 
 ```json
 {"school": "Hill View School", "runners": [{"name": "Devika", "bib": 41}, {"name": "Fathima", "bib": 42}, {"name": "Merin", "bib": 43}, {"name": "Sneha", "bib": 44}]}

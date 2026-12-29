@@ -1,4 +1,4 @@
-Reading room ka app kabhi-kabhi aise kone maangta hai jo hain hi nahi. Tab Express HTML ka ek page bhejta hai, jise app padh nahi sakta. **`server.js` poora karo**, do cheezein jod kar. `GET /` aur `GET /corners` ke routes taiyaar hain aur chalte rehne chahiye.
+**`server.js` poora karo**: `POST /bell` route, aur anjaan requests ke liye JSON `404`. `GET /` aur `GET /corners` taiyaar hain aur chalte rehne chahiye.
 
 **1. Ghanti.** `POST /bell` librarian ko bulata hai. Jawab me status `202` aur text `Accepted` aata hai: unhone sun liya, thodi der me aayengi. `res.sendStatus(202)` ye sab karta hai, kyunki wo status bhejta hai aur text me usi status ka naam.
 

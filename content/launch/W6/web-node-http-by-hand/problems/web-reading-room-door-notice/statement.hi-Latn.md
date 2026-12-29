@@ -1,4 +1,4 @@
-Gaon ke reading room ke darwaze par ek notice laga hai. Ab log use ghar se, browser me padhna chahte hain. **`server.js` poora karo** taaki jo bhi pooche use notice mile. Uske words `notice.js` me hain, use aap badal nahi sakte.
+**`server.js` poora karo** taaki browser se jo bhi pooche use reading room ka notice mile. Uske words `notice.js` me hain, use tum badal nahi sakte.
 
 **Server** ek aisa program hai jo khatam nahi hota: wo intezaar karta hai, aur jo pooche use jawab deta hai. Ye hisse pehle se likhe hain:
 

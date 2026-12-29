@@ -1,12 +1,12 @@
-Kagal centre par doodh ek chilling tank me jaata hai. Har tank collection `tanks` me ek document hai:
+**`tanks.js` me `pour(id, litres)` theek karo**, taaki chilling tank overflow na ho aur koi pour na khoye. Har tank `tanks` me ek document:
 
 ```json
 { "_id": "T1", "capacity": 500, "litres": 320 }
 ```
 
-Tolne wale kai counter apne pours ek hi tank me bhejte hain, aksar ek hi pal me. Office ne dekha hai ki kabhi tank me uski jagah se zyada litres likhe hain, aur kabhi jitna doodh daala gaya us se kam.
+Kai counter aksar ek hi pal me pour karte hain; tank me jagah se zyada ya daale gaye se kam litres dikhe hain.
 
-**`tanks.js` me `pour(id, litres)` ko theek karo.** `server.js` use bulata hai aur jawab banata hai; `db.js` database kholta hai, jahan har call 20 ms leti hai. In dono ko aap badal nahi sakte.
+`server.js` use bulata hai aur jawab banata hai; `db.js` database kholta hai, jahan har call 20 ms leti hai. In dono ko aap badal nahi sakte.
 
 **`POST /tanks/T1/pours`**, body `{ "litres": 12.5 }`:
 

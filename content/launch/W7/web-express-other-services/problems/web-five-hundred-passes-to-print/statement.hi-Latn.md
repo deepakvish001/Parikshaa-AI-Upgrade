@@ -1,4 +1,4 @@
-June me Ahmedabad ke school saikdon bus pass ek saath mangwate hain. 500 pass chhaapne me printer ko bees minute lagte hain; koi page ek jawab ke liye itna nahi ruk sakta. **`prints.js` me teeno routes likho.** Baaki sab taiyaar hai: `server.js` `process.env.PORT` par sunta hai aur JSON body padhta hai.
+**`prints.js` ke teen routes likho** taaki sainkdon bus passes ki printing, jo kai minute leti hai, turant accept ho aur uski progress dekhi ja sake. Baaki taiyaar hai: `server.js` `process.env.PORT` par sunta hai aur JSON bodies padhta hai.
 
 | Request | Jawab |
 |---|---|

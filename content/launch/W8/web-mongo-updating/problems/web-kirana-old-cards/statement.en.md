@@ -1,11 +1,11 @@
-Years ago Sharma aunty counted packets in dozens. Imran now counts single pieces, so the collection `products` holds two kinds of cards:
+**Write `tidy.js`**, so that `node tidy.js` turns every old card (packets counted in dozens) into the new form (single pieces). `products` holds both:
 
 ```
 old: { name: "Agarbatti", price: 15, qty: 3, note: "ask Verma ji" }
 new: { name: "Match box", price: 2, stock: 40 }
 ```
 
-**Write `tidy.js`**, so that `node tidy.js` brings every old card into the new form. The card above becomes:
+The old card above becomes:
 
 ```
 { name: "Agarbatti", price: 15, stock: 36, tidiedAt: <now> }

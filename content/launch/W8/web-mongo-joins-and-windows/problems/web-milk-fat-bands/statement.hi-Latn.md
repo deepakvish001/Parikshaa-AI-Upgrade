@@ -1,10 +1,10 @@
-Panchganga milk cooperative ki dairy gaadhe doodh se ghee banati hai aur patla doodh packets me bharti hai. Isliye har shaam use din ka doodh fat ke hisaab se baanta hua chahiye. Har pour collection `pours` me ek document hai:
+**`reports.js` me `fatBands(pours, day)` poora karo**, jo ek din ke doodh ko fat ke hisaab se bands me baantta hai. Har pour `pours` collection me ek document hai:
 
 ```json
 { "member": 14, "day": "2026-12-01", "litres": 6.5, "fat": 4 }
 ```
 
-**`reports.js` me `fatBands(pours, day)` poora karo.** Use collection aur ek din milta hai aur wo ek list lautata hai; database ko jitni baar chaaho call karo. `server.js` wahi list bhejta hai; us file ko aap badal nahi sakte.
+Use collection aur ek din milta hai aur wo ek list lautata hai; database ko jitni baar chaaho call karo. `server.js` wahi list bhejta hai; us file ko aap badal nahi sakte.
 
 **`GET /reports/fat?day=2026-12-01`** ka jawab `200` hai aur **hamesha yahi paanch lines, isi order me**:
 

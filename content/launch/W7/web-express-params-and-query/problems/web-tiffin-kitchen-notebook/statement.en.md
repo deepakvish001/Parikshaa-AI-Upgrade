@@ -1,6 +1,4 @@
-Vandana, the head cook, keeps one notebook: the week's menus and her notes. The notes have sections, with pages or more sections inside, to any depth. The kitchen's tablet can open only notes exactly two names deep, such as `/notes/portions/rice`.
-
-**In `server.js`, make the whole notebook readable.** It is in `notebook.js`, which you cannot change. There an object is a section and a text is a page.
+**In `server.js`, make a cook's whole notebook of menus and notes readable.** Notes have sections, with pages or more sections inside, to any depth; today only notes exactly two names deep open. The notebook is in `notebook.js`, which you cannot change. There an object is a section and a text is a page.
 
 | Request | Status | Answer |
 |---|---|---|

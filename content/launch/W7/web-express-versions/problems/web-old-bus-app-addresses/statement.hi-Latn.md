@@ -1,4 +1,4 @@
-Nashik ki city bus app ne apne address saaf kiye hain: `/bus/12A` ab `/routes/12A` hai. Naye address chal rahe hain, par hazaaron phones me abhi bhi purani app hai. **`server.js` poora karo**, taaki har phone ko saaf jawab mile.
+**City bus API ka `server.js` poora karo** taaki purane app ko purane address par saaf jawab mile: `/bus/12A` ab `/routes/12A` hai. Naye address pehle se chalte hain.
 
 | Kya maanga, kisi bhi method se | Status | Jawab |
 |---|---|---|

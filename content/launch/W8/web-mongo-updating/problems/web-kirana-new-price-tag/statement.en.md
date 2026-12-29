@@ -1,6 +1,6 @@
-Sharma aunty sticks new price tags on the packets, and the cards in `products` must follow. The `_id` of a card is the code on the packet, as text. `server.js` is ready and calls your functions.
+**Write the two functions in `prices.js`** that change the price and the offer on a shop's cards in `products`. The `_id` of a card is the code on the packet, as text. `server.js` is ready and calls your functions.
 
-**Write the two functions in `prices.js`.** New here: a collection's `updateOne(filter, change)` changes the one card that the filter finds, and gives back a report of what it did.
+New here: a collection's `updateOne(filter, change)` changes the one card that the filter finds, and gives back a report of what it did.
 
 | Request | Your function |
 |---|---|

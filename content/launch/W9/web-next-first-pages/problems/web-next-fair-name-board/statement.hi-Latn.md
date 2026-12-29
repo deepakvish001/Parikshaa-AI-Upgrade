@@ -1,4 +1,4 @@
-Nagpur Handloom Fair ki site me teen pages hain: `/`, `/timings` aur `/reach-us`. Teeno khaali-khaali lagte hain: na fair ka naam, na menu, na rang.
+**`app/layout.tsx` poora karo** taaki fair site ke teeno pages (`/`, `/timings`, `/reach-us`) par fair ka naam, menu aur rang aayein.
 
 Next.js me `app/layout.tsx` **root layout** hai. Wo site ke har page ke chaaron taraf rehta hai. `<html>` aur `<body>` wahi deta hai, aur jahan usme `{children}` likha hai, wahan Next.js us waqt ka page rakhta hai. Poori site ki CSS bhi yahin aati hai: file ke upar `import "./globals.css"` likhna kaafi hai.
 

@@ -1,6 +1,4 @@
-Every steel dabba of Annapurna Tiffins has a number painted on its lid. When one does not come back, Sunita types its number at the counter to see who has it. If she types `12a` by mistake, the server says "No such dabba", and she goes looking for a box that was never lost.
-
-**In `server.js`, change `GET /dabbas/:number`** so that a number typed wrongly gets its own answer. The dabbas are in `dabbas.js`, which you cannot change.
+**In `server.js`, change `GET /dabbas/:number`** so that a number typed wrongly, such as `12a`, gets its own answer and not "No such dabba". The dabbas (tiffin boxes) are in `dabbas.js`, which you cannot change.
 
 | The number in the address | Status | Answer |
 |---|---|---|

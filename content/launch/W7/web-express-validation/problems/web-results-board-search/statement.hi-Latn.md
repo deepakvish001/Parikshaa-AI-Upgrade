@@ -1,4 +1,4 @@
-Meet ke results board me search hai, aur log uske address me kuch bhi likh dete hain. `?minAge=12abc` par khaali board aata hai, `?minAge=` par sab log dikhte hain, aur galti koi nahi batata. **`server.js` me `GET /results` theek karo.** Results `results.js` (read-only) me hain.
+**`server.js` me results board ka search `GET /results` theek karo** taaki address ki galat value mana ho. Abhi `?minAge=12abc` khaali board deta hai aur `?minAge=` sabko. Results `results.js` (read-only) me hain.
 
 | Parameter | Kaunse results rahenge | Value |
 |---|---|---|

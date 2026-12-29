@@ -1,4 +1,4 @@
-Guntur ke ek sports meet me certificate ek hi dheema printer chhaapta hai. API turant "ready" keh deti hai, coach link kholte hain aur wahan kuch nahi hota. **`server.js` poora karo**, taaki API wahi bole jo sach hai. `printer.js` aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**Certificate printing API ka `server.js` poora karo** taaki wo sach bataye. Abhi wo turant "ready" kehta hai, jabki slow printer ne chhapa hi nahi hota. `printer.js` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|

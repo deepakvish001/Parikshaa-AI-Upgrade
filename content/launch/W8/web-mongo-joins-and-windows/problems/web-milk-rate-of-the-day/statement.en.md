@@ -1,4 +1,4 @@
-The Panchganga milk cooperative changes its rates a few times a year. Each change is a new document in the collection `rates`; the old ones stay:
+**Finish `billLines(member, from, to)` in `reports.js`**, which bills each milk pour at the rate valid **on the day of the pour**. Rates change a few times a year; each change is a new document in the collection `rates`, and the old ones stay:
 
 ```json
 { "animal": "cow", "from": "2026-11-30", "paise": 4400 }
@@ -12,7 +12,7 @@ The pours are in `pours`:
 { "member": 14, "day": "2026-12-01", "session": "morning", "animal": "cow", "litres": 6.5 }
 ```
 
-A bill must use the rate that was valid **on the day of the pour**. **Finish `billLines(member, from, to)` in `reports.js`.** It gives back a pipeline that `server.js` runs on `pours`; you cannot change that file.
+It gives back a pipeline that `server.js` runs on `pours`; you cannot change that file.
 
 **`GET /members/14/bill?from=2026-12-01&to=2026-12-02`** answers `200` and a list with one line for each pour of the member, both days included:
 

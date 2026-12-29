@@ -1,4 +1,4 @@
-Do teachers mil kar school ka timetable banate hain, aur wo clashes se bhara hai: pichhle Tuesday ko 9A aur 10B ek hi room ke saamne khade the. Page sab kuch save kar leta hai.
+**`timetable.js` poora karo** taaki school timetable me kabhi clash na ho. Abhi page sab save kar leta hai, ek hi time par ek room me do classes bhi.
 
 Collection `entries` ka ek document:
 
@@ -8,7 +8,7 @@ Collection `entries` ka ek document:
 
 Ek din ke ek period me ek room, ek teacher aur ek class, har ek **ek hi baar** lag sakta hai. Kisi bhi doosre period me, usi din ya kisi aur din, wo phir free hain.
 
-**`timetable.js` poora karo.** `server.js` ye teen functions call karta hai:
+`server.js` ye teen functions call karta hai:
 
 - `makeRules(entries)` har start par chalta hai, pehli request se pehle, aisi collection par jisme koi clash nahi.
 - `add(entries, entry)` nayi entry save karta hai.

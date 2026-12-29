@@ -1,24 +1,24 @@
-Sports meet ke bib counter par runners apna number lene aate hain aur baad me lauta dete hain. Har gadbad ka jawab alag tarah ka hai: kahin ek text, kahin `message`, aur anjaan runner ke liye to `500`. **`server.js` aur `bibs.js` theek karo.** Runners aur boxes `drawer.js` aur `counter.json` me hain, jinhe aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**`server.js` aur `bibs.js` theek karo** taaki sports meet ke bib API ki har galti ka ek hi shape ho. Runners aur boxes wale `drawer.js` aur `counter.json` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|
 | `GET /runners/:id` | `200` aur runner |
 | `POST /runners/:id/bib` | `201` aur runner, ab `bib` ke saath |
-| `DELETE /runners/:id/bib` | `204`, body nahi; runner ka `bib` phir se `null` |
+| `DELETE /runners/:id/bib` | `204`, body nahi; runner ka `bib` phir `null` |
 
-**Har** gadbad ka ek hi shape hai, `{"error": {"code": "...", "message": "..."}}`:
+**Har** galti `{"error": {"code": "...", "message": "..."}}` hai:
 
 | Status | `code` | Kab |
 |---|---|---|
-| `400` | `bad_request` | `:id` me sirf digits nahi hain, jaise `abc` |
-| `404` | `not_found` | aisa runner nahi hai, ya address API me hai hi nahi |
-| `409` | `conflict` | runner ke paas bib pehle se hai; group ka box khaali hai; lautane ko bib hai hi nahi |
+| `400` | `bad_request` | `:id` me sirf digits nahi, jaise `abc` |
+| `404` | `not_found` | aisa runner nahi, ya address API me nahi |
+| `409` | `conflict` | bib pehle se hai; group ka box khaali; lautane ko bib nahi |
 | `500` | `internal` | baaki har error, `drawer.js` ka bhi |
 
-- `internal` ka message bilkul `Something went wrong` hai. Baaki messages aapke apne words me.
-- Gadbad ke baad kuch badla nahi hota.
+- `internal` ka message bilkul `Something went wrong` hai. Baaki messages tumhare.
+- Galti se kuch nahi badalta.
 
-**Example.** Runner 8 ke paas bib 141 hai, isliye `POST /runners/8/bib` ka jawab `409` aur
+Runner 8 ke paas bib 141 hai: `POST /runners/8/bib` `409` deta hai aur
 
 ```json
 {"error": {"code": "conflict", "message": "Tenzing Bhutia has bib 141 already"}}

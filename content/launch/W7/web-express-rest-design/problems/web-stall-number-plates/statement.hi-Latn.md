@@ -1,4 +1,4 @@
-Sports meet me khaane ke har stall par ek number plate hai, jaise `T-07`, jo gate par khada volunteer chunta hai. Pehli API do baar bigdi: kharab line par dobara bheja gaya stall list me do baar aa gaya, aur ek program ne bas har link khola to list khaali ho gayi. **`server.js` dobara likho**, sirf in chaar addresses ke saath. Pehle ke stall `stalls.js` me hain (read-only). Server `process.env.PORT` par sunta hai.
+**Food stall list ka `server.js` dobara likho**, sirf in chaar addresses ke saath, taaki request do baar aaye to nuksaan na ho. Har stall ki number plate hai, jaise `T-07`. Pehle stalls `stalls.js` (read-only) me hain. Server `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|

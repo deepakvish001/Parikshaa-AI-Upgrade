@@ -1,6 +1,4 @@
-Imran types two or three letters at the counter of Sharma Kirana Store, and the screen should already show what he may mean.
-
-**Write `suggest(products, typed)` in `suggest.js`.** `server.js` is ready and calls it for `GET /suggest?q=tata`. `typed` is always a text. Return an object with two lists:
+**Write `suggest(products, typed)` in `suggest.js`**, so that a shop's counter suggests items as letters are typed. `server.js` is ready and calls it for `GET /suggest?q=tata`. `typed` is always a text. Return an object with two lists:
 
 | Field | Holds |
 |---|---|

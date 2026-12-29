@@ -1,10 +1,10 @@
-Imran wholesaler ka naya `cost` cards par likh chuka hai; ab poori shelf ke daam bhi badalne chahiye. `products` ka ek card, saara paisa paise me:
+**`rates.js` me `setRates(products, category)` likho**, jo har card ke `cost` se poori shelf ke naye prices lagata hai. `server.js` `POST /rates`, `{"category": "dal"}` ke saath, par ise call karta hai. `products` ka card, saara paisa paise me:
 
 ```json
 { "_id": "0417", "name": "Toor dal 1 kg", "category": "dal", "cost": 15000, "margin": 10, "mrp": 18500, "price": 15800 }
 ```
 
-**`rates.js` me `setRates(products, category)` likho.** `server.js` ise `POST /rates` par `{"category": "dal"}` ke saath bulata hai.
+`server.js` ise `POST /rates` par `{"category": "dal"}` ke saath bulata hai.
 
 Is category ke har us item ke liye jisme `cost` hai:
 

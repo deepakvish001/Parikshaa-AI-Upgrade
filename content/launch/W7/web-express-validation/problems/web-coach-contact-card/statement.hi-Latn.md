@@ -1,4 +1,4 @@
-Coach apna contact card phone par bharte hain, aur phone apni taraf se space ya capital letter jod deta hai. Isse sahi card bhi mana ho jaate hain, aur jo coach koi box khaali chhode wo card bhej hi nahi paata. **`server.js` me `POST /coaches` theek karo.**
+**`server.js` me `POST /coaches` theek karo**, jo coach ka contact card save karta hai. Abhi sahi card bhi space ya capital letter ke chakkar me mana ho jaata hai, aur box khaali chhodne wala coach card bhej hi nahi sakta.
 
 Pehle saaf karo: `name`, `email`, `sport` aur `assistant` ke dono siron ke space hatao, aur `email` aur `sport` ko small letters me badlo. **Uske baad** check karo, aur saaf kiya hua hi save karo.
 

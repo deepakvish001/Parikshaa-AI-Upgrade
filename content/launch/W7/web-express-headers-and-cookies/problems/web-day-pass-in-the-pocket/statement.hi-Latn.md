@@ -1,4 +1,4 @@
-Jaipur ki city bus phone par 4 rides ka day pass bechti hai, bina login ke: pass ko ek cookie yaad rakhti hai. **`day-pass.js` me teeno routes likho.** `server.js` taiyaar hai: wo JSON body padhta hai aur `process.env.PORT` par sunta hai.
+**`day-pass.js` ke teen routes likho**: 4 rides wala bus day pass, bina login ke, jise cookie yaad rakhti hai. `server.js` taiyaar hai: JSON bodies padhta hai aur `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|

@@ -1,10 +1,10 @@
-In the Sarayu office there are two desks: one for rooms, one for students. Each needs the other, and since Meera Nair joined their files the program stops before it takes a single order:
+**Mend `rooms.js` and `students.js`.** A hostel office has two desks, one for rooms and one for students. Each needs the other, and since the two files were joined the program stops before it takes a single order:
 
 ```
 ReferenceError: Cannot access 'beds' before initialization
 ```
 
-**Mend `rooms.js` and `students.js`.** The nearly empty `register.js` is there for what both of them need. `node desk.js` then takes its orders one after the other:
+The nearly empty `register.js` is there for what both of them need. `node desk.js` then takes its orders one after the other:
 
 ```
 node desk.js "free A-2" "in Farida A-2" "cot A-2" "in Farida A-2" "out Kabir" "free A-2"

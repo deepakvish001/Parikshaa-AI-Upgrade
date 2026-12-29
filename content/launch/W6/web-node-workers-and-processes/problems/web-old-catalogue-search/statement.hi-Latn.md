@@ -1,4 +1,4 @@
-Gaon ki library ka purana catalogue sirf 2009 ke ek program, `old-search.js`, se search hota hai. Ab readers apne phone se search karte hain. **`catalogue.js` me `search(text)` likho**: wo reader ke text ke liye purana program chalata hai. Baaki sab files read-only hain; server `process.env.PORT` par sunta hai.
+**`catalogue.js` me `search(text)` likho**: wo reader ke text ke liye library ka 2009 wala purana search program `old-search.js` chalata hai. Baaki files read-only hain; server `process.env.PORT` par sunta hai.
 
 `search` ek list ka promise lautata hai, program ki print ki hui har line ka ek element. Program fail ho to promise reject hota hai.
 

@@ -1,4 +1,4 @@
-Ek insurance wala repair shop ke band ho chuke jobs ke pages palat raha hai. Wo jitna andar jaata hai, database utna hi zyada padhta hai, aur beech me koi job band ho to use ek job do baar dikhta hai. **`pages.js` dobara likho.** Baaki files taiyaar hain.
+**`pages.js` dobara likho**, jo repair shop ke closed jobs page-wise dikhata hai. Abhi aage ke page zyada padhte hain, aur beech me koi job close ho to ek job do baar dikhta hai. Baaki files taiyaar hain.
 
 `GET /old` pehla page deta hai, `GET /old?after=…` uske baad wala. Dono `page(after)` ko bulate hain; pehle page ke liye `after` `undefined` hai.
 

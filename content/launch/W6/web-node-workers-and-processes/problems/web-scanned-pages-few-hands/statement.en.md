@@ -1,4 +1,4 @@
-The library scans its old account books. `countLines(dots)` in `reader.js` counts the lines on one page, which is slow. A few workers, the library's hands, shall share the work. **Write `readPages(pages)` in `pool.js`.** All else is read-only; `node scan.js` scans the pages of `order.json`, calls `readPages` and prints a report.
+**Write `readPages(pages)` in `pool.js`** so that a few workers (called hands) share the slow work of counting lines on scanned pages. `countLines(dots)` in `reader.js` counts the lines on one page. All else is read-only; `node scan.js` scans the pages of `order.json`, calls `readPages` and prints a report.
 
 `pages` is a list of `{ name, dots }`; `dots` is a `Uint8Array` with its own `ArrayBuffer`. `readPages` returns a promise of a list, **in the order of the pages**: `{ name, lines }`, or `{ name, error }` with the message of what was thrown.
 

@@ -1,4 +1,4 @@
-At the centres of the Panchganga milk cooperative the scale now writes the time of each pour by itself. In the collection `pours` the field `at` is a `Date`, an exact moment:
+**Finish `byDay(month)` and `byMonth(year)` in `reports.js`**, which report milk day by day and month by month. In the collection `pours` the field `at` is a `Date`, an exact moment:
 
 ```js
 { member: 14, centre: "Kagal", at: new Date("2026-12-01T05:15:00+05:30"), litres: 6.5 }
@@ -6,7 +6,7 @@ At the centres of the Panchganga milk cooperative the scale now writes the time 
 
 The office wants to see a month day by day, and a year month by month. Days and months are always the ones that **a clock in India** shows (5 hours 30 minutes ahead of UTC, all year). The pour above belongs to 1 December. The server's own clock runs on UTC.
 
-**Finish `byDay(month)` and `byMonth(year)` in `reports.js`.** Each gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file. `month` and `year` come as text and are always good.
+Each function gives back a pipeline. `server.js` runs it on `pours` and sends what comes out; you cannot change that file. `month` and `year` come as text and are always good.
 
 **`GET /reports/days?month=2026-12`** answers `200` and one object for each day of that month with at least one pour:
 

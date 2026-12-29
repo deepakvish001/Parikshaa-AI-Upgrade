@@ -1,4 +1,4 @@
-Mahine ke aakhri din Panchganga milk cooperative apna hisaab dekhti hai. Teen collections hain, aur saara paisa poore paise me hai:
+**`reports.js` me `balances(db)` poora karo**, jo batata hai ki milk cooperative ko har member ka kitna dena hai. Teen collections hain, aur saara paisa poore paise me hai:
 
 ```json
 { "_id": 14, "name": "Savita Patil" }
@@ -8,7 +8,7 @@ Mahine ke aakhri din Panchganga milk cooperative apna hisaab dekhti hai. Teen co
 
 Pehla `members` se hai, jahan `_id` member number hai. Doosra `pours` se: ek pour ka doodh kitne ka tha. Teesra `payments` se: jo paisa member ko mil chuka hai. Ek member ke kai pours aur kai payments ho sakte hain, ya ek bhi nahi.
 
-**`reports.js` me `balances(db)` poora karo.** Use database milta hai aur wo list lautata hai; `server.js` use bhejta hai aur tay hai.
+Use database milta hai aur wo list lautata hai; `server.js` use bhejta hai aur tay hai.
 
 **`GET /balances`** ka jawab `200` hai aur `members` ke **har** document ki ek line, sabse chhota member number pehle:
 

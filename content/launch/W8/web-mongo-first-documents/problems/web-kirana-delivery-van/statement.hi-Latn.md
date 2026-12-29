@@ -1,6 +1,6 @@
-Har subah Sharma Kirana Store par ek van rukti hai, aur Imran uski list ek file me type karta hai. Poori list collection `products` me jaani chahiye.
+**`unload.js` me `unload(items)` poora karo**, jo delivery van ki poori list dukaan ki `products` collection me daalta hai.
 
-**`unload.js` me `unload(items)` poora karo.** Use list milti hai, wo har item ko jaisa hai waisa `products` me daalta hai, aur batata hai ki kitne andar gaye. Taiyaar file `run.js` list padhti hai aur tumhara number print karti hai:
+Use list milti hai, wo har item ko jaisa hai waisa `products` me daalta hai, aur batata hai ki kitne andar gaye. Taiyaar file `run.js` list padhti hai aur tumhara number print karti hai:
 
 ```
 node run.js morning.json

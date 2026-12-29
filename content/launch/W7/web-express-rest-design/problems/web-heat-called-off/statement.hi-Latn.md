@@ -1,4 +1,4 @@
-Shillong ke track par baarish ho rahi hai aur heats cancel ho rahi hain. Aaj ki API koi bhi shabd status maan leti hai, khatam ho chuki heat ke liye bhi, aur wajah kahin nahi likhti. **`server.js` poora karo.** `heats.js` aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+**`server.js` poora karo** taaki sports heat ka status sirf allowed steps me badle, aur reason ke saath cancel ho sake. Abhi API koi bhi word status maan leti hai aur reason nahi rakhti. `heats.js` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 | Request | Jawab |
 |---|---|

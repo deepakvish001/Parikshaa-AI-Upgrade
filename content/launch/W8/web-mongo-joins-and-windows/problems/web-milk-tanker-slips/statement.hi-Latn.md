@@ -1,4 +1,4 @@
-Har tanker dairy me slips laata hai. Slip ek envelope me aati hai, jo collection `envelopes` me ek document hai:
+**`reports.js` me `slipPage(envelopes, { tanker, page, size })` poora karo**, jo milk tanker ki slips ka ek page deta hai. Slip ek envelope me aati hai, `envelopes` collection ka ek document:
 
 ```json
 {
@@ -14,7 +14,7 @@ Har tanker dairy me slips laata hai. Slip ek envelope me aati hai, jo collection
 }
 ```
 
-`rate` paise per litre me hai; `cans` `[]` bhi ho sakta hai; ek slip number ek hi baar hota hai. **`reports.js` me `slipPage(envelopes, { tanker, page, size })` poora karo.** Use collection milta hai aur wo ek object lautata hai; database ko jitni baar chaho bulao. `server.js` tay hai: wo `page` (1 se) aur `size` jaanchta hai, unhe numbers banakar deta hai aur aapka object bhej deta hai.
+`rate` paise per litre me hai; `cans` `[]` bhi ho sakta hai; ek slip number ek hi baar hota hai. Use collection milta hai aur wo ek object lautata hai; database ko jitni baar chaho bulao. `server.js` tay hai: wo `page` (1 se) aur `size` jaanchta hai, unhe numbers banakar deta hai aur aapka object bhej deta hai.
 
 **`GET /tankers/MH09-21/slips?page=1&size=1`** ka jawab `200` hai:
 

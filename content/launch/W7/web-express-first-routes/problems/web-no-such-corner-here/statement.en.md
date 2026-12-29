@@ -1,6 +1,6 @@
-The reading room's app sometimes asks for corners that do not exist. Express then sends a page of HTML, which the app cannot read. **Finish `server.js`** with two things. The routes `GET /` and `GET /corners` are ready and must go on working.
+**Finish `server.js`** with a `POST /bell` route and a JSON `404` for unknown requests. `GET /` and `GET /corners` are ready and must go on working.
 
-**1. The bell.** `POST /bell` calls the librarian. It answers status `202` with the text `Accepted`: she has heard it and will come later. `res.sendStatus(202)` does all of this, since it sends a status and the status's own name as the text.
+**1. The bell.** `POST /bell` calls the librarian, who will come later. It answers status `202` with the text `Accepted`. `res.sendStatus(202)` does all of this, since it sends a status and the status's own name as the text.
 
 **2. Every other request.** An address that nobody has, or a known address with a method that it does not have, gets status `404` and this JSON. For `GET /maps?floor=2`:
 

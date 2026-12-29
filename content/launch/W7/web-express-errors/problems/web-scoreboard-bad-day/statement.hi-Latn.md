@@ -1,4 +1,4 @@
-Sports meet ka bada scoreboard apne numbers ek chhoti API se maangta hai. Jab koi sheet padhi nahi jaati, to board ko Express ka apna HTML error page milta hai, aur ek baar to error ke andar ke words poore ground ne padh liye. **`server.js` theek karo**, taaki har gadbad par ek hi chhota JSON jawab jaaye.
+**Scoreboard API ka `server.js` theek karo** taaki har galti ka ek chhota JSON jawab aaye. Abhi sheet padhi na jaaye to caller ko Express ka HTML error page milta hai, error ke andar ke words ke saath.
 
 | Address | Sheet | Sheet padhi ja sake to |
 |---|---|---|

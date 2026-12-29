@@ -1,11 +1,11 @@
-Shop ke register, yaani collection `jobs`, me do shapes hain. Purana program text likhta tha; naya form fields likhta hai:
+**`store.js` likho** taaki repair shop ki `jobs` collection me purane aur naye documents saath rahein; unhe move karte waqt dukaan band nahi ho sakti. Purana program text likhta tha; naya form fields likhta hai:
 
 ```json
 {"no": "J-101", "customer": "Asha Pawar, 9820011223", "item": "mixer 750W"}
 {"no": "J-103", "v": 2, "customer": {"name": "Lalthanmawia Sailo", "phone": "9862012345"}, "gadget": {"kind": "mixer", "watts": 500}}
 ```
 
-Inhe badalte waqt shop band nahi ho sakti. **`store.js` likho** taaki dono saath-saath chalein. `old.js` me `await readOld(job)` purane job ka `{customer, gadget}` deta hai; item kisi se na padha jaaye, jaise `"radio"`, to `gadget` `null` hota hai. Isme thoda waqt lagta hai.
+`old.js` me `await readOld(job)` purane job ka `{customer, gadget}` deta hai; item kisi se na padha jaaye, jaise `"radio"`, to `gadget` `null` hota hai. Thoda waqt leta hai.
 
 | Request | Jawab |
 |---|---|

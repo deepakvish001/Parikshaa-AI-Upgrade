@@ -1,6 +1,6 @@
-A screen above the counter of Sharma Kirana Store shows the price board. Four items fit on it, so it goes page by page.
+**Write `boardPage(products, page)` in `board.js`**, which gives one page of a shop's price board, four items to a page.
 
-**Write `boardPage(products, page)` in `board.js`.** `server.js` is ready and calls it for `GET /board?page=2`. `page` reaches you as a whole number, 1 or more; anything else `server.js` answers with `400`.
+`server.js` is ready and calls it for `GET /board?page=2`. `page` reaches you as a whole number, 1 or more; anything else `server.js` answers with `400`.
 
 New today: before `toArray()`, a cursor can be told in which order to go (`sort`), how many documents to pass over (`skip`) and how many to give at most (`limit`).
 

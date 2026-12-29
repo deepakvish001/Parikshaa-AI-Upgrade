@@ -1,6 +1,4 @@
-Before he starts the scooter at noon, Santosh opens the delivery page of Annapurna Tiffins on his phone. It has a tick box for each area. He ticks the areas of his round, and the page puts each tick into the address: `/deliveries?area=Camp&area=Kothrud`. The server does not look at them. It always sends every delivery in Pune.
-
-**In `server.js`, change `GET /deliveries`** so that it sends only the areas asked for. The deliveries are in `deliveries.js`, which you cannot change. Every answer has status `200` and is a list of whole deliveries.
+**In `server.js`, change `GET /deliveries`** so that it sends only the areas asked for, as in `/deliveries?area=Camp&area=Kothrud`. Today it always sends every delivery. The deliveries are in `deliveries.js`, which you cannot change. Every answer has status `200` and is a list of whole deliveries.
 
 | The address | The list |
 |---|---|

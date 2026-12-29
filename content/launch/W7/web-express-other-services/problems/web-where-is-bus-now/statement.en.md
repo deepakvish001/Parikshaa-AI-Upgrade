@@ -1,4 +1,4 @@
-At a Pune stop everybody asks where bus 1807 is now. A GPS company knows. **Write `GET /buses/:no/place` in `server.js`.** It listens on `process.env.PORT`; you may use `express`.
+**Write `GET /buses/:no/place` in `server.js`**, which asks a GPS company where a bus is now. It listens on `process.env.PORT`; you may use `express`.
 
 The company is `gps-company.js`, which you cannot change. It exports `GPS_URL`. Ask `GET /vehicles/1807` there, with our key from `process.env.GPS_KEY` in the header `X-Api-Key`:
 

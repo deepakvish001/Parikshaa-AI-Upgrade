@@ -1,6 +1,6 @@
-The shop keeps its spare parts on shelves inside shelves: Phones, in it Redmi, in it Note 13, in it Screens, as deep as anybody likes. Today each shelf knows only its parent, so the program climbs one level with each trip to the database, and a moved shelf can end up inside itself.
+**Rewrite `store.js`** for a shop's spare parts on shelves inside shelves, such as Note 13, to any depth. Today each shelf knows only its parent, so the program takes one trip for each level, and a moved shelf can end up inside itself.
 
-**Rewrite `store.js`.** The other files are ready. A document in `shelves` holds `_id`, `name` and `parent` (an `_id`, or `null` at the top). **You may add fields of your own to it.** Each check starts with no shelves.
+The other files are ready. A document in `shelves` holds `_id`, `name` and `parent` (an `_id`, or `null` at the top). **You may add fields of your own to it.** Each check starts with no shelves.
 
 | Request | Answer |
 |---|---|

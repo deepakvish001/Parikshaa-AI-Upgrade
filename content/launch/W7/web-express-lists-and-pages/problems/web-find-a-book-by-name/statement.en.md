@@ -1,4 +1,4 @@
-"Do you have the one about C++?" Buyers ask the stall by name all day. **Write the search of `GET /books` in `server.js`.** The books are in `books.js`, which you cannot change. The server listens on `process.env.PORT`, and you may import `express`.
+**Write the search of `GET /books` in `server.js`**, so that buyers can find a book by part of its name. The books are in `books.js`, which you cannot change. The server listens on `process.env.PORT`, and you may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

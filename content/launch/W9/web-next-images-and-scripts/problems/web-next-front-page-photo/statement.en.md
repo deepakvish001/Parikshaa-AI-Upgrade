@@ -1,6 +1,4 @@
-Nadipur Today is a small news site for a river town. Its front page has a lead story about the river steps, but the photo is still missing.
-
-**Put two pictures on the page, in `app/page.tsx`.** Use the `Image` component of `next/image` for both. The two boxes are there already, each with a comment that says what belongs in it.
+**Put two pictures on the page, in `app/page.tsx`.** Use the `Image` component of `next/image` for both. It is the front page of a small news site with a lead story about river steps. The two boxes are there already, each with a comment that says what belongs in it.
 
 | | The photo | The drawn line |
 |---|---|---|

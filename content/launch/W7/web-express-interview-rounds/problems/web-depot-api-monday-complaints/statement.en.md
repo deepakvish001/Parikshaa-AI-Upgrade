@@ -1,4 +1,4 @@
-A bus depot in Pune runs on a small API. On Monday four people called about it:
+A bus depot runs on a small API, and four people reported a fault in it:
 
 1. **The workshop:** "Two buses stand here. Our screen says `No such bus`."
 2. **Farida, duty clerk:** "It refused my bus: it was in the workshop. I took another. In the evening the driver was in the list twice."
@@ -6,8 +6,6 @@ A bus depot in Pune runs on a small API. On Monday four people called about it:
 4. **The manager:** "After lunch half the duties were gone from the list. After a restart they were all there."
 
 **Mend the four faults** in `server.js`, `buses.js` and `duties.js`. What works today must go on in the same way. `store.js` is right and locked. Use `express`; it listens on `process.env.PORT`.
-
-**The rules**
 
 | Request | Answer |
 |---|---|

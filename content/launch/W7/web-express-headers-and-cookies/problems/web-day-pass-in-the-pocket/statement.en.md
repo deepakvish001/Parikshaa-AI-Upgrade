@@ -1,4 +1,4 @@
-Jaipur's city buses sell a day pass of 4 rides on the phone, without a login: a cookie remembers it. **Write the three routes in `day-pass.js`.** `server.js` is ready: it reads JSON bodies and listens on `process.env.PORT`.
+**Write the three routes in `day-pass.js`** for a bus day pass of 4 rides that works without a login: a cookie remembers it. `server.js` is ready: it reads JSON bodies and listens on `process.env.PORT`.
 
 | Request | Answer |
 |---|---|

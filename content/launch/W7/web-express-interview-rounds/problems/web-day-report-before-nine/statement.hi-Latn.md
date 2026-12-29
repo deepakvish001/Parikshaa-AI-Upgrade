@@ -1,4 +1,4 @@
-Nagpur ke ek bus depot ka manager har subah kal ki report kholta hai. Wo nau baje se pehle chahiye, par har mahine aur der lagti hai: har trip store se baar-baar poochta hai. **`report.js` me `dayReport(day)` dobara likho**, taaki ek report **store ko zyada se zyada 4 call** kare, trips 3 hon ya 300.
+**`report.js` me `dayReport(day)` dobara likho** taaki bus depot ki ek report **store ko zyada se zyada 4 calls** kare, trips 3 hon ya 300. Abhi wo har trip ke liye store se phir poochti hai aur bahut der lagati hai.
 
 `GET /report?day=2026-11-13` ka jawab bilkul wahi rahe jo aaj hai:
 

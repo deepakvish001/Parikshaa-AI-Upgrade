@@ -1,4 +1,4 @@
-Handloom fair ki site par har page ke upar "My notes" naam ka ek box hai. Logon ki shikayat hai: "Menu me Halls par click karte hi mere notes gayab ho jaate hain!"
+**Aisa karo ki fair site me ghoomte waqt visitor ke notes bane rahein.** Har page ke upar "My notes" box hai, aur menu link click karne par wo khaali ho jaata hai.
 
 Aam `<a>` se browser poora page phenk deta hai aur agla page shuru se load karta hai. Box bhi naya ban jaata hai, isliye khaali hota hai. Next.js ke paas iske liye apna link hai: `import Link from "next/link"`, phir `<Link href="/halls">Halls</Link>`. Ye sirf page badalta hai. Layout me jo hai wo screen par bana rehta hai.
 
