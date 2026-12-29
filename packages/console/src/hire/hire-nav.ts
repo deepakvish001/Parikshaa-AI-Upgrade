@@ -4,7 +4,7 @@
  * their places here already; a place whose screen is not there yet opens the hiring home (HireApp.tsx).
  */
 
-export const APPLICANT_TABS = ["overview", "resume", "reading", "test", "ai", "live", "integrity", "timeline", "messages", "offer"] as const;
+export const APPLICANT_TABS = ["overview", "resume", "test", "ai", "live", "integrity", "timeline", "messages", "offer"] as const;
 export type ApplicantTab = (typeof APPLICANT_TABS)[number];
 
 /** The pages that belong to no one job. */

@@ -362,6 +362,15 @@ export interface Offer {
   readonly openings: number;
   readonly filled: number;
 }
+/** What waits for the company, job by job: counts alone. */
+export interface HomeCounts {
+  readonly jobs: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly waiting: number;
+    readonly asks: readonly { readonly ask: "read" | "send_test" | "test" | "send_interview" | "interview" | "signs" | "review" | "offer"; readonly n: number; readonly roundId: string | null }[];
+  }[];
+}
 export interface HireSettings {
   readonly keepDays: number;
   /** The company's own choice; null while it follows its privacy setting, else 180 days. */
@@ -382,6 +391,10 @@ export class HireApi {
   }
   #send<T>(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
     return this.#client.request<T>(`/hire${path}`, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  }
+
+  home(): Promise<HomeCounts> {
+    return this.#get("/home");
   }
 
   // --- jobs -------------------------------------------------------------------

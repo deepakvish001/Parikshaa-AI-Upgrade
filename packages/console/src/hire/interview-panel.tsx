@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, CalendarPlus, Plus, Video, X } from "lucide-react";
 import type { Interview, InterviewScorecard, Recommendation } from "../api.ts";
+import type { PanelProps } from "./applicant-tabs.ts";
 import { MAX_NOTE } from "./decide-kit.tsx";
 import { FinalCheckPanel } from "./final-check.tsx";
 import type { Application, InterviewHow, Round } from "./hire-api.ts";
@@ -424,3 +425,6 @@ export function InterviewOf({ applicationId, rounds }: { applicationId: string; 
     </Read>
   );
 }
+
+/** The applicant's Live tab. */
+export const LiveTab = ({ a, job }: PanelProps) => <InterviewPanel application={a} rounds={job.rounds} />;

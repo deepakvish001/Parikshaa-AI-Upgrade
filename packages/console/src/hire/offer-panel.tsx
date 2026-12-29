@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Send } from "lucide-react";
 import { ConsoleError } from "../api.ts";
+import type { PanelProps } from "./applicant-tabs.ts";
 import { MAX_NOTE, NotYours } from "./decide-kit.tsx";
 import type { Application, Job, Offer, OfferInput } from "./hire-api.ts";
 import { Area, Ask, Box, Btn, BtnTo, day, dayTime, Field, Foot, Note, plural, Read, Tag, useAct, useHire, wordsOf } from "./hire-kit.tsx";
@@ -294,3 +295,6 @@ export function OfferOf({ applicationId, job }: { applicationId: string; job: Jo
     </Read>
   );
 }
+
+/** The applicant's Offer tab. */
+export const OfferTab = ({ a, job }: PanelProps) => <OfferPanel application={a} job={job} />;

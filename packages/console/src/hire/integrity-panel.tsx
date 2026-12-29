@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleDashed, Eye, RefreshCw } from "lucide-react";
+import type { PanelProps } from "./applicant-tabs.ts";
 import { longEnough, MAX_NOTE, MIN_NOTE, NotYours } from "./decide-kit.tsx";
 import type { Integrity, IntegrityReason, Verdict } from "./hire-api.ts";
 import { Area, Ask, Box, Btn, dayTime, Foot, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
-import { integrityTag } from "./hire-words.ts";
+import { CHECK_STATE, CHECKS, integrityTag } from "./hire-words.ts";
 
 /**
  * One applicant's signs (docs/HIRE-V2.md §6, §10 S14, B34, B36): each with where it comes from, the checks that ran, and
@@ -20,25 +21,10 @@ export const SIGN_SOURCE: Readonly<Record<IntegrityReason["source"], readonly [s
   pattern: ["A pattern", "Only a reason to look. There is often a fair one behind it."],
   ai: ["The AI's word", "Only a reason to look. The AI can be wrong."],
 };
-const CHECKS: Readonly<Record<string, string>> = {
-  identity: "Identity photos taken, and not turned down",
-  same_photo: "Identity photos not used by anyone else",
-  face: "The same face in the photos",
-  browser: "Stayed in the test's window",
-  network: "Not the same computer as another applicant",
-  typing: "The code was typed, not pasted",
-  similar_code: "Code unlike other applicants'",
-  viva: "Could explain their own work",
-  duplicates: "One person, one application",
-  resume: "Nothing hidden in the resume",
-  ai_room: "Wrote their own answers in the AI interview",
-  ai_interview: "Nothing odd in the AI interview",
-  met: "An interviewer knew them from the test's photos",
-};
 const STATE = {
-  passed: ["Checked", CircleCheck, "hd-y"],
-  flagged: ["Look", Eye, "hd-w"],
-  not_run: ["Did not run", CircleDashed, ""],
+  passed: [CHECK_STATE.passed, CircleCheck, "hd-y"],
+  flagged: [CHECK_STATE.flagged, Eye, "hd-w"],
+  not_run: [CHECK_STATE.not_run, CircleDashed, ""],
 } as const;
 
 const strength = (r: IntegrityReason): readonly [string, TagTone] => (r.confirmedBy !== undefined ? ["Confirmed", "bad"] : r.severity === "high" ? ["Strong", "bad"] : r.severity === "warn" ? ["Look", "warn"] : ["Weak", "plain"]);
@@ -253,3 +239,6 @@ function Confirm({ applicationId, sign, alike, onClose }: { applicationId: strin
     </Ask>
   );
 }
+
+/** The applicant's Integrity tab. */
+export const IntegrityTab = ({ a }: PanelProps) => <IntegrityPanel applicationId={a.id} />;

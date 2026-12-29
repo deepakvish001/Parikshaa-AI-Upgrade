@@ -5,7 +5,7 @@ import type { RoundKind } from "./hire-api.ts";
 import { addRound, HAS_MARKS, isFixed, moveRound, newRound, roundLine, WEIGHTS, weightOf, type DraftRound } from "./job-draft.ts";
 import { Num, Words } from "./editor-parts.tsx";
 import { Btn, Check, Field, IconBtn, Note, Pick, Tile, useHire, wordsOf } from "./hire-kit.tsx";
-import { ROUND_LOOK } from "./hire-words.ts";
+import { ROUND_LOOK, within } from "./hire-words.ts";
 
 /** The rounds of a job in their order: each with its AI rule beside it, and the rest of its settings a press away. */
 
@@ -83,7 +83,7 @@ export function RoundsEditor({ rounds, onRounds }: { rounds: readonly DraftRound
               if (k !== "screen") setOpen(made.key);
             }}
           >
-            Add {k === "ai_interview" ? "AI interview" : ROUND_LOOK[k].name.toLowerCase()}
+            Add {within(ROUND_LOOK[k].name)}
           </Btn>
         ))}
       </div>

@@ -121,6 +121,8 @@ const REFUSED: Readonly<Record<string, string>> = {
 };
 export const refusedWord = (reason: string): string => REFUSED[reason] ?? reason.replace(/_/g, " ");
 
+/** A round's title inside a sentence: "online test", and still "AI interview". */
+export const within = (title: string): string => (/^\p{Lu}\p{Ll}/u.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title);
 /** The timeline's words for each kind of step (every kind `hire_events` may hold, 0130); `{round}` is the round's title. */
 const EVENTS: Readonly<Record<string, readonly [string, LucideIcon]>> = {
   applied: ["Applied", Send],
@@ -161,5 +163,31 @@ const EVENTS: Readonly<Record<string, readonly [string, LucideIcon]>> = {
 };
 export function eventWords(kind: string, round: string | undefined): readonly [string, LucideIcon] {
   const [words, icon] = EVENTS[kind] ?? [kind.charAt(0).toUpperCase() + kind.slice(1).replace(/_/g, " "), Check];
-  return [words.replace("{round}", round?.toLowerCase() ?? "another round"), icon];
+  return [words.replace("{round}", round === undefined ? "another round" : within(round)), icon];
 }
+
+/** The checks of whether someone is who they say (`coverage`, api hire-integrity.ts), each said as it is when it passed. */
+export const CHECKS: Readonly<Record<string, string>> = {
+  identity: "Photo and ID taken",
+  face: "Photo and ID match",
+  same_photo: "Photo is theirs alone",
+  met: "Same person at the interview",
+  browser: "Stayed on the test's page",
+  typing: "Code was typed, not pasted",
+  similar_code: "Code is their own",
+  viva: "Could explain their own work",
+  network: "Device is theirs alone",
+  ai_room: "Typed their own answers to the AI",
+  ai_interview: "Nothing odd in the AI interview",
+  duplicates: "One person, one address",
+  resume: "Resume written for people, not for an AI",
+};
+export const CHECK_STATE = { passed: "Checked", flagged: "Look", not_run: "Not yet" } as const;
+export const SKILL_LEVEL: Readonly<Record<"strong" | "some" | "none", readonly [string, TagTone]>> = { strong: ["Strong", "ok"], some: ["Some", "warn"], none: ["Not shown", "plain"] };
+/** Why the AI has no reading of an application. */
+export const NOT_READ: Readonly<Record<string, string>> = {
+  no_resume: "There was no resume to read.",
+  spend_cap: "This month's AI limit was reached before it was read.",
+  refused: "The AI would not read this resume. A person can.",
+  model_error: "The AI could not be reached.",
+};

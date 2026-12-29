@@ -90,7 +90,7 @@ describe("integrity", () => {
     // What is certain already is not confirmed again.
     expect(within(line(INTEGRITY.reasons[0]!.detail)).queryByRole("button")).toBeNull();
     expect(screen.getByText("Signs are reasons to look, never a finding.")).toBeInTheDocument();
-    expect(screen.getByText("The same face in the photos").closest("li")).toHaveTextContent("Did not run");
+    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not yet");
     expect(await violations()).toEqual([]);
   });
 

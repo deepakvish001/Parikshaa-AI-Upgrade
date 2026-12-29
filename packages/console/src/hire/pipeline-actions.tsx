@@ -3,7 +3,7 @@ import { useToast } from "@parikshaa/brand/ui";
 import type { BulkOutcome, HireApi, PipelineRound, Recommendation, Refusal, RejectReason, TestSendOutcome } from "./hire-api.ts";
 import { Area, Ask, Btn, Check, Note, Pick, plural, To, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 import { Num } from "./editor-parts.tsx";
-import { refusedWord, REJECT_REASON, ROUND_LOOK } from "./hire-words.ts";
+import { refusedWord, REJECT_REASON, ROUND_LOOK, within } from "./hire-words.ts";
 
 /**
  * What is done with applicants, one or many: moved, turned down, sent a test or an AI interview, given more days,
@@ -67,7 +67,7 @@ export function DoingDialog({ jobId, rounds, doing, onDone }: { jobId: string; r
       const out = await moveFrom(api, jobId, among, to, why);
       const target = rounds.find((r) => r.id === to);
       const n = out.done.length === 1 ? (among.find((p) => p.id === out.done[0])?.name ?? "1 candidate") : plural(out.done.length, "candidate");
-      return { out, said: `${n} moved to ${target === undefined ? "the next round" : target.title.toLowerCase()}.` };
+      return { out, said: `${n} moved to ${target === undefined ? "the next round" : within(target.title)}.` };
     });
 
   if (result !== null) return <Left jobId={jobId} people={people} result={result} busy={run.isPending} error={run.error} onMove={doing.do === "move" ? (some, why) => move(doing.to ?? "next", some, why) : undefined} onClose={() => onDone(result.out.done.length > 0)} />;

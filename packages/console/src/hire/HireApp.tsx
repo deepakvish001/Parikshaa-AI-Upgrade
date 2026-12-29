@@ -20,6 +20,7 @@ const SCREENS: { readonly [P in HirePage]?: Screen<P> } = {
   new: lazy(() => import("./HireEditor.tsx")),
   edit: lazy(() => import("./HireEditor.tsx")),
   job: lazy(() => import("./HirePipeline.tsx")),
+  applicant: lazy(() => import("./HireApplicant.tsx")),
   settings: lazy(() => import("./HireSettings.tsx")),
   // --- lane L2 ---
   compare: lazy(() => import("./HireCompare.tsx")),
