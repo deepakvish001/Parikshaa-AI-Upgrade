@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-file-saver-two-options",
+  "version": 1,
+  "title": "File Saver with Two Options",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "yagni"
+    ],
+    "patterns": [
+      "yagni",
+      "default-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own drive, folders, rules and tests; the common idea of a small class with good defaults in place of a class with many options.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Only what is needed (YAGNI)",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `saver id`, `saver id folder`, `saver id folder replace` or `saver id folder keep`: make a saver called `id` (it takes the place of an older one); `keep` means `replace` is false\n- `save id name text`: call a saver that was made before; `text` is the rest of the line\n- `put path text`: the program itself puts a file on the drive\n- `delete path`: the program deletes the file, if there is one\n- `read path`: ask for the text of a file\n- `writes`: ask how often `write` was called so far",
+  "output_format": "One line for each `save` (the path returned), `read` (the text, or `-` when there is no such file) and `writes` (the number).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `id, folder, name: 1 to 12 characters of a-z, 0-9, _ and -`\n- `path: a folder, a / and a name of 1 to 20 characters`\n- `text: 1 to 5 words of 1 to 12 characters of a-z and 0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 64
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Reading a path without a file prints -. At least one question is asked or one file is saved."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-its-own-names.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the paths it wrote instead of asking the drive, so files of others are overwritten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-saves.py"
+      },
+      "expect": "WA",
+      "why": "Numbers a file by how often its name was saved, so a path that is free again is passed over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-from-the-last-saver.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the folder in the class, so a saver without a folder gets the one of the last saver."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-does-not-replace.py"
+      },
+      "expect": "WA",
+      "why": "Gives the option the wrong default, so a plain saver keeps old files."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nsaver s home keep\nsave s list tea\nsave s list two eggs\nread home/list-2\nwrites\n",
+          "expected": "home/list\nhome/list-2\ntwo eggs\n2\n",
+          "explanation": "The saver may not replace `home/list`, so the second text goes to the first free path, `home/list-2`. Two saves are two writes."
+        },
+        {
+          "input": "9\nsaver s home keep\nsaver t\nput home/list-2 rice\nsave s list tea\nsave s list bus fee\nsave t list one\nsave t list two\nread docs/list\ndelete home/list\n",
+          "expected": "home/list\nhome/list-3\ndocs/list\ndocs/list\ntwo\n",
+          "explanation": "The program has put a file at `home/list-2`, so saver `s` goes on to `-3`. Saver `t` has the defaults: folder `docs`, and the second text replaces the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nsaver s\nsave s a b\n",
+          "note": "one saver with the defaults"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nsaver s docs keep\nsave s a 1\nsave s a 2\nsave s a 3\nsave s a 4\nsave s a 5\nsave s a 6\nsave s a 7\nsave s a 8\nsave s a 9\nsave s a 10\n",
+          "note": "the number goes from 9 to 10"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nsaver s docs keep\nsave s a one\nsave s a two\ndelete docs/a\nsave s a three\nsave s a four\nwrites\n",
+          "note": "a deleted file makes its path free again"
+        },
+        {
+          "input": "5\nsaver s docs keep\nsave s a-2 one\nsave s a two\nsave s a three\nsave s a-2 four\n",
+          "note": "a name that itself ends in -2"
+        },
+        {
+          "input": "6\nsaver s home keep\nsaver t home keep\nsave s a one\nsave t a two\nsave s a three\nread home/a-2\n",
+          "note": "two savers on the same folder see each other's files"
+        },
+        {
+          "input": "5\nsaver s home keep\nsaver t\nsave t a one\nsave t a two\nwrites\n",
+          "note": "a saver with the defaults, made after one with another folder"
+        },
+        {
+          "input": "6\nsaver s home replace\nsaver t home keep\nsave s a one\nsave s a two\nsave t a three\nread home/a\n",
+          "note": "a saver that replaces and one that keeps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "plain"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "plain"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the ten options. Which of them is ever given a value by a caller? Put the fixed value into the code and see what falls away.",
+    "Give the two options that stay their defaults in the constructor. The eight others need no field at all.",
+    "To find a free name, ask `drive.has` for each path in turn. Do not remember names in the saver: files come and go without it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a save, k names tried",
+      "space": "O(1)",
+      "summary": "Add the numbering between the ten options. It works, but every reader must first prove that eight of them do nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a save, k names tried",
+      "space": "O(1)",
+      "summary": "Three fields and one method. The defaults live in the constructor, and the drive is asked for each name until one is free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class takes ten options and the callers use two. How do you make it smaller without breaking a caller?",
+    "back": "Look at the calls. Keep those two with good defaults, write the fixed value of the others into the code, and delete what can no longer happen."
+  },
+  "related": [
+    "lld-price-book-three-operations",
+    "lld-counter-without-middle-layer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do options wala file saver",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `saver id`, `saver id folder`, `saver id folder replace` ya `saver id folder keep`: `id` naam ka saver banao (purana ho to uski jagah leta hai); `keep` matlab `replace` false hai\n- `save id name text`: pehle bane hue saver ko call karo; `text` line ka baaki hissa hai\n- `put path text`: program khud drive par file rakhta hai\n- `delete path`: program file delete karta hai, agar ho\n- `read path`: file ka text maango\n- `writes`: poocho ki ab tak `write` kitni baar call hua",
+      "output_format": "Har `save` (jo path return hua), `read` (text, ya `-` jab aisi file na ho) aur `writes` (number) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `id, folder, name: 1 to 12 characters of a-z, 0-9, _ and -`\n- `path: a folder, a / and a name of 1 to 20 characters`\n- `text: 1 to 5 words of 1 to 12 characters of a-z and 0-9`",
+      "statement_rules": {
+        "output_when_empty": "Bina file wala path read karne par - print hota hai. Kam se kam ek sawaal ya ek save hota hai."
+      },
+      "hints": [
+        "Das options ek ek karke dekho. Kaun se ko koi caller kabhi value deta hai? Pakki value code mein rakho aur dekho kya kya hat jaata hai.",
+        "Jo do options bachte hain unhe constructor mein default do. Baaki aath ko field ki zaroorat hi nahi.",
+        "Khaali naam ke liye har path par baari baari `drive.has` se poocho. Saver mein naam yaad mat rakho: files uske bina bhi aati jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Das options ke beech mein numbering jodo. Chalta hai, par har padhne wale ko pehle samajhna padta hai ki aath options kuch nahi karte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen fields aur ek method. Defaults constructor mein rehte hain, aur drive se har naam poochha jaata hai jab tak ek khaali na mile."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saver `home/list` ko replace nahi kar sakta, isliye doosra text pehle khaali path `home/list-2` par jaata hai. Do save matlab do writes."
+            },
+            {
+              "explanation": "Program ne `home/list-2` par file rakhi hai, isliye saver `s` `-3` tak jaata hai. Saver `t` ke paas defaults hain: folder `docs`, aur doosra text pehle ki jagah leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class das options leti hai aur callers do istemal karte hain. Kisi caller ko tode bina use chhota kaise karoge?",
+        "back": "Calls dekho. Un do ko achhe defaults ke saath rakho, baaki ki pakki value code mein likh do, aur jo ab ho hi nahi sakta use delete karo."
+      }
+    }
+  }
+}

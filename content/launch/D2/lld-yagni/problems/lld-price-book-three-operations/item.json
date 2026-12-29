@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-price-book-three-operations",
+  "version": 1,
+  "title": "Price Book with Three Operations",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "yagni"
+    ],
+    "patterns": [
+      "yagni",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own price book, rules, numbers and tests; the common idea of removing code that nobody calls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Only what is needed (YAGNI)",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `shop a` or `shop b`: use this shop's book from now on (`a` is open at the beginning)\n- `set name price`, `get name`, `remove name`: call the open book\n- `log`: ask for the lines written on this shop's disk since its last `log`",
+  "output_format": "One line for each `get` (the number), `remove` (`yes` or `no`) and `log` (the lines in order, joined by a comma and a space, or `-` when there are none).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 100000`\n- `name: 1 to 12 characters of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A log without lines prints -. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-without-a-change.py"
+      },
+      "expect": "WA",
+      "why": "Writes a line for every set, also when the price stays the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-books.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the prices in the class, so both shops share one book."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remove-always-writes.py"
+      },
+      "expect": "WA",
+      "why": "Writes a remove line for a name that is not in the book."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nset tea 10\nset milk 30\nget tea\nremove tea\nlog\n",
+          "expected": "10\nyes\nset tea 10, set milk 30, remove tea\n",
+          "explanation": "Three real changes make three lines. The question `get tea` writes nothing, and there is no `queue` line."
+        },
+        {
+          "input": "9\nset tea 10\nset tea 10\nremove soap\nshop b\nget tea\nlog\nshop a\nset tea 12\nlog\n",
+          "expected": "no\n-1\n-\nset tea 10, set tea 12\n",
+          "explanation": "The second `set tea 10` changes nothing and `soap` is not in the book, so neither writes. Shop `b` has its own book and an empty disk."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlog\n",
+          "note": "a log before anything happened"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nset a 1\nset abcdefghij-1 100000\nget a\nget abcdefghij-1\nlog\n",
+          "note": "the smallest and the largest price, and a name of 12 characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nset tea 5\nremove tea\nset tea 5\nget tea\nlog\n",
+          "note": "removed and set again with the same price"
+        },
+        {
+          "input": "4\nset tea 5\nremove tea\nremove tea\nlog\n",
+          "note": "removed twice"
+        },
+        {
+          "input": "4\nset tea 5\nset tea 6\nset tea 5\nlog\n",
+          "note": "there and back to the old price: three real changes"
+        },
+        {
+          "input": "7\nset tea 5\nshop b\nset tea 5\nlog\nremove tea\nshop a\nget tea\n",
+          "note": "the same name in both shops"
+        },
+        {
+          "input": "5\nset tea 5\nlog\nlog\nset tea 5\nlog\n",
+          "note": "a second log shows only what is new"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "same"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "same"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the program below your class. Which methods does it call? What happens to the rest if you delete it?",
+    "When the import, the sync and the hooks are gone, look at the fields that only they used. They can go too.",
+    "Before you write a line, ask the map: is there anything to change?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(n + c)",
+      "summary": "Keep the import, the sync queue and the hooks, and add flags that switch them off. The queue still grows with every change for nobody."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(n)",
+      "summary": "One map and one disk. Three methods, each of which writes at most one line, and only when the map changes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class has an import, a sync and hooks that nobody calls. Why not simply leave them there?",
+    "back": "They are not free. Every change still feeds them, every reader must understand them, and every new rule must fit them. Delete them; write them on the day somebody asks."
+  },
+  "related": [
+    "lld-password-check-two-rules",
+    "lld-file-saver-two-options"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen operations wali price book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `shop a` ya `shop b`: ab se is shop ki book istemal karo (shuru mein `a` khuli hai)\n- `set name price`, `get name`, `remove name`: khuli book ko call karo\n- `log`: is shop ki disk par pichhle `log` ke baad likhi lines maango",
+      "output_format": "Har `get` (number), `remove` (`yes` ya `no`) aur `log` (lines kram se, comma aur space se judi hui, ya `-` jab koi na ho) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price ≤ 100000`\n- `name: 1 to 12 characters of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Bina lines ka log - print karta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Apni class ke neeche wala program dekho. Wo kaun se methods call karta hai? Baaki delete kar do to kya hoga?",
+        "Import, sync aur hooks chale gaye to un fields ko dekho jo sirf wahi istemal karte the. Wo bhi ja sakte hain.",
+        "Line likhne se pehle map se poocho: kya kuch badalna bhi hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Import, sync ki queue aur hooks rakho, aur unhe band karne ke flags jodo. Queue phir bhi har badlaav par badhti hai, kisi ke liye nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek map aur ek disk. Teen methods, har ek zyada se zyada ek line likhta hai, aur wo bhi tab jab map badle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen asli badlaav se teen lines banti hain. Sawaal `get tea` kuch nahi likhta, aur koi `queue` line nahi hai."
+            },
+            {
+              "explanation": "Doosra `set tea 10` kuch nahi badalta aur `soap` book mein nahi hai, isliye dono kuch nahi likhte. Shop `b` ki apni book hai aur uski disk khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek class mein import, sync aur hooks hain jinhe koi call nahi karta. Unhe waise hi kyun na chhod dein?",
+        "back": "Wo muft nahi hain. Har badlaav unhe chalata hai, har padhne wale ko unhe samajhna padta hai, aur har naya niyam unmein baithna chahiye. Delete karo; jis din koi maange us din likho."
+      }
+    }
+  }
+}
