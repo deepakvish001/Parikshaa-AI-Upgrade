@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: prastaav.** Owner ki haan baaki; abhi koi code nahi. Tracker row 196.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). Aage badhne ko owner ki haan chahiye; product me abhi koi code nahi. Tracker row 196.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan
@@ -103,7 +103,7 @@ Linux, Docker aur cloud labs ko asli machine chahiye, unka kharch alag hai; wo L
 
 ## 7. Owner ke faisle
 
-1. **Shuru karein?** Salah: haan, DL0 mock se (jaise Work with AI aur Hire me kiya).
+1. **Shuru karein?** Owner, 29 Dec: "Mock shuru karo". Mock dekh kar haan ho to DL1.
 2. **Pehla vishay?** Salah: pandas; 70 sawaal pehle se hain, lab unhi ke upar baithega.
 3. **Page kahan?** Salah: side bar me "Labs"; baad me web aur Build Labs bhi isi me.
 4. **Free ya Plus?** Salah: har track ke pehle 2 lab free, baaki Plus. Pilot sabke liye free.
