@@ -9,7 +9,7 @@ A `write` may raise `StoreDown`: either nothing was saved, or all was saved and 
 
 So a call that changes something makes exactly 1 `write`. A call that changes nothing makes none.
 
-`now` is a day number and never goes back. A permit given on day `now` for `days` days is valid while the day is less than `now + days`; on day `now + days` it is over. A plate has at most one valid permit at a time.
+`now` is a day number and never goes back. A permit given on day `now` for `days` days is valid while the day is less than `now + days`; on day `now + days` it is over.
 
 **`issue(now, request, plate, days)`** returns the first of these that fits:
 

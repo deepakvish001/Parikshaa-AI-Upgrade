@@ -9,7 +9,7 @@ Program **har** call ke liye naya `PermitService(store)` banata hai, isliye jo y
 
 Isliye kuch badalne wali call theek 1 `write` karti hai. Kuch na badalne wali call ek bhi nahi.
 
-`now` din ka number hai aur kabhi peeche nahi jaata. Din `now` par `days` dino ke liye diya permit tab tak valid hai jab tak din `now + days` se kam hai; din `now + days` par wo khatam hai. Ek plate ka ek samay par zyada se zyada ek valid permit hota hai.
+`now` din ka number hai aur kabhi peeche nahi jaata. Din `now` par `days` dino ke liye diya permit tab tak valid hai jab tak din `now + days` se kam hai; din `now + days` par wo khatam hai.
 
 **`issue(now, request, plate, days)`** inme se jo pehle fit ho wo lautata hai:
 

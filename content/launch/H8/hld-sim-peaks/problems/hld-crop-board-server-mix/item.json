@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-crop-board-server-mix",
+  "version": 1,
+  "title": "Server Contracts for a Crop Price Board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "cost",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between reserved servers and servers by the hour.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Peaks and scaling",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the three needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤` kinds of day `≤ 4`, `1 ≤ days ≤ 200` for each\n- `0 ≤` each number of `wanted` `≤ 300`\n- `0 ≤ open < close ≤ 24`, `0 ≤ spare ≤ 300`\n- `1 ≤ full_price, market_price, hour_price ≤ 1000`\n- `0 ≤ full_deposit, market_deposit ≤ 1000`, `0 ≤ cash ≤ 10^6`, `1 ≤ budget ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "cases"
+    },
+    {
+      "name": "wanted",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "spare",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "cash",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "budget",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case, with at least one kind of day.",
+    "no_answer": "Return None when no design holds all three needs.",
+    "multiple_answers": "Any design that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-contracts-for-the-peak.py"
+      },
+      "expect": "WA",
+      "why": "Buys contracts for the busiest hour of the season, so nothing is rented by the hour and most of it stands idle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-hourly-pool.py"
+      },
+      "expect": "WA",
+      "why": "Takes the cheapest bill and believes that servers by the hour are always free; on the harvest days there are not enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-deposit.py"
+      },
+      "expect": "WA",
+      "why": "Compares the bills of the season only and signs contracts whose deposit the office cannot pay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-contract-after-the-other.py"
+      },
+      "expect": "WA",
+      "why": "Finds the best number of full contracts as if there were no market contracts, and only then adds those."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"kinds\": [[25, [2, 2, 2, 2, 2, 3, 6, 8, 8, 8, 8, 8, 6, 6, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2]], [5, [2, 2, 2, 2, 2, 5, 12, 15, 15, 15, 14, 14, 12, 10, 6, 4, 3, 3, 3, 3, 2, 2, 2, 2]]], \"open\": 6, \"close\": 14, \"full_price\": 100, \"market_price\": 50, \"hour_price\": 10, \"full_deposit\": 40, \"market_deposit\": 20, \"spare\": 7, \"cash\": 300, \"budget\": 19500}\n{\"kinds\": [[25, [2, 2, 2, 2, 2, 3, 6, 8, 8, 8, 8, 8, 6, 6, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2]], [5, [2, 2, 2, 2, 2, 5, 12, 15, 15, 15, 14, 14, 12, 10, 6, 4, 3, 3, 3, 3, 2, 2, 2, 2]]], \"open\": 6, \"close\": 14, \"full_price\": 100, \"market_price\": 50, \"hour_price\": 10, \"full_deposit\": 40, \"market_deposit\": 20, \"spare\": 7, \"cash\": 150, \"budget\": 100000}\n",
+          "expected": "{\"full\": 3, \"market\": 5}\nnever_short:ok deposit:ok cost:ok\nnull\nno design\n",
+          "explanation": "3 full and 5 market contracts leave at most 7 servers to rent by the hour, on the 5 harvest days (the second kind), and cost 19200 in all. Full contracts for the peak of 15 would cost 45000. `cash` 150 does not pay the deposits of enough contracts: on the harvest days at least 8 servers must run on contracts in the market hours."
+        },
+        {
+          "input": "1\n{\"kinds\": [[30, [1, 1, 1, 1, 1, 1, 2, 4, 6, 6, 5, 4, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]], \"open\": 7, \"close\": 12, \"full_price\": 90, \"market_price\": 40, \"hour_price\": 10, \"full_deposit\": 10, \"market_deposit\": 10, \"spare\": 6, \"cash\": 1000, \"budget\": 8500}\n",
+          "expected": "{\"full\": 1, \"market\": 3}\nnever_short:ok deposit:ok cost:ok\n",
+          "explanation": "1 full contract covers the night, and 3 market contracts the first part of the peak. The 4th market contract would be busy in only 3 hours: 30 by the hour is less than its price of 40."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": [[1, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]], \"open\": 0, \"close\": 24, \"full_price\": 1, \"market_price\": 1, \"hour_price\": 1, \"full_deposit\": 0, \"market_deposit\": 0, \"spare\": 0, \"cash\": 0, \"budget\": 1}\n",
+          "note": "nobody needs a server: no contract at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": [[10, [0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]], \"open\": 9, \"close\": 11, \"full_price\": 30, \"market_price\": 15, \"hour_price\": 10, \"full_deposit\": 50, \"market_deposit\": 25, \"spare\": 2, \"cash\": 100, \"budget\": 1000}\n",
+          "note": "spare, cash and budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": [[7, [5, 1, 1, 1, 1, 1, 1, 1, 9, 9, 9, 9, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]]], \"open\": 8, \"close\": 12, \"full_price\": 100, \"market_price\": 30, \"hour_price\": 10, \"full_deposit\": 1, \"market_deposit\": 1, \"spare\": 0, \"cash\": 100, \"budget\": 4340}\n",
+          "note": "nothing is free by the hour, so the night peak outside the market must be on full contracts"
+        },
+        {
+          "input": "1\n{\"kinds\": [[150, [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], [3, [4, 4, 4, 4, 4, 4, 20, 20, 20, 20, 20, 20, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]]], \"open\": 6, \"close\": 12, \"full_price\": 60, \"market_price\": 40, \"hour_price\": 10, \"full_deposit\": 10, \"market_deposit\": 10, \"spare\": 12, \"cash\": 200, \"budget\": 55800}\n",
+          "note": "3 harvest days in a long quiet season"
+        },
+        {
+          "input": "1\n{\"kinds\": [[30, [2, 2, 2, 2, 2, 2, 9, 9, 9, 9, 9, 9, 9, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]]], \"open\": 6, \"close\": 13, \"full_price\": 100, \"market_price\": 40, \"hour_price\": 10, \"full_deposit\": 60, \"market_deposit\": 30, \"spare\": 4, \"cash\": 149, \"budget\": 1000000}\n",
+          "note": "the cash is too little for contracts that keep the board up"
+        },
+        {
+          "input": "1\n{\"kinds\": [[20, [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]]], \"open\": 0, \"close\": 24, \"full_price\": 120, \"market_price\": 110, \"hour_price\": 10, \"full_deposit\": 5, \"market_deposit\": 9, \"spare\": 3, \"cash\": 27, \"budget\": 6600}\n",
+          "note": "the market is open all day, and its contract costs less than the full one"
+        },
+        {
+          "input": "1\n{\"kinds\": [[12, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0]]], \"open\": 9, \"close\": 17, \"full_price\": 100, \"market_price\": 60, \"hour_price\": 12, \"full_deposit\": 5, \"market_deposit\": 5, \"spare\": 7, \"cash\": 500, \"budget\": 2016}\n",
+          "note": "servers by the hour are the cheapest of all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "scarce"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "cash"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "flat"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "scarce"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "cash"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          10,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          10,
+          "large",
+          "cash"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          10,
+          "large",
+          "scarce"
+        ],
+        [
+          10,
+          10,
+          "large",
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do the hours outside the market see of the two contracts? And the hours inside it?",
+    "Outside, only `full` counts. Inside, only the sum `full + market` counts. So work out once, for every number `k` of running servers, how many extra hours the season has in each of the two groups.",
+    "With those 2 small tables the bill of any mix is a short sum, and all mixes can be looked at."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(full · market · hours)",
+      "space": "O(1)",
+      "summary": "Send every mix through the whole season. Good for a board with a dozen servers; a contract above the largest number wanted would never run anything."
+    },
+    {
+      "name": "optimal",
+      "time": "O(full · market + hours · full)",
+      "space": "O(full)",
+      "summary": "Split the season's hours into market hours and the others, and note for every number of running servers how many extra hours each group has. Then every mix costs one short sum: keep the cheapest that is never short and fits the cash."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a reserved server cheaper than one rented by the hour?",
+    "back": "When it would be busy for more hours than its price divided by the price of an hour. Below that, it pays for idle time."
+  },
+  "related": [
+    "hld-tiffin-fleet-by-hour",
+    "hld-mela-waiting-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fasal bhaav board ke liye server contracts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir teeno zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤` din ki kismein `≤ 4`, har ek me `1 ≤ days ≤ 200`\n- `0 ≤` `wanted` ka har number `≤ 300`\n- `0 ≤ open < close ≤ 24`, `0 ≤ spare ≤ 300`\n- `1 ≤ full_price, market_price, hour_price ≤ 1000`\n- `0 ≤ full_deposit, market_deposit ≤ 1000`, `0 ≤ cash ≤ 10^6`, `1 ≤ budget ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur usme kam se kam ek kism ka din.",
+        "no_answer": "Agar ek bhi design aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Mandi ke bahar ke ghante dono contracts me se kya dekhte hain? Aur andar ke ghante?",
+        "Bahar sirf `full` ka matlab hai. Andar sirf jod `full + market` ka. Isliye chal rahe servers ke har number `k` ke liye ek baar nikaal lo ki season me dono samoohon ke kitne extra ghante hain.",
+        "Un 2 chhoti tables se kisi bhi mix ka bill ek chhota sa jod hai, aur saare mix dekhe ja sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mix ko poore season se guzaaro. Darjan bhar servers wale board ke liye theek; sabse badi zaroorat se upar ka contract kabhi kuch nahi chalata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Season ke ghanton ko mandi ke aur baaki me baanto, aur chal rahe servers ke har number ke liye likho ki har samooh me kitne extra ghante hain. Phir har mix ek chhota jod hai: jo kabhi kam na pade aur cash me aaye, unme sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 full aur 5 market contracts ke baad 5 harvest days (doosri kism) par ghante ke hisaab se zyada se zyada 7 servers lene padte hain, aur kul daam 19200 hai. 15 ke peak ke liye full contracts 45000 ke padte. `cash` 150 me itne contracts liye hi nahi ja sakte jo kaafi hon: harvest days par mandi ke ghanton me kam se kam 8 servers contract par chalne chahiye."
+            },
+            {
+              "explanation": "1 full contract raat sambhalta hai, aur 3 market contracts peak ka pehla hissa. 4th market contract sirf 3 ghante busy rehta: ghante ke hisaab se 30, uske daam 40 se kam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Reserved server kab ghante wale server se sasta padta hai?",
+        "back": "Jab wo utne ghante se zyada busy rahe jitna uska daam ek ghante ke daam se bhaag dene par aata hai. Usse kam par wo khaali samay ka paisa deta hai."
+      }
+    }
+  }
+}
