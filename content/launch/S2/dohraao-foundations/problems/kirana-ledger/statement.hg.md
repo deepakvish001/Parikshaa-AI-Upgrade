@@ -1,12 +1,7 @@
-Ramesh Lucknow me ek kirana dukaan chalata hai aur ek din ka **ledger** rakhta hai. Har entry ek line hai:
+**Din ke end ka balance aur sabse bade ek kharche ka item print karo.**
 
-- `+ amount item` matlab paisa **aaya**, jaise `+ 2000 sales` ya `+ 500 udhaar` jab koi grahak udhaar chukata hai;
-- `- amount item` matlab paisa **gaya**, jaise `- 1200 rice` jab wo chawal wale supplier ko paise deta hai.
+Ledger me har line ek entry hai: `+ amount item` paisa **aaya** (jaise `+ 2000 sales` ya `+ 500 udhaar`), `- amount item` paisa **gaya** (jaise `- 1200 rice`). Amounts poore rupaye hain aur bahut bade ho sakte hain.
 
-Amounts poore rupaye hain aur bahut bade ho sakte hain, kyunki ledger poori gali ke wholesale orders bhi likhta hai.
+Balance `0` se shuru hota hai aur negative ho sakta hai. Sabse bade kharche me tie ho to **pehle** wale ka item. Koi `-` entry na ho to `NONE`.
 
-Din `0` balance se shuru hota hai. **Din ke ant ka balance print karo, aur sabse bade ek kharche ka item.**
-
-Agar aaya paisa gaye paise se kam hai, to balance negative ho sakta hai. Agar do kharchon ka amount barabar aur sabse bada ho, to **pehle** wale ka item print karo. Agar ek bhi `-` entry nahi hai, to item ki jagah `NONE` print karo.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.
