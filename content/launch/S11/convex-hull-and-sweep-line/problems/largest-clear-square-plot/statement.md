@@ -1,6 +1,8 @@
-A field is a rectangle with corners `(0, 0)` and `(W, H)`. It has `n` old boundary posts standing in it. The surveyors want to mark one new **square** plot.
+A field is a rectangle with corners `(0, 0)` and `(W, H)`, with `n` posts standing in it. Mark one **square** plot.
 
-The plot must lie inside the field, with its sides parallel to the sides of the field. **No old post may be strictly inside the plot.** Posts may stand on its edges or corners. The plot may be placed anywhere, not only at whole-number points.
+- The plot must lie inside the field, sides parallel to the field's sides.
+- **No post may be strictly inside the plot.** Posts may be on its edges or corners.
+- The plot may be placed anywhere, not only at whole-number points.
 
 **Find the largest whole number `s` such that a plot with side `s` can be marked.**
 
