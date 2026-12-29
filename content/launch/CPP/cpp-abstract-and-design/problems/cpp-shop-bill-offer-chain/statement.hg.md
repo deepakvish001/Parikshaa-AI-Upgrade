@@ -1,6 +1,4 @@
-Ek kirana dukaan offers chalati hai. Items ke numbers hain, har ek ka daam fix hai. Din mein offers jodte aur hataate rehte hain.
-
-`Line {int item; long long qty;}` aur `price` (har item ka daam) likhe hue hain. **Abstract class `Rule`, rules `FreeUnit(item, k)`, `Percent(p)`, `Flat(m, f)` aur class `Till` likho.**
+**Abstract class `Rule`, rules `FreeUnit(item, k)`, `Percent(p)`, `Flat(m, f)` aur class `Till` likho.** Items ke numbers aur fix daam hain, aur offers din mein jodte hataate rehte hain. `Line {int item; long long qty;}` aur `price` (har item ka daam) likhe hue hain.
 
 Rule `due` par kaam karta hai, yaani pehle wale rules ke baad bacha paisa. Wo zyada se zyada `due` ghatata hai.
 

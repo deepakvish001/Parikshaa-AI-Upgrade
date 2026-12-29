@@ -1,4 +1,4 @@
-Film set par har take ko ek rating milti hai. Takes ko shoot hone ke order mein `1, 2, 3, ...` number milte hain. Jo takes abhi rakhe hain unhe line mein lagao, sabse kam rating pehle; **barabar rating: chhota take number pehle**. `m` takes hon to **beech wala take** position `(m + 1) / 2` (neeche round) par hai, `1` se ginkar.
+**Class `Reel` likho** jo beech wala take bataye. Takes ko shoot order mein `1, 2, 3, ...` number milte hain, har ek ki ek rating. Rakhe takes ko line mein lagao, sabse kam rating pehle; **barabar rating: chhota take number pehle**. `m` takes hon to **beech wala take** position `(m + 1) / 2` (neeche round) par hai, `1` se ginkar.
 
 **Class `Reel` likho**:
 - `void shoot(int rating)`: agla take shoot karo.

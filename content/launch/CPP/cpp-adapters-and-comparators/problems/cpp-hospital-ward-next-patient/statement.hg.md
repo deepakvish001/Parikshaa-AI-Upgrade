@@ -1,4 +1,4 @@
-Ek hospital ward patients ko unki haalat ke hisaab se bulata hai.
+**Class `Ward` likho**, jo patients ko haalat ki gambhirta se bulaye:
 
 **Class `Ward` likho**:
 - `void admit(int id, int level)`: patient aata hai. `id` pehle se wait kar raha ho to ignore karo.

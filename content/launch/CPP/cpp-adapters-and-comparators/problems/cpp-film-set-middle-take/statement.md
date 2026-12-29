@@ -1,4 +1,4 @@
-On a film set every take gets a rating. Takes are numbered `1, 2, 3, ...` as they are shot. Line up the takes that are still kept, lowest rating first; **equal ratings: the smaller take number first**. With `m` takes, the **middle take** is the one at position `(m + 1) / 2`, rounded down, counted from `1`.
+**Write the class `Reel`** that reports the middle take. Takes are numbered `1, 2, 3, ...` as they are shot, and each has a rating. Line up the takes still kept, lowest rating first; **equal ratings: the smaller take number first**. With `m` takes, the **middle take** is the one at position `(m + 1) / 2`, rounded down, counted from `1`.
 
 **Write the class `Reel`**:
 - `void shoot(int rating)`: shoot the next take.
