@@ -2,7 +2,7 @@
 
 Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 1,091 jaanch, kareeb 40 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 1,092 jaanch, kareeb 40 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
 
 ## Nauvaan daur: Battles (owner, 29 Dec; tracker 199)
 Owner: "ye game add karna hai hamare platform per hamare hisab se", phir "Mock shuru karo". Niyam aur aage ke kadam [BATTLES.md](../BATTLES.md) me. Preview (sirf owner): <https://claude.ai/artifact/QawGEab9VXkxLDRjfSusyn>. Apni files: `battles.js`, `battles.css`.
