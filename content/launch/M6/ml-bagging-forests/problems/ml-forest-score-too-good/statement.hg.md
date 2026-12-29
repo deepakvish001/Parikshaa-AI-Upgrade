@@ -1,9 +1,11 @@
-`T` trees ka ek forest khet ki yield class batata hai: 0 matlab kam, 1 matlab normal, aur aage bhi aise hi. Har tree ne rows ke apne dher se seekha hai, jo unhi `n` kheton se nikaala gaya, aur har baar number wapas daala gaya. Team ke paas test ke liye alag khet nahi hain, isliye wo inhi `n` kheton par forest ka score chahti hai, aise ki wo **un kheton ke liye bhi sahi ho jinse forest mila nahi hai**:
+Forest ka **out-of-bag** score theek karo, jo un kheton ke liye imaandaar hona chahiye jinhe forest ne nahi dekha. Forest yield class guess karta hai: 0 low, 1 normal, aur aage.
 
-- Ek khet ke liye sirf wo trees vote de sakte hain jinhone **us khet se nahi seekha**. Sabse zyada vote wali class jawab hai; tie mein sabse chhoti class.
-- Jis khet ke liye koi tree vote nahi de sakta, wo **chhod diya jaata hai**. Wo na sahi ginta hai na galat.
-- Score un kheton mein sahi jawabon ka hissa hai jo chhode nahi gaye.
+`T` trees mein se har ek apne dher se seekha, jo unhi `n` rows se replacement ke saath nikla.
 
-Starter ka program isi ke liye likha gaya tha. Wo bina error ke chalta hai, par kuch gadbad hai: wo 0.98 kehta hai, aur agle district ke kheton par wahi forest sirf 0.70 laata hai.
+- Ek row ke liye sirf wo trees vote karein jinhone **us row se nahi seekha**. Sabse zyada votes wali class jeetti hai; tie mein sabse chhoti class.
+- Jis row par koi tree vote na kar sake wo **skip**: na sahi, na galat.
+- Score skip na hui rows mein sahi jawabon ka hissa hai.
 
-**`honest_score(draws, votes, y, classes)` mein galti dhoondho aur theek karo.** `draws` ka shape `(T, m)` hai: har tree ne kin rows se seekha. `votes` ka shape `(T, n)` hai: har tree har khet ko kaunsi class deta hai. `y` mein `n` asli classes hain, aur `classes` classes ki ginti hai. Score aur un kheton ki ginti return karo jo chhode nahi gaye. Agar saare khet chhoot jaayein to `0.0` aur `0` return karo. Inputs ko mat badalna.
+Program bina error ke chalta hai, par 0.98 bolta hai, jabki agle district ke kheton par wahi forest sirf 0.70 laata hai.
+
+**`honest_score(draws, votes, y, classes)` mein galti dhoondho aur theek karo.** `draws` ka shape `(T, m)`: har tree ne jin rows se seekha. `votes` ka shape `(T, n)`: har tree har row ko kaunsi class deta hai. `y` mein `n` asli classes, `classes` unki ginti. **Score aur skip na hui rows ki ginti return karo.** Sab skip ho jaayein to `0.0` aur `0`. Inputs mat badalna.

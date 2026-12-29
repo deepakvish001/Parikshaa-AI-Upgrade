@@ -1,16 +1,14 @@
-Any network, however strange, is a list of small steps. We write them down on a **tape** in the order in which they run. Every step makes one new array, 1-D, and may use the results of **earlier** steps. The steps are numbered from 0.
+Evaluate a tape of small array operations and return the gradient of the final output for every input.
 
-- `("given", a)`: the result is the array `a` itself.
-- `("add", i, j)`, `("sub", i, j)`, `("mul", i, j)`: the result of step `i` plus, minus or times the result of step `j`, entry by entry. `i` and `j` may be the same step.
-- `("relu", i)`: $\max(0, v)$ for every entry $v$; its slope at exactly 0 is 0.
-- `("tanh", i)`: $\tanh(v)$ for every entry; its slope is $1 - \tanh(v)^2$.
-- `("scale", i, c)`: every entry times the fixed number `c`.
-- `("sum", i)`: an array with one entry, the sum of all entries.
+Every step makes one new 1-D array and may use **earlier** results (steps numbered from 0):
 
-In `add`, `sub` and `mul` the two arrays have the same length, or one of them has length 1. A length of 1 is then **spread**: its single number is used with every entry of the other array.
+- `("given", a)`: the array `a`.
+- `("add", i, j)`, `("sub", i, j)`, `("mul", i, j)`: results of steps `i` and `j` combined entry by entry; `i` and `j` may be the same.
+- `("relu", i)`: $\max(0, v)$ per entry, slope 0 at exactly 0.
+- `("tanh", i)`: $\tanh(v)$, slope $1 - \tanh(v)^2$.
+- `("scale", i, c)`: every entry times `c`.
+- `("sum", i)`: a one-entry array, the sum of all entries.
 
-A result may be used by many later steps, by one, or by none. The last step always has length 1; its number is the output $L$.
+In `add`, `sub`, `mul` the arrays have equal length, or one has length 1 and is then **spread** over every entry of the other. A result may be used by many later steps, one, or none. The last step has length 1; its number is $L$.
 
-**Write `tape_gradients(steps)`.** `steps` is a list of tuples as above. Return $L$ and a list with one array for every `given` step, in the order of the tape: the gradient of $L$ with respect to its entries, with the same length as `a`. An entry on which $L$ does not depend has the gradient 0. Do not change the inputs.
-
-The program around your function reads the cases and prints the results.
+**Write `tape_gradients(steps)`.** **Return $L$ and a list** with one array per `given` step, in tape order: the gradient of $L$ for its entries, same length as `a` (0 where $L$ does not depend on the entry). Do not change the inputs.

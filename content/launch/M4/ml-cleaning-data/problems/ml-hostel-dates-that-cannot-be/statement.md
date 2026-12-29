@@ -1,4 +1,4 @@
-A hostel in Kota has typed its old registers into three number columns: day, month and year of joining. Some clerks wrote the month first, some wrote only two digits of the year, and some dates never existed. Every row must become one number: the days passed since 1 January 1900.
+Turn every row of day, month and year into one number: the days passed since 1 January 1900.
 
 For each row, do this:
 
@@ -15,6 +15,6 @@ $$\text{days} = \text{number of days from 1 January 1900 to the date}$$
 
 so 1 January 1900 is 0 and 2 January 1900 is 1. A hopeless row gets -1.
 
-**Write `fix_dates(day, month, year, pivot)`.** The first three are 1-D integer arrays of the same length. Return two arrays of that length: `days` (integers) and `swapped` (`True` or `False`). Do not change the inputs.
+**Write `fix_dates(day, month, year, pivot)`.** The first three are 1-D integer arrays of the same length. **Return two arrays** of that length: `days` (integers) and `swapped` (`True` or `False`). Do not change the inputs.
 
 The tables are long. The program writes the rows of a case `copies` times one under the other and calls your function **once** on the long arrays, up to a million rows; a loop over the rows is too slow.

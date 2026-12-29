@@ -1,14 +1,14 @@
-Ek program ne mall ke $n$ shoppers ko groups mein daala. Mall ko har shopper ka asli type bhi pata hai. Humein teen score chahiye jo bataayen ki dono baantne ke tareeke kitna milte hain.
+$n$ shoppers ki clustering unke asli types se kitni milti hai, teen tareekon se score karo.
 
-$c_{ij}$ un shoppers ki ginti hai jo banaye gaye group $i$ mein hain aur jinka asli type $j$ hai. $a_i$ banaye gaye group $i$ ka size hai aur $b_j$ type $j$ ke shoppers ki ginti.
+$c_{ij}$ banaye group $i$ mein asli type $j$ wale, $a_i$ banaye group $i$ ka size aur $b_j$ type $j$ ke shoppers.
 
-**Rand index.** Shoppers ke har pair ko dekho. Dono tareeke ek pair par sehmat hain jab dono unhe saath rakhte hain, ya dono unhe alag rakhte hain. Rand index un pairs ka hissa hai jin par dono sehmat hain. Ek hi shopper ho to koi pair nahi: jawab 1 hai.
+**Rand index.** Shoppers ke har jode mein se wo hissa jis par dono grouping sehmat hain (dono saath rakhein, ya dono alag). Ek shopper ho to jawab 1.
 
-**Purity.** Har banaye gaye group ka naam uske sabse aam asli type par rakha jaata hai. Purity un shoppers ka hissa hai jinka type unke group ka naam hai:
+**Purity.** Har banaye group ka naam uska sabse aam asli type:
 
 $$\text{purity} = \frac{1}{n} \sum_i \max_j c_{ij}$$
 
-**NMI**, natural logs ke saath. Jin cells mein $c_{ij} = 0$ hai wo kuch nahi jodte.
+**NMI**, natural logs; $c_{ij} = 0$ wale cells kuch nahi jodte:
 
 $$I = \sum_{i,j} \frac{c_{ij}}{n} \log \frac{n \cdot c_{ij}}{a_i \cdot b_j}$$
 
@@ -16,8 +16,6 @@ $$H_a = -\sum_i \frac{a_i}{n} \log \frac{a_i}{n}, \quad H_b = -\sum_j \frac{b_j}
 
 $$\text{NMI} = \frac{2 \cdot I}{H_a + H_b}$$
 
-Agar $H_a + H_b = 0$ ho, to dono tareeke sabko ek hi group mein rakhte hain, aur NMI 1 hai.
+$H_a + H_b = 0$ ho (dono mein sab ek group mein) to NMI 1.
 
-**`compare_groups(made, true)` likho.** Dono `n` lambai ke 1-D integer arrays hain. Label sirf ek naam hai: wo koi bhi poora number ho sakta hai, negative bhi. Rand index, purity aur NMI isi kram mein return karo. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`compare_groups(made, true)` likho.** Dono `n` lambai ke 1-D integer arrays hain. Label sirf naam hai: koi bhi poora number, negative bhi. **Rand index, purity aur NMI isi kram mein return karo.** Inputs mat badalna.

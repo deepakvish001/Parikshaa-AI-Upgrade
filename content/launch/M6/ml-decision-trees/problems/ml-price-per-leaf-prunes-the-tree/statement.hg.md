@@ -1,15 +1,15 @@
-Yield ki ek tree bahut badi ho gayi hai. Har node $v$ ko apni cost $R(v)$ pata hai: agar tree wahin khatam ho to uske kheton par squared error. Sawaal kabhi nuksaan nahi karta: node ki cost uske dono children ki cost ke jod se kam nahi hoti.
+Uge hue tree ke liye wo prices $\alpha$ nikaalo jahan best pruned tree badalta hai, aur uske leaves ki ginti.
 
-Kisi node par **pruning** ka matlab hai uske neeche ka sab kuch hata kar use leaf bana dena. Kisi bhi nodes par prune kar sakte ho, ya kahin nahi. Tree chhoti rahe, isliye ab har leaf ka daam $\alpha \ge 0$ hai. Kati hui tree ka bill hai
+Node $v$ ka cost $R(v)$ hai: tree wahan khatam ho to squared error. Node ka cost uske do children ke cost ke jod se kam se kam barabar hai. Node par **pruning** uske neeche sab hata deta hai. Har leaf ki price $\alpha \ge 0$ ho to bill hai
 
-$$B_\alpha = \sum_{v \in \text{leaves}} R(v) + \alpha \cdot (\text{leaves ki ginti})$$
+$$B_\alpha = \sum_{v \in \text{leaves}} R(v) + \alpha \cdot (\text{number of leaves})$$
 
-Har daam ke liye sabse chhote bill wali tree rakhi jaati hai, aur agar kai hon to **sabse kam leaves** wali. $\alpha$ 0 se badhta hai to ye tree sirf kuch hi daamon par badalti hai.
+Sabse chhote bill wala pruned tree rakho; tie mein **sabse kam leaves** wala. $\alpha$ 0 se badhte hue ye tree kuch hi prices par badalta hai.
 
-**`prune_by_price(left, right, cost, asked)` likho.** Node 0 root hai; leaf ka `left = right = -1` hai; baaki nodes ke number kisi bhi kram mein ho sakte hain. `cost` mein poore numbers hain aur `asked` daamon ka array hai. Teen cheezein return karo:
+**`prune_by_price(left, right, cost, asked)` likho.** Node 0 root hai; leaf mein `left = right = -1`; baaki nodes kisi bhi kram mein numbered. `cost` mein poore numbers, `asked` mein prices. **Teen cheezein return karo:**
 
-- `prices`: pehle `0`, phir 0 se upar ka har wo daam jahan rakhi hui tree badalti hai, badhte kram mein;
-- `leaves`: unmein se har ek ke liye, **usi** daam par rakhi hui tree mein leaves ki ginti;
-- `answers`: `asked` ke har daam ke liye, us daam par rakhi hui tree mein leaves ki ginti.
+- `prices`: pehle `0`, phir 0 se upar ki har price jahan rakha tree badalta hai, badhte kram mein;
+- `leaves`: har ek ke liye, **us** price par rakhe tree ke leaves;
+- `answers`: `asked` ki har price par rakhe tree ke leaves.
 
-Badlaav wale daam par bills barabar hote hain, isliye wahan chhoti tree hi rakhi jaati hai. Ek hi daam par kai branches ja sakti hain: wo ek hi entry hai. Inputs ko mat badalna.
+Badlaav wali price par bills barabar hote hain, isliye chhota tree wahan pehle se rakha jaata hai. Ek hi price par kai branches ja sakti hain: wo ek entry hai. Inputs mat badalna.
