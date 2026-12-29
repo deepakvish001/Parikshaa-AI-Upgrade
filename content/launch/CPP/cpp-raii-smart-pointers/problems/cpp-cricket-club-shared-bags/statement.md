@@ -1,6 +1,6 @@
-In a cricket club, several members may share one kit bag. A bag is thrown away **at once** when no member shares it any more.
+Write the class `KitRoom`, where several members may share one kit bag. A bag is destroyed **at once** when no member shares it.
 
-**Write the class `KitRoom`.** The program gives you `struct Bag { int id; }`, made with `Bag(id)`; `Bag::alive` counts the bags that exist. Your class offers:
+Given: `struct Bag { int id; }`, made with `Bag(id)`; `Bag::alive` counts existing bags.
 
 - `KitRoom(int n)`: members `1` to `n`, none has a bag.
 - `void buy(int m, int id)`: member `m` leaves the old bag and owns a new one.

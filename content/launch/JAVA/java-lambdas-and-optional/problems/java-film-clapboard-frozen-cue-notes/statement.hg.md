@@ -1,10 +1,9 @@
-Film set par `n` scenes hain. `takes[s]` scene `s` ka abhi ka take number hai, aur retake use `1` se badhata hai. Director ka assistant **cues** banata hai: aise notes jo baad mein padhe jaate hain, shayad kai baar.
+`static void addCues(List<Supplier<String>> cues, int from, int to, int[] takes)` likho, jo baad mein padhe jaane wale notes banaye. `takes[s]` scene `s` ka abhi ka take number hai (`n` scenes hain), retake use `1` badhata hai.
 
-**Method `static void addCues(List<Supplier<String>> cues, int from, int to, int[] takes)` likho.** `from` se `to` tak har scene `s` ke liye, isi order mein, ye `cues` ke end mein ek `Supplier<String>` jodta hai. Us cue par har `get()` call chaar numbers ek-ek space se alag karke deti hai:
-
+`from` se `to` tak har scene `s` ke liye, isi order mein, `cues` ke ant mein ek `Supplier<String>` jodo. Uske `get()` ki har call chaar numbers single spaces se deti hai:
 1. uska scene `s`,
-2. scene `s` ka take number **jis waqt cue joda gaya tha**,
-3. scene `s` ka take number **abhi**, is call ke waqt,
-4. **is cue** ko kitni baar padha gaya hai, ye call mila kar.
+2. cue **add hote waqt** `s` ka take number,
+3. **abhi**, is call par, `s` ka take number,
+4. **yeh cue** kitni baar padha gaya, is call samet.
 
-Method ke aas paas ka program likha hua hai. Wo cues banata hai, retake karta hai, cues padhta hai aur har read ka jawab print karta hai. Cue apna kaam tabhi karta hai jab use padha jaata hai.
+Program cues banata hai, retakes karta hai aur cues padhta hai. Cue apna kaam sirf padhe jaane par karta hai.

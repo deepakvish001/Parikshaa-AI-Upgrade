@@ -1,11 +1,9 @@
-Hostel office numbered tokens deta hai. Har **item ke kind** ki apni line hai, aur har line apne tokens `1, 2, 3, ...` khud ginti hai.
+Token desk likho jisme har item **type** ki apni queue ho; har queue apne tokens `1, 2, 3, ...` alag se number karti hai.
 
-Kinds aur unke letters: `int` (room) `R`, `long long` (fee) `F`, `char` (block) `B`, `std::string` (naam) `N`, aur har doosra type `X`. Baaki saare types ki lines phir bhi alag alag hain.
+Letters: `int` `R`, `long long` `F`, `char` `B`, `std::string` `N`, baaki har type `X`. Baaki types ki bhi alag queues hain.
 
-**Ye likho:**
+- `Desk<T>`: `static int take()` (type `T` ka agla token) aur `static int issued()` (`T` ke diye tokens).
+- `std::string stamp(const Ts&... items)`: items left se right stamp karo aur stamps ek space se jodo. Type `T` ki value `T` ka token leti hai aur letter plus number banta hai, jaise `R3`. Non-null pointer `T*` **`T` wali hi queue** se token leta hai aur aage `*` lagta hai, jaise `*N2`. Null pointer `lost` stamp hota hai aur token nahi leta. Item na ho to `-`.
+- `constexpr int nameCount<Ts...>()`: kitne types `std::string` ya `std::string*` hain.
 
-- `Desk<T>` jisme `static int take()` type `T` ka agla token de, aur `static int issued()` `T` ke diye gaye tokens ki ginti.
-- `std::string stamp(const Ts&... items)`: items ko left se right stamp karta hai aur stamps ko ek space se jodta hai. Type `T` ki value `T` ka token leti hai aur uska letter aur number milta hai, jaise `R3`. Jo pointer `T*` null nahi hai wo **`T` wali hi line** se token leta hai aur aage `*` lagta hai, jaise `*N2`. Null pointer `lost` stamp hota hai aur token nahi leta. Koi item na ho to `-` lautao.
-- `constexpr int nameCount<Ts...>()`: types mein se kitne `std::string` ya `std::string*` hain.
-
-Inke aas paas ka program likha hua hai.
+Baaki likha hua hai.

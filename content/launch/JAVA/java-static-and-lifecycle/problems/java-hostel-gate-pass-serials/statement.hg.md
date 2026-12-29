@@ -1,15 +1,12 @@
-Hostel `1` se `30` din tak ke gate pass deta hai. Har pass ko serial number milta hai: pehle ko `101`, agle ko `102`, aur aise hi. **Mana ki hui request koi number kharch nahi karti.** Student wapas aakar pass lauta deta hai.
+`1` se `30` din ke hostel passes ke liye private constructor wali class `GatePass` likho. Serial `101` se, phir `102`, waise hi. **Refuse hui request number nahi leti.**
 
-**Class `GatePass` likho** jiska constructor private ho, aur:
+- `static GatePass issue(String name, int days)`: naya pass, ya `days` `1..30` mein na ho to `null`.
+- `int serial()`, `String name()`, `int days()`: banne ke baad nahi badalte.
+- `boolean handBack()`: pass ko returned mark karke `true`; pehle se returned ho to kuch mat badlo, `false`.
+- `static int out()`: issue hue aur abhi na lautaaye passes.
 
-- `static GatePass issue(String name, int days)`: naya pass deta hai, ya `null` agar `days` `1..30` mein nahi hai;
-- `int serial()`, `String name()`, `int days()`: pass banne ke baad ye kabhi nahi badalte;
-- `boolean handBack()`: is pass ko lauta hua mark karta hai aur `true` deta hai. Agar pehle hi laut chuka tha to kuch nahi badalta aur `false` deta hai;
-- `static int out()`: jo passes issue hue aur abhi laute nahi, unki ginti.
-
-Class ke aas paas ka program likha hua hai. Wo `q` commands chalata hai:
-
-- `issue NAME D` naye pass ka serial number print karta hai, ya `refused`;
-- `back S` serial `S` wale pass ke liye `ok` ya `already` print karta hai, ya `unknown` agar aisa pass issue hi nahi hua;
-- `show S` pass ke apne methods se `SERIAL NAME DAYS` print karta hai, ya `unknown`;
+Program `q` commands chalata hai:
+- `issue NAME D` naya serial, ya `refused`;
+- `back S` `ok`, `already`, ya pass `S` kabhi issue na hua ho to `unknown`;
+- `show S` pass ke methods se `SERIAL NAME DAYS`, ya `unknown`;
 - `out` `GatePass.out()` print karta hai.

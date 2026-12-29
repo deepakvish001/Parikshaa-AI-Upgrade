@@ -1,5 +1,5 @@
-A town bus keeps a list of its riders in the order they boarded. A rider has a ticket number and the number of the stop where they get down.
+Write `getDown(bus, stop)`: remove **every** rider whose stop is `stop`, keep the others in the same order, and return the tickets of the removed riders in the order they stood.
 
-**Write the function `getDown(bus, stop)`.** `bus` is a `vector<Rider>`, and `Rider` has `int ticket` and `int stop`. Remove **every** rider whose stop is `stop`, keep the others in the same order, and return the tickets of the removed riders, in the order they stood in the list.
+`bus` is a `vector<Rider>`, and `Rider` has `int ticket` and `int stop`.
 
-The program around the function makes riders board and calls it at each halt. It prints how many got down, their tickets and how many are still inside. At the end it prints the tickets still inside.
+The program makes riders board and calls your function at each halt. It prints how many got down, their tickets and how many are still inside, and at the end the tickets still inside.

@@ -1,8 +1,6 @@
-At a railway crossing, `k` gates are opened for one train and closed again after it, the last opened first. A gate may jam while it closes, and the train may also have a problem. The station master wants **every** error, not only one.
+Write the class `Gate` and the method `run`: open `k` gates for a train and close them after it, last opened first, keeping **every** error.
 
-**Write the class `Gate` and the method `run`.**
+- `Gate` works with try-with-resources. `new Gate(number, jams, closed)` makes gate `number` (from 1). Closing adds 1 to `closed[0]`, and if `jams` is true then throws an `Exception` with message `gate number`, such as `gate 2`.
+- `static void run(boolean[] jams, boolean trainFails, int[] closed) throws Exception`: open gates 1 to `k`. When all are open, throw `Exception("train")` if `trainFails`. Then all gates close.
 
-- `Gate` can be used in try-with-resources. `new Gate(number, jams, closed)` makes gate `number` (counted from 1). Closing it adds 1 to `closed[0]`, and if `jams` is true it then throws an `Exception` with the message `gate number`, such as `gate 2`.
-- `static void run(boolean[] jams, boolean trainFails, int[] closed) throws Exception` opens gates 1 to `k`. When all are open, it throws `Exception("train")` if `trainFails` is true. Then all gates close.
-
-The main error is the one that happened first. Every later one must be attached to it as **suppressed**, in the order it happened. The program around your code prints the main error and then the suppressed ones.
+The main error is the one that happened first. Every later one is attached to it as **suppressed**, in order. The program prints the main error, then the suppressed ones.

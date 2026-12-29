@@ -1,6 +1,4 @@
-Ek local cricket ground par scoring machine ek baar mein ek ball chalati hai. `bowl(code, value)` likha hua hai: wo ya to normally return karta hai ya kuch throw karta hai.
-
-**`std::string umpireCall(int code, int value)` likho.** Ye `bowl(code, value)` call karta hai aur return karta hai:
+`std::string umpireCall(int code, int value)` likho: `bowl(code, value)` call karo (likha hua hai; wo ya to normally return karta hai ya kuch throw karta hai) aur wo string return karo jo batati hai ki kya nikla.
 
 | `bowl` se kya nikla | return string |
 |---|---|
@@ -14,4 +12,4 @@ Ek local cricket ground par scoring machine ek baar mein ek ball chalati hai. `b
 | ek `int` | `signal N`, jahan `N` wahi int hai |
 | kuch bhi aur | `unknown` |
 
-`V` matlab `value`. Message wahi hai jo `what()` deta hai. Koi exception `umpireCall` se bahar nahi jaani chahiye.
+`V` matlab `value`. Message wahi hai jo `what()` deta hai. **Koi exception `umpireCall` se bahar nahi jaani chahiye.**

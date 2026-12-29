@@ -1,8 +1,6 @@
-Ek film unit ke paas `n` jagah wali do lists hain. **Call sheet** mein actors ke naam hain (`String[]`). **Costume rack** mein costume numbers (`Integer[]`). Ek hi actor ya number kai baar aa sakta hai.
+Do generic methods likho jo `String[]` aur `Integer[]` dono par chalein:
 
-**Do generic methods likho** jo dono arrays par chalein:
+- `static <T> void swap(T[] items, int i, int j)`: index `i` aur `j` (`0` se) ke items badlo.
+- `static <T> int count(T[] items, T wanted)`: kitni jagah `wanted` ke **value mein barabar** item hai.
 
-- `static <T> void swap(T[] items, int i, int j)`: index `i` aur `j` (`0` se gine hue) ke items adla badli karo.
-- `static <T> int count(T[] items, T wanted)`: kitni jagahon par `wanted` ke **barabar value** wala item hai.
-
-`main` likha hua hai. Uske commands jagah `1` se ginte hain aur tumhare method ko sahi index dete hain.
+`n` jagah wali do arrays actor names ki call sheet aur costume numbers ka rack hain, aur ek hi naam ya number kai baar aa sakta hai. `main` likha hua hai; uski commands jagah `1` se ginti hain aur sahi index deti hain.

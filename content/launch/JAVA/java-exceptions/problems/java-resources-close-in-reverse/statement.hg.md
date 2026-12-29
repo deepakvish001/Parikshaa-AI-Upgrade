@@ -1,8 +1,6 @@
-Ilaaj se pehle hospital ki nurse `k` machines ek ke baad ek on karti hai. Ilaaj ke baad unhe **ulte order mein** off karna hota hai, kuch galat ho tab bhi.
+Class `Device` aur method `operate` likho: `k` machines ek-ek karke chalu karo aur **ulte order mein** band karo, kuch bigde tab bhi.
 
-**Class `Device` aur method `operate` likho.**
+- `Device` try-with-resources mein chale. `new Device(name, broken, log)` `log` mein `+name` jodta hai. `broken` true ho to message `broken name` ke saath `IllegalStateException` aur kuch nahi jodta. Band hone par `-name`.
+- `static void operate(String[] names, int broken, boolean fail, List<String> log)`: `names[0]`, `names[1]` waghera chalu karo. Machine number `broken` (1 se) kharab; `0` matlab koi nahi. Sab chalu hone par `log` mein `work`, phir `fail` true ho to `IllegalStateException("work failed")` throw karo.
 
-- `Device` try-with-resources mein use ho sake. `new Device(name, broken, log)` `log` mein `+name` jodta hai. Par agar `broken` true hai, to wo `IllegalStateException` throw karta hai, message `broken name`, aur kuch nahi jodta. Device close karne par `-name` judta hai.
-- `static void operate(String[] names, int broken, boolean fail, List<String> log)` machines `names[0]`, `names[1]`, aur aage on karta hai. Machine number `broken` (1 se gino) kharab hai; `0` matlab koi nahi. Sab on ho jaane par wo `log` mein `work` jodta hai, aur `fail` true ho to uske baad `IllegalStateException("work failed")` throw karta hai.
-
-Exceptions `operate` se bahar jaani chahiye. Aas paas ka program unhe catch karta hai, `error` aur message jodta hai, aur log print karta hai.
+Exceptions `operate` se bahar jaayein. Program unhe pakad kar `error` aur message jodta hai aur log print karta hai.

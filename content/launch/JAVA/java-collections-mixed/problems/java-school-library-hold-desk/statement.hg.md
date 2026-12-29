@@ -1,11 +1,9 @@
-School library books ki copies udhaar deti hai. Jis pupil ko aisa title chahiye jiski koi copy free nahi, wo us title ki line mein wait karta hai. Har pupil ke paas **3 jagah** hain: har li hui copy aur har wait ek jagah leta hai.
+Class `Desk` likho jo book copies udhaar de. Free copy na ho to pupil us title ki line mein wait karta hai. Har pupil ke **3 places** hain: har udhaar copy aur har wait ek leta hai.
 
-**Class `Desk` likho** jisme ye methods hon:
-
-- `String copy(String title)` nayi copy aati hai. Koi wait kar raha ho to line ke pehle ko milti hai: uska naam do. Warna copy free rehti hai: `shelf` do.
-- `String borrow(String member, String title)` `no` deta hai agar member title pehle se rakhta ya wait karta hai, ya uski jagah khatam hai. Warna free copy dekar `got`, ya member ko line ke ant mein rakhkar `wait`.
-- `String giveBack(String member, String title)` `no` deta hai agar member ke paas title nahi. Warna copy `copy` jaisi aage jaati hai.
-- `boolean cancel(String member, String title)` member ko line se nikaalta hai, wait na kar raha ho to `false`.
-- `List<String> books(String member)` paas ke titles, alphabetical order mein. List baad mein nahi badalni chahiye.
-- `int waiting(String title)` line ki lambai.
-- `String first(String title)` line ka pehla naam, ya `-`.
+- `String copy(String title)`: nayi copy aati hai. Koi wait kare to line mein pehle ko milti hai: uska naam lautaao. Warna free rahti hai: `shelf`.
+- `String borrow(String member, String title)`: member ke paas title ho, wait kar raha ho, ya free place na ho to `no`. Warna `got` (free copy do) ya `wait` (line ke ant mein).
+- `String giveBack(String member, String title)`: title member ke paas na ho to `no`. Warna copy `copy` ki tarah aage jaati hai.
+- `boolean cancel(String member, String title)`: member ko line se nikaalo; wait na kar raha ho to `false`.
+- `List<String> books(String member)`: paas wale titles, alphabetical. List baad mein na badle.
+- `int waiting(String title)`: line ki length.
+- `String first(String title)`: line mein pehla naam, ya `-`.

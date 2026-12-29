@@ -1,8 +1,6 @@
-Ek dairy farm apni gaayon ko `list<Cow>` mein rakhta hai, aane ke order mein. Kuch gaayon ke gale mein ghanti hai: wo ghar ki pyaari hain aur kabhi nahi biktin. Kisaan har ghanti wali gaay ka iterator rakhta hai. `Cow` **copy ya move nahi ho sakti**.
+`list<Cow>` par do functions likho, jahan `Cow` **copy ya move nahi ho sakti**. Uske fields `tag`, `weight` aur `bell` hain.
 
-**Ye do functions likho:**
+- `list<Cow>::iterator addCow(list<Cow>& herd, int tag, int weight, bool bell)`: nayi cow ant mein daalo aur uska iterator lautaao.
+- `int sellLight(list<Cow>& herd, int limit)`: **bina bell** wali har cow hatao jiska weight `limit` se **kam** ho, aur kitni gayi wo lautaao. Baaki ka order wahi, aur unke iterators valid rahein.
 
-- `list<Cow>::iterator addCow(list<Cow>& herd, int tag, int weight, bool bell)`: end par nayi gaay jodta hai aur uska iterator return karta hai.
-- `int sellLight(list<Cow>& herd, int limit)`: har **bina ghanti wali** gaay ko hatata hai jiska weight `limit` se **kam** hai, aur batata hai ki kitni gayin. Baaki apna order rakhti hain, aur unke iterators valid rehne chahiye.
-
-`Cow` ke fields `tag`, `weight` aur `bell` hain. Functions ke aas paas ka program likha hua hai. Herd badi ho sakti hai, to ek sale ko us par sirf ek baar chalna chahiye.
+Program har bell wali cow ka iterator rakhta hai. Herd badi ho sakti hai, to ek sale use sirf ek baar chale.

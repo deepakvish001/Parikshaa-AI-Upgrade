@@ -1,9 +1,8 @@
-Ek post office mein do sorting counters hain. Har counter par letters area ke naam wale khaanon mein rakhe jaate hain. Khaana tabhi banta hai jab usmein letter jaata hai.
+Class `PigeonHoles` likho, jo chitthiyan area name se rakhe. Khana tabhi banta hai jab usme chitthi jaaye.
 
-**Class `PigeonHoles` likho.**
-- `void put(String area, int id)` letter `id` ko `area` ke khaane ke ant mein jodta hai.
-- `List<Integer> show(String area)` us area ke letters ki **nayi** `ArrayList` deta hai, jis order mein wo rakhe gaye. Letter na hon to list khaali.
-- `List<Integer> take(String area)` letters waise hi deta hai aur khaana hata deta hai.
-- `int areas()` batata hai ki kitne areas mein kam se kam ek letter hai.
+- `void put(String area, int id)`: chitthi `id` area ke khane ke ant mein.
+- `List<Integer> show(String area)`: area ki chitthiyan daalne ke order mein **nayi** `ArrayList` mein; na hon to khaali.
+- `List<Integer> take(String area)`: waise hi lautaao aur khana hata do.
+- `int areas()`: kitne areas mein kam se kam ek chitthi hai.
 
-Class ke aas paas ka program likha hua hai. Wo har counter ke liye ek object banata hai. `show` ya `take` se mili list ko wo badal sakta hai, usse khaane nahi badalne chahiye.
+Program har counter (do counters) ka ek object banata hai. Wo `show` ya `take` se mili list badal sakta hai, aur usse khane na badlein.
