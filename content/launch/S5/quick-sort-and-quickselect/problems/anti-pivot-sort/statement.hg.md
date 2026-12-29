@@ -1,12 +1,8 @@
-Board exams ke baad Kendriya Vidyalaya No. 2 ke exam cell ko answer sheets bundles me milti hain. Har sheet par ek sheet number hai. Mr. Iyer ko har bundle checkers ke paas jaane se pehle sheet number ke badhte kram me lagana hai.
+**`n` sheet numbers ko sort karke badhte order me print karo**, barabar wale bhi.
 
-Bundles random nahi hote. Ek hall ka bundle **pehle se sorted** aata hai. Ulta rakha gaya bundle **ulta** aata hai. Peeth se peeth mila kar baandhe gaye do halls **pehle badhte aur phir ghatte** aate hain. Re-check bundle ki har sheet par **ek hi number** hota hai, aur kuch bundles me sirf do ya teen alag numbers hote hain.
+Inputs random nahi hain: kuch **pehle se sorted**, **ulte**, **pehle badhte phir ghat-te**, sab par **same number**, ya sirf do teen alag numbers wale hain. Apna quick sort likho jo inhe jhel le:
 
-**Sheet numbers sort karo aur badhte kram me print karo.** Barabar numbers sab print hote hain.
+- `partition3(a, lo, hi, v)` (Python me `partition3(a, v)`, jo teen nayi lists lautaata hai; C me `partition3(a, lo, hi, v, &lt, &gt)`): `a[lo..hi]` ko `< v`, `== v` aur `> v` me baanto, aur batao barabar wala block kahan se kahan tak hai.
+- `quickSort3(a, lo, hi)` (Python me `quick_sort3(a)`, jo nayi sorted list lautaata hai; C me `quick_sort3`): pivot `v` range se **random** chuno, `partition3` se baanto, aur dono bahari hisse sort karo. Chhote hisse par recursion aur bade par loop chalao, taaki recursion uthli rahe.
 
-Ise apne quick sort se likho, aur use in bundles ko jhelne layak banao:
-
-- `partition3(a, lo, hi, v)` (Python me `partition3(a, v)`, jo teen nayi lists lautata hai; C me `partition3(a, lo, hi, v, &lt, &gt)`): `a[lo..hi]` ko `< v`, `== v` aur `> v` wale items me baanto, aur lautao ki barabar block kahan shuru aur kahan khatam hota hai.
-- `quickSort3(a, lo, hi)` (Python me `quick_sort3(a)`, jo nayi sorted list lautata hai; C me `quick_sort3`): range me se pivot `v` **random** chuno, `partition3` se baanto, aur dono bahar wale hisse sort karo. Chhote hisse me recurse karo aur bade par loop chalao, taaki recursion uthla rahe.
-
-Fixed pivot (pehla, aakhri ya beech ka item) ya two-way split wala quick sort in me se kuch bundles par time se bahar chala jaata hai. Tumhari language ka library sort bhi maana jaata hai, par is samasya ka maksad ye dekhna hai ki laaparwah quick sort kyun fail hota hai, aur aisa likhna jo fail na ho.
+Fix pivot (pehla, aakhri ya beech wala) ya do hisson wala quick sort kuch inputs par time out ho jaata hai. Language ka library sort bhi accept hota hai, par maqsad aisa quick sort likhna hai jo fail na ho.

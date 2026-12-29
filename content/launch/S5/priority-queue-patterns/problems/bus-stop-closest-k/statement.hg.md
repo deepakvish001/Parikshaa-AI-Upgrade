@@ -1,11 +1,7 @@
-Har subah ek school van Nagpur ke Sunrise Public School ke liye students uthaati hai. Saare `n` students ek lambi seedhi sadak par rehte hain. Student number `i` (roll number, 1 se `n` tak) sadak par point `h[i]` par rehta hai, school gate se metres me naapa hua: negative number matlab ghar gate ke west me hai, positive matlab east me.
+`n` students ek road par rehte hain. Student `i` (roll number, 1 se `n`) school gate se `h[i]` metre par rehta hai (negative matlab west). Van ek hi baar point `T` par rukti hai aur usme `k` seats hain. Wo **stop ke sabse paas** wale `k` students ko milti hain, distance `|h[i] - T|` se; barabari me **chhota roll number** jeetta hai.
 
-Aaj van sirf ek baar rukegi, point `T` par, aur usme `k` seats hain. Driver, Salim bhai, seats un `k` students ko dete hain jo **stop ke sabse paas** rehte hain. Student `i` ki doori `|h[i] - T|` hai.
+**`k` students ke roll numbers print karo, sabse paas wala pehle** (barabar distance: chhota roll number pehle).
 
-Agar do students ki doori barabar hai, to **chhote roll number** wale ko seat pehle milti hai.
+`closestK(h, T, k)` function likho (Python aur C me: `closest_k`) jo roll numbers isi order me lautaaye.
 
-**Jin `k` students ko seat milti hai unke roll numbers print karo, sabse paas wala pehle.** Barabar doori wale students badhte roll number me print hote hain.
-
-Function `closestK(h, T, k)` likho (Python aur C me: `closest_k`), jo `k` roll numbers isi kram me lautata hai.
-
-Points ek doosre se bahut door ho sakte hain, dono taraf `1500000000` metres tak, to doori `3000000000` tak pahunch sakti hai. Ye 32-bit `int` me fit nahi hoti: 64-bit number lo (C++ aur C me `long long`, Java me `long`).
+Points dono taraf `1500000000` metre tak ho sakte hain, isliye distance `3000000000` tak ja sakti hai, jo 32-bit `int` me nahi aata: 64-bit number use karo (C++ aur C me `long long`, Java me `long`).

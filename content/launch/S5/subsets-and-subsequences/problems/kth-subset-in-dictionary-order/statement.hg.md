@@ -1,6 +1,4 @@
-Hostel ke mess me `n` dishes hain, 1 se `n` tak numbered. Ek **thali** dishes ka koi bhi non-empty set hai. Mess manager Pandey ji ne har mumkin thali ek badi menu book me likhi hai, har line par ek, dish numbers ki badhti list ki tarah.
-
-Lines **dictionary order** me hain: do lists ko left se number-dar-number milao; jis pehli jagah wo alag hon, wahan chhota number pehle aata hai; agar ek list pehle khatam ho jaaye (wo doosri ki shuruaat hai), to wo pehle aati hai. `n = 3` ke liye book ye hai:
+1 se `n` tak ke numbers ke saare non-empty sets badhti lists me, ek line me ek, **dictionary order** me likhe hain (jo list doosri ki shuruaat hai wo pehle). `n = 3` ke liye:
 
 ```text
 line 1: 1
@@ -12,12 +10,12 @@ line 6: 2 3
 line 7: 3
 ```
 
-Book me `2^n - 1` lines hain. Tumhe `t` sawaal milte hain. **Har `n` aur `k` ke liye line `k` wali thali print karo.**
+`2^n - 1` lines hain. **`t` sawaal `n k` me se har ek ke liye line `k` wali list print karo.**
 
-Ek recursive function `kthList(lo, n, k, out)` likho (Python aur C me: `kth_list`) jo numbers `lo..n` se bani lists me `k`-vi list dhoondhe, book likhe bina:
+Recursive function `kthList(lo, n, k, out)` likho (Python aur C me: `kth_list`) jo bina likhe `lo..n` se bani `k`-th list dhoonde:
 
-- `j` se shuru hone wali lists hain akeli `[j]`, phir `j` ke baad `j+1..n` se bani koi bhi list, to wo `2^(n - j)` hain, ek ke baad ek;
-- lists ke poore blocks skip karo jab tak `k` kisi `j` ke block me na aa jaaye;
-- us block me akeli `[j]` pehle aati hai; warna jawab `j` hai aur phir `j+1..n` ki lists me list `k - 1`.
+- `j` se shuru lists `[j]`, phir `j` ke baad `j+1..n` ki koi list hain: kul `2^(n - j)`;
+- poore blocks skip karo jab tak `k` kisi `j` ke block me na aa jaaye;
+- wahan `[j]` pehle aata hai; warna `j` lo aur phir `j+1..n` ki list `k - 1`.
 
-`k` `2^60 - 1` jitna bada ho sakta hai. `k` aur block sizes ke liye 64-bit integers lo (C++ aur C me `long long`, Java me `long`, JavaScript me `BigInt`), aur 64-bit wala shift karo: `1LL << (n - j)`.
+`k` `2^60 - 1` tak ho sakta hai: `k` aur block sizes ke liye 64-bit integers use karo (C++ aur C me `long long`, Java me `long`, JavaScript me `BigInt`), aur 64-bit one ko shift karo: `1LL << (n - j)`.

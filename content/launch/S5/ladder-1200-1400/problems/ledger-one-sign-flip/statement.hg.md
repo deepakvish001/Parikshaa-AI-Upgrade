@@ -1,18 +1,12 @@
-Lalaji Chandni Chowk me apni kapde ki dukaan ka hisaab ek lambe ledger me rakhte hain. Season ka poora hisaab **ek line** me likha hai: numbers, `+` aur `-` ke nishaan, aur brackets. Ek bracket ek vyapari ki entries ko group karta hai, aur bracket ke aage ka `-` uske andar ka sab kuch ghata deta hai. Udaharan ke liye, `1-(2-(3-4))` ka matlab hai `1 - (2 - (3 - 4)) = 1 - 3 = -2`.
+Tumhe numbers, `+`, `-` aur brackets wali expression `s` di hai. **Zyada se zyada ek sign badlo, `+` ko `-` ya `-` ko `+`, aur expression ki sabse badi value print karo.**
 
-Unka munim maanta hai ki usne shayad **ek nishaan galat** copy kiya hai. Lalaji ummeed wale insaan hain. Wo jaanna chahte hain ki hisaab sabse accha kitna ho sakta hai:
+Kuch na badalna bhi allowed hai. Numbers aur brackets waise hi rehte hain. Bracket ke pehle `-` andar ki har cheez ghata deta hai: `1-(2-(3-4))` matlab `1 - (2 - (3 - 4)) = 1 - 3 = -2`. Yahan aakhri `-` badalne se `1-(2-(3+4)) = 1 - (2 - 7) = 6` milta hai, jo sabse achha hai.
 
-**Zyada se zyada ek nishaan badlo, `+` ko `-` ya `-` ko `+`, aur line ki sabse badi value print karo.**
+Line ke rules:
 
-Kuch na badalna bhi allowed hai. Sirf `+` aur `-` badle ja sakte hain; numbers aur brackets waise hi rehte hain.
+- sirf digits aur `+ - ( )`, koi space nahi;
+- number me 1 se 10 digits, aage zero nahi (par khud `0` allowed hai), aur zyada se zyada `10^9`;
+- har `+` ya `-` do hisson ke **beech** hota hai: shuru me ya `(` ke turant baad koi sign nahi;
+- brackets kabhi khaali nahi, aur har `(` ka `)` hota hai.
 
-Udaharan me, aakhri `-` badalne se `1-(2-(3+4)) = 1 - (2 - 7) = 6` milta hai, aur koi aur badlav isse behtar nahi, to jawab `6` hai.
-
-Line ke niyam:
-
-- Isme sirf digits aur characters `+ - ( )` hain, bina spaces ke.
-- Number me 1 se 10 digits hain, koi leading zero nahi (par `0` khud allowed hai), aur wo zyada se zyada `10^9` hai.
-- Har `+` ya `-` do hisson ke **beech** khada hai: line ke shuru me ya `(` ke turant baad koi nishaan nahi.
-- Brackets kabhi khaali nahi hote, aur har `(` ka apna `)` hai.
-
-Function `bestAfterOneFlip(s)` likho, jo wo sabse badi value lautata hai. Python aur C me naam `best_after_one_flip` hai. Line me `200000` characters aur `100000` nishaan ho sakte hain, isliye har badlav aazma kar poori line dobara nikalna bahut hi dheema hai. Brackets `100000` gehre tak ek ke andar ek ho sakte hain.
+`bestAfterOneFlip(s)` function likho (Python aur C me: `best_after_one_flip`) jo wo sabse badi value lautaaye. Line me `200000` characters aur `100000` signs ho sakte hain, isliye har badlaav try karke poori line dobara nikaalna bahut slow hai. Brackets `100000` gehre ho sakte hain.

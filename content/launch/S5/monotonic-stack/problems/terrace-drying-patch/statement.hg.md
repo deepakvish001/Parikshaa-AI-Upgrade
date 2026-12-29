@@ -1,8 +1,8 @@
-May me Kaveri hostel ki ladkiyan terrace par papad sukhaati hain. Terrace `n` rows aur `m` columns ki square tiles ka ek grid hai. Ek tile ya to **khaali** (`.`) hai ya **blocked** (`#`): paani ki tanki, pipe, tooti tile.
+Terrace `n` rows aur `m` columns ke tiles ki grid hai, har tile **free** (`.`) ya **blocked** (`#`). Chaadar tile lines par bana **rectangle** honi chahiye jo **sirf free tiles** dhake.
 
-Warden papad ke liye ek bada sooti kapda bichhaana chahti hai. Kapda ek **rectangle** hona chahiye jiske kinare tiles ki lines ke saath chalein, aur wo **sirf khaali tiles** dhak sakta hai.
+**Aise sabse bade rectangle ka area tiles me print karo** (har tile blocked ho to `0`).
 
-Jaise, neeche ke terrace par sabse bada kapda beech ki rows aur columns ka khaali tiles wala 3 x 3 block dhakta hai: 9 tiles.
+Is terrace me sabse badi chaadar 3 x 3 block dhakti hai: 9 tiles.
 
 ```text
 ..#..
@@ -11,6 +11,4 @@ Jaise, neeche ke terrace par sabse bada kapda beech ki rows aur columns ka khaal
 .....
 ```
 
-**Aise sabse bade rectangle ka area print karo, tiles ki ginti me.** Agar har tile blocked hai, to `0` print karo.
-
-Ek function `largestFreeRectangle(grid)` likho (Python me: `largest_free_rectangle`; C me helper `largest_in_histogram` jo ek row hal karta hai) jo area lautaye. Row-dar-row **column heights** banao aur har row ko **stack wale histogram** ki tarah hal karo: rectangles ek-ek karke aazmana `4 · 10^5` tiles ke terrace par bahut zyada slow hai.
+`largestFreeRectangle(grid)` function likho (Python me: `largest_free_rectangle`; C me, ek row solve karne wala helper `largest_in_histogram`) jo area lautaaye. Row by row **column heights** banao aur har row ko **stack wale histogram** ki tarah solve karo: `4 · 10^5` tiles par rectangles ek ek karke try karna bahut slow hai.

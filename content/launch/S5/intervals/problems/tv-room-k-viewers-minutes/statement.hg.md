@@ -1,10 +1,10 @@
-Bhopal ke ek hostel ke common room me ek TV hai. Match wali shaam `n` students dekhne aate hain. Student `i` minute `l` se minute `r` tak dekhta hai: wo minute `l` ke dauraan room me hai, aur jis pal minute `r` shuru hota hai, chala jaata hai. Agar ek student minute 10 par jaata hai aur doosra minute 10 par aata hai, to wo kabhi saath me room me nahi hote.
+Tumhe wo times diye hain jab `n` students ne ek room me TV dekha. Peak bheed nikaalo, aur kitne minute kam se kam `k` students wahan the.
 
-Warden Kulkarni sir ko bheed ki chinta hai. Har shaam ke liye wo do cheezein poochhte hain:
+Student `i` minute `l` se minute `r` tak dekhta hai: minute `l` ke dauraan room me hai aur jis pal minute `r` shuru hota hai, chala jaata hai. Ek student minute 10 par jaaye aur doosra minute 10 par aaye, to wo kabhi ek saath room me nahi hote.
 
-- **peak**: ek hi minute par room me students ki sabse badi ginti;
-- **crowded minutes**: kitne minute room me **kam se kam `k`** students the.
+- **peak**: ek hi minute me room me sabse zyada students;
+- **crowded minutes**: kitne minutes me **kam se kam `k`** students the.
 
-**Har shaam ke liye peak aur crowded minutes print karo.** Agar kisi minute me `k` ya zyada students nahi, to crowded minutes `0` hain.
+**Har shaam ke liye peak aur crowded minutes print karo** (kisi minute me `k` ya zyada students na hon to `0`).
 
-Function `crowdReport(views, k)` likho (Python aur C me: `crowd_report`) jo ek shaam ke liye dono numbers lautaye. Ek shaam me `5 · 10^4` students ho sakte hain, isliye time ke har tukde ke liye students ko ek-ek karke ginna bahut dheema hai.
+`crowdReport(views, k)` function likho (Python aur C me: `crowd_report`) jo ek shaam ke dono numbers lautaaye. Ek shaam me `5 · 10^4` students ho sakte hain, isliye time ke har tukde ke students ek ek karke ginna bahut slow hai.

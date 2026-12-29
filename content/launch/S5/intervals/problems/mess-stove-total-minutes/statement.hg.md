@@ -1,12 +1,11 @@
-Nagpur ke hostel mess me ek bada gas stove hai. Har din cooks apne kaam ek register me likhte hain: dal, chawal, sabzi, chai. Ek job do numbers `l` aur `r` hai. Iska matlab stove minute `l` se minute `r` tak jalta hai: minute `l` ke dauraan jalta hai, aur jis pal minute `r` shuru hota hai, job khatam. To 20 se 25 tak ka job `25 - 20 = 5` minute jalta hai.
+Tumhe ek din me ek gas stove par bane saare jobs diye hain. Stove kul kitne minute jala aur use kitni baar jalana pada, wo print karo.
 
-Do cooks ek hi time par stove use kar sakte hain; tab bhi wo ek hi baar jalta hai. Agar ek job minute 20 par khatam hota hai aur agla minute 20 par shuru hota hai, to flame kabhi band nahi hoti: ye ek burn hai, do nahi.
+Ek job do numbers `l` aur `r` hai: stove minute `l` se minute `r` tak jalta hai. Minute `l` ke dauraan jalta hai, aur jis pal minute `r` shuru hota hai, job khatam. Yaani 20 se 25 wala job `25 - 20 = 5` minute jalta hai.
 
-Mess manager Ramesh bhaiya ko har din ke register ke liye do numbers chahiye:
+Ek hi time par do jobs hon to bhi stove ek hi baar jalta hai. Ek job minute 20 par khatam ho aur agla minute 20 par shuru ho, to aag bujhti nahi: ye ek burn hai, do nahi.
 
-- stove kul kitne **minute** jala (**total minutes**);
-- **burns ki ginti**: stove kitni baar jalana pada. Ek burn time ka wo hissa hai jisme flame shuru se aakhir tak jalti rahi.
+**Burn** matlab time ka wo hissa jisme aag shuru se ant tak jalti rahi.
 
-**Har register ke liye total minutes aur burns ki ginti print karo.** Jobs kisi order me nahi hain, aur ek hi job do baar bhi likha ho sakta hai.
+**Har register ke liye kul minutes aur burns ki ginti print karo.** Jobs kisi order me nahi hain, aur ek hi job do baar likha ho sakta hai.
 
-Function `stoveReport(jobs)` likho (Python aur C me: `stove_report`) jo ek register ke liye dono numbers lautaye. Hamesha kam se kam ek job hota hai, isliye kam se kam ek burn hamesha hota hai.
+`stoveReport(jobs)` function likho (Python aur C me: `stove_report`) jo ek register ke dono numbers lautaaye. Kam se kam ek job hamesha hota hai, isliye kam se kam ek burn hamesha hota hai.

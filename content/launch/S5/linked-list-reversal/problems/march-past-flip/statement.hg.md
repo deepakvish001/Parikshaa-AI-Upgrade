@@ -1,11 +1,7 @@
-Shanti Niketan Vidyalaya ke sports day par Class 7 ke students march-past me ek line me chalte hain. `n` students hain, `1` se `n` tak numbered. Student `h` sabse aage chalta hai, aur har student `i` ke liye, `next[i]` wo student hai jo student `i` ke theek peeche chalta hai, ya `0` agar student `i` sabse aakhir me chalta hai. Student `i` ke haath me number `v[i]` wala placard hai.
+`n` students ek line me chalte hain, jo linked list hai. Student `i` ke placard par number `v[i]` hai. **Har line me positions `l` se `r` tak ke students ko ulta karo, aur aage se placard numbers print karo.** `l` se pehle aur `r` ke baad wale apni jagah rehte hain.
 
-March se theek pehle Kulkarni ma'am line ka ek hissa ulta karna chahti hain. Wo do **positions** bolti hain, `l` aur `r`, line ke aage se `1` se gini hui. Positions `l` se `r` tak ke students ko **ulte kram** me chalna hai. Position `l` se pehle aur position `r` ke baad wale sab apni jagah rakhte hain.
+Jaise `5 12 26 40 31 7`, `l = 2`, `r = 5` ke saath, `5 31 40 26 12 7` banta hai.
 
-Jaise, agar aage se placards `5 12 26 40 31 7` padhte hain, aur `l = 2`, `r = 5`, to nayi line `5 31 40 26 12 7` padhti hai.
+Students `1` se `n` numbered hain. Student `h` sabse pehle chalta hai, aur `next[i]` student `i` ke peechhe wala, ya `0` agar `i` aakhri hai. `l` aur `r` positions hain, `h` ko `1` gin kar, student numbers nahi: position `1` `h` hai, position `2` `next[h]`, aur aage isi tarah.
 
-Tumhe kai lines milti hain. **Har ek ke liye badlaav ke baad aage se placard numbers print karo.**
-
-Ek function `reverseBetween(nxt, n, head, l, r)` likho (Python aur C me: `reverse_between`) jo positions `l` se `r` tak **links badal kar** ulta kare, aur wo student lautaye jo ab sabse aage chalta hai. Array `nxt` me ek khaali slot hai, `nxt[n + 1]`, jise tum head ke aage ek **dummy** node ki tarah use kar sakte ho. Tum chaho to pointers ya references ke saath asli nodes bana sakte ho, ya arrays `v` aur `nxt` use kar sakte ho jaise input unhe deta hai, jahan `0` `nullptr` / `null` ka kaam karta hai.
-
-> **Note:** `l` aur `r` line me positions hain, student numbers nahi. Position `1` student `h` hai, position `2` `next[h]` hai, aur aise hi aage. Jab `l = 1`, sabse aage chalne wala student badal jaata hai.
+`reverseBetween(nxt, n, head, l, r)` function likho (Python aur C me: `reverse_between`) jo wo positions **links badal kar** ulti kare, aur ab pehle chalne wala student lautaaye (`l = 1` par wo badalta hai). `nxt` me ek spare slot `nxt[n + 1]` hai, jise head ke aage **dummy** node bana sakte ho. Chaho to asli nodes bana lo, ya `v` aur `nxt` hi use karo, jahan `0`, `nullptr` / `null` ka kaam karta hai.

@@ -1,7 +1,9 @@
-Diwali se pehle Jaipur ki ek gali ke parivaar apni gali metre 0 se metre `L` tak paint karwaana chahte hain. Kai painters society me offers lekar aaye. Painter `i` kehta hai: "Main `l` aur `r` ke beech ka koi bhi metre `c` rupaye prati metre me paint kar sakta hoon". Offer `[l, r)` ke metres dhakta hai: metre `l` andar, metre `r` nahi. To offer `0 6 5` 6 metres, 0, 1, 2, 3, 4 aur 5, ko 5 rupaye prati metre par dhakta hai.
+Ek lane metre 0 se metre `L` tak hai, aur painters ne uske hisson ke liye offers diye hain. `[0, L)` ka har metre paint karne ki sabse kam kul keemat nikaalo.
 
-Kitne bhi painters ek saath kaam kar sakte hain, aur har metre kisi bhi us painter ko diya ja sakta hai jiska offer use dhakta ho. Society ki secretary Mrs. Rathore har metre us sabse saste painter ko dengi jo use paint kar sake.
+Painter `i` ka offer: wo `l` aur `r` ke beech ka koi bhi metre `c` rupaye per metre me paint karega. Offer `[l, r)` cover karta hai: metre `l` andar hai, metre `r` nahi. Yaani offer `0 6 5` metres 0, 1, 2, 3, 4 aur 5, 5 rupaye har metre ke hisaab se cover karta hai.
 
-**Har gali ke liye `[0, L)` ka har metre paint karne ka sabse kam kul kharch print karo.** Agar koi metre kisi bhi offer se nahi dhaka, to gali poori nahi ho sakti: `-1` print karo.
+Kitne bhi painters ek saath kaam kar sakte hain. Har metre kisi bhi aise painter ko de sakte ho jiska offer use cover kare, isliye wo sabse saste ko jaata hai.
 
-Function `cheapestPaint(L, offers)` likho (Python aur C me: `cheapest_paint`) jo ek gali ke liye ye kharch lautaye. Kul kharch `10^6 · 10^4 = 10^10` tak ho sakta hai, jo 32-bit `int` me nahi aata: 64-bit numbers lo. Ek gali me `3 · 10^4` offers ho sakte hain, isliye gali ke har tukde ke liye har offer jaanchna bahut dheema hai.
+**Har lane ke liye sabse kam kul keemat print karo.** Koi metre kisi offer me na ho to `-1` print karo.
+
+`cheapestPaint(L, offers)` function likho (Python aur C me: `cheapest_paint`) jo ek lane ki ye keemat lautaaye. Total `10^6 · 10^4 = 10^10` tak ja sakta hai, jo 32-bit `int` me nahi aata: 64-bit numbers use karo. Ek lane me `3 · 10^4` offers ho sakte hain, isliye lane ke har tukde ke liye har offer check karna bahut slow hai.

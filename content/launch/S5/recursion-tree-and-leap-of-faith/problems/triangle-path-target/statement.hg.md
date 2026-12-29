@@ -1,6 +1,4 @@
-Hamare shehar ke ek purane mandir ki seedhiyon par ek mural hai: **numbers ka ek triangle**. Isme `r` rows hain. Row `1` me ek number hai, row `2` me do, aur row `i` me `i` numbers, har ek `0` se `9` tak ka ek digit.
-
-Ek yaatri ka **raasta** upar ke akele number se shuru hota hai. Ek row ke number se raasta agli row me uske do padosiyon me se ek par neeche utarta hai: **lower-left** ya **lower-right**. Ye tab tak chalta hai jab tak wo neeche wali row par na khada ho. Agar har row ke cells ko baayen se `0` se number karein, to cell `col` ke neeche ke do padosi agli row ke cell `col` aur cell `col + 1` hain.
+Digits (`0` se `9`) ke triangle me `r` rows hain; row `i` me `i` numbers. **Path** top se shuru hota hai aur har step me **lower-left** ya **lower-right** padosi par jaata hai, bottom row tak. Har row me cells `0` se numbered hain, to cell `col` ke neeche wale cells `col` aur `col + 1` hain.
 
 ```text
     3
@@ -8,10 +6,8 @@ Ek yaatri ka **raasta** upar ke akele number se shuru hota hai. Ek row ke number
   5 2 0
 ```
 
-Is triangle me 4 raaste hain: `3, 1, 5`, `3, 1, 2`, `3, 4, 2` aur `3, 4, 0`. Unke jod 9, 6, 9 aur 7 hain.
+Yahan 4 paths `3, 1, 5`, `3, 1, 2`, `3, 4, 2`, `3, 4, 0` hain, sums 9, 6, 9 aur 7.
 
-Tumhe `t` triangles milte hain, har ek ke saath ek target `S`. **Har triangle ke liye print karo ki kitne upar-se-neeche raaston ka jod theek `S` hai.** Do raaste alag hain agar wo kam se kam ek row me alag cell se guzarte hain, chahe unke jod ek jaise hon. Agar koi raasta `S` tak nahi judta, to `0` print karo.
+**`t` triangles me se har ek ke target `S` ke liye print karo ki kitne top se bottom paths ka jod theek `S` hai** (koi na ho to `0`). Kisi row me alag cell se guzarne wale paths alag hain, sum barabar ho tab bhi.
 
-Ek recursive function `ways(row, col, need)` likho jo lautaye ki cell `(row, col)` se neeche wali row tak kitne raaston ka jod theek `need` hai. Ek triangle ka jawab `ways(0, 0, S)` hai.
-
-`r` rows wale triangle me `2^(r−1)` raaste hain, yahan zyada se zyada `131072`, aur poore input me aise zyada se zyada `5` triangles hain. Is recursion se har raasta aazmana kaafi tez hai.
+Recursive function `ways(row, col, need)` likho jo lautaaye ki cell `(row, col)` se neeche ke kitne paths ka jod theek `need` hai. Jawab `ways(0, 0, S)` hai. Triangle me zyada se zyada `131072` paths (`2^(r−1)`) aur aise zyada se zyada `5` triangles, isliye har path try karna kaafi tez hai.

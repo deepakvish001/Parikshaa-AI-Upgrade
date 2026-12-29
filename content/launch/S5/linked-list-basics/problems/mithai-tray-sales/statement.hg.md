@@ -1,9 +1,7 @@
-Indore ki Sharma Sweets me mithai ke dibbe counter ki tray par ek row me khade hain. Har dibbe ka ek code hai. Grahak kabhi code nahi bolti. Wo kehti hai "baayein se teesra dibba dena", aur Sharma ji wo dibba nikaal kar uske daayein wale dibbon ko ek jagah baayein khiska dete hain, taaki row me khaali jagah na rahe.
+Dibbe ek row me hain, har ek ka code hai. Har sale left se position `p` batati hai, aur wo dibba nikal jaata hai; uske right wale ek jagah left khisak jaate hain. Positions **tray par abhi bache** dibbon ko `1` se ginti hain. **Har tray ke liye saari sales ke baad bache codes left se right print karo, ya kuch na bache to `EMPTY`.**
 
-Positions hamesha us pal tray par **bache hue** dibbon ko ginti hain, baayein se `1` se shuru. Tumhe row aur bikri kram se milti hain. **Har tray ke liye saari bikri ke baad bache dibbon ke codes baayein se daayein print karo. Agar koi dibba nahi bacha, to `EMPTY` print karo.**
+Row ko singly linked list rakho jiska head sabse left wala dibba ho. `deleteAt(head, p)` function likho (Python aur C me: `delete_at`) jo position `p` ka node hataaye aur **hataane ke baad list ka head lautaaye**. Sales ek ke baad ek lagao.
 
-Row ko ek singly linked list ki tarah rakho: head sabse baayein wala dibba hai. Ek function `deleteAt(head, p)` likho (Python aur C me: `delete_at`) jo position `p` ka node hataye aur **hatane ke baad list ka head lautaye**. Phir bikri ek ke baad ek lagao.
+Asli nodes bana sakte ho, ya arrays me rakho (array pool): node `i` input ka `i`-wa dibba hai, `nxt[i]` uska agla node, aur node `0`, `nullptr` / `null` ka kaam karta hai.
 
-Tum pointers ya references se asli nodes bana sakte ho, ya nodes ko arrays me rakh sakte ho (ek array pool): node `i` input ka `i`-va dibba hai, `nxt[i]` uska agla node, aur node `0` `nullptr` / `null` ka kaam karta hai.
-
-> **Note:** Position `1` bechna head ko hatata hai, isliye head badal jaata hai. Head ke aage rakha ek **dummy** node position `1` ko baaki har position jaisa bana deta hai.
+> **Note:** Position `1` bechne se head hat-ta hai, yaani head badalta hai. Head ke aage ek **dummy** node rakhne se position `1` baaki positions jaisi ho jaati hai.

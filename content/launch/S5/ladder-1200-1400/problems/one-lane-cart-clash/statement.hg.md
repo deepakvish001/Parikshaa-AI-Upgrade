@@ -1,11 +1,9 @@
-Muzaffarnagar ke paas, ganne ke kheton ke beech ki sadak itni patli hai ki ek hi gaadi aati hai. Ek pal par us par `n` gaadiyan hain, **pashchim** se **poorab** ek line me. Har gaadi ya to poorab jaa rahi hai ya pashchim, sab ek hi speed se, aur har ek par ganne ka load hai.
+Ek-lane sadak par `n` gaadiyan ek row me hain, **west** se **east** tak. Har ek same speed se east ya west chalti hai aur bojh le ja rahi hai.
 
-Jab poorab jaati ek gaadi aur pashchim jaati ek gaadi **milti** hain, to driver ruk kar behas karte hain. **Halke** load wali gaadi ko peeche hat kar khet me jaana padta hai aur wo hamesha ke liye sadak chhod deti hai; bhaari gaadi aage badhti hai. Agar dono load **barabar** hain, to dono khet me jaati hain.
+Input me gaadi ek non-zero integer hai: positive `x` matlab `x` bojh ke saath east, aur negative `-x` matlab `x` bojh ke saath west.
 
-Ek hi taraf jaati do gaadiyan kabhi nahi milti. Jo pashchim jaati gaadi kisi poorab jaati gaadi ke **pashchim** me hai, wo bhi use kabhi nahi milti: dono door jaati hain. Gaadiyan tab tak chalti rehti hain jab tak koi aur takkar mumkin na ho.
+Jab east wali aur west wali gaadi **milti** hain, to **halke** bojh wali hamesha ke liye sadak se hat jaati hai aur bhaari wali chalti rehti hai. Bojh **barabar** ho to dono hat jaati hain. Ek hi taraf chalne wali gaadiyan kabhi nahi milti. East wali gaadi se **west** me maujood west wali gaadi bhi usse kabhi nahi milti.
 
-**Ant me sadak par jo gaadiyan bachti hain unhe pashchim se poorab print karo.**
+**Jab aur koi takkar mumkin na ho, tab sadak par bachi gaadiyan west se east, usi signed form me print karo.** Pehle unki ginti `m` print karo; koi na bache to sirf `0`.
 
-Input me gaadi ek non-zero integer hai: positive number `x` poorab jaati gaadi hai jiska load `x` hai, aur negative number `-x` pashchim jaati gaadi hai jiska load `x` hai. Bachi gaadiyan isi roop me print karo. Agar koi gaadi nahi bachti, to sirf `0` print karo.
-
-Ek function `cartsLeft(carts)` likho (Python aur C me `carts_left`) jo bachi gaadiyan lautaye. 100000 tak gaadiyan ho sakti hain, isliye sadak ko shuru se takkar-dar-takkar dobara chalana bahut dheema hai jab ek bhaari gaadi hazaaron doosri gaadiyon ko hata deti hai.
+`cartsLeft(carts)` function likho (Python aur C me: `carts_left`) jo bachi gaadiyan lautaaye. 100000 gaadiyan ho sakti hain, isliye shuru se ek ek takkar dobara chalana bahut slow hai jab ek bhaari gaadi hazaaron ko hata de.

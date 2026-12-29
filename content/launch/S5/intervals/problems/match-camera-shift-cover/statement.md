@@ -1,10 +1,8 @@
-The inter-school cricket final in Raipur is shown live on the local cable channel. The match runs from minute `0` to minute `T`. At every moment in between, at least one camera must be filming.
+A match runs from minute `0` to minute `T`. Each student can film one fixed shift. Find the fewest students needed so that a camera is filming at every moment of the match.
 
-The school media club has `n` students who can hold a camera. Student `i` is free for one **shift** `[l, r)`: from minute `l` until minute `r`. At minute `r` the student leaves. A student who is picked films the whole shift.
+Student `i` is free for one **shift** `[l, r)`: from minute `l` until minute `r`, leaving at minute `r`. A picked student films the whole shift.
 
-If one shift ends at minute `r` and another starts at the same minute `r`, the handover is smooth: there is no moment without a camera. But if the next shift starts even 1 minute later, nobody films during that minute.
-
-A shift may end after minute `T`; that is fine. Several students may have the same shift.
+If one shift ends at minute `r` and another starts at the same minute `r`, there is no gap. If the next shift starts even 1 minute later, nobody films during that minute. A shift may end after minute `T`. Several students may have the same shift.
 
 **For each match, print the fewest students that must be picked so that every moment from minute `0` to minute `T` has a camera. If no choice of students can do it, print `-1`.**
 
