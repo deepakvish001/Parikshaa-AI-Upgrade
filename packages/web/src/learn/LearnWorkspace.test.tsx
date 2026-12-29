@@ -211,6 +211,28 @@ describe("the problem workspace", () => {
     expect(api.calls.filter((c) => c.path.endsWith("/run"))[1]?.body).toEqual({ language: "python", source: "print(-1)\n", input: "2\n1 1\n2" });
   });
 
+  it("offers questions on accepted code where the site has them, and nowhere else", async () => {
+    api.routes["POST /practice/demo/problems/pair-sum/submit"] = () => ({ body: { ...submitted, status: "passed", passed: 3, cases: submitted.cases.map((c) => ({ ...c, status: "passed" })) } });
+    api.routes["GET /practice/demo/proof/problems/pair-sum"] = () => ({ body: { status: "solved", ask: "verify", wait: null, retryAt: null, check: null } });
+    const waiting = { id: "c-9", kind: "verify", state: "waiting", problem: { slug: "pair-sum", title: PAIR.title }, count: 0, minutes: 3, questions: [], code: null, endsAt: null, now: new Date().toISOString(), result: null };
+    api.routes["POST /practice/demo/proof/problems/pair-sum"] = () => ({ body: waiting });
+    api.routes["GET /practice/demo/proof/checks/c-9"] = () => ({ body: waiting });
+    await workspace();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.passed))).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Verified" })).toBeNull();
+    expect(api.calls.some((c) => c.path.includes("/proof"))).toBe(false);
+    cleanup();
+    renderLearn(undefined, { features: ["verified"] });
+    await screen.findByRole("heading", { level: 1, name: PAIR.title });
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    const card = await screen.findByRole("region", { name: "Verified" });
+    expect(card).toHaveTextContent("Make this solve Verified");
+    await userEvent.click(within(card).getByRole("button", { name: "Start" }));
+    expect(await screen.findByText("Your questions are being made.")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/practice/demo/pramaan/check/c-9");
+  });
+
   it("says a compile error on Run, with the compiler's words", async () => {
     api.routes["POST /practice/demo/problems/pair-sum/run"] = () => ({ body: { compiled: false, compileOutput: "line 1: expected ';'" } });
     await workspace();

@@ -57,6 +57,8 @@ const DAY_MS = 86_400_000;
 const CONTESTS_LOOK_MS = 3 * DAY_MS;
 /** What the score's page offers to have Verified next. */
 const NEXT_MAX = 5;
+/** Out of this many of the latest solves: quizzes and other languages are among them. */
+const NEXT_LOOK = 60;
 const GRAPH_MAX = 400;
 
 type CheckView = ProofCheckView<ShownCodeQuestion>;
@@ -324,9 +326,12 @@ export class LearnProof implements LaneService {
   async page(site: PracticeSite, learner: Learner): Promise<ProofPage> {
     const { orgId } = site;
     await this.store.settleContests(orgId, learner.id, this.#at());
-    const [read, progress, briefs] = await Promise.all([this.#read(learner), this.#practice.progress(practiceLearner(orgId, learner.id)), this.#practice.problemBriefs(practiceLearner(orgId, null))]);
-    const byId = new Map(briefs.map((b) => [b.id, b]));
+    const [read, progress] = await Promise.all([this.#read(learner), this.#practice.progress(practiceLearner(orgId, learner.id))]);
     const done = new Set(read.verified.map((s) => s.problemId));
+    const lately = progress.solved.map((s) => s.problemId).filter((id) => !done.has(id)).reverse().slice(0, NEXT_LOOK);
+    // Only the problems named here: a site has thousands.
+    const named = [...read.verified.filter((s) => s.recheckAt !== null).map((s) => s.problemId), ...lately];
+    const byId = new Map((await this.#practice.problemBriefsByIds(practiceLearner(orgId, null), named)).map((b) => [b.id, b]));
     const now = this.#base.now();
     return {
       proof: read.proof,
@@ -349,11 +354,10 @@ export class LearnProof implements LaneService {
           return s.recheckAt === null || b === undefined ? [] : [{ slug: b.slug, title: b.title, dueAt: s.recheckAt, due: Date.parse(s.recheckAt) <= now }];
         })
         .sort((a, b) => (a.dueAt < b.dueAt ? -1 : 1)),
-      next: [...progress.solved]
-        .reverse()
-        .flatMap((s) => {
-          const b = byId.get(s.problemId);
-          return b === undefined || done.has(b.id) || b.kind !== "code" || !b.languages.some((l) => (CODE_QUESTION_LANGUAGES as readonly string[]).includes(l)) ? [] : [{ slug: b.slug, title: b.title, level: b.difficulty }];
+      next: lately
+        .flatMap((id) => {
+          const b = byId.get(id);
+          return b === undefined || b.kind !== "code" || !b.languages.some((l) => (CODE_QUESTION_LANGUAGES as readonly string[]).includes(l)) ? [] : [{ slug: b.slug, title: b.title, level: b.difficulty }];
         })
         .slice(0, NEXT_MAX),
       companies: read.companies,

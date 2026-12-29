@@ -7,6 +7,14 @@ import type { CodeQuestionLanguage } from "@parikshaa/core";
  * does not build or run as it did is thrown away by the engine.
  */
 
+/**
+ * Code nobody follows by hand in a few minutes: nothing is asked of it, and nothing here reads it. It also bounds the work
+ * done on a learner's text in the API's own process.
+ */
+export const tooLong = (source: string): boolean => source.length > 12_000 || source.split("\n").length > 400;
+/** Names of one loop looked up, at most. */
+const MAX_NAMES = 8;
+
 /** The code with its strings and comments blanked, each character in its place, so what is found is code. */
 export function maskCode(source: string, language: CodeQuestionLanguage): string {
   const out = source.split("");
@@ -150,6 +158,7 @@ export function loopsOf(source: string, language: Exclude<CodeQuestionLanguage, 
     const loop = masked.slice(at, end + 1);
     const visible = visibleBefore(masked, at);
     const variables = assigned(loop)
+      .slice(0, MAX_NAMES)
       .filter((name) => !name.startsWith("pkq") && !declares(loop, name, language, false) && declares(visible, name, language, language === "java"))
       .slice(0, MAX_VARIABLES);
     if (variables.length > 0) found.push({ line: lineOf(source, at), end: end + 1, variables });

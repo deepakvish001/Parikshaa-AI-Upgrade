@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { runnable, type CodeQuestion } from "@parikshaa/core";
 import { execute, RunnerUnavailable, type RunRequest, type SandboxOptions } from "@parikshaa/runner";
 import { inputsLike } from "./code-inputs.js";
-import { changesOf, loopsOf, maskCode, probed, saidValues } from "./code-probe.js";
+import { changesOf, loopsOf, maskCode, probed, saidValues, tooLong } from "./code-probe.js";
 import { answerRight, canAskAbout, CodeQuestions, QUESTION_BUDGET, shownQuestion, type MadeCodeQuestion } from "./code-questions.js";
 
 /** The question engine on the real runner (its sandbox has tests of its own, packages/runner): every answer it gives is what the code itself gives. */
@@ -16,7 +16,7 @@ beforeAll(async () => {
 });
 const run = (request: RunRequest) => execute(request, options);
 
-const code = (over: Partial<CodeQuestion>): CodeQuestion => ({ id: "q", kind: "code", prompt: "", maxScore: 1, language: "python", languages: ["python", "cpp", "java", "javascript"], ...over }) as CodeQuestion;
+const code = (over: Partial<CodeQuestion>): CodeQuestion => ({ id: "q", kind: "code", prompt: "", maxScore: 1, language: "python", languages: ["python", "cpp", "java", "javascript"], ...over }) as unknown as CodeQuestion;
 const tests = (...inputs: readonly string[]) => inputs.map((input, i) => ({ id: `t${i}`, input, expected: "", hidden: false, weight: 1 }));
 const HIDDEN = { id: "h", input: "7\n91 82 73 64 55 46 37\n", expected: "1", hidden: true, weight: 1 };
 
@@ -248,6 +248,21 @@ describe("reading code", () => {
   it("reads what a run said strictly: a loop that ended twice says nothing", () => {
     expect(saidValues("\nM4:s=12\nnoise\nM9:t=1\n\nM9:t=2\nM5:x=<b>\nM6:y=-3\n", "M")).toEqual([{ line: 4, name: "s", value: "12" }, { line: 6, name: "y", value: "-3" }]);
     expect(probed("int main() { return 0; }", "cpp", "M")).toBeNull();
+  });
+
+  it("takes a short while for the worst text there may be, and does not read a longer one", async () => {
+    const full = (piece: string) => piece.repeat(Math.floor(11_900 / piece.length));
+    const worst = [full(",int "), full("for(;;){a=1;}"), full("for(;a;){"), full("{(["), full('"'), full("a < b "), full("int a,"), `int main(){int a=0;${full("int b,")};for(;;){${Array.from({ length: 40 }, (_, i) => `v${i}=1;`).join("")}}}`.slice(0, 12_000), full("/*"), full("x += 1\n").slice(0, 2_700)];
+    for (const source of worst)
+      for (const language of ["cpp", "java", "javascript"] as const) {
+        expect(tooLong(source)).toBe(false);
+        const start = performance.now();
+        probed(source, language, "M");
+        changesOf(source, language);
+        expect(performance.now() - start, `${language}: ${source.slice(0, 20)}`).toBeLessThan(1_000);
+      }
+    const never = new CodeQuestions({ run: () => Promise.reject(new Error("asked")) });
+    expect(await never.make({ question: KADANE, language: "cpp", source: "int a;\n".repeat(500), count: 3, seed: "x" })).toEqual([]);
   });
 
   it("changes one place of one line, never what reads the input", () => {

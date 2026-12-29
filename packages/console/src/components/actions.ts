@@ -201,6 +201,10 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.post_replied": "replied to a post as the site's team",
   "learn.learner_muted": "muted a learner",
   "learn.learner_unmuted": "let a muted learner post again",
+  "learn.proof_appeal_upheld": "agreed with an appeal of a Pramaan Score",
+  "learn.proof_appeal_declined": "answered an appeal of a Pramaan Score",
+  "learn.proof_on": "turned Verified solves and the Pramaan Score on",
+  "learn.proof_off": "turned Verified solves and the Pramaan Score off",
   // ---- Lane C ----
   "learn.planner_saved": "changed the plan templates",
   // ---- Lane D ----
