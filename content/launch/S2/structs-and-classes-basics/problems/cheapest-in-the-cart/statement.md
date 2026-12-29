@@ -1,8 +1,4 @@
-Two days before Diwali, Neha fills her online shopping cart with things for the house. Each item in the cart is a **name** and a **price** in rupees. Some items cost a few rupees; a big appliance can cost a lot, up to `10^9`.
-
-The app has a "cheapest first" badge, and Neha wants to check it.
-
-You get the `n` items of the cart. Each item is one record with two fields: a name and a price.
+You get the `n` items of a shopping cart. Each item is one record with two fields: a **name** and a **price** in rupees, up to `10^9`.
 
 **Print the name and the price of the cheapest item.**
 

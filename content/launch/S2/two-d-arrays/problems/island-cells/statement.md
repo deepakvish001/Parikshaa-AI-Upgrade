@@ -1,6 +1,4 @@
-Ravi's school project is about **Chilika lake**. A drone took a photo of one part of the lake, and his teacher turned it into a map with `n` rows and `m` columns. Each cell is `#` for land or `.` for water.
-
-Ravi wants two numbers for his chart.
+You get a map with `n` rows and `m` columns. Each cell is `#` for land or `.` for water. There are two kinds of land cell:
 
 1. A **lone** land cell is a `#` that has no `#` next to it. "Next to" means the **4 side neighbours**: up, down, left and right. Diagonal cells do not count. A neighbour outside the map does not exist, so it is not land.
 2. A land cell is on the **border** when it is in the first row, the last row, the first column or the last column of the map.

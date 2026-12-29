@@ -1,6 +1,4 @@
-Ek family wedding me photographer ek khaas photo chahta hai: family ka **sabse bada** insaan beech me, aur **sabse chhota** unki god me. Uske paas aane walon ki list hai, jis kram me wo pahunche: har insaan ka ek **naam** aur ek **age**.
-
-Tumhe `n` log milte hain. Har insaan ek record hai jisme do fields hain: naam aur age.
+Tumhe aane ke order me `n` log milte hain. Har insaan ek record hai jisme do fields hain: **naam** aur **umar**.
 
 **Pehli line par sabse badi umar wale ka naam, aur doosri line par sabse chhoti umar wale ka naam print karo.**
 
