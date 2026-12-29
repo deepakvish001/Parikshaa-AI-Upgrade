@@ -1,12 +1,14 @@
-Rider cab app ke helper ko kiraye, khoye bag, refund wagairah ke baare mein likhte hain. Har tarah ka sawaal ek **slice** hai, number 0 se. Chhota model sasta hai, bada mehnga hai aur zyadatar behtar. Har slice $g$ ko ek **line** milti hai, aur us slice ka sawaal aise chalta hai:
+Sawaal slices (types) mein aate hain, 0 se numbered. Pehle sasta chhota model jawab deta hai, aur mehenga bada model sirf zaroorat par. Har slice ki confidence line chuno taaki total kharch sabse kam ho aur accuracy target par rahe.
 
-- Chhota model jawab deta hai aur batata hai ki wo kitna pakka hai, `conf`, 0 se 1 tak. Iska kharch `small[g]` hai.
-- `conf` line ke **barabar ya zyada** ho to uska jawab liya jaata hai. Warna bade model se bhi poocha jaata hai, `big[g]` aur dekar, aur bade model ka jawab liya jaata hai.
+**`cheapest_cascade(small, big, slice_of, conf, small_ok, big_ok, target)` likho.** Har sawaal ke liye pata hai: uski slice `slice_of`, chhote model ka confidence `conf` (0 se 1), aur har model sahi tha ya nahi (`small_ok`, `big_ok`, 1 ya 0).
 
-Slice ki line usi ke sawaalon ki `conf` values mein se ek hai, ya `2.0`. Line `2.0` ho to chhota model **chhod** diya jaata hai: slice ka har sawaal seedha bade model ko jaata hai aur sirf `big[g]` lagta hai. Jis slice mein koi sawaal nahi uski line `2.0` hai aur kharch zero.
+Slice $g$ aur uski line ke liye:
 
-Ek test din se tumhe har sawaal ka slice, `conf`, aur dono models ka jawab sahi tha ya nahi (`small_ok`, `big_ok`, 1 ya 0) pata hai.
+- Chhota model jawab deta hai, kharch `small[g]`.
+- `conf` line se **kam na ho** to wahi jawab lo. Warna `big[g]` aur dekar bade model se bhi poochho aur uska jawab lo.
 
-App ka vaada hai ki **saare sawaal milakar** kam se kam `target` percent ko sahi jawab mile: right $\cdot\, 100 \ge$ `target` $\cdot\, n$. Ek slice kamzor ho sakta hai agar baaki use sambhal lein.
+Line us slice ke apne sawaalon ki `conf` values mein se ek hoti hai, ya `2.0`. `2.0` par chhota model **skip** hota hai: har sawaal seedha bade model par jaata hai aur sirf `big[g]` lagta hai. Bina sawaal wali slice ki line `2.0` hai aur kharch kuch nahi.
 
-**`cheapest_cascade(small, big, slice_of, conf, small_ok, big_ok, target)` likho.** Vaada nibhane wali sabse sasti lines ke liye `(cost, right, lines)` return karo, ya `None` agar koi chunaav vaada nahi nibhata. Kai ka kharch barabar ho to **sabse zyada sahi jawab** wala lo; phir bhi kai hon to lines ki lists slice 0 se milao aur pehle farq par chhoti line wala lo.
+**Saare sawaalon ko milakar** kam se kam `target` percent sahi hone chahiye: right $\cdot\, 100 \ge$ `target` $\cdot\, n$. Koi ek slice kamzor ho sakti hai agar baaki bharpai kar dein.
+
+Aisa karne wale sabse saste choice ka **`(cost, right, lines)` return karo**, koi na ho to `None`. Kharch barabar ho to **sabse zyada sahi jawab** wala lo; phir bhi tie ho to line lists ko slice 0 se compare karo aur pehle farak par chhoti line lo.

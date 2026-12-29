@@ -1,14 +1,14 @@
-Ek chhota robot colony mein parcel pahunchata hai. Har trip mein wo `k` roads mein se ek leta hai, aur trip se points milte hain: tez trip par zyada, dheemi par kam. Har road ke liye wo ek **estimate** rakhta hai, aur saare 0 se shuru hote hain.
+Ek robot seekhta hai ki `k` sadkon mein se kaun si sabse zyada points deti hai. Shuru mein usne achha chuna, par khudai se uski favourite sadak slow hone ke baad bhi wo wahin jaata raha, jabki usne ek saaf behtar sadak try kar li thi.
 
-Trip `t` par use is plan par chalna chahiye:
+**Bug dhundho aur `drive(points, coins, spare, eps, alpha)` theek karo.** `points` mein har trip ki ek row aur har sadak ka ek column hai; sirf li gayi sadak ke points dikhte hain. Saare estimates 0 se shuru.
 
-- Agar `coins[t] < eps` hai, to wo road `spare[t]` aazmata hai. Warna sabse bade estimate wali road leta hai. Sabse bade se `1e-9` ke andar wale estimates barabar maane jaate hain, aur sabse chhota road number jeetta hai. Bana hua function `first_best` yahi karta hai.
-- **Har** trip ke baad us road ka estimate abhi mile points `x` ki taraf khisakta hai:
+Trip `t` par:
+
+- `coins[t] < eps` ho to sadak `spare[t]` try karo. Warna sabse bade estimate wali sadak lo. Sabse bade se `1e-9` ke andar wale estimates barabar; chhota road number jeetta hai. Ready function `first_best` yahi karta hai.
+- **Har** trip ke baad li gayi sadak ka estimate abhi mile points `x` ki taraf khiskao:
 
 $$Q \leftarrow Q + s \cdot (x - Q)$$
 
-- Sabse nayi trip ka hissa `s` tab tak $1/N$ hai jab tak wo kam se kam `alpha` ho, jahan $N$ is road ki trips ginta hai, ye wali milakar. Uske baad `s` hamesha `alpha` rehta hai.
+- Share `s`, $1/N$ hai jab tak wo kam se kam `alpha` hai, jahan $N$ is sadak ki trips hain, ye wali milakar. Uske baad `s`, `alpha` par hi rehta hai.
 
-**Logon ne kya dekha.** Pehle kuch hafte robot ne achhi roads chuni. Phir uski pasandeeda road par khudai shuru hui. Wahan ki trips dheemi ho gayi, doosri road saaf behtar thi, aur robot us road ko aazma bhi chuka tha. Phir bhi wo baar baar khudi hui road par hi lautta raha.
-
-**Bug dhoondo aur `drive(points, coins, spare, eps, alpha)` ko theek karo.** `points` mein har trip ki ek row aur har road ka ek column hai; sirf li hui road ke points dikhte hain. Li gayi roads ki list aur kamaye hue points ka sum return karo. Inputs ko mat badalna. Starter mein kharab program hai: wo chalta hai, par plan par nahi chalta.
+**Li gayi sadkon ki list aur kamaye points ka jod return karo.** Inputs ko mat badalna.
