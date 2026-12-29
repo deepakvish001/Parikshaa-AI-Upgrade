@@ -406,7 +406,12 @@ export class LiveVideoService {
     const i = await this.#panel(actor, interviewId);
     const going = await this.#o.store.going(actor.orgId, i.id);
     if (going !== null) {
-      await this.#stop(actor.orgId, going);
+      try {
+        await this.#stop(actor.orgId, going);
+      } catch (error) {
+        this.#o.warn?.(`live video: recording ${going.id} did not stop (${kindOf(error)})`);
+        throw new HireRefused("unavailable", "The recording did not stop: try again. Leaving the room ends it too, once everyone has left.", ["provider_down"]);
+      }
       await this.#o.recordAudit(actor, "hire.recording_stopped", i.hireApplication!, { interviewId: i.id, recordingId: going.id });
     }
     return this.#view(actor.orgId, i, "panel");
@@ -638,9 +643,9 @@ export class LiveVideoService {
       }
       const { state } = await provider.recording(r.job);
       if (state === "going") {
-        // Nobody ended it: it does not go on after the room's hours.
+        // Nobody ended it, or the provider did not hear: it does not go on after the interview, nor the room's hours.
         const i = await this.#o.interviews.get(orgId, r.interviewId);
-        if (i === null || now >= this.#hours(i, "panel").closesAt) {
+        if (i === null || i.status !== "scheduled" || now >= this.#hours(i, "panel").closesAt) {
           await provider.stopRecording(r.job);
           await provider.closeRoom(this.room(orgId, r.interviewId));
         }

@@ -409,6 +409,25 @@ describe("recording an interview", () => {
     expect((await call(staff["owner"]!, "GET", `/hire/applications/${b.id}/recordings`)).json().recordings[0].status).toBe("ready");
   });
 
+  it("ends after the interview even when the provider was away as it ended, and says so to who tries to stop it", async () => {
+    const b = await booked();
+    clock = AT;
+    await allow(b);
+    await say(b, true);
+    await panel(b, "POST", "recording");
+    provider.down = true;
+    const stop = await panel(b, "DELETE", "recording");
+    expect([stop.statusCode, stop.json().problems]).toEqual([503, ["provider_down"]]);
+    expect((await call(staff["reviewer"]!, "POST", `/interviews/${b.interviewId}/scorecard`, { criteria: [{ name: "Go", score: 4 }], recommendation: "yes" })).json().status).toBe("done");
+    expect(provider.jobs.get("fake-1")!.state).toBe("going");
+    provider.down = false;
+    await wiring.liveVideo.tick();
+    expect(provider.jobs.get("fake-1")!.state).toBe("ended");
+    expect(provider.rooms.size).toBe(0);
+    await wiring.liveVideo.tick();
+    expect((await call(staff["owner"]!, "GET", `/hire/applications/${b.id}/recordings`)).json().recordings[0].status).toBe("ready");
+  });
+
   it("is stopped and deleted when the candidate takes their yes back, during the interview or after", async () => {
     const b = await booked();
     clock = AT;
