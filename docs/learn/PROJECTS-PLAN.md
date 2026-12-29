@@ -132,6 +132,7 @@ Naya sandbox nahi. `packages/webjudge/src/server` wahi, teen jod:
 | SQLite | Naya package nahi: Node me `node:sqlite`, Python me `sqlite3`. ✅ gVisor me dono: ek saath 10 request me ek hi row, restart ke baad bhi. Alag `sql` check **nahi** banaya: request se jaancho, taaki table ka naam learner ka apna rahe | Chhota |
 
 **Naapa (29 Dec, gVisor, ek CPU, Seat Hold ke 13 check):** ek Submit Node me 5.0–5.4 s, Python me 5.2–6.7 s. Reference 3 me se 3 baar 100, shuru ka code 0, chhe galat hal 70, 75, 75, 85, 85, 0.
+Baaki paanch pilot project (29 Dec, ek CPU): Node 4.4–7.6 s, Python 4.6–8.8 s; sabse dheema Desk Agent (14 check).
 Samay wale niyam me intezaar nahi: band `server` file ki ghadi ko checks `POST /clock` se badhate hain, isliye dheemi machine par bhi sahi jawab fail nahi hota.
 
 ### 5b. Load, seedhi baat
@@ -254,7 +255,7 @@ Owner ka purana faisla (24 Oct) yahan bhi: lab me **sasta model**, mehnga sirf a
 
 Bhasha: pehle Node aur Python dono me. L = level (E/M/H), min = samay.
 
-**P3 pilot: pehle 6** (har kism ka ek, taaki dhaancha pakka ho)
+**P3 pilot: pehle 6** (har kism ka ek, taaki dhaancha pakka ho). **✅ Chhe ke chhe likhe gaye (29 Dec): [content/projects](../../content/projects).** Staging par import aur switch owner ki alag haan par.
 
 | # | Project | Kism | L, min | Kya bante/theek karte ho | Checks kya pakadte hain |
 |---|---|---|---|---|---|
@@ -285,7 +286,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 | **P0 Mock** (bana, owner ki haan baaki) | mock-v7 me 7 screen: list, page, start dialog, tour, workspace, result, Sahayak panel; ek project (Seat Hold) sach me click hota hua | Light, dark, phone; **owner ki haan** | Owner dekhe |
 | **P1 Neev** ✅ 29 Dec | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
 | **P2 Product** ✅ 29 Dec (switch band) | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
-| **P3 Pilot** | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
+| **P3 Pilot** 🟡 content bana 29 Dec, staging baaki | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
 | **P4 Content** | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
 | **P5 Sahayak agent** | §7; "AI ke saath timed round" (AE5 ka baaki) isi se poora | Eval paas, kharcha naapa, had chalti hui | AI key, budget, paid plan ka faisla |
 | **P6 Bhashaein aur jod** | Java, Go, C++; study plan me project; Classes me assign; Hire me take-home | Har bhasha ka gate hara | P4 |

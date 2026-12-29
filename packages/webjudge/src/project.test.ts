@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, it } from "vitest";
 import { projectLanguagesOf } from "@parikshaa/core";
 import { webJudge } from "./judge.js";
 import { readProject, tryProject } from "./project.js";
@@ -22,15 +22,18 @@ beforeAll(async () => void (workRoot = await mkdtemp(join(tmpdir(), "project-"))
 afterAll(() => rm(workRoot, { recursive: true, force: true }));
 const judge = webJudge(() => "/none", () => localStage(workRoot));
 
-describe.each(kits.flatMap((kit) => projectLanguagesOf(kit).map((language) => ({ kit, language, slug: kit.slug }))))("$slug in $language", ({ kit, language }) => {
-  it.skipIf(language === "python" && spawnSync("python3", ["--version"]).status !== 0)("gives the points it says", async () => {
-    const got: string[] = [];
-    let runs = 0;
-    for await (const t of tryProject(kit, language, (request) => judge(request, { workRoot, slot: null }))) {
-      runs++;
-      got.push(...t.problems.map((p) => `${t.name}: ${p}`));
-    }
-    expect(got).toEqual([]);
-    expect(runs).toBe(4 + kit.wrong.length);
-  }, 120_000);
+// A project's two languages side by side: they share nothing, and most of a check is waiting for the program to start.
+describe.each(kits.map((kit) => ({ kit, slug: kit.slug })))("$slug", ({ kit }) => {
+  for (const language of projectLanguagesOf(kit)) {
+    it.concurrent.skipIf(language === "python" && spawnSync("python3", ["--version"]).status !== 0)(`gives the points it says in ${language}`, async ({ expect }) => {
+      const got: string[] = [];
+      let runs = 0;
+      for await (const t of tryProject(kit, language, (request) => judge(request, { workRoot, slot: null }))) {
+        runs++;
+        got.push(...t.problems.map((p) => `${t.name}: ${p}`));
+      }
+      expect(got).toEqual([]);
+      expect(runs).toBe(4 + kit.wrong.length);
+    }, 120_000);
+  }
 });

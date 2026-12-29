@@ -1,6 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
+import { cp, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, decodeRun, type OrgId, type ProjectList, type ProjectPage, type ProjectRunView } from "@parikshaa/core";
@@ -89,8 +92,11 @@ beforeAll(async () => {
     learnerId[name] = made.learner.id;
   }
   const uploads = new ContentUploads({ store: new ContentStore(sql), practice: new PracticeStore(sql), prep: new PrepStore(sql), run: runner.run.bind(runner) });
-  const folder = fileURLToPath(new URL("../../../content/projects", import.meta.url));
+  // Seat Hold alone, in a bundle of its own: the projects written after it change nothing here.
+  const folder = await mkdtemp(join(tmpdir(), "projects-"));
+  for (const part of ["manifest.json", "seat-hold"]) await cp(fileURLToPath(new URL(`../../../content/projects/${part}`, import.meta.url)), join(folder, part), { recursive: true });
   const report = await importStages({ uploads, actor: { orgId: org, id: "import", name: "Import" }, folders: [folder], publish: true, gates: "produce", wait: { ms: 0, tries: 2 }, sleep: async () => undefined });
+  await rm(folder, { recursive: true });
   expect(report, JSON.stringify(report)).toMatchObject({ ok: true, stages: [{ published: 1 }] });
   await turn(true);
 }, 90_000);

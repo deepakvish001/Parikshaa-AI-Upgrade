@@ -38,13 +38,14 @@ content/projects/<slug without prj->/item.json
 ## What makes a good one
 
 - **Few files, one to change.** The server around it is finished and `read_only`. The starter runs, answers something, and gets under 40 points.
-- **Time never waits.** A rule about minutes gets a clock from the server, moved by a request of the checks (`POST /clock`), as in Seat Hold. No `wait` for it: a slow judge would fail a right answer.
+- **Time never waits.** A rule about minutes gets a clock from the server, moved by a request of the checks (`POST /clock`), as in Seat Hold. No `wait` for it: a slow judge would fail a right answer. Where an answer says **how long** (Tatkal Rush Limiter), the clock stands still until the checks move it: then the number is exact.
 - **A race must show every time.** What is slow in life (the disk) is slow here by a fixed 20 ms, between the look and the change of a naive answer. Then `together` catches it each time.
 - **In Python** each request has a thread: give the server `ThreadingHTTPServer` with `request_queue_size = 64`. The judge has Python 3.11: nothing newer.
 - **Memory** is 192 MB, a request 5 s, the whole Submit under 20 s on the judge (Seat Hold takes 6).
 - **SQLite** is in both (`node:sqlite`, `sqlite3`); a file in the project's folder outlives a `restart`. Ask it by requests, never by a query.
-- `fix`: every bug is a group or a check of its own, and what worked must still work.
-- `ai`: the model is a program of ours with fixed answers. No key, no network.
+- `fix`: every bug is a group or a check of its own, and what worked must still work: a group of 20 points that the starter already has. The README gives complaints, never the cause. Whole ones: `canteen-wallet`, `who-can-see-my-marks`.
+- `ai`: the model is a program of ours with fixed answers. No key, no network. It refuses a conversation that a real one would refuse. Whole one: `desk-agent`.
+- A group's checks use only what the group is about: a wrong answer that loses a group by accident hides what the learner got wrong.
 
 ## To check one
 
