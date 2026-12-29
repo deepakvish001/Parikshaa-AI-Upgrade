@@ -21,7 +21,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const HOME = join(process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "parikshaa-content-queue");
+const HOME = join(homedir(), ".cache", "parikshaa-content-queue");
 const PLACES = 3;
 
 const files = (dir) => readdirSync(dir).sort().flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : [join(dir, f)]));
