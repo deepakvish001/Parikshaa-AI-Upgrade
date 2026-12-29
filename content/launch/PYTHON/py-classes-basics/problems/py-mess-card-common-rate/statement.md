@@ -1,4 +1,4 @@
-The hostel mess charges the same rate per plate to everyone, `30` rupees at the start. The manager may change this common rate. A few students also get a special rate of their own for some time.
+Write a mess card class where all cards follow one common rate, unless a card has its own.
 
 **Write the class `MessCard`.**
 
