@@ -1,8 +1,8 @@
-A jeweller makes a round bangle with `n` sockets in a circle. She puts a **ruby** in exactly `m` sockets and a gold bead in every other socket.
+A round bangle has `n` sockets in a circle. A **ruby** goes in exactly `m` sockets and a gold bead in every other one.
 
-Her rule for a good bangle: going round, between each ruby and the next ruby there are **at least `a` and at most `b` gold beads**. With one ruby, the next ruby is that same ruby.
+A bangle is good if, going round, between each ruby and the next there are **at least `a` and at most `b` gold beads**. With one ruby, the next ruby is that same ruby.
 
-Two bangles are the **same design** if one can be turned to look exactly like the other. A bangle cannot be flipped over, because its back is rough.
+Two bangles are the **same design** if one can be turned to look exactly like the other. A bangle cannot be flipped over.
 
 **Count the different good designs, modulo `998244353`.**
 

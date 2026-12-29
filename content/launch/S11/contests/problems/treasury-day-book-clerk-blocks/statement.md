@@ -1,8 +1,6 @@
-The royal treasury writes one number in its day-book every day. Day `i` has the number `a_i`: the grams of gold that came in (positive) or went out (negative).
+Day `i` has a number `a_i` (gold in is positive, out is negative). Split the `n` days, in order, among `k` clerks: each gets one block of one or more consecutive days.
 
-The treasurer splits the `n` days, in order, among `k` clerks. Each clerk gets one block of one or more days next to each other.
-
-The auditor has a suspicious number `T`. A **bad stretch** is a run of one or more days next to each other whose numbers add up to exactly `T`. A clerk must open one inquiry for every bad stretch that lies **fully inside his own block**. A stretch that crosses two blocks is seen by nobody.
+There is a number `T`. A **bad stretch** is a run of one or more consecutive days whose numbers add up to exactly `T`. A clerk opens one inquiry for every bad stretch that lies **fully inside their own block**. A stretch crossing two blocks is seen by nobody.
 
 **Choose the blocks so that the total number of inquiries is as small as possible, and find that number.**
 
