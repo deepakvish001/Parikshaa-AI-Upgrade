@@ -1,6 +1,4 @@
-The weather club of a school in Kochi writes down one number every day: how much the temperature changed since yesterday, in tenths of a degree. A cooler day gives a **negative** number.
-
-The club has two notebooks. The old notebook holds list `a` with `n` readings. The new notebook holds list `b` with `m` readings, taken after the old ones. Now they want **one** log: the readings of `b`, in their order, copied to the **end** of `a`.
+You get list `a` with `n` numbers and list `b` with `m` numbers. Copy the values of `b`, in their order, to the **end** of `a`. The numbers can be **negative**.
 
 **Print the new size of `a`, and then `a` after the join.**
 

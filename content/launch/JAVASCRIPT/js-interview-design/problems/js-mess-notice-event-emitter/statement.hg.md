@@ -1,5 +1,3 @@
-Mess ke students khaane ke notices sunte hain. Notice padhte waqt hi koi student list mein jud sakta hai ya hat sakta hai.
-
 **Class `NoticeBoard` likho.** Event ek number hai, listener ek function hai jo ek argument `word` leta hai.
 
 - `on(event, fn)` `fn` ko event ki list ke ant mein jodta hai. `true` return karo, ya `false` (aur kuch mat badlo) agar `fn` pehle se us list mein hai.

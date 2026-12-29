@@ -1,6 +1,4 @@
-Meena keeps the scorebook for her cricket club in Chennai. At the end of the season she wants the **total overs bowled by the club**, so she adds up every spell in her book.
-
-In cricket an over has **6 balls**. A spell is written as `overs.balls`: `3.4` means 3 full overs and 4 more balls, which is 22 balls. The balls part is always 0 to 5, because 6 balls already make the next over. So `3.4` is **not** the decimal number 3.4: `0.4 + 0.4` is 8 balls, which is `1.2`, not `0.8`.
+You get several bowling spells and must find the **total overs**. An over has **6 balls**. A spell is written as `overs.balls`: `3.4` means 3 full overs and 4 more balls, which is 22 balls. The balls part is always 0 to 5, because 6 balls already make the next over. So `3.4` is **not** the decimal number 3.4: `0.4 + 0.4` is 8 balls, which is `1.2`, not `0.8`.
 
 In the input each spell is given as two integers `o b`. **Print the total of all spells in the same `overs.balls` form.**
 

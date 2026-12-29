@@ -1,6 +1,6 @@
-The postman of Kotri walks a hill path with `n` stones, numbered `1` to `n` from the start. Stone `i` stands at height `height[i]`. The path goes up and down many times, and **two neighbouring stones never have the same height**.
+Find any stone that is strictly higher than its neighbours. A path has `n` stones, numbered `1` to `n` from the start, and stone `i` stands at height `height[i]`. **Two neighbouring stones never have the same height**.
 
-He wants to rest at a **lookout stone**: a stone that is strictly higher than every stone next to it. Beyond both ends of the path the land drops away without limit, so the first and the last stone need to beat only their one neighbour.
+A **lookout stone** is strictly higher than every stone next to it. Beyond both ends of the path the land drops away without limit, so the first and the last stone need to beat only their one neighbour.
 
 **Find the number of any one lookout stone.** Measuring a stone is slow, so your function should read only `O(log n)` heights.
 

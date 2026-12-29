@@ -1,4 +1,4 @@
-Listeners send song requests to a radio station as short messages, and a tagger marks each word as singer, film or other. To train it, you need one loss for a **whole line of tags**, and the push it gives to every score.
+Compute the CRF loss of a batch of tagged messages and its gradients for the two score tables. One loss covers a **whole line of tags**.
 
 A row with $L$ real words and tags $y_1, \dots, y_L$ has the score
 
@@ -10,4 +10,4 @@ $$\text{loss} = \frac{\text{sum of the costs of all rows}}{\text{number of real 
 
 **Write `loss_and_push(emit, trans, tags, lengths)`.** `emit` has shape `(B, T, K)`, `trans` has shape `(K, K)` (row: the earlier tag, column: the next tag), `tags` has shape `(B, T)` and `lengths` has shape `(B,)`. In row `b` only the first `lengths[b]` places are real. After them `tags` holds `-1` and `emit` holds junk that must change nothing.
 
-Return the loss, the gradient of the loss for `emit`, shape `(B, T, K)` with 0 on the padding, and the gradient for `trans`, shape `(K, K)`. Do not change the inputs. The program around your function reads the cases and prints the results.
+**Return** the loss, the gradient of the loss for `emit`, shape `(B, T, K)` with 0 on the padding, and the gradient for `trans`, shape `(K, K)`. Do not change the inputs. The program around your function reads the cases and prints the results.

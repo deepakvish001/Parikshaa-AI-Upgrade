@@ -1,12 +1,8 @@
-Bus depot ke enquiry desk wale clerk ke paas ek chhota notepad hai jisme `c` entries ki jagah hai. Entry mein ek key aur ek value hoti hai. Bhare notepad par nayi key aaye to ek purani entry bahar jaati hai: wo jo **sabse lambe time se use nahi hui**.
-
-Entry **use** sirf tab hoti hai jab wo pehli baar likhi jaaye aur jab padhi jaaye. Jo key pehle se hai uski value badalna use **nahi** hai.
-
-**Generic class `SmallCache<K, V>` likho:**
+Generic class `SmallCache<K, V>` likho, `c` entries ki jagah. Bhari cache mein nayi key **sabse lambe time se use na hui** entry ko bahar karti hai. Entry **use** tabhi ginti hai jab pehli baar likhi jaaye aur padhi jaaye; maujood key ki value badalna use **nahi**.
 
 - `SmallCache(int capacity)`
-- `V get(K key)` value return karta hai, ya key na ho to `null`. Maujood key ko padhna ek use hai.
-- `K put(K key, V value)` value likhta hai. Key pehle se ho to sirf uski value badalti hai. Key nayi ho aur notepad bhara ho, to pehle sabse purane use wali entry hatao. Hatayi gayi key return karo, ya kuch na hata ho to `null`.
-- `int size()` entries ki ginti deta hai.
+- `V get(K key)`: value, na ho to `null`. Maujood key padhna use hai.
+- `K put(K key, V value)`: value likho. Key ho to sirf value badle. Nayi ho aur cache bhari ho to pehle sabse purani-used hatao. Hati key lautaao, warna `null`.
+- `int size()`: entries ki ginti.
 
-Program ek saath do alag caches rakhta hai, dono ki capacity `c`: route number se platform (`SmallCache<Integer, Integer>`), aur driver ke naam se bus code (`SmallCache<String, String>`).
+Program capacity `c` ki do caches rakhta hai: `SmallCache<Integer, Integer>` (route se platform) aur `SmallCache<String, String>` (driver se bus code).

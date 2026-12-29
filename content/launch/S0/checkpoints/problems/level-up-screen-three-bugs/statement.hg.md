@@ -1,3 +1,3 @@
-Jab player ek level poora karta hai, game teen lines ka screen dikhata hai: player ka naam, abhi poora kiya level aur agle level ka number. Program me **3 bugs** hain.
+Program ke **3 bugs theek karo** taaki uski screen output format se match kare.
 
-**Teeno theek karo taaki screen output format se match kare.**
+Screen par teen lines hain: player ka naam, abhi poora kiya level aur agle level ka number.

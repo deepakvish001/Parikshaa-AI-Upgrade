@@ -1,7 +1,10 @@
-Ek courier hub me lockers ki deewar hai, jisme `k` sizes hain, `1` (sabse chhota) se `k` (sabse bada) tak. Size `i` ke `parcels[i]` parcels hain aur size `i` ke `lockers[i]` khaali lockers hain.
+Khaali lockers me zyada se zyada parcels rakho.
 
-Ek locker me ek parcel aata hai. Size `i` ka parcel size `i` ke locker me ja sakta hai, ya **ek size bade** locker (`i + 1`) me, agar wo size maujood ho. Wo kabhi chhote locker me nahi jaata, aur kabhi do ya zyada size upar bhi nahi.
+- `k` sizes hain, `1` (sabse chhota) se `k` (sabse bada) tak.
+- Size `i` ke `parcels[i]` parcels aur `lockers[i]` khaali lockers hain.
+- Ek locker me ek parcel aata hai.
+- Size `i` ka parcel size `i` ke locker me, ya **ek size bade** (`i + 1`, agar ho) me ja sakta hai. Chhote me kabhi nahi, aur do ya zyada size upar bhi nahi.
 
-**Batao ki ek saath zyada se zyada kitne parcels lockers me rakhe ja sakte hain.**
+**Ek saath zyada se zyada kitne parcels rakhe ja sakte hain, batao.**
 
-Function `maxStored(k, parcels, lockers)` likho (Python aur C me: `max_stored`) jo ye ginti lautaye. Function me dono lists `0` se indexed hain.
+Function `maxStored(k, parcels, lockers)` likho (Python aur C me: `max_stored`) jo ye number lautaye. Function me dono lists `0` se index hoti hain.

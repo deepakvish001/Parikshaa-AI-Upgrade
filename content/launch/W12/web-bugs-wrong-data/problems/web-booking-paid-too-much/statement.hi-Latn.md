@@ -1,10 +1,8 @@
-> **Shabnam Rizvi, office, Annapurna Caterers, Lucknow se**
->
+**Galat totals aur payments theek karo.**
+
 > Aaj subah Mr. Khan 12 December ki wedding ka hisaab karne aaye. Unhone do baar paise diye hain, ₹50,000 aur ₹30,000. Hamari ledger kehti hai ki unhone ₹2,40,000 diye, aur hume unhe ₹31,000 lautane hain! Total bhi wo nahi jo tay hua tha: kaagaz par ₹1,70,000, screen par ₹2,09,000. Unke naam par click karun to plates, extras aur dono payments sahi likhe hain.
 >
 > Aur do sabse purani weddings, Tiwari aur Siddiqui, total ₹0 aur balance ₹0 dikhati hain. Main Mrs. Tiwari se kehne hi wali thi ki sab chukta hai. Unhone ₹1,15,000 me se ₹40,000 diye hain. Mishra, Verma aur Gupta sahi hain.
-
-**Pata lagao kyun, aur theek karo.**
 
 Kaise chalna chahiye:
 

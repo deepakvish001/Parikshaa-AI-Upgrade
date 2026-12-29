@@ -1,4 +1,4 @@
-Nagpur ke ek bus depot ka manager har subah kal ki report kholta hai. Wo nau baje se pehle chahiye, par har mahine aur der lagti hai: har trip store se baar-baar poochta hai. **`report.js` me `dayReport(day)` dobara likho**, taaki ek report **store ko zyada se zyada 4 call** kare, trips 3 hon ya 300.
+**`report.js` me `dayReport(day)` dobara likho** taaki bus depot ki ek report **store ko zyada se zyada 4 calls** kare, trips 3 hon ya 300. Abhi wo har trip ke liye store se phir poochti hai aur bahut der lagati hai.
 
 `GET /report?day=2026-11-13` ka jawab bilkul wahi rahe jo aaj hai:
 
@@ -17,4 +17,4 @@ Nagpur ke ek bus depot ka manager har subah kal ki report kholta hai. Wo nau baj
 
 Har report sab kuch naye sire se padhti hai: abhi hui sale ya abhi theek kiya gaya naam usme hai.
 
-`store.js` me aise functions hain jo kai ids ek saath lete hain; dekho wo kya lautate hain. Sirf isi file ke functions se padho, `data.json` se kabhi nahi. `GET /calls` batata hai ki pichli report ne kitne call kiye. `server.js` `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+`store.js` me aise functions hain jo kai ids ek saath lete hain; dekho wo kya lautate hain. Sirf isi file ke functions se padho, `data.json` se kabhi nahi. `GET /calls` batata hai ki pichli report ne kitne call kiye. `server.js` `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

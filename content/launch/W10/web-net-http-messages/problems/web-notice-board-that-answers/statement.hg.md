@@ -1,4 +1,4 @@
-Ek gaon apna notice board web par rakhta hai. Ek chhota server notices rakhta hai, har ek ka ek number hai, aur **requests** ka jawab deta hai. Request mein ek method, ek path aur kabhi kabhi ek text hota hai.
+**Class `Board` likho, jo notice board ki HTTP requests ka sahi status, header aur body se jawab de.** Request me method, path aur kabhi kabhi text hota hai.
 
 Sahi paths do tarah ke hain: `/notices` poora board hai, aur `/notices/N` notice number `N` hai, jahan `N` 1 ya usse bada poora number hai, aage extra zero ke bina. Baaki har path anjaan hai aur use status `404` milta hai, method chahe jo ho.
 
@@ -22,4 +22,4 @@ Sahi paths do tarah ke hain: `/notices` poora board hai, aur `/notices/N` notice
 
 Text khaali ho sakta hai; notice phir bhi laga hua hai. Jin headers ka naam upar nahi aaya wo yahan chhod diye gaye hain, asli server aur bhi bhejta hai.
 
-**Class `Board` likho**, method `answer(method, path, text)` ke saath. Wo `{ status, header, body }` return karta hai: ek number aur do strings, jo na ho wo `""`. Class ke aas paas ka program ek board banata hai, use kram se requests bhejta hai aur print karta hai.
+Method `answer(method, path, text)` likho. Wo `{ status, header, body }` return karta hai: ek number aur do strings, jo na ho wo `""`. Class ke aas paas ka program ek board banata hai, use kram se requests bhejta hai aur print karta hai.

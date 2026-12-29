@@ -1,6 +1,4 @@
-In a school, a note can lead to more notes. Every note is an object `{ kind, text, next }`, where `next` is an array of notes.
-
-**Write the function `deliver(note, log)`.** It arranges the delivery of one note:
+**Write the function `deliver(note, log)`.** It arranges the delivery of one note. A note is an object `{ kind, text, next }`, where `next` is an array of notes.
 
 - `kind` is `"now"`: the note is delivered at once, inside this call.
 - `kind` is `"soon"`: the note is delivered in one microtask (`queueMicrotask` or one `.then`).

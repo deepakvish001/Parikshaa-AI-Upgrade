@@ -1,7 +1,7 @@
-Ek laboratory me `n` water baths hain. Bath `i` ka temperature abhi `a_i` hai. Aaj ke crystals daalne se pehle chemist temperatures badal sakta hai. Bath `i` ko garam karne me har degree ke `u_i` coins lagte hain, aur thanda karne me har degree ke `d_i` coins. Naye temperatures whole numbers hone chahiye. Wo jitne kam ya zyada chaaho ho sakte hain, zero se neeche bhi.
+**`n` water baths ke temperatures aise badlo ki total kharch sabse kam ho, aur wo kharch lautao.** Bath `i` abhi `a_i` par hai. Garam karne me `u_i` coins per degree, thanda karne me `d_i` coins per degree. Naye temperatures whole numbers hain, kitne bhi kam ya zyada, zero se neeche bhi.
 
-`m` rules hain. Rule `(i, j, c, p)` kehta hai ki bath `i`, bath `j` se zyada se zyada `c` degree garam ho. Yaani naye temperatures `x` ke liye `x_i - x_j ≤ c` hona chahiye. Number `c` negative bhi ho sakta hai: tab bath `i` ko bath `j` se kam se kam `-c` degree thanda hona chahiye. Rule tod sakte ho, par tab chemist `c` se upar ki har degree ke `p` coins deta hai.
+`m` rules hain. Rule `(i, j, c, p)` chahta hai ki naye temperatures `x` me `x_i - x_j ≤ c` ho. `c` negative ho sakta hai: tab bath `i`, bath `j` se kam se kam `-c` degree thanda ho. Rule tod sakte ho, par `c` se upar har degree ke `p` coins do.
 
-**Sabse kam total cost nikaalo**: baths badalne ka kharcha aur toote rules ka payment milakar.
+Total kharch = baths badalne ka kharcha plus toote rules ka payment.
 
-Function `cheapestSetting(a, u, d, rules)` likho (Python aur C me: `cheapest_setting`) jo ye cost lautaye.
+`cheapestSetting(a, u, d, rules)` likho (Python aur C me: `cheapest_setting`) jo ye kharch lautaye.

@@ -1,14 +1,10 @@
-Pune ke ek hostel ka mess ek lambe galiyare se khaana deta hai jiske **har** sire par ek khidki hai. Students galiyare me ek line me khade hote hain, aur ek samay me sirf ek khidki khuli hoti hai: line ka **front** wo sira hai jo khuli khidki ke paas hai. Kabhi-kabhi cook chillata hai "about turn!", khuli khidki band karta hai aur doosre sire wali kholta hai. Koi nahi hilta, par ab line ka purana peechha uska front hai.
+Students ek line me khade hain. `q` commands process karo (`x` roll number hai):
 
-`q` commands hain, har line par ek. `x` ek roll number hai.
+- `F x`: `x` aage judta hai; `B x`: `x` peechhe judta hai;
+- `f`: aage wala nikalta hai; `b`: peechhe wala nikalta hai. Roll number print karo, ya `EMPTY`;
+- `R`: about turn: aage aur peechhe badal jaate hain;
+- `Q i`: aage se `i`-th student ka roll number print karo, ya `i` se kam students hon to `NONE`.
 
-- `F x`: student `x` front par (khuli khidki wale sire par) judta hai.
-- `B x`: student `x` peeche judta hai.
-- `f`: front wala student serve hokar jaata hai. Uska roll number print karo, ya `EMPTY`.
-- `b`: peeche wala student haar maan kar jaata hai. Uska roll number print karo, ya `EMPTY`.
-- `R`: about turn. Front aur peechha aapas me badal jaate hain.
-- `Q i`: front se `i`-th student ka roll number print karo, ya `NONE` agar line me `i` se kam students hain.
+**Har `f`, `b` aur `Q` ka jawab print karo.**
 
-**Commands ko kram se chalao aur har `f`, `b` aur `Q` ka jawab print karo.**
-
-Line lambi ho sakti hai aur cook aksar chillata hai, isliye **har command `O(1)` time le**: tum line ko sach me ulat nahi sakte. Line ko ek ring buffer me rakho, ek flag ke saath jo batata hai ki line ghoomi hui hai ya nahi, aur chhe functions likho: `joinFront(x)`, `joinBack(x)`, `leaveFront()`, `leaveBack()`, `aboutTurn()` aur `personAt(i)`. Leave functions aur `personAt` jawab na ho to `-1` lautate hain. Python aur C me naam `join_front`, `join_back`, `leave_front`, `leave_back`, `about_turn` aur `person_at` hain.
+**Har command `O(1)` time le**, isliye line ko sach me ulta nahi kar sakte. Use ring buffer me rakho ek flag ke saath jo bataye ki line ghoomi hai, aur chhe functions likho: `joinFront(x)`, `joinBack(x)`, `leaveFront()`, `leaveBack()`, `aboutTurn()` aur `personAt(i)`. Jawab na ho to leave functions aur `personAt` `-1` lautaate hain. Python aur C me naam `join_front`, `join_back`, `leave_front`, `leave_back`, `about_turn` aur `person_at` hain.

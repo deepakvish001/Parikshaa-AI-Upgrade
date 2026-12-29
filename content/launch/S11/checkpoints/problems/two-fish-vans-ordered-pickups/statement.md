@@ -1,7 +1,9 @@
-An aquarium shipper has two vans on a straight coast road. Van A waits at kilometre `sa` and van B at kilometre `sb`. Driving van A costs `p` rupees per kilometre, and driving van B costs `q` rupees per kilometre.
+Find the smallest total fuel cost of serving `n` requests with two vans on a straight road.
 
-Today `n` shops want their fish picked up. Request `i` is at kilometre `x[i]`. The requests must be served **strictly in the given order**: for each one, one of the two vans drives to it, and the next request can start only after that. A van that reached a request stays there until it is sent again. Any van may also be driven at any other time, at its usual cost. Both vans may stand at the same kilometre.
+- Van A starts at kilometre `sa` and van B at `sb`. Driving A costs `p` rupees per kilometre, B costs `q`.
+- Request `i` is at kilometre `x[i]`. Requests must be served **strictly in the given order**: one of the vans drives to it, and only then can the next start.
+- A van stays where it is until sent again.
+- Any van may also be driven at any other time, at its usual cost.
+- Both vans may stand at the same kilometre.
 
-**Find the smallest total fuel cost of serving all requests.**
-
-Write the function `cheapestFuel(sa, sb, p, q, x)` (in Python and C: `cheapest_fuel`) that returns this cost.
+Write the function `cheapestFuel(sa, sb, p, q, x)` (in Python and C: `cheapest_fuel`). **Return the smallest cost.**

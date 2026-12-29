@@ -1,13 +1,6 @@
-Vidya Niketan School me Sports Day hai. `n` students ek line me khade hain, baayen se `1` se `n` tak numbered, aur har student ke paas pehle se kuch **points** hain. Points **negative** ho sakte hain, kyunki judges foul par points kaat lete hain.
+Tumhe `n` students ke **points** milte hain, left se `1` se `n` tak numbered, aur phir `q` changes. Points **negative** ho sakte hain. Change `l r x` ka matlab: **position `l` se `r` tak, dono shaamil, har student ko `x` points milte hain.** Negative `x` penalty hai.
 
-Din bhar judges `q` badlaav announce karte hain. Badlaav `l r x` ka matlab: **position `l` se position `r` tak ke har student ko, dono siron samet, `x` points milte hain.** Negative `x` ek penalty hai.
-
-Aakhri badlaav ke baad scoreboard do cheezein dikhata hai:
-
-- **har student ke points**, line ke kram me;
-- line me **sabse chhote** aur **sabse bade** points.
-
-**Aakhri points print karo, phir sabse chhoti aur sabse badi value.**
+Aakhri change ke baad **har student ke final points order me, phir sabse chhoti aur sabse badi value print karo.**
 
 Do functions likho:
 

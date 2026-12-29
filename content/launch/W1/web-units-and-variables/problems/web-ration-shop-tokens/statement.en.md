@@ -1,4 +1,4 @@
-The ration shop shows its tokens on a screen: large at the counter, normal in the line, small for those already served. All of them are the same `.token`, only bigger or smaller. **In `style.css`, write the size of the tokens so that each one keeps the same shape at every size.** The HTML and `page.css` are fixed.
+**In `style.css`, size the tokens so that each keeps the same shape at every size.** The HTML and `page.css` are fixed.
 
 The letters are measured against the text **around** the token:
 
@@ -10,10 +10,10 @@ The letters are measured against the text **around** the token:
 
 Everything else is measured against the token's **own** letters:
 
-- Padding: 0.25 times above and below, 0.75 times at the left and right.
+- Padding: 0.25 times above and below, 0.75 times left and right.
 - Radius of the corners: 0.5 times.
 - The icon, `.token-icon`: 1.25 times, both wide and high.
-- The space between the icon and the number: 0.5 times.
+- The space between icon and number: 0.5 times.
 
 The text around most tokens is `20px`. One token stands in the yellow heading, where the text is `40px`. The same rules hold there, and on a phone.
 

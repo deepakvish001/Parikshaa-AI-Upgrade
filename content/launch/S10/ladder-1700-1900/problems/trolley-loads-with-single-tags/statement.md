@@ -1,7 +1,9 @@
-`n` bags come out on the belt in a fixed order. Bag `i` belongs to flight `f[i]`. The ground crew loads them on trolleys: each trolley takes a **block of neighbouring bags**, at most `K` of them, and every bag goes on exactly one trolley.
+Cut the line of bags into blocks to get the largest total: easy bags minus trolley cost.
 
-At the other end, a bag is **easy** if no other bag on the same trolley belongs to its flight. The crew earns 1 point for every easy bag. Every trolley used costs `F` points.
+`n` bags come in a fixed order, and bag `i` belongs to flight `f[i]`. Each trolley takes a **block of neighbouring bags**, at most `K` of them, and every bag goes on exactly one trolley.
 
-**Find the largest total: points of the easy bags minus the cost of the trolleys.** The result can be negative.
+A bag is **easy** if no other bag on the same trolley belongs to its flight. Each easy bag earns 1 point. Every trolley used costs `F` points.
 
-Write the function `bestScore(flight, K, F)` (in Python and C: `best_score`) that returns it.
+**Return the largest total: points of the easy bags minus the cost of the trolleys.** It can be negative.
+
+Write the function `bestScore(flight, K, F)` (in Python and C: `best_score`).

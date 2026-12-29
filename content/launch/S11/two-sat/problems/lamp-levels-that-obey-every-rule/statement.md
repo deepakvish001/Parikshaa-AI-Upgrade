@@ -1,10 +1,8 @@
-A stage crew sets `n` lamps. Each lamp gets a whole level from `1` to `K`. Write `L(a)` for the level of lamp `a`.
+There are `n` lamps, and each gets a whole level from `1` to `K`; `L(a)` is the level of lamp `a`. There are `m` rules `t a b x y`, with `a` and `b` two different lamps:
 
-The lighting plan has `m` rules. Each rule is five numbers `t a b x y`, with `a` and `b` two different lamps:
-
-- `t = 1`: `L(a) + L(b) ≤ x` (one circuit, do not overload it);
-- `t = 2`: `L(a) + L(b) ≥ x` (that corner must be bright enough);
-- `t = 3`: `L(a) − L(b) ≤ x` (lamp `a` may not outshine lamp `b` by more; `x` can be negative);
+- `t = 1`: `L(a) + L(b) ≤ x`;
+- `t = 2`: `L(a) + L(b) ≥ x`;
+- `t = 3`: `L(a) − L(b) ≤ x` (`x` can be negative);
 - `t = 4`: `L(a) ≥ x` **or** `L(b) ≤ y`.
 
 In rules of type 1, 2 and 3, `y` is `0`.

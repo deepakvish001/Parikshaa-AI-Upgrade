@@ -1,4 +1,4 @@
-The classified ads of the archive are full of phone numbers and e-mail addresses of real people. A model must not learn them, so every one is replaced by a mark before training. The rules are exact, so that every cleaner gives the same text.
+Replace every e-mail address and phone number in ad lines with a mark, so a model does not learn them. The rules are exact, so that every cleaner gives the same text.
 
 **Step 1, e-mails.** An *address run* is a maximal run of characters from: English letters, digits, `.`, `_`, `-` and `@`. Dots at the end of a run are not part of it (they stay as they are). What is left is an e-mail when all of these hold:
 

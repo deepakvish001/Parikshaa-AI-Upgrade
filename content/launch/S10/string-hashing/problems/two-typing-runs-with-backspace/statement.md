@@ -1,4 +1,7 @@
-The computer of a newspaper typist has saved a log of `n` keys. Each key is a lowercase letter or `-`, the backspace key. A letter is added at the end of the text. Backspace removes the last letter, and on an empty text it does nothing.
+You have a log of `n` keys. Each key is a lowercase letter or `-`, the backspace key.
+
+- A letter is added at the end of the text.
+- Backspace removes the last letter, and on an empty text it does nothing.
 
 A **run** `(l, r)` means: start with an empty text and press only the keys from position `l` to position `r` of the log, both included. Positions start at 1.
 

@@ -1,7 +1,11 @@
-School khulne ke pehle din ek book shop `k` billing counters kholti hai. Sab minute `0` par khali hain. Customers ek ke baad ek aate hain: customer `i` minute `arrive` par aata hai aur uski billing me `need` minute lagte hain. Aane ke minute kabhi ghatte nahi.
+Billing counters chalao jahan intezaar zyada ho to customer laut jaata hai.
 
-Har customer wo counter leta hai jo sabse pehle khali hota hai. Counter pehle se khali ho to billing aate hi shuru hoti hai, warna jab wo khali ho. Lekin agar customer ko **`p` minute se zyada** rukna pade, to wo turant laut jaata hai aur koi counter nahi leta.
+`k` counters hain, sab minute `0` par khaali. Customer `i` minute `arrive` par aata hai aur uski billing me `need` minute lagte hain. Aane ke minute kabhi ghatte nahi.
 
-**Batao kitne customers ki billing hoti hai, aur aakhri bill kis minute par khatam hota hai.**
+- Har customer wo counter leta hai jo sabse pehle khaali hota hai.
+- Counter pehle se khaali ho to billing aate hi shuru hoti hai, warna jab wo khaali ho.
+- Agar customer ko **`p` minute se zyada** rukna pade, to wo turant laut jaata hai aur koi counter nahi leta.
+
+**Kitne customers ki billing hoti hai, aur aakhri bill kis minute par khatam hota hai, return karo.**
 
 Function `billing(k, p, customers)` likho jo ye do numbers lautaye.

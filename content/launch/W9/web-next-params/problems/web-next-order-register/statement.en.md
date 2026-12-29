@@ -1,6 +1,4 @@
-The stalls of the fair write their orders into one register. The page `/orders` shows only the first five.
-
-**Finish `app/orders/page.tsx`: five orders a page, and one hall at a time.** The address says what to show, such as `/orders?hall=Silk&page=2`.
+**Finish `app/orders/page.tsx`: five orders a page, and one hall at a time.** Today `/orders` shows only the first five. The address says what to show, such as `/orders?hall=Silk&page=2`.
 
 - `page` counts only when it is a whole number from 1 on, written in digits alone. Anything else, such as `abc`, `0`, `-2`, `2.5`, `1e1` or nothing, means page 1.
 - A page past the end shows the **last** page.

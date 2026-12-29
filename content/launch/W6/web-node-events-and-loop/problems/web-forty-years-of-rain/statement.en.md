@@ -1,4 +1,4 @@
-A search through forty years of rain freezes everything, and sealing takes every hand. **Mend both functions in `rain.js`.** The starter's answers are right, but nothing else can run.
+**Mend both functions in `rain.js`.** They search forty years of rain and seal its pages; the starter's answers are right, but nothing else can run meanwhile.
 
 **`wettestRun(archive, days, signal)`** finds the `days` days in a row with the most rain and gives `{ from, total }`: the run's first day (counted from 0) and its millimetres.
 

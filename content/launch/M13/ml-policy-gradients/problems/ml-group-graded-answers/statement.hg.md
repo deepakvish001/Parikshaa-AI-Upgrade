@@ -1,19 +1,17 @@
-Ek chhota model homework ke sawaal karta hai. Har sawaal ke liye wo kai answers likhta hai, aur teacher unhe marks deti hai. Is model ke paas value ka andaza lagane wala coach nahi hai: **usi sawaal ke answers** ek doosre ka paimana hain. Saath hi ek patta model ko **reference** model se baandhta hai, taaki wo likhna hi na bhool jaaye.
+GRPO loss nikaalo: ek hi sawaal ke jawab ek doosre ka baseline hain, aur KL term model ko reference se baandhta hai.
 
-Input mein `N` answers ke `K` tokens hain. Token `k` answer `answer[k]` ka hai; ek answer ke tokens kahin bhi ho sakte hain, aur har answer ka kam se kam ek token hai. Model ne numbers `H[k]` dekhe, inhe $h_k$ kaho, aur token `token[k]` likha. Shape `(d, V)` ki teen aakhri layers di hain: `W` (abhi), `W_old` (jab answers likhe gaye) aur `W_ref` (reference). Ye saare `V` tokens ke chances deti hain:
+**`group_lesson(H, token, answer, group, reward, W, W_old, W_ref, clip, beta)` likho.** `N` answers ke `K` tokens. Token `k` answer `answer[k]` ka hai (answer ke tokens kahin bhi ho sakte hain; har answer mein kam se kam ek), uske input numbers `H[k]` ($h_k$) hain aur wo `token[k]` tha. `W` (abhi), `W_old` aur `W_ref` `(d, V)` hain:
 
 $$\pi_k = \text{softmax}(h_k^\top W) \qquad \pi^{old}_k = \text{softmax}(h_k^\top W_{old}) \qquad \pi^{ref}_k = \text{softmax}(h_k^\top W_{ref})$$
 
-**Advantage.** Answer `i` sawaal `group[i]` ka hai aur uske marks `reward[i]` hain, inhe $R_i$ kaho. Uske sawaal ke marks ka mean $m$ aur standard deviation $s$ (answers ki ginti se divide karo) ho, to $A_i = (R_i - m) / s$. Jab ek sawaal ke saare marks **barabar** hon, uske advantages 0 hain. $s$ mein kuch joda nahi jaata.
+**Advantage.** Answer `i` sawaal `group[i]` ka hai, mark `reward[i]` ($R_i$). Uske sawaal ke marks ka mean $m$ aur standard deviation $s$ (answers ki ginti se divide) ho to $A_i = (R_i - m) / s$. Sawaal ke saare marks **barabar** hon to uske advantages 0. $s$ mein kuch mat jodo.
 
-**Ek token ka loss**, jab wo answer $i$ ka ho aur $r_k$ uske token ke abhi ke chance aur tab ke chance ka ratio ho:
+Answer $i$ ke **token ka loss**, $r_k$ token ke abhi ke chance aur tab ke chance ka ratio:
 
 $$\ell_k = -\min(r_k \cdot A_i,\ \text{clip}(r_k) \cdot A_i) + \beta \sum_{v} \pi_k(v) \cdot \log \frac{\pi_k(v)}{\pi^{ref}_k(v)}$$
 
-Yahan $\text{clip}(r)$ $r$ ko $1 - c$ se $1 + c$ ki range mein dhakelta hai, $c$ `clip` hai aur $\beta$ `beta` hai. Jab `min` ke dono hisse barabar hon, to pehle wale ka slope lo.
+$\text{clip}(r)$, $r$ ko $1 - c$ se $1 + c$ mein daalta hai; $c$ = `clip`, $\beta$ = `beta`. `min` ke dono hisse barabar hon to pehle ka slope lo.
 
-**Poora loss** $L$: pehle har answer ke tokens par $\ell_k$ ka mean lo, phir saare `N` answers par mean.
+**Loss** $L$: har answer ke tokens par $\ell_k$ ka mean, phir saare `N` answers par mean.
 
-**`group_lesson(H, token, answer, group, reward, W, W_old, W_ref, clip, beta)` likho.** $L$ aur `W` ke hisaab se uska **poora** gradient return karo, shape `(d, V)`. Advantages, `W_old` aur `W_ref` tay numbers hain. Inputs ko mat badalna. Scores $h^\top W$ 2000 tak bade ho sakte hain, par koi ratio $r_k$ 1000 se upar nahi hai.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**$L$ aur `W` se uska poora gradient `(d, V)` return karo.** Advantages, `W_old`, `W_ref` fixed hain. Inputs ko mat badalna. Scores $h^\top W$ 2000 tak jaate hain, par koi $r_k$ 1000 se upar nahi.

@@ -1,4 +1,4 @@
-`n` kabaddi players stand in one line in the hostel yard, and player `i` has height `h[i]`. The warden may ask any group of them to stay; the others leave and the group keeps its order. There are `2^n` possible groups, counting the empty one.
+`n` players stand in one line, and player `i` has height `h[i]`. Take any group of them; the others leave and the group keeps its order. There are `2^n` possible groups, counting the empty one.
 
 One camera looks along the line from the left end and another from the right end. A camera sees a player of the group if **every player of the group who stands between that camera and him is strictly shorter** than him.
 

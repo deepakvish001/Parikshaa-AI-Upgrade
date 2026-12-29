@@ -1,6 +1,4 @@
-Ek dukaan ki card machine kabhi kabhi fail hoti hai. Dukaan ruk kar phir try karti hai, aur har pause pichhle se do guna hota hai.
-
-**`async function retry(task, tries, sleep, base)` likho.**
+**`async function retry(task, tries, sleep, base)` likho**, jo payment ko dobara try kare, aur har pause pichhle se do guna ho.
 
 - `task()` call karo. Ye resolve ya reject hone wala promise de sakta hai, ya **turant throw** kar sakta hai.
 - Success par uski value par resolve karo.

@@ -1,7 +1,7 @@
-Pune ke ek multiplex me kai screens hain aur ek main power line. Electrician line tabhi theek kar sakta hai jab **koi bhi screen busy na ho**.
+Din ka wo sabse lamba lagaatar hissa dhoondho jab koi screen busy nahi.
 
-Din minute `0` se minute `T` tak chalta hai. `n` shows hain. Jo show minute `s` par shuru aur minute `e` par khatam hota hai, wo apni screen ko `s` se `e` tak busy rakhta hai, aur phir `c` minute aur safai ke liye. Yaani screen `s` se `e + c` tak busy hai. Alag screens ke shows overlap ho sakte hain.
+Din minute `0` se minute `T` tak hai. `n` shows hain. Minute `s` se `e` wala show apni screen `s` se `e` tak busy rakhta hai, phir `c` minute safai: `s` se `e + c` tak busy. Alag screens ke shows overlap kar sakte hain.
 
-**Din ke andar sabse lamba lagataar samay batao jab koi screen busy nahi hai.** Ye samay theek tab shuru ho sakta hai jab busy samay khatam ho, aur theek tab khatam ho sakta hai jab agla shuru ho. Agar koi khaali samay nahi hai to jawab `0` hai.
+**Din ke andar bina busy screen wale sabse lambe hisse ki lambai lautao.** Wo theek busy time khatam hote shuru ho sakta hai aur theek agle ke shuru hote khatam. Free time na ho to jawab `0`.
 
 Function `longestQuiet(T, c, shows)` likho (Python aur C me: `longest_quiet`).

@@ -1,13 +1,15 @@
-In the hostel common room, `n` players sit round the carrom board, numbered `1` to `n` in seat order; player `n` sits next to player `1`. After the warm-up games each player has a score. Then the knockout begins, in **rounds**:
+In rounds, remove every player scoring lower than both neighbours, and report when each one left.
 
-- A round is played only when **at least 3** players are still in the circle.
-- In a round, every player whose score is **strictly lower than both** of their current neighbours (the nearest player still in the circle on the left, and on the right) leaves. All of them leave **at the same time**: everybody is judged against the neighbours they had at the start of the round.
-- If nobody leaves in a round, the knockout stops.
+`n` players sit in a circle, numbered `1` to `n`; `n` is next to `1`.
 
-When a player leaves, the players on either side of them become neighbours.
+- A round is played only with **at least 3** players left.
+- Every player **strictly lower than both** current neighbours leaves, all **at the same time**, judged by neighbours at the start of the round.
+- If nobody leaves, it stops.
 
-**For each player, print the round in which they left, or `0` if they were still in the circle at the end.** There are `t` separate circles in one input.
+The players around a removed one become neighbours.
 
-Write a function `knockoutRounds(n, score)` (in Python and C: `knockout_rounds`). Keep the circle as a **circular doubly linked list** (`nxt[p]` and `prv[p]` for player `p`), so a player can be removed in O(1).
+**For each player, print the round they left in, or `0` if still there at the end.** There are `t` circles.
 
-> **Note:** There can be about `n` rounds. Checking every player in every round is too slow; think about which players can change their answer from one round to the next.
+Write `knockoutRounds(n, score)` (in Python and C: `knockout_rounds`). Use a **circular doubly linked list** (`nxt[p]`, `prv[p]`) for O(1) removal.
+
+> **Note:** There can be about `n` rounds, so checking everyone each round is too slow; think about which players can change from one round to the next.

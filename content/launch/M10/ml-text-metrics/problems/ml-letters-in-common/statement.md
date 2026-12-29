@@ -1,4 +1,4 @@
-Students type Hindi song lines in English letters. One writes `dhire`, another `dheere`: no word is equal, but most of the letters are. So we compare small pieces of letters, not words.
+Score each typed version of a song line by how many small pieces of **letters** it shares with the true line, so `dhire` and `dheere` earn something.
 
 There is one **true** line and `k` **tries**. First take **all spaces out** of every line, so a piece may run over the border of two words. A **piece of order** $n$ is $n$ letters that stand next to each other; a line of $L$ letters has $L - n + 1$ of them when $n \le L$.
 

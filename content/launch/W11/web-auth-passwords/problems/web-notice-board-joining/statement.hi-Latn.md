@@ -1,4 +1,4 @@
-Log society ke notice board se email aur password dekar judte hain. Aaj wo achhe passwords ko mana kar deta hai, aur ek insaan teen baar jud chuka hai kyunki usne ek hi email teen tarah se likha. **`members.js` ke dono routes aise badlo** ki wo ye rules maanein.
+**`members.js` ke dono routes badlo taaki judna aur login in password aur email rules par chalein.** Abhi achhe passwords mana hote hain, aur ek insaan ek hi email teen tarah likh kar teen baar jud gaya.
 
 | Request | Body | Jawab |
 |---|---|---|

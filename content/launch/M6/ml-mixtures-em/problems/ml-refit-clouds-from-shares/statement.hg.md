@@ -1,11 +1,11 @@
-Ek dukaan mein `n` shoppers hain, har ek ke `d` numbers, aur `k` groups. Shopper ka ek hi group ka hona zaroori nahi: `shares[i][j]` batata hai ki shopper $i$ ka kitna hissa group $j$ mein hai, aur har row ka sum 1 hai. In shares se har group ko dobara batao.
+Soft memberships se har Gaussian group ka weight, mean aur covariance dobara nikaalo.
 
-Group $j$ ka size $N_j = \sum_i r_{ij}$ hai, jahan $r_{ij}$ share hai. Phir
+`shares[i][j]` batata hai shopper $i$ (`d` numbers ki row) `k` mein se group $j$ ka kitna hai; har row ka jod 1. Share $r_{ij}$ aur $N_j = \sum_i r_{ij}$ ke saath:
 
 $$w_j = \frac{N_j}{n}, \quad \mu_j = \frac{1}{N_j} \sum_i r_{ij} x_i, \quad C_j = \frac{1}{N_j} \sum_i r_{ij} (x_i - \mu_j)(x_i - \mu_j)^\top + \text{floor} \cdot I$$
 
-Yahan $w_j$ weight hai, $\mu_j$ naya mean (`d` numbers ka vector), $C_j$ `d` by `d` covariance aur $I$ identity matrix. Floor kisi chapte group ka variance 0 hone se rokta hai.
+$I$ identity matrix hai; floor chapte group ka variance 0 hone se rokta hai.
 
-Agar $N_j$ 0 hai, to group **khaali** hai: uska weight 0 hai, aur use **saare** shoppers ka mean aur covariance milta hai, har shopper ek baar gina jaata hai, aur floor usi tarah judta hai.
+$N_j$ 0 ho to group **khaali** hai: weight 0, aur use **saare** shoppers (har ek ek baar) ka mean aur covariance milta hai, floor usi tarah juda hua.
 
-**`refit_groups(x, shares, floor)` likho.** `x` ki shape `(n, d)` hai aur `shares` ki `(n, k)`. Weights `(k,)`, means `(k, d)` aur covariances `(k, d, d)` return karo. Inputs ko mat badalna.
+**`refit_groups(x, shares, floor)` likho.** `x` ka shape `(n, d)`, `shares` ka `(n, k)`. **Weights `(k,)`, means `(k, d)` aur covariances `(k, d, d)` return karo.** Inputs mat badalna.

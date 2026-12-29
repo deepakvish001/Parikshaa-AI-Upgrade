@@ -1,6 +1,4 @@
-On sports day the result desk gets `n` slips of a race, one per runner: name, time, house and a flag that is `1` if the runner was disqualified. There are `m` houses.
-
-The program around your code reads the slips into `Runner` objects and prints. **Write these four functions:**
+**Write these four functions** for the `n` runners of a race. Each `Runner` has a name, time, house and a flag that is `1` if disqualified. There are `m` houses.
 
 - `void standings(vector<Runner>& r)`: finishers (flag `0`) come first, faster time first; equal times keep the order of the slips. Disqualified runners come after them, in the order of the slips.
 - `vector<int> ranks(const vector<Runner>& r)`: one rank for each finisher of the arranged list. Equal times share a rank and the next ranks are skipped: `1, 2, 2, 4`.

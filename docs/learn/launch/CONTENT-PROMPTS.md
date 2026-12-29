@@ -1585,7 +1585,7 @@ it the dry run builds 11 frames)
 `````json
 {
   "slug": "prime-check-flag",
-  "version": 2,
+  "version": 3,
   "visuals": [
     {
       "id": "prime-flag-dry-run",
@@ -1744,7 +1744,7 @@ builds 6 frames on samples-1: 3 tests of sizes 100, 2000 and 5000)
 `````json
 {
   "slug": "test-case-budget",
-  "version": 2,
+  "version": 3,
   "visuals": [
     {
       "id": "budget-dry-run",

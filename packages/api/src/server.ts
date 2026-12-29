@@ -707,6 +707,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         reserved: 409,
         test_over: 409,
         test_running: 409,
+        questions_open: 409,
         email_not_verified: 403,
         plus_required: 402,
         no_credits: 402,

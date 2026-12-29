@@ -1,14 +1,10 @@
-> **From: Rashid Khan, the bride's uncle, bill 108**
->
+**Fix: a lost paisa and an old dish name.** Amounts in answers are whole paise.
+
 > The bill is ₹1,00,000.00, shared by three families. Your three slips say ₹33,333.33 each. That makes ₹99,999.99, and your cashier will not close a bill with one paisa open!
 >
 > The bill also says "Paneer Tikka". You renamed that dish "Paneer Angara" in October, and your kitchen sheet has the new name. My guests will ask where the tikka is. The price is the one we agreed on, please leave it.
 
-> **From: Shabnam, office**
->
 > While we are at it: for Saxena, bill 109, I typed diesel for ₹1,050.10 and the bill said ₹1,050.09. I have taken it off again. ₹5,000 for a band was right.
-
-**Find out why and repair it.** All amounts in answers are whole paise.
 
 | Request | Answer |
 |---|---|

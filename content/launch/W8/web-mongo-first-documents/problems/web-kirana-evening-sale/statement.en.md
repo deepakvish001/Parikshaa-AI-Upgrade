@@ -1,10 +1,10 @@
-In the evening the counter of Sharma Kirana Store hands over each sale as a JSON file, like the ready `sale.json`:
+**Finish `sell.js`**, so that `node sell.js sale.json` saves one sale, like the ready `sale.json`:
 
 ```json
 {"item": "Basmati rice", "kg": 1.5, "rupees": "82.10", "at": "2026-11-03T18:40:00+05:30", "phone": null}
 ```
 
-**Finish `sell.js`**, so that `node sell.js sale.json` puts one document into the collection `sales` and prints `Saved Basmati rice`. The document must have the right types:
+It puts one document into the collection `sales` and prints `Saved Basmati rice`. The document must have the right types:
 
 | Field | Kept as | Here |
 |---|---|---|

@@ -1,6 +1,4 @@
-Hospital ke ek ward mein `n` beds hain. Nurse raat mein un par round lagati hai, aur ward ek log rakhta hai.
-
-**Generator function `nightRound(beds, log)` likho.** `beds` bed ke naamon ka array hai aur `log(text)` log mein ek line likhta hai.
+Hospital beds par nurse ke round ke liye **generator function `nightRound(beds, log)` likho**. `beds` bed ke naamon ka array hai aur `log(text)` log mein ek line likhta hai.
 
 - Round shuru hote hi wo `start` log karta hai. Phir beds ko order mein dekhta hai, aur har bed par `yield bed` se rukta hai.
 - Jab round `next()` se aage badhta hai, to wo bed **checked** gina jaata hai aur nurse aage jaati hai.
@@ -8,4 +6,4 @@ Hospital ke ek ward mein `n` beds hain. Nurse raat mein un par round lagati hai,
 - Nurse jab bhi kisi bed ko chhode, kisi bhi wajah se, wo `leave B` log karta hai.
 - Shuru ho chuka round jab bhi khatam ho, kisi bhi wajah se, wo `end C` log karta hai, jahan `C` checked beds ki ginti hai. Aakhri bed ke baad generator `C` return karta hai.
 
-Program aapke generator par `next`, `return` aur `throw` call karta hai aur jo wapas aata hai use print karta hai.
+Program tumhare generator par `next`, `return` aur `throw` call karta hai aur jo wapas aata hai use print karta hai.

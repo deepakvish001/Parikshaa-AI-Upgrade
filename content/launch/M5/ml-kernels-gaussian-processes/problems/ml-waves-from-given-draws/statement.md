@@ -1,6 +1,6 @@
-A weather office wants to predict from `n` rows with a kernel, but `n` can be 20000 and a table of all pairs does not fit in memory. So the kernel is replaced by an average of waves.
+Predict with a kernel ridge model on up to 20000 rows, where a table of all pairs does not fit in memory, by replacing the kernel with an average of waves.
 
-The kernel $k(x, z)$ is a product over the `d` columns of a function $h(\delta)$ of the difference $\delta$ in that column. There are three kinds:
+The kernel $k(x, z)$ is a product over the `d` columns of $h(\delta)$, where $\delta$ is the difference in that column. There are three kinds:
 
 - `square`: $h(\delta) = \exp(-\gamma \delta^2)$
 - `city`: $h(\delta) = \exp(-\gamma |\delta|)$
@@ -18,6 +18,6 @@ where $\omega_j$ is row $j$. With $\hat{K}$ the `n` by `n` table of $\hat{k}$ be
 
 $$f(x) = \sum_{i=1}^{n} \alpha_i \hat{k}(x, x_i), \quad (\hat{K} + \lambda I) \alpha = y$$
 
-**Write `wave_predict(X, y, new, kind, gamma, lam, U)`.** `X` has shape `(n, d)`, `y` length `n`, `new` shape `(m, d)`, and `kind` is one of the three words. Return the `m` predictions. No mean is taken off `y`. Do not change the inputs.
+**Write `wave_predict(X, y, new, kind, gamma, lam, U)`.** `X` has shape `(n, d)`, `y` length `n`, `new` shape `(m, d)`, and `kind` is one of the three words. **Return the `m` predictions.** No mean is taken off `y`. Do not change the inputs.
 
-You may use `statistics.NormalDist().inv_cdf(p)` from Python's standard library: it gives the number below which a standard normal value falls with probability `p`. The program around your function reads the cases and prints the results.
+`statistics.NormalDist().inv_cdf(p)` from the standard library gives the number below which a standard normal value falls with probability `p`.

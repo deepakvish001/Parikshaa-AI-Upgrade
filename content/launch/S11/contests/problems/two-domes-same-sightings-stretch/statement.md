@@ -1,6 +1,6 @@
-The space agency has two telescopes, one in the East dome and one in the West dome. For `n` nights in a row, each telescope photographed one star a night. On night `i` the East dome photographed star `a[i]` and the West dome photographed star `b[i]`.
+For `n` nights, the East dome photographed star `a[i]` and the West dome photographed star `b[i]` on night `i`.
 
-The archivist calls a stretch of nights `l..r` (all nights from `l` to `r`) **matching** if, inside that stretch, every star was photographed the same number of times by both domes. The order of the nights inside the stretch does not matter.
+A stretch of nights `l..r` (all nights from `l` to `r`) is **matching** if, inside it, every star was photographed the same number of times by both domes. The order of nights inside the stretch does not matter.
 
 **Find the number of matching stretches, and the length of the longest one.**
 

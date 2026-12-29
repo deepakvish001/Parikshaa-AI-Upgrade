@@ -1,6 +1,8 @@
-Ek camera trap paani ke ek gaddhe par nazar rakhta hai. `n` din tak wo har din ek visit record karta hai: din `i` par `a[i]` number wala elephant paani peene aaya. Us din aur koi elephant nahi aaya.
+Har din-span ke liye wo elephants gino jo usse pehle aur baad me dikhe, par uske andar nahi.
 
-Ranger ko un elephants ki chinta hai jo kuch samay ke liye chale jaate hain. Din `l` se `r` tak ke span ke liye koi elephant **gone and back** hai agar teeno baatein sach hain:
+`n` din tak har din ek visit hai: din `i` par sirf `a[i]` number wala elephant paani peene aaya.
+
+`l` se `r` ke span ke liye koi elephant **gone and back** hai agar teeno sach hain:
 
 - wo `l` se pehle kam se kam ek din aaya,
 - wo `l` se `r` tak kisi bhi din **nahi** aaya,

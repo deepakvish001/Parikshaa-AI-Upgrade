@@ -33,6 +33,7 @@ export interface PublicFrame {
   /** The server's own public address (`PUBLIC_URL`), without a slash at the end: never what a request's Host says. */
   readonly origin: string;
   readonly siteTitle: string;
+  /** The site; empty on a page of no site (an address nobody has, on a server without one at its root). */
   readonly slug: string;
   /** A copy of the real site (staging): no page of it is for a search engine. */
   readonly noindex: boolean;
@@ -49,7 +50,7 @@ export interface PublicFrame {
   readonly opens: (to: string) => boolean;
 }
 
-interface Head {
+export interface Head {
   readonly title: string;
   readonly description: string;
   readonly type?: "website" | "article";
@@ -57,6 +58,12 @@ interface Head {
   readonly jsonLd?: readonly object[];
   readonly times?: { readonly published: string; readonly modified: string };
   readonly script?: string;
+  /** One that waits for the page to be read. */
+  readonly late?: string;
+  /** A picture made for this page alone (a learner's card), in place of the site's icon. */
+  readonly image?: { readonly url: string; readonly width: number; readonly height: number; readonly alt: string };
+  /** The rules of one page's own parts, which no other page carries. */
+  readonly css?: string;
 }
 
 /** The mark (brand react.tsx `MarkP`): a P whose foot is a tick. */
@@ -75,7 +82,7 @@ interface Closing {
   readonly buttons: string;
 }
 
-function shell(f: PublicFrame, head: Head, main: string, closing: Closing | null = null): string {
+export function shell(f: PublicFrame, head: Head, main: string, closing: Closing | null = null): string {
   const url = `${f.origin}${f.path}`;
   const title = head.title === f.siteTitle ? head.title : `${head.title} | ${f.siteTitle}`;
   const h = closing === null ? "h2" : "h3";
@@ -84,14 +91,14 @@ function shell(f: PublicFrame, head: Head, main: string, closing: Closing | null
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><meta name="description" content="${e(head.description)}">${f.noindex ? '<meta name="robots" content="noindex, nofollow">' : head.noindex === true ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="canonical" href="${e(url)}">
-<meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(f.origin)}/icons/icon-512.png"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary">${
+<meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(head.image?.url ?? `${f.origin}/icons/icon-512.png`)}">${head.image === undefined ? "" : `<meta property="og:image:width" content="${head.image.width}"><meta property="og:image:height" content="${head.image.height}"><meta property="og:image:alt" content="${e(head.image.alt)}">`}<meta property="og:locale" content="en_IN"><meta name="twitter:card" content="${head.image === undefined ? "summary" : "summary_large_image"}">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
-<link rel="icon" href="/icons/icon-192.png">${closing === null ? "" : `<script type="application/json" id="faces">${CARRIED}</script>`}<script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin>` : ""}<style>${PUBLIC_CSS}</style><script type="module" src="/home.js"></script>${(head.jsonLd ?? []).map(ld).join("")}</head>
+<link rel="icon" href="/icons/icon-192.png">${closing === null ? "" : `<script type="application/json" id="faces">${CARRIED}</script>`}<script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin>` : ""}<style>${PUBLIC_CSS}${head.css ?? ""}</style><script type="module" src="/home.js"></script>${head.late === undefined ? "" : `<script type="module" src="${e(head.late)}"></script>`}${(head.jsonLd ?? []).map(ld).join("")}</head>
 <body><a class="skip" href="#main">Skip to the content</a>
 <header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><nav aria-label="Main">${f.nav
     .map((n) => `<a href="${e(n.href)}"${n.href === f.path ? ' aria-current="page"' : ""}>${e(n.label)}</a>`)
-    .join("")}</nav><div class="acts"><button type="button" class="ib js" data-theme-button aria-label="Light or dark">${icon("sun", "ic lt")}${icon("moon", "ic dk")}</button><a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="/practice/${e(f.slug)}/signup">Start free</a></div></div></header>
+    .join("")}</nav><div class="acts"><button type="button" class="ib js" data-theme-button aria-label="Light or dark">${icon("sun", "ic lt")}${icon("moon", "ic dk")}</button>${f.slug === "" ? "" : `<a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="/practice/${e(f.slug)}/signup">Start free</a>`}</div></div></header>
 <main id="main">${main}</main>
 <footer><div class="w t2">${
     closing === null ? "" : `<div><h2 class="big">${closing.title.split(/(?<=[.!?])\s+/).map((line) => `<span class="ln1">${e(line)}</span>`).join(" ")}</h2>${closing.body === "" ? "" : `<div class="lead">${markdownHtml(closing.body, 3)}</div>`}${closing.buttons}</div>`
@@ -114,7 +121,7 @@ const buttons = (f: PublicFrame, all: readonly PublicButton[]) => {
 };
 const headOf = (s: PublicSection, level: 1 | 2) =>
   `${s.eyebrow.en === "" ? "" : `<p class="eye">${e(s.eyebrow.en)}</p>`}<h${level}>${e(s.title.en)}</h${level}>${s.body.en === "" ? "" : `<div class="lead">${markdownHtml(s.body.en, level + 1)}</div>`}`;
-const wrap = (id: string, inner: string, cls = "", ground = "") => `<section id="${id}"${ground === "" ? "" : ` class="${ground}"`}><div class="w${cls}">${inner}</div></section>`;
+export const wrap = (id: string, inner: string, cls = "", ground = "") => `<section id="${id}"${ground === "" ? "" : ` class="${ground}"`}><div class="w${cls}">${inner}</div></section>`;
 
 /**
  * How wide each of `n` cards is, out of twelve, so that every row is full: rows of three, then the last two halves or the

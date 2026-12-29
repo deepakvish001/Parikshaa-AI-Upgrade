@@ -1,9 +1,9 @@
-Firozabad ke ek khilaune wale ke paas motiyon ke `n` band dibbe hain. Motiyon ki `d` kismein hain. Dibbe `i` me kism `j` ke `b_{i,j}` moti hain.
+**Zyada se zyada `⌊(n + d) / 2⌋` boxes chuno jinme milakar har kism ke kam se kam aadhe beads hon.** `n` boxes aur `d` kismein hain. Box `i` me kism `j` ke `b_{i,j}` beads hain.
 
-Wo mele me jaa raha hai aur **har kism** ke apne saare motiyon ka kam se kam aadha le jaana chahta hai: har kism `j` ke liye, chune hue dibbon me milakar `n` dibbon ke kism `j` ke saare motiyon ka kam se kam aadha hona chahiye. (Kisi kism ke 7 moti hon to kam se kam 4 chahiye, kyonki 3 aadhe se kam hai.) Dibbe band rehte hain: ya to poora dibba lo ya chhod do.
+- Har kism `j` ke liye chune boxes me `n` boxes ke kism `j` ke saare beads ka kam se kam aadha ho. 7 beads hon to kam se kam 4 chahiye, kyunki 3 aadhe se kam hai.
+- Box poora lo ya chhod do.
+- `⌊(n + d) / 2⌋` yaani `(n + d) / 2` neeche round kiya hua. Itne boxes hamesha kaafi hain.
 
-Uski van me zyada se zyada `⌊(n + d) / 2⌋` dibbon ki jagah hai, yaani `(n + d) / 2` ko neeche round karke. Dibbon me kuch bhi ho, itne dibbe hamesha kaafi hote hain.
+Koi bhi sahi chunav chalega; sabse chhota hona zaroori nahi.
 
-**Dibbon ka aisa koi bhi chunaav batao.** Uska sabse chhota hona zaroori nahi.
-
-Function `pickBoxes(boxes, d)` likho (Python aur C me: `pick_boxes`) jo chune hue dibbon ke numbers lautaye.
+`pickBoxes(boxes, d)` likho (Python aur C me: `pick_boxes`) jo chune boxes ke numbers lautaye.

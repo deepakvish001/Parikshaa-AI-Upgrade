@@ -1,7 +1,7 @@
-An old cinema in Lucknow is repairing a film reel. The reel has `n` frames in a row, numbered `1` to `n`, and each frame has a **colour**.
+After each frame is cut from a film reel, count the neighbouring pairs with the same colour.
 
-The editor cuts out `q` frames one after another. After a cut, the two pieces are joined, so the frame before and the frame after the removed one become neighbours. Frame numbers never change.
+The reel has `n` frames numbered `1` to `n`, each with a **colour**. `q` frames are cut out one after another. After a cut the frames before and after the removed one become neighbours. Frame numbers never change.
 
-**After every cut, count the pairs of neighbouring frames that have the same colour.**
+**After every cut, give the number of neighbouring pairs with the same colour.**
 
 Write the function `matchingJoins(colour, cuts)` (in Python and C: `matching_joins`) that returns the `q` counts.

@@ -1,4 +1,4 @@
-A courier office sticks labels on every envelope: who sent it, what is inside, how to handle it. A web message has such labels too. They are its **header lines**, each a name, a `:` and a value, like `Content-Type: text/html`. Different programs write them in different ways, and the office wants to read them all alike.
+**Write `askLabels(lines, names)`, which returns the values of the asked HTTP headers.** A **header line** is a name, a `:` and a value, like `Content-Type: text/html`.
 
 The rules of HTTP that we use:
 

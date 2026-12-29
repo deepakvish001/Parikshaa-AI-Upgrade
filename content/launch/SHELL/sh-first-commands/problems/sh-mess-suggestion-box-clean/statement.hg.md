@@ -1,5 +1,3 @@
-Mess ka suggestion box do baar khola gaya, subah aur shaam. Notes do files mein type kiye gaye, `morning.txt` aur `evening.txt`. Mess secretary ko ek saaf copy chahiye.
-
 **`morning.txt` ki saari lines aur phir `evening.txt` ki saari lines saaf karke print karo.** Saaf karne ka matlab, isi soch ke order mein:
 
 - har digit (`0` se `9`) hata diya jaata hai,

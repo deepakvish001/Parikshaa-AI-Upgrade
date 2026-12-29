@@ -1,5 +1,3 @@
-A college mess sells three things, and each has its own way of charging.
-
 **Write an abstract class `Dish` with a pure virtual function `int cost() const`, and three classes built on it.** `Dish` needs a virtual destructor.
 
 - `Thali(r)`: a thali with `r` extra rotis costs `60 + 8 * r`.

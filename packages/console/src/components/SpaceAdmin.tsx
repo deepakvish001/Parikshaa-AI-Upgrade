@@ -17,6 +17,8 @@ import "./learn-space.css";
  */
 
 const SECTIONS: Readonly<Record<ProfileSectionId, string>> = {
+  proof: "Verified solves and the Pramaan Score (the page at /u/<username>)",
+  contests: "Contests and rating (the page at /u/<username>)",
   consistency: "Consistency: the year's days, contests ringed",
   badges: "Badges",
   projects: "Projects",

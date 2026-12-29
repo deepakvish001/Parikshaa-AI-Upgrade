@@ -1,6 +1,4 @@
-Meena Pune me apne parivaar ki stationery shop par madad karti hai. Din bhar wo har sale ya payment ke liye ek number likhti hai: cash box me kitna badla. Sale ek positive number hai, aur bahar diya gaya paisa ek negative number. Koi entry kabhi 0 nahi hoti. Shop band hone par wo din ka ant dikhane ke liye ek **0** likhti hai.
-
-Din me koi entries nahi ginta, isliye entries ki ginti **di nahi gayi** hai. Raat ko uske papa book ko **sabse nayi entry se sabse purani tak** jaanchte hain.
+Tumhe non-zero numbers ki sequence milti hai jo **0** par khatam hoti hai. Kitne numbers hain ye **nahi diya**, aur 0 sirf end batata hai. Sale positive hai aur diya gaya paisa negative.
 
 **Print karo ki kitni entries thi, aur phir entries aakhri se pehli tak.**
 

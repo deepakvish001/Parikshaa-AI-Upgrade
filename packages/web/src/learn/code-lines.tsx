@@ -7,9 +7,10 @@ import "./code-lines.css";
  * Code whose lines are buttons: press the one you mean (Work with AI's drills and the code to read). Numbers and colours
  * as Learn's code has them; without `onPick` it is only read.
  */
+export type Family = NonNullable<Parameters<typeof highlight>[1]>;
 const pieces = (line: Line) => line.map((p, i) => (typeof p === "string" ? p : <span key={i} className={`md-${p[0]}`}>{p[1]}</span>));
 
-export function CodeLines({ code, family, label, right, wrong = [], onPick }: { readonly code: string; readonly family: "js" | "java"; readonly label: string; readonly right?: number | null; readonly wrong?: readonly number[]; readonly onPick?: ((line: number) => void) | undefined }) {
+export function CodeLines({ code, family, label, right, wrong = [], onPick }: { readonly code: string; readonly family: Family; readonly label: string; readonly right?: number | null; readonly wrong?: readonly number[]; readonly onPick?: ((line: number) => void) | undefined }) {
   const lines = useMemo(() => highlight(code, family), [code, family]);
   const mark = (n: number) => (right === n ? "right" : wrong.includes(n) ? "wrong" : null);
   const face = (line: Line, n: number) => (

@@ -1,15 +1,11 @@
-Kamala changed her price list on Friday. She typed each new price after the old one. Now a buyer sees `₹1,200 ₹950` and does not know which one to pay.
-
-Four tags tell the reader:
+**In `index.html`, put tags around these pieces.** Now a buyer sees `₹1,200 ₹950` and does not know which to pay.
 
 - `<del>`: this is **no longer true**.
 - `<ins>`: this came **in its place**.
-- `<mark>`: **find this now**, as if with a highlighter pen.
-- `<small>`: a **side note**, such as the terms of a sale.
+- `<mark>`: **find this now**, as with a highlighter.
+- `<small>`: a **side note**, such as terms of a sale.
 
-Why not only draw a line with CSS? That line is just a look. A screen reader (a program that reads the page aloud) cannot learn from it that the price is old. A tag is part of the page itself.
-
-**In `index.html`, put tags around these pieces:**
+A line drawn with CSS is only a look; a screen reader cannot learn from it that a price is old.
 
 | Where | `<del>` | `<ins>` |
 |---|---|---|
@@ -22,9 +18,7 @@ Why not only draw a line with CSS? That line is just a look. A screen reader (a 
 - `<small>`: the whole last line, both sentences together
 - The dupatta's price did not change, so `₹700` gets no tag.
 
-Keep the `₹` inside the tag. All the words stay as they are.
-
-Example, from a tea stall:
+Keep the `₹` inside the tag. All words stay.
 
 ```html
 <p>Tea: <del>₹10</del> <ins>₹12</ins>. <mark>Pay before you sit.</mark></p>

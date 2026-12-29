@@ -1,7 +1,9 @@
-A parcel counter runs its express service only while **at least `k` riders** are present. Rider `i` is present from minute `l_i` up to minute `r_i`, so the shift lasts `r_i - l_i` minutes. One rider leaving at the minute another arrives does not break the service.
+Place one spare rider so that the longest unbroken time with at least `k` riders is as long as possible.
 
-The manager can call **one spare rider** for exactly `d` minutes in a row. The spare may start at any whole minute, even before the first shift or after the last one. The other shifts cannot be changed.
+- Rider `i` is present from minute `l_i` up to minute `r_i` (`r_i - l_i` minutes). One leaving at the minute another arrives does not break the service.
+- The express service runs only while **at least `k` riders** are present.
+- The spare rider works exactly `d` minutes in a row, starting at any whole minute, even before the first shift or after the last. Other shifts cannot change.
 
-**Choose the start of the spare rider so that the longest unbroken express service is as long as possible, and find that length.**
+**Choose the spare's start to maximise the longest unbroken service, and find that length.**
 
 Write the function `longestRun(shifts, k, d)` (in Python and C: `longest_run`) that returns this length in minutes.

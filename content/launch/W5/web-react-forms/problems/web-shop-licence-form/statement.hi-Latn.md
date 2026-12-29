@@ -1,4 +1,4 @@
-Dukaan ke licence ka form teen steps ka hai. Abhi sirf pehla hai. **`licence-form.jsx` me poora raasta banao.** Steps, unke labels aur error texts `steps.js` me hain, aur `StepField` ek field banata hai. Ye files fixed hain.
+**`licence-form.jsx` me dukaan licence ke teen step wale form ka poora raasta banao.** Abhi sirf pehla step hai. Steps, unke labels aur error texts `steps.js` me hain, aur `StepField` ek field banata hai. Ye files fixed hain.
 
 - **Ek waqt me ek hi step** page par hai, uska title heading hai. Upar ki list me sirf khule step par `aria-current="step"` hai.
 - **Next**, ya field me Enter, is step ko jaanchta hai. Koi field galat ho to step ke errors dikhte hain aur focus pehle galat field me jaata hai. Value sahi hote hi uska error chala jaata hai. Step hamesha bina errors ke khulta hai.

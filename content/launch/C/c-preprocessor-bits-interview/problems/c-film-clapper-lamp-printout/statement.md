@@ -1,4 +1,6 @@
-A film set's clapper board has 8 lamps, the low 8 bits of `lamps`. It runs this program:
+**Print exactly what the program below prints for the given input.** It is far too slow to run as it is when `n` is large.
+
+Write `void shoot(unsigned s, long long n, unsigned *end, unsigned long long *lit)`, which plays one input line; `main` calls it for the lines in order. The board has 8 lamps, the low 8 bits of `lamps`.
 
 ```c
 #define WIDTH 8
@@ -32,5 +34,3 @@ int main(void) {
     }
 }
 ```
-
-**Print exactly what this program prints for the given input.** It is far too slow to run as it is when `n` is large. Write `void shoot(unsigned s, long long n, unsigned *end, unsigned long long *lit)`, which plays one input line; `main` calls it for the lines in order.

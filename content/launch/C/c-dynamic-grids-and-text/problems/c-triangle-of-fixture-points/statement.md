@@ -1,12 +1,10 @@
-`n` school teams play each other. The points of a fixture between teams `a` and `b` are the same as between `b` and `a`, so they are stored **once**. A fixture of a team with itself holds its practice points.
+Write four functions for a table of fixture points between `n` teams, stored as a triangle.
 
-The table is a triangle: row `i` has exactly `i + 1` numbers, for partners `0` to `i`, and every row is its own block.
-
-**Write these four functions.**
+Points for teams `a` and `b` equal those for `b` and `a`, so they are stored **once**. A team's fixture with itself holds its practice points. Row `i` has exactly `i + 1` numbers, for partners `0` to `i`, and every row is its own block.
 
 - `int **make_table(int n)`: `n` row pointers, row `i` with `i + 1` zeros.
 - `int *slot(int **table, int a, int b)`: the address of the number for teams `a` and `b`, in either order.
-- `int team_total(int **table, int n, int a)`: the sum of all fixtures of team `a`, each one once, its practice points included.
+- `int team_total(int **table, int n, int a)`: the sum of all fixtures of team `a`, each once, practice points included.
 - `void free_table(int **table, int n)`: free all of it.
 
-The program around them is written for you. To wipe row `i` it calls `free` on that row and puts a new zero row of the same length there.
+The given program wipes row `i` by calling `free` on it and putting a new zero row of the same length there.

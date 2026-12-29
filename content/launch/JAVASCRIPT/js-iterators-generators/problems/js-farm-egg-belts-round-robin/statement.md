@@ -1,6 +1,4 @@
-A poultry farm has `k` egg belts. Each belt is an iterable that gives egg weights; some belts never end, and some can jam. One packer takes one egg from each belt in turn.
-
-**Write the generator function `roundRobin(belts)`.**
+**Write the generator function `roundRobin(belts)`**, which takes one egg weight from each belt in turn. Each belt is an iterable; some never end, and some can jam.
 
 - When it starts, it opens every belt (`belt[Symbol.iterator]()`), in the given order.
 - It then goes round the belts in order, again and again, and yields one egg from each. A belt that says done is dropped. It ends when no belt is left.

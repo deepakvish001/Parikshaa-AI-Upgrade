@@ -1,6 +1,4 @@
-Ek cricket ground mein kuch gates hain. Har fan ek thread hai. Jo fan band gate par pahunchta hai, wahin khada wait karta hai.
-
-**Class `Gate` likho.** `Gate(make_event)` shuru mein band hota hai. `make_event()` ek object deta hai jo `threading.Event` jaisa chalta hai; saara waiting usi se karo.
+**Class `Gate` likho** jiske band hone par fan threads wait karein. `Gate(make_event)` shuru mein band hota hai. `make_event()` `threading.Event` jaisa object deta hai; saara waiting usi se karo.
 
 - `pass_gate()` fan ke apne thread mein call hota hai. Jab fan andar ja sakta ho tab ye return karta hai.
 - `open_gate()` gate kholta hai: saare waiting fans andar jaate hain, aur baad wale seedhe andar.

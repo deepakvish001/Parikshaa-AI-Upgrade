@@ -1,5 +1,3 @@
-The warden has a study register of the hostel. Each row holds a student, the room number and the hours that student studied this week.
-
 **Write the function `study_gap(df)`.** `df` has the columns `student` (text), `room` (int) and `hours` (int). Return a DataFrame with **the same rows in the same order** and two more columns:
 
 - `gap`: the largest `hours` in the student's room minus the student's own `hours`;

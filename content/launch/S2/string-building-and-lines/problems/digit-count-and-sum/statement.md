@@ -1,5 +1,3 @@
-At the school **Ganit Mela** (maths fair), one stall flashes a big number on a screen. The children shout two answers: **how many digits** the number has, and **the sum of its digits**. Volunteer Farhan needs a program to check them quickly.
-
 You get `t` numbers. Each is a whole number from `0` to `10^18`. **For each number, print how many digits it has, then a space, then the sum of its digits.**
 
 For example, `2026` has `4` digits and their sum is `2 + 0 + 2 + 6 = 10`, so the line is `4 10`. The number `0` is written with one digit, so its line is `1 0`.

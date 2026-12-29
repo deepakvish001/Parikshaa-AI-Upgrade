@@ -1,4 +1,4 @@
-Sacks in a godown are stacked against the left wall. The stack has `R` rows and `C` columns; row `1` is at the bottom. **Every row is filled from column 1 without gaps, and a row never holds more sacks than the row below it.** A row may be empty.
+A stack has `R` rows and `C` columns; row `1` is at the bottom. **Every row is filled from column 1 without gaps, and a row never holds more sacks than the row below it.** A row may be empty.
 
 `ask(r, c)` returns `1` if there is a sack in row `r`, column `c`, and `0` if not.
 

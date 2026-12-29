@@ -1,4 +1,4 @@
-A club keeps a record of each bowling spell. To check the clerk, every value is announced at the moment it is filled into the record. The order of the announcements is fixed: **balls, then runs, then economy**.
+Record a bowling spell and announce every value at the moment it is filled into the record, in this fixed order: **balls, then runs, then economy**.
 
 The program already has `int note(const char* label, int value)`: it prints the label and the value and returns the value.
 

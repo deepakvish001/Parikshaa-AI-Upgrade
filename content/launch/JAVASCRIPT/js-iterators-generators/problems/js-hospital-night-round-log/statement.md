@@ -1,6 +1,4 @@
-A hospital ward has `n` beds. A nurse walks a night round over them, and the ward keeps a log.
-
-**Write the generator function `nightRound(beds, log)`.** `beds` is an array of bed names and `log(text)` writes one line of the log.
+**Write the generator function `nightRound(beds, log)`** for a nurse's round over hospital beds. `beds` is an array of bed names and `log(text)` writes one line of the log.
 
 - When the round starts, it logs `start`. Then it visits the beds in order, and at each bed it pauses with `yield bed`.
 - When the round is resumed by `next()`, the bed counts as **checked** and the nurse goes on.

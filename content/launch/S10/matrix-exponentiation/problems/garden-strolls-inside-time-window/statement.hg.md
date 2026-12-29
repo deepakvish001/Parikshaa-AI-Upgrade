@@ -1,7 +1,9 @@
-Ek shehar me `k` bagiche hain jo one-way galiyon se jude hain. `ways[i][j]` bagiche `i` se bagiche `j` jaane wali alag-alag galiyon ki ginti hai (gali bagiche se usi bagiche par bhi aa sakti hai). Koi bhi gali chalne me theek 1 minute lagta hai, aur ghoomne wala kabhi rukta nahi.
+Har query ke liye garden `s` se garden `t` tak ki wo walks gino jo `lo` se `hi` minute chalti hain.
 
-`q` sawaal hain. Har ek me `s t lo hi` hota hai: sair bagiche `s` se shuru hoti hai, kam se kam `lo` aur zyada se zyada `hi` minute chalti hai, aur bagiche `t` par khatam hoti hai.
+`k` gardens one-way lanes se jude hain. `ways[i][j]` garden `i` se garden `j` tak alag lanes ki ginti hai (khud par bhi ho sakti hai). Kisi bhi lane me theek 1 minute lagta hai, bina ruke.
 
-**Har sawaal ke liye alag-alag sairon ki ginti modulo `1000000007` batao.** Do sair alag hain agar unki lambai alag ho ya kisi minute par gali alag ho. 0 minute ki sair sirf tab hoti hai jab `s = t` ho.
+Query `s t lo hi` un walks ke liye hai jo `s` se shuru hon, kam se kam `lo` aur zyada se zyada `hi` minute chalein, aur `t` par khatam hon.
 
-Function `windowWalks(ways, queries)` likho (Python aur C me: `window_walks`) jo jawab sawaalon ke kram me lautaye.
+**Har query ke liye alag walks ki ginti modulo `1000000007` lautao.** Do walks alag hain agar unki length alag ho ya kisi minute me lane alag ho. 0 minute ki walk sirf `s = t` par hoti hai.
+
+Function `windowWalks(ways, queries)` likho (Python aur C me: `window_walks`) jo jawab kram se lautaye.

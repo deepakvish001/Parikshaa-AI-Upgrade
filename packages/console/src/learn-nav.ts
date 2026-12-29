@@ -66,6 +66,8 @@ export const LANE_TABS = {
   pages: { needs: "content", built: true },
   referral: { needs: "manage", built: true },
   "hall-of-fame": { needs: "read", built: true },
+  // ---- Verified solves and the Pramaan Score ----
+  "score-appeals": { needs: "moderate", built: true },
   // ---- end lanes ----
 } as const satisfies Readonly<Record<string, { readonly needs: LaneNeed; readonly built: boolean }>>;
 export type LaneTab = keyof typeof LANE_TABS;
@@ -120,6 +122,7 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["badges", "Badges and streaks"], // Lane A
       ["leaderboard", "Leaderboard"], // Lane B
       ["moderation", "Moderation"], // Lane B
+      ["score-appeals", "Score appeals"],
       ["space", "Lists and profiles"], // Lane D
       ["hall-of-fame", "Hall of fame"], // Lane H
     ],

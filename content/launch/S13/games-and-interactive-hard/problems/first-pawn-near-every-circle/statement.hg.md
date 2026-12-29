@@ -1,9 +1,9 @@
-Chess club ne farsh par `n` circles banaye hain aur unhe `n - 1` lines se joda hai, is tarah ki kisi bhi circle se kisi bhi doosre tak jaane ka theek ek hi raasta hai. Line se jude do circles **neighbours** hain.
+**`n` circles ke tree par wo circles gino jahan Asha apna pehla pawn rakhkar bhi jeet sakti hai.**
 
-Asha ke paas safed pyaade hain aur Bharat ke paas kaale. Dono baari baari khelte hain, aur Asha pehle chalti hai. Ek baari me khiladi apne rang ka ek pyaada kisi khaali circle par rakhta hai. Pyaade kabhi hilte nahi aur koi baari chhod nahi sakta. Game tab khatam hota hai jab har circle par pyaada ho.
+Circles `n - 1` lines se jude hain, aur kisi bhi do ke beech theek ek raasta hai. Line se jude circles **neighbours** hain.
 
-Circle **safe** hai agar us par safed pyaada hai ya uske kam se kam ek neighbour par safed pyaada hai. Ant me har circle safe ho to Asha jeetti hai. Nahi to Bharat jeetta hai.
+Asha ke paas white pawns hain aur Bharat ke paas black. Dono baari baari chalte hain, Asha pehle. Har baari me khiladi apne rang ka ek pawn khaali circle par rakhta hai. Pawns hilte nahi aur koi baari chhod nahi sakta. Har circle par pawn aate hi game khatam.
 
-Dono sabse achha khelte hain. **Wo circles gino jahan Asha apna pehla pyaada rakhkar bhi jeet sakti hai.**
+Circle **safe** hai agar us par white pawn hai ya kam se kam ek neighbour par hai. Ant me har circle safe ho to Asha jeetti hai, nahi to Bharat. Dono sabse achha khelte hain.
 
-Function `firstCircles(n, parent)` likho (Python aur C me: `first_circles`) jo ye ginti lautaye.
+`firstCircles(n, parent)` likho (Python aur C me: `first_circles`) jo ye ginti lautaye.

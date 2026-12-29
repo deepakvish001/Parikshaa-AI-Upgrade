@@ -1,11 +1,13 @@
-Ek cab app ka fare model purana hone par kharab hota jaata hai, aur har galat fare paisa khaata hai. Naya model train karna bhi paisa leta hai, aur daam har din ek jaisa nahi. Agle `n` dinon ka plan banao, number 0 se `n - 1`.
+Model purana hota hai to paisa doobta hai, aur training mein bhi paisa lagta hai. Din 0 se `n - 1` mein se training ke din chuno taaki total kharch sabse kam ho.
 
-- $g$ din purana model har hazaar rides par `loss[g]` rupaye khota hai. Ye naapa gaya hai; ye hamesha badhe, **zaroori nahi**.
-- Din $d$ par `load[d]` hazaar rides hain.
-- Din $d$ ki subah tum `price[d]` rupaye dekar train kar sakte ho. Naya model usi din se chalta hai: din $d$ par age 0, agle din 1, aur aise hi aage.
-- Abhi wale model ki age din 0 par `start` hai.
-- Zyada se zyada `limit` trainings ho sakti hain. Do trainings mein kam se kam `gap` din ka farq hona chahiye, aur ye abhi wale model par bhi lagta hai, jo din 0 se `start` din pehle train hua tha.
+**`training_days(loss, load, price, start, limit, gap)` likho.** Pehle teen 1-D integer arrays hain.
+
+- `loss[g]`: $g$ din purane model ka har hazaar rides par nuksaan (rupees); `loss` mein `n + start` values hain aur inka badhna **zaroori nahi**.
+- `load[d]`: din $d$ par hazaaron mein rides.
+- `price[d]`: din $d$ ki subah training ka kharch. Naya model usi din se serve karta hai: us din age 0, agle din age 1, aur aage aise hi.
+- Din 0 par abhi wale model ki age `start` hai.
+- Zyada se zyada `limit` trainings. Do trainings ke beech kam se kam `gap` din; ye abhi wale model par bhi lagta hai, jo din 0 se `start` din pehle train hua tha.
 
 $$\text{total} = \sum_{d} \text{load}_d \cdot \text{loss}[\text{age on day } d] + \sum_{d\ \text{with training}} \text{price}_d$$
 
-**`training_days(loss, load, price, start, limit, gap)` likho.** Pehle teen 1-D integer arrays hain, aur `loss` mein `n + start` values hain. Sabse chhota total aur training ke dinon ki list badhte kram mein return karo. Kai plans ka total barabar ho to **sabse kam trainings** wala lo; phir bhi kai hon to unki lists baayein se milao aur jahan pehli baar farq ho wahan chhote din wala lo.
+**Sabse chhota total aur training ke dinon ki badhti list return karo.** Kharch barabar ho: **sabse kam trainings** wala plan lo; phir bhi tie ho to lists ko baayein se compare karo aur pehle farak par chhota din lo.

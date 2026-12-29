@@ -1,4 +1,4 @@
-At the desk Farida moves the camp in Nashik to another day. The list above the form still shows the old one, so she moves it again. She changes the helpline, sees it on the desk's page, and visitors go on calling the old number.
+**Correct `app/desk/actions.ts` and `components/camp-list.tsx`.** At a camp desk, both actions save well, but moving a camp or changing the helpline still shows the old value.
 
 Both actions save well. What follows the saving is wrong. Correct `app/desk/actions.ts` and `components/camp-list.tsx`:
 

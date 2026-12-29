@@ -1,8 +1,4 @@
-Kamla Didi hostel mess me khichdi banati hain. Unki purani notebook har recipe ko chawal ke cups aur dal ke cups ke ratio me likhti hai, jaise `6:4`. Naye cooks ko bade numbers se uljhan hoti hai, isliye wo har ratio ko uske **lowest terms** me chahti hain: `6:4` aur `3:2` se ek jaisi khichdi banti hai, aur `3:2` padhna aasan hai.
-
-Ratio `a:b` lowest terms me tab hai jab 1 se bada koi poora number dono taraf ko divide na kare.
-
-Tumhe `t` recipes milti hain. Har ek ke liye **wahi ratio `a:b` lowest terms me, `p:q` ki tarah print karo.**
+Tumhe `t` ratios `a:b` milte hain, jaise `6:4`. Har ek ko **lowest terms me `p:q` ki tarah print karo**. Ratio lowest terms me tab hai jab 1 se bada koi whole number dono sides ko divide na kare. Jaise `6:4` aur `3:2` ek hi ratio hain, aur `3:2` uska lowest form hai.
 
 Euclid ke rule se ek function `gcdOf(a, b)` likho. Phir **dono** taraf ko `gcdOf(a, b)` se divide karo.
 

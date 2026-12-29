@@ -1,6 +1,6 @@
-Ek customer counter par aakar phone number batata hai. Repair shop me 1200 jobs hain, aur is customer ke thode se jobs dhoondhne ke liye database **poore 1200** padhta hai. Jawab sahi hain. Bas kharcha bahut zyada hai.
+**`indexes.js` me `prepare(db)` likho** taaki wo repair shop ki screens ke liye zaroori indexes banaye. Abhi ek customer ke kuch jobs dhoondhne ke liye database **saare 1200** padhta hai. Jawab sahi hain, par mehenge.
 
-**Index** ek chhoti sorted list hai jise database documents ke saath rakhta hai, taaki wo seedhe sahi documents par ja sake. **`indexes.js` me `prepare(db)` likho** jo in screens ke liye zaroori indexes banaye. Baaki files taiyaar hain; sawaal `jobs.js` me hain.
+**Index** ek chhoti sorted list hai jo database documents ke saath rakhta hai, taaki seedha sahi documents par pahunche. Baaki files taiyaar hain; sawaal `jobs.js` me hain.
 
 Collection `jobs` ka ek job:
 

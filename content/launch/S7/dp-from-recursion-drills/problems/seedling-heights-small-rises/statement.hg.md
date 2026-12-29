@@ -1,7 +1,10 @@
-Harjit ne `n` din ek paudhe ko naapa aur heights `h[i]` kram se likhi. Kuch readings galat hain, to report ke liye wo sirf kuch din rakhta hai, usi kram me.
+Sabse zyada din aise rakho ki har height pichhli se thodi badi ho.
 
-Rakhi hui list me har height **pichhli wali se badi honi chahiye, par zyada se zyada `d` se**.
+- Paudha `n` din naapa gaya: heights `h[i]`, kram se.
+- Kuch din usi kram me rakho. Aas paas hona zaroori nahi.
+- Har rakhi height **pichhli se badi, par zyada se zyada `d` se**.
+- Akela ek din hamesha allowed.
 
-**Wo zyada se zyada kitne din rakh sakta hai?** Rakhe hue din aas paas hone zaroori nahi. Ek akela din hamesha allowed hai.
+**Sabse zyada dino ki ginti lautao.**
 
 Function `longestGrowth(n, d, h)` likho (Python aur C me: `longest_growth`).

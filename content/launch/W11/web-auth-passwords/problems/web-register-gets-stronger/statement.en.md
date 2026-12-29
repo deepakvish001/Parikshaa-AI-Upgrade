@@ -1,4 +1,4 @@
-The society's password register is six years old. Today's computers guess too fast for its hashes. A stronger hash can only be made from the password, and the server sees that only while an owner logs in. **Complete `login` in `login.js` so that a good login replaces a weak hash with a strong one.** Keep the answers as they are.
+**Complete `login` in `login.js` so that a good login replaces a weak hash with a strong one.** A stronger hash needs the password, which the server sees only at login. Keep the answers as they are.
 
 A record's `hash` is one of these texts:
 

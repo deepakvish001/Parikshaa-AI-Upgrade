@@ -1,5 +1,5 @@
-Farhan has exactly `m` rupees. At the stationery shop a pen costs `p` rupees and an eraser costs `e` rupees. He wants to spend **all** his money, with nothing left over.
+You have exactly `m` rupees. A pen costs `p` rupees and an eraser costs `e` rupees. You must spend **all** the money, with nothing left over.
 
-He may buy zero pens or zero erasers. Two ways are different if the number of pens is different.
+You may buy zero pens or zero erasers. Two ways are different if the number of pens is different.
 
-**Count the ways to spend exactly `m` rupees.**
+**Print the number of ways to spend exactly `m` rupees.**

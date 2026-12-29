@@ -1,9 +1,7 @@
-Siege aane wala hai. Registan me `n` kile ek line me hain. Har `i` ke liye, `1` se `n − 1` tak, ek raasta kila `i` aur kila `i + 1` ko jodta hai. Kile `i` ke store me anaaj ki `have[i]` boriyan hain.
+**Kam se kam kitne coins me har fort ke paas allowed ginti ki boriyan ho sakti hain, batao, ya `-1` print karo.** `n` forts ek line me hain, aur `1` se `n − 1` tak har `i` ke liye fort `i` aur `i + 1` ke beech raasta hai. Fort `i` ke paas `have[i]` boriyan hain.
 
-Siege shuru hone se pehle kile `i` me **kam se kam `low[i]` aur zyada se zyada `high[i]` boriyan** honi chahiye. Kam ho to sardi nahi nikalti, aur zyada sookhe kamre me nahi aati.
+Ant me fort `i` me **kam se kam `low[i]` aur zyada se zyada `high[i]` boriyan** honi chahiye.
 
-Boriyan raaston par dono directions me, jitni door chaahe, le ja sakte hain. Ek bori ko raaste `i` par ek baar le jaane ka kharch `toll[i]` sikke hai. Kaam ke kram ka matlab nahi hai: kila wo boriyan bhi aage bhej sakta hai jo baad me aayengi, aur sirf ant ki ginti dekhi jaati hai. Koi bori phenki nahi jaati aur koi khareedi nahi jaati.
+Boriyan dono taraf, jitni door chaho, le ja sakte ho. Ek bori raaste `i` par ek baar le jaane ka kharch `toll[i]` coins. Kaam ka kram matter nahi karta: fort baad me aane wali boriyan bhi aage bhej sakta hai, sirf aakhri ginti dekhi jaati hai. Koi bori phenki ya khareedi nahi jaati.
 
-**Kam se kam kitne sikke lagenge, ye batao, ya `-1` print karo agar ye ho hi nahi sakta.**
-
-Function `cheapestSupply(have, low, high, toll)` likho (Python aur C me: `cheapest_supply`) jo ye ginti lautaye.
+`cheapestSupply(have, low, high, toll)` likho (Python aur C me: `cheapest_supply`) jo ye number lautaye.

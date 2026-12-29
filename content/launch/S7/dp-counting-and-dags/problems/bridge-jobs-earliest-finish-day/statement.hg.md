@@ -1,7 +1,10 @@
-Ek gaon me pul ban raha hai. Kul `n` kaam hain, aur kaam `i` me `d[i]` din lagte hain. `m` intezaar ke niyam hain: niyam `j` kehta hai ki kaam `b[j]` tabhi shuru ho sakta hai jab kaam `a[j]` poora ho jaaye. Niyam kabhi gol chakkar nahi banate.
+Saare `n` kaam kam se kam kitne din me poore ho sakte hain, ye batao.
 
-Mazdoor kaafi hain, to kitne bhi kaam ek saath chal sakte hain. Jis din aakhri zaroori kaam khatam ho, usi waqt agla kaam shuru ho sakta hai. Kaam time `0` par shuru hota hai.
+- Kaam `i` me `d[i]` din lagte hain.
+- `m` niyam hain: kaam `b[j]` tabhi shuru ho sakta hai jab kaam `a[j]` poora ho. Niyam gol chakkar nahi banate.
+- Kitne bhi kaam ek saath chal sakte hain.
+- Jis din aakhri zaroori kaam khatam ho, usi waqt agla shuru ho sakta hai. Kaam time `0` par shuru.
 
-**Sabse kam kitne din me saare `n` kaam poore ho sakte hain?**
+**Wo din lautao.**
 
-Function `finishDay(d, a, b)` likho (Python aur C me: `finish_day`) jo ye number lautaye. Kaam `1` se number kiye gaye hain.
+Function `finishDay(d, a, b)` likho (Python aur C me: `finish_day`) jo ye number lautaye. Kaam `1` se number hain.

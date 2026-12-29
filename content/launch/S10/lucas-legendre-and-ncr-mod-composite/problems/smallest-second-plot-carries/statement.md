@@ -1,7 +1,7 @@
-A gardener has planted `a` saplings in the first plot. The second plot must get `b` saplings, where `b ≥ B`. All `a + b` saplings stand in one line, and the number of ways to decide which places belong to the first plot is `W = C(a + b, a)`.
+Find the smallest `b ≥ B` for which `W = C(a + b, a)` is divisible by `p^e`.
 
-The gardener wants `W` to be divisible by `p^e`, where `p` is a prime.
+`p` is a prime. `a` is the number of saplings in the first plot and `b` in the second. All `a + b` stand in one line, and `C(a + b, a)` is the number of ways to decide which places belong to the first plot.
 
-**Find the smallest such `b` that is at least `B`.**
+**Return that smallest `b`.**
 
-Write the function `minSecond(a, B, p, e)` (in Python and C: `min_second`) that returns `b`.
+Write the function `minSecond(a, B, p, e)` (in Python and C: `min_second`).

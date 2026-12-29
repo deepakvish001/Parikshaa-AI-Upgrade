@@ -1,4 +1,4 @@
-A school magazine lives on the web. Inside its pages the links are short, like `../cover`. A browser must turn such a link into a full address, using the address of the page it stands on.
+**Write `resolveLink(page, link)`, which returns the full address of a short link such as `../cover`, using the address of the page it stands on.**
 
 **Cutting.** Both a page address and a link are cut in the same way. The **fragment** starts at the first `#`. The **query** starts at the first `?` before that. What is left in front is the **path**, and in a full address also the scheme (`http` or `https`), `://` and the host. A query keeps its `?` and a fragment its `#`, even when nothing follows the sign.
 
@@ -20,4 +20,4 @@ Except in case 4, the query is the link's own, or none. The fragment is always t
 
 All other pieces stay, also empty ones and names like `c..`. A path always keeps its first `/`. Query and fragment are never tidied.
 
-**Write `resolveLink(page, link)`**, which returns the full address as text. The program around it reads the input and prints.
+The program around your function reads the input and prints.

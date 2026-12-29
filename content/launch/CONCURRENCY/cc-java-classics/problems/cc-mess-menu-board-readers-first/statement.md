@@ -1,6 +1,4 @@
-The hostel mess has one menu board. Many students may **read** it together. The mess secretary and his helpers **rewrite** it, and while one of them writes, nobody else may be at the board.
-
-**Write the class `MenuBoard`** with `startRead()`, `endRead()`, `startWrite()` and `endWrite()`. Each person is a thread.
+**Write the class `MenuBoard`** with `startRead()`, `endRead()`, `startWrite()` and `endWrite()`. Many threads may **read** the board together, but while one **writes**, nobody else may be at it.
 
 - `startRead()` returns as soon as no writer is at the board.
 - `startWrite()` returns only when nobody is at the board **and no reader is waiting**. Hungry students go first.

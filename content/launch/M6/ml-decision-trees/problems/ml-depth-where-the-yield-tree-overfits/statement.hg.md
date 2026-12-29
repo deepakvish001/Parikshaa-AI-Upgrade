@@ -1,11 +1,11 @@
-Kheton ki gehun ki yield batane wali ek tree bahut gehri banayi gayi hai. Sirf leaf nahi, har node ek `value` rakhta hai: agar safar wahin khatam ho to wahi prediction hai. Isliye tree ko dobara banaye bina kisi bhi depth par kaata ja sakta hai.
+Gehre regression tree ke liye training aur naye data par har depth ki error nikaalo, aur best depth chuno.
 
-**Depth $d$ par kaatna** matlab: khet root (depth 0) se shuru karke neeche jaata hai jab tak leaf **ya** depth $d$ ka node na mile; wahan ki `value` uski prediction $\hat{y}$ hai. Error hai mean squared error
+Har node ek `value` rakhta hai. **Depth $d$ par cut** matlab: khet root (depth 0) se shuru hokar leaf **ya** depth $d$ wale node tak neeche chalta hai; wahan ki `value` $\hat{y}$ hai.
 
 $$E(d) = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
 
-Yahan $n$ kheton ki ginti hai, aur $\hat{y}_i$ aur $y_i$ khet $i$ ki prediction aur asli yield hain.
+$n$ kheton ki ginti, $\hat{y}_i$ aur $y_i$ khet $i$ ka prediction aur asli yield.
 
-Tree arrays mein di gayi hai: `feature`, `threshold`, `left`, `right`, `value`. Node 0 root hai. Khet `x` left jaata hai jab `x[feature] <= threshold`, warna right. Leaf ka `left = right = -1` hai (feature `-1`, threshold `0`). Baaki nodes ke number kisi bhi kram mein ho sakte hain.
+Tree arrays `feature`, `threshold`, `left`, `right`, `value` mein hai. Node 0 root hai. Khet `x` left jaata hai jab `x[feature] <= threshold`. Leaf mein `left = right = -1` (feature `-1`, threshold `0`). Baaki nodes kisi bhi kram mein numbered ho sakte hain.
 
-**`errors_by_depth(tree, X, y, X_new, y_new)` likho.** `tree` paanch arrays ka tuple hai; `X` ka shape `(n, p)` hai aur `X_new` ka `(m, p)`. Maan lo $D$ sabse gehre node ki depth hai. Teen cheezein return karo: training kheton `X, y` par $d = 0, 1, \dots, D$ ke $D+1$ errors; naye kheton `X_new, y_new` par wahi; aur **sabse chhoti** depth jiska naye kheton wala error sabse chhote error se `1e-9` ke andar hai.
+**`errors_by_depth(tree, X, y, X_new, y_new)` likho.** `tree` paanch arrays ka tuple hai; `X` ka shape `(n, p)`, `X_new` ka `(m, p)`. $D$ sabse gehre node ki depth hai. **Teen cheezein return karo:** `X, y` par $d = 0, 1, \dots, D$ ki $D+1$ errors; `X_new, y_new` ki bhi; aur **sabse chhoti** depth jiski naye kheton par error sabse chhoti se `1e-9` ke andar ho.

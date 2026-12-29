@@ -1,4 +1,4 @@
-On the last day of the month the Panchganga milk cooperative looks at its accounts. There are three collections, and all money is in whole paise:
+**Finish `balances(db)` in `reports.js`**, which gives what a milk cooperative owes each member. There are three collections, and all money is in whole paise:
 
 ```json
 { "_id": 14, "name": "Savita Patil" }
@@ -8,7 +8,7 @@ On the last day of the month the Panchganga milk cooperative looks at its accoun
 
 The first is from `members`, where `_id` is the member number. The second is from `pours`: what the milk of one pour was worth. The third is from `payments`: money that the member has already received. A member can have many pours and many payments, or none.
 
-**Finish `balances(db)` in `reports.js`.** It gets the database and returns the list; `server.js` sends it and is fixed.
+It gets the database and returns the list; `server.js` sends it and is fixed.
 
 **`GET /balances`** answers `200` and one line for **every** document in `members`, the smallest member number first:
 

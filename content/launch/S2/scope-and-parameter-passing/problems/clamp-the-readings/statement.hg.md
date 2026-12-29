@@ -1,4 +1,4 @@
-Rakesh Nashik ke paas angooron ka ek cold storage chalata hai. Ek logger baar-baar temperature likhta hai. Logger purana hai, aur kabhi-kabhi koi ajeeb number likh deta hai, bahut garam ya bahut thanda. Rakesh jaanta hai ki kamra sirf `lo` aur `hi` ke beech ho sakta hai, isliye wo list aise saaf karta hai:
+Tumhe temperature readings ki list aur do bounds `lo` aur `hi` milte hain. Kuch readings bekaar hain, to list ko aise saaf karo:
 
 - **`lo` se neeche** ki reading `lo` ban jaati hai;
 - **`hi` se upar** ki reading `hi` ban jaati hai;

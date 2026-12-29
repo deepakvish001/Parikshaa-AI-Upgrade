@@ -1,5 +1,5 @@
-A hospital desk has a table `patients` with the columns `name` and `urgency`. The rows are in the order the patients arrived.
+Pick the `k` most urgent patients, **and also everyone who is as urgent as the last one picked**.
 
-The doctor has time for `k` patients. **But nobody is left out who is as urgent as the last one called.**
+**Write `most_urgent(patients, k)`.** `patients` is a table with the columns `name` and `urgency`. The rows are in the order the patients arrived.
 
-**Write `most_urgent(patients, k)`.** Return the rows of the `k` patients with the highest `urgency`, together with every other patient whose `urgency` equals the lowest one among those `k`. Order: higher `urgency` first; equal urgency in arrival order. If there are `k` patients or fewer, return all of them in this order.
+**Return the rows** of the `k` patients with the highest `urgency`, together with every other patient whose `urgency` equals the lowest one among those `k`. Order: higher `urgency` first; equal urgency in arrival order. If there are `k` patients or fewer, return all of them in this order.

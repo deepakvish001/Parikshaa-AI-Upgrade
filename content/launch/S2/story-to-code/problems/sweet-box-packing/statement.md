@@ -1,10 +1,10 @@
-Ganguly Sweets in Kolkata packs rosogolla for orders big and small, from one family to a whole company's festival gifts. The shop has three kinds of boxes:
+You get some orders, each a number of sweets. There are three kinds of boxes:
 
 - a **big box** that holds exactly **12** sweets;
 - a **medium box** that holds exactly **6** sweets;
 - a **small cup** that holds **1** sweet.
 
-The packer always works **greedily, biggest box first**: he fills as many big boxes as he can, then as many medium boxes as he can with what is left, and puts every remaining sweet in its own small cup. A box is never half full.
+Pack **greedily, biggest box first**: fill as many big boxes as possible, then as many medium boxes as possible with what is left, and put every remaining sweet in its own small cup. A box is never half full.
 
 For example, 47 sweets fill 3 big boxes (36 sweets). The 11 left fill 1 medium box, and the last 5 go into 5 small cups: 9 boxes in all.
 

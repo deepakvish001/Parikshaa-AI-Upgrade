@@ -1,6 +1,4 @@
-At the counter two questions come all day: "what have you got for a Redmi Note 13?" and "where is that display, the blue one?" Both searches give the right parts, and both go through all 900 parts of the shop for it.
-
-**Rewrite `parts.js`** so that a search looks only at what it gives. The other files are ready. A part, as every answer shows it:
+**Rewrite `parts.js`** so that a search for a shop's spare parts looks only at what it gives. Today both searches go through all 900 parts. The other files are ready. A part, as every answer shows it:
 
 ```json
 {"_id": "P-0002", "name": "Folder display 6.7 inch (green)", "fits": ["Vivo A18", "Oppo Note 13"], "price": 830}

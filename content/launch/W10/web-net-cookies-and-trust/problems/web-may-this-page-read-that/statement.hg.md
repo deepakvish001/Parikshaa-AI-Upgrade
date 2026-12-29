@@ -1,4 +1,4 @@
-Ek school ka result page wo marks dikhana chahta hai jo board ke data server par hain. Page ka script wahan request bhejta hai. Browser use bhejta hai, par answer script ko tabhi deta hai jab board ka server ijaazat de. Aap browser ho.
+**`mayRead(page, request, preflight, answer)` likho: browser bano aur tay karo ki page ka script doosre server ka reply padh sakta hai ya nahi.**
 
 **Origin.** Address ka origin uska scheme, host aur port hai. Text mein ye small letters mein `scheme://host` hai, aur `:port` sirf tab judta hai jab port us scheme ka apna na ho (`http` ka `80`, `https` ka `443`). Page aur maange gaye address ka origin ek ho to result `same origin` hai aur aage kuch check nahi hota.
 
@@ -27,6 +27,6 @@ Chaaron mein se ek bhi fail ho to result `blocked: preflight` hai aur asli reque
 
 **Asli answer** ko phir origin check pass karna hai. Na kare to result `blocked: answer` hai. Uske status se farq nahi padta. Pass kare to simple request ka result `allowed` hai aur baaki ka `allowed after preflight`.
 
-**`mayRead(page, request, preflight, answer)` likho.** Ye result ko text mein return karta hai. `page` page ka address hai. `request` `{method, url, credentials, headers}` hai, jisme `credentials` `true` ya `false` hai aur `headers` `[name, value]` ka array. `preflight` `{status, headers}` hai aur `answer` `{headers}`; yahan `headers` ek `Map` hai, header ke naam (**small letters mein**) se value tak. Input mein dono replies hamesha hote hain, tab bhi jab browser wahan tak pahunchta hi nahi.
+Ye result text me return karta hai. `page` page ka address hai. `request` `{method, url, credentials, headers}` hai, jisme `credentials` `true` ya `false` hai aur `headers` `[name, value]` ka array. `preflight` `{status, headers}` hai aur `answer` `{headers}`; yahan `headers` ek `Map` hai, header ke naam (**small letters mein**) se value tak. Input me dono replies hamesha hote hain, tab bhi jab browser wahan tak pahunchta hi nahi.
 
 Function ke aas paas ka program cases padhta hai aur results print karta hai.

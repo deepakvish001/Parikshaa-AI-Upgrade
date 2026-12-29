@@ -1,6 +1,6 @@
-There are `n` health posts on a straight road, at kilometres `1, 2, ..., n`. An ambulance stands at post `1`. It must visit **every post exactly once**, starting with post `1`, and it may finish anywhere. It drives past other posts freely: going from post `x` to post `y` adds `|x - y|` kilometres.
+There are `n` posts on a straight road, at kilometres `1, 2, ..., n`. You start at post `1` and must visit **every post exactly once**; you may finish anywhere. You pass other posts freely: going from post `x` to post `y` adds `|x - y|` kilometres.
 
-The service log must show a total of **exactly `d` kilometres**.
+The total must be **exactly `d` kilometres**.
 
 **Give an order of visit with total distance `d`, or `-1` if there is none.**
 

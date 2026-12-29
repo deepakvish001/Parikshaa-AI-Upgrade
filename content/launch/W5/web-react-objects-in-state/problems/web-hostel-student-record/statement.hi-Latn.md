@@ -1,4 +1,4 @@
-Hostel office student ka record pehle draft me badalta hai, aur saved record uske paas dikhta hai. Abhi usme koi likh nahi sakta. **`student-record.jsx` me component `StudentRecord` ko chalao.** Baaki files fixed hain. Ids `letter` aur `saved`, labels aur buttons ke naam waise hi rakho.
+**`student-record.jsx` me component `StudentRecord` ko chalao**: student ka record pehle draft me badalta hai, aur saved record uske paas dikhta hai. Abhi usme koi likh nahi sakta. Baaki files fixed hain. Ids `letter` aur `saved`, labels aur buttons ke naam waise hi rakho.
 
 - **Draft.** Wo `student.js` ke record ke barabar shuru hota hai. Fields Room, Guardian, Phone, City aur PIN code draft dikhate hain, aur har badlav turant draft me jaata hai. Jo tumne nahi badla wo waisa hi rehta hai. Bana hua component `Field` `onText` ko naye text ke saath bulata hai.
 - `#letter` hamesha batata hai ki draft ke hisaab se chitthi kahan jaayegi, usi roop me jo `letterTo` deta hai.

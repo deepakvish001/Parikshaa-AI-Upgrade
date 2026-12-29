@@ -1,17 +1,15 @@
-Ek chai company shuru mein har stall ko apna alag group maanti hai. Har shaam wo **do** groups ko jod kar ek banati hai, jab tak ek hi group na bache.
+Hamesha wo do groups jodo jinke milne se total spread sabse kam badhe, aur poori hierarchy banao.
 
-Group $G$ ka **spread** uske stalls ki apne centre $c_G$ (stalls ka mean) se squared distance ka sum hai:
+Group $G$ ka **spread** uske stalls ki unke mean $c_G$ se squared distances ka jod hai:
 
 $$W(G) = \sum_{x \in G} \|x - c_G\|^2$$
 
-$A$ aur $B$ ko jodne ki **cost** ye hai ki kul spread kitna badhta hai:
+$A$ aur $B$ jodne ka **cost** hai
 
 $$\text{cost}(A, B) = W(A \cup B) - W(A) - W(B)$$
 
-**`cheapest_merges(X)` likho.** `X` shape `(n, d)` ka integer array hai, har row ek stall. Stall `i` group `i` hai. Pehla jod group `n` banata hai, agla `n + 1`, aur aise hi aage. Har shaam sabse kam cost wala pair jodo.
+**`cheapest_merges(X)` likho.** `X` `(n, d)` shape ka integer array hai, har row ek stall. Stall `i` group `i` hai; pehla jod group `n` banata hai, agla `n + 1`, aur aage, jab tak ek group na bache. Har baar sabse chhote cost wala joda jodo.
 
-**Ties.** Jin pairs ki cost sabse kam cost se zyada se zyada `0.000001` upar hai, wo sab barabar maane jaate hain. Pair ko `(a, b)` likho jahan `a < b`; sabse chhota `a` lo, phir sabse chhota `b`.
+**Ties.** Sabse chhote se zyada se zyada `0.000001` upar wale jode barabar. Joda `(a, b)` likho, `a < b`; sabse chhota `a`, phir sabse chhota `b` lo.
 
-`n - 1` tuples `(a, b, cost, size)` ki list return karo, jahan `size` naye group ke stalls ki ginti hai. `X` ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`n - 1` tuples `(a, b, cost, size)` ki list return karo**, `size` naye group ke stalls ki ginti. `X` mat badalna.

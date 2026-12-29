@@ -1,4 +1,4 @@
-At the end of a year somebody asks the library's desk for the yearly count. It takes long, and until it is done the desk answers nobody else. **Write `yearlyCount` in `desk.js`, and the file `count-worker.js`**, so that the count runs beside the desk's work. The rest is read-only; the server listens on `process.env.PORT`.
+**Write `yearlyCount` in `desk.js`, and the file `count-worker.js`**, so that a long yearly count runs beside the server's other work instead of blocking it. The rest is read-only; the server listens on `process.env.PORT`.
 
 `yearlyCount(year)` returns a promise. Its value is what `countVisits(year)` in `register.js` gives. If `countVisits` throws, the promise is rejected with that error. `server.js` makes the answers of it:
 

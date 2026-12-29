@@ -1,6 +1,4 @@
-In a post office every job is a generator. A job cannot look into the office register itself. It `yield`s a request and waits for the answer.
-
-**Write the function `run(job, lookup)`.** It drives the generator `job` to its end and returns what the job returns. A job yields three kinds of request:
+**Write the function `run(job, lookup)`.** It drives the generator `job` to its end and returns what the job returns. A job cannot read the register itself: it `yield`s a request and waits for the answer. There are three kinds of request:
 
 - an object `{ ask: key }`: call `lookup(key)` and send the answer back into the job. If `lookup` throws, throw that error into the job, at its `yield`.
 - a generator (it has a `next` method): run it as a job of its own, by the same rules, and send its return value back. If it ends with an error, throw that error into the job.

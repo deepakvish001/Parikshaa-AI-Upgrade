@@ -1,4 +1,4 @@
-In Madurai, when a parcel is handed over, the sender gets an SMS. `app.js` is right. `createApp({ sms })` takes the SMS service and gives an Express app with two parcels on the way: `MDU-41` (sender's phone `90000 00041`) and `MDU-42` (`90000 00042`).
+**Finish `delivery-test.js`: green on every right `app.js`, red on each with one bug, sending no real SMS.** `createApp({ sms })` gives an Express app with parcels `MDU-41` (sender's phone `90000 00041`) and `MDU-42` (`90000 00042`); delivery sends an SMS.
 
 A service is any object with a function `send(phone, text)` that gives a promise. **`sms.js` is the real one: each SMS goes out and onto the bill, `sms-bill.txt`. No test may send one.** The given test does.
 

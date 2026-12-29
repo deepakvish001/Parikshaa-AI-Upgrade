@@ -1,6 +1,4 @@
-A bank scans deposit slips. Each slip gives the amount as text. Some texts are good amounts and some are rubbish. The bank wants the good ones in paise, **exactly**, even when the amount has 25 digits.
-
-**Write `toPaise(text)`.** It returns a `bigint` (the amount in paise), or `null` when the text is not a valid amount.
+**Write `toPaise(text)`.** It returns a `bigint` (the amount in paise), **exactly**, even when the amount has 25 digits, or `null` when the text is not a valid amount.
 
 A text is valid when, after removing the spaces at both ends, it is:
 

@@ -1,6 +1,4 @@
-A tile layer has a long strip of `n` tiles in a row. Tile `i` has a colour code `colour[i]`. He asks `q` questions. Each question names two sections of the same length: section A starts at tile `a`, section B starts at tile `b`, and both have `len` tiles. The sections may overlap.
-
-Only the **number of tiles of each colour** matters, not their order. He wants to know if the collection of section A turns into the collection of section B by changing **the colour of at most one tile**.
+A strip has `n` tiles, and tile `i` has colour code `colour[i]`. Each of `q` questions names section A starting at tile `a` and section B starting at tile `b`, both with `len` tiles. Only the **number of tiles of each colour** matters, not their order. The sections may overlap.
 
 **Answer every question:**
 

@@ -1,6 +1,4 @@
-Surajkund ke craft mela me ek stall saaf acrylic se **name tags** kaatta hai. Letters capitals me chhapte hain, aur tag ek aaine ke saamne latakta hai taaki log use dono taraf se padh sakein.
-
-Stall ka maalik tags ko teen dabbon me baant'ta hai:
+Tumhe kuch name tags milte hain, har ek capital letters ka word. Har tag ko teen group me se ek me daalo:
 
 - tag **MIRROR** hai jab wo ulta bhi waisa hi padha jaaye **aur** uska har letter aaine me waisa hi dikhe. Aaine me waise hi dikhne wale letters hain `A H I M O T U V W X Y`;
 - tag **PALINDROME** hai jab wo ulta bhi waisa hi padha jaaye, par uska kam se kam ek letter aaine me waisa na dikhe;

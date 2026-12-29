@@ -1,4 +1,4 @@
-Mandi me trading teams ke beech din bhar ka contest chalta hai. Team ka score uske **band kiye** (closed) lots ki ginti hai, aur uski **penalty** un minutes ka sum hai jin par lots band hue. Team X, team Y se upar hai agar X ne zyada lots band kiye, ya utne hi lots chhoti penalty ke saath. Tumhari rank hai 1 plus tumse upar wale rivals ki ginti.
+Teams ki ranking unke **band kiye** (closed) lots ki ginti se hoti hai, phir **penalty** se (un minutes ka sum jin par lots band hue). Team X, team Y se upar hai agar X ne zyada lots band kiye, ya utne hi lots chhoti penalty ke saath. Tumhari rank hai 1 plus tumse upar wale rivals ki ginti.
 
 Tumhari team `s` lots band kar chuki hai, penalty `p` hai, aur ghadi me minute `t` hai. `n` lots bache hain. Lot `i` me `d[i]` minute lagte hain, aur team ek time par ek hi lot karti hai. Lot us minute par band hota hai jab uska kaam khatam ho, aur wo tabhi gina jaata hai jab wo minute `e` se zyada na ho.
 

@@ -1,8 +1,4 @@
-A very long highway runs east and west through a puzzle state. The bus depot is at km marker `0`. Stops to the east have positive markers, like `12`. Stops to the west have **negative** markers, like `-4`, which means `4` km west of the depot.
-
-Pooja checks tickets on the highway buses. The fare depends on how far a passenger travels, so for every ticket she needs the distance between two stops.
-
-You get `t` tickets. Each ticket has the markers `x` and `y` of two stops. **For each ticket, print the distance between the two stops in km.**
+Stops on a straight highway have km markers. Markers east of the depot are positive, like `12`,, and markers west of it are **negative**: `-4` means `4` km west of marker `0`. You get `t` tickets, each with the markers `x` and `y` of two stops. **For each ticket, print the distance between the two stops in km.**
 
 Write a function `absDiff(x, y)` that returns the distance between `x` and `y`. Write the `if` yourself: do not use the library `abs`. The distance is **never negative**, and if both stops have the same marker, it is `0`.
 

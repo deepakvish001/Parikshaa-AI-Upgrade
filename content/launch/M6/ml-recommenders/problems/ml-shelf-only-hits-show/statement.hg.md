@@ -1,13 +1,13 @@
-Ek film app har viewer ko films ki ek chhoti shelf dikhata hai. Uski weekly report kehti hai "75 percent viewers ne apni shelf ki film dekhi", aur team khush hai. Lekin chhoti films ki shikayat hai ki unhe koi kabhi dekhta hi nahi. Tumhe wahi hafta dobara padhna hai, paanch numbers ke saath.
+Film recommendations ke ek hafte ka paanch numbers se audit karo, sade hit rate se aage.
 
-Tumhe milta hai `views` (is hafte se **pehle** har film kitni baar dekhi gayi), `shelves` (har viewer ki ek row, us viewer ko dikhayi gayi films, sab alag) aur `watched` (wo ek film jo har viewer ne phir dekhi). Films ke number 0 se shuru hote hain. Viewer ek **hit** hai jab dekhi hui film uski apni shelf par ho.
+Tumhe `views` (is hafte se **pehle** har film ke views), `shelves` (har viewer ko dikhai alag films ki row) aur `watched` (har viewer ne phir jo ek film dekhi) milte hain. Films 0 se numbered. Viewer **hit** hai jab dekhi film uski shelf par ho.
 
-**`audit_shelves(views, shelves, watched)` likho.** Paanch numbers isi kram mein return karo:
+**`audit_shelves(views, shelves, watched)` likho.** Isi kram mein **paanch numbers return karo**:
 
 1. **Plain hit rate**: hits bhaag viewers.
-2. **Fair hit rate**: jis viewer ne film $f$ dekhi uska wazan $w = \frac{1}{1 + \text{views}_f}$ hai, yaani kam dekhi film zyada ginti hai. Hits par $w$ ka sum, bhaag sab viewers par $w$ ka sum.
-3. **Coverage**: sab films ka wo hissa jo kam se kam ek shelf par hai.
-4. **Head share**: shelf ki sab jagahon ka wo hissa jis par head film hai. Films ko views ke hisaab se lagao, sabse zyada pehle, barabar ho to chhota number pehle. **Head** is kram mein aage ki sabse kam films hain jinke views milkar saare views ke **kam se kam aadhe** hon.
-5. **Lazy hit rate**: plain hit rate agar har viewer ko ek hi shelf milti, us kram ki pehli `k` films, jahan `k` shelf ki lambai hai.
+2. **Fair hit rate**: film $f$ dekhne wale viewer ka wazan $w = \frac{1}{1 + \text{views}_f}$; hits par $w$ ka jod bhaag saare viewers par $w$ ka jod.
+3. **Coverage**: saari films ka wo hissa jo kam se kam ek shelf par hai.
+4. **Head share**: saari shelf jagahon ka wo hissa jahan head film hai. Films ko views se sort karo, zyada pehle, tie mein chhota number pehle. **Head** is order ke aage se wo sabse kam films hain jinke views milkar saare views ke **kam se kam aadhe** hon.
+5. **Lazy hit rate**: plain hit rate agar har viewer ko usi order ki pehli `k` films milti, `k` shelf ki lambai.
 
-Agar pehla aur paanchva number paas paas hain, to app ne "jo mashhoor hai wahi dikhao" se zyada kuch khaas nahi seekha.
+Pehla aur paanchva paas hon to app ne "jo famous hai dikhao" se zyada kuch nahi seekha (jaise "75 percent ne apni shelf se dekha" ka koi matlab na ho).

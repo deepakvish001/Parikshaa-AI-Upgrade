@@ -1,4 +1,4 @@
-Do counters, ek mixer: pichhle hafte wo do baar jama ho gaya, aur do technicians use dhoondhte rahe. **`desk.js` dobara likho**; baaki files taiyaar hain. `prepare()` har start par chalta hai, jab collection me 300 closed aur 15 open jobs hote hain.
+**Repair shop ki `desk.js` dobara likho**, taaki ek gadget ke do open jobs kabhi na hon aur purane pickup codes apne aap hat jaayein. Baaki files taiyaar hain. `prepare()` har start par chalta hai, tab collection me 300 closed aur 15 open jobs hote hain.
 
 ```json
 {"_id": "K-0301", "serial": "SN-0301", "gadget": "Redmi Note 13", "takenOn": <date>, "open": true}

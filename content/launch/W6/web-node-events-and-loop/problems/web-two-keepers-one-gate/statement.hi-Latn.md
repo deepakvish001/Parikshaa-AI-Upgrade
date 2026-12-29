@@ -1,4 +1,4 @@
-Dam ke ek gate par ek waqt me ek hi keeper hota hai, phir bhi aaj raat do ne ek hi order padha aur dono ne pahiya ghuma diya. **`gates.js` me `workAtGate(gate, keeper, work)` theek karo** taaki aisa ho hi na sake.
+**`gates.js` me `workAtGate(gate, keeper, work)` theek karo** taaki dam ke ek gate par ek waqt me ek hi keeper ho. Abhi do ek hi order padhkar dono pahiya ghumate hain.
 
 **Gate khaali hai:** call hote hi gate us keeper ka hai. Phir
 

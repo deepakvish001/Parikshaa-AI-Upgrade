@@ -1,8 +1,8 @@
-Hostel ke captain ne practice roster ek string `roster` me likha hai, har slot par ek letter. Chaar roles hain: `B` (batting), `P` (pace bowling), `S` (spin bowling) aur `F` (fielding). Roster ki length 4 ka multiple hai.
+Wo sabse chhota block dhoondo jise dobara likhne se chaaron letters barabar baar aayein. String `roster` me `B`, `P`, `S` aur `F` hain, aur uski length 4 ka multiple hai.
 
 Roster **fair** tab hai jab chaaron letters me se har ek theek `length / 4` baar aaye.
 
-Captain slots ka **ek lagataar block** chun sakta hai aur usme har letter ko apni marzi ke roles se dobara likh sakta hai. Block ke bahar ke slots waise hi rehte hain.
+Tum slots ka **ek lagataar block** chun kar usme har letter ko in letters me se kisi se bhi badal sakte ho. Block ke bahar ke slots waise hi rehte hain.
 
 **Sabse chhote block ki length batao jisse roster fair ban sake.** Agar roster pehle se fair hai, to jawab `0` hai.
 

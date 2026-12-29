@@ -1,6 +1,4 @@
-The hostel cricket app shows a player's figure. Working it out from the old scorebooks is **slow**, and the figure never changes. At the toss, many phones ask at the same moment.
-
-**Write the class `StatsCache`**, made with `new StatsCache(slow)`, where `slow` is an `IntToLongFunction`. Its method `long get(int key)` returns `slow.applyAsLong(key)`, and many threads call it together.
+**Write the class `StatsCache`**, made with `new StatsCache(slow)`, where `slow` is an `IntToLongFunction`. Its method `long get(int key)` returns `slow.applyAsLong(key)`, and many threads call it together. `slow` is **slow**, and the result for a key never changes.
 
 - `slow` is called **at most once** for each key, ever, even when many threads ask at once. The others wait for that one result.
 - While one key is being worked out, a call for **any other key** must not wait for it, whether that key is new or already known.

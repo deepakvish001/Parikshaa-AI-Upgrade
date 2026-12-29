@@ -1,23 +1,23 @@
-Ek weight vector $w$ ek levelling layer ko jaata hai, jo uski lambai ko divide karke hata deti hai. Isliye loss $E$ sirf $w$ ki **direction** dekhta hai:
+Un weight vectors ki length track karo jinka loss sirf unki direction par depend karta hai, weight decay ke saath train hote hue.
 
-$$E(c\, w) = E(w) \quad \text{har number } c > 0 \text{ ke liye}$$
+$w$ normalisation layer mein jaata hai, isliye
 
-Jab $w$ ki lambai 1 ho, uske gradient ki lambai `size` hoti hai, har direction par aur har samay. Is ek baat aur upar ke rule se tum nikaal sakte ho ki $w$ ki kisi aur lambai par gradient kitna lamba hai, aur wo $w$ ke saamne kaise khada hai.
+$$E(c\, w) = E(w) \quad \text{for every number } c > 0$$
 
-Training weight decay ke saath seedhe steps leti hai:
+$w$ ki length 1 ho to uske gradient ki length `size` hai, har direction aur har waqt. Isse aur upar wale rule se nikaalo ki $w$ ki kisi bhi aur length par gradient ki length kya hai, aur wo $w$ se kaise khada hai.
+
+Training weight decay ke saath plain steps leti hai:
 
 $$w \leftarrow w - lr \cdot (\nabla E(w) + decay \cdot w)$$
 
-Kai weight vectors saath saath train hote hain, wahi `lr`, `decay` aur steps ki ginti ke saath. Har ek ki apni pehli lambai aur apna `size` hai. Har vector ke liye nikalo:
+Kai vectors ka `lr`, `decay` aur steps same hai; har ek ki apni pehli length aur `size` hai. Har ek ke liye nikaalo:
 
-- `length`: `steps` steps ke baad uski lambai;
-- `rate`: us samay uska effective rate, $\frac{lr}{\text{length}^2}$. Ye wo seedha rate hai jo lambai 1 wale vector ko utna hi ghumata;
-- `settled`: wo ek lambai jise ek step nahi badalta. Har shuruaat ant mein iski taraf jaati hai.
+- `length`: `steps` steps ke baad uski length;
+- `rate`: tab ka effective rate, $\frac{lr}{\text{length}^2}$;
+- `settled`: wo length jise ek step nahi badalta, aur har shuruaat uski taraf jaati hai.
 
-Aur sab ke liye ek number nikalo:
+Aur sabke liye ek number:
 
-- `turn`: ek step se pehle aur baad ke $w$ ke beech ka angle, **degrees** mein, jab uski lambai `settled` ho. Ye har vector ke liye ek hi nikalta hai.
+- `turn`: length `settled` ho to ek step se pehle aur baad ke $w$ ke beech ka angle **degrees** mein. Har vector ke liye same hai.
 
-**`turning_life(lengths, sizes, lr, decay, steps)` likho.** `lengths` aur `sizes` lambai $M$ ke 1-D float arrays hain. Arrays `length`, `rate` aur `settled` return karo, har ek lambai $M$ ka, aur number `turn`. Inputs ko mat badalna.
-
-`steps` $10^{18}$ tak bada ho sakta hai, aur $lr \cdot decay$ $10^{-12}$ tak chhota. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`turning_life(lengths, sizes, lr, decay, steps)` likho.** `lengths` aur `sizes` $M$ lambai ke 1-D float arrays hain. $M$ lambai ke arrays `length`, `rate`, `settled`, aur `turn` return karo. Inputs ko mat badalna. `steps` $10^{18}$ tak, aur $lr \cdot decay$ $10^{-12}$ tak chhota ho sakta hai.

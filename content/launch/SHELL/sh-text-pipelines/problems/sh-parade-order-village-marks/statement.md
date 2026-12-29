@@ -1,6 +1,8 @@
-Dance troupes register for the Holi parade, one line each, in the order they arrive: `village:troupe:marks`. A village or troupe name may contain spaces. The marks can be negative because of penalties.
+**Write the function `parade`** that prints dance troupes in parade order, each with its position in front.
 
-**Write the function `parade`.** It reads these lines from standard input and prints them in parade order, each with its position in front: `position:village:troupe:marks`. Positions start at `1`.
+It reads lines `village:troupe:marks` from standard input, in the order the troupes arrived. Names may contain spaces. Marks can be negative.
+
+Print `position:village:troupe:marks`. Positions start at `1`.
 
 - Villages go in byte order (capital letters before small letters, and a name before any longer name that starts with it).
 - Inside one village, **higher marks** walk first.

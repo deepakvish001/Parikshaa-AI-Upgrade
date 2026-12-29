@@ -1,11 +1,7 @@
-Every morning at a school in Indore, `n` students stand in one line for the assembly. Each student wears a **badge** with a number on it. Two students can have the same badge number.
+**Swap the first and the last badge of a line and print the line.**
 
-Today the PT teacher wants a small change, so she says: **the first and the last student swap places.** Nobody else moves.
+`n` students stand in a line, each with a badge number; 2 can have the same one. Nobody else moves.
 
-You get the badge numbers from the first student to the last. **Print the line after the swap.**
+Store the badges in an array and write `swapEnds(a)`, which swaps the first and last value of `a`, in place.
 
-Store the badges in an array and write one function:
-
-- `swapEnds(a)` swaps the first and the last value of the array `a`, in place.
-
-If there is only one student, the first and the last student are the same person, so the line does not change. Print the badges on one line, separated by single spaces.
+With only one student the line does not change. Print the badges on one line, separated by single spaces.

@@ -1,6 +1,6 @@
-A repair shop fills one card for each thing a customer leaves: who, what, its faults, and what came along with it. The old program copied a design with three tables, so one card is spread over **three collections**, and showing it needs three trips to the database.
+**Rewrite `store.js`** so that a repair shop's job card is **one document** in `cards`. The old program copied a design with three tables, so one card is spread over **three collections** and needs three trips to show.
 
-**Rewrite `store.js`** so that a card is **one document** in `cards`, and nothing is written to any other collection. `server.js` and `db.js` are ready. A document holds just these fields (and its `_id`):
+Nothing is written to any other collection. `server.js` and `db.js` are ready. A document holds just these fields (and its `_id`):
 
 ```json
 {"no": "K-118", "customer": {"name": "Farida Shaikh", "phone": "9820011223"},

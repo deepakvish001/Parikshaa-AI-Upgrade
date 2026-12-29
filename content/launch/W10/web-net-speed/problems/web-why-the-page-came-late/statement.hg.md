@@ -1,6 +1,6 @@
-Board results ki shaam ek page dheere khulta hai. Page kai files se bana hai: page khud, styles, scripts, pictures. Browser ko kuch files ka pata tabhi chalta hai jab doosri aa chuki hon, aur wo ek host ko ek saath thodi hi requests bhejta hai. Tumhara program nikaalta hai ki har file kab aati hai.
+**`loadPage(setup, files)` likho: page ki har file kab start aur khatam hoti hai, jab browser ek host ke liye sirf 6 connections rakhta hai.** Browser ko kuch files ka pata doosri aane ke baad hi chalta hai.
 
-**`loadPage(setup, files)` likho.** `files` `{ host, ms, priority, needs }` ka array hai; file 1 `files[0]` hai. `needs` mein un files ke numbers hain jo khatam honi chahiye, tabhi browser ko ye file **milti** hai (uska pata chalta hai); wo iske apne number se chhote hain. Bina needs wali file time 0 par mil jaati hai.
+`files` `{ host, ms, priority, needs }` ka array hai; file 1 `files[0]` hai. `needs` me un files ke numbers hain jo khatam honi chahiye tabhi browser ko ye file **milti** hai; wo iske number se chhote hain. Bina needs wali file time 0 par mil jaati hai.
 
 File apne host ke ek **connection** par aati hai. Ek connection ek baar mein ek hi file laata hai. File khatam hone par wo **idle** hai, khula rehta hai aur phir use ho sakta hai. Ek host ke liye zyada se zyada **6** connections khule hote hain, HTTP/1.1 mein browsers ki aam aadat; doosre hosts isme nahi gine jaate.
 

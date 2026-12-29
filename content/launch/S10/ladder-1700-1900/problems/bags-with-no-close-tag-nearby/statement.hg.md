@@ -1,7 +1,9 @@
-`n` bags luggage belt par ek line me pade hain. Bag `i` par tag number `w[i]` hai. Do bags ek jaise dikhte hain jab unke tag numbers ka fark **zyada se zyada** `D` ho.
+Har range ke liye wo bags gino jinka tag us range ke kisi doosre tag ke paas nahi hai.
 
-Porter bags `l` se `r` tak ka stretch chunta hai. Is stretch ka bag **saaf** hai agar **isi stretch** ka koi aur bag us jaisa na dikhe. Stretch ke bahar wale bags se koi fark nahi.
+`n` bags ek line me hain, bag `i` ka tag number `w[i]` hai. Do bags ek jaise lagte hain jab unke tags ka fark **zyada se zyada** `D` ho.
 
-**Har `q` stretches `l r` ke liye saaf bags ki ginti batao.**
+Query `l r` bags `l` se `r` tak leti hai. Is range ka bag **clear** hai agar **isi range** ka koi doosra bag us jaisa na lage. Range ke bahar wale bags se farak nahi padta.
 
-Function `countClear(w, D, queries)` likho (Python aur C me: `count_clear`) jo har stretch ke liye ek number lautaye.
+**`q` ranges me se har ek ke clear bags ki ginti lautao.**
+
+Function `countClear(w, D, queries)` likho (Python aur C me: `count_clear`).

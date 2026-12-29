@@ -1,6 +1,6 @@
-Tapti Hostel ka reading room raat 2 baje tak khula hai, aur uska safed page raat me aankhon ko chubhta hai. "Night colours" button pehle se hai: wo `<html>` tag par `data-theme="dark"` lagata hai. Doosri baar dabane par `data-theme="light"` lagta hai. **`style.css` me raat ke rang likho.** HTML aur script pakke hain.
+**`style.css` me raat ke rang likho.** HTML aur script pakke hain. "Night colours" button `<html>` tag par `data-theme="dark"` lagata hai; dobara dabane par `data-theme="light"`.
 
-Jab tak theme `dark` hai:
+Theme `dark` ho tab:
 
 | Hissa | Rang |
 |---|---|
@@ -11,9 +11,9 @@ Jab tak theme `dark` hai:
 | halki lines, `.muted` | `#a8aeb8` |
 | links | `#8fc7ff` |
 
-- Form ke fields aur page ke scroll bar par hamare koi rang nahi hain. Browser unhe apne dark rangon me banaye.
-- Peela `.note` kaagaz ka tukda hai, isliye dono themes me ek jaisa dikhta hai: kaagaz `#ffe48f`, shabd `#2b2a26`, uski `.muted` line `#655f52`.
+- Form fields aur scroll bar par hamare rang nahi. Browser unhe apne dark rangon me banaye.
+- Peela `.note` kaagaz hai, dono themes me ek jaisa: kaagaz `#ffe48f`, shabd `#2b2a26`, uski `.muted` line `#655f52`.
 
-Pehli baar dabane se pehle, aur har doosri baar ke baad, saare rang wahi light wale hain jo diye hue hain.
+Pehli baar dabane se pehle, aur har doosri baar ke baad, saare rang diye hue light wale.
 
-**Example:** button ek baar dabao: dark page, halke shabd, dark fields, aur gehre shabdon wala ek peela note. Phir dabao: sab waisa hi jaisa shuru me tha.
+**Example:** ek baar dabao: dark page, halke shabd, dark fields, aur gehre shabdon wala peela note. Phir dabao: sab shuru jaisa. (Room raat 2 baje tak khula hai.)

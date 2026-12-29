@@ -1,4 +1,4 @@
-Nagpur Handloom Fair ki ek chhoti site hai, Next.js me bani hui. Uska home page taiyaar hai. Ab log do baatein poochte hain: fair kab khula hai, aur silk hall me kya hai?
+**Fair ki Next.js site par timings page poora karo aur ek naya page banao**: fair kab khula hai aur silk hall me kya hai.
 
 Next.js me **folder se address banta hai**. `app` ke andar ka folder address ka ek hissa hai, aur usme `page.tsx` naam ki file wo page hai jo logon ko wahan dikhta hai. `app/timings/page.tsx` wo page hai jo `/timings` par khulta hai. File apna component `export default` se deti hai.
 

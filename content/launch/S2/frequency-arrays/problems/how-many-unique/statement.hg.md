@@ -1,6 +1,4 @@
-Pune ke school library me har book ka ek code number hota hai, `0` se `1000000` tak. Jab bhi koi student book leta hai, Mrs. Kulkarni register me uska code likh deti hain. Ek popular book ek hafte me kai baar aa jaati hai.
-
-Shukravaar ko unhe report likhni hai. Unhe do numbers chahiye: **is hafte kitni alag-alag books li gayin, aur kitni books theek ek baar li gayin?**
+Tumhe is hafte borrow hui books ke codes milte hain, har ek `0` se `1000000` tak, repeats ke saath. **Kitni alag books borrow hui, aur kitni books theek ek baar borrow hui?**
 
 Function `uniqueCounts(a)` likho. Ise book codes ka array `a` milta hai aur ye do numbers lautata hai: `a` me kitni alag values hain, aur kitni values `a` me theek ek baar aati hain. Input padhne aur dono numbers print karne wala code pehle se likha hai.
 

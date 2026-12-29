@@ -1,4 +1,4 @@
-Shaam ko Salma Sarayu hostel ki laundry ka har bag likhti hain: room, ek space, pieces ka number. `evening.txt` aisi hi ek list hai:
+**`laundry.js` likho** jo standard input ki list ka total nikaale; line me room, space, pieces. `evening.txt` aisi list hai:
 
 ```
 A-12 5
@@ -15,7 +15,7 @@ Pieces: 23
 To collect: ₹184
 ```
 
-**List.** Command ka `<` file ko program ke **standard input** me daal deta hai. `readFileSync(0, "utf8")` use poora padhta hai aur tumhe ek lamba text deta hai. 0 ka matlab standard input hai, aur `"utf8"` kehta hai ki tumhe text chahiye.
+**List.** `<` file ko **standard input** me daalta hai. `readFileSync(0, "utf8")` poora ek lamba text deta hai (0 standard input, `"utf8"` yaani text).
 
 - Khaali lines kahin bhi ho sakti hain. Wo bags nahi hain.
 - List Windows computer se aa sakti hai. Wahan line `\r\n` par khatam hoti hai, sirf `\n` par nahi.
@@ -24,4 +24,4 @@ To collect: ₹184
 
 Baaki har line sahi hoti hai.
 
-**Rate.** Ye list me nahi hai. Tenzin ise computer par set karte hain, ek **environment variable** ki tarah. Program ko ye `process.env` me milte hain, naam se aur hamesha text me. `process.env.LAUNDRY_RATE` ek piece ka daam hai, poore rupaye me. Set na ho to `undefined` milta hai, aur ek piece ₹8 ka hota hai. Tyohaar par dhulai free hoti hai, aur tab ye `0` par set hota hai.
+**Rate** list me nahi. Wo ek **environment variable** hai, jo `process.env` me naam se, hamesha text me milta hai. `process.env.LAUNDRY_RATE` ek piece ka daam hai, poore rupaye me. Set na ho to `undefined` milta hai, aur ek piece ₹8 ka hota hai. Tyohaar par dhulai free hoti hai, aur tab ye `0` par set hota hai.

@@ -1,4 +1,4 @@
-Ek night bus mein `seats` seats hain, aur kai ticket counters unhe bechte hain. Kabhi kabhi kuch counters **ek hi pal mein** bechte hain, har ek apne thread par.
+`seats` seats wali ek bus banao jise kai threads ek saath book aur cancel karein, aur koi seat do baar na bike.
 
 **Class `Bus` likho.**
 

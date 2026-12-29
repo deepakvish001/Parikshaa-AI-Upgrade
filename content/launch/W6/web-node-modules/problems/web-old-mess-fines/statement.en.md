@@ -1,4 +1,4 @@
-Raju's program counts the fines for meals that were booked and not eaten. Two of its files are old. The new `package.json` says `"type": "module"`, so Node now reads every `.js` file as a module, and the old words stop it. **Turn `mess/fines.js` and `mess/rules.js` into modules.** Everything else is ready.
+**Turn `mess/fines.js` and `mess/rules.js` into modules.** They are part of a program that counts fines for meals booked and not eaten. The new `package.json` says `"type": "module"`, so Node now reads every `.js` file as a module, and the old words stop it. Everything else is ready.
 
 ```
 node desk.js 2026-11-02 2026-11-03:lunch 2026-11-08

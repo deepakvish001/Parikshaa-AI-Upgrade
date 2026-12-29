@@ -1,6 +1,6 @@
-Ek blood camp har donor ko ek tag number deta hai. Do donors ki shared test tube par label likhne ke liye lab unke dono tags ka **XOR** likhti hai.
+Har donor ka ek tag number hai. Do donors ke liye unke dono tags ka **XOR** lo.
 
-Software me ek kharabi hai: jab tube ka label dono donor tags se **strictly bada** ho, to wo warning print karta hai.
+Pair par warning tab aati hai jab ye XOR dono donor tags se **strictly bada** ho.
 
 **Donors ke kitne pairs par warning aati hai, ye gino.** Pair matlab do alag donors `i < j`, isliye same tag wale do donors bhi do alag donors hain.
 

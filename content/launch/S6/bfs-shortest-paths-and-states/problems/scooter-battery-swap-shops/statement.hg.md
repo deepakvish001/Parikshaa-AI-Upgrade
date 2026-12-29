@@ -1,7 +1,9 @@
-Ek shehar me `n` nukkad aur `m` two-way galiyan hain. Ek gali paar karne me 1 minute lagta hai aur 1 unit battery kharch hoti hai. Full battery me `b` units aate hain, aur khaali battery se koi gali paar nahi kar sakte.
+**Nukkad `1` se nukkad `n` tak pahunchne ke sabse kam minutes batao.** Agar pahunch hi nahi sakte, to jawab `-1` hai.
 
-`k` nukkadon par swap shop hai. Wahan khade hokar tum apni battery ko full wali se **badal sakte ho**. Ek swap me 1 minute lagta hai.
+- Shehar me `n` nukkad aur `m` two-way galiyan hain.
+- Ek gali paar karne me 1 minute aur 1 unit battery lagti hai.
+- Full battery me `b` units aate hain. Khaali battery se koi gali paar nahi hoti. Shuru me battery full hai.
+- `k` nukkadon par swap shop hai. Wahan battery ko full wali se **badal sakte ho**. Ek swap me 1 minute lagta hai.
+- Kisi bhi nukkad aur gali se kai baar guzar sakte ho.
 
-Ravi full battery ke saath nukkad `1` se chalta hai aur use nukkad `n` par delivery deni hai. **Use kam se kam kitne minute lagenge?** Wo kisi bhi nukkad aur gali se kai baar guzar sakta hai. Agar wahan pahunch hi nahi sakta, to jawab `-1` hai.
-
-Function `fewestMinutes(n, lanes, shops, b)` likho (Python aur C me: `fewest_minutes`) jo ye number lautaye.
+`fewestMinutes(n, lanes, shops, b)` likho (Python aur C me: `fewest_minutes`) jo ye number lautaye.

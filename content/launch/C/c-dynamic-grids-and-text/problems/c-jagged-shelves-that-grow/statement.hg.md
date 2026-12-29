@@ -1,11 +1,11 @@
-Library ke rack mein shelves hain. Har shelf par book numbers ek line mein rakhe hain, aur har shelf ki lambai alag ho sakti hai. Naye shelf judte hain, purane hatte hain, aur do shelves jagah badal sakte hain.
+Shelves wale rack ke functions likho. Har shelf par book numbers ek line mein hain aur har shelf ki lambai alag ho sakti hai.
 
 ```c
 typedef struct { int *books; int len; int cap; } Shelf;
 typedef struct { Shelf *shelves; int n; int cap; } Rack;
 ```
 
-**Ye functions likho.** Rack `{NULL, 0, 0}` se shuru hota hai. Positions `i` aur `k` 0 se gine jaate hain aur hamesha valid hote hain.
+Rack `{NULL, 0, 0}` se shuru hota hai. Positions `i` aur `k` 0 se gine jaate hain aur hamesha valid hote hain.
 
 - `void newShelf(Rack *r)` ant mein ek khaali shelf jodta hai.
 - `void putBook(Rack *r, int i, int book)` `book` ko shelf `i` ke right end par rakhta hai.

@@ -1,4 +1,4 @@
-A camera watches the river gauge at Narkot. It sends its files as base64 text, and the names it gives them cannot be trusted: a `.png` may well be a JPEG. **Write two functions in `photos.js`.**
+**Write two functions in `photos.js`.** A camera sends its files as base64 text, and the names it gives them cannot be trusted: a `.png` may well be a JPEG.
 
 **`look(photo)`** gets `{ name, data }`, where `data` is the file in base64. It returns three fields about the file itself:
 

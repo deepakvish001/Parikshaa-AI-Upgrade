@@ -1,5 +1,3 @@
-A mess has `n` counters. Every counter has its own billing function. Impatient students press the bill button many times, but each counter must bill only once.
-
 **Write the function `once(fn)`.** It returns a new function.
 
 - The first call runs `fn` with all the arguments it got and returns the result of `fn`.

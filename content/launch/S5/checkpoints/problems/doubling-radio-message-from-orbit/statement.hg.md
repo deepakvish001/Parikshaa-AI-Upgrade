@@ -1,12 +1,8 @@
-Ek satellite `k` rounds me ek message banata hai, English alphabet ke letters se.
+`k` rounds me dugne hote message ka position `m` wala letter dhoondho.
 
-- Round 1 ke baad message sirf `a` hai.
-- Round `r` (2 se `k` tak) me naya message hota hai: purana message, phir alphabet ka `r`-wa letter small me (round 2 ke liye `b`, round 3 ke liye `c`, …), phir purane message ki ek **flipped copy**.
+- Round 1 ke baad message `a` hai.
+- Round `r` (2 se `k` tak) me naya message: purana message, phir English alphabet ka `r`-va letter small me (round 2 me `b`, round 3 me `c`, …), phir purane message ki **flipped copy**.
 
-Flipped copy me har small letter capital ban jaata hai aur har capital letter small. Letters ka kram wahi rehta hai.
+Flipped copy me har small letter capital aur har capital small ho jaata hai; order wahi. To message round 1, 2 aur 3 ke baad `a`, `abA` aur `abAcaBa` hai. Positions 1 se shuru.
 
-To round 1 ke baad message `a` hai, round 2 ke baad `abA`, aur round 3 ke baad `abAcaBa`.
-
-**`k` rounds ke baad message ki position `m` par kaunsa letter hai, ye batao.** Positions 1 se shuru hoti hain.
-
-Function `signalLetter(k, m)` likho (Python aur C me: `signal_letter`) jo wo letter lautaye.
+Function `signalLetter(k, m)` likho (Python aur C me: `signal_letter`) jo **`k` rounds ke baad position `m` ka letter lautaye**.

@@ -1,4 +1,4 @@
-Ek image model kuch hi steps mein noise ko picture banata hai. Prompt par zyada zor dene se picture saaf hoti hai, par pixel values apni range se bahar bhaag jaati hain. Neeche is problem ke liye likhe gaye section mein iska ilaaj hai. Text padhkar use banao.
+Neeche wala image sampler banao: ye prompt par zyada zor deta hai par pixel values ko range se bahar nahi jaane deta.
 
 ### Setup
 

@@ -1,12 +1,10 @@
-An architect's workers have laid `n` numbered tiles in a row, but the pattern must change. The tile now at place `i` has to be carried to a new place `p_i`. Every place gets exactly one tile, so `p` is a permutation of `1..n`.
+Find new places `p_1, ..., p_n` that follow a plan of directions and need exactly `S` steps, or say that there are none.
 
-The plan is a string `s` of length `n`:
+- `n` numbered tiles lie in a row. The tile now at place `i` goes to a new place `p_i`, and `p` is a permutation of `1..n`.
+- The plan is a string `s` of length `n`: if `s_i` is `+`, the tile must go **right** (`p_i > i`); if `-`, it must go **left** (`p_i < i`).
+- So no tile stays where it is.
+- Carrying a tile from `i` to `p_i` takes `|p_i − i|` steps, and the total must be **exactly `S`**.
 
-- if `s_i` is `+`, the tile at place `i` must go to the **right** (`p_i > i`);
-- if `s_i` is `-`, it must go to the **left** (`p_i < i`).
+Any valid answer is accepted.
 
-No tile stays where it is. Carrying a tile from `i` to `p_i` is a walk of `|p_i − i|` steps. The workers are paid for **exactly `S`** steps in total.
-
-**Give the new places `p_1, ..., p_n` that follow the plan and need exactly `S` steps, or say that there are none.** Any valid answer is accepted.
-
-Write the function `carryTiles(s, S)` (in Python and C: `carry_tiles`) that returns `p`, or an empty list (in C: `NULL`) if there is no valid `p`.
+Write the function `carryTiles(s, S)` (in Python and C: `carry_tiles`). **Return `p`, or an empty list (in C: `NULL`) if there is no valid `p`.**

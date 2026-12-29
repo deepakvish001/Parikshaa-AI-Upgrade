@@ -1,4 +1,4 @@
-In the chess club, Farida draws a board that never ends: every square has two whole numbers `(a, b)`. A knight stands on `(0, 0)`.
+Find the fewest knight moves from `(0, 0)` to `(x, y)` on a board that never ends. Every square has two whole numbers `(a, b)`.
 
 A knight moves 2 squares along one direction and then 1 square across. So from `(a, b)` it can go to `(a ± 2, b ± 1)` or `(a ± 1, b ± 2)`. Negative numbers are allowed too.
 

@@ -1,4 +1,6 @@
-A post office tool reads envelopes and marks the parts of the address: house, street, city. Every word gets one tag. `B-X` begins a part of type `X`, `I-X` goes on with it, and `O` belongs to no part. A clerk wrote the **true** tags for the same words. The tool earns a mark only when it finds a part **exactly**.
+Score a tool that tags the parts of addresses (house, street, city). It earns a mark only when it finds a part **exactly**.
+
+Every word gets one tag: `B-X` begins a part of type `X`, `I-X` goes on with it, and `O` belongs to no part. A clerk wrote the **true** tags for the same words.
 
 First turn a row of tags into **spans** `(type, first, last)`, with the places of the first and the last word:
 
@@ -9,7 +11,7 @@ A span of the tool is **right** when the true tags of the **same address** hold 
 
 $$P = \frac{c}{m}, \quad R = \frac{c}{g}, \quad F = \frac{2c}{m + g}$$
 
-A fraction with 0 below the line is 0. We want, over all addresses of the case:
+A fraction with 0 below the line is 0. Over all addresses of the case we want:
 
 - the $F$ of **each type** on its own; a type with no true span and no found span is **absent**, and its value is `-1`;
 - **micro**: $P$, $R$ and $F$ with the spans of all types in one group;

@@ -1,11 +1,11 @@
-Ek food court steel ke tumbler udhaar deta hai. Deposit counter par `n` log ek line me hain, aur unhe kram se serve kiya jaata hai. Vyakti `i` ka ek number `x[i]` hai:
+Drawer kabhi zero se neeche na jaye, iske liye shuru me kam se kam kitna cash chahiye, batao.
 
-- `x[i] > 0`: wo tumbler leta hai aur cash drawer me `x[i]` rupaye **deta** hai;
-- `x[i] < 0`: wo tumbler lautata hai aur use drawer se `-x[i]` rupaye **milne** chahiye;
-- `x[i] = 0`: koi paisa nahi chalta.
+- `n` log line me hain, kram se serve hote hain. Vyakti `i` ka number `x[i]`:
+  - `x[i] > 0`: drawer me `x[i]` rupaye **deta** hai;
+  - `x[i] < 0`: use `-x[i]` rupaye **milne** chahiye;
+  - `x[i] = 0`: paisa nahi chalta.
+- Kholne se pehle **zyada se zyada ek** vyakti ko sabse aage la sakte ho. Baaki ka kram wahi.
 
-Drawer kabhi zero se neeche nahi ja sakta. Counter kholne se pehle manager **zyada se zyada ek** vyakti ko line me sabse aage bula sakta hai. Baaki sabka kram wahi rehta hai.
-
-**Shuru me drawer me kam se kam kitna cash hona chahiye, ye nikalo.**
+**Sabse chhota starting cash batao.**
 
 Function `smallestCash(x)` likho (Python aur C me: `smallest_cash`) jo ye rakam lautaye.

@@ -1,13 +1,15 @@
-A toy maker puts red and blue beads on standing poles. Design `0` is a bare pole with no beads. Every design `i` from `1` to `n` is made from an earlier design `p_i`: the same beads from bottom to top, and **one more bead on top**, of colour `c_i`.
+**For every pair of pole designs, decide who wins a bead-cutting game, and count the pairs of each kind.**
 
-For a game, two **different design numbers** `i < j` are chosen, and one fresh pole of each design is put on the table. Rani and Bittu take turns. In her turn Rani picks a **red** bead on either pole and removes it together with all beads above it on that pole. In his turn Bittu does the same with a **blue** bead. A player who has no bead of their colour to pick loses.
+Design `0` is a bare pole. Every design `i` from `1` to `n` is an earlier design `p_i` with **one more bead on top**, of colour `c_i` (red or blue).
 
-Both play as well as possible. For each of the `n(n-1)/2` pairs one of these must be true:
+A game uses one pole each of two **different design numbers** `i < j`. Rani and Bittu take turns. Rani picks a **red** bead on either pole and removes it with all beads above it. Bittu does the same with a **blue** bead. A player with no bead of their colour loses. Both play as well as possible.
 
-- Rani wins, no matter who starts.
+Each of the `n(n-1)/2` pairs is one of:
+
+- Rani wins, whoever starts.
 - The player who starts loses.
-- Bittu wins, no matter who starts.
+- Bittu wins, whoever starts.
 
-(It never happens that the player who starts wins in both cases.) **Count the pairs of each kind.**
+(The starter never wins in both cases.)
 
-Write the function `polePairs(n, parent, colour)` (in Python and C: `pole_pairs`) that returns the three counts.
+Write `polePairs(n, parent, colour)` (in Python and C: `pole_pairs`) that returns the three counts.

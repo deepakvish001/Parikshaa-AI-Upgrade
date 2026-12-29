@@ -1,8 +1,6 @@
-Aaj sports day hai, aur Sunita ma'am ko relay ke liye `n` students ko `k` teams me baantna hai. Unhe aisa niyam chahiye jisme maidan par sochna na pade, isliye wo jersey numbers ka use karti hain.
+Tumhe arrival order me `n` jersey numbers milte hain. Unhe `k` groups (teams) me baanto aur har team ke numbers print karo.
 
-Jersey number `x` wala student **team `x % k`** me jaata hai: `x` ko `k` se bhaag dene par bacha remainder. To teams `0, 1, ..., k - 1` numbered hain. Team ke andar students usi kram me khade hote hain jis kram me aaye.
-
-**Har team me kaun hai?**
+Number `x` **team `x % k`** me jaata hai: `x` ko `k` se bhaag dene par bacha remainder. To teams `0, 1, ..., k - 1` hain. Team ke andar numbers arrival order me rehte hain.
 
 Function `groupByRemainder(v, k)` likho. Ise aane ke kram me jersey numbers aur `k` milte hain. Ye **`k` nayi lists** lautata hai: list `r` me team `r` ke jersey numbers hain, aane ke kram me.
 

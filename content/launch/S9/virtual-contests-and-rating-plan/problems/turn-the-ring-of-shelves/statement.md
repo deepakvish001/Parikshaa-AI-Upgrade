@@ -1,7 +1,10 @@
-A sorting ring has `n` places around a circle, numbered 1 to `n`; place `n` is next to place 1. There are `n` shelves on the ring, one parcel on each. The parcel on shelf `i` belongs to the door at place `d[i]`. Several parcels may belong to the same door.
+Rotate a ring of shelves by `s` places so that the total steps to carry all parcels to their doors is smallest.
 
-Before unloading, you turn the whole ring by `s` places, with `0 ≤ s < n`. Then shelf `i` stands at place `((i - 1 + s) mod n) + 1`. After that each parcel is carried from its shelf to its door along the circle, by the shorter way round. One place to the next is 1 step.
+- A ring has `n` places numbered 1 to `n`; place `n` is next to place 1.
+- There are `n` shelves, one parcel on each. The parcel on shelf `i` belongs to the door at place `d[i]`. Several may share a door.
+- You turn the ring once by `s` places, `0 ≤ s < n`. Then shelf `i` stands at place `((i - 1 + s) mod n) + 1`.
+- Each parcel then goes to its door along the circle by the shorter way. One place to the next is 1 step.
 
-**Choose `s` so that the total number of steps over all parcels is smallest.** If several values of `s` give the same total, take the smallest one.
+**Choose `s` with the smallest total steps.** On a tie, take the smallest `s`.
 
 Write the function `bestTurn(n, d)` (in Python and C: `best_turn`) that returns the total and `s`.

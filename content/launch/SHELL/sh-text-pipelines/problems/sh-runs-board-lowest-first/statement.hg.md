@@ -1,6 +1,6 @@
-School ki cricket team har batter ki ek line rakhti hai: naam, ek comma, aur banaye gaye runs, jaise `asha,45`. Coach chahta hai ki board **sabse kam** runs se shuru ho aur sabse zyada par khatam ho.
+**Function `rank_batters` poora karo** jo batters ki lines runs ke hisaab se **chhote se bade** order mein print kare.
 
-**Function `rank_batters` poora karo.** Ye standard input se lines padhta hai aur wahi lines runs ke hisaab se chhote se bade order mein print karta hai. Barabar runs wale batters apne naam ke alphabetical order mein aate hain.
+Ye standard input se lines padhta hai: naam, ek comma, aur runs, jaise `asha,45`. Wahi lines print karo. Barabar runs wale batters apne naam ke alphabetical order mein aate hain.
 
 Runs numbers hain: `9` chhota hai `40` se, aur `40` chhota hai `100` se.
 

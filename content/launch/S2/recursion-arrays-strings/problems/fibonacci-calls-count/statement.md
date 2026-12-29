@@ -1,4 +1,4 @@
-In the hostel common room, Kabir writes the Fibonacci numbers on the whiteboard: `0, 1, 1, 2, 3, 5, 8, ...`. Each one is the sum of the two before it. His roommate Isha writes the plain recursive function next to it and asks: **how many times does this function get called to find `fib(n)`?**
+The Fibonacci numbers are `0, 1, 1, 2, 3, 5, 8, ...`: each one is the sum of the two before it. For a given `n`, find `fib(n)`, and also **how many times the plain recursive function gets called** to find it.
 
 The function is:
 

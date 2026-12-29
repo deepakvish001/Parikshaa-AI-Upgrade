@@ -1,8 +1,4 @@
-The seats in the Shivaji Park stadium are numbered 1, 2, 3, and so on. For the Diwali cricket match, every seat whose number is **prime** gets a free laddoo. Pappu runs the laddoo stall for one block of seats: from seat `l` to seat `r`, **both included**.
-
-**How many prime seat numbers are there from `l` to `r`?**
-
-A prime is a number greater than 1 whose only divisors are 1 and itself. So **1 is not prime**, and 2 is the smallest prime.
+Seats are numbered 1, 2, 3, and so on. You get two numbers `l` and `r`. **How many prime numbers are there from `l` to `r`, both included?** A prime is a number greater than 1 whose only divisors are 1 and itself. So **1 is not prime**, and 2 is the smallest prime.
 
 Write two functions:
 

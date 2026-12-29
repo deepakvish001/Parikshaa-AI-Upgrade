@@ -1,6 +1,4 @@
-A cricket club's kit room counts what it gives out, and the players who wait. Every count comes from the hook `useCount` in `use-count.js`, and that hook is right. But open a box or close the room, and the page goes blank. Tick **Kit from A to Z**, and the numbers stand at the wrong items.
-
-**Repair the component `KitRoom` in `kit-room.jsx`.** The other files are fixed. Keep the texts, labels, ids and classes. More components may stand in it.
+**Repair `KitRoom` in `kit-room.jsx`.** Counts come from the hook `useCount` in `use-count.js`, which is right. But open a box or close the room and the page goes blank; tick **Kit from A to Z** and numbers stand at wrong items. Other files are fixed. Keep texts, labels, ids, classes. You may add components.
 
 - **A number belongs to its item.** The row of the bats says `2 of 8 out`, wherever the row stands.
 - **Open the next box** puts a new item on top, with nothing out. The other numbers stay.

@@ -1,4 +1,4 @@
-Lucknow ke ek Class 11 computer lab me Iqbal sir board par call trees banate hain. Aaj wo ye function lete hain:
+Ye function lo:
 
 ```text
 walk(n):
@@ -8,12 +8,8 @@ walk(n):
         walk(n - 2)
 ```
 
-To `walk(0)` aur `walk(1)` kisi ko nahi bulate: ye tree ki **leaves** hain. Baaki har call do calls karti hai, pehle `walk(n - 1)` aur phir `walk(n - 2)`.
+`walk(0)` aur `walk(1)` kisi ko call nahi karte. **`n` ki `t` values me se har ek ke liye `walk(n)` ki har call shuru hone ke order me, ek line me ek, `walk(k)` likho, aage har depth level ke liye 2 spaces.** Pehli call depth 0 par hai, uski do calls depth 1, unki calls depth 2, aur aage. **Phir ek line `calls: C` print karo**, calls ki ginti.
 
-Wo chahte hain ki tree aise print ho ki class dekh sake kisne kise bulaya. **Har call ko us kram me print karo jisme wo shuru hoti hai, har line par ek, `walk(k)` ki tarah, aur gehraai ke har level ke liye aage 2 spaces.** Pehli call `walk(n)` depth 0 par hai aur uske aage koi space nahi. Uski do calls depth 1 par hain, unki calls depth 2 par, aur aise hi aage. Tree ke baad **ek line `calls: C` print karo**, jahan `C` tree me calls ki ginti hai.
+Recursive function `walk(n, depth, lines)` likho jo is call aur uski saari calls ki line `lines` me jode, aur apne subtree ki calls ki ginti lautaaye.
 
-Tumhe `n` ki `t` values milti hain. Har ek ke liye tree aur `calls` wali line print karo, ek ke baad ek.
-
-Ek recursive function `walk(n, depth, lines)` likho jo is call ki aur iski saari calls ki line `lines` me jode, aur apne subtree ki calls ki ginti lautaye.
-
-Line ke ant me koi space nahi hai. `n = 0` ya `n = 1` ke liye tree ek hi line hai aur `C = 1`.
+Line ke ant me koi space nahi. `n = 0` ya `n = 1` par tree ek line ka hai aur `C = 1`.

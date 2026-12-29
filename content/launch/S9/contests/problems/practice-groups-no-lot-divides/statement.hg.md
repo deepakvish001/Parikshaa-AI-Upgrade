@@ -1,6 +1,6 @@
-Camp me `n` pahalwan aate hain. Har ek ek parchi nikalta hai jisme lot number hota hai; pahalwan `i` ko `lot[i]` milta hai, aur do pahalwanon ko ek hi number mil sakta hai.
+`n` pahalwanon me se har ek ka ek lot number hai; pahalwan `i` ka `lot[i]` hai, aur do ka number same ho sakta hai.
 
-Guruji sabko practice groups me baante hain. Unka niyam: **ek group ke andar kisi bhi pahalwan ka lot number kisi doosre pahalwan ke lot number ko divide nahi karna chahiye.** Number khud ko divide karta hai, isliye barabar number wale do pahalwan bhi ek group me nahi reh sakte.
+Sabko groups me aise baanto ki **ek group ke andar kisi bhi pahalwan ka lot number kisi doosre ke lot number ko divide na kare.** Number khud ko divide karta hai, isliye barabar number wale do pahalwan bhi ek group me nahi reh sakte.
 
 **Kam se kam kitne groups kaafi hain?**
 

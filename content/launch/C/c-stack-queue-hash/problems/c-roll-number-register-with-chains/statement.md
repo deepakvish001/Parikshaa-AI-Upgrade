@@ -1,10 +1,10 @@
-The warden notes which room each roll number lives in. Old records have negative roll numbers, and these are valid too. The register is a hash table with `m` buckets, and each bucket is a linked chain:
+**Write a register** that maps roll numbers (negative ones are valid too) to rooms. It is a hash table with `m` buckets, each a linked chain:
 
 `typedef struct Node { int roll; int room; struct Node *next; } Node;`
 
 `typedef struct { Node **bucket; int m; int size; } Register;`
 
-**Write the register.** Make nodes only with `node_new(roll, room)` and give them back only with `node_free(node)`.
+Make nodes only with `node_new(roll, room)` and give them back only with `node_free(node)`.
 
 - `int reg_hash(int roll, int m)` returns the remainder of `roll` by `m`, always from `0` to `m - 1`. So for `m = 5`, roll `-7` goes to bucket `3`.
 - `void reg_init(Register *r, int m)` makes `m` empty chains.

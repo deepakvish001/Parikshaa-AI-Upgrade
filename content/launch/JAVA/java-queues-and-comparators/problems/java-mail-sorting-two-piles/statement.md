@@ -1,12 +1,10 @@
-The sorting room of a post office has two tables, `1` and `2`. On each table the letters lie in one pile. A new letter is put **on top**, and only the top letter can be taken.
+Write the class `MailPile`, one pile of letters where only the **top** can be added or taken.
 
-**Write the class `MailPile`** for one pile, with these methods:
+- `void push(String name)`: put a letter on top.
+- `String pop()`: remove the top letter and return its name, or `"-"` if empty.
+- `String top()`: the top name without removing it, or `"-"`.
+- `String moveTo(MailPile other)`: take this pile's top letter, put it on `other` and return its name. If this pile is empty return `"-"` and change nothing.
+- `String listing()`: all names from **top to bottom** with one space between them, or `"-"`.
+- `int size()`: number of letters.
 
-- `void push(String name)` puts a letter on top.
-- `String pop()` removes the top letter and returns its name, or `"-"` if the pile is empty.
-- `String top()` returns the name of the top letter without removing it, or `"-"`.
-- `String moveTo(MailPile other)` takes the top letter of this pile, puts it on top of `other` and returns its name. If this pile is empty it returns `"-"` and changes nothing.
-- `String listing()` returns all names from **top to bottom** with one space between them, or `"-"`.
-- `int size()` returns the number of letters.
-
-The program around the class is written for you. It makes two piles and calls your methods.
+The program makes two piles, for tables `1` and `2`.

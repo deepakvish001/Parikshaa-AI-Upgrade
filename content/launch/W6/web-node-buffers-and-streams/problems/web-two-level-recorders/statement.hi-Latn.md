@@ -1,4 +1,4 @@
-Raat ko dam ka level ek saath do recorders par jaata hai, ek tez disk aur ek purana paper roll. Feed dono se tez hai. **`record.js` me `record(feed, recorders)` likho.** `feed` ek Readable hai jo ek baar me ek reading deta hai, `recorders` Writables ki list hai (`recorder.js`, diya hua).
+**`record.js` me `record(feed, recorders)` likho.** Ye dam ke level ki readings do recorders me likhta hai, dono feed se dheeme. `feed` ek Readable hai jo ek baar me ek reading deta hai, `recorders` Writables ki list hai (`recorder.js`, diya hua).
 
 **Har reading har recorder par jaati hai**, feed ke order me. Ek recorder me **4** intezaar karti readings ki jagah hai. Unme se ek bhi bhar jaaye, to kisi recorder ko nayi reading nahi milti jab tak **saare** bhare hue recorders me phir jagah na ho. Ye khud karo, `pipe` ya `pipeline` ke bina.
 

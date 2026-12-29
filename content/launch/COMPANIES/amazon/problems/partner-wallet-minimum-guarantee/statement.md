@@ -1,6 +1,4 @@
-A delivery app keeps one wallet for every partner who is working with it. A wallet has a partner number `id` and a balance in rupees. At the start, the wallets `1` to `n` are already open with the given balances (`n` may be 0). The starter opens them by calling your class, and prints nothing for that.
-
-Write the class `WalletBook`. It must handle these commands, one after another:
+Write the class `WalletBook`, which keeps wallets and can change all of them at once. A wallet has a partner number `id` and a balance in rupees. At the start, the wallets `1` to `n` are open with the given balances (`n` may be 0). The starter opens them by calling your class, and prints nothing for that.
 
 | Command | What it does | What is printed |
 |---|---|---|

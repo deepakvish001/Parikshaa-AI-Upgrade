@@ -1,6 +1,4 @@
-Festival ki rasoi mein `m` bade bartan hain, `0` se `m-1` tak. `k` cooks hain. Har cook ki parchi par ek dish ke liye **2 ya 3 bartan** likhe hain, usi order mein jismein head halwai ne likh diye. Ek bartan ek waqt par ek hi cook ke haath mein ho sakta hai.
-
-**Method `static void shoot(Vessel[] vessels, int[] need, Runnable dish)` likho.** Ye `need` ke har bartan ko `vessels[i].take()` se leta hai, `dish.run()` ek baar chalata hai, aur un sab bartanon ko `vessels[i].put()` se wapas karta hai.
+**Method `static void shoot(Vessel[] vessels, int[] need, Runnable dish)` likho.** Ye `need` ke har bartan ko `vessels[i].take()` se leta hai, `dish.run()` ek baar chalata hai, aur un sab ko `vessels[i].put()` se wapas karta hai. `m` bartan hain, `0` se `m-1`, aur `k` cooks; cook ke `need` mein **2 ya 3 bartan** kisi bhi order mein hain, aur ek bartan ek hi cook ke haath mein ho sakta hai.
 
 Rules:
 

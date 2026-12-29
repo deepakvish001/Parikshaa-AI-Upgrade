@@ -1,14 +1,14 @@
-A parcel company's phone app guesses the delivery time of a parcel from `d` facts about it. The guess for a row $x$ is $\sum_j w_j x_j$, with no constant added. The error of the weights $w$ on the `n` known parcels is the mean squared miss:
+Remove features one at a time from a linear model, refitting the rest each time.
+
+**Write `trim_weights(X, y, cut)`.** `X` `(n, d)`, `y` length `n`, `cut` from 1 to `d`. The guess for a row is $\sum_j w_j x_j$ (no constant):
 
 $$E(w) = \frac{1}{n} \sum_{i=1}^{n} \Big( \sum_{j=1}^{d} w_j X_{ij} - y_i \Big)^2$$
 
-Old phones need a shorter formula. Start with the weights that make $E$ smallest. Then do `cut` **rounds**. In one round:
+Start with the weights that make $E$ smallest. Then do `cut` **rounds**:
 
-- For each fact still in use, think of removing it: its weight becomes 0 for good, and **all the other weights still in use change** to the values that make $E$ smallest again. The **rise** of this fact is the new smallest $E$ minus the smallest $E$ before the round.
-- Remove the fact with the smallest rise. Rises that are at most `0.0000001` above the smallest one count as equal to it; of these, remove the fact with the **smallest** number.
+- For each fact still in use, imagine removing it: its weight is 0 for good and **all other weights in use are refitted** to minimise $E$. Its **rise** is the new smallest $E$ minus the smallest $E$ before the round.
+- Remove the fact with the smallest rise. Rises at most `0.0000001` above the smallest are equal; remove the **smallest** fact number.
 
-**Write `trim_weights(X, y, cut)`.** `X` is a float array of shape `(n, d)`, `y` a 1-D float array of length `n`, and `cut` is from 1 to `d`. Return three things: the removed facts in the order they went (counted from 0), the rise of each round, and the final weights, an array of length `d` with 0 at every removed fact. When all facts are gone, all weights are 0. Do not change the inputs.
+**Return three things:** the removed facts in order (from 0), the rise of each round, and the final weights (length `d`, 0 at removed facts). When all are gone, all weights are 0. Do not change the inputs.
 
-The columns of `X` are always independent, so the best weights are unique. The largest cases are too big to fit the model again for every fact in every round.
-
-The program around your function reads the cases and prints the results.
+Columns of `X` are always independent. The largest cases are too big to refit for every fact in every round.

@@ -1,6 +1,6 @@
-A river delta has `n` sluice junctions joined by canals in the shape of a tree. Junction `1` is the headworks. Every other junction `i` has one canal up to junction `parent[i]`, and that canal has a width `width[i]`.
+`n` junctions form a tree. Junction `1` is the headworks. Every other junction `i` has a canal up to `parent[i]` of width `width[i]`.
 
-A **release** from junction `a` to junction `b` uses all canals on the only route between them. Silt changes widths, and the engineer also plans pairs of releases. Process the queries in order:
+A **release** from `a` to `b` uses all canals on the only route between them. Queries:
 
 - `1 i w`: the width of the canal between `i` and `parent[i]` becomes `w`.
 - `2 a b c d`: **print the smallest width among the canals used by both releases**, the one from `a` to `b` and the one from `c` to `d`. Print `-1` if no canal is used by both.

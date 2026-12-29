@@ -1,7 +1,7 @@
-A town has `n` points joined by `m` two-way roads. The courier depot is point `1`.
+**Find the smallest number of roads in a round from the depot.** If no round exists, the answer is `-1`.
 
-A new courier must do a test **round**: start at the depot, ride along roads and finish at the depot, riding at least one road and **never using the same road twice**, in either direction.
+- There are `n` points joined by `m` two-way roads. The depot is point `1`.
+- A **round** starts at the depot, rides along roads and finishes at the depot.
+- It rides at least one road and **never uses the same road twice**, in either direction.
 
-**Find the smallest number of roads in such a round.** If no round exists, the answer is `-1`.
-
-Write the function `shortestRound(n, roads)` (in Python and C: `shortest_round`) that returns it.
+Write `shortestRound(n, roads)` (in Python and C: `shortest_round`) that returns it.

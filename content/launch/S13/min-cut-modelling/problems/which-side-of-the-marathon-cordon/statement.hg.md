@@ -1,15 +1,11 @@
-Marathon ke din police sheher ko do zones me baant-ti hai. Sheher me `n` junctions aur `m` one-way roads hain. Junction `1` race ki shuruaat hai aur hamesha **race zone** me hota hai. Junction `n` hospital hai aur hamesha **open zone** me hota hai. Baaki har junction do zones me se kisi ek me jaata hai, jaisa police chahe.
+**`q` sawaalon `u v` me se har ek ke liye batao ki junction `u` race zone me aur `v` open zone me saare, kuch ya kisi bhi sabse saste split me nahi hota.** `n` junctions aur `m` one-way roads hain. Junction `1` hamesha **race zone** me, junction `n` hamesha **open zone** me; baaki kisi me bhi.
 
-Jo road race zone ke junction se open zone ke junction ko jaati hai us par pehra lagta hai, aur road `i` ke pehre ka kharch `c` rupaye hai. Ek zone ke andar ki roads ka, aur open zone se race zone me jaane wali roads ka kuch nahi lagta.
-
-Split **sabse sasta** tab hai jab kisi aur split ka total kharch usse kam na ho. Sabse saste splits kai ho sakte hain, aur police ne abhi tay nahi kiya ki kaunsa use hoga.
-
-Ab dukaandaar `q` sawaal poochte hain. **Har sawaal `u v` ke liye saare sabse saste splits dekho aur batao ki junction `u` race zone me aur junction `v` open zone me kab hota hai:**
+Race zone se open zone jaane wali har road par pehra, road `i` ka kharch `c`. Baaki roads ka kuch nahi. Split **sabse sasta** hai jab koi split kam kharch ka na ho; aise kai ho sakte hain.
 
 - `ALWAYS`: har sabse saste split me;
-- `SOMETIMES`: kam se kam ek sabse saste split me, par har ek me nahi;
-- `NEVER`: kisi bhi sabse saste split me nahi.
+- `SOMETIMES`: kam se kam ek me, sab me nahi;
+- `NEVER`: kisi me nahi.
 
-Dono baatein ek hi split me sach honi chahiye. Agar `u` aur `v` ek hi junction hain, to jawab `NEVER` hai.
+Dono baatein ek hi split me sach hon. `u` aur `v` same junction ho to jawab `NEVER`.
 
-Function `cordonQuestions(n, roads, questions)` likho (Python aur C me: `cordon_questions`) jo jawab kram se lautaye.
+`cordonQuestions(n, roads, questions)` likho (Python aur C me: `cordon_questions`) jo jawab kram se lautaye.

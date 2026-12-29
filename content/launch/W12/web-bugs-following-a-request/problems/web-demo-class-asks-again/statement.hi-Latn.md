@@ -1,10 +1,10 @@
-> **Mr. Pathan, Sana ke father se**
->
+**Theek karo: form mana, class overfull.** Settings `settings.txt`, badal sakti hain.
+
 > Mujhe apni beti ko Physics ki demo class me bhejna hai. Main class chunta hoon, "Sana Pathan" aur "99210 77881" likhta hoon, aur **Ask for a place** dabata hoon. Page kehta hai "Name and phone are needed". Dono likhe hue hain!
 >
 > **Aur Leena, front desk, Sharma Classes se:** jo parents yahan aate hain unhe hum apne tablet se likhte hain, usi server par, aur wo chalta hai. Tablet waisa hi rehna chahiye. Par hamare demo room me chaar chairs hain, aur pichle Sunday saat bachche khade the. Page par har class ke saath likha hai "null places left".
 
-**Pata lagao kyun, aur theek karo.** Office ne server par jo set kiya hai wo `settings.txt` me likha hai. Office ise kisi bhi din badal sakta hai.
+Office ne server par jo set kiya hai wo `settings.txt` me likha hai. Office ise kisi bhi din badal sakta hai.
 
 Kaise chalna chahiye:
 

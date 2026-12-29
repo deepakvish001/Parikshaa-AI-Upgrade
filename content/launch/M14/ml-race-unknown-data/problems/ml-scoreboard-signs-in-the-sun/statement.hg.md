@@ -1,19 +1,17 @@
-Ek gaon ke cricket ground par haath se bana scoreboard har event ke liye ek chhota painted **sign** dikhata hai: four, six, wicket waghera. Khambe par laga phone har baar `14 × 14` light readings ka photo leta hai. **Naye photos ke liye sign batao.** Tareeka tum khud banaoge.
+Cricket scoreboard ki light readings wale har naye `14 × 14` photo mein **painted sign batao**.
 
-Scorer photos ke baare mein ye jaanta hai:
+**`name_signs(old, names, new)` likho.** `old` `(n, 14, 14)` floats, `names` `n` sign numbers, `new` `(q, 14, 14)`. `q` whole numbers return karo. Inputs ko mat badalna. Method tum banao.
 
-- Ground ke apne `k` signs hain, number `0` se `k - 1` tak. Har sign ke kuch purane photos sahi number ke saath milte hain.
-- Sign halke rang ke paint se bana hai, 6 by 6 readings mein aa jaata hai, hamesha ek hi size ka aur seedha hota hai. Poora sign photo mein hota hai, par **khamba hilta hai, isliye wo kahin bhi ho sakta hai**.
-- Light har photo mein badalti hai: board kitna dark hai, aur paint kitna chamakta hai.
-- Shaam ko dhoop ek taraf se aati hai. Tab board **ek taraf se doosri taraf lagataar halka hota jaata hai**, kisi bhi disha mein, aur ye asar paint se bhi zyada ho sakta hai.
-- Har reading mein apna thoda sa grain bhi hota hai.
+Photos ke baare mein:
 
-Score ek test file ke saare cases ke saare naye photos par nikalta hai:
+- Ground ke `k` signs hain, `0` se `k - 1`; har ek ke kuch purane photos sahi number ke saath.
+- Sign halke paint ka hai, 6 by 6 readings mein aata hai, hamesha same size aur seedha. Poora photo mein hai, par **pole hilta hai, isliye kahin bhi ho sakta hai**.
+- Board kitna kaala aur paint kitna chamakta hai, har photo mein badalta hai.
+- Shaam ko board **ek taraf se doosri taraf dheere-dheere halka** hota hai, kisi bhi disha mein, paint se bhi zyada tez ho sakta hai.
+- Har reading mein thoda grain hai.
+
+File ke saare naye photos par:
 
 $$\text{score} = \frac{\#\{\text{new photos with the right sign}\}}{\#\{\text{new photos}\}}$$
 
-Jawab tab pass hota hai jab $\text{score} \ge 0.85$.
-
-**`name_signs(old, names, new)` likho.** `old` shape `(n, 14, 14)` ka float array hai, `names` mein `n` sign numbers hain, aur `new` ki shape `(q, 14, 14)` hai. `q` whole numbers return karo. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur tumhare jawab print karta hai.
+$\text{score} \ge 0.85$ par pass.

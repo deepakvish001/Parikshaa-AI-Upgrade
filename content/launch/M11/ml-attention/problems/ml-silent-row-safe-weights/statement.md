@@ -1,6 +1,6 @@
-A small attention program worked for weeks. Then a teacher spoke very loudly, one listener was left with nobody to hear, and the table filled up with `nan` (not a number). **The starter holds that program. Repair it.**
+**Repair the starter's attention program.** When scores are huge, or a listener is left with nobody to hear, its table fills with `nan` (not a number).
 
-`scores` is a float array of shape `(n, m)`: row `i` holds listener `i`'s scores for `m` speakers. `keep` is a bool array of the same shape: `True` means that the listener may hear this speaker. For each row, with the sums only over the kept places:
+`scores` is a float array of shape `(n, m)`: row `i` holds listener `i`'s scores for `m` speakers. `keep` is a bool array of the same shape: `True` means the listener may hear this speaker. For each row, with the sums only over the kept places:
 
 $$W_{ij} = \frac{\exp(s_{ij})}{\sum_{r\ \text{kept}} \exp(s_{ir})} \qquad L_i = \log \sum_{r\ \text{kept}} \exp(s_{ir})$$
 

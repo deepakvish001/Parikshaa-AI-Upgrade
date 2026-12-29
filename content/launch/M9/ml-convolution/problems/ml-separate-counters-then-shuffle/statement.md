@@ -1,18 +1,18 @@
-A railway station counts its crowd on a tiny computer. To save work, a layer splits its channels among `g` separate counters: each counter sees only its own channels. Then a shuffle deals the results out, so that the next layer's counters get a mix.
+Apply grouped convolution layers, shuffle channels after each, and report which inputs can reach which outputs.
 
-The photos `x` have shape `(N, C, H, W)`: photo, channel, row, column. One layer is a tuple `(w, b, g)`. Its weights `w` have shape `(M, C/g, kh, kw)` and `b` holds `M` biases. It does two things.
+`x` is `(N, C, H, W)`. A layer is `(w, b, g)`: weights `(M, C/g, kh, kw)`, `M` biases `b`, `g` groups.
 
-**1. Grouped sliding.** The `C` input channels are cut into `g` equal groups in order, and so are the `M` output channels. An output channel of group $a$ slides its kernel over the input channels of group $a$ only: channel $c$ of the kernel meets channel $a \cdot C/g + c$ of the input. Stride 1, `pad` zeros on all four sides, no flipping, and the bias is added.
+**1. Grouped convolution.** The `C` input channels and the `M` output channels are cut into `g` equal groups in order. An output channel of group $a$ sees only input group $a$: kernel channel $c$ meets input channel $a \cdot C/g + c$. Stride 1, `pad` zeros on all sides, no flipping, plus bias.
 
-**2. Shuffle.** With $m = M/g$ channels in a group, the channel at place $c$ of group $a$ (both from 0) moves:
+**2. Shuffle.** With $m = M/g$ channels per group, channel at place $c$ of group $a$ (from 0) moves:
 
 $$\text{old channel } a \cdot m + c \rightarrow \text{new channel } c \cdot g + a$$
 
 The next layer reads the shuffled channels.
 
-**Write `counters_and_shuffle(x, layers, pad)`.** Apply all layers in order, with the same `pad` in each. Return two arrays:
+**Write `counters_and_shuffle(x, layers, pad)`.** Apply all layers in order with the same `pad`. Return:
 
-- `out`: the result after the last layer and its shuffle, shape `(N, M, oh, ow)` with the last layer's `M`.
-- `reach`: whole numbers of shape `(M, C)`, with the last layer's `M` and the first input's `C`. The entry is 1 if there is a way from that input channel to that output channel through the groups and shuffles, and 0 if not. It depends only on how the channels are connected. A weight that happens to be 0 is still a way.
+- `out`: the result after the last layer and its shuffle, `(N, M, oh, ow)`, with the last layer's `M`;
+- `reach`: integers `(M, C)` (last layer's `M`, first input's `C`): 1 if there is a path from that input channel to that output channel through groups and shuffles, else 0. It depends only on the connections; a weight that happens to be 0 is still a way.
 
 Do not change the inputs.

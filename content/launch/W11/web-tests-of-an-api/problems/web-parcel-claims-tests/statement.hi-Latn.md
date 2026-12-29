@@ -1,4 +1,4 @@
-Parcel toota hua pahunche to Madurai ka office claim leta hai, aur staff use pay karta hai. `app.js` sahi hai. Sab theek chale to kya hota hai, uska test pehle se hai; office kya **mana** karta hai, uska nahi. **`app-test.js` me tests jodo** taaki wo har sahi `app.js` par green rahe, aur koi refusal galat ho to red.
+**`app-test.js` me tests jodo taaki wo har sahi `app.js` par green rahe, aur koi refusal galat ho to red.** Office toote parcel ke claim leta hai aur staff pay karta hai. `app.js` sahi hai. Success ka test hai; **refusals** ka nahi.
 
 | Request | Kaun | Jawab |
 |---|---|---|

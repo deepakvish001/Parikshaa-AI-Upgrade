@@ -1,4 +1,4 @@
-Savio Margao me Annapurna Gas ke desk par hai. Wo likhta hai:
+**Dhoondho ki saamne rakhe cylinders "pehle laut chuke" kyun dikhte hain, aur theek karo; baaki har jawab waisa hi rahe.** Desk clerk likhta hai:
 
 > "Mrs Pinto apni bakery band kar rahi hain. Aaj subah wo aakhri do cylinder, MG-2075 aur MG-3310, deposit ke liye laayi. Main button dabata hoon, aur screen kehti hai **Already returned, see receipt 41**. Mere saamne khade hain! Hamari practice copy par Anil Naik ka ek wapas kiya, wo ho gaya. Wo chaar baje phir aayengi."
 
@@ -10,5 +10,3 @@ Savio Margao me Annapurna Gas ke desk par hai. Wo likhta hai:
 - `GET /api/connections/:no` account dikhata hai, `GET /api/receipts` receipts aur unka jod, `paidOut`.
 
 `.json` files, agency ki kitaabein, aur page ka CSS fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

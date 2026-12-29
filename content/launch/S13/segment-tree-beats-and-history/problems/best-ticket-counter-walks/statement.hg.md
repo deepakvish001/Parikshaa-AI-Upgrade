@@ -1,14 +1,12 @@
-Lucknow me ek nayi metro line ke saath seedhi road par `n` ghar hain, numbers `1` se `n`. Padosi 1 minute ke paidal raste par rehte hain, to ghar `i` se ghar `p` tak `|i - p|` minutes lagte hain.
+**Din `t` ke sawaal ke liye houses `l` se `r` ke saare logon ka din `1, 2, ..., t` milakar kul cost (minutes) batao.** Road par `n` ghar `1` se `n` hain; ghar `i` se `p` tak `|i - p|` minute.
 
-Har ghar se ek insaan roz metro ticket kharidta hai. Ghar `p` ke ticket counter par `x` minutes ka waiting time hai. Ghar `i` se use lene ka cost `|i - p| + x` minutes hai. Har koi hamesha sabse kam cost wala counter leta hai.
+Har ghar se ek insaan roz ticket leta hai. Ghar `p` ka counter, waiting time `x`, ghar `i` ko `|i - p| + x` padta hai. Sab sabse sasta lete hain.
 
-`q` din hain, aur har din theek ek event hota hai:
+`q` din hain, har din ek event:
 
-- `1 p x`: subah ghar `p` par `x` waiting time wala naya counter khulta hai. Log isi din se use le sakte hain, aur wo kabhi band nahi hota. Ek ghar par kai counters khul sakte hain.
-- `2 l r`: shaam ko city ghar `l` se `r` ke baare me sawaal poochti hai.
+- `1 p x`: subah `p` par waiting time `x` wala counter khulta hai, usi din se use hota hai, kabhi band nahi. Ek ghar par kai ho sakte hain.
+- `2 l r`: shaam ko sawaal.
 
-Din 1 par hamesha type 1 ka event hota hai. Log har din ticket kharidte hain, sawaal wale din bhi.
+Din 1 hamesha type 1. Sawaal wale din bhi ticket liye jaate hain.
 
-**Din `t` ke sawaal ke liye ghar `l` se `r` ke saare logon ka saare din `1, 2, ..., t` milakar kul cost minutes me batao.**
-
-Function `walkingTotal(n, events)` likho (Python aur C me: `walking_total`) jo jawab sawaalon ke order me lautaye.
+`walkingTotal(n, events)` likho (Python aur C me: `walking_total`) jo order me jawab lautaye.

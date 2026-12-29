@@ -198,6 +198,19 @@ export class LearnPublic implements LaneService {
     };
   }
 
+  /** What a page of another service (a learner's profile) is drawn with: the site's own bar and foot. */
+  async frameOf(site: PracticeSite, path: string): Promise<PublicFrame> {
+    const config = await this.base.settings(site.orgId);
+    return this.#frame(site, config, (await this.#landingOn(site, config)) !== null, path);
+  }
+
+  /** The page that says there is none. The same whatever was asked for: it never tells a closed page from one that was never there. */
+  async missing(path: string): Promise<string> {
+    const site = this.rootSite === null ? null : await this.base.practice.site(this.rootSite).catch(() => null);
+    const bare = { origin: this.origin, siteTitle: "Parikshaa", slug: "", noindex: this.noindex, path, home: "/", nav: [], foot: [], examHref: null, opens: () => false } satisfies PublicFrame;
+    return missingHtml(site === null ? bare : await this.frameOf(site, path));
+  }
+
   /** One finished page, kept a short while; a failed one is not. */
   #kept(key: string, make: () => Promise<HtmlAnswer>): Promise<HtmlAnswer> {
     const now = this.base.now();

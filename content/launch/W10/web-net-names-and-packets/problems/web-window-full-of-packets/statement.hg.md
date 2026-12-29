@@ -1,4 +1,4 @@
-Gaon ke kuein par baaltiyan logon ki line se hokar tanki tak jaati hain. Kuein wala aadmi har baalti ki khabar ka intezaar nahi karta: kai baaltiyan ek saath raaste mein ho sakti hain, par ek tay ginti se zyada kabhi nahi. Computer bhi **packets** isi tarah bhejta hai, aur wo ginti uski **window** hai.
+**`runWindow(n, w, d, limit, lost)` likho: aisa sender simulate karo jo ek saath zyada se zyada `w` packets raaste me rakhe, khoye hue dobara bheje, aur batao ki sab kab pahunche.** `w` sender ki **window** hai.
 
 Sender ke paas receiver ke liye packets `1` se `n` hain. Time ticks mein chalta hai: `0, 1, 2, …`.
 

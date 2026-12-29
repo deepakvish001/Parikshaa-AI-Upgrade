@@ -1,6 +1,4 @@
-Ek railway junction par `k` chhote platforms hain. Lambi train ko ek saath `w` chahiye. Har aane wali train ek thread hai.
-
-**Class `Yard` likho.** `Yard(k, make_semaphore)` shuru mein saare `k` platforms free rakhta hai. `make_semaphore(n)` `threading.Semaphore(n)` jaisa object deta hai, jisme `acquire(blocking=True)`, `release(n=1)` aur `with` hain. Saara waiting isi se karo.
+**Class `Yard` likho.** Junction par `k` chhote platforms hain, aur lambi train (ek thread) ko ek saath `w` chahiye. `Yard(k, make_semaphore)` shuru mein saare `k` platforms free rakhta hai. `make_semaphore(n)` `threading.Semaphore(n)` jaisa object deta hai, jisme `acquire(blocking=True)`, `release(n=1)` aur `with` hain. Saara waiting isi se karo.
 
 - `enter(w)` tab return karta hai jab train ko `w` platforms mil jaayein. Trains **bilkul call karne ke order mein** andar jaati hain: chhoti train kisi waiting badi train se aage nahi nikalti.
 - `try_enter(w)` us special train ke liye hai jo kabhi wait nahi karti. Agar koi wait nahi kar raha aur `w` platforms free hain, to wo unhe le kar `True` deta hai. Warna kuch nahi leta aur `False` deta hai.

@@ -1,4 +1,4 @@
-Visitors Kesargarh kile me guide ke peeche chalte hain. Har gate par map ka ek tag uska naam batata hai. Abhi tag aksar map se bahar nikal jaata hai. **Component `NameTag` ko `name-tag.tsx` me tag ki sahi jagah dhoondhna sikhao.** Baaki files fixed hain. Class `tag` aur dono texts waise hi rakho.
+**`name-tag.tsx` me component `NameTag` ko map par gate ke name tag ki sahi jagah dhoondhna sikhao.** Abhi tag aksar map se bahar nikal jaata hai. Baaki files fixed hain. Class `tag` aur dono texts waise hi rakho.
 
 `NameTag` ko `gate` milta hai. Uske `x` aur `y` map ke percent me hain. `GAP` (12 px) aur `EDGE` (8 px) `fort.ts` me hain.
 

@@ -1,18 +1,18 @@
-Class 8 B ka Farhan monsoon par talk deta hai. **`script.js` likho** taaki wo dason slides sirf keys se chala sake.
+**`script.js` likho** taaki class 8 B ki talk ki dason slides sirf keys se chalein.
 
-`data.js` ke `SLIDES` me slides hain, har ek ke saath uska `chapter`. Locked `draw.js` me `drawSlide(0)` pehli slide banata hai aur `#where` me `Slide 1 of 10` likhta hai.
+`data.js` ke `SLIDES` me slides, har ek ka `chapter`. Locked `draw.js` me `drawSlide(0)` pehli slide banata hai aur `#where` me `Slide 1 of 10` likhta hai.
 
 | Key | Kya hota hai |
 |---|---|
 | `ArrowRight`, `ArrowLeft` | ek slide aage, ek peeche |
-| `Shift` + `ArrowRight` | agle chapter ki pehli slide par |
-| `Shift` + `ArrowLeft` | isi chapter ki pehli slide par; pehle se wahin ho to pichhle chapter ki |
-| `Home`, `End` | pehli slide par, aakhri par |
-| `b` ya `B` | `#slide` par `hidden` lagta hai, screen kaali; dobara dabao to slide wapas |
+| `Shift` + `ArrowRight` | agle chapter ki pehli slide |
+| `Shift` + `ArrowLeft` | isi chapter ki pehli slide; wahin ho to pichhle chapter ki |
+| `Home`, `End` | pehli, aakhri slide |
+| `b` ya `B` | `#slide` par `hidden`, screen kaali; dobara se wapas |
 
-- Jahan aisi slide ya chapter hai hi nahi, wahan kuch nahi badalta.
-- Kaali screen me bhi baaki keys slide badalti hain, aur wo kaali hi rehti hai.
-- Focus kahin bhi ho, keys chalti hain, bas field `Notes` me nahi. Wahan wo text ki hain.
-- In keys se page kabhi scroll nahi hota. Baaki sab, jaise `Tab`, hamesha ki tarah chalti hain.
+- Aisi slide ya chapter na ho to kuch na badle.
+- Kaali screen me baaki keys slide badlein, screen kaali rahe.
+- Focus kahin bhi ho keys chalein, `Notes` field me nahi; wahan text ki hain.
+- Ye keys page scroll na karein. Baaki jaise `Tab` hamesha jaisi.
 
-**Example.** Slide 8 se, chapter 3 me, `Shift` + `ArrowLeft` slide 6 par le jaata hai, phir 5 par, phir 1 par.
+**Example.** Slide 8 (chapter 3) par `Shift` + `ArrowLeft`: slide 6 par, phir 5 par, phir 1 par.

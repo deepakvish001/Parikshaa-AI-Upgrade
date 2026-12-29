@@ -152,21 +152,21 @@ The questions on the page now (you may use an idea, in your own words):
 The learner practises these next (L0: 10, L1: 5). Claude writes them; do not write them. Your examples should
 prepare the learner for them without solving one.
 
-- `warehouse-restock` (L0): Warehouse restock
-- `seat-swap-requests` (L0): Seat swap requests
-- `tallest-in-each-column` (L0): Tallest in each column
-- `longest-calm-stretch` (L0): Longest calm stretch
-- `top-scorer-per-house` (L1): Top scorer per house
-- `rotate-the-roster` (L0): Rotate the roster
-- `odd-one-out-id` (L0): Odd one out
-- `grid-corner-sums` (L0): Grid corner sums
-- `merge-attendance` (L1): Merge attendance
-- `people-per-hour` (L1): People per hour
-- `clean-the-list` (L0): Clean the list
-- `same-both-ways-rows` (L0): Same both ways rows
-- `above-class-average` (L0): Above the class average
-- `spiral-walk` (L1): Spiral walk
-- `bookshelf-queries` (L1): Bookshelf queries
+- `warehouse-restock` (L0): List Items Whose Total Stock Is Below R
+- `seat-swap-requests` (L0): Apply a Sequence of Seat Swaps
+- `tallest-in-each-column` (L0): Row of the Largest Value in Each Column
+- `longest-calm-stretch` (L0): Longest Block with Small Neighbour Changes
+- `top-scorer-per-house` (L1): Top Scorer in Each of H Groups
+- `rotate-the-roster` (L0): Rotate Name Lists by a Huge Number of Turns
+- `odd-one-out-id` (L0): Find the Number That Appears Only Once
+- `grid-corner-sums` (L0): Sum of the Corner Cells of a Grid
+- `merge-attendance` (L1): Combine Two Sorted Lists Without Duplicates
+- `people-per-hour` (L1): Count Visitors Present in Each Hour
+- `clean-the-list` (L0): Remove Negative Readings from an Array
+- `same-both-ways-rows` (L0): Count Palindrome Rows in a Grid
+- `above-class-average` (L0): Names of Students Scoring Above the Average
+- `spiral-walk` (L1): Print a Grid in Clockwise Spiral Order
+- `bookshelf-queries` (L1): Add, Take and Count Books on Many Shelves
 
 ## SEO
 

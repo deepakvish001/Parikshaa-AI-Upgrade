@@ -1,6 +1,6 @@
-A donor must be fit to give blood, so the camp has rules. The desk's form on `/` knows them: its fields have `min`, `max` and `required`. But the old tablet at the gate has a form of its own on `/tablet`. That form checks nothing, and it calls the same action. Yesterday a boy of 17 was on the list.
+**Finish `putOnList` in `app/actions.ts`** so that only a fit donor is put on the blood camp's list, **whichever form is sent**. The desk's form on `/` has `min`, `max` and `required`, but an old tablet form on `/tablet` checks nothing and calls the same action.
 
-Finish `putOnList` in `app/actions.ts`, so that only a donor who fits is put on the list, **whichever form is sent**:
+Finish `putOnList` in `app/actions.ts` by these rules:
 
 - **Name:** not empty. Spaces at both ends are cut off, and a name of only spaces is empty.
 - **Age:** a whole number from 18 to 65. Both 18 and 65 are allowed.

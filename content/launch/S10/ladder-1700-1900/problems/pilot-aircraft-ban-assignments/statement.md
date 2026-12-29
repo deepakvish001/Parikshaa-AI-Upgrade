@@ -1,7 +1,9 @@
-An airport has `n` pilots and `n` aircraft, both numbered `1 … n`. Today every pilot takes exactly one aircraft, and no aircraft gets two pilots.
+Count the ways to give `n` aircraft to `n` pilots without using any banned pair.
 
-The safety office gives `m` bans `(x, y)`: pilot `x` must not take aircraft `y`. **No pilot appears in more than 2 bans, and no aircraft appears in more than 2 bans.** All bans are different.
+Both are numbered `1 … n`. Every pilot takes exactly one aircraft, and no aircraft gets two pilots.
 
-**Count the ways to give out the aircraft without breaking any ban.** Print the count modulo `998244353`.
+There are `m` bans `(x, y)`: pilot `x` must not take aircraft `y`. **No pilot appears in more than 2 bans, and no aircraft appears in more than 2 bans.** All bans are different.
 
-Write the function `countAssignments(n, bans)` (in Python and C: `count_assignments`) that returns the count.
+**Return the number of ways modulo `998244353`.**
+
+Write the function `countAssignments(n, bans)` (in Python and C: `count_assignments`).

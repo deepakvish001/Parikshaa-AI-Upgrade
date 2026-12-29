@@ -1,6 +1,4 @@
-Bunty runs a sticker shop near the bus stand in Kochi. His machine prints a name on a sticker from the word he types. Today a customer noticed a slip: Bunty typed one wrong character **everywhere** it appears, for example `a` in place of `e`.
-
-You get the typed word `s`, the wrong character `x` and the right character `y`. **Print the word with every `x` replaced by `y`.** All other characters stay as they are.
+You get a word `s`, a wrong character `x` and the right character `y`. **Print the word with every `x` replaced by `y`.** All other characters stay as they are. For example, `x` can be `a` and `y` can be `e`.
 
 Write the function `replaceChar(s, x, y)`:
 

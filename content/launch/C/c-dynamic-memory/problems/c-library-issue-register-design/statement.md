@@ -1,6 +1,6 @@
-A library register holds members. Each member has a name and a list of borrowed titles. Members join, borrow, return, hand all their books to a friend, and leave.
+**Write a library register.** Members join, borrow books, return them, hand all their books to a friend, and leave.
 
-**Write the register.** `struct Member { char *name; char **book; int n; int cap; }` and `struct Register { struct Member *m; int count; int cap; }`. Member ids are 0, 1, 2, ... in joining order.
+`struct Member { char *name; char **book; int n; int cap; }` and `struct Register { struct Member *m; int count; int cap; }`. Member ids are 0, 1, 2, ... in joining order.
 
 - `void reg_join(struct Register *r, const char *name)` adds a member with no books.
 - `void reg_borrow(struct Register *r, int id, const char *title)` adds a copy of `title` at the end of the list.

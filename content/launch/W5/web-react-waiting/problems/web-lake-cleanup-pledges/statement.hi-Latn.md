@@ -1,4 +1,4 @@
-Padosi lake ki safai ke liye hours pledge karte hain. Abhi pledge answer ke baad hi dikhta hai, aur fail hua pledge kho jaata hai. **`pledge-page.tsx` badlo.** Labels, classes `pledge`, `who` aur `hours`, aur id `total` waise hi rakho.
+**`pledge-page.tsx` badlo** taaki lake safai ke liye pledge kiye hours turant dikhein. Abhi pledge answer ke baad hi dikhta hai, aur fail hua kho jaata hai. Labels, classes `pledge`, `who` aur `hours`, aur id `total` waise hi rakho.
 
 - **Turant.** **Pledge** dabane par pledge list ke end me aata hai aur dono fields khaali ho jaate hain. Answer aane tak row par class `sending` bhi hoti hai aur text `being sent`.
 - **Total** sirf save hue pledges ginta hai: `Total: 6 hours`.

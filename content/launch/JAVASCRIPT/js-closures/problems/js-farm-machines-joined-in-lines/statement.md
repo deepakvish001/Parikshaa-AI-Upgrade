@@ -1,5 +1,3 @@
-A farm has small machines. Each one takes a number and gives a new number. The farmer joins machines into **lines**, and a finished line can be used as a machine inside a later line.
-
 **Write the functions `pipe(...fns)` and `compose(...fns)`.** Both take any number of functions of one number, also zero, and return **one new function** of one number:
 
 - `pipe(f, g, h)(x)` runs `f` first: it is `h(g(f(x)))`.

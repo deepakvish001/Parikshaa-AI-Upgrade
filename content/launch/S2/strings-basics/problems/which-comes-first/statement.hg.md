@@ -1,4 +1,4 @@
-Sunrise Public School me office ka computer class list ko **dictionary order** me rakhta hai. Mrs. Iyer do naamon ke liye jaanchna chahti hain ki computer kaunsa pehle rakhta hai.
+Tumhe words ke pairs milte hain aur batana hai ki **dictionary order** me pehle kaunsa aata hai.
 
 Computer do words ko aise compare karta hai. Wo pehle characters dekhta hai. Agar wo alag hain, to jis word ke character ka **character code chhota** hai, wo pehle aata hai. Agar wo same hain, to wo doosre characters dekhta hai, aur aise hi aage. Agar ek word pehle khatam ho jaaye (wo doosre ki shuruaat hai), to **chhota** word pehle aata hai.
 

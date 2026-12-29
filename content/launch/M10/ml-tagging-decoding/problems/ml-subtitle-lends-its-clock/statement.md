@@ -1,4 +1,4 @@
-A village drama club has filmed its play and has the written **script**. A speech model has listened to the film: it gives a list of **heard** words, some wrong, each with its start and end time in seconds. The script has the right words but no times. Give every script word a time for the subtitles.
+Give every word of a written **script** a start and end time, by aligning it with the **heard** words of a speech model. The heard words have times in seconds but some are wrong; the script words are right but have no times.
 
 **Step 1: align.** Let $D(i, j)$ be the smallest cost of matching the first $i$ script words with the first $j$ heard words. A pair of equal words costs 0, a pair of different words costs 1, a script word left alone costs 1, a heard word left alone costs 1. So $D(i, 0) = i$ and $D(0, j) = j$.
 

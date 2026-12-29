@@ -1,4 +1,4 @@
-Students of Gulmohar Hostel pick lockers for the term. **Finish the function `listen` in `wall.ts`.** The other files are fixed.
+**Finish the function `listen` in `wall.ts`**, so that students can pick lockers. The other files are fixed.
 
 Every locker is a button of class `locker` inside `#wall`. It carries its number in `data-number` and its rent in `data-rent`. **A locker that costs nothing has no `data-rent`.**
 

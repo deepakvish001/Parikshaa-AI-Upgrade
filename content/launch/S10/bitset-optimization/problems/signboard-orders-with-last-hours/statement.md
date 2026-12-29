@@ -1,7 +1,9 @@
-Baldev paints signboards and has `n` orders. Order `i` needs `t[i]` hours of work and must be **finished by hour `d[i]`**. Baldev starts at hour `0` and paints one board at a time. He may wait, but he never stops a board in the middle to paint another.
+Choose orders and their sequence so that the total painting hours of on-time orders is as large as possible.
 
-He is paid for each hour of painting, only for orders finished in time. He may refuse any order.
+- There are `n` orders. Order `i` needs `t[i]` hours and must be **finished by hour `d[i]`**.
+- Painting starts at hour `0`, one board at a time. You may wait, but never stop a board in the middle to paint another.
+- Only orders finished in time are paid, for each painting hour. Any order may be refused.
 
-**Choose the orders and their sequence so that the total painting hours of the finished orders is as large as possible. Find that total.**
+**Find the largest total painting hours of finished orders.**
 
 Write the function `busiestHours(t, d)` (in Python and C: `busiest_hours`) that returns it.

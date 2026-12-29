@@ -1,4 +1,4 @@
-The water office answers slowly, and sometimes not at all. Now the page says that no supply is planned before anybody has asked. **Change `ward-timings.tsx`**: ask `getTimings(ward)` and show what is true at that moment. The other files are fixed.
+**Change `ward-timings.tsx`**: ask `getTimings(ward)` for a ward's water supply times and show what is true at that moment. Now the page says that no supply is planned before anybody has asked. The other files are fixed.
 
 At any time **exactly one** of these four stands in the panel:
 

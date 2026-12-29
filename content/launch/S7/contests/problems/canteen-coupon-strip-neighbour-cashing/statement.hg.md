@@ -1,9 +1,11 @@
-Tumhare paas `n` canteen coupons ki ek kaagaz ki strip hai, sab ek line me. Har coupon par ek chhota letter chhapa hai, to strip ek string `s` hai.
+Coupons ki string se paise wale pairs phaad kar sabse badi total rakam jama karo.
 
-Canteen ke paas `m` paise dene wale pairs ki list hai. Har pair me do letters **ek tay order me** aur ek rakam hai. Agar do coupons **abhi ek doosre ke bagal me** hain, aur baayen letter ke baad daayen letter list me hai, to tum dono ko phaad kar wo rakam le sakte ho. Phir dono phate sire jud jaate hain, to dono taraf ke coupons padosi ban jaate hain.
+- Strip `n` chhote letters ki string `s` hai.
+- `m` paying pairs ki list hai: do letters **tay order me** aur ek rakam.
+- Do coupons **abhi ek doosre ke bagal me** hon aur listed pair banayein, to dono phaad kar rakam le sakte ho.
+- Phir dono taraf ke coupons padosi ban jaate hain.
+- Jitni baar chaho karo, kabhi bhi ruko. Bache coupons ki koi keemat nahi.
 
-Ye kaam jitni baar chaho karo, aur kabhi bhi ruk sakte ho. Strip par bache coupons ki koi keemat nahi.
-
-**Sabse badi total rakam nikaalo jo tum jama kar sakte ho.**
+**Sabse badi total rakam lautao.**
 
 Function `mostRupees(s, pairs)` likho (Python aur C me: `most_rupees`) jo ye lautaye.

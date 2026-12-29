@@ -1,4 +1,4 @@
-Four people collect their passes at a cricket ground. The three pass types were copied by hand, and today they no longer agree, so every front begins with `undefined`. **Repair `passes.ts`: the four types, then the functions `front` and `join`.** The type `Gate` and the function `back` are right.
+**Repair `passes.ts`: the four types, then the functions `front` and `join`.** They make the passes of a cricket ground. The three pass types were copied by hand and no longer agree, so every front begins with `undefined`. The type `Gate` and the function `back` are right.
 
 An `interface` describes an object, like a `type` does. One can be built from another:
 

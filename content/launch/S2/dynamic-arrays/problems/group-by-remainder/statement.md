@@ -1,8 +1,6 @@
-It is sports day, and Sunita ma'am must split `n` students into `k` teams for the relay. She wants a rule that needs no thinking on the ground, so she uses the jersey numbers.
+You get `n` jersey numbers in arrival order. Split them into `k` groups (teams) and print who is in each.
 
-A student with jersey number `x` joins **team `x % k`**: the remainder when `x` is divided by `k`. So the teams are numbered `0, 1, ..., k - 1`. Inside a team, students stand in the order they arrived.
-
-**Who is in each team?**
+A number `x` joins **team `x % k`**: the remainder when `x` is divided by `k`. So the teams are numbered `0, 1, ..., k - 1`. Inside a team, the numbers stay in arrival order.
 
 Write the function `groupByRemainder(v, k)`. It gets the jersey numbers in arrival order and `k`. It returns **`k` new lists**: list `r` has the jersey numbers of team `r`, in arrival order.
 

@@ -1,24 +1,22 @@
-Munna ne apni chai ki dukaan ke page ke liye shabd type kiye hain. Par page par sab ek hi line me chipak jaate hain. Browser ko pata nahi ki kaunse shabd heading hain. Ye use **tags** batate hain.
+**`index.html` me Munna ki chaaron lines ke aage-peeche tags lagao.** Tags ke bina sab ek hi line me chipak jaata hai.
 
-Tag `<` aur `>` ke beech likha ek chhota naam hai. **Opening tag** text se pehle aata hai. **Closing tag** text ke baad aata hai, aur usme slash `/` hota hai:
+Tag `<` aur `>` ke beech ka ek chhota naam hai. **Opening tag** text se pehle aata hai; **closing tag** baad me, aur usme slash `/` hota hai:
 
 ```html
 <h1>Cricket today</h1>
 <p>The match starts at 4.</p>
 ```
 
-- `<h1>` page ki main heading banata hai.
-- `<p>` ek paragraph banata hai: aisa text jo apni alag line se shuru hota hai.
+- `<h1>` main heading banata hai.
+- `<p>` paragraph banata hai, jo apni alag line se shuru hota hai.
 
-**`index.html` me Munna ki chaaron lines ke aage-peeche tags lagao:**
+Chaar lines:
 
 - `Munna Tea Stall` ek `<h1>` me jaata hai.
-- `Cutting chai, 10 rupees a glass.` ek `<p>` me jaata hai.
-- `Fresh bun maska from 7 in the morning.` apne alag `<p>` me jaata hai.
-- `We are closed on Monday.` apne alag `<p>` me jaata hai.
+- `Cutting chai, 10 rupees a glass.` ek `<p>` me.
+- `Fresh bun maska from 7 in the morning.` apne alag `<p>` me.
+- `We are closed on Monday.` apne alag `<p>` me.
 
-Shabd aur unka order wahi rakho. Jo tag kholo, use band bhi karo.
+Shabd aur unka order wahi rakho. Jo tag kholo, use band karo. Baaki file ko waise hi chhodo; `<!-- … -->` wali line sirf ek note hai jo page par nahi dikhta.
 
-Baaki file ko waisa hi chhod do; aage ke problems use samjhayenge. `<!-- … -->` wali line sirf aapke liye ek note hai. Page par wo kisi ko nahi dikhti.
-
-Kaam poora hone par page par badi peeli heading dikhti hai, uske neeche teen alag lines, aur koi tag nazar nahi aata.
+Ant me badi peeli heading dikhti hai, neeche teen alag lines, aur koi tag nazar nahi aata.

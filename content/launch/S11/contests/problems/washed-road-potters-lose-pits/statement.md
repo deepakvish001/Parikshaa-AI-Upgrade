@@ -1,6 +1,6 @@
-A potters' area has `n` hamlets joined by `m` two-way roads. Right now every hamlet can reach every other one. Hamlet `i` has `a_i` potters and `b_i` clay pits. Two roads may join the same pair of hamlets.
+`n` hamlets are joined by `m` two-way roads, and every hamlet can reach every other. Hamlet `i` has `a_i` potters and `b_i` clay pits. Two roads may join the same pair.
 
-Before the rains, the headman asks which road matters most. If one road washes away, a **lost pair** is one potter and one clay pit that can no longer reach each other.
+If one road washes away, a **lost pair** is one potter and one clay pit that can no longer reach each other.
 
 **Find the largest number of lost pairs that one washed road can cause, and the number of that road.** Roads are numbered `1` to `m` in input order.
 

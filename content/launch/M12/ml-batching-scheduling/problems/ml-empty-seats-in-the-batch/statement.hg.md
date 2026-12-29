@@ -1,12 +1,14 @@
-Model kai requests ko ek saath ek **batch** mein padhta hai: ek table, jisme har request ki ek row hai. Table ki saari rows barabar lambi honi chahiye, isliye chhoti rows ko khaali slots (**padding**) se bhara jaata hai, jab tak wo **usi batch** ki sabse lambi request jitni na ho jaayein. Model khaali slots par bhi kaam karta hai, aur wo kaam bekaar jaata hai.
+Batches me bekaar **padding** slots ka hissa naapo, requests ko length se sort karne se pehle aur baad.
 
-Requests ko diye hue kram mein `b` ke batches mein kaata jaata hai: pehle `b`, phir agle `b`, aur aise hi aage. Aakhri batch mein kam requests ho sakti hain; tab uski table mein bas **kam rows** hoti hain.
+Model kai requests ko ek **batch** ki tarah saath padhta hai: har request ki ek row wali table. Saari rows barabar lambi honi chahiye, isliye chhoti rows us **batch** ki sabse lambi request jitni hone tak khaali slots se bharti hain. Khaali slots par kaam bekaar jaata hai.
+
+Requests diye order me `b` ke batches me kat ti hain: pehli `b`, agli `b`, aur aage. Aakhri batch me kam requests ho sakti hain; tab uski table me bas **kam rows** hoti hain.
 
 $$\text{share} = \frac{\text{empty slots in all batches}}{\text{all slots in all batches}}$$
 
 **`empty_share(lengths, b)` likho.** `lengths` whole numbers ka 1-D array hai, har request ke tokens. Do numbers return karo:
 
-1. share, jab batches diye hue kram mein bante hain;
-2. share, jab requests pehle **sabse chhoti se sabse lambi** tak sort hoti hain aur phir usi tarah kaati jaati hain.
+1. jab batches diye order me lete hain tab ka share;
+2. jab requests ko pehle **chhoti se lambi** sort karke usi tarah kaat te hain tab ka share.
 
 `lengths` ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.

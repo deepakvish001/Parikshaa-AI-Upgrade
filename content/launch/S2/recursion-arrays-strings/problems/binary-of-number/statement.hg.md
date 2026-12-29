@@ -1,4 +1,4 @@
-Riya ke school me computer club hai, aur is hafte lab ke board par likha hai: **har number ko binary me likho**. Binary me har digit `0` ya `1` hota hai, aur har jagah apni daayi jagah se dugni keemat ki hoti hai: `1101` matlab `8 + 4 + 0 + 1 = 13`.
+Tumhe `t` numbers milte hain. Har ek ko recursion se binary me likho. Binary me har digit `0` ya `1` hota hai, aur har place apne right wale place se double value ka hota hai: `1101` matlab `8 + 4 + 0 + 1 = 13`.
 
 `n` ka aakhri binary digit `n % 2` hai, aur usse pehle ke digits `n / 2` (integer division) ka binary roop hain. To `n` ka binary roop hai "`n / 2` ka binary roop, phir `n % 2`".
 

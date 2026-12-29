@@ -1,8 +1,4 @@
-Ek colony mein har ghar ki apni paani ki balti hai, ek patle nal ke neeche. Paani hamesha aata rehta hai, par bhari balti bhari hi rehti hai. Jise balti mein rakhe paani se zyada chahiye, use rukna padta hai.
-
-Bahut se web servers laalchi clients ko isi tarah rokte hain. Ye kai tareekon mein se ek aam tareeka hai. Har client ki **tokens** ki ek balti hoti hai, aur har request kuch tokens leti hai.
-
-**Class `TapLimiter` likho.**
+**Class `TapLimiter` likho, jo token bucket se har client ki request allow ya reject kare.** Har client ki **tokens** ki balti hai jo lagataar bharti hai, aur har request kuch tokens leti hai.
 
 - `new TapLimiter(b, r, s)`: balti mein zyada se zyada `b` tokens aate hain, aur har `s` seconds mein `r` tokens usme aate hain, **barabar raftaar se**: `r = 2` aur `s = 8` ho to har second ek chauthai token. Token ke hisse bhi poore poore gine jaate hain; kuch bhi round nahi hota.
 - `ask(time, client, cost)` ek request hai, second `time` par. Ye ek string return karta hai:

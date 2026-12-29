@@ -1,8 +1,4 @@
-The school's notice board is on every phone now. At eight in the morning all the parents look at once, and the office's old computer, where the database runs, groans: every look opens a new connection to it, and that takes a while.
-
-`school-db.js` is given and cannot be changed. Its `openDb()` opens a connection, writes the line `db: open` to the log, and gives a promise of the database.
-
-**In `server.js`, change when the database is opened:**
+**In `server.js`, change when the database is opened** for a school's notice board. Today every request opens a new connection, which is slow. `school-db.js` is given and cannot be changed. Its `openDb()` opens a connection, writes the line `db: open` to the log, and gives a promise of the database.
 
 - It is opened **once** each time the program starts, however many requests come, also when many come at the same moment.
 - That happens **before** the server begins to listen on `process.env.PORT`: in the log, `db: open` stands just above the starter's line `The notice board is ready`. So the very first request gets its answer.

@@ -1,7 +1,7 @@
-A clock garden is a convex polygon with `n` corners on grid points. The gardener buys ready-made grass squares of size 1 × 1.
+Count the 1 × 1 grid squares that lie completely inside a convex polygon.
 
-A square may be laid only along the grid lines: its corners are `(a, b)`, `(a+1, b)`, `(a, b+1)` and `(a+1, b+1)` for integers `a` and `b`. It is never cut or turned, and it must lie **completely inside the garden**. Touching the border is allowed.
+The polygon is a garden with `n` corners on grid points. Each square is a grass square with corners `(a, b)`, `(a+1, b)`, `(a, b+1)` and `(a+1, b+1)` for integers `a` and `b`. It is never cut or turned. It must lie **completely inside the garden**; touching the border is allowed.
 
-**Count the squares that can be laid.**
+**Return the number of squares that can be laid.**
 
-Write the function `countSquares(x, y)` (in Python and C: `count_squares`) that returns the count.
+Write the function `countSquares(x, y)` (in Python and C: `count_squares`).

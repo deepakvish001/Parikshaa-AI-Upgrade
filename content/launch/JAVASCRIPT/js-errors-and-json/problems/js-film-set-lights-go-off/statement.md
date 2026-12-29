@@ -1,6 +1,4 @@
-On a film set every take needs the lights. They must be switched off after the take, **however the take ends**.
-
-**Write the function `shoot(set)`.** It does this:
+**Write the function `shoot(set)`**, which films one take and always switches the lights off afterwards. It does this:
 
 1. Call `set.lightsOn()`.
 2. Call `set.roll()`. It either returns a text or throws an `Error`.

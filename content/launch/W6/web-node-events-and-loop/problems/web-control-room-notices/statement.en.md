@@ -1,4 +1,4 @@
-In a dam's control room some notices may not wait their turn. **Write three functions in `notices.js`.** Each has `fn` called once, never while the present code is still running.
+**Write three functions in `notices.js`**, for control room notices. Each has `fn` called once, never while the present code is still running.
 
 | Function | When `fn` is called |
 |---|---|

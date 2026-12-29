@@ -1,6 +1,4 @@
-A repaired mixer runs on a test bench for hours, and a meter sends its temperature **every ten seconds**. The old program writes a document for each reading. That makes 8,640 a day for one bench, and the page with the hours of a day has to read them all.
-
-**Rewrite `readings.js`** so that each bench has **one document for each hour** in `hours`, and nothing is written elsewhere. `server.js`, `db.js` and `clock.js` are ready.
+**Rewrite `readings.js`** so that a test bench's temperature readings, sent **every ten seconds**, are stored with each bench having **one document for each hour** in `hours`, and nothing elsewhere. `server.js`, `db.js` and `clock.js` are ready. The old program writes a document for each reading, 8,640 a day for one bench.
 
 ```json
 {"_id": "B2 2026-03-04T10", "bench": "B2", "hour": "2026-03-04T10",

@@ -1,4 +1,4 @@
-Contest ki subah ek volunteer Lake Road ki har rangoli likhta hai. Form bana hua hai, par **Add entry** se page bas phir load ho jaata hai. **`entry-form.jsx` me component `EntryForm` ko chalao.** Baaki files fixed hain.
+**`entry-form.jsx` me component `EntryForm` ko chalao**: ye rangoli contest ki entries list me jodta hai. Abhi **Add entry** se page bas phir load ho jaata hai. Baaki files fixed hain.
 
 `EntryForm` ko ek prop milta hai, `onAdd`. Use ek object ke saath call karo, `{ title, house }`, dono text. Phir page entry ko list me daalta hai aur use agli jagah deta hai.
 

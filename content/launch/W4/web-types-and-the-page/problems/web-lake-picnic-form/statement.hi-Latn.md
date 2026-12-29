@@ -1,4 +1,4 @@
-Biology class lake par ja rahi hai, aur sab ek form bharte hain. **`form.ts` me `listen` ko sahi karo**: wo form padhta hai aur `showSlip` ko ek `Slip` deta hai. Baaki files fixed hain. Pehle `slip.ts` kholo.
+**`form.ts` me `listen` ko sahi karo**: wo picnic ka form padhta hai aur `showSlip` ko ek `Slip` deta hai. Baaki files fixed hain. Pehle `slip.ts` kholo.
 
 Form me names hain `name`, `guest`, `bring` (ek hi name wale chaar boxes) aur `bus`.
 

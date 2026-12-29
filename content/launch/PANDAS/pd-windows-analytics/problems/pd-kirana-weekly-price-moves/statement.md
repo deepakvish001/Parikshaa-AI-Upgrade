@@ -1,6 +1,8 @@
-A shop app gets one sales report at a time. Each report says which shop sent it and how many rupees it sold. The reports of different shops are mixed, but they arrive in time order.
+For every sales report, compare it with the earlier reports of the same shop.
 
-**Write `shop_moves(df)`.** `df` has the columns `shop` and `amount`. Return a DataFrame with one row for every input row, in the same order, with the columns:
+**Write `shop_moves(df)`.** `df` has the columns `shop` and `amount` (rupees sold). The rows of different shops are mixed, but they are in time order.
+
+**Return a DataFrame** with one row for every input row, in the same order, with the columns:
 
 - `change`: this `amount` minus the previous `amount` **of the same shop**.
 - `pct`: that change as a percent of the previous amount, `(amount / previous - 1) * 100`.

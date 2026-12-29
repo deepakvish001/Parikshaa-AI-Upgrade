@@ -1,4 +1,4 @@
-The library's photo wall goes online. What hangs on it lies in the folder `wall/`. **Finish `server.js`** so that a browser can ask for each file. The server listens on `process.env.PORT`.
+**Finish `server.js`** so that a browser can ask for each file of the folder `wall/` (a library's photo wall). The server listens on `process.env.PORT`.
 
 | `GET` | Status | Answer |
 |---|---|---|

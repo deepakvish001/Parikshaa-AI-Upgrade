@@ -1,7 +1,9 @@
-A carpenter has a round wooden frame with `n` screws around it. Screw `i` and screw `i+1` are neighbours, and so are screw `n` and screw `1`.
+Bring every screw on a round frame to mark `0` with as few turns as possible, or say that it cannot be done.
 
-Every screw head has a dial with marks `0, 1, ..., m−1`. Screw `i` now shows the mark `a_i`. His driver has two heads, so **one turn always moves two neighbouring screws, each forward by one mark**. After mark `m−1` comes mark `0`.
+- `n` screws are in a ring: `i` and `i+1` are neighbours, and so are `n` and `1`.
+- Each dial has marks `0, 1, ..., m−1`; screw `i` now shows `a_i`.
+- **One turn moves two neighbouring screws, each forward by one mark.** After `m−1` comes `0`.
 
-**Bring every screw to mark `0` using as few turns as possible, or say that it cannot be done.** Report how many times each neighbouring pair is turned: pair `i` is screws `i` and `i+1`, and pair `n` is screws `n` and `1`. Any best answer is accepted.
+Report how often each pair is turned: pair `i` is screws `i` and `i+1`, pair `n` is screws `n` and `1`. Any best answer is accepted.
 
-Write the function `screwTurns(n, m, a)` (in Python and C: `screw_turns`) that returns the `n` counts, or an empty list (in C: `NULL`) if it cannot be done.
+Write the function `screwTurns(n, m, a)` (in Python and C: `screw_turns`). **Return the `n` counts, or an empty list (in C: `NULL`) if it cannot be done.**

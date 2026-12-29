@@ -1,8 +1,8 @@
-> **Meera, office, Shivaji Ground se**
->
+**Theek karo: page book ya wapas nahi karta.**
+
 > Practice nets ka naya page Monday se khula hai, aur us par koi book nahi kar paata. Sahil Shinde mere saath khada tha: Net 2, 07:00, uska naam, **Book**. Page ne kaha "Could not book", jabki wo hour khaali hai. Maine doosre nets aur hours bhi try kiye, har baar wahi. Farida bhi 17:00 par nahi aa sakti, aur uske naam par **Give back** dabao to likha aata hai "Could not give it back". Board khud sahi hai. Aur purana phone app, usi server par, din bhar book bhi karta hai aur wapas bhi deta hai. Wo bahut logon ke paas hai, isliye app ke liye sab waisa hi rehna chahiye.
 
-**Pata lagao kyun, aur theek karo.** Har baar dabane ke baad browser ka network panel dikhata hai ki kya maanga gaya aur kya wapas aaya.
+Har baar dabane ke baad browser ka network panel dikhata hai ki kya maanga gaya aur kya wapas aaya.
 
 Server kya deta hai, aur phone app kya use karta hai:
 

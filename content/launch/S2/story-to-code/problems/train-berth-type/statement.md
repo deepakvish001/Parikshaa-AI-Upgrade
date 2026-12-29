@@ -1,6 +1,6 @@
-Farhan works at the enquiry window of a railway station in Nagpur. Passengers show him the berth number on their sleeper ticket and ask two things: what kind of berth it is, and which berth is right across from it.
+You get `q` berth numbers of a sleeper coach. For each one, find its type and the berth right across from it.
 
-A sleeper coach has **72 berths**, numbered 1 to 72. They come in **9 blocks of 8**: berths 1 to 8, then 9 to 16, and so on. Inside every block the types are always, in this order:
+A coach has **72 berths**, numbered 1 to 72, in **9 blocks of 8**: berths 1 to 8, then 9 to 16, and so on. Inside every block the types are always, in this order:
 
 `LB, MB, UB, LB, MB, UB, SL, SU`
 

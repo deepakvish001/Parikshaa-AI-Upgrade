@@ -1,11 +1,14 @@
-Ek school app har bachche ko ek **energy meter** deta hai. School aana, sports aur homework points jodte hain; chhoota hua din points ghatata hai. Meter `0` se `cap` tak jaata hai, aur iske bahar kabhi kuch nahi dikha sakta.
-
-Har shaam app har bachche ke liye ye karta hai:
+Har bachche ka running total rakho jo **har** din ke baad `0` se `cap` ke beech clip hota hai, aur saare daily values lautao.
 
 $$\text{energy}_{today} = \min(\text{cap}, \max(0, \text{energy}_{yesterday} + \text{change}_{today}))$$
 
-Shabdon mein: aaj ka change **kal meter par jo dikha tha** usme jodo. Result 0 se neeche ho to meter 0 dikhata hai. `cap` se upar ho to meter `cap` dikhata hai. Jo kat gaya wo hamesha ke liye gaya: kal ka din usi se shuru hota hai jo meter dikha raha hai.
+Aaj ka change usme jodo **jo meter kal dikha raha tha**. 0 se kam ho to 0 dikhta hai, `cap` se zyada ho to `cap`. Jo kat gaya wo hamesha ke liye gaya: agla din meter par dikh rahe number se shuru hota hai.
 
-**`energy_table(start, change, cap)` likho.** `start` ka shape `(n,)` hai: pehle din se pehle `n` bachchon ke meter. `change` ka shape `(T, n)` hai: `T` dinon mein se har din ki ek row, har bachche ka ek column. Shape `(T, n)` ka array return karo: row `d` mein wo hai jo din `d` ki shaam ko saare meters dikhate hain.
+**`energy_table(start, change, cap)` likho.**
 
-`start` ya `change` ko mat badalna: function ke aas paas ka program call ke baad inhe check karta hai aur alag hone par `inputs changed` print karta hai. Wahi program cases padhta hai aur aapki table print karta hai.
+- `start` ki shape `(n,)` hai: pehle din se pehle `n` bachchon ke meter.
+- `change` ki shape `(T, n)` hai: `T` dino ki ek ek row, har bachche ka ek column.
+
+**Shape `(T, n)` ka array return karo**: row `d` me din `d` ki shaam ko saare meters jo dikhate hain.
+
+`start` ya `change` ko mat badalna: aas paas ka program tumhare call ke baad check karta hai aur badle hon to `inputs changed` print karta hai. Wahi cases padhta hai aur table print karta hai.

@@ -67,6 +67,7 @@ beforeEach(async () => {
       objects.set(decodeURIComponent(m[1]!), data);
       return send(200, { Key: m[1] });
     }
+    if (req.method === "HEAD" && (m = /^\/storage\/v1\/object\/authenticated\/(.+)$/.exec(url))) return void res.writeHead(objects.has(decodeURIComponent(m[1]!)) ? 200 : 400).end();
     if (req.method === "GET" && (m = /^\/storage\/v1\/object\/authenticated\/(.+)$/.exec(url))) {
       const o = objects.get(decodeURIComponent(m[1]!));
       return o === undefined ? notFound() : res.writeHead(200, { "content-type": "application/octet-stream" }).end(o);
@@ -142,6 +143,17 @@ describe("Supabase Storage", () => {
     await storage.remove(["org-a/attempt-1/photo-1", "org-a/attempt-1/nothing"]);
     expect(objects.size).toBe(0);
     expect(seen.every((s) => s.apikey === SECRET && s.authorization === undefined)).toBe(true);
+  });
+
+  it("says whether an object is there without fetching it; a set it cannot ask for is not known to be there", async () => {
+    const storage = new SupabaseStorage({ url: base, secretKey: SECRET, bucket: "learn-tests" });
+    await storage.put("org/tests/a.json.gz", Buffer.from("x"));
+    seen = [];
+    expect([await storage.has("org/tests/a.json.gz"), await storage.has("org/tests/b.json.gz")]).toEqual([true, false]);
+    expect(seen.map((s) => s.method)).toEqual(["HEAD", "HEAD"]);
+    const ref = { sha256: "a".repeat(64), count: 1, hidden: 1, bytes: 1, samples: [] };
+    expect(await new TestSets({ blobs: new SupabaseStorage({ url: "http://127.0.0.1:1", secretKey: SECRET, bucket: "learn-tests" }) }).there(orgId("org-a"), ref)).toBe(false);
+    expect(await new TestSets({ blobs: null }).there(orgId("org-a"), ref)).toBe(false);
   });
 
   it("sends a legacy service_role JWT as the bearer too", async () => {

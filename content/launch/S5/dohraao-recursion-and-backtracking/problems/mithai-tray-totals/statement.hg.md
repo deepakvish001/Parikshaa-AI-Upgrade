@@ -1,20 +1,18 @@
-Sharma Sweets kaju katli ko trays me pack karta hai. Ek tray me `r` rows aur `c` columns ke slots hain, aur **har slot me 1 se 9 tak pieces** hote hain.
+Diye gaye row aur column totals se match karne wali trays gino.
 
-Kal wali tray chali gayi, par dukaan ki notebook me abhi bhi uske **row totals** (har row ke pieces) aur **column totals** (har column ke pieces) likhe hain. Dukaan ka ladka Ramesh sochta hai ki kitni alag trays ke theek yahi totals ho sakte the.
+Tray me `r` rows aur `c` columns hain, aur **har slot me 1 se 9 pieces**. Har row aur column ka total diya hai. Trays alag hain agar kisi slot ka number alag ho.
 
-Do trays alag hain agar kisi slot me pieces ki ginti alag hai.
+**Har total se match karne wali trays ki ginti print karo.** Koi na ho (jaise row aur column totals ka jod same na ho) to `0`.
 
-**Print karo ki kitni trays ke har row total aur har column total theek likhe hue jaise hain.** Agar koi tray fit nahi hoti (jaise, agar row totals aur column totals ka jod ek number nahi), to `0` print karo.
-
-Jaise, row totals `3 4` aur column totals `4 3` wali 2 × 2 tray ye ho sakti hai
+Jaise 2 × 2 tray, rows `3 4`, columns `4 3`:
 
 ```text
 1 2        2 1
 3 1        2 2
 ```
 
-aur kuch nahi, to jawab 2 hai.
+aur kuch nahi: 2.
 
-Ek recursive function `fill(cell)` likho jo slots ko ek-ek karke, row by row, bhare (slot `cell` row `cell / c` aur column `cell % c` me hai, 0 se ginte hue), aur baaki ko bharne ke tareekon ki ginti lautaye.
+Recursive `fill(cell)` likho jo slots row-by-row bhare (slot `cell` row `cell / c`, column `cell % c` me, 0 se) aur baaki bharne ke tareeke lautaye.
 
-Tests aise chune gaye hain ki zyada se zyada `2 · 10^5` **adhoori trays** hon: row by row kisi slot tak bhari trays, khaali tray se poori tray tak, jinme har row aur har column ko har khaali slot me 1 se 9 pieces daal kar abhi bhi apne total tak pahunchaya ja sakta hai.
+Tests me zyada se zyada `2 · 10^5` **partial trays** hain: row-by-row kisi slot tak bhari, khaali se poori tak, jinme har row aur column abhi bhi har khaali slot me 1 se 9 rakhkar total tak pahunch sake.

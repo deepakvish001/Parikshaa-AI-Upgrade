@@ -1,11 +1,13 @@
-Ek clerk ne purane register se baag ke plot ke corners, boundary par ghoomte hue, copy kiye. Sahi boundary ek **simple polygon** hoti hai: jo do sides padosi nahi hain unka koi bhi common point nahi, aur do padosi sides me sirf unka shared corner common hota hai.
+Pata karo ki do padosi entries ki kaunsi adla-badli corners ki list ko simple polygon bana deti hai.
 
-Clerk ne shayad **ek** galti ki: list ki do paas-paas wali entries ki jagah badal di. Aakhri aur pehli entry bhi paas-paas maani jaati hain.
+List me corners boundary par kram se hain. **Simple polygon** ka matlab: jo do sides padosi nahi hain unka koi common point nahi, aur do padosi sides me sirf unka shared corner common hota hai.
 
-**Batao kaunsi adla-badli list ko theek karti hai.** Lautao:
+Zyada se zyada **ek** padosi jodi ki jagah badli gayi thi. Aakhri aur pehli entry bhi padosi maani jaati hain.
 
-- `0` agar likhi hui list pehle se simple polygon hai.
+**Lautao:**
+
+- `0` agar list pehle se simple polygon hai.
 - Warna sabse chhota `k` jisme entries `k` aur `k+1` badalne se simple polygon bane (`k = n` matlab entries `n` aur `1`).
 - `-1` agar aisi koi adla-badli kaam na kare.
 
-Function `swappedPair(x, y)` likho (Python aur C me: `swapped_pair`) jo ye number lautaye. Entries 1 se numbered hain.
+Function `swappedPair(x, y)` likho (Python aur C me: `swapped_pair`). Entries 1 se numbered hain.

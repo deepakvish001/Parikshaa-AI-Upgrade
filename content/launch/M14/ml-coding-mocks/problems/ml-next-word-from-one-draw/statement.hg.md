@@ -1,17 +1,14 @@
-Naya interview, aur ye ek phone keyboard ke baare mein hai jo khud likhta hai. Model ne apni chhoti dictionary ke har word ko ek score diya hai. Ab humein ek word chunna hai, aur jaanch aasaan rahe isliye lucky number `u` main khud dunga, tumhe random generator nahi chahiye.
+Model ke scores se agla word top-`k` aur temperature se chuno, diye random number `u` se.
 
-Niyam, isi kram mein:
+**`next_word(scores, temperature, k, u)` likho.** `scores` 1-D float array hai, har word ka ek score.
 
-1. Sirf sabse bade score wale `k` words rakho. Agar katne ki jagah par scores barabar hon, to chhote word numbers rakho.
-2. Rakhe hue scores $z_i$ ko temperature $T$ se chances mein badlo:
+1. Sabse bade score wale `k` words hi rakho. Cut par barabar scores: chhote word number rakho.
+2. Temperature $T$ se rakhe gaye scores $z_i$ ko sirf rakhe words par chances mein badlo:
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
 
-Jod sirf rakhe hue words par chalta hai.
-3. Rakhe hue words par **badhte word number** ke kram mein chalo aur unke chances jodte jao. Jis pehle word par running sum `u` se **zyada** ho jaaye, wahi jawab hai.
+3. Rakhe words ko **badhte word number** mein chalo aur chances jodte jao. Jawab pehla word hai jahan running sum `u` se **bada** ho.
 
-Agar `T` `0` hai, to ye sab chhodo: jawab sabse bade score wala word hai (kai hon to sabse chhota number), chance 1 ke saath.
+`T` `0` ho to ye sab chhod do: sabse bade score wala word (tie par chhota number) lo, chance 1.
 
-**`next_word(scores, temperature, k, u)` likho.** `scores` 1-D float array hai. Word number aur uska chance $p_i$ return karo. Scores 2000 tak bade ho sakte hain, isliye $\exp$ ke saath savdhaan raho. Input ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Word number aur uska chance $p_i$ return karo.** Scores 2000 tak ho sakte hain, $\exp$ ke saath dhyan rakho. Input ko mat badalna.

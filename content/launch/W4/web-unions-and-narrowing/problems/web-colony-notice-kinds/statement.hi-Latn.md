@@ -1,4 +1,4 @@
-Kisi ne `notices.ts` me notice ka chautha kind jod diya, `postponed`. Notice padhne wale dono functions ko iska pata hi nahi: board ab paise maangta hai, `Tank cleaning: pay ₹undefined`, aur us notice ko galat jagah taangta hai. **`text.ts` me `text` aur `urgency.ts` me `urgency` theek karo.** Baaki files fixed hain.
+**`text.ts` me `text` aur `urgency.ts` me `urgency` theek karo**, taaki wo notice ke chaaron kinds sambhalein. `notices.ts` me chautha kind `postponed` juda hai, aur ab board `Tank cleaning: pay ₹undefined` kehta hai aur us notice ko galat jagah taangta hai. Baaki files fixed hain.
 
 | `kind` | `text` deta hai | `urgency` deta hai |
 |---|---|---|
@@ -8,7 +8,7 @@ Kisi ne `notices.ts` me notice ka chautha kind jod diya, `postponed`. Notice pad
 | `dues` | `Parking fee: pay ₹450` | `4` |
 
 - Jab tak naya din tay nahi hota, `newDay` nahi hota. Tab text hai `Holi lunch: put off, no new day yet`.
-- **Agla naya kind chupke se nikalna nahi chahiye.** `guard.ts` me function `unreachable` hai. Dono functions me chaaron kinds sambhalo aur ant me `unreachable(notice)` ko call karo. Koi kind chhoot gaya to compiler wahin uska naam bataata hai.
+- **Agla naya kind chupke se nikalna nahi chahiye.** `guard.ts` me function `unreachable` hai. Dono functions me chaaron kinds sambhalo aur ant me `unreachable(notice)` ko call karo. Koi kind chhoot gaya to compiler wahin uska naam batata hai.
 
 **Types sahi baithne chahiye.** Jab tak type error hai, Submit pass nahi hota. `any`, `as` ya `@ts-` comment mat likho.
 

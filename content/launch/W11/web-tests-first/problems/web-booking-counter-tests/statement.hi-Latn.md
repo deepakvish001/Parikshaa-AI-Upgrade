@@ -1,4 +1,4 @@
-Coimbatore ka booking counter parcel tolta hai aur price batata hai. `booking.js` me chaar chhote functions hain, aur `book`, jo unhe jodta hai. Code sahi hai. **`booking-test.js` likho** taaki wo har sahi `booking.js` par green ho, aur inme se koi rule toote to red, chahe chhote function me toote ya us tarike me jisse `book` unhe jodta hai.
+**`booking-test.js` likho taaki wo har sahi `booking.js` par green ho, aur inme se koi rule toote to red**, chahe chhote function me ya `book` ke jodne me. `booking.js` parcel tolkar price batata hai; usme chaar chhote functions aur `book` hain. Code sahi hai.
 
 | Call | Kya deta hai |
 |---|---|

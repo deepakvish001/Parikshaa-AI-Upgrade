@@ -1,5 +1,3 @@
-Kabir school library ki kitaab, lene ke `d` din baad lautata hai.
+Library ki book lene ke `d` din baad wapas hoti hai. Pehle `7` din free hain. 7th ke baad har din ka fine `3` rupaye hai. Fine book ke daam `p` rupaye se kabhi zyada nahi hota.
 
-Pehle `7` din free hain. 7ve din ke baad har din ka fine `3` rupaye hai. Fine kabhi kitaab ki keemat, `p` rupaye, se zyada nahi hota.
-
-**Wo fine print karo jo Kabir ko dena hai.**
+**Dene wala fine print karo.**

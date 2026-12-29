@@ -1,11 +1,11 @@
-Ek farm andaza lagata hai ki kitne beej ugenge. Uski table mein paani litre mein bhi hai aur baalti mein bhi, aur ek column "total" do aur columns ka jod hai. Aise columns wahi dohraate hain jo doosre pehle se kehte hain. Tab bahut saare alag weights bilkul ek jaisi predictions dete hain, aur sab barabar achhe hote hain.
+Least squares solve karo jab kuch columns sirf doosre columns ki baat dohraate hain, isliye kai weight vectors barabar achhe hain.
 
-$X$ table hai jisme $n$ rows aur $d$ columns hain, $y$ mein uge hue beejon ki ginti hai, aur $w$ weights hain, har column ka ek. $Xw$ predictions hain. Numbers ki list $v$ ki lambai $\|v\|$ uske squares ke sum ka square root hai. Yahan koi shuruaati weight nahi hai. **Best** weight vector wo hai jo galtiyon ke squares ke sum $\|y - Xw\|^2$ ko jitna ho sake utna chhota karta hai.
+`X` $n$ rows aur $d$ columns ki table hai, $y$ targets aur $w$ har column ka ek weight. $Xw$ predictions hain. Numbers ki list $v$ ki length $\|v\|$ uske squares ke jod ka square root hai. Koi starting weight nahi. **Best** weight vector squared misses ka jod $\|y - Xw\|^2$ sabse chhota karta hai.
 
-**`smallest_weights(X, y)` likho.** `X` ka shape `(n, d)` hai aur `y` ka shape `(n,)`. Teen cheezein return karo:
+**`smallest_weights(X, y)` likho.** `X` ka shape `(n, d)` aur `y` ka `(n,)` hai. **Teen cheezein return karo:**
 
-- `X` ka **rank**: uske kitne columns sach mein zaroori hain, taaki baaki sab unse ban sakein. Ise `X` ki singular values se nikalo: wo gino jo sabse badi ke $10^{-9}$ guna se upar hain. Zeros ki table ka rank 0 hai;
-- saare best weight vectors mein se wo jiski **lambai** $\|w\|$ **sabse chhoti** hai. Aisa hamesha ek hi hota hai;
-- `d` lambai ka array jisme 1 wahan hai jahan column ka weight **har best vector mein ek hi** hai, aur 0 jahan wo badal sakta hai. Zeros ke column ko 0 milta hai, kyunki us par koi bhi weight chalega.
+- `X` ka **rank**: kitne columns sach mein chahiye, jinse baaki sab ban sakein. Ise `X` ke singular values se nikaalo: wo gino jo sabse bade ke $10^{-9}$ guna se upar hain. Zeros ki table ka rank 0;
+- saare best weight vectors mein **sabse chhoti length** $\|w\|$ wala. Aisa theek ek hi hota hai;
+- `d` lambai ka array: 1 jahan column ka weight **har best vector mein same** hai, 0 jahan badal sakta hai. Zeros wale column ko 0, kyunki us par koi bhi weight chalta hai.
 
-`n`, `d` se chhota bhi ho sakta hai. Inputs ko mat badalna.
+`n`, `d` se chhota ho sakta hai. Inputs mat badalna.

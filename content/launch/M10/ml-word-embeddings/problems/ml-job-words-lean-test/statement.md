@@ -1,4 +1,4 @@
-A job site learned word vectors from old job posts. Before using them, the team wants to know whether two groups of job words, say office work and care work, lean towards two groups of people words, say words for men and words for women. If they do, the search would repeat an old unfairness.
+Test whether two groups of job words lean towards two groups of people words (say, words for men and words for women) in learned word vectors.
 
 `first` and `second` are the two groups of job words, with $n$ vectors **each**. `left` and `right` are the people words, with $a$ and $b$ vectors. All vectors have $d$ numbers.
 

@@ -1,4 +1,4 @@
-Hostel apni seedhiyon par bijli bachana chahta hai. Har floor par ek light hai, ek switch, aur ek **Keep on** button. Abhi light ek baar jal gayi to jalti hi rehti hai, aur koi ginta nahi. **`stair-light.jsx` badlo.** Baaki files fixed hain. Buttons ke naam, texts, classes aur ids waise hi rakho.
+**`stair-light.jsx` badlo** taaki har floor ki light khud bujhe aur press gine jaayein. Abhi jali light jalti hi rehti hai. Baaki files fixed hain. Buttons ke naam, texts, classes aur ids wahi rakho.
 
 - **Switch.** Light turant jalti hai. Press ke `LIGHT_TIME` baad wo apne aap bujhti hai. Ye 10 seconds hai, `times.js` se.
 - **Jalte hue switch.** Samay phir se shuru hota hai, isliye light **aakhri** press ke 10 seconds baad bujhti hai.

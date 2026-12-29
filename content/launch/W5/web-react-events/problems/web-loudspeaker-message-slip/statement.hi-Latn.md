@@ -1,4 +1,4 @@
-Mele me log apna message lekar desk par aate hain, aur Kamla use gulabi slip se padhkar sunati hai. Form bana hua hai, par slip khaali rehti hai. **`slip-form.jsx` me component `SlipForm` ko chalao.** Baaki files fixed hain. Labels `Message` aur `Place` waise hi rakho.
+**`slip-form.jsx` me component `SlipForm` ko chalao**: message aur jagah type hote hain aur slip unhe dikhati hai. Abhi slip khaali rehti hai. Baaki files fixed hain. Labels `Message` aur `Place` waise hi rakho.
 
 Message aur jagah page ke paas rehte hain, aur slip bhi wahi banata hai. `SlipForm` ko ye props me milte hain:
 

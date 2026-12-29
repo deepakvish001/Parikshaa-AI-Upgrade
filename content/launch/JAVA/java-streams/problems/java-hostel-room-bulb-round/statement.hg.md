@@ -1,5 +1,5 @@
-Hostel ke ek corridor ke rooms `a` se `b` tak numbered hain, **dono shaamil**. Electrician har us room mein naya bulb lagata hai jiska number `k` se divide hota hai.
+`a` se `b` (**dono shaamil**) numbered hostel rooms ke liye `static long[] bulbRound(int a, int b, int k)` likho; `k` se divide hone wale har room mein naya bulb lagta hai.
 
-**`static long[] bulbRound(int a, int b, int k)` likho.** Teen values return karo: kitne rooms ko bulb mila, unke room numbers ka **sum** (stores office ise check code ki tarah use karta hai), aur sabse **chhota** aisa room number, ya `-1` agar koi nahi.
+Teen values do: kitne rooms ko bulb, unke room numbers ka **sum**, aur **sabse chhota** aisa number, ya koi na ho to `-1`.
 
-Program tumse `q` corridors ke baare mein poochta hai aur har ek ke teen values print karta hai. `IntStream` try karo, jo bina kisi list ke numbers banati hai.
+Program `q` corridors poochta hai aur har ek ki teen values print karta hai. `IntStream` try karo, wo bina list ke numbers banata hai.

@@ -1,4 +1,4 @@
-Club har bowling spell ka record rakhta hai. Clerk ko check karne ke liye har value record mein bharte hi announce hoti hai. Announcement ka order fix hai: **balls, phir runs, phir economy**.
+Bowling spell ka record banao aur har value bharte hi announce karo, is fix order mein: **balls, phir runs, phir economy**.
 
 Program mein `int note(const char* label, int value)` pehle se hai: wo label aur value print karta hai aur value return karta hai.
 

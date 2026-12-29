@@ -1,7 +1,9 @@
-Ek parcel counter apni express service tabhi chalata hai jab **kam se kam `k` riders** maujood hon. Rider `i` minute `l_i` se minute `r_i` tak rehta hai, yaani shift `r_i - l_i` minute ki hai. Jis minute ek rider jaata hai usi minute doosra aa jaaye to service nahi rukti.
+Ek spare rider aisi jagah lagao ki kam se kam `k` riders wala sabse lamba lagataar time jitna ho sake utna lamba ho.
 
-Manager lagataar theek `d` minute ke liye **ek spare rider** bula sakta hai. Spare kisi bhi poore minute par shuru ho sakta hai, pehli shift se pehle ya aakhri ke baad bhi. Baaki shifts badli nahi ja sakti.
+- Rider `i` minute `l_i` se minute `r_i` tak rehta hai (`r_i - l_i` minute). Jis minute ek jaaye usi minute doosra aaye to service nahi rukti.
+- Express service tabhi chalti hai jab **kam se kam `k` riders** hon.
+- Spare rider lagataar theek `d` minute kaam karta hai, kisi bhi poore minute se, pehli shift se pehle ya aakhri ke baad bhi. Baaki shifts nahi badal sakti.
 
-**Spare rider ka start aise chuno ki sabse lambi lagataar express service jitni ho sake utni lambi ho, aur wo lambai batao.**
+**Spare ka start aise chuno ki sabse lambi lagataar service maximum ho, aur wo lambai batao.**
 
 Function `longestRun(shifts, k, d)` likho (Python aur C me: `longest_run`) jo ye lambai minute me lautaye.

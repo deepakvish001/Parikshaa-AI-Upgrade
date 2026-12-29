@@ -1,4 +1,4 @@
-At a village market many shops write their price for an item on one board. Two shops may ask the same price for the same item; those are two separate offers.
+Build a board of price offers, where many shops post prices for items and two equal prices for one item are two separate offers.
 
 **Write the class `PriceBoard`** with these functions:
 

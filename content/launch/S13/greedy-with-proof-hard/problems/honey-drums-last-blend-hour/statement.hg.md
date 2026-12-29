@@ -1,13 +1,9 @@
-Coorg ki ek shahad cooperative ke paas drums ka ek plan hai. Jis drum ka ready hour `a` hai, use hour `a` se istemal kar sakte hain.
+**Drums ke set me har badlav ke baad wo sabse chhota hour batao jab tak saara shahad ek ready drum me aa sake.** Ready hour `a` wala drum hour `a` se istemal ho sakta hai. Blending tables jitni chaho utni hain.
 
-Ant me saara shahad **ek** hi drum me hona chahiye. Iske liye cooperative ke paas blending tables hain, jitni wo chahe:
+- Ek blend me kam se kam 2 aur zyada se zyada `k` drums, aur wo tab shuru hota hai jab saare ready hon.
+- Theek 1 ghanta lagta hai aur ek naya drum banta hai, jo us ghante ke ant me ready hota hai.
+- Har drum zyada se zyada ek blend me lagta hai, aur tables ek saath kaam karti hain.
 
-- Ek blend me kam se kam 2 aur zyada se zyada `k` drums lagte hain. Wo tab shuru ho sakta hai jab ye saare ready hon.
-- Usme theek 1 ghanta lagta hai aur ek naya drum banta hai, jo us ghante ke ant me ready hota hai.
-- Har drum zyada se zyada ek blend me lagta hai, aur alag tables ek saath kaam kar sakti hain.
+`q` badlav hain. Har ek ready hour `a` ka ek drum jodta hai, ya aisa ek drum hatata hai. Set shuru me khaali hai aur har badlav ke baad usme kam se kam ek drum hai. Badlavon ke beech sach me blending nahi hoti: har jawab us waqt ke poore set ka hai.
 
-Plan `q` baar badalta hai. Ek badlav ready hour `a` ka ek drum jodta hai, ya ready hour `a` ka ek drum plan se hata deta hai. Plan shuru me khaali hai, aur har badlav ke baad usme kam se kam ek drum hota hai.
-
-**Har badlav ke baad wo sabse chhota hour batao jab tak plan ka saara shahad ek ready drum me aa sakta hai.** Badlavon ke beech sach me koi blending nahi hoti: har jawab us waqt ke poore plan ke baare me hai.
-
-Function `finishHours(k, type, hour)` likho (Python aur C me: `finish_hours`) jo `q` jawab lautaye.
+`finishHours(k, type, hour)` likho (Python aur C me: `finish_hours`) jo `q` jawab lautaye.

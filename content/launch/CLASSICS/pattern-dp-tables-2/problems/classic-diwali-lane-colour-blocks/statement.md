@@ -1,6 +1,9 @@
-A village lane has `n` houses in a row, and the committee has `m` paint colours, numbered `1` to `m`. Some houses were painted last week and keep their colour. The others are blank (`0`) and must each get one colour.
+Paint the blank houses of a lane as cheaply as possible so that it has exactly `t` colour blocks.
 
-Painting blank house `i` with colour `c` costs `cost[i][c]` rupees. A **block** is a longest stretch of neighbouring houses with the same colour. The committee wants the lane to have **exactly `t` blocks**.
+- There are `n` houses in a row and `m` colours, numbered `1` to `m`.
+- Some houses are already painted and keep their colour. The others are blank (`0`) and must each get one colour.
+- Painting blank house `i` with colour `c` costs `cost[i][c]` rupees.
+- A **block** is a longest stretch of neighbouring houses with the same colour. The lane must have **exactly `t` blocks**.
 
 **Find the smallest total cost.** If it cannot be done, the answer is `-1`.
 

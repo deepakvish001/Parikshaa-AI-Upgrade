@@ -1,6 +1,4 @@
-A sweet shop keeps one number for the laddoo boxes in stock, and another for the **biggest bill** of the day. Several buyers, each a thread, reach the counter at the same moment.
-
-**Write two functions.**
+Several buyer threads update two counters at once: the laddoo boxes in stock, and the **biggest bill** of the day. **Write two functions.**
 
 - `bool takeIfEnough(Counter& stock, long long want)`: if `stock` holds at least `want`, take `want` away and return `true`. Otherwise change nothing and return `false`.
 - `void raiseTo(Counter& best, long long value)`: make `best` the larger of its old value and `value`.

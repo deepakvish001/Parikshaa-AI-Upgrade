@@ -1,5 +1,7 @@
-Yard mein train coach numbers ki ek line hai, front se rear tak. Shuru mein wo khali hai. Yard master teen tarah ke order deta hai: `couple x` coach `x` ko rear mein jodta hai, `uncouple` rear coach hatata hai, aur `rotate` front coach ko rear mein le jaata hai. Khali train par order (`uncouple` ya `rotate`) refuse hota hai.
+Train (front se rear tak coach numbers, shuru mein khaali) ke liye `Controller` aur commands `Couple(int x)`, `Uncouple()`, `Rotate()` likho.
 
-Master abhi lagu aakhri order wapas bhi le sakta hai (undo), ya sabse baad mein wapas liya order dobara kar sakta hai (redo). Koi naya order safal ho to redo ho sakne wala sab kuch phenk diya jaata hai. Refuse hua order kuch bhi nahi badalta.
+`couple x` coach `x` rear par jodta hai, `uncouple` rear coach hatata hai, `rotate` front coach ko rear par le jaata hai. Khaali train par `uncouple` ya `rotate` refuse.
 
-**Class `Controller` likho**, `boolean run(Command c)`, `boolean undo()` aur `boolean redo()` ke saath. Karne ko kuch na ho to har ek `false` return karta hai. `Command` ek interface hai: `boolean apply(Deque<Integer> train)` (refuse ho to `false`) aur `void revert(Deque<Integer> train)`. **Teen commands bhi likho**: `Couple(int x)`, `Uncouple()` aur `Rotate()`.
+Undo abhi laagu aakhri order wapas leta hai; redo sabse baad wapas liya order dobara karta hai. Naya safal order redo wala sab phenk deta hai. Refuse hua order kuch nahi badalta.
+
+`Controller` mein `boolean run(Command c)`, `boolean undo()` aur `boolean redo()`; karne ko kuch na ho to `false`. `Command` interface hai: `boolean apply(Deque<Integer> train)` (refuse par `false`) aur `void revert(Deque<Integer> train)`.

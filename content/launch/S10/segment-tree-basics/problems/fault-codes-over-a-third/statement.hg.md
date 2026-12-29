@@ -1,9 +1,11 @@
-`n` smart meters ek row me lage hain, aur meter `i` fault code `c[i]` dikhata hai. Control room kisi code ko meters ke stretch me **widespread** kehta hai agar us stretch ke **ek-tihai se strictly zyada** meters wo code dikhate hain.
+Updates ke saath, wo codes batao jo meters `l` se `r` ke ek-tihai se zyada par hain.
 
-Tumhe `q` events kram se milte hain:
-- `1 i x`: meter `i` ab code `x` dikhata hai.
-- `2 l r`: **meters `l` se `r` me jitne codes widespread hain wo sab print karo**, sabse chhota pehle. Agar ek bhi nahi, to `-1` print karo.
+`n` meters ek line me hain, meter `i` code `c[i]` dikhata hai. Code kisi stretch me **widespread** hai agar uske **strictly ek-tihai se zyada** meters wo dikhayein.
 
-Jaise 6 meters me code ko kam se kam 3 meters par dikhna hoga. Do theek ek-tihai hai, to wo kaafi nahi.
+`q` events hain, kram se:
+- `1 i x`: meter `i` ab `x` dikhata hai.
+- `2 l r`: **meters `l` se `r` me saare widespread codes print karo**, chhote pehle. Koi na ho to `-1`.
 
-Function `commonCodes(code, events)` likho (Python aur C me: `common_codes`) jo har type 2 event ke liye widespread codes ki list lautaye. Koi na ho to list khaali hoti hai.
+Jaise 6 meters me code kam se kam 3 par hona chahiye. Do theek ek-tihai hai, to kaafi nahi.
+
+Function `commonCodes(code, events)` likho (Python aur C me: `common_codes`) jo har type 2 event ke widespread codes ki list lautaye. Koi na ho to list khaali.

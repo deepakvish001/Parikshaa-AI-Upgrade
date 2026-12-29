@@ -1,7 +1,8 @@
-Ek game app me `n` players ki queue hai. Player `i` ka badge code `code[i]` hai. Do players ka **clash score** unke codes ka bitwise XOR hai.
+**Positions `i < j` ke wo pairs gino jinme `j - i ≤ d` ho aur clash score kam se kam `k` ho.**
 
-App positions `i < j` wale players ka duel tabhi shuru kar sakti hai jab wo queue me paas hon, `j - i ≤ d`, aur unka clash score **kam se kam** `k` ho.
+- Queue me `n` players hain. Player `i` ka badge code `code[i]` hai.
+- Do players ka **clash score** unke codes ka bitwise XOR hai.
 
-**Positions ke kitne pairs duel shuru kar sakte hain, gino.**
+Aisa pair hi duel shuru kar sakta hai.
 
 Function `strongPairs(code, d, k)` likho (Python aur C me: `strong_pairs`).

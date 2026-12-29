@@ -1,4 +1,4 @@
-In the clinic's app, patients choose their reminders. Last week two strange things happened. One patient sent an odd change, and suddenly **every** patient could open reception's list. Then a wrong phone number of 40 characters came, and the server answered nobody any more. **Repair `settings.js`**; the other files are given.
+**Repair `settings.js`.** Patients choose their reminders in an app. One odd change let **every** patient open reception's list, and a wrong phone number of 40 characters made the server answer nobody. The other files are given.
 
 `PATCH /settings` sends only what changes. Everything else stays, deep inside too:
 

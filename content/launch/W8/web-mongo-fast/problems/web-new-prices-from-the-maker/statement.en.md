@@ -1,4 +1,4 @@
-On the first of the month the maker sends new prices for some 600 spare parts. The shop's program takes them one line at a time, and opens a new client at every request. The answers are nearly right; the price is not. **Rewrite `prices.js`.** `server.js` and `mongo.js` are ready, and `connect()` of `mongo.js` is the only way to a client.
+**Rewrite `prices.js`**, which takes a maker's new prices for some 600 spare parts. Today it takes them one line at a time and opens a new client at every request. `server.js` and `mongo.js` are ready, and `connect()` of `mongo.js` is the only way to a client.
 
 `POST /prices` calls `takePrices(lines)`:
 

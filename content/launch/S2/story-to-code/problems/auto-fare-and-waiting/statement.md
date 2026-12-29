@@ -1,4 +1,4 @@
-Ravi drives an auto rickshaw in Pune. His meter follows the city's fare card, and today he wants to check the meter with his own program. The fare card has three rules:
+You get `t` auto rides, each with a distance and a waiting time. Find the fare of every ride. The fare card has three rules:
 
 - The **base fare is 30 rupees**. It covers the first **1500 metres** of the ride.
 - After the first 1500 metres, **every started kilometre costs 15 rupees**. A kilometre is 1000 metres. Even 1 metre into a new kilometre counts as a full kilometre.

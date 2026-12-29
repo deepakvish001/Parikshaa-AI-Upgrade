@@ -1,6 +1,9 @@
-The old tower calendar has a date ring that two helpers turn. One full turn of the first crank moves the ring by `a` days, and one turn of the second crank moves it by `b` days. Each crank can be turned **forward or backward**. The ring must end exactly `d` days ahead of where it started.
+Move a date ring exactly `d` days forward in the fewest minutes, using two cranks at once.
 
-One turn takes one minute. The helpers work **at the same time**, each on one crank, so the job takes as long as the busier helper needs. If the first crank makes `x` net turns and the second `y` (negative means backward), then `a·x + b·y = d` and the job takes `max(|x|, |y|)` minutes.
+- One turn of the first crank moves the ring by `a` days, one of the second by `b` days.
+- Each crank can turn **forward or backward**. One turn takes one minute.
+- Two helpers work **at the same time**, one on each crank.
+- With `x` net turns of the first and `y` of the second (negative is backward), `a·x + b·y = d` and the job takes `max(|x|, |y|)` minutes.
 
 **Find the least number of minutes, or `-1` if the ring can never move by exactly `d` days.**
 

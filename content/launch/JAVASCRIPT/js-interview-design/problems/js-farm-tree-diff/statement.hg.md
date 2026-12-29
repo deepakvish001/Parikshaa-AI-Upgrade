@@ -1,6 +1,4 @@
-Ek farm apne khet, sheds aur faslein screen par dikhata hai. Screen `{ tag, key, value, children }` nodes ka tree hai. Sirf badla hua hissa dobara banane ke liye purane tree ko naye tree se compare karna hai.
-
-**`diff(oldTree, newTree)` likho** aur strings ka array return karo, yaani patches, neeche diye order mein.
+**`diff(oldTree, newTree)` likho** aur strings ka array return karo, yaani patches, neeche diye order mein. Tree `{ tag, key, value, children }` nodes se bana hai.
 
 **Naam.** Key wale child ka naam uski key hai. Jis child ki `key` `null` hai uska naam `#0`, `#1`, … hai: use usi parent ke sirf **bina** key wale children mein gina jaata hai. Ek parent ka purana child aur naya child ek hi child hain agar unka naam ek hai. Root ka path `/` hai; child ka path parent ka path, phir naam, beech mein `/` (`/north/#0`).
 

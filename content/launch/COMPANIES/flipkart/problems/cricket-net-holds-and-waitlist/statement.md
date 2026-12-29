@@ -1,8 +1,6 @@
-A cricket academy has `c` practice nets, all alike. A player books a net with a **priority** `pr` from `1` to `3` (`3` is the highest). A net given to a booking is first only **held**: the player must pay within `h` minutes, or the hold expires.
+Build a booking system for `c` identical practice nets. **Write the class `Academy`, which carries out the commands below and returns the reply to each one.** The starter's `main` reads the commands, calls your class and prints every reply. Every command carries its time `t`; times never go down.
 
-**Write the class `Academy`, which carries out the commands below and returns the reply to each one.** The starter's `main` reads the commands, calls your class and prints every reply. Every command carries its time `t`; times never go down.
-
-A booking is always in one of these states: `HELD`, `PAID`, `WAITING`, `EXPIRED`, `BUMPED`, `CANCELLED`. A net is taken while its booking is `HELD` or `PAID`.
+A booking has a **priority** `pr` from `1` to `3` (`3` is the highest) and is always in one state: `HELD`, `PAID`, `WAITING`, `EXPIRED`, `BUMPED`, `CANCELLED`. A net is taken while its booking is `HELD` or `PAID`. A new net is only **held**: it must be paid within `h` minutes.
 
 | Command | What it does | Reply | Errors |
 |---|---|---|---|
@@ -12,12 +10,12 @@ A booking is always in one of these states: `HELD`, `PAID`, `WAITING`, `EXPIRED`
 | `STATUS t id` | shows the state | the state's word | `ERR NO_BOOKING` |
 | `REPORT t` | counts all bookings by state | five numbers: held, paid, waiting, expired, bumped | |
 
-**How a new booking gets a net** (the first rule that applies):
+**A new booking** (the first rule that applies):
 
-1. If a net is free, the booking is held: `HELD`.
-2. Else, if some `HELD` booking has a priority **lower** than `pr`, one of them is bumped: it becomes `BUMPED` and the new booking is held on its net. Take the lowest priority; among those, the hold that began **last**; if they began at the same minute, the one that became `HELD` later in the order of events. Reply `HELD BUMPED x`, where `x` is the bumped booking. A `PAID` booking is never bumped.
-3. Else the booking joins the waitlist: `WAITING`.
+1. A net is free: it is `HELD`.
+2. Else, if a `HELD` booking has priority **lower** than `pr`, one becomes `BUMPED` and the new one is held on its net. Take the lowest priority; among those, the hold that began **last**; same minute: the one that became `HELD` later in event order. Reply `HELD BUMPED x` (`x` is the bumped one). A `PAID` booking is never bumped.
+3. Else: `WAITING`.
 
-**How a net is filled again.** When a net becomes free (a hold expires, or a `HELD` or `PAID` booking is cancelled), it goes at once to the waiting booking with the highest priority; among equals, the one booked first. That booking becomes `HELD` **at that moment**. A bumped or expired booking never comes back.
+**Refill.** A freed net (hold expired, or a `HELD` or `PAID` booking cancelled) goes at once to the waiting booking with the highest priority; among equals, the one booked first. It becomes `HELD` **at that moment**. A bumped or expired booking never comes back.
 
-**Expiry.** A hold that began at time `s` expires at time `s + h`: a command at time `t ≥ s + h` already sees it as expired. Before each command, handle all expiries up to `t`, **one at a time, earliest first** (equal times: the hold that began to be held first). A booking held from the waitlist at time `s + h` can itself expire before the same command runs.
+**Expiry.** A hold begun at time `s` expires at `s + h`: a command at `t ≥ s + h` already sees it expired. Before each command, handle all expiries up to `t`, **one at a time, earliest first** (equal times: the hold that began to be held first). A booking held from the waitlist at `s + h` can itself expire before the same command runs.

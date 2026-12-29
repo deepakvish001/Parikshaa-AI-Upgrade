@@ -1,4 +1,4 @@
-The registration desk of a sports meet refuses a wrong form in many shapes: zod's own text, Express's HTML page, a bare sentence. The schools' app can show none of them well. **Write `answerError` in `errors.js`**, the one error handler behind all routes. The other files are ready. The server listens on `process.env.PORT`.
+**Write `answerError` in `errors.js`**, the one error handler behind all routes of a registration desk, so that every error leaves in the same shape. The other files are ready. The server listens on `process.env.PORT`.
 
 Every error leaves in one shape:
 

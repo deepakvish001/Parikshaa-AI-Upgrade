@@ -1,6 +1,6 @@
-Detective ko ek line me `m` tijoriyan milti hain, number `1` se `m`. Tijori `i` ki ek secret mazbooti `s` hai, `1` se `10^9`. Wo `s` ya usse zyada har test current par khul jaati hai, aur `s` se neeche band rehti hai.
+`m` tijoriyan hain, number `1` se `m`. Tijori `i` ki ek secret mazbooti `s` hai, `1` se `10^9`. Wo `s` ya usse zyada test current par khulti hai, aur `s` se neeche band rehti hai.
 
-`ask(i, c)` tijori `i` me current `c` bhejta hai aur true deta hai agar tijori khul jaaye.
+`ask(i, c)` tijori `i` me current `c` bhejta hai aur true deta hai agar wo khul jaaye.
 
 **`k` sabse kamzor tijoriyon ke number lautao, sabse kamzor pehle.** Same mazbooti wali do tijoriyon me chhote number wali zyada kamzor maani jaati hai.
 

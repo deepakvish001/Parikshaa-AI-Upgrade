@@ -1,4 +1,4 @@
-A shop keeps two piles: price slips (`int`) and packed boxes, each `struct Box { char name[52]; int weight; }`. Both piles use the same stack code.
+Write one stack that holds items of any size. It is used for two piles: price slips (`int`) and boxes, each `struct Box { char name[52]; int weight; }`.
 
 `struct Stack { unsigned char *data; size_t size, len, cap; }` holds items of `size` bytes each. **Write these five functions.**
 - `void stackInit(struct Stack *s, size_t size)`: an empty stack.

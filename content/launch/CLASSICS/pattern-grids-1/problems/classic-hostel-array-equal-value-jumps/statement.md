@@ -1,4 +1,4 @@
-The hostel has `n` lockers in one row, numbered `0` to `n - 1`. Each locker has a tag number. Kabir stands at locker `0` and wants to reach locker `n - 1`.
+Reach the last locker from locker `0` in the fewest moves. There are `n` lockers in a row, numbered `0` to `n - 1`, and each has a tag number. Kabir stands at locker `0`.
 
 In one move he can go from locker `i`:
 - to locker `i - 1` or `i + 1`, if it exists, or

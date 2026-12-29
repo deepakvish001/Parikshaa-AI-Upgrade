@@ -1,6 +1,4 @@
-Harpreet Sir Pune me ek coaching class chalate hain. Har Sunday wo `100` me se ek unit test lete hain, isliye har mark `0` se `100` tak ka ek whole number hai.
-
-Is baar unhe topper ki parwah nahi. Wo jaanna chahte hain ki class kahan atki hai: **sabse zyada students ko kaunsa mark mila, aur kitne students ko mila?**
+Tumhe ek test ke marks milte hain, har ek `0` se `100` tak ka whole number. **Kaunsa mark sabse zyada students ko mila, aur kitno ko?**
 
 Tumhe ek test ke `n` marks milte hain. Sabse common mark aur uski ginti print karo.
 

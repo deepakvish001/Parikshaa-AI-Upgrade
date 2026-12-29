@@ -1,4 +1,4 @@
-Narkot me nadi ke gauge par ek camera nazar rakhta hai. Wo apni files base64 text me bhejta hai, aur uske diye naamon par bharosa nahi kiya ja sakta: `.png` asal me JPEG ho sakti hai. **`photos.js` me do functions likho.**
+**`photos.js` me do functions likho.** Camera apni files base64 text me bhejta hai, aur uske diye naamon par bharosa nahi: `.png` asal me JPEG ho sakti hai.
 
 **`look(photo)`** ko `{ name, data }` milta hai, jisme `data` base64 me file hai. Wo teen fields return karta hai, teeno khud file ke baare me:
 

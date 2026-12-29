@@ -1,4 +1,4 @@
-Ek observatory ke `n` relay stations ek tree banate hain, station `1` sabse upar. Har station `i > 1` apna data ek parent station ko bhejta hai. Station `i` ne ek star log kiya hai, jiska catalogue number `c_i` hai.
+`n` relay stations ek tree banate hain, station `1` sabse upar. Har station `i > 1` apna data ek parent station ko bhejta hai. Station `i` ne ek star log kiya hai, catalogue number `c_i`.
 
 Station `v` ka **archive** un saare numbers ka set hai jo `v` par aur uske neeche ke har station par log hue. Do baar log hua number set me ek hi baar hota hai.
 

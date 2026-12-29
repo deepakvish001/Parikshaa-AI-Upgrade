@@ -1,4 +1,4 @@
-Har sawaal ko har rakhe hue vector se milana dheema hai. Ye section aisa graph banata hai jisme har point sirf thode links rakhta hai, phir bhi links par chalkar sahi kone tak jaldi pahunch jaate hain. Jaisa likha hai waisa banao.
+Ek nearest-neighbour graph banao jisme har point sirf thode links rakhta hai, aur un par chalkar search karo. Neeche wala method follow karo.
 
 ### Setup
 

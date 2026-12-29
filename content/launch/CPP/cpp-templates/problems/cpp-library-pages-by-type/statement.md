@@ -1,6 +1,4 @@
-A library computer keeps its records in many shapes: a plain page number, a title, a pointer to a record that may be missing, a shelf of records, a pair of records, and shapes inside shapes.
-
-**Write the class template `Pages<T>`** with two static functions, `static long long total(const T& x)` and `static std::string label()`:
+Write the class template `Pages<T>` with `static long long total(const T& x)` and `static std::string label()`, which works on records nested to any depth.
 
 | `T` | `total(x)` | `label()` |
 |---|---|---|
@@ -10,6 +8,6 @@ A library computer keeps its records in many shapes: a plain page number, a titl
 | `std::vector<U>` | the sum of the totals of the elements | `shelf(L)` |
 | `std::pair<A, B>` | the total of `first` plus the total of `second` | `pair(LA,LB)` |
 
-Here `L`, `LA` and `LB` are the labels of `U`, `A` and `B`. A shape may be nested to any depth.
+`L`, `LA` and `LB` are the labels of `U`, `A` and `B`.
 
-The program around it is written for you: it builds the records and calls `Pages<T>` on each.
+The program builds the records and calls `Pages<T>` on each.

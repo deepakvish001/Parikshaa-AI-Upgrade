@@ -1,9 +1,10 @@
-Ek food delivery app ke paas `n` orders hain, aane ke kram me. Order `i` kitchen `c[i]` banata hai.
+Orders ki list ko batches me aise kaato ki profit sabse bada ho.
 
-App poori list ko **batches** me kaatta hai. Batch paas paas wale orders ka group hai. Har order theek ek batch me hota hai, aur ek batch me zyada se zyada `L` orders hote hain.
+- `n` orders aane ke kram me hain. Order `i` kitchen `c[i]` banata hai.
+- **Batch** padosi orders ka group hai. Har order theek ek batch me hai, aur batch me zyada se zyada `L` orders.
+- Kitchen batch me **combo** deta hai agar us batch ke **theek `k`** orders uske hon. Kam ya zyada par kuch nahi.
+- Har combo `R` rupaye kamata hai, aur har batch ka kharcha `F` rupaye hai. Wahi kitchen kai batches me combo de sakta hai.
 
-Kisi batch me koi kitchen **combo** deta hai agar us batch ke **theek `k`** orders usi ke hon. `k` se kam ya `k` se zyada ho to kuch nahi milta. Har combo se `R` rupaye milte hain, aur har batch par uske rider ke `F` rupaye lagte hain. Wahi kitchen kai batches me combo de sakta hai.
+**Sabse bada total profit (combo ka paisa minus batch kharche) lautao.** Ye negative ho sakta hai.
 
-**Batches aise chuno ki total profit (combo ka paisa minus rider ka kharcha) jitna bada ho sake utna ho.** Profit negative bhi ho sakta hai.
-
-Function `bestProfit(n, k, L, R, F, c)` likho (Python aur C me: `best_profit`) jo ye profit lautaye.
+Function `bestProfit(n, k, L, R, F, c)` likho (Python aur C me: `best_profit`).

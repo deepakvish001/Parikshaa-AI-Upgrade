@@ -1,13 +1,16 @@
-Ek tailor kuch sizes mein shirts silta hai aur har shirt par `d` cheezein naapta hai: chest, sleeve, collar waghairah. Chaudi chest ke saath lambi sleeves aam baat hai. Patli chest ke saath lambi sleeves nahi. Isliye aam shirt se seedhi doori theek nahi hai: use nahi pata ki kaunse naap saath badhte hain.
+Di hui inverse covariance matrix se wo shirt dhundo jo apne size ke centre se sabse door ho.
 
-`d` rows aur `d` columns ka ek square table $M$ ye baat jaanta hai. Ye covariance matrix ka inverse hai, aur ye **diya hua** hai: tumhe nikaalna nahi hai. Jis shirt ke naap $x$ hain aur jiske size ke aam naap $c$ hain (uska centre), uski **oddness** ye hai:
+Darzi har shirt ke `d` naap leta hai. Di hui table $M$ (`d` × `d`, covariance matrix ka inverse) jaanti hai ki kaunse naap saath badhte hain. Naap $x$ wali shirt, jiske size ka centre $c$ hai, uski **oddness**:
 
 $$\text{odd}(x) = \sqrt{\sum_{i} \sum_{j} (x_i - c_i) \cdot M_{ij} \cdot (x_j - c_j)}$$
 
-jahan $i$ aur $j$ dono naapon par chalte hain. Jab $M$ ke diagonal par 1 aur baaki jagah 0 ho, to ye seedhi doori hi hai.
+$i$, $j$ naap par chalte hain. $M$ identity ho to ye aam doori hai.
 
-**`odd_shirt(shirts, size, centres, m)` likho.** `shirts` ka shape `(n, d)` hai. `size` 1-D integer array hai: shirt `r` size `size[r]` ki hai, aur uska centre `centres` ki wahi row hai, jiska shape `(g, d)` hai. `m` wahi table hai, shape `(d, d)`, sab sizes ke liye ek hi. Sabse odd shirt ka row number (0 se ginti) aur sabhi `n` oddness values ka 1-D array return karo. Jin shirts ki oddness sabse badi oddness se `0.000000001` ke andar hai, wo barabar odd maani jaati hain: unmein se **sabse chhota** row number lo. Inputs ko mat badalna.
+**`odd_shirt(shirts, size, centres, m)` likho.** `shirts` ki shape `(n, d)` hai. `size` 1-D integer array hai: shirt `r` size `size[r]` ki hai, jiska centre `centres` (shape `(g, d)`) ki wahi row hai. `m` $M$ hai, shape `(d, d)`, saare sizes ke liye same.
 
-`n` 20000 tak ho sakta hai. `n` rows aur `n` columns ke table ko 3 GB se zyada chahiye, aur judge 256 MB deta hai.
+**Sabse odd shirt ka row number (0 se) aur saari `n` oddness values ka 1-D array return karo.** Sabse badi se `0.000000001` ke andar wali barabar maani jaati hain: **sabse chhota** row number lo.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai. Agar tumne koi input badla, to wo `the inputs were changed` line bhi print karta hai, aur jawab galat hai.
+- Inputs ko mat badalna; warna program `the inputs were changed` print karta hai aur jawab galat hai.
+- `n` 20000 ho sakta hai: `n` × `n` table ko 3 GB se zyada chahiye, aur judge 256 MB deta hai.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

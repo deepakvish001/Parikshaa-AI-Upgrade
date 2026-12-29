@@ -1,6 +1,6 @@
-Repair shop ke darwaze ke paas ek screen lagi hai: kaun sa token ready hai, aur kis shelf par. Wo din bhar **har 5 second** me server se dobara poochti hai. Ek job me technician ke lambe `notes` hote hain, aur aaj do chhoti values ke liye har ready job poora padha jaata hai.
+**`board.js` dobara likho**: repair shop ki token screen server se **har 5 second** me poochti hai, aur abhi do chhoti values ke liye har ready job poora padha jaata hai. Job me lambe `notes` hain.
 
-**`board.js` dobara likho**: `prepare()` me index aur `board()` me sawaal. Jawab wahi rehna chahiye.
+Badlo: `prepare()` me index aur `board()` me sawaal. Jawab wahi rehna chahiye.
 
 ```json
 {"_id": "K-0861", "token": 129, "status": "ready", "shelf": "B-7", "gadget": "Nokia 105", "notes": "Customer says it went off during a power cut. …"}

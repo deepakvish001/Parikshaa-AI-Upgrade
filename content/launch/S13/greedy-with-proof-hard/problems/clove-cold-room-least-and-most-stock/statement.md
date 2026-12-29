@@ -1,11 +1,11 @@
-A clove trader in Kozhikode has a cold room, which is empty at first. He knows the numbers of the next `n` days. On day `i`:
+**Find the largest trading profit over `n` days within the stock limits, or say that the limits cannot be kept.** The room starts empty. On day `i`:
 
-- He can buy at most `a` kilograms for `p` rupees each.
-- He can sell at most `b` kilograms for `s` rupees each. He can sell what he bought on the same day.
-- At night, the stock in the room must be at least `lo` and at most `hi` kilograms. He pays `h` rupees for every kilogram that stays in the room that night.
+- Buy at most `a` kilograms for `p` rupees each.
+- Sell at most `b` kilograms for `s` rupees each. You may sell what you bought that day.
+- At night the stock must be at least `lo` and at most `hi` kilograms. Every kilogram staying that night costs `h` rupees.
 
-He trades whole kilograms only. Cloves leave the room only by a sale: nothing is thrown away. What is left after the last night is worth nothing, but it costs nothing more.
+Trade whole kilograms only. Stock leaves only by a sale: nothing is thrown away. What is left after the last night is worth nothing, but costs nothing more.
 
-**Find the largest profit (sales minus purchases minus night costs), or say that the limits cannot be kept.** The profit can be negative, because the trader must keep the limits.
+Profit is sales minus purchases minus night costs. It can be negative, because the limits must be kept.
 
-Write the function `bestProfit(days)` (in Python and C: `best_profit`) that returns the profit, or a sign that it is impossible (each starter says which).
+Write `bestProfit(days)` (in Python and C: `best_profit`) that returns the profit, or a sign that it is impossible (each starter says which).

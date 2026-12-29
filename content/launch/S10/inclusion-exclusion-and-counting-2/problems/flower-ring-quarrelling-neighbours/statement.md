@@ -1,7 +1,9 @@
-Around a clock tower there are `n` flower spots in a ring, numbered `1` to `n`. Spot `n` is next to spot `1`. The gardener has `n` different plants, numbered `1` to `n`, and puts exactly one in each spot.
+Count the ways to put `n` different plants in a ring so that no harmful pair are neighbours.
 
-Some plants harm each other. There are `m` such pairs, and **the two plants of a pair must not be in neighbouring spots**.
+The spots are numbered `1` to `n`, and spot `n` is next to spot `1`. The plants are numbered `1` to `n`, and exactly one goes in each spot.
 
-**Count the ways to plant the ring,** modulo `1000000007`. The spots are numbered, so two ways are different if some spot gets a different plant. Turning a ring by one spot gives a different way.
+There are `m` pairs of plants that harm each other, and **the two plants of a pair must not be in neighbouring spots**.
 
-Write the function `countRings(n, pairs)` (in Python and C: `count_rings`) that returns this count.
+**Return the number of ways,** modulo `1000000007`. Two ways are different if some spot gets a different plant, so turning a ring by one spot gives a different way.
+
+Write the function `countRings(n, pairs)` (in Python and C: `count_rings`).

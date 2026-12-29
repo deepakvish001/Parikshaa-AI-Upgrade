@@ -1,16 +1,16 @@
-Kolkata ka bus app kisi phone par do saal tak pada reh sakta hai. Kya API ka agla badlaav use tod dega? **`contract.js` me `faults` aur `breaks` likho. Phir `answers.js` theek karo.**
+**`contract.js` me `faults` aur `breaks` likho. Phir `answers.js` theek karo.** Ye batate hain ki API ka jawab apni shape me kahan fit nahi, aur kaunsa badlaav purana app todega.
 
 **Shape** batata hai ki JSON kaisa ho sakta hai:
 
 - `{"type": "string"}`, ya `integer`, ya `boolean`. `enum` ek list hai, sirf wahi values chalti hain; wo na ho to koi bhi value chalegi.
 - `{"type": "array", "items": <shape>}`
-- `{"type": "object", "properties": {"fare": <shape>}, "required": ["fare"]}`. Jo field `required` me nahi hai wo gayab ho sakta hai. Jin fields ka shape me naam nahi, wo bhi theek hain.
+- `{"type": "object", "properties": {"fare": <shape>}, "required": ["fare"]}`. `required` se bahar wali field gayab ho sakti hai. Shape me anjaan fields theek hain.
 
 `null` kisi shape me fit nahi hota.
 
-**`faults(shape, answer)`** har us jagah ki list deta hai jo fit nahi hoti: `["answer.fare", "answer.stops[1].name"]`. Gayab `required` field apni hi jagah par ginta hai, poora jawab `answer` hai.
+**`faults(shape, answer)`** fit na hone wali har jagah deta hai: `["answer.fare", "answer.stops[1].name"]`. Gayab `required` field apni jagah par ginti hai, poora jawab `answer` hai.
 
-**`breaks(before, after)`** ko do baar `{"request": <shape>, "response": <shape>}` milta hai, aur wo har us jagah ki list deta hai jahan purana app tootta hai: `["request.phone", "response.stops[].name"]`.
+**`breaks(before, after)`** ko do baar `{"request": <shape>, "response": <shape>}` milta hai, aur wo purana app todne wali har jagah deta hai: `["request.phone", "response.stops[].name"]`.
 
 | Badlaav | `request` me | `response` me |
 |---|---|---|
@@ -22,6 +22,6 @@ Kolkata ka bus app kisi phone par do saal tak pada reh sakta hai. Kya API ka agl
 
 Baaki sab theek hai. Order kuch bhi ho, par koi jagah do baar nahi.
 
-**`answers.js`**: do jawab `api.json` se match nahi karte, aur wo file waisi hi rahegi. `GET /self-check` aapke `faults` se dikhata hai ki kahan.
+**`answers.js`**: do jawab `api.json` se match nahi karte; wo file waisi hi rahegi. `GET /self-check` tumhare `faults` se dikhata hai kahan.
 
-`server.js` taiyaar hai aur `process.env.PORT` par sunta hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+`server.js` taiyaar hai aur `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

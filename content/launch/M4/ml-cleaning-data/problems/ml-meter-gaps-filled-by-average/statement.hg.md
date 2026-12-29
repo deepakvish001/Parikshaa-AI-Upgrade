@@ -1,11 +1,13 @@
-Bhopal mein Farida ka bijli meter har ghante ke units likhta hai. Line mein gadbad ho to us ghante ki reading kho jaati hai aur array mein uski jagah `nan` rehta hai.
+Har ghante ki meter readings ke array mein har missing value ko maujood values ke average se bharo.
 
-`nan` ka matlab hai "not a number": NumPy mein missing value ka nishaan. Iski do baatein: jis sum mein ek bhi `nan` ho wo sum `nan` hai, aur `nan == nan` ka jawab `False` hai. Gaps dhoondhne ke liye `np.isnan(readings)` lo, jo har gap par `True` deta hai.
+Missing ghante mein `nan` hota hai, "not a number", missing value ke liye NumPy ka nishaan. Jis jod mein `nan` ho wo `nan` hota hai, aur `nan == nan` `False` hai. Gaps dhoondhne ke liye `np.isnan(readings)` use karo, jo har gap par `True` deta hai.
 
-**`fill_gaps(readings)` likho.** `readings` ek 1-D float array hai. Utni hi lambai ka naya array return karo jisme har gap mein maujood readings ka average ho:
+**`fill_gaps(readings)` likho.** `readings` 1-D float array hai. Usi lambai ka **naya array return karo** jisme har gap mein ye ho:
 
 $$\text{average} = \frac{\text{sum of the present readings}}{\text{number of present readings}}$$
 
-Maujood readings waisi hi rahengi. `0` ek asli reading hai, gap nahi. Agar saari readings missing hon, to har jagah `0` bharo.
+- Maujood readings waisi hi rehti hain.
+- `0` ek asli reading hai, gap nahi.
+- Agar saari readings missing hain to har jagah `0` bharo.
 
-`readings` ko khud mat badalna: program tumhare call ke baad uske gaps ginta hai.
+`readings` ko mat badalna: program tumhare call ke baad uske gaps ginta hai.

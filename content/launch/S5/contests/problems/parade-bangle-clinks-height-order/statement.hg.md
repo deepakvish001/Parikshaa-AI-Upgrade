@@ -1,11 +1,9 @@
-College fest ki parade ke liye `n` dancers line me khade hain. Aage se dancer `i` ki height `h[i]` hai aur usne `b[i]` chudiyan pehni hain.
+Padosi swaps se dancers ki line ko height se sort karo, sabse kam total cost me.
 
-Line me sabse chhota aage aur sabse lamba peeche hona chahiye. Sirf ek hi move allowed hai: **do padosi apni jagah badalte hain**.
+`n` dancers ek line me hain. Dancer `i` ki height `h[i]` hai aur wo `b[i]` chudiyan pehenti hai. Line aage sabse chhoti se peeche sabse lambi honi chahiye, aur ek hi move hai: **do padosi jagah badlein**.
 
-Jab do padosi ek doosre ko paar karte hain, to ek ki har chudi doosre ki har chudi se ek baar khanakti hai. Yaani `3` chudiyon wala `5` chudiyon wale ko paar kare to `15` khanak hoti hain.
+Do padosi paar hote hain to ek ki har choodi doosre ki har choodi se ek baar takraati hai: `3` wali ka `5` wali ko paar karna `15` clinks. Barabar height wali dancers aapas me kisi bhi order me reh sakti hain.
 
-Barabar height wale dancers aapas me kisi bhi order me khade ho sakte hain.
+**Zaroori sabse kam total clinks lautao.**
 
-**Line ko height order me laane ke liye kam se kam kitni total khanak hongi, ye nikalo.**
-
-Function `totalClinks` likho. Use arrays `h` aur `b` milte hain aur wo ye total return karta hai.
+Function `totalClinks` likho jise arrays `h` aur `b` milte hain.

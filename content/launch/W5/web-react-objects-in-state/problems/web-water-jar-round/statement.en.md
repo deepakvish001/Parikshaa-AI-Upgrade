@@ -1,4 +1,4 @@
-Bhaskar brings drinking water in big jars. Every morning something in his round changes. **Make the component `JarRound` in `jar-round.jsx` work.** The other files are fixed. Keep the id `load`, the classes of a row and the names of the buttons.
+**Make `JarRound` in `jar-round.jsx` work**: a water jar delivery list. The other files are fixed. Keep the id `load`, the row classes and button names.
 
 - **Add house** puts a new house at the end of the list, with 1 jar. The ready component `AddHouse` calls `onAdd` with the text as it was typed. Take away the spaces around the name. If nothing is left, no house is added.
 - **One more jar** gives that house one more; it stays in its place.

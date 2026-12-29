@@ -1,15 +1,13 @@
-Kheton ki satellite photo ko ek **label map** mein badla jaata hai: har pixel ko `0` se `K - 1` tak ka ek class number milta hai (mitti, gehu, paani waghera). Sahi map kisi insaan ne banaya hai. Jahan baadal ne zameen chhupa di, wahan sahi map mein khaas number `ignore` hai, jo kabhi koi class nahi hota.
+Predicted label map ko sachche map se score karo.
 
-Pehle har wo pixel hata do jiska **sahi** label `ignore` hai, guess wahan kuch bhi kahe. Sirf bache hue pixels gine jaate hain. Class $c$ ke liye $T_c$ wo gine hue pixels hain jinka sahi label $c$ hai, aur $G_c$ wo gine hue pixels jinhe guess ne $c$ kaha. $|\cdot|$ ka matlab hai "kitne pixels".
+Har pixel ki `0` se `K - 1` tak class hai. Jahan sachche map mein `ignore` ho (kabhi class nahi), pixel chhod do. Class $c$ ke liye $T_c$ gine pixels jo sach mein $c$ hain, $G_c$ gine pixels jinhe $c$ guess kiya; $|\cdot|$ ginti hai.
 
 $$\text{accuracy} = \frac{\text{counted pixels guessed right}}{\text{counted pixels}}$$
 
 $$\text{IoU}_c = \frac{|T_c \cap G_c|}{|T_c \cup G_c|} \qquad \text{Dice}_c = \frac{2 \cdot |T_c \cap G_c|}{|T_c| + |G_c|}$$
 
-IoU yaani common hissa, bhaag wo sab jo dono mein se koi bhi map dhakta hai. Dice yaani common hisse ka double, bhaag dono sizes ka jod.
+**`map_report(truth, guess, K, ignore)` likho.** Dono maps `(H, W)` integer arrays hain. Return karo: accuracy, mean IoU, mean Dice, `K` IoU values aur `K` Dice values.
 
-**`map_report(truth, guess, K, ignore)` likho.** Dono maps `(H, W)` shape ke integer arrays hain. Paanch cheezein isi kram mein return karo: accuracy, mean IoU, mean Dice, `K` IoU values aur `K` Dice values.
-
-- Jis class ka **dono** maps mein ek bhi gina hua pixel nahi, wo **absent** hai: uska IoU aur Dice `-1` hai, aur wo dono means se bahar rehti hai.
-- Jo class sirf ek map mein mile wo absent nahi hai: uska score `0` hai aur wo means mein shaamil hai.
-- Agar ek bhi pixel gina nahi gaya, to accuracy aur dono means `0` hain.
+- **Kisi bhi** map mein gine pixel na ho to class **absent** hai: IoU aur Dice `-1`, dono means se bahar.
+- Sirf ek map wali class absent nahi: use `0` milta hai aur wo means mein hai.
+- Koi pixel gina hi na jaaye to accuracy aur dono means `0`.

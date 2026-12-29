@@ -1,5 +1,3 @@
-Ek mess mein `n` counters hain. Har counter ka apna billing function hai. Besabar students bill button kai baar dabaate hain, par har counter ko sirf ek baar bill banana hai.
-
 **Function `once(fn)` likho.** Ye ek naya function return karta hai.
 
 - Pehli call `fn` ko saare mile arguments ke saath chalati hai aur `fn` ka result return karti hai.

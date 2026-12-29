@@ -1,4 +1,4 @@
-A boy at the library's door presses a button for each person who comes in. The librarian looks at the number from her desk. **Finish `server.js`**: both use the same address, `/visitors`, but with two methods.
+**Finish `server.js`** so that it counts a library's visitors: both routes use the same address, `/visitors`, but two methods.
 
 | Request | What it does | Status | Answer |
 |---|---|---|---|

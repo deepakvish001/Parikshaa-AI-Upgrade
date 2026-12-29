@@ -1,10 +1,9 @@
-On a rock in the desert, explorers find an inscription: one row of `n` small letters, given as the string `s`. They have pairs of paper frames of every length. The two frames of a pair have the same length, and a frame shows some letters that stand side by side.
+**Count the ways to lay a pair of equal-length frames on the string `s` so both show the same text and do not overlap.** The string has `n` small letters.
 
-An explorer lays one pair of frames on the row so that
+- A frame shows letters standing side by side.
+- Both frames show exactly the same text.
+- No letter is inside both frames. They may touch.
 
-- both frames show exactly the same text, and
-- no letter is inside both frames. The frames may stand right next to each other.
+Two ways differ if the length or a place of a frame differs. The two frames look alike, so it does not matter which one is on the left.
 
-**Count the different ways to lay a pair of frames.** Two ways are different if the length or a place of a frame is different. The two frames of a pair look the same, so it does not matter which one lies on the left.
-
-Write the function `framePairs(s)` (in Python and C: `frame_pairs`) that returns this number.
+Write `framePairs(s)` (in Python and C: `frame_pairs`) that returns this number.

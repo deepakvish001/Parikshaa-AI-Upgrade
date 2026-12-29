@@ -1,7 +1,5 @@
-Registan ki ek lambi khaai me `n` mitti ke bartan ke thikre ek line me pade hain. Thikre `i` par ek pattern hai, jo number `a_i` se diya hai.
+**Row ke har part ke common patterns gino, aur un sab gintiyon ka sum lautao.** `n` shards ek row me hain, aur shard `i` ka pattern `a_i` hai.
 
-Ek explorer line ka ek **part** dekhti hai: saath-saath pade kuch thikre, kam se kam ek. Koi pattern ek part me **common** hai agar part ke har `k` thikron me se kam se kam ek par wo ho. Yaani agar part me `L` thikre hain aur unme se `c` par wo pattern hai, to `c · k ≥ L`. Ek part me kai common patterns ho sakte hain.
+**Part** saath-saath wale kuch shards hain, kam se kam ek. Pattern part me **common** hai agar part ke har `k` shards me kam se kam ek par ho: part me `L` shards hon aur `c` par wo pattern, to `c · k ≥ L`. Ek part me kai common patterns ho sakte hain.
 
-Har part ke liye explorer uske common patterns ki ginti likhti hai. **Un sab gintiyon ka sum nikaalo jo wo likhti hai.**
-
-Function `commonKinds(n, k, a)` likho (Python aur C me: `common_kinds`) jo ye sum lautaye.
+`commonKinds(n, k, a)` likho (Python aur C me: `common_kinds`) jo ye sum lautaye.

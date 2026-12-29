@@ -1,4 +1,4 @@
-Sports meet ka har result ek hi address par aata hai: race, jump aur football match. **`server.js` me `POST /results` poora karo.** `GET /results`, yaani list, taiyaar hai. Server `process.env.PORT` par sunta hai.
+**`server.js` me `POST /results` poora karo**, ek hi address jo race, jump aur football match ke results leta hai. List `GET /results` taiyaar hai. Server `process.env.PORT` par sunta hai.
 
 Field `kind` batati hai ki body me aur kya hoga, aur jawab ka `summary` kya hoga:
 
@@ -17,7 +17,7 @@ Field `kind` batati hai ki body me aur kya hoga, aur jawab ka `summary` kya hoga
 {"id": 1, "kind": "race", "athlete": "Lalthanpuii", "timeMs": 12480, "summary": {"seconds": 12.48}}
 ```
 
-**Warna:** `400`, kuch save nahi hota, aur har galat field ek baar, kisi bhi kram me, words aapke apne:
+**Warna:** `400`, kuch save nahi hota, aur har galat field ek baar, kisi bhi kram me, words tumhare apne:
 
 ```json
 {"errors": [{"field": "timeMs", "message": "Whole milliseconds"}]}
@@ -27,4 +27,4 @@ Field `kind` batati hai ki body me aur kya hoga, aur jawab ka `summary` kya hoga
 - Galat attempts, ek ho ya zyada, ek hi baar `attempts` ke naam se batao.
 - `kind` nahi hai ya anjaana hai, ya body hi nahi hai: sirf `kind` batao.
 
-Aap `zod` use kar sakte hain.
+Tum `zod` use kar sakte ho.

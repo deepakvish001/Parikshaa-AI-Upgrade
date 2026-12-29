@@ -1,5 +1,7 @@
-Ek airport par `n` luggage belts hain, aur belt `i` par abhi `a_i` bags hain. Har minute control room **theek `k` alag belts** chunta hai, aur un sab par **ek naya bag** aata hai. Koi bag kabhi hataya nahi jata.
+Sabse kam kitne minute me saari belts par barabar bags ho jaayein, ye nikaalo.
 
-**Wo sabse kam minutes batao jinke baad saari belts par bags barabar hon**, ya `-1` agar ye kabhi nahi ho sakta.
+`n` belts hain, belt `i` par `a_i` bags hain. Har minute **theek `k` alag belts** chuni jaati hain, aur har ek par **ek naya bag** aata hai. Koi bag kabhi hataya nahi jaata.
 
-Function `minMinutes(n, k, a)` likho (Python aur C me: `min_minutes`) jo ye lautaye.
+**Minutes ki sabse chhoti ginti lautao**, ya `-1` agar aisa kabhi na ho sake.
+
+Function `minMinutes(n, k, a)` likho (Python aur C me: `min_minutes`).

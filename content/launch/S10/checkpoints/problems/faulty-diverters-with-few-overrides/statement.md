@@ -1,9 +1,11 @@
-A suspicious bag stands at junction `1` of a belt network and must reach the inspection room at junction `n`. There are `m` one-way belts; belt `i` goes from `u` to `v` and takes `w` seconds.
+Find the smallest time within which the operator can surely get a bag from junction `1` to junction `n`.
 
-At a **working** junction the operator chooses which outgoing belt the bag takes. At a **faulty** junction the diverter normally sends the bag down **any outgoing belt it likes**. The operator has `k` overrides. Each time the bag stands at a faulty junction, he may spend one override, **before the diverter moves**, and then he chooses the belt himself. An override is used up for that one visit only.
+- There are `m` one-way belts; belt `i` goes from `u` to `v` and takes `w` seconds.
+- At a **working** junction the operator chooses the outgoing belt.
+- At a **faulty** junction the diverter sends the bag down **any outgoing belt it likes**.
+- The operator has `k` overrides. At a faulty junction, **before the diverter moves**, he may spend one and choose the belt. It is used up for that visit only.
+- A bag at a junction with no outgoing belt, other than `n`, is stuck for ever. Reaching `n` ends the job.
 
-A bag at a junction with no outgoing belt, other than `n`, is stuck for ever. The job is done the moment the bag reaches `n`.
-
-**Find the smallest time `T` such that the operator can make sure the bag reaches `n` within `T` seconds, whatever the faulty diverters do.** If he cannot make sure of reaching `n` at all, the answer is `-1`.
+**Find the smallest `T` such that he can surely reach `n` within `T` seconds, whatever faulty diverters do.** If he cannot make sure at all, answer `-1`.
 
 Write the function `guaranteedTime(n, k, faulty, belts)` (in Python and C: `guaranteed_time`).

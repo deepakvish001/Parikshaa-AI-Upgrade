@@ -1,9 +1,11 @@
-Ek botanical garden me `n` kyaariyan aur `m` one-way raaste hain. Raaston par chal kar chhodi hui kyaari par kabhi wapas nahi aaya ja sakta.
+Har round ke liye batao kaun jeetta hai aur kitne turns khele jaate hain.
 
-Har round me `k` kachhue kuch kyaariyon par baithe hain (ek kyaari par kai ho sakte hain). Asha aur Bharat baari baari khelte hain, pehle Asha. Apni baari par khiladi **har kachhue** ko uski kyaari se bahar jaate ek raaste par chalata hai. Jo aisa nahi kar sakta, kyunki **kam se kam ek** kachhue ke paas bahar ka raasta nahi, wo **haar jaata hai**.
+- `n` flower beds aur `m` one-way paths. Koi walk chhode hue bed par kabhi wapas nahi aata.
+- Round me `k` kachhue kuch beds par baithe hain (ek bed par kai ho sakte hain). Asha aur Bharat baari baari chalte hain, Asha pehle.
+- Ek turn me **har kachhua** apne bed se ek path par chalta hai.
+- Jo player ye na kar sake, kyunki **kam se kam ek** kachhue ke paas path nahi, wo **haarta** hai.
+- Jeetne wala round **jitni jaldi ho sake** khatam karna chahta hai; haarne wala **jitna lamba ho sake**.
 
-Jeetne wala chahta hai ki round **jaldi se jaldi** khatam ho. Haarne wala chahta hai ki wo **zyada se zyada** chale.
-
-**Har round ke liye winner aur kheli gayi turns ki ginti print karo.** Har round alag hai.
+**Har round ke liye winner aur khele gaye turns print karo.** Rounds alag hain.
 
 Function `judgeRounds(n, edges, rounds)` likho (Python aur C me: `judge_rounds`).

@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-warehouse-dock-double-booking",
-  "version": 1,
-  "title": "Two trucks, one loading dock",
+  "version": 2,
+  "title": "Find Overlapping Bookings of a Loading Dock",
   "tier": "public",
   "text_language": "en",
   "difficulty": "medium",
@@ -37,7 +37,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "A warehouse lets transporters book a loading dock in advance. The booking screen had a bug that allowed two trucks to take the same dock at the same time, and the gate manager wants the list of clashes.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Ids are **not** in order of start time |\n| `dock` | TEXT, not null | Dock code |\n| `truck` | TEXT, not null | Truck number |\n| `starts_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ends_at` | TEXT, not null | Same format, always later than `starts_at` |\n| `status` | TEXT | `confirmed`, `completed`, `cancelled`, or **NULL while approval is pending** |\n\nA booking holds its dock unless its `status` is `cancelled`; a pending (NULL) booking holds it too. It occupies the dock from `starts_at` up to, but not including, `ends_at`. So a booking that starts exactly when another ends does **not** clash with it.\n\n**Task:** list every pair of bookings on the same dock that share some time, each pair once. Return `dock`, `first_booking` (the smaller `booking_id`), `second_booking` (the larger one) and `overlap_minutes` (how long they share). Two rows with the same truck and times are still two different bookings. Sort by `dock`, then `first_booking`, then `second_booking`.",
+  "stem": "List the clashes where two bookings take the same loading dock at the same time.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Ids are **not** in order of start time |\n| `dock` | TEXT, not null | Dock code |\n| `truck` | TEXT, not null | Truck number |\n| `starts_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ends_at` | TEXT, not null | Same format, always later than `starts_at` |\n| `status` | TEXT | `confirmed`, `completed`, `cancelled`, or **NULL while approval is pending** |\n\nA booking holds its dock unless its `status` is `cancelled`; a pending (NULL) booking holds it too. It occupies the dock from `starts_at` up to, but not including, `ends_at`. So a booking that starts exactly when another ends does **not** clash with it.\n\n**Task:** list every pair of bookings on the same dock that share some time, each pair once. Return `dock`, `first_booking` (the smaller `booking_id`), `second_booking` (the larger one) and `overlap_minutes` (how long they share). Two rows with the same truck and times are still two different bookings. Sort by `dock`, then `first_booking`, then `second_booking`.",
   "schema_sql": "CREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  dock TEXT NOT NULL,\n  truck TEXT NOT NULL,\n  starts_at TEXT NOT NULL,\n  ends_at TEXT NOT NULL,\n  status TEXT\n);",
   "datasets": [
     {
@@ -197,8 +197,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Do trucks, ek loading dock",
-      "stem": "Ek warehouse transporters ko loading dock pehle se book karne deta hai. Booking screen mein ek bug tha jisse do trucks ek hi time par ek hi dock le sakte the, aur gate manager ko takraav (clashes) ki list chahiye.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Ids start time ke order mein **nahi** hain |\n| `dock` | TEXT, not null | Dock code |\n| `truck` | TEXT, not null | Truck number |\n| `starts_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ends_at` | TEXT, not null | Wahi format, hamesha `starts_at` ke baad |\n| `status` | TEXT | `confirmed`, `completed`, `cancelled`, ya **approval pending ho to NULL** |\n\nBooking apna dock rokti hai jab tak uska `status` `cancelled` na ho; pending (NULL) booking bhi dock rokti hai. Dock `starts_at` se `ends_at` tak bhara rehta hai, par khatam hone wala pal shamil nahi. Isliye jo booking theek us waqt shuru ho jab doosri khatam hoti hai, woh usse **clash nahi** karti.\n\n**Task:** ek hi dock ki har aisi booking jodi nikaliye jo kuch time share karti hai, har jodi ek hi baar. `dock`, `first_booking` (chhota `booking_id`), `second_booking` (bada wala) aur `overlap_minutes` (kitni der saath) lautaiye. Same truck aur same time wali do rows bhi do alag bookings hain. `dock`, phir `first_booking`, phir `second_booking` se sort kijiye.",
+      "title": "Loading Dock ki Takraati Bookings",
+      "stem": "Wo takraav nikaalo jahan do bookings ek hi loading dock ek hi time par leti hain.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Ids start time ke order mein **nahi** hain |\n| `dock` | TEXT, not null | Dock code |\n| `truck` | TEXT, not null | Truck number |\n| `starts_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ends_at` | TEXT, not null | Wahi format, hamesha `starts_at` ke baad |\n| `status` | TEXT | `confirmed`, `completed`, `cancelled`, ya **approval pending ho to NULL** |\n\nBooking apna dock rokti hai jab tak uska `status` `cancelled` na ho; pending (NULL) booking bhi dock rokti hai. Dock `starts_at` se `ends_at` tak bhara rehta hai, par khatam hone wala pal shamil nahi. Isliye jo booking theek us waqt shuru ho jab doosri khatam hoti hai, woh usse **clash nahi** karti.\n\n**Task:** ek hi dock ki har aisi booking jodi nikaliye jo kuch time share karti hai, har jodi ek hi baar. `dock`, `first_booking` (chhota `booking_id`), `second_booking` (bada wala) aur `overlap_minutes` (kitni der saath) lautaiye. Same truck aur same time wali do rows bhi do alag bookings hain. `dock`, phir `first_booking`, phir `second_booking` se sort kijiye.",
       "hints": [
         "Do time ranges kab overlap NAHI karti? Usi ko palat kar dono starts aur ends par condition banaiye.",
         "`dock` par self join kijiye `a.starts_at < b.ends_at AND b.starts_at < a.ends_at` ke saath, aur har jodi ek baar dekhne ke liye `b.booking_id > a.booking_id`.",

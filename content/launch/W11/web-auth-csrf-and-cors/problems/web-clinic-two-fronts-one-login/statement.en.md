@@ -1,6 +1,4 @@
-The clinic now has two web apps: `https://patients.clinic.example` and `https://doctors.clinic.example`. Both use this API with a **login cookie**, and both stay empty. A page that sends its cookie may read the answer only if the answer names the page's own origin and allows credentials. `*` is not enough.
-
-**Finish `cors.js`.** `FRONTS` from `settings.js` lists our fronts.
+**Finish `cors.js` so that both our web apps can read the API while sending the login cookie.** The apps are `https://patients.clinic.example` and `https://doctors.clinic.example`. Such a page may read an answer only if it names the page's own origin and allows credentials; `*` is not enough. `FRONTS` from `settings.js` lists our fronts.
 
 **`forEveryPage`** (for `/hours`): always `Access-Control-Allow-Origin: *`, never `Access-Control-Allow-Credentials`.
 

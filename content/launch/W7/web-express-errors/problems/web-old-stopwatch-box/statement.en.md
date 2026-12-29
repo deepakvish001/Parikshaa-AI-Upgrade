@@ -1,4 +1,4 @@
-At a sports meet, an old stopwatch box times the lanes. Its software, `stopwatch.js`, is from the days before promises, and one loose cable is enough to stop the whole server. **Mend `GET /lanes/:lane` and write `GET /lanes` in `server.js`.** You cannot change `stopwatch.js`, nor its data in `lanes.json`. The server listens on `process.env.PORT`.
+**Mend `GET /lanes/:lane` and write `GET /lanes` in `server.js`.** The times come from `stopwatch.js`, old code that uses callbacks, and one fault in it stops the whole server today. You cannot change `stopwatch.js`, nor its data in `lanes.json`. The server listens on `process.env.PORT`.
 
 From `stopwatch.js`:
 

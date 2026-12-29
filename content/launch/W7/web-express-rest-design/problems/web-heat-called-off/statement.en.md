@@ -1,4 +1,4 @@
-Rain is coming down on the track in Shillong and heats are being called off. Today's API takes any word as a status, even for a heat that is over, and keeps no reason. **Finish `server.js`.** `heats.js` cannot be changed. The server listens on `process.env.PORT`.
+**Finish `server.js`** so that a sports heat changes status only in allowed steps, and can be called off with a reason. Today the API takes any word as a status and keeps no reason. `heats.js` cannot be changed. The server listens on `process.env.PORT`.
 
 | Request | Answer |
 |---|---|

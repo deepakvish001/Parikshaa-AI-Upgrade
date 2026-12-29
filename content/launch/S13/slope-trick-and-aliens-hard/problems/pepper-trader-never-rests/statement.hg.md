@@ -1,9 +1,7 @@
-Wayanad ka ek kaali mirch ka vyapari ek seedhi sadak par chalta hai jis par km ke nishaan lage hain. Wo nishaan `0` se shuru karta hai. Uske west wale nishaan negative hain.
+**`n` dino me porters ko diye jaane wale sabse kam kul rupaye batao.** Trader seedhi sadak ke nishaan `0` se shuru karta hai; west ke nishaan negative.
 
-Wo `n` din chalta hai. Uske bail kabhi aaram nahi karte aur hamesha ek hi chaal se chalte hain: har din wo **theek** `step` km chalta hai, east ya west. Disha wo har din khud chunta hai, aur mudta sirf raat ko hai.
+Har din wo **theek** `step` km chalta hai, east ya west, har din khud chunkar, aur sirf raat ko mudta hai.
 
-Din `i` ki shaam ko ek khareedar nishaan `post[i]` par khada hota hai. Agar vyapari wo raat nishaan `x` par bitata hai, to ek porter 1 rupaya per km me mirch khareedar tak le jaata hai, yaani wo `|x - post[i]|` rupaye deta hai.
+Din `i` ki shaam khareedar `post[i]` par hai. Porter 1 rupaya per km leta hai, to wo raat nishaan `x` par bitane ka kharcha `|x - post[i]|` rupaye.
 
-**Batao ki `n` dino me wo porters ko kul sabse kam kitne rupaye de sakta hai.**
-
-Function `porterCost(n, step, post)` likho (Python aur C me: `porter_cost`) jo ye number lautaye.
+`porterCost(n, step, post)` likho (Python aur C me: `porter_cost`) jo ye number lautaye.

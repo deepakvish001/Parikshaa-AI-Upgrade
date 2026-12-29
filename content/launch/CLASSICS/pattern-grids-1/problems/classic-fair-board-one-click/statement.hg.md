@@ -1,6 +1,6 @@
-Dussehra ke mele me ek stall par screen wala game hai. Board ek grid hai. Kuch cells me patakha chhupa hai (`*`), aur baaki har cell band aur safe hai (`.`). Player ek band cell (`r`, `c`) par tap karta hai.
+Minesweeper jaise board par ek tap lagao. Board ek grid hai: kuch cells me patakha chhupa hai (`*`), aur baaki har cell band aur safe hai (`.`). Player ek band cell (`r`, `c`) par tap karta hai.
 
-Kisi cell ke **padosi** wo 8 tak cells hain jo use side ya kone se chhoote hain. Phir board aise badalta hai:
+Kisi cell ke **padosi** wo 8 tak cells hain jo use side ya kone se chhoote hain.
 
 - Agar tap wale cell me patakha hai, to us par `X` likho. Aur kuch nahi badalta.
 - Warna cell khulta hai. Wo apne padosiyon me patakhon ki ginti dikhata hai, `0` se `8`.

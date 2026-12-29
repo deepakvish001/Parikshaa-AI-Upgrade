@@ -1,18 +1,14 @@
-Ek maidan mein panchhiyon ke do jhund baithe hain. Unhe ek jhund maanne se pehle hum poochte hain ki wo kitni door hain. Iske chaar aam jawab hain.
+Do bird clusters ke beech chaar aam distances nikaalo.
 
-Jhund $A$ mein $n$ panchhi hain aur jhund $B$ mein $m$ panchhi. $d(a, b)$ panchhi $a$ aur panchhi $b$ ke beech ki seedhi line wali distance hai.
+Jhund $A$ mein $n$ chidiyan, $B$ mein $m$, aur $d(a, b)$ chidiya $a$ aur $b$ ki seedhi doori hai.
 
-- **single**: $A$ ke $a$ aur $B$ ke $b$ wale saare pairs mein sabse chhoti $d(a, b)$
-- **complete**: unhi saare pairs mein sabse badi $d(a, b)$
-- **average**: saare $n \cdot m$ pairs par $d(a, b)$ ka mean
-- **Ward**: dono jhund ek ho jaayen to kul squared phailaav kitna badhta hai
-
-Ward ke liye $\bar{a}$ aur $\bar{b}$ dono jhundon ke mean point hain. Badhat ye hai:
+- **single**: $a$ $A$ mein aur $b$ $B$ mein wale saare jodon par sabse chhota $d(a, b)$
+- **complete**: un jodon par sabse bada $d(a, b)$
+- **average**: saare $n \cdot m$ jodon par $d(a, b)$ ka mean
+- **Ward**: jhund ek hone par total squared spread kitna badhta hai; $\bar{a}$, $\bar{b}$ mean points hon to
 
 $$\text{ward} = \frac{n \cdot m}{n + m} \cdot \|\bar{a} - \bar{b}\|^2$$
 
-Iska square root nahi lena hai.
+Iska square root nahi lete.
 
-**`four_gaps(A, B)` likho.** `A` ka shape `(n, d)` hai aur `B` ka `(m, d)`: har panchhi ki ek row, har coordinate ka ek column. Chaaron numbers single, complete, average, Ward ke kram mein return karo. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`four_gaps(A, B)` likho.** `A` ka shape `(n, d)` aur `B` ka `(m, d)`: har chidiya ki row, har coordinate ka column. **Chaar numbers return karo**, kram single, complete, average, Ward. Inputs mat badalna.

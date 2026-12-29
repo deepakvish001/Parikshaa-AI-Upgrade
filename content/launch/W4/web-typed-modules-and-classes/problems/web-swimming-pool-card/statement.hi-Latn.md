@@ -1,4 +1,4 @@
-Lehar Pool visit cards bechta hai. Asha Rao ne `10` visits kharide aur `3` istemaal kiye, phir bhi page `10` baaki bolta hai. Koi bhi file uska card badal bhi sakti hai. **`card.ts` me class `PoolCard` theek karo.** Baaki files fixed hain.
+**`card.ts` me class `PoolCard` theek karo.** Ye swimming pool ka visit card hai: Asha Rao ne `10` visits kharide aur `3` istemaal kiye, phir bhi page `10` baaki bolta hai, aur koi bhi file card badal sakti hai. Baaki files fixed hain.
 
 ```ts
 class Bus {

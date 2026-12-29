@@ -1,4 +1,4 @@
-At the gate of a book fair one volunteer makes a pass for each visitor. The queue is long, so the form must be ready again at once. **Make the component `PassDesk` work in `pass-desk.jsx`.** The other files are fixed. Keep the labels and the ids `passes` and `count`.
+**Make the component `PassDesk` work in `pass-desk.jsx`**: a form that makes a pass for each visitor of a book fair and is ready again at once. The other files are fixed. Keep the labels and the ids `passes` and `count`.
 
 - **First values.** Visitor is empty, City is `Nagpur`, Day is `Saturday`. All three can be changed.
 - **Make the pass** adds one pass at the end of the list `#passes`: an `li` with the class `pass` and a text such as `Asha, Nagpur, Saturday`. **Enter** in a text field does the same as the button.

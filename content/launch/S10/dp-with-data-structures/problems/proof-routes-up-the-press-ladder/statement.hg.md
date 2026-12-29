@@ -1,7 +1,9 @@
-Ek printing press me `n` workers hain. Worker `1` maalik hai. Baaki har worker `i` ek senior `p[i] < i` ko report karta hai, to workers ek tree banate hain.
+Workers ke tree par offers aise chuno ki total pay sabse badi ho aur koi worker do baar use na ho.
 
-Kaam ke `m` offers hain. Offer `u v w` ka matlab: ek proof sheet worker `u` se shuru hokar senior dar senior worker `v` tak upar jaati hai, jahan `v` khud `u` hai ya `u` ke upar koi. Iske `w` rupaye milte hain. `u` se `v` tak (dono samet) sab us par busy rehte hain.
+- `n` workers tree banate hain. Worker `1` owner hai. Har doosra worker `i` ek senior `p[i] < i` ko report karta hai.
+- `m` offers `u v w` hain: kaam `u` se shuru hokar, senior dar senior, `v` tak jaata hai, jahan `v` `u` hai ya `u` se upar. Wo `w` rupaye deta hai.
+- `u` se `v` tak (dono shaamil) sab usme busy hain.
 
-Press koi bhi offers le sakta hai, par **koi worker do offers par busy nahi ho sakta. Sabse zyada kul kamaai batao.**
+**Koi worker do chune hue offers me busy nahi ho sakta. Sabse badi total pay batao.**
 
 Function `bestRoutes(n, p, offers)` likho (Python aur C me: `best_routes`).

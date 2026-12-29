@@ -1,8 +1,8 @@
-Guests read this wedding menu and ask: which line is a dish, and which line explains it? All ten lines are the same `<p>`. HTML has a list made for words and their meanings:
+**In `index.html`, turn the ten `<p>` lines into one `<dl>`, in the same order.** HTML has a list made for words and their meanings:
 
 - `<dl>` is the whole list.
 - `<dt>` is a word (the *term*).
-- `<dd>` is its meaning (the *description*). It comes right after its word.
+- `<dd>` is its meaning (the *description*), right after its word.
 
 A word may have two meanings, and two words may share one:
 
@@ -18,8 +18,6 @@ A word may have two meanings, and two words may share one:
 </dl>
 ```
 
-**In `index.html`, turn the ten lines into one `<dl>`, in the same order:**
-
 | Words | Meanings |
 |---|---|
 | `Rasam` | its two lines, each in a `<dd>` of its own |
@@ -29,8 +27,8 @@ A word may have two meanings, and two words may share one:
 
 Rules:
 
-- All texts stay as they are.
-- Directly inside the `<dl>` put only `<dt>` and `<dd>`. (A `<div>` round one word and its meaning is allowed, but you do not need it.)
+- All texts stay.
+- Directly inside `<dl>` put only `<dt>` and `<dd>`. (A `<div>` round one word and its meaning is allowed but not needed.)
 - The old `<p>` lines are gone. The heading `On your plate` stays above the list.
 
-Example: after `Undhiyu` in a `<dt>` comes its line about the vegetables of Gujarat in a `<dd>`. The name turns big and pink.
+Example: after `Undhiyu` in a `<dt>` comes its line about the vegetables of Gujarat in a `<dd>`.

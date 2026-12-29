@@ -1,6 +1,4 @@
-Meera Ma'am Nagpur ke ek school me art padhati hain. Har hafte wo school ke notice board par naye notice lagati hain, aur har notice ek paper banner ke andar hota hai. Staff room ka purana dot printer ye banners **`#` ke box ki tarah print karta hai, andar `.`**.
-
-Box ki ek chaudai `w` (har line ke characters) aur ek oonchai `h` (lines ki ginti) hoti hai:
+Tumhe `t` boxes milte hain. **Har box ko `#` ke hollow rectangle ki tarah, andar `.` ke saath, line by line, input ke order me print karo.** Box ki width `w` (har line me characters) aur height `h` (lines ki ginti) hai:
 
 - **Upar wali row** aur **neeche wali row** poori bhari hoti hain: `w` characters `#`.
 - **Inke beech** ki har row hollow hoti hai: ek `#`, phir `w - 2` dots, phir ek `#`.

@@ -1,8 +1,6 @@
-Gupta uncle apni general store ka signboard dobara paint karwa rahe hain. Unka pota chahta hai ki board par naam palindrome ho, taaki wo dono ends se same padha jaaye. Painter ek tay fees par **ek letter ko doosre letter me badal** sakta hai, par wo kabhi letters jodta, hatata ya khiskaata nahi. Gupta uncle jitne ho sake utne **kam badlaav** ke paise dena chahte hain.
+Tumhe `t` words milte hain. Tum **ek letter ko doosre me badal** sakte ho, par letter jodna, hatana ya khiskaana mana hai. **Har word ke liye palindrome (jo dono taraf se same padhe) banane ke kam se kam changes aur bana hua palindrome print karo.**
 
-Tumhe `t` words milte hain. **Har word ke liye sabse kam badlaavon ki ginti print karo jo use palindrome banate hain, aur jo palindrome milta hai wo.**
-
-Kai palindromes ko utne hi sabse kam badlaav chahiye ho sakte hain. Wo print karo jo **dictionary order me sabse chhota** hai: `ab` se tum ek badlaav me `aa` ya `bb` bana sakte ho, aur `aa` pehle aata hai.
+Kai palindromes utne hi changes me ban sakte hain. Jo **dictionary order me sabse chhota** ho wo print karo: `ab` se ek change me `aa` ya `bb` banta hai, aur `aa` pehle aata hai.
 
 Do functions likho. `countChanges(w)` sabse kam badlaavon ki ginti lautata hai. `fixWord(w)` sabse chhota palindrome lautata hai jo un badlaavon se ban sakta hai. Inke aas-paas ka program words padhta hai aur number, ek space, aur palindrome print karta hai.
 

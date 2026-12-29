@@ -1,28 +1,20 @@
-A drone films a parking lot. One model finds single vehicles and gives one mask for each; their masks may overlap. A second model gives every pixel a class, but does not separate two cars. The team wants **one map** in which each pixel belongs to at most one piece, and then a score for it.
+Merge instance masks and a class map into one panoptic map, then score it with Panoptic Quality.
 
-The classes are `0` to `K - 1`. Classes below `T` are **things** (car, bus): every vehicle is a piece of its own. The others are **stuff** (road, grass): all pixels of a class together are one piece.
+Classes are `0` to `K - 1`. Classes below `T` are **things** (each vehicle its own piece); the others are **stuff** (all pixels of a class one piece).
 
-**Part 1. Write `merge_map(masks, scores, classes, stuff, T, keep, area_min)`.** Start with an empty map; 0 means that a pixel is free. Pieces get the numbers `1, 2, 3, ...` in the order in which they are painted.
+**Part 1: `merge_map(masks, scores, classes, stuff, T, keep, area_min)`.** Start empty; 0 means free. Pieces are numbered `1, 2, 3, ...` in painting order.
 
-1. Take the `N` vehicle masks from the highest score to the lowest; with equal scores the one with the smaller index first. Count the pixels of the mask that are still free. If there are none, or if they are **less than** `keep` percent of all pixels of the mask, skip this mask completely. Otherwise paint its free pixels as the next piece. Painted pixels never change again.
-2. Then take the stuff classes `T, T + 1, ..., K - 1` in this order. Count the pixels that are still free and have this class in `stuff`. If there are **at least** `area_min` of them, paint them as the next piece. Where `stuff` names a thing class, it is ignored and the pixel stays free. (`K` is not passed here: a class that never occurs in `stuff` has no pixels to paint.)
+1. Take the `N` masks by score, highest first (tie: smaller index). Count the mask's free pixels. If none, or **less than** `keep` percent of all its pixels, skip it. Else paint its free pixels as the next piece. Painted pixels never change.
+2. Then stuff classes `T, T + 1, ..., K - 1` in order: count free pixels of that class in `stuff`; if **at least** `area_min`, paint them as the next piece. Where `stuff` names a thing class it is ignored. (`K` is not passed.)
 
-`masks` has shape `(N, H, W)` with 0 and 1, `scores` and `classes` have length `N`, and `stuff` has shape `(H, W)`. Return the map, shape `(H, W)`, and the list of the classes of piece 1, 2, 3 and so on.
+`masks` `(N, H, W)` 0/1, `scores`, `classes` length `N`, `stuff` `(H, W)`. Return the map `(H, W)` and the classes of piece 1, 2, 3 and so on.
 
-**Part 2. Write `map_quality(pieces, piece_class, truth, truth_class, K)`.** `pieces` and `piece_class` are what part 1 returned. `truth` is a map of the same kind with pieces `1` to `S`, and `truth_class` holds their `S` classes. A 0 in `truth` is **void**: nobody knows what is there.
-
-For a painted piece $p$ and a true piece $g$, let $p'$ be the pixels of $p$ that are not void in `truth`.
+**Part 2: `map_quality(pieces, piece_class, truth, truth_class, K)`.** `truth` has pieces `1` to `S` with classes `truth_class`; 0 is **void**. For painted $p$ and true $g$, $p'$ is $p$ without void pixels:
 
 $$\text{IoU}(p, g) = \frac{|p' \cap g|}{|p' \cup g|}$$
 
-They **match** if they have the same class and their IoU is **greater than** 0.5. (No piece can have two matches.) For each class count:
-
-- `TP`: the matches;
-- `FP`: painted pieces without a match, but a piece with **more than half** of its pixels on void is not counted;
-- `FN`: true pieces without a match.
+They **match** if same class and IoU **greater than** 0.5. Per class: `TP` matches; `FP` unmatched painted pieces, not counting one with **more than half** its pixels on void; `FN` unmatched true pieces.
 
 $$\text{PQ}_{class} = \frac{\text{sum of the IoU of its matches}}{TP + FP / 2 + FN / 2}$$
 
-A class with `TP`, `FP` and `FN` all 0 gets `-1` and does not take part in the mean. Return two things: an array with the `K` values $\text{PQ}_{class}$, and their mean over the classes that take part.
-
-Do not change the inputs.
+All zero gives `-1`, left out of the mean. Return the `K` values $\text{PQ}_{class}$ and their mean over the classes that count. Do not change the inputs.

@@ -1,4 +1,6 @@
-A tiny float has 1 sign bit, then `E` exponent bits, then `M` fraction bits. Read as whole numbers these three parts are `s`, `e` and `f`. With $\mathrm{bias} = 2^{E-1} - 1$ the size of the number is
+Store ordinary numbers `x` as the **nearest** number of a tiny float format.
+
+A tiny float has 1 sign bit, then `E` exponent bits, then `M` fraction bits. Read as whole numbers these parts are `s`, `e` and `f`. With $\mathrm{bias} = 2^{E-1} - 1$ the size of the number is
 
 - for $e \ge 1$: $(1 + \frac{f}{2^M}) \cdot 2^{e - \mathrm{bias}}$
 - for $e = 0$: $\frac{f}{2^M} \cdot 2^{1 - \mathrm{bias}}$
@@ -9,9 +11,9 @@ The **code** of the number is all its bits read as one whole number:
 
 $$\mathrm{code} = s \cdot 2^{E+M} + e \cdot 2^M + f$$
 
-You get ordinary numbers `x` and must store each one as the **nearest** number of the format:
+Rules for storing:
 
-- if two of them are equally near, take the one whose code is even;
+- if two numbers of the format are equally near, take the one whose code is even;
 - a size above the largest number of the format becomes that largest number, with the sign of `x`;
 - the sign bit is 1 exactly when `x < 0`, even if the stored number is 0.
 

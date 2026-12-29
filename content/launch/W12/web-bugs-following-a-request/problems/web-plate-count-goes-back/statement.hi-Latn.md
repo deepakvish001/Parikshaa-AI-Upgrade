@@ -1,8 +1,6 @@
-> **Meera, bookings, Annapurna Caterers, Lucknow se**
->
-> Mishra family ka 11:15 par phone aaya: 21 November ki shaadi me 350 plates, 300 nahi. Maine 350 likha, **Save plates** dabaya, aur page ne kaha "Saved: 350 plates". Lunch ke baad page dobara khola: 300. Teen baar kiya. Main waqt par na dekhoon to kitchen 300 ka hi samaan le aati hai. Farhan cancel ke baare me yahi kehta hai: kal usne Khan ki engagement cancel ki, aur aaj wo phir "booked" hai. Jo advance main jodti hoon wo rehta hai, aur error kabhi nahi dikhta.
+**Theek karo: save kiye changes gayab.**
 
-**Pata lagao kyun, aur theek karo.**
+> Mishra family ka 11:15 par phone aaya: 21 November ki shaadi me 350 plates, 300 nahi. Maine 350 likha, **Save plates** dabaya, aur page ne kaha "Saved: 350 plates". Lunch ke baad page dobara khola: 300. Teen baar kiya. Main waqt par na dekhoon to kitchen 300 ka hi samaan le aati hai. Farhan cancel ke baare me yahi kehta hai: kal usne Khan ki engagement cancel ki, aur aaj wo phir "booked" hai. Jo advance main jodti hoon wo rehta hai, aur error kabhi nahi dikhta.
 
 Kaise chalna chahiye:
 

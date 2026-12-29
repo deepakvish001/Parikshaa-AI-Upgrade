@@ -1,4 +1,4 @@
-Pine Lodge shows its rooms, halls and notes as strips, all drawn by one part, `Strip`. A strip has three places: `start`, the text inside it, and `end`. The page, `lodge.jsx`, fills them with a picture, a number, a price or a button. Right now only the text is drawn. **Write `Strip` in `strip.jsx`.** The other files are fixed.
+**Write `Strip` in `strip.jsx`**: a row with three places, `start`, the text inside it, and `end`. The page, `lodge.jsx`, shows rooms, halls and notes with it and fills the places with a picture, a number, a price or a button. Right now only the text is drawn. The other files are fixed.
 
 - **A strip** stays an `li` with the class `strip`. From left to right it holds `strip-start`, `strip-text` and `strip-end`: one element with that class for each filled place.
 - **An unfilled place leaves nothing behind:** no element, no empty box, no gap. A place is unfilled when the page gives it nothing, `null` or `false`.

@@ -1,6 +1,6 @@
-At the Dussehra fair, a stall has a screen game. The board is a grid. Some cells hide a cracker (`*`), and every other cell is closed and safe (`.`). The player taps one closed cell (`r`, `c`).
+Apply one tap to a Minesweeper-style board. The board is a grid: some cells hide a cracker (`*`), and every other cell is closed and safe (`.`). The player taps one closed cell (`r`, `c`).
 
-The **neighbours** of a cell are the up to 8 cells touching it by a side or a corner. The board then changes like this:
+The **neighbours** of a cell are the up to 8 cells touching it by a side or a corner.
 
 - If the tapped cell has a cracker, write `X` on it. Nothing else changes.
 - Otherwise the cell opens. It shows the number of crackers among its neighbours, `0` to `8`.

@@ -43,12 +43,12 @@ rating band (the problems' "rating" field): 1100-1400 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): recursion-tree-and-leap-of-faith, linked-list-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- watch-roster-rotate (S5, L1): "Rotate the watch roster" · topics: linked-list · patterns: traversal, tail-pointer, insert-delete
-- abacus-digit-chains (S5, L1): "Abacus digit chains" · topics: linked-list · patterns: traversal, tail-pointer, dummy-node
-- recheck-copies-first (S5, L1): "Recheck copies first" · topics: linked-list · patterns: dummy-node, tail-pointer, traversal
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- watch-roster-rotate (S5, L1): "Rotate a Linked List Right by K Places" · topics: linked-list · patterns: traversal, tail-pointer, insert-delete
+- abacus-digit-chains (S5, L1): "Add Two Numbers Stored as Reversed Digit Lists" · topics: linked-list · patterns: traversal, tail-pointer, dummy-node
+- recheck-copies-first (S5, L1): "Move Values Below X to the List Front" · topics: linked-list · patterns: dummy-node, tail-pointer, traversal
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Tree ke shabd (root, leaf, height, depth) batana
 - Level-order input (−1 = null) se tree banana
@@ -94,12 +94,12 @@ rating band (the problems' "rating" field): 1100-1400 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals, stack-queue-deque-pq-apis
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
-- last-stone-heap (S3, L1): "The quarry crusher" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
-- merge-sorted-streams (S3, L1): "One ledger from many branches" · topics: heap, priority-queue, merging · patterns: k-way-merge
-- rotate-queue-k (S3, L1): "Night-watch roster turns" · topics: queue, deque, simulation · patterns: rotation-mod-size
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
+- last-stone-heap (S3, L1): "Weight Left After Smashing the Two Heaviest" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
+- merge-sorted-streams (S3, L1): "Merge Many Sorted Lists Into One" · topics: heap, priority-queue, merging · patterns: k-way-merge
+- rotate-queue-k (S3, L1): "Run Rotate, Remove and Add Commands on a Queue" · topics: queue, deque, simulation · patterns: rotation-mod-size
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Array me complete binary tree (parent, child index) samjhe
 - Sift up/down se insert/extract O(log n) likhe
@@ -147,12 +147,12 @@ rating band (the problems' "rating" field): 1200-1500 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals, queue-deque-applications
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
-- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
-- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
-- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
+- washing-machine-turns (S5, L2): "Finish Times Under Round-Robin Turns" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Round-Robin Turns with Players Leaving" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "Deque with Reverse and Index Queries" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Queue se level-order aur har level alag nikaalna
 - Stack se iterative inorder/preorder likhna
@@ -197,12 +197,12 @@ rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bottom-up recursion (children se jawab lao) likhe
 - Diameter aur max path sum me 'global best' pattern lagaye
@@ -251,12 +251,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-recursion-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- best-borewells-three-pipes-apart (S6, L3): "Borewells that keep apart" · topics: trees, recursion · patterns: tree-dp, three-states, bottom-up-recursion
-- fewest-swaps-to-copy-bead-hanging (S6, L3): "Fewest swaps to copy the hanging" · topics: trees, recursion · patterns: pair-recursion, flip-match, min-over-choices
-- last-stops-with-few-direction-switches (S6, L2): "Last stops with few switches" · topics: trees, recursion · patterns: root-to-leaf, state-carried-down, global-count
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
+- best-borewells-three-pipes-apart (S6, L3): "Largest Sum of Tree Nodes Three Edges Apart" · topics: trees, recursion · patterns: tree-dp, three-states, bottom-up-recursion
+- fewest-swaps-to-copy-bead-hanging (S6, L3): "Fewest Child Swaps to Make Two Trees Identical" · topics: trees, recursion · patterns: pair-recursion, flip-match, min-over-choices
+- last-stops-with-few-direction-switches (S6, L2): "Count Leaf Paths with at Most K Direction Changes" · topics: trees, recursion · patterns: root-to-leaf, state-carried-down, global-count
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Root se node tak raasta nikaalna
 - Binary tree me LCA dhundhna
@@ -301,12 +301,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): tree-recursion-patterns, hashing-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- best-borewells-three-pipes-apart (S6, L3): "Borewells that keep apart" · topics: trees, recursion · patterns: tree-dp, three-states, bottom-up-recursion
-- fewest-swaps-to-copy-bead-hanging (S6, L3): "Fewest swaps to copy the hanging" · topics: trees, recursion · patterns: pair-recursion, flip-match, min-over-choices
-- last-stops-with-few-direction-switches (S6, L2): "Last stops with few switches" · topics: trees, recursion · patterns: root-to-leaf, state-carried-down, global-count
-- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
-- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
-- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
+- best-borewells-three-pipes-apart (S6, L3): "Largest Sum of Tree Nodes Three Edges Apart" · topics: trees, recursion · patterns: tree-dp, three-states, bottom-up-recursion
+- fewest-swaps-to-copy-bead-hanging (S6, L3): "Fewest Child Swaps to Make Two Trees Identical" · topics: trees, recursion · patterns: pair-recursion, flip-match, min-over-choices
+- last-stops-with-few-direction-switches (S6, L2): "Count Leaf Paths with at Most K Direction Changes" · topics: trees, recursion · patterns: root-to-leaf, state-carried-down, global-count
+- cipher-shift-families (S4, L2): "Group Words That are Letter Shifts of Each Other" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Count Pairs with a Given XOR" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Largest Pair Sum with Equal Digit Sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Inorder + preorder/postorder se tree banana
 - Serialize/deserialize karna
@@ -354,12 +354,12 @@ rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-recursion-patterns, binary-search-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- best-borewells-three-pipes-apart (S6, L3): "Borewells that keep apart" · topics: trees, recursion · patterns: tree-dp, three-states, bottom-up-recursion
-- fewest-swaps-to-copy-bead-hanging (S6, L3): "Fewest swaps to copy the hanging" · topics: trees, recursion · patterns: pair-recursion, flip-match, min-over-choices
-- last-stops-with-few-direction-switches (S6, L2): "Last stops with few switches" · topics: trees, recursion · patterns: root-to-leaf, state-carried-down, global-count
-- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
-- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
-- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
+- best-borewells-three-pipes-apart (S6, L3): "Largest Sum of Tree Nodes Three Edges Apart" · topics: trees, recursion · patterns: tree-dp, three-states, bottom-up-recursion
+- fewest-swaps-to-copy-bead-hanging (S6, L3): "Fewest Child Swaps to Make Two Trees Identical" · topics: trees, recursion · patterns: pair-recursion, flip-match, min-over-choices
+- last-stops-with-few-direction-switches (S6, L2): "Count Leaf Paths with at Most K Direction Changes" · topics: trees, recursion · patterns: root-to-leaf, state-carried-down, global-count
+- k-closest-stalls (S4, L2): "K Closest Positions to a Point" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Search a Grid Sorted Row by Row" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Search in a Rotated Sorted Array" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - BST me search, insert, delete karna
 - BST valid hai ya nahi (range ke saath) jaanchna
@@ -405,12 +405,12 @@ rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): bst-basics, ordered-sets-and-maps
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- water-joints-largest-unbroken-branch (S6, L2): "The largest branch with no missing joint number" · topics: trees, binary-search-tree · patterns: postorder-summary, bst-validation
-- highway-shuttle-covers-most-villages (S6, L2): "Where should the short shuttle run?" · topics: trees, binary-search-tree, sliding-window · patterns: inorder-traversal, sliding-window
-- workshop-rack-one-wrong-stamp (S6, L2): "Which tool tag could be the wrong one?" · topics: trees, binary-search-tree · patterns: inorder-traversal, one-change-repair
-- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
-- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
-- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- water-joints-largest-unbroken-branch (S6, L2): "Largest BST Subtree with Consecutive Values" · topics: trees, binary-search-tree · patterns: postorder-summary, bst-validation
+- highway-shuttle-covers-most-villages (S6, L2): "Most BST Values Within a Range of Width D" · topics: trees, binary-search-tree, sliding-window · patterns: inorder-traversal, sliding-window
+- workshop-rack-one-wrong-stamp (S6, L2): "Which Single Node Change Can Repair a BST" · topics: trees, binary-search-tree · patterns: inorder-traversal, one-change-repair
+- k-nearest-after-updates (S3, L2): "K Nearest Values in a Changing Set" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "Busy Blocks and Seconds After Each Booking" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "Give Each Family the Costliest Room That Works" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Red-black tree ka idea (height O(log n)) bina code ke samjhe
 - Order statistics (k-th, rank) ke liye C++ PBDS aur Java me do-TreeMap workaround jaane (Fenwick wala tareeka S10 me)
@@ -457,12 +457,12 @@ rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals, strings-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
-- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
-- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
-- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
+- repeated-substring-check (S2, L1): "Smallest Repeating Block of a Word" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Compare Two Version Numbers" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Print the I-th Character for Many Queries" · topics: strings · patterns: string-indexing, range-check, queries
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Trie me insert, search, startsWith likhna
 - Prefix aur shabd ki ginti rakhna
@@ -507,12 +507,12 @@ rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-construction-serialization, tree-paths-and-lca, level-order-and-views, heap-internals, ordered-sets-as-balanced-bst, trie-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- depot-senior-driver-stands-in-middle (S6, L3): "Who reports to whom at the depot" · topics: trees, arrays, binary-search · patterns: cartesian-tree, range-maximum, sparse-table
-- office-codes-count-matching-charts (S6, L3): "Office charts that fit both code lists" · topics: trees, dynamic-programming, counting · patterns: preorder-inorder-count, interval-dp
-- pipe-logs-end-taps-of-every-joint (S6, L2): "End joints under every water joint" · topics: trees, stack, construction · patterns: inorder-postorder-build, subtree-ends
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- depot-senior-driver-stands-in-middle (S6, L3): "Find Every Parent in an Array's Maximum Tree" · topics: trees, arrays, binary-search · patterns: cartesian-tree, range-maximum, sparse-table
+- office-codes-count-matching-charts (S6, L3): "Count Trees Matching a Preorder and Inorder" · topics: trees, dynamic-programming, counting · patterns: preorder-inorder-count, interval-dp
+- pipe-logs-end-taps-of-every-joint (S6, L2): "First and Last Inorder Node of Every Subtree" · topics: trees, stack, construction · patterns: inorder-postorder-build, subtree-ends
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke tree recursion, level order, BST, heap aur trie me se chunna
 - Recursion se kya laut kar aaye (height, sum, pair) ye pehle likhna
@@ -557,12 +557,12 @@ rating band (the problems' "rating" field): 1000-1300 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dynamic-arrays, tree-basics-traversals
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
-- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
-- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
+- jagged-shelves (S2, L1): "Look Up Items in Rows of Different Lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sum Each Line and Find the Largest Day" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "Days That Set a New Record Score" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Adjacency list aur matrix banana
 - Directed, undirected aur weighted input padhna
@@ -607,12 +607,12 @@ rating band (the problems' "rating" field): 1100-1500 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): graph-representation, queue-deque-applications
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
-- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
-- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
-- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- washing-machine-turns (S5, L2): "Finish Times Under Round-Robin Turns" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Round-Robin Turns with Players Leaving" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "Deque with Reverse and Index Queries" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - BFS se unweighted shortest distance nikaalna
 - DFS recursion aur stack dono se likhna
@@ -657,12 +657,12 @@ rating band (the problems' "rating" field): 1200-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs, two-d-arrays
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
-- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
-- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
-- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- island-cells (S2, L1): "Count Lone Land Cells and Border Land Cells" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Rotate a Grid 90 Degrees Clockwise" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Find the Row with the Most Ones" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Grid me connected regions (4/8 direction) gine
 - Multi-source BFS se 'sabse paas' doori nikale
@@ -709,12 +709,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - n-1 edges se adjacency list bana kar kisi bhi root se DFS kar sakta hai
 - Subtree size, depth, parent ek DFS me nikal sakta hai
@@ -760,12 +760,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Undirected graph me cycle (parent ke saath) pakadna
 - Directed graph me cycle (colors) pakadna
@@ -810,12 +810,12 @@ rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): cycles-and-bipartite
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kahn ka tareeka (indegree queue) likhna
 - DFS se topo order nikaalna
@@ -863,12 +863,12 @@ rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): grid-graphs, monotonic-deque
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-tokens-one-mirrored-command (S6, L3): "Two tokens, one mirrored command" · topics: graphs, grid, queue · patterns: state-space-bfs, pair-state
-- far-from-traps-then-shortest (S6, L3): "Keep away from the traps" · topics: graphs, grid, binary-search · patterns: multi-source-bfs, binary-search-on-answer
-- king-walks-past-rooks-and-bishops (S6, L2): "The king's safe walk" · topics: graphs, grid, queue · patterns: grid-bfs, line-sweep
-- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
-- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
-- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- two-tokens-one-mirrored-command (S6, L3): "Fewest Commands to Join Two Mirrored Tokens" · topics: graphs, grid, queue · patterns: state-space-bfs, pair-state
+- far-from-traps-then-shortest (S6, L3): "Safest Grid Route, Then the Shortest" · topics: graphs, grid, binary-search · patterns: multi-source-bfs, binary-search-on-answer
+- king-walks-past-rooks-and-bishops (S6, L2): "King's Shortest Path Past Rooks and Bishops" · topics: graphs, grid, queue · patterns: grid-bfs, line-sweep
+- flattest-fest-stage-plot (S5, L3): "Smallest Max Minus Min in a Fixed Rectangle" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best Path of Picks with Gap at Most K" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest Subarray with Sum at Least K" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Unweighted graph me shortest distance aur path BFS se nikal sakta hai
 - Multi-source BFS (kai shuruaat) laga sakta hai
@@ -915,12 +915,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): bfs-shortest-paths-and-states, priority-queue-patterns, heap-internals
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- roll-the-treasure-box-lid-up (S6, L3): "Roll the treasure box without spilling" · topics: graphs, bfs, simulation · patterns: state-graph-bfs, orientation-state
-- ferry-companies-two-friends-meet (S6, L3): "Two friends and the ferry companies" · topics: graphs, bfs · patterns: virtual-nodes, two-source-bfs
-- treasure-walk-far-from-the-guards (S6, L3): "Stay far from the guards, but be quick" · topics: graphs, bfs, binary-search · patterns: multi-source-bfs, binary-search-on-answer
-- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
-- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
-- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- roll-the-treasure-box-lid-up (S6, L3): "Fewest Cube Rolls Keeping the Lid Off the Floor" · topics: graphs, bfs, simulation · patterns: state-graph-bfs, orientation-state
+- ferry-companies-two-friends-meet (S6, L3): "Meeting Island for Two Friends by Ferry Company" · topics: graphs, bfs · patterns: virtual-nodes, two-source-bfs
+- treasure-walk-far-from-the-guards (S6, L3): "Safest Grid Walk Within a Step Limit" · topics: graphs, bfs, binary-search · patterns: multi-source-bfs, binary-search-on-answer
+- repair-desk-urgent-first (S5, L3): "Preemptive Priority Scheduling on One Desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median of Every Window of K Days" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Trap Rain Water on a 2D Height Grid" · topics: heap, matrix, graphs · patterns: greedy-with-heap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Priority queue ke saath Dijkstra likhna
 - Purani (stale) entries skip karna
@@ -965,12 +965,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dijkstra
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- keep-shortest-roads-cheapest-upkeep (S6, L3): "Which roads should stay open?" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
-- smallest-toll-cap-within-deadline (S6, L3): "The smallest pass that still arrives on time" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
-- full-tank-only-truck-fuel (S6, L3): "Full tank or nothing" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
-- roll-the-treasure-box-lid-up (S6, L3): "Roll the treasure box without spilling" · topics: graphs, bfs, simulation · patterns: state-graph-bfs, orientation-state
-- ferry-companies-two-friends-meet (S6, L3): "Two friends and the ferry companies" · topics: graphs, bfs · patterns: virtual-nodes, two-source-bfs
-- treasure-walk-far-from-the-guards (S6, L3): "Stay far from the guards, but be quick" · topics: graphs, bfs, binary-search · patterns: multi-source-bfs, binary-search-on-answer
+- keep-shortest-roads-cheapest-upkeep (S6, L3): "Cheapest Roads That Keep All Shortest Distances" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
+- smallest-toll-cap-within-deadline (S6, L3): "Smallest Toll Limit That Meets a Deadline" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
+- full-tank-only-truck-fuel (S6, L3): "Cheapest Trip When Pumps Only Fill the Tank Full" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
+- roll-the-treasure-box-lid-up (S6, L3): "Fewest Cube Rolls Keeping the Lid Off the Floor" · topics: graphs, bfs, simulation · patterns: state-graph-bfs, orientation-state
+- ferry-companies-two-friends-meet (S6, L3): "Meeting Island for Two Friends by Ferry Company" · topics: graphs, bfs · patterns: virtual-nodes, two-source-bfs
+- treasure-walk-far-from-the-guards (S6, L3): "Safest Grid Walk Within a Step Limit" · topics: graphs, bfs, binary-search · patterns: multi-source-bfs, binary-search-on-answer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Negative edges ke saath shortest path nikaalna
 - Negative cycle pakadna
@@ -1016,12 +1016,12 @@ rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): graph-representation, amortized-and-recurrence-analysis
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
-- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
-- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
-- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- piggy-bank-fair-fee (S5, L2): "Smallest Fixed Fee That Pays for Array Growth" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Queue from Two Stacks with Bulk Commands" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "Count Moves of a Doubling and Halving Array" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Path compression + union by size likhna
 - Online connectivity queries ka jawab dena
@@ -1069,12 +1069,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): disjoint-set-union, priority-queue-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- when-towers-lose-control-room (S6, L3): "When did each tower go silent?" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
-- fest-teams-from-rumours (S6, L3): "Red team or blue team?" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
-- students-switching-project-groups (S6, L3): "One student walks out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
-- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
-- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
-- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- when-towers-lose-control-room (S6, L3): "When Each Node Loses Its Path to the Root" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
+- fest-teams-from-rumours (S6, L3): "Same or Different Teams from Online Rumours" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
+- students-switching-project-groups (S6, L3): "Merge Groups and Move Single Members Out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
+- repair-desk-urgent-first (S5, L3): "Preemptive Priority Scheduling on One Desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median of Every Window of K Days" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Trap Rain Water on a 2D Height Grid" · topics: heap, matrix, graphs · patterns: greedy-with-heap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kruskal (sort + DSU) likhna
 - Prim (heap) likhna
@@ -1119,12 +1119,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): minimum-spanning-tree, bellman-ford-floyd-warshall, topological-sort, grid-graphs, trees-as-graphs-cp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- worst-road-count-on-tanker-route (S6, L3): "The dearest roads on a tanker's route" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
-- smallest-cost-spread-road-plan (S6, L3): "A road plan with the most even costs" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
-- cheapest-plan-after-every-survey (S6, L2): "The cheapest plan after every survey report" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
-- shortest-paying-power-ring (S6, L3): "The shortest chain of trades that earns" · topics: graphs, shortest-paths, matrix, dynamic-programming · patterns: min-plus-matrix, binary-lifting, negative-cycle-detection
-- lines-fail-one-by-one (S6, L3): "Storm night at the grid" · topics: graphs, shortest-paths, matrix · patterns: floyd-warshall, reverse-offline, add-one-edge
-- smallest-fee-stops-money-loops (S6, L3): "The smallest fee that ends free money" · topics: graphs, shortest-paths, binary-search · patterns: binary-search-on-answer, negative-cycle-detection, bellman-ford
+- worst-road-count-on-tanker-route (S6, L3): "Costliest Road on a Tree Path and Its Count" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
+- smallest-cost-spread-road-plan (S6, L3): "Connect Villages with the Smallest Cost Spread" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
+- cheapest-plan-after-every-survey (S6, L2): "Cheapest Village Network After Each New Road" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
+- shortest-paying-power-ring (S6, L3): "Fewest Edges in a Negative Weight Cycle" · topics: graphs, shortest-paths, matrix, dynamic-programming · patterns: min-plus-matrix, binary-lifting, negative-cycle-detection
+- lines-fail-one-by-one (S6, L3): "Cut-Off Pairs and Total Loss as Lines Fail" · topics: graphs, shortest-paths, matrix · patterns: floyd-warshall, reverse-offline, add-one-edge
+- smallest-fee-stops-money-loops (S6, L3): "Smallest Fee That Removes All Negative Cycles" · topics: graphs, shortest-paths, binary-search · patterns: binary-search-on-answer, negative-cycle-detection, bellman-ford
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke BFS, 0-1 BFS, Dijkstra, Bellman-Ford, DSU, MST aur topo sort me se chunna
 - Graph ko statement se khud banana (nodes kya, edges kya)
@@ -1170,12 +1170,12 @@ rating buckets (rating: problems): 1400: 10 · 1500: 10 · 1600: 9 · 1800: 3 (s
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): ladder-1200-1400, dohraao-trees, dohraao-graphs
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shamiana-roof-outline (S5, L2): "The outline of the shamiana roofs" · topics: heap, priority-queue, intervals, sorting · patterns: sweep-line, max-heap, lazy-deletion, event-points, skyline
-- run-rate-longest-stretch (S5, L2): "The longest stretch above the target" · topics: stack, prefix-sums, arrays · patterns: monotonic-stack, prefix-sums, subtract-the-target, widest-ramp, two-pass
-- kabaddi-alliance-merge-cost (S5, L2): "Kabaddi alliances along the canal" · topics: stack, greedy, arrays · patterns: monotonic-stack, exchange-argument, remove-local-minimum, merge-cost-tree, amortized-analysis
-- open-k-taps-wet-most-pipe (S6, L2): "Fill as much pipe as k taps can" · topics: trees, greedy, sorting · patterns: longest-chain-decomposition, greedy
-- office-salary-gap-to-nearest-senior (S6, L2): "The closest salary among your bosses" · topics: trees, ordered-sets · patterns: dfs-with-ordered-set, predecessor-successor
-- water-meter-register-meeting-entry (S6, L2): "Where two searches part ways" · topics: trees, binary-search-tree · patterns: bst-lca, range-minimum, sparse-table
+- shamiana-roof-outline (S5, L2): "Outline of Overlapping Flat Roofs" · topics: heap, priority-queue, intervals, sorting · patterns: sweep-line, max-heap, lazy-deletion, event-points, skyline
+- run-rate-longest-stretch (S5, L2): "Longest Run of Days with Average at Least T" · topics: stack, prefix-sums, arrays · patterns: monotonic-stack, prefix-sums, subtract-the-target, widest-ramp, two-pass
+- kabaddi-alliance-merge-cost (S5, L2): "Cheapest Way to Merge a Row of Teams" · topics: stack, greedy, arrays · patterns: monotonic-stack, exchange-argument, remove-local-minimum, merge-cost-tree, amortized-analysis
+- open-k-taps-wet-most-pipe (S6, L2): "Most Pipe Filled by K Taps" · topics: trees, greedy, sorting · patterns: longest-chain-decomposition, greedy
+- office-salary-gap-to-nearest-senior (S6, L2): "Salary Gap to the Closest Boss" · topics: trees, ordered-sets · patterns: dfs-with-ordered-set, predecessor-successor
+- water-meter-register-meeting-entry (S6, L2): "Last Entry Two Meter Searches Share" · topics: trees, binary-search-tree · patterns: bst-lca, range-minimum, sparse-table
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1400-1600 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -1225,12 +1225,12 @@ rating band (the problems' "rating" field): 1000-1400 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): recursion-tree-and-leap-of-faith, hashing-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
-- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
-- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- cipher-shift-families (S4, L2): "Group Words That are Letter Shifts of Each Other" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Count Pairs with a Given XOR" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Largest Pair Sum with Equal Digit Sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Overlapping subproblems aur optimal substructure pehchaanna
 - Recursion → memoization → tabulation → space optimize ki seedhi chadhna
@@ -1277,12 +1277,12 @@ rating band (the problems' "rating" field): 1000-1300 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-introduction
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- grain-sack-rival-weights (S7, L2): "Selling sacks before the weights spoil" · topics: dynamic-programming, arrays, hashing · patterns: take-or-skip, group-by-value
-- garland-string-length-ways (S7, L2): "One long garland from short strings" · topics: dynamic-programming, prefix-sums · patterns: count-ways, window-sum
-- mela-booth-no-repeat-joy (S7, L2): "Three booths across the mela week" · topics: dynamic-programming, arrays · patterns: state-dp, space-optimization
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- grain-sack-rival-weights (S7, L2): "Maximum Earnings When Nearby Weights Clash" · topics: dynamic-programming, arrays, hashing · patterns: take-or-skip, group-by-value
+- garland-string-length-ways (S7, L2): "Count Ordered Sums Using a Size Range" · topics: dynamic-programming, prefix-sums · patterns: count-ways, window-sum
+- mela-booth-no-repeat-joy (S7, L2): "Best Total with No Same Activity Two Days Running" · topics: dynamic-programming, arrays · patterns: state-dp, space-optimization
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kisi bhi recursion ko memo me badalna (3 line ka badlaav)
 - Memo ko table me badalna: loop ka kram base case se
@@ -1327,12 +1327,12 @@ rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-from-recursion-drills
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pipe-joining-longer-cost (S7, L2): "Join the field pipes into one" · topics: dynamic-programming, recursion · patterns: interval-dp, merge-cost
-- garba-steps-chain-bonus (S7, L2): "Two dancers and the flow bonus" · topics: dynamic-programming, strings · patterns: longest-common-subsequence, ends-with-state
-- spice-shelf-swap-fix (S7, L2): "Fix the spice shelf by adding, removing and swapping" · topics: dynamic-programming, strings · patterns: edit-distance, adjacent-swap
-- grain-sack-rival-weights (S7, L2): "Selling sacks before the weights spoil" · topics: dynamic-programming, arrays, hashing · patterns: take-or-skip, group-by-value
-- garland-string-length-ways (S7, L2): "One long garland from short strings" · topics: dynamic-programming, prefix-sums · patterns: count-ways, window-sum
-- mela-booth-no-repeat-joy (S7, L2): "Three booths across the mela week" · topics: dynamic-programming, arrays · patterns: state-dp, space-optimization
+- pipe-joining-longer-cost (S7, L2): "Merge Neighbouring Pipes with the Longer One's Cost" · topics: dynamic-programming, recursion · patterns: interval-dp, merge-cost
+- garba-steps-chain-bonus (S7, L2): "Common Subsequence Score with a Streak Bonus" · topics: dynamic-programming, strings · patterns: longest-common-subsequence, ends-with-state
+- spice-shelf-swap-fix (S7, L2): "Edit Distance with Adjacent Swaps and Own Costs" · topics: dynamic-programming, strings · patterns: edit-distance, adjacent-swap
+- grain-sack-rival-weights (S7, L2): "Maximum Earnings When Nearby Weights Clash" · topics: dynamic-programming, arrays, hashing · patterns: take-or-skip, group-by-value
+- garland-string-length-ways (S7, L2): "Count Ordered Sums Using a Size Range" · topics: dynamic-programming, prefix-sums · patterns: count-ways, window-sum
+- mela-booth-no-repeat-joy (S7, L2): "Best Total with No Same Activity Two Days Running" · topics: dynamic-programming, arrays · patterns: state-dp, space-optimization
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Padosi na chuno (max jod) DP likhna
 - Jumps ka min cost nikaalna
@@ -1377,12 +1377,12 @@ rating band (the problems' "rating" field): 1200-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d, two-d-arrays
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
-- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
-- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- island-cells (S2, L1): "Count Lone Land Cells and Border Land Cells" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Rotate a Grid 90 Degrees Clockwise" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Find the Row with the Most Ones" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Raaston ki ginti aur rukaavat ke saath DP
 - Min path sum aur triangle DP
@@ -1429,12 +1429,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d, subsets-and-subsequences
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
-- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
-- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- no-adjacent-stalls (S5, L2): "Count Non-Adjacent Subsets with Sum at Least S" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "K-th Subset in Dictionary Order" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Split into Two Equal-Size Teams Fairly" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Subset sum boolean DP likhna
 - Barabar partition aur min difference nikaalna
@@ -1479,12 +1479,12 @@ rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-subset-sum
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- three-mela-handcarts-fairest-loads (S7, L3): "Three handcarts for the mela" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
-- farm-pump-skip-neighbour-fields (S7, L2): "Water the fields without flooding the bund" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
-- laddoo-boxes-fewest-packets-leftover (S7, L2): "Laddoos left over after filling boxes" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- three-mela-handcarts-fairest-loads (S7, L3): "Split Weights into Three Groups as Evenly as Possible" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
+- farm-pump-skip-neighbour-fields (S7, L2): "Largest Sum at Most t Without Adjacent Elements" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
+- laddoo-boxes-fewest-packets-leftover (S7, L2): "Fewest Packets That Leave Remainder r" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 0/1 knapsack 2D aur 1D (ulta loop kyun) likhna
 - Unbounded knapsack (seedha loop) likhna
@@ -1529,12 +1529,12 @@ rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-grids, strings-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-processions-separate-roads (S7, L3): "Two processions on separate routes" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
-- pantry-aisles-short-walk (S7, L3): "Picking jars from the kitchen aisles" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
-- two-pickers-on-one-tape (S7, L2): "Two pickers who must keep their distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
-- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
-- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
-- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- two-processions-separate-roads (S7, L3): "Two Non-Overlapping Grid Paths with Maximum Total" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
+- pantry-aisles-short-walk (S7, L3): "Maximum Path Sum with Limited Vertical Moves" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
+- two-pickers-on-one-tape (S7, L2): "Two Grid Walkers Who Must Keep Their Distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
+- repeated-substring-check (S2, L1): "Smallest Repeating Block of a Word" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Compare Two Version Numbers" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Print the I-th Character for Many Queries" · topics: strings · patterns: string-indexing, range-check, queries
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - LCS table banana aur LCS chhapna
 - Longest common substring nikaalna
@@ -1580,12 +1580,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-lcs-family
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- travel-kth-longest-tour (S7, L3): "The k-th of the longest shared tours" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
-- border-beads-mirror-through-each (S7, L3): "The longest mirror pattern through each bead" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
-- festival-garland-count-shortest (S7, L2): "How many shortest garlands are there" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
-- two-processions-separate-roads (S7, L3): "Two processions on separate routes" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
-- pantry-aisles-short-walk (S7, L3): "Picking jars from the kitchen aisles" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
-- two-pickers-on-one-tape (S7, L2): "Two pickers who must keep their distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
+- travel-kth-longest-tour (S7, L3): "K-th Smallest Longest Common Subsequence" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
+- border-beads-mirror-through-each (S7, L3): "Longest Palindromic Subsequence Through Each Position" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
+- festival-garland-count-shortest (S7, L2): "Count the Shortest Common Supersequences" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
+- two-processions-separate-roads (S7, L3): "Two Non-Overlapping Grid Paths with Maximum Total" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
+- pantry-aisles-short-walk (S7, L3): "Maximum Path Sum with Limited Vertical Moves" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
+- two-pickers-on-one-tape (S7, L2): "Two Grid Walkers Who Must Keep Their Distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Edit distance (insert, delete, replace) nikaalna
 - Wildcard ? aur * matching karna
@@ -1631,12 +1631,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d, binary-search-boundaries
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
-- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
-- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- hilltop-in-terrain-grid (S4, L3): "Trace a Peak Search on Columns of a Grid" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "Kth Smallest From Prefixes of Three Sorted Lists" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Median of Ranges From Two Sorted Arrays" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - LIS O(n²) DP likhna
 - LIS O(n log n) (tails + binary search) likhna
@@ -1681,12 +1681,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- pipe-joining-longer-cost (S7, L2): "Join the field pipes into one" · topics: dynamic-programming, recursion · patterns: interval-dp, merge-cost
-- garba-steps-chain-bonus (S7, L2): "Two dancers and the flow bonus" · topics: dynamic-programming, strings · patterns: longest-common-subsequence, ends-with-state
-- spice-shelf-swap-fix (S7, L2): "Fix the spice shelf by adding, removing and swapping" · topics: dynamic-programming, strings · patterns: edit-distance, adjacent-swap
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- pipe-joining-longer-cost (S7, L2): "Merge Neighbouring Pipes with the Longer One's Cost" · topics: dynamic-programming, recursion · patterns: interval-dp, merge-cost
+- garba-steps-chain-bonus (S7, L2): "Common Subsequence Score with a Streak Bonus" · topics: dynamic-programming, strings · patterns: longest-common-subsequence, ends-with-state
+- spice-shelf-swap-fix (S7, L2): "Edit Distance with Adjacent Swaps and Own Costs" · topics: dynamic-programming, strings · patterns: edit-distance, adjacent-swap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Har din ki state (holding/not) se DP likhna
 - Cooldown aur fee wale roop hal karna
@@ -1731,12 +1731,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-subset-sum, dp-knapsack, dp-lcs-family, dp-edit-distance-matching, dp-lis, dp-state-machines
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- three-mela-handcarts-fairest-loads (S7, L3): "Three handcarts for the mela" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
-- farm-pump-skip-neighbour-fields (S7, L2): "Water the fields without flooding the bund" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
-- laddoo-boxes-fewest-packets-leftover (S7, L2): "Laddoos left over after filling boxes" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
-- farm-machines-and-their-attachments (S7, L3): "Machines and their attachments" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
-- mela-profit-if-one-vendor-leaves (S7, L3): "The mela plan when one vendor leaves" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
-- two-suitcases-for-the-trip-home (S7, L2): "Two suitcases for the trip home" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
+- three-mela-handcarts-fairest-loads (S7, L3): "Split Weights into Three Groups as Evenly as Possible" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
+- farm-pump-skip-neighbour-fields (S7, L2): "Largest Sum at Most t Without Adjacent Elements" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
+- laddoo-boxes-fewest-packets-leftover (S7, L2): "Fewest Packets That Leave Remainder r" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
+- farm-machines-and-their-attachments (S7, L3): "Knapsack Where Add-ons Need Their Main Item" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
+- mela-profit-if-one-vendor-leaves (S7, L3): "Knapsack Answer with Each Item Removed in Turn" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
+- two-suitcases-for-the-trip-home (S7, L2): "Knapsack with Two Bags" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke knapsack, LCS/edit, LIS aur state machine me se DP ka prakaar pehchaanna
 - Har sawaal me pehle state aur transition likhna
@@ -1781,12 +1781,12 @@ rating band (the problems' "rating" field): 1100-2000 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-lcs-family
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- travel-kth-longest-tour (S7, L3): "The k-th of the longest shared tours" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
-- border-beads-mirror-through-each (S7, L3): "The longest mirror pattern through each bead" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
-- festival-garland-count-shortest (S7, L2): "How many shortest garlands are there" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
-- two-processions-separate-roads (S7, L3): "Two processions on separate routes" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
-- pantry-aisles-short-walk (S7, L3): "Picking jars from the kitchen aisles" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
-- two-pickers-on-one-tape (S7, L2): "Two pickers who must keep their distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
+- travel-kth-longest-tour (S7, L3): "K-th Smallest Longest Common Subsequence" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
+- border-beads-mirror-through-each (S7, L3): "Longest Palindromic Subsequence Through Each Position" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
+- festival-garland-count-shortest (S7, L2): "Count the Shortest Common Supersequences" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
+- two-processions-separate-roads (S7, L3): "Two Non-Overlapping Grid Paths with Maximum Total" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
+- pantry-aisles-short-walk (S7, L3): "Maximum Path Sum with Limited Vertical Moves" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
+- two-pickers-on-one-tape (S7, L2): "Two Grid Walkers Who Must Keep Their Distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Matrix chain multiplication ka dhaancha (i..j) likhna
 - Palindrome partitioning ke min cuts nikaalna
@@ -1832,12 +1832,12 @@ rating band (the problems' "rating" field): 1100-2000 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-1d, trees-as-graphs-cp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Tree par max independent set nikaalna
 - Subtree DP (size, sum) likhna
@@ -1882,12 +1882,12 @@ rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-knapsack, bitmask-subsets-and-xor-tricks
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- farm-machines-and-their-attachments (S7, L3): "Machines and their attachments" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
-- mela-profit-if-one-vendor-leaves (S7, L3): "The mela plan when one vendor leaves" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
-- two-suitcases-for-the-trip-home (S7, L2): "Two suitcases for the trip home" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- farm-machines-and-their-attachments (S7, L3): "Knapsack Where Add-ons Need Their Main Item" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
+- mela-profit-if-one-vendor-leaves (S7, L3): "Knapsack Answer with Each Item Removed in Turn" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
+- two-suitcases-for-the-trip-home (S7, L2): "Knapsack with Two Bags" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - n ≤ 20 par subset ko state banana
 - Har shehar ek baar (travelling) DP likhna
@@ -1932,12 +1932,12 @@ rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-grids, topological-sort, modular-arithmetic-and-fast-power
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-processions-separate-roads (S7, L3): "Two processions on separate routes" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
-- pantry-aisles-short-walk (S7, L3): "Picking jars from the kitchen aisles" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
-- two-pickers-on-one-tape (S7, L2): "Two pickers who must keep their distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- two-processions-separate-roads (S7, L3): "Two Non-Overlapping Grid Paths with Maximum Total" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
+- pantry-aisles-short-walk (S7, L3): "Maximum Path Sum with Limited Vertical Moves" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
+- two-pickers-on-one-tape (S7, L2): "Two Grid Walkers Who Must Keep Their Distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DAG par longest/shortest path aur ways (mod) nikale
 - Ginti DP me order fix kar ke double count se bache
@@ -1986,12 +1986,12 @@ rating buckets (rating: problems): 1300: 3 · 1400: 4 · 1500: 4 · 1600: 4 · 1
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dohraao-dp-classic, dp-intervals, dp-on-trees-intro, dp-bitmask-intro, dp-counting-and-dags, ladder-1400-1600
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kiln-cart-narrowing-stack (S7, L2): "The last cart to the pottery fair" · topics: dynamic-programming, arrays · patterns: chain-knapsack
-- trek-diaries-shared-stretches (S7, L2): "Two diaries of one mountain" · topics: dynamic-programming, strings · patterns: lcs-with-minimum-block-length
-- projector-two-halls-dark-evening (S7, L2): "One projector, two halls" · topics: dynamic-programming, arrays · patterns: state-machine-with-limited-switches
-- cricket-circle-merge-gap-cost (S7, L3): "Joining the fielding circle into one group" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
-- wedding-table-exact-ribbons (S7, L3): "Exactly k ribbons at the round table" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
-- boat-nets-current-spoil-least (S7, L3): "Hauling the nets before the fish are lost" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
+- kiln-cart-narrowing-stack (S7, L2): "Priciest Stack of Pots Within a Weight Limit" · topics: dynamic-programming, arrays · patterns: chain-knapsack
+- trek-diaries-shared-stretches (S7, L2): "Longest Common Blocks of at Least K Letters" · topics: dynamic-programming, strings · patterns: lcs-with-minimum-block-length
+- projector-two-halls-dark-evening (S7, L2): "Best Earning with at Most K Costly Moves" · topics: dynamic-programming, arrays · patterns: state-machine-with-limited-switches
+- cricket-circle-merge-gap-cost (S7, L3): "Merge Adjacent Groups in a Circle at Least Cost" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
+- wedding-table-exact-ribbons (S7, L3): "Best Exactly k Non-Crossing Pairs Around a Circle" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
+- boat-nets-current-spoil-least (S7, L3): "Visit All Points with Least Waiting Loss" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1300-1800 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -2043,12 +2043,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): dp-pattern-recognition, interview-basics-and-mock-rubric
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- ration-tins-with-one-pouch (S7, L3): "Food tins and their pouches" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
-- best-one-way-outing-from-each-camp (S7, L3): "The best outing from every camp" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
-- guest-list-fix-in-blocks (S7, L3): "Fixing the printed guest row" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
-- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
-- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
-- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
+- ration-tins-with-one-pouch (S7, L3): "Bounded Knapsack with a Pouch Weight per Kind" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
+- best-one-way-outing-from-each-camp (S7, L3): "Best One-Way Path Score from Every Tree Node" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
+- guest-list-fix-in-blocks (S7, L3): "Edit Distance with Block Insert and Delete Costs" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
+- rotate-matrix-quarter (S3, L1): "Rotate a Grid Through Many Quarter Turns" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First Id Seen Exactly Once After Each Order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "Merged Sorted Scores and Their Distinct Values" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 45 minute ka poora script (clarify → examples → brute → optimize → code → test) bina rukawat chalaye
 - Atak jaane par kya bolein aur hint kaise pakdein, iska plan rakhe
@@ -2099,12 +2099,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): coding-interview-process
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- doctor-leave-longest-empty-ward (S8, L2): "One doctor's leave and the empty ward" · topics: sorting, intervals · patterns: sweep-line, exactly-one-owner
-- shortest-run-of-repeat-apps (S8, L2): "The busiest short burst on the lock screen" · topics: arrays, hashing, two-pointers · patterns: shrinking-window, frequency-count
-- game-score-with-one-shield (S8, L2): "Best finishing streak with one shield" · topics: arrays, dynamic-programming · patterns: running-best-state, streaming-dp
-- ration-tins-with-one-pouch (S7, L3): "Food tins and their pouches" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
-- best-one-way-outing-from-each-camp (S7, L3): "The best outing from every camp" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
-- guest-list-fix-in-blocks (S7, L3): "Fixing the printed guest row" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
+- doctor-leave-longest-empty-ward (S8, L2): "Longest Uncovered Time After Removing One Shift" · topics: sorting, intervals · patterns: sweep-line, exactly-one-owner
+- shortest-run-of-repeat-apps (S8, L2): "Shortest Window with k Repeated Values" · topics: arrays, hashing, two-pointers · patterns: shrinking-window, frequency-count
+- game-score-with-one-shield (S8, L2): "Best Streak Ending at Each Match with One Shield" · topics: arrays, dynamic-programming · patterns: running-best-state, streaming-dp
+- ration-tins-with-one-pouch (S7, L3): "Bounded Knapsack with a Pouch Weight per Kind" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
+- best-one-way-outing-from-each-camp (S7, L3): "Best One-Way Path Score from Every Tree Node" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
+- guest-list-fix-in-blocks (S7, L3): "Edit Distance with Block Insert and Delete Costs" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Naam, helper functions aur early return se padhne layak code likhe
 - Edge cases ke liye guard clauses lagaye
@@ -2151,12 +2151,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): coding-interview-process, amortized-and-recurrence-analysis
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- doctor-leave-longest-empty-ward (S8, L2): "One doctor's leave and the empty ward" · topics: sorting, intervals · patterns: sweep-line, exactly-one-owner
-- shortest-run-of-repeat-apps (S8, L2): "The busiest short burst on the lock screen" · topics: arrays, hashing, two-pointers · patterns: shrinking-window, frequency-count
-- game-score-with-one-shield (S8, L2): "Best finishing streak with one shield" · topics: arrays, dynamic-programming · patterns: running-best-state, streaming-dp
-- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
-- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
-- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
+- doctor-leave-longest-empty-ward (S8, L2): "Longest Uncovered Time After Removing One Shift" · topics: sorting, intervals · patterns: sweep-line, exactly-one-owner
+- shortest-run-of-repeat-apps (S8, L2): "Shortest Window with k Repeated Values" · topics: arrays, hashing, two-pointers · patterns: shrinking-window, frequency-count
+- game-score-with-one-shield (S8, L2): "Best Streak Ending at Each Match with One Shield" · topics: arrays, dynamic-programming · patterns: running-best-state, streaming-dp
+- piggy-bank-fair-fee (S5, L2): "Smallest Fixed Fee That Pays for Array Growth" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Queue from Two Stacks with Bulk Commands" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "Count Moves of a Doubling and Halving Array" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Amortized aur recurrence wale hisaab (S5 se) ko interview ki bhasha me 2 line me bole
 - Time-space trade-off interviewer ko saaf bataye
@@ -2202,12 +2202,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): doubly-and-circular-lists, hash-sets-and-maps, classes-and-objects-for-dsa
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- carrom-circle-knockout (S5, L2): "Carrom circle knockout" · topics: linked-list · patterns: circular-list, doubly-linked-list
-- annual-day-act-blocks (S5, L2): "Annual day act blocks" · topics: linked-list · patterns: doubly-linked-list, sentinel-nodes
-- trek-buddy-roster (S5, L2): "Trek buddy roster" · topics: linked-list · patterns: random-pointer-copy, hash-map-plus-list
-- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
-- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
-- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
+- carrom-circle-knockout (S5, L2): "Rounds of Removing Local Minimums in a Circle" · topics: linked-list · patterns: circular-list, doubly-linked-list
+- annual-day-act-blocks (S5, L2): "Move a Block of a List After Another Element" · topics: linked-list · patterns: doubly-linked-list, sentinel-nodes
+- trek-buddy-roster (S5, L2): "Deep Copy a Linked List with Extra Pointers" · topics: linked-list · patterns: random-pointer-copy, hash-map-plus-list
+- anagram-window-count (S3, L2): "Find All Anagram Windows of a Word" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Find Two Disjoint Pairs with Equal Sum" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Count Subarrays with Sum Exactly K" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - get/put O(1) wala LRU design samjhaye aur likhe
 - Sentinel nodes se edge cases hataye
@@ -2254,12 +2254,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, ordered-sets-and-maps
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- live-scores-that-go-stale (S8, L3): "Live scores that go stale" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
-- hospital-desk-and-cupboard-files (S8, L2): "Patient files on the desk and in the cupboard" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
-- billing-machine-price-memory (S8, L2): "The billing machine runs out of space" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
-- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
-- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
-- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- live-scores-that-go-stale (S8, L3): "Design an LRU Cache with Expiry Time" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
+- hospital-desk-and-cupboard-files (S8, L2): "Design a Two-Level LRU Store" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
+- billing-machine-price-memory (S8, L2): "Design an LRU Cache with Item Sizes" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
+- k-nearest-after-updates (S3, L2): "K Nearest Values in a Changing Set" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "Busy Blocks and Seconds After Each Booking" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "Give Each Family the Costliest Room That Works" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - LFU O(1) (freq → list, minFreq) design kare
 - Versioned store me floor lookup (TreeMap / upper_bound / binary search) kare
@@ -2306,12 +2306,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, priority-queue-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- live-scores-that-go-stale (S8, L3): "Live scores that go stale" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
-- hospital-desk-and-cupboard-files (S8, L2): "Patient files on the desk and in the cupboard" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
-- billing-machine-price-memory (S8, L2): "The billing machine runs out of space" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
-- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
-- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
-- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- live-scores-that-go-stale (S8, L3): "Design an LRU Cache with Expiry Time" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
+- hospital-desk-and-cupboard-files (S8, L2): "Design a Two-Level LRU Store" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
+- billing-machine-price-memory (S8, L2): "Design an LRU Cache with Item Sizes" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
+- repair-desk-urgent-first (S5, L3): "Preemptive Priority Scheduling on One Desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median of Every Window of K Days" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Trap Rain Water on a 2D Height Grid" · topics: heap, matrix, graphs · patterns: greedy-with-heap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - hasNext/next wala iterator wrapper banaye
 - Nested list ko lazy flatten kare (stack se)
@@ -2358,12 +2358,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, queue-deque-applications
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- live-scores-that-go-stale (S8, L3): "Live scores that go stale" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
-- hospital-desk-and-cupboard-files (S8, L2): "Patient files on the desk and in the cupboard" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
-- billing-machine-price-memory (S8, L2): "The billing machine runs out of space" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
-- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
-- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
-- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- live-scores-that-go-stale (S8, L3): "Design an LRU Cache with Expiry Time" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
+- hospital-desk-and-cupboard-files (S8, L2): "Design a Two-Level LRU Store" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
+- billing-machine-price-memory (S8, L2): "Design an LRU Cache with Item Sizes" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
+- washing-machine-turns (S5, L2): "Finish Times Under Round-Robin Turns" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Round-Robin Turns with Players Leaving" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "Deque with Reverse and Index Queries" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Insert/delete/getRandom O(1) (array + index map, aakhri se swap) banaye
 - Duplicates ke saath randomized collection sambhale
@@ -2409,12 +2409,12 @@ rating band (the problems' "rating" field): 1200-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-randomized-and-counters, binary-search-basics, prefix-sums
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- league-fan-raffle-tickets (S8, L3): "The fan raffle with refunds" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, duplicates, randomized-collection
-- workout-cards-no-repeat (S8, L2): "A workout with no repeated exercise" · topics: design, hashing, random · patterns: lazy-shuffle, swap-with-last, seeded-random
-- league-fitness-check-pick (S8, L2): "Surprise fitness check in the league" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, randomized-set
-- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
-- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
-- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
+- league-fan-raffle-tickets (S8, L3): "Insert, Delete and Get Random with Duplicates" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, duplicates, randomized-collection
+- workout-cards-no-repeat (S8, L2): "Draw Numbers at Random Without Repeats" · topics: design, hashing, random · patterns: lazy-shuffle, swap-with-last, seeded-random
+- league-fitness-check-pick (S8, L2): "Insert, Delete and Get Random in O(1)" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, randomized-set
+- k-closest-stalls (S4, L2): "K Closest Positions to a Point" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Search a Grid Sorted Row by Row" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Search in a Rotated Sorted Array" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Fisher-Yates shuffle likhna aur 'random sort' kyun galat hai, batana
 - Reservoir sampling se stream me se k random chunna
@@ -2463,12 +2463,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, ordered-sets-and-maps, trie-basics, priority-queue-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- live-scores-that-go-stale (S8, L3): "Live scores that go stale" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
-- hospital-desk-and-cupboard-files (S8, L2): "Patient files on the desk and in the cupboard" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
-- billing-machine-price-memory (S8, L2): "The billing machine runs out of space" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
-- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
-- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
-- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- live-scores-that-go-stale (S8, L3): "Design an LRU Cache with Expiry Time" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, expiry-queue
+- hospital-desk-and-cupboard-files (S8, L2): "Design a Two-Level LRU Store" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, two-level-store
+- billing-machine-price-memory (S8, L2): "Design an LRU Cache with Item Sizes" · topics: design, hashing, linked-list · patterns: hash-map-plus-list, doubly-linked-list, amortized-eviction
+- k-nearest-after-updates (S3, L2): "K Nearest Values in a Changing Set" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "Busy Blocks and Seconds After Each Booking" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "Give Each Family the Costliest Room That Works" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Score update ke saath leaderboard (hash + ordered set ya lazy heap) design karna
 - Interval booking aur range tracking ordered map ke floor/ceiling se karna
@@ -2518,12 +2518,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-randomized-and-counters, hashing-pitfalls, design-ordered-and-composite-structures
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- league-fan-raffle-tickets (S8, L3): "The fan raffle with refunds" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, duplicates, randomized-collection
-- workout-cards-no-repeat (S8, L2): "A workout with no repeated exercise" · topics: design, hashing, random · patterns: lazy-shuffle, swap-with-last, seeded-random
-- league-fitness-check-pick (S8, L2): "Surprise fitness check in the league" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, randomized-set
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- league-fan-raffle-tickets (S8, L3): "Insert, Delete and Get Random with Duplicates" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, duplicates, randomized-collection
+- workout-cards-no-repeat (S8, L2): "Draw Numbers at Random Without Repeats" · topics: design, hashing, random · patterns: lazy-shuffle, swap-with-last, seeded-random
+- league-fitness-check-pick (S8, L2): "Insert, Delete and Get Random in O(1)" · topics: design, hashing, arrays · patterns: array-plus-index-map, swap-with-last, randomized-set
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Chaining wala HashMap (put/get/remove, resize) khud likhe
 - Circular buffer aur deque design kare
@@ -2572,12 +2572,12 @@ rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): clean-code-and-self-testing, ladder-1400-1600
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- library-packed-shelf-code-kth (S8, L2): "The k-th book on a packed shelf code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
-- hospital-beds-lowest-free (S8, L2): "Which bed did each patient get" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
-- xray-room-free-time (S8, L2): "When the X-ray room stood empty" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
-- one-road-to-close-break-loops (S6, L3): "Close one road and end every loop" · topics: graphs, cycles, topological-sort · patterns: find-one-cycle, try-each-cycle-edge, cycle-detection
-- relay-scrambler-strongest-stretch (S6, L3): "The strongest short stretch above every tower" · topics: trie, bit-manipulation, trees, dfs · patterns: binary-trie, path-xor-prefix, sliding-window-on-root-path, iterative-dfs
-- round-trips-cheapest-within-stay-window (S6, L3): "The cheapest round trips on the fare board" · topics: heap, priority-queue, sparse-table · patterns: k-smallest-by-splitting, range-minimum, max-heap-over-intervals
+- library-packed-shelf-code-kth (S8, L2): "K-th Letter of a Nested Repeat Code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
+- hospital-beds-lowest-free (S8, L2): "Assign the Lowest Free Bed with a Waiting Line" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
+- xray-room-free-time (S8, L2): "Total and Longest Free Time Between Bookings" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
+- one-road-to-close-break-loops (S6, L3): "All Single Roads Whose Closure Removes Every Loop" · topics: graphs, cycles, topological-sort · patterns: find-one-cycle, try-each-cycle-edge, cycle-detection
+- relay-scrambler-strongest-stretch (S6, L3): "Strongest Short Signal Stretch Above Each Tower" · topics: trie, bit-manipulation, trees, dfs · patterns: binary-trie, path-xor-prefix, sliding-window-on-root-path, iterative-dfs
+- round-trips-cheapest-within-stay-window (S6, L3): "K Cheapest Round Trips Within a Stay Window" · topics: heap, priority-queue, sparse-table · patterns: k-smallest-by-splitting, range-minimum, max-heap-over-intervals
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Constraint, input ki shakal aur 'kya poocha' se pattern ka andaaza lagaye
 - 20 core patterns ke clues yaad rakhe
@@ -2623,12 +2623,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): pattern-recognition-playbook
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- screen-ads-limited-bookings (S8, L3): "The shop screen takes only a few ads" · topics: dynamic-programming, binary-search, sorting · patterns: weighted-interval-dp, binary-search-previous, limited-picks
-- update-parts-need-some-sources (S8, L3): "The update that needs only some files" · topics: graphs, heap, shortest-path · patterns: dijkstra-like, k-th-smallest-arrival, event-order
-- parcel-trips-quarrelling-boxes (S8, L3): "Parcels that cannot ride together" · topics: dynamic-programming, bit-manipulation · patterns: subset-dp, enumerate-submasks, precompute-valid-groups
-- library-packed-shelf-code-kth (S8, L2): "The k-th book on a packed shelf code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
-- hospital-beds-lowest-free (S8, L2): "Which bed did each patient get" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
-- xray-room-free-time (S8, L2): "When the X-ray room stood empty" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
+- screen-ads-limited-bookings (S8, L3): "Best Earnings from at Most K Ad Bookings" · topics: dynamic-programming, binary-search, sorting · patterns: weighted-interval-dp, binary-search-previous, limited-picks
+- update-parts-need-some-sources (S8, L3): "Finish Time When Each Part Needs K Sources" · topics: graphs, heap, shortest-path · patterns: dijkstra-like, k-th-smallest-arrival, event-order
+- parcel-trips-quarrelling-boxes (S8, L3): "Fewest Trips with Weight Limit and Bad Pairs" · topics: dynamic-programming, bit-manipulation · patterns: subset-dp, enumerate-submasks, precompute-valid-groups
+- library-packed-shelf-code-kth (S8, L2): "K-th Letter of a Nested Repeat Code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
+- hospital-beds-lowest-free (S8, L2): "Assign the Lowest Free Bed with a Waiting Line" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
+- xray-room-free-time (S8, L2): "Total and Longest Free Time Between Bookings" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Hard sawaal ko chhote sub-problems me tode
 - Pehle chalta hua brute/medium hal, phir sudhaar ki strategy rakhe
@@ -2675,12 +2675,12 @@ rating band (the problems' "rating" field): 1200-1800 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): pattern-recognition-playbook, fast-io-and-template
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- screen-ads-limited-bookings (S8, L3): "The shop screen takes only a few ads" · topics: dynamic-programming, binary-search, sorting · patterns: weighted-interval-dp, binary-search-previous, limited-picks
-- update-parts-need-some-sources (S8, L3): "The update that needs only some files" · topics: graphs, heap, shortest-path · patterns: dijkstra-like, k-th-smallest-arrival, event-order
-- parcel-trips-quarrelling-boxes (S8, L3): "Parcels that cannot ride together" · topics: dynamic-programming, bit-manipulation · patterns: subset-dp, enumerate-submasks, precompute-valid-groups
-- many-cases-template (S3, L2): "Gold threads in the garlands" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
-- command-lines-reader (S3, L2): "Lines of the tiffin log" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
-- big-table-output (S3, L1): "Farhan's wholesale price chart" · topics: implementation, math · patterns: table-output
+- screen-ads-limited-bookings (S8, L3): "Best Earnings from at Most K Ad Bookings" · topics: dynamic-programming, binary-search, sorting · patterns: weighted-interval-dp, binary-search-previous, limited-picks
+- update-parts-need-some-sources (S8, L3): "Finish Time When Each Part Needs K Sources" · topics: graphs, heap, shortest-path · patterns: dijkstra-like, k-th-smallest-arrival, event-order
+- parcel-trips-quarrelling-boxes (S8, L3): "Fewest Trips with Weight Limit and Bad Pairs" · topics: dynamic-programming, bit-manipulation · patterns: subset-dp, enumerate-submasks, precompute-valid-groups
+- many-cases-template (S3, L2): "Total Distance Between All Same-Value Pairs" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
+- command-lines-reader (S3, L2): "Process Customer Commands with Blank Lines" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
+- big-table-output (S3, L1): "Print a Large Multiplication Price Table" · topics: implementation, math · patterns: table-output
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - OA ka format aur scoring (hidden tests, partial) samjhe
 - Sawaal chunne ka kram aur time plan banaye
@@ -2725,12 +2725,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): generics-templates-and-boxing, pointers-and-references
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
-- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
-- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
-- reverse-first-k-batters (S5, L1): "Reverse the top k batters" · topics: pointers, linked-list · patterns: node-chain, array-pool, pointer-basics
-- arrow-script-runner (S5, L1): "Run the arrow script" · topics: pointers, linked-list · patterns: aliasing, references, pointer-basics, array-pool, null-checks
-- merge-milk-routes (S5, L1): "Merge two milk routes" · topics: pointers, linked-list · patterns: node-chain, array-pool, references
+- primitive-memory-sum (S3, L1): "Sum of Mirrored Products Under a Memory Limit" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "Most Frequent Value, Smallest on a Tie" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two Separate Stacks for Numbers and Words" · topics: stack, generics · patterns: simulation, generic-container
+- reverse-first-k-batters (S5, L1): "Reverse the First K Nodes of a Linked List" · topics: pointers, linked-list · patterns: node-chain, array-pool, pointer-basics
+- arrow-script-runner (S5, L1): "Run a Script of Pointer Assignments" · topics: pointers, linked-list · patterns: aliasing, references, pointer-basics, array-pool, null-checks
+- merge-milk-routes (S5, L1): "Merge Two Sorted Linked Lists" · topics: pointers, linked-list · patterns: node-chain, array-pool, references
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - RAII aur smart pointers (unique, shared, weak) samjhaye
 - Copy vs move aur rule of 3/5/0 bataye
@@ -2776,12 +2776,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): generics-templates-and-boxing, hashing-pitfalls
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
-- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
-- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- primitive-memory-sum (S3, L1): "Sum of Mirrored Products Under a Memory Limit" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "Most Frequent Value, Smallest on a Tie" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two Separate Stacks for Numbers and Words" · topics: stack, generics · patterns: simulation, generic-container
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - JVM memory (heap, stack, metaspace) aur GC ka idea samjhaye
 - equals/hashCode contract aur todne ka nateeja bataye
@@ -2829,12 +2829,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): generics-templates-and-boxing, containers-overview
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
-- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
-- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
-- choose-the-container (S3, L1): "Choose the container" · topics: deque, arrays · patterns: simulation, container-choice
-- three-key-ranking (S3, L1): "Puzzle hunt ranking" · topics: sorting, tuples · patterns: multi-key-sort
-- erase-while-walking (S3, L1): "Erase while walking" · topics: arrays, iterators · patterns: filter-in-place, two-pointers
+- primitive-memory-sum (S3, L1): "Sum of Mirrored Products Under a Memory Limit" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "Most Frequent Value, Smallest on a Tie" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two Separate Stacks for Numbers and Words" · topics: stack, generics · patterns: simulation, generic-container
+- choose-the-container (S3, L1): "A Waiting Line with Both Ends and Lookup" · topics: deque, arrays · patterns: simulation, container-choice
+- three-key-ranking (S3, L1): "Rank Teams by Solved, Penalty and Name" · topics: sorting, tuples · patterns: multi-key-sort
+- erase-while-walking (S3, L1): "Erase Divisible Cards Then Double the Even Ones" · topics: arrays, iterators · patterns: filter-in-place, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - STL ↔ Collections ka nakshaa (vector/ArrayList, set/TreeSet, map/TreeMap, unordered_map/HashMap, PQ) yaad rakhna
 - Java ka class/method dhaancha, static aur records interview speed se likhna
@@ -2876,12 +2876,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): classes-and-objects-for-dsa, queue-deque-applications
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- duplicate-point-pairs (S3, L1): "Same spot, 2 reports" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
-- node-chain-follow (S3, L1): "The clue card hunt" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
-- clock-time-sort (S3, L1): "The platform log" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
-- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
-- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
-- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- duplicate-point-pairs (S3, L1): "Count Pairs of Reports at the Same Spot" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
+- node-chain-follow (S3, L1): "Follow a Chain of Cards to the End" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
+- clock-time-sort (S3, L1): "Sort Clock Times and Print Them as HH:MM:SS" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
+- washing-machine-turns (S5, L2): "Finish Times Under Round-Robin Turns" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Round-Robin Turns with Players Leaving" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "Deque with Reverse and Index Queries" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Thread, race condition aur mutex/lock ka matlab samjhaye
 - Deadlock ki 4 shartein aur dining philosophers se bachaav bataye
@@ -2928,12 +2928,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): classes-and-objects-for-dsa, design-from-scratch
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- duplicate-point-pairs (S3, L1): "Same spot, 2 reports" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
-- node-chain-follow (S3, L1): "The clue card hunt" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
-- clock-time-sort (S3, L1): "The platform log" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
-- pharmacy-stock-register-with-trial-changes (S8, L3): "Trial changes in the pharmacy register" · topics: design, stack · patterns: undo-log, nested-transactions
-- library-reading-points-bonus-for-all (S8, L2): "A bonus for every library member" · topics: design, hashing · patterns: lazy-offset, hash-map-design
-- office-attendance-wipe-each-morning (S8, L2): "The attendance sheet that wipes itself" · topics: design, hashing · patterns: lazy-reset, version-stamp
+- duplicate-point-pairs (S3, L1): "Count Pairs of Reports at the Same Spot" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
+- node-chain-follow (S3, L1): "Follow a Chain of Cards to the End" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
+- clock-time-sort (S3, L1): "Sort Clock Times and Print Them as HH:MM:SS" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
+- pharmacy-stock-register-with-trial-changes (S8, L3): "Design a Map with Nested Transactions" · topics: design, stack · patterns: undo-log, nested-transactions
+- library-reading-points-bonus-for-all (S8, L2): "Design a Map with Add-to-All Bonus" · topics: design, hashing · patterns: lazy-offset, hash-map-design
+- office-attendance-wipe-each-morning (S8, L2): "Design a Map That Can Be Cleared Instantly" · topics: design, hashing · patterns: lazy-reset, version-stamp
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Inheritance, polymorphism (virtual/@Override) aur abstraction (interface/abstract class) ko ek-ek udaharan se samjhana
 - Composition vs inheritance ka faisla bolkar karna
@@ -2978,12 +2978,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-from-scratch, clean-code-and-self-testing, oop-pillars-and-design-principles
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pharmacy-stock-register-with-trial-changes (S8, L3): "Trial changes in the pharmacy register" · topics: design, stack · patterns: undo-log, nested-transactions
-- library-reading-points-bonus-for-all (S8, L2): "A bonus for every library member" · topics: design, hashing · patterns: lazy-offset, hash-map-design
-- office-attendance-wipe-each-morning (S8, L2): "The attendance sheet that wipes itself" · topics: design, hashing · patterns: lazy-reset, version-stamp
-- library-packed-shelf-code-kth (S8, L2): "The k-th book on a packed shelf code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
-- hospital-beds-lowest-free (S8, L2): "Which bed did each patient get" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
-- xray-room-free-time (S8, L2): "When the X-ray room stood empty" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
+- pharmacy-stock-register-with-trial-changes (S8, L3): "Design a Map with Nested Transactions" · topics: design, stack · patterns: undo-log, nested-transactions
+- library-reading-points-bonus-for-all (S8, L2): "Design a Map with Add-to-All Bonus" · topics: design, hashing · patterns: lazy-offset, hash-map-design
+- office-attendance-wipe-each-morning (S8, L2): "Design a Map That Can Be Cleared Instantly" · topics: design, hashing · patterns: lazy-reset, version-stamp
+- library-packed-shelf-code-kth (S8, L2): "K-th Letter of a Nested Repeat Code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
+- hospital-beds-lowest-free (S8, L2): "Assign the Lowest Free Bed with a Waiting Line" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
+- xray-room-free-time (S8, L2): "Total and Longest Free Time Between Bookings" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Requirements se entities aur classes nikale
 - 90 minute me extensible, test-driven code likhe
@@ -3031,12 +3031,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): pattern-recognition-playbook
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- screen-ads-limited-bookings (S8, L3): "The shop screen takes only a few ads" · topics: dynamic-programming, binary-search, sorting · patterns: weighted-interval-dp, binary-search-previous, limited-picks
-- update-parts-need-some-sources (S8, L3): "The update that needs only some files" · topics: graphs, heap, shortest-path · patterns: dijkstra-like, k-th-smallest-arrival, event-order
-- parcel-trips-quarrelling-boxes (S8, L3): "Parcels that cannot ride together" · topics: dynamic-programming, bit-manipulation · patterns: subset-dp, enumerate-submasks, precompute-valid-groups
-- library-packed-shelf-code-kth (S8, L2): "The k-th book on a packed shelf code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
-- hospital-beds-lowest-free (S8, L2): "Which bed did each patient get" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
-- xray-room-free-time (S8, L2): "When the X-ray room stood empty" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
+- screen-ads-limited-bookings (S8, L3): "Best Earnings from at Most K Ad Bookings" · topics: dynamic-programming, binary-search, sorting · patterns: weighted-interval-dp, binary-search-previous, limited-picks
+- update-parts-need-some-sources (S8, L3): "Finish Time When Each Part Needs K Sources" · topics: graphs, heap, shortest-path · patterns: dijkstra-like, k-th-smallest-arrival, event-order
+- parcel-trips-quarrelling-boxes (S8, L3): "Fewest Trips with Weight Limit and Bad Pairs" · topics: dynamic-programming, bit-manipulation · patterns: subset-dp, enumerate-submasks, precompute-valid-groups
+- library-packed-shelf-code-kth (S8, L2): "K-th Letter of a Nested Repeat Code" · topics: stacks, strings, implementation · patterns: nested-expression-lengths, descend-by-size
+- hospital-beds-lowest-free (S8, L2): "Assign the Lowest Free Bed with a Waiting Line" · topics: heaps, queues, simulation · patterns: min-heap-of-free-slots, lazy-deletion
+- xray-room-free-time (S8, L2): "Total and Longest Free Time Between Bookings" · topics: sorting, intervals, implementation · patterns: sort-and-sweep, interval-gaps
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 45 minute me 1-2 medium bolkar hal kare
 - Rubric par apna score samjhe aur kamzori pehchaane
@@ -3082,12 +3082,12 @@ rating band (the problems' "rating" field): 1600-2100 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): mock-interviews-phone-screen, hard-interview-set, design-from-scratch, design-ordered-and-composite-structures
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- sweet-shop-counters-fastest-free (S8, L2): "Billing counters on a festival day" · topics: heap, simulation · patterns: two-heaps, event-simulation
-- split-app-folders-two-phones (S8, L2): "One folder moves to the second phone" · topics: trees, dynamic-programming · patterns: subtree-sums, parent-array
-- phone-startup-services-boot-time (S8, L2): "When is the phone ready" · topics: graphs, topological-sort · patterns: topological-order, longest-path-dag, cycle-detection
-- shop-cameras-floor-seen-twice (S8, L3): "Floor area that two cameras can see" · topics: segment-tree, intervals, geometry · patterns: sweep-line, segment-tree, coordinate-compression
-- hospital-cable-cut-cut-off-pairs (S8, L3): "The worst single cable to lose" · topics: graphs, trees · patterns: bridges, lowlink, subtree-counts
-- quiz-app-coins-until-exit (S8, L3): "Most coins before leaving the quiz app" · topics: graphs, dynamic-programming · patterns: strongly-connected-components, dag-longest-path
+- sweet-shop-counters-fastest-free (S8, L2): "Simulate One Queue Served by Several Counters" · topics: heap, simulation · patterns: two-heaps, event-simulation
+- split-app-folders-two-phones (S8, L2): "Move One Folder to Balance Two Phones" · topics: trees, dynamic-programming · patterns: subtree-sums, parent-array
+- phone-startup-services-boot-time (S8, L2): "Boot Time of Services with Dependencies" · topics: graphs, topological-sort · patterns: topological-order, longest-path-dag, cycle-detection
+- shop-cameras-floor-seen-twice (S8, L3): "Total Area Covered by Two or More Rectangles" · topics: segment-tree, intervals, geometry · patterns: sweep-line, segment-tree, coordinate-compression
+- hospital-cable-cut-cut-off-pairs (S8, L3): "Most Ward-Lab Pairs Split by Cutting One Cable" · topics: graphs, trees · patterns: bridges, lowlink, subtree-counts
+- quiz-app-coins-until-exit (S8, L3): "Most Coins on a Walk Ending at an Exit" · topics: graphs, dynamic-programming · patterns: strongly-connected-components, dag-longest-path
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Ek din me 3-4 round ki thakaan sambhale
 - Medium + hard ke saath follow-ups ka jawab de
@@ -3131,12 +3131,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): coding-interview-process
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- doctor-leave-longest-empty-ward (S8, L2): "One doctor's leave and the empty ward" · topics: sorting, intervals · patterns: sweep-line, exactly-one-owner
-- shortest-run-of-repeat-apps (S8, L2): "The busiest short burst on the lock screen" · topics: arrays, hashing, two-pointers · patterns: shrinking-window, frequency-count
-- game-score-with-one-shield (S8, L2): "Best finishing streak with one shield" · topics: arrays, dynamic-programming · patterns: running-best-state, streaming-dp
-- ration-tins-with-one-pouch (S7, L3): "Food tins and their pouches" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
-- best-one-way-outing-from-each-camp (S7, L3): "The best outing from every camp" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
-- guest-list-fix-in-blocks (S7, L3): "Fixing the printed guest row" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
+- doctor-leave-longest-empty-ward (S8, L2): "Longest Uncovered Time After Removing One Shift" · topics: sorting, intervals · patterns: sweep-line, exactly-one-owner
+- shortest-run-of-repeat-apps (S8, L2): "Shortest Window with k Repeated Values" · topics: arrays, hashing, two-pointers · patterns: shrinking-window, frequency-count
+- game-score-with-one-shield (S8, L2): "Best Streak Ending at Each Match with One Shield" · topics: arrays, dynamic-programming · patterns: running-best-state, streaming-dp
+- ration-tins-with-one-pouch (S7, L3): "Bounded Knapsack with a Pouch Weight per Kind" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
+- best-one-way-outing-from-each-camp (S7, L3): "Best One-Way Path Score from Every Tree Node" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
+- guest-list-fix-in-blocks (S7, L3): "Edit Distance with Block Insert and Delete Costs" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Big tech, product startup aur service company ke rounds ka farq bataye (bina kisi company ke daave ke)
 - STAR tareeke se 8 behavioral kahaniyan taiyaar kare
@@ -3183,12 +3183,12 @@ rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower 
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): mock-interviews-onsite, hiring-process-and-behavioral
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- cinema-row-first-free-block (S8, L3): "Seats together in the long row" · topics: segment-tree, design · patterns: segment-tree-longest-run, lazy-assign, descend-to-first-fit
-- library-store-room-least-book-carrying (S8, L3): "Where to put the book store room" · topics: trees, dynamic-programming · patterns: rerooting, subtree-weights
-- league-upsets-by-wide-margin (S8, L3): "Big upsets in the final table" · topics: binary-indexed-tree, sorting · patterns: fenwick-tree, coordinate-compression, count-pairs-with-gap
-- sweet-shop-counters-fastest-free (S8, L2): "Billing counters on a festival day" · topics: heap, simulation · patterns: two-heaps, event-simulation
-- split-app-folders-two-phones (S8, L2): "One folder moves to the second phone" · topics: trees, dynamic-programming · patterns: subtree-sums, parent-array
-- phone-startup-services-boot-time (S8, L2): "When is the phone ready" · topics: graphs, topological-sort · patterns: topological-order, longest-path-dag, cycle-detection
+- cinema-row-first-free-block (S8, L3): "Book the First Block of K Free Seats" · topics: segment-tree, design · patterns: segment-tree-longest-run, lazy-assign, descend-to-first-fit
+- library-store-room-least-book-carrying (S8, L3): "Branch with the Cheapest Total Weekly Carrying" · topics: trees, dynamic-programming · patterns: rerooting, subtree-weights
+- league-upsets-by-wide-margin (S8, L3): "Count Higher-Placed Teams Rated Much Lower" · topics: binary-indexed-tree, sorting · patterns: fenwick-tree, coordinate-compression, count-pairs-with-gap
+- sweet-shop-counters-fastest-free (S8, L2): "Simulate One Queue Served by Several Counters" · topics: heap, simulation · patterns: two-heaps, event-simulation
+- split-app-folders-two-phones (S8, L2): "Move One Folder to Balance Two Phones" · topics: trees, dynamic-programming · patterns: subtree-sums, parent-array
+- phone-startup-services-boot-time (S8, L2): "Boot Time of Services with Dependencies" · topics: graphs, topological-sort · patterns: topological-order, longest-path-dag, cycle-detection
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Spaced revision ka calendar (1–3–7–21 din) banana
 - Galti-diary se kamzor topics pehchaanna
@@ -3236,12 +3236,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-pattern-recognition, containers-overview
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- ration-tins-with-one-pouch (S7, L3): "Food tins and their pouches" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
-- best-one-way-outing-from-each-camp (S7, L3): "The best outing from every camp" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
-- guest-list-fix-in-blocks (S7, L3): "Fixing the printed guest row" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
-- choose-the-container (S3, L1): "Choose the container" · topics: deque, arrays · patterns: simulation, container-choice
-- three-key-ranking (S3, L1): "Puzzle hunt ranking" · topics: sorting, tuples · patterns: multi-key-sort
-- erase-while-walking (S3, L1): "Erase while walking" · topics: arrays, iterators · patterns: filter-in-place, two-pointers
+- ration-tins-with-one-pouch (S7, L3): "Bounded Knapsack with a Pouch Weight per Kind" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
+- best-one-way-outing-from-each-camp (S7, L3): "Best One-Way Path Score from Every Tree Node" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
+- guest-list-fix-in-blocks (S7, L3): "Edit Distance with Block Insert and Delete Costs" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
+- choose-the-container (S3, L1): "A Waiting Line with Both Ends and Lookup" · topics: deque, arrays · patterns: simulation, container-choice
+- three-key-ranking (S3, L1): "Rank Teams by Solved, Penalty and Name" · topics: sorting, tuples · patterns: multi-key-sort
+- erase-while-walking (S3, L1): "Erase Divisible Cards Then Double the Even Ones" · topics: arrays, iterators · patterns: filter-in-place, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - STL ↔ Collections ka nakshaa (vector/ArrayList, set/TreeSet, map/TreeMap, unordered_map/HashMap, PQ) yaad rakhna
 - Bina pointer wala C++ subset (vector, string, struct, references) se kaam chalana
@@ -3288,12 +3288,12 @@ rating band (the problems' "rating" field): 800-1400 (spread evenly; the lower l
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): stress-testing, fast-io-and-template, dp-pattern-recognition, local-setup-and-debugger
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
-- many-cases-template (S3, L2): "Gold threads in the garlands" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
-- command-lines-reader (S3, L2): "Lines of the tiffin log" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
-- big-table-output (S3, L1): "Farhan's wholesale price chart" · topics: implementation, math · patterns: table-output
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- many-cases-template (S3, L2): "Total Distance Between All Same-Value Pairs" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
+- command-lines-reader (S3, L2): "Process Customer Commands with Blank Lines" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
+- big-table-output (S3, L1): "Print a Large Multiplication Price Table" · topics: implementation, math · patterns: table-output
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Apna C++/Java contest template banaye (fast I/O, multi-test loop)
 - Multi-test input me reset ki galti se bache
@@ -3340,12 +3340,12 @@ rating band (the problems' "rating" field): 1000-1600 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): cf-800-archetypes, dp-pattern-recognition
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
-- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
-- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
-- ration-tins-with-one-pouch (S7, L3): "Food tins and their pouches" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
-- best-one-way-outing-from-each-camp (S7, L3): "The best outing from every camp" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
-- guest-list-fix-in-blocks (S7, L3): "Fixing the printed guest row" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
+- pattern-proof-tiles (S3, L1): "Count Tilings of a 2 by N Path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Count Triangles with No Angle Above 90 Degrees" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Rectangle Sides from Area and Perimeter" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- ration-tins-with-one-pouch (S7, L3): "Bounded Knapsack with a Pouch Weight per Kind" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
+- best-one-way-outing-from-each-camp (S7, L3): "Best One-Way Path Score from Every Tree Node" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
+- guest-list-fix-in-blocks (S7, L3): "Edit Distance with Block Insert and Delete Costs" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Brute force se chhote cases ka pattern nikale
 - Invariant aur monovariant dhoondhe
@@ -3393,12 +3393,12 @@ rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
-- many-cases-template (S3, L2): "Gold threads in the garlands" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
-- command-lines-reader (S3, L2): "Lines of the tiffin log" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
-- big-table-output (S3, L1): "Farhan's wholesale price chart" · topics: implementation, math · patterns: table-output
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- many-cases-template (S3, L2): "Total Distance Between All Same-Value Pairs" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
+- command-lines-reader (S3, L2): "Process Customer Commands with Blank Lines" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
+- big-table-output (S3, L1): "Print a Large Multiplication Price Table" · topics: implementation, math · patterns: table-output
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - WA par 10-point checklist (overflow, reset, edge, indexing...) se 5 minute me galti dhoondh sakta hai
 - TLE ki wajah (algorithm, I/O, constant) alag kar sakta hai
@@ -3444,12 +3444,12 @@ rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): stress-testing, debugging-under-time, trees-as-graphs-cp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Trees, graphs, permutations ke random generators bana sakta hai
 - Kai sahi jawab wale problems ke liye checker likh sakta hai
@@ -3493,12 +3493,12 @@ rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): cp-setup-and-templates, hash-sets-and-maps
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
-- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
-- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- anagram-window-count (S3, L2): "Find All Anagram Windows of a Word" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Find Two Disjoint Pairs with Equal Sum" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Count Subarrays with Sum Exactly K" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DataInputStream byte reader se 10^6 numbers tez padhna
 - Apne primitive collections (open-addressing long→int map, int heap) likhna
@@ -3547,12 +3547,12 @@ rating band (the problems' "rating" field): 1000-1600 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): observations-and-invariants, debugging-under-time
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
-- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
-- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
-- ration-tins-with-one-pouch (S7, L3): "Food tins and their pouches" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
-- best-one-way-outing-from-each-camp (S7, L3): "The best outing from every camp" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
-- guest-list-fix-in-blocks (S7, L3): "Fixing the printed guest row" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
+- pattern-proof-tiles (S3, L1): "Count Tilings of a 2 by N Path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Count Triangles with No Angle Above 90 Degrees" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Rectangle Sides from Area and Perimeter" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- ration-tins-with-one-pouch (S7, L3): "Bounded Knapsack with a Pouch Weight per Kind" · topics: dynamic-programming, queues · patterns: bounded-knapsack, monotonic-queue
+- best-one-way-outing-from-each-camp (S7, L3): "Best One-Way Path Score from Every Tree Node" · topics: dynamic-programming, trees · patterns: rerooting, two-pass-tree-dp
+- guest-list-fix-in-blocks (S7, L3): "Edit Distance with Block Insert and Delete Costs" · topics: dynamic-programming, strings · patterns: edit-distance, affine-gap-states
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Div 2 A 10 minute, B 20 minute, C 40 minute me AC karne ka abhyaas kar chuka hai
 - Template aur aadat se implementation tez kar sakta hai
@@ -3597,12 +3597,12 @@ rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): overflow-and-big-numbers, modular-arithmetic-and-fast-power, cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Java BigInteger/BigDecimal ka use
 - C++ __int128 aur uska print
@@ -3647,12 +3647,12 @@ rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): modular-arithmetic-and-fast-power, cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Fermat se modular inverse nikal sakta hai (prime mod)
 - Factorials aur inverse factorials precompute karke nCr O(1) me de sakta hai
@@ -3699,12 +3699,12 @@ rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): modular-inverse-and-ncr, big-integers-and-precision
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Jod aur guna ke niyam se ginti kar sakta hai
 - Stars and bars se distribution gin sakta hai
@@ -3751,12 +3751,12 @@ rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): number-theory-basics, cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
-- three-divisor-numbers (S2, L1): "Numbers with three divisors" · topics: functions, math, primes, divisors · patterns: helper-function, reduce-to-primes, square-root-bound
-- trailing-zeros-factorial (S2, L1): "Zeros at the end of a factorial" · topics: functions, math, factorial · patterns: helper-function, count-prime-factors
-- lcm-one-to-n (S2, L1): "Festival lights blink together" · topics: functions, math, gcd-lcm · patterns: helper-function, running-lcm
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- three-divisor-numbers (S2, L1): "Count Numbers up to N with Exactly Three Divisors" · topics: functions, math, primes, divisors · patterns: helper-function, reduce-to-primes, square-root-bound
+- trailing-zeros-factorial (S2, L1): "Trailing Zeros of N Factorial" · topics: functions, math, factorial · patterns: helper-function, count-prime-factors
+- lcm-one-to-n (S2, L1): "LCM of All Numbers from 1 to N" · topics: functions, math, gcd-lcm · patterns: helper-function, running-lcm
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Smallest prime factor sieve se har number O(log n) me factorize kar sakta hai
 - Linear sieve likh kar uska O(n) samjha sakta hai
@@ -3804,12 +3804,12 @@ rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): greedy-with-sorting-and-heap, observations-and-invariants
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- fest-props-k-cards (S5, L3): "Fest props with k discount cards" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, two-keys-sort-and-heap, exchange-argument, greedy-counterexample
-- onion-mandi-daily-caps (S5, L3): "Onion trading with daily caps" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
-- gali-slabs-rising-cheapest (S5, L3): "Rising slabs in the gali" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
-- museum-solo-guard-duty (S5, L3): "Solo duty at the museum" · topics: intervals, sorting · patterns: sweep-line
-- highway-closure-register (S5, L3): "The highway closure register" · topics: intervals, sorting, binary-search · patterns: ordered-map, insert-interval, merge-intervals
-- night-market-stalls-open-count (S5, L2): "Open stalls on the food street" · topics: intervals, sorting, binary-search · patterns: sweep-line, difference-array
+- fest-props-k-cards (S5, L3): "Buy the Most Items with K Discount Coupons" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, two-keys-sort-and-heap, exchange-argument, greedy-counterexample
+- onion-mandi-daily-caps (S5, L3): "Maximum Profit Trading with a Daily Limit" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- gali-slabs-rising-cheapest (S5, L3): "Cheapest Way to Make an Array Non-Decreasing" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- museum-solo-guard-duty (S5, L3): "Time When Exactly One Guard Is on Duty" · topics: intervals, sorting · patterns: sweep-line
+- highway-closure-register (S5, L3): "Close and Open Road Intervals with Point Queries" · topics: intervals, sorting, binary-search · patterns: ordered-map, insert-interval, merge-intervals
+- night-market-stalls-open-count (S5, L2): "Count Open Stalls at Each Query Time" · topics: intervals, sorting, binary-search · patterns: sweep-line, difference-array
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Exchange argument se greedy ka proof likh sakta hai
 - Deadlines/scheduling ke sawaal sort + heap se hal kar sakta hai
@@ -3855,12 +3855,12 @@ rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-basics, observations-and-invariants
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
-- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
-- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
-- laundry-order-least-waiting (S4, L3): "The dhobi's least-waiting order" · topics: greedy, sorting · patterns: sort-by-ratio, adjacent-exchange-argument, cross-multiplication, custom-comparator
-- token-power-game (S4, L2): "Energy cards at the mela stall" · topics: greedy, sorting, two-pointers · patterns: sort-then-greedy, buy-cheapest-sell-dearest, exchange-argument
-- distinct-count-sweets-box (S4, L2): "No two sweets in equal number" · topics: greedy, sorting · patterns: sort-then-greedy, exchange-argument, stays-ahead
+- diverse-gcd-grid (S4, L2): "Grid Whose Row and Column GCDs Are All Different" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Split Into Exactly K Blocks With Odd Sums" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Permutation With Exactly K Different Gaps" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- laundry-order-least-waiting (S4, L3): "Order Jobs to Minimise Total Weighted Waiting" · topics: greedy, sorting · patterns: sort-by-ratio, adjacent-exchange-argument, cross-multiplication, custom-comparator
+- token-power-game (S4, L2): "Most Points from Energy Cards Used Both Ways" · topics: greedy, sorting, two-pointers · patterns: sort-then-greedy, buy-cheapest-sell-dearest, exchange-argument
+- distinct-count-sweets-box (S4, L2): "Fewest Removals to Make All Counts Different" · topics: greedy, sorting · patterns: sort-then-greedy, exchange-argument, stays-ahead
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Operations ke dauran kya nahi badalta (invariant) dhoondh sakta hai
 - Ulta (answer se input ki taraf) soch sakta hai
@@ -3906,12 +3906,12 @@ rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): bitmask-subsets-and-xor-tricks, observations-and-invariants
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Har bit ko alag dekh kar (per-bit contribution) jawab jod sakta hai
 - Prefix XOR se subarray XOR ke sawaal hal kar sakta hai
@@ -3958,12 +3958,12 @@ rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): trie-basics, bitmask-subsets-and-xor-tricks
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- bus-crews-driver-two-conductors (S6, L3): "Crews of one driver and two conductors" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
-- village-name-one-smudged-letter (S6, L2): "Which villages fit a smudged postcard?" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
-- office-title-longest-rank-ladder (S6, L2): "The longest ladder of office titles" · topics: trie, strings · patterns: trie, marks-on-path
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- bus-crews-driver-two-conductors (S6, L3): "Maximum Shared-Prefix Score of One-and-Two Teams" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
+- village-name-one-smudged-letter (S6, L2): "Count Names Matching a Prefix with One Wrong Letter" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
+- office-title-longest-rank-ladder (S6, L2): "Longest Chain of Words Where Each Is a Prefix" · topics: trie, strings · patterns: trie, marks-on-path
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Numbers ko bits ke trie me daale
 - Max XOR jodi O(n · 30) me nikale
@@ -4009,12 +4009,12 @@ rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): observations-and-invariants, graph-representation
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
-- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
-- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
-- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- pattern-proof-tiles (S3, L1): "Count Tilings of a 2 by N Path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Count Triangles with No Angle Above 90 Degrees" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Rectangle Sides from Area and Perimeter" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Permutation ko cycles me tod sakta hai
 - Minimum swaps to sort cycles se nikal sakta hai
@@ -4062,12 +4062,12 @@ rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): prefix-2d-and-difference-arrays, ordered-sets-and-maps, cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- paint-then-rectangle-sums (S4, L2): "Gulal on the school wall" · topics: difference-arrays, prefix-sums, matrices · patterns: 2d-difference-array, 2d-prefix-sums, range-update-then-range-query
-- arithmetic-progression-add (S4, L2): "Laddoo rounds in the stadium row" · topics: difference-arrays, prefix-sums, arrays · patterns: range-update, second-order-difference
-- remove-one-booking-max-free (S4, L2): "One booking must go at the panchayat hall" · topics: difference-arrays, prefix-sums, arrays · patterns: coverage-count, remove-one-interval, difference-then-prefix
-- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
-- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
-- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- paint-then-rectangle-sums (S4, L2): "Rectangle Additions then Rectangle Sum Queries" · topics: difference-arrays, prefix-sums, matrices · patterns: 2d-difference-array, 2d-prefix-sums, range-update-then-range-query
+- arithmetic-progression-add (S4, L2): "Range Updates Adding an Increasing Sequence" · topics: difference-arrays, prefix-sums, arrays · patterns: range-update, second-order-difference
+- remove-one-booking-max-free (S4, L2): "Cancel One Interval, Keep the Most Days Covered" · topics: difference-arrays, prefix-sums, arrays · patterns: coverage-count, remove-one-interval, difference-then-prefix
+- k-nearest-after-updates (S3, L2): "K Nearest Values in a Changing Set" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "Busy Blocks and Seconds After Each Booking" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "Give Each Family the Costliest Room That Works" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Events sort karke sweep karna
 - Badi values ko chhote index me compress karna
@@ -4113,12 +4113,12 @@ rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): binary-search-on-answer, cp-setup-and-templates, big-integers-and-precision
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
-- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
-- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
-- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
-- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
-- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- p-pairs-closest-heights (S4, L3): "Form P Pairs to Minimise the Largest Difference" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Longest Time K Torches Can Run on Swappable Batteries" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "Last Deletion After Which a Subsequence Survives" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- hilltop-in-terrain-grid (S4, L3): "Trace a Peak Search on Columns of a Grid" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "Kth Smallest From Prefixes of Three Sorted Lists" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Median of Ranges From Two Sorted Arrays" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Fixed iterations (100) se real binary search kare
 - Precision aur output format (1e-6) sambhale
@@ -4164,12 +4164,12 @@ rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): subsets-and-subsequences, binary-search-boundaries, cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
-- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
-- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
-- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
-- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
-- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- no-adjacent-stalls (S5, L2): "Count Non-Adjacent Subsets with Sum at Least S" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "K-th Subset in Dictionary Order" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Split into Two Equal-Size Teams Fairly" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- hilltop-in-terrain-grid (S4, L3): "Trace a Peak Search on Columns of a Grid" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "Kth Smallest From Prefixes of Three Sorted Lists" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Median of Ranges From Two Sorted Arrays" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 2^n ko do 2^(n/2) me tod sakta hai
 - Do halves ke results sort + binary search/two pointers se jod sakta hai
@@ -4213,12 +4213,12 @@ rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): binary-search-boundaries, cp-setup-and-templates
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
-- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
-- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
-- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
-- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
-- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
+- hilltop-in-terrain-grid (S4, L3): "Trace a Peak Search on Columns of a Grid" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "Kth Smallest From Prefixes of Three Sorted Lists" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Median of Ranges From Two Sorted Arrays" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- k-closest-stalls (S4, L2): "K Closest Positions to a Point" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Search a Grid Sorted Row by Row" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Search in a Rotated Sorted Array" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Interactive protocol (query bhejo, jawab padho) samajh kar sahi flush ke saath likh sakta hai
 - Query budget (jaise ≤ 30) se algorithm (binary search) chun sakta hai
@@ -4264,12 +4264,12 @@ rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-1d, observations-and-invariants
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- pipe-joining-longer-cost (S7, L2): "Join the field pipes into one" · topics: dynamic-programming, recursion · patterns: interval-dp, merge-cost
-- garba-steps-chain-bonus (S7, L2): "Two dancers and the flow bonus" · topics: dynamic-programming, strings · patterns: longest-common-subsequence, ends-with-state
-- spice-shelf-swap-fix (S7, L2): "Fix the spice shelf by adding, removing and swapping" · topics: dynamic-programming, strings · patterns: edit-distance, adjacent-swap
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- pipe-joining-longer-cost (S7, L2): "Merge Neighbouring Pipes with the Longer One's Cost" · topics: dynamic-programming, recursion · patterns: interval-dp, merge-cost
+- garba-steps-chain-bonus (S7, L2): "Common Subsequence Score with a Streak Bonus" · topics: dynamic-programming, strings · patterns: longest-common-subsequence, ends-with-state
+- spice-shelf-swap-fix (S7, L2): "Edit Distance with Adjacent Swaps and Own Costs" · topics: dynamic-programming, strings · patterns: edit-distance, adjacent-swap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Winning/losing positions ki table banana
 - Symmetry aur mirror strategy pehchaanna
@@ -4316,12 +4316,12 @@ rating band (the problems' "rating" field): 1500-1800 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): div2-abc-speed, upsolving-and-practice-log
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
-- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
-- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- upsolve-time-budget (S4, L2): "Most Problems Solvable Within a Time Budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "First Contest After Which the Rating Stayed at Target" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most Frequent Category in a Range of the Log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Hafte ka plan (2 virtual + upsolve + 1 topic) bana kar chala sakta hai
 - Contest performance ka analysis (samay kahan gaya) kar sakta hai
@@ -4366,12 +4366,12 @@ rating buckets (rating: problems): 1500: 10 · 1600: 12 · 1700: 9 · 1800: 4 (s
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): stress-testing-advanced-and-templates, constant-factor-and-java-performance, combinatorics-basics, sieve-and-factorization-advanced, greedy-proofs-exchange-argument, constructive-algorithms-2, bitwise-problem-patterns, binary-trie-xor, permutations-and-cycles, sweep-line-and-coordinate-compression, binary-search-on-reals-and-ternary, meet-in-the-middle, interactive-problems-intro, games-basics, virtual-contests-and-rating-plan
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1500-1700 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -4421,12 +4421,12 @@ rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): cp-setup-and-templates, bit-manipulation-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Sparse table O(n log n) me bana kar range min/max O(1) me de sakta hai
 - Idempotent (min, max, gcd) aur non-idempotent (sum) operations ka farq bata sakta hai
@@ -4473,12 +4473,12 @@ rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): prefix-sums, bit-manipulation-basics, constraints-to-algorithm
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Point update + prefix sum O(log n) me BIT se kar sakta hai
 - Range update + point query aur range update + range query kar sakta hai
@@ -4525,12 +4525,12 @@ rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): fenwick-tree, recursion-tree-and-leap-of-faith
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Recursive segment tree build/update/query likh sakta hai
 - Kisi bhi associative operation ke liye node merge likh sakta hai (max subarray sum node bhi)
@@ -4576,12 +4576,12 @@ rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): segment-tree-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Range add + range sum lazy ke saath likh sakta hai
 - Range assign + range add jaise do lazy tags ka kram sahi rakh sakta hai
@@ -4628,12 +4628,12 @@ rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): fenwick-tree, sweep-line-and-coordinate-compression
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Queries ko apne kram me sort karke offline jawab de (sweep + Fenwick)
 - 'Range me distinct' jaise sawaal last-occurrence trick se kare
@@ -4681,12 +4681,12 @@ rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): tree-paths-and-lca, trees-as-graphs-cp, sparse-table-and-rmq
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Binary lifting table se k-th ancestor nikal sakta hai
 - LCA O(log n) me aur path length nikal sakta hai
@@ -4733,12 +4733,12 @@ rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): permutations-and-cycles, lca-and-binary-lifting
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Functional graph me cycles aur tails (rho shape) pehchaanna
 - Har node ki cycle tak doori aur cycle length nikaalna
@@ -4783,12 +4783,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): minimum-spanning-tree, lca-and-binary-lifting, binary-trie-xor
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- worst-road-count-on-tanker-route (S6, L3): "The dearest roads on a tanker's route" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
-- smallest-cost-spread-road-plan (S6, L3): "A road plan with the most even costs" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
-- cheapest-plan-after-every-survey (S6, L2): "The cheapest plan after every survey report" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
-- when-towers-lose-control-room (S6, L3): "When did each tower go silent?" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
-- fest-teams-from-rumours (S6, L3): "Red team or blue team?" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
-- students-switching-project-groups (S6, L3): "One student walks out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
+- worst-road-count-on-tanker-route (S6, L3): "Costliest Road on a Tree Path and Its Count" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
+- smallest-cost-spread-road-plan (S6, L3): "Connect Villages with the Smallest Cost Spread" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
+- cheapest-plan-after-every-survey (S6, L2): "Cheapest Village Network After Each New Road" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
+- when-towers-lose-control-room (S6, L3): "When Each Node Loses Its Path to the Root" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
+- fest-teams-from-rumours (S6, L3): "Same or Different Teams from Online Rumours" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
+- students-switching-project-groups (S6, L3): "Merge Groups and Move Single Members Out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - MST ke path par max edge binary lifting se nikaalna
 - Second-best MST banana
@@ -4835,12 +4835,12 @@ rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): lca-and-binary-lifting, fenwick-tree
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - tin/tout se subtree ko ek range me badal sakta hai
 - Subtree update/query BIT ya segment tree se kar sakta hai
@@ -4885,12 +4885,12 @@ rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): trees-as-graphs-cp, cycles-and-bipartite
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DFS tree me tin aur low nikaal kar bridges dhoondhna
 - Articulation points (cut vertices) ki shart samajh kar nikaalna
@@ -4936,12 +4936,12 @@ rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): topological-sort, bridges-and-articulation-points
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kosaraju (do DFS) se strongly connected components nikaalna
 - Tarjan (low-link) se SCC ek DFS me nikaalna
@@ -4986,12 +4986,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): bfs-shortest-paths-and-states, dijkstra
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- roll-the-treasure-box-lid-up (S6, L3): "Roll the treasure box without spilling" · topics: graphs, bfs, simulation · patterns: state-graph-bfs, orientation-state
-- ferry-companies-two-friends-meet (S6, L3): "Two friends and the ferry companies" · topics: graphs, bfs · patterns: virtual-nodes, two-source-bfs
-- treasure-walk-far-from-the-guards (S6, L3): "Stay far from the guards, but be quick" · topics: graphs, bfs, binary-search · patterns: multi-source-bfs, binary-search-on-answer
-- keep-shortest-roads-cheapest-upkeep (S6, L3): "Which roads should stay open?" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
-- smallest-toll-cap-within-deadline (S6, L3): "The smallest pass that still arrives on time" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
-- full-tank-only-truck-fuel (S6, L3): "Full tank or nothing" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
+- roll-the-treasure-box-lid-up (S6, L3): "Fewest Cube Rolls Keeping the Lid Off the Floor" · topics: graphs, bfs, simulation · patterns: state-graph-bfs, orientation-state
+- ferry-companies-two-friends-meet (S6, L3): "Meeting Island for Two Friends by Ferry Company" · topics: graphs, bfs · patterns: virtual-nodes, two-source-bfs
+- treasure-walk-far-from-the-guards (S6, L3): "Safest Grid Walk Within a Step Limit" · topics: graphs, bfs, binary-search · patterns: multi-source-bfs, binary-search-on-answer
+- keep-shortest-roads-cheapest-upkeep (S6, L3): "Cheapest Roads That Keep All Shortest Distances" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
+- smallest-toll-cap-within-deadline (S6, L3): "Smallest Toll Limit That Meets a Deadline" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
+- full-tank-only-truck-fuel (S6, L3): "Cheapest Trip When Pumps Only Fill the Tank Full" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - State badha kar (node, k coupons) Dijkstra chala sakta hai
 - Virtual nodes se bahut saare edges kam kar sakta hai
@@ -5038,12 +5038,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-on-trees-intro, trees-as-graphs-cp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pottery-channels-one-free-reversal (S7, L3): "Where the potters should mix the clay" · topics: trees, dynamic-programming · patterns: rerooting, subtree-dp
-- theatre-aisle-guards-marked-spots (S7, L3): "Guards for the theatre aisles" · topics: trees, dynamic-programming · patterns: tree-dp, dominating-set, state-per-node
-- single-summit-trek-most-camps (S7, L3): "The longest trek with one summit" · topics: trees, dynamic-programming · patterns: tree-dp, diameter, state-per-node
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- pottery-channels-one-free-reversal (S7, L3): "Best Tree Root to Reverse Edges with One Free" · topics: trees, dynamic-programming · patterns: rerooting, subtree-dp
+- theatre-aisle-guards-marked-spots (S7, L3): "Cheapest Guards to Watch Marked Tree Nodes" · topics: trees, dynamic-programming · patterns: tree-dp, dominating-set, state-per-node
+- single-summit-trek-most-camps (S7, L3): "Longest Tree Path That Rises Then Falls" · topics: trees, dynamic-programming · patterns: tree-dp, diameter, state-per-node
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Subtree DP (dp[v] bachchon se) likh sakta hai
 - Independent set, matching jaise 'lo ya na lo' tree DP kar sakta hai
@@ -5091,12 +5091,12 @@ rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-lis, monotonic-deque, prefix-sums
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- longest-shelf-of-pots-with-least-glaze (S7, L3): "The longest pot display for the least glaze" · topics: dynamic-programming, fenwick-tree, binary-search · patterns: longest-increasing-subsequence, fenwick-max-pair, two-key-dp
-- raise-the-railing-keeping-fixed-posts (S7, L3): "Recut the bridge railing around fixed posts" · topics: dynamic-programming, binary-search, arrays · patterns: longest-non-decreasing-subsequence, value-minus-index, forced-elements
-- campsite-hops-within-a-gain-range (S7, L3): "Night halts with a fair climb" · topics: dynamic-programming, segment-tree, binary-search · patterns: longest-increasing-subsequence, range-max-over-values, coordinate-compression
-- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
-- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
-- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- longest-shelf-of-pots-with-least-glaze (S7, L3): "Longest Increasing Subsequence with the Least Total Cost" · topics: dynamic-programming, fenwick-tree, binary-search · patterns: longest-increasing-subsequence, fenwick-max-pair, two-key-dp
+- raise-the-railing-keeping-fixed-posts (S7, L3): "Fewest Changes to Make an Array Rise by g" · topics: dynamic-programming, binary-search, arrays · patterns: longest-non-decreasing-subsequence, value-minus-index, forced-elements
+- campsite-hops-within-a-gain-range (S7, L3): "Longest Subsequence with Steps in a Given Range" · topics: dynamic-programming, segment-tree, binary-search · patterns: longest-increasing-subsequence, range-max-over-values, coordinate-compression
+- flattest-fest-stage-plot (S5, L3): "Smallest Max Minus Min in a Fixed Rectangle" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best Path of Picks with Gap at Most K" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest Subarray with Sum at Least K" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Range-sum transition prefix se O(1) kare
 - Window max se `dp[i] = max(dp[j]) + c` tez kare
@@ -5144,12 +5144,12 @@ rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-bitmask-intro, bitwise-problem-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- wedding-cards-two-cousins (S7, L3): "Two cousins deliver the wedding cards" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
-- exam-days-hall-rent-longest (S7, L3): "Pay the least hall rent for the exams" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
-- fishing-boats-in-queue-crates (S7, L3): "How far down the boat queue?" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
-- farm-machines-and-their-attachments (S7, L3): "Machines and their attachments" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
-- mela-profit-if-one-vendor-leaves (S7, L3): "The mela plan when one vendor leaves" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
-- two-suitcases-for-the-trip-home (S7, L2): "Two suitcases for the trip home" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
+- wedding-cards-two-cousins (S7, L3): "Split Houses Between Two Riders to Finish Early" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
+- exam-days-hall-rent-longest (S7, L3): "Schedule Clashing Exams with the Least Hall Rent" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
+- fishing-boats-in-queue-crates (S7, L3): "Fewest Queued Boats Needed to Carry All Crates" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
+- farm-machines-and-their-attachments (S7, L3): "Knapsack Where Add-ons Need Their Main Item" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
+- mela-profit-if-one-vendor-leaves (S7, L3): "Knapsack Answer with Each Item Removed in Turn" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
+- two-suitcases-for-the-trip-home (S7, L2): "Knapsack with Two Bags" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Subset ko mask bana kar dp[mask] likh sakta hai
 - TSP jaisa dp[mask][last] O(2^n · n²) me kar sakta hai
@@ -5195,12 +5195,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-subset-sum, bitmask-dp, graph-representation
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- three-mela-handcarts-fairest-loads (S7, L3): "Three handcarts for the mela" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
-- farm-pump-skip-neighbour-fields (S7, L2): "Water the fields without flooding the bund" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
-- laddoo-boxes-fewest-packets-leftover (S7, L2): "Laddoos left over after filling boxes" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- three-mela-handcarts-fairest-loads (S7, L3): "Split Weights into Three Groups as Evenly as Possible" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
+- farm-pump-skip-neighbour-fields (S7, L2): "Largest Sum at Most t Without Adjacent Elements" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
+- laddoo-boxes-fewest-packets-leftover (S7, L2): "Fewest Packets That Leave Remainder r" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - n³/64 ka hisaab laga kar bataana ki bitset kab bachayega
 - Subset sum / knapsack bitset shift-OR se karna
@@ -5247,12 +5247,12 @@ rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-counting-and-dags
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs that no longest chain can skip" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
-- binding-volumes-never-thinner (S7, L3): "Volumes that never get thinner" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
-- bridge-walk-no-two-steep-legs (S7, L3): "Shortest walk without two steep legs together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
-- two-processions-separate-roads (S7, L3): "Two processions on separate routes" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
-- pantry-aisles-short-walk (S7, L3): "Picking jars from the kitchen aisles" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
-- two-pickers-on-one-tape (S7, L2): "Two pickers who must keep their distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
+- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs That Lie on Every Longest Chain" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
+- binding-volumes-never-thinner (S7, L3): "Count Splits into Blocks with Non-Decreasing Sums" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
+- bridge-walk-no-two-steep-legs (S7, L3): "Shortest Routes Without Two Steep Legs Together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
+- two-processions-separate-roads (S7, L3): "Two Non-Overlapping Grid Paths with Maximum Total" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
+- pantry-aisles-short-walk (S7, L3): "Maximum Path Sum with Limited Vertical Moves" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
+- two-pickers-on-one-tape (S7, L2): "Two Grid Walkers Who Must Keep Their Distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - [L, R] me shart wale numbers f(R) - f(L-1) se gin sakta hai
 - tight aur started (leading zero) flags ke saath state bana sakta hai
@@ -5297,12 +5297,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-optimizations-intro, segment-tree-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- longest-shelf-of-pots-with-least-glaze (S7, L3): "The longest pot display for the least glaze" · topics: dynamic-programming, fenwick-tree, binary-search · patterns: longest-increasing-subsequence, fenwick-max-pair, two-key-dp
-- raise-the-railing-keeping-fixed-posts (S7, L3): "Recut the bridge railing around fixed posts" · topics: dynamic-programming, binary-search, arrays · patterns: longest-non-decreasing-subsequence, value-minus-index, forced-elements
-- campsite-hops-within-a-gain-range (S7, L3): "Night halts with a fair climb" · topics: dynamic-programming, segment-tree, binary-search · patterns: longest-increasing-subsequence, range-max-over-values, coordinate-compression
-- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
-- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
-- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- longest-shelf-of-pots-with-least-glaze (S7, L3): "Longest Increasing Subsequence with the Least Total Cost" · topics: dynamic-programming, fenwick-tree, binary-search · patterns: longest-increasing-subsequence, fenwick-max-pair, two-key-dp
+- raise-the-railing-keeping-fixed-posts (S7, L3): "Fewest Changes to Make an Array Rise by g" · topics: dynamic-programming, binary-search, arrays · patterns: longest-non-decreasing-subsequence, value-minus-index, forced-elements
+- campsite-hops-within-a-gain-range (S7, L3): "Longest Subsequence with Steps in a Given Range" · topics: dynamic-programming, segment-tree, binary-search · patterns: longest-increasing-subsequence, range-max-over-values, coordinate-compression
+- flattest-fest-stage-plot (S5, L3): "Smallest Max Minus Min in a Fixed Rectangle" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best Path of Picks with Gap at Most K" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest Subarray with Sum at Least K" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DP transition ko prefix sums se O(1) kar sakta hai
 - dp[i] = min over range ko segment tree/BIT se O(log n) kar sakta hai
@@ -5347,12 +5347,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): combinatorics-basics, dp-counting-and-dags
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs that no longest chain can skip" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
-- binding-volumes-never-thinner (S7, L3): "Volumes that never get thinner" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
-- bridge-walk-no-two-steep-legs (S7, L3): "Shortest walk without two steep legs together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
-- two-processions-separate-roads (S7, L3): "Two processions on separate routes" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
-- pantry-aisles-short-walk (S7, L3): "Picking jars from the kitchen aisles" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
-- two-pickers-on-one-tape (S7, L2): "Two pickers who must keep their distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
+- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs That Lie on Every Longest Chain" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
+- binding-volumes-never-thinner (S7, L3): "Count Splits into Blocks with Non-Decreasing Sums" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
+- bridge-walk-no-two-steep-legs (S7, L3): "Shortest Routes Without Two Steep Legs Together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
+- two-processions-separate-roads (S7, L3): "Two Non-Overlapping Grid Paths with Maximum Total" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state, anti-diagonal-states
+- pantry-aisles-short-walk (S7, L3): "Maximum Path Sum with Limited Vertical Moves" · topics: dynamic-programming, sliding-window · patterns: grid-dp, monotonic-deque, prefix-sums
+- two-pickers-on-one-tape (S7, L2): "Two Grid Walkers Who Must Keep Their Distance" · topics: dynamic-programming, matrices · patterns: grid-dp, two-walkers-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Linearity of expectation se mushkil EV aasaan kar sakta hai
 - Probability ko p · q^(-1) mod M roop me de sakta hai
@@ -5401,12 +5401,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): hashing-pitfalls, modular-arithmetic-and-fast-power
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Polynomial rolling hash se substring compare O(1) me kar sakta hai
 - Double hash ya mod 2^61-1 se collision ka khatra kam kar sakta hai
@@ -5453,12 +5453,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): string-hashing
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Prefix function O(n) me bana kar pattern matching kar sakta hai
 - Z-function bana kar matches aur periods nikal sakta hai
@@ -5505,12 +5505,12 @@ rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower 
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): kmp-and-z-function
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Manacher se har center ka palindrome radius O(n) me nikal sakta hai
 - Odd/even palindromes ko ek saath (separator trick) sambhal sakta hai
@@ -5557,12 +5557,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): sieve-and-factorization-advanced, modular-inverse-and-ncr, big-integers-and-precision
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - ax + by = g ka hal extended Euclid se nikaalna
 - Linear Diophantine ke saare hal aur range me hal ginna
@@ -5607,12 +5607,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): extended-euclid-and-crt
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - phi ko formula se aur sieve se nikaalna
 - Euler's theorem se a^b mod m me b chhota karna
@@ -5657,12 +5657,12 @@ rating band (the problems' "rating" field): 1900-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): extended-euclid-and-crt, modular-inverse-and-ncr
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Legendre se n! me p ka exponent nikaalna
 - Kummer se nCr me p ki power (carries) batana
@@ -5707,12 +5707,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): combinatorics-basics, bitmask-subsets-and-xor-tricks
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Inclusion-exclusion se 'kam se kam ek' / 'koi nahi' wale count nikal sakta hai
 - Bitmask se inclusion-exclusion chala sakta hai (kisi se bhi divisible)
@@ -5759,12 +5759,12 @@ rating band (the problems' "rating" field): 1600-2100 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): games-basics, bitwise-problem-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Winning/losing positions DP se nikal sakta hai
 - Nim ka XOR niyam aur uska proof samjha sakta hai
@@ -5812,12 +5812,12 @@ rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): modular-arithmetic-and-fast-power, dp-1d
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Linear recurrence ko matrix roop me likh sakta hai
 - Matrix power O(k³ log n) me nikal sakta hai
@@ -5863,12 +5863,12 @@ rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): overflow-and-big-numbers, sorting-with-comparators, cp-setup-and-templates, big-integers-and-precision
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
-- exact-ratio-standings (S3, L2): "Win ratio table" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
-- weighted-job-order (S3, L2): "Tailor's order book" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
-- word-frequency-rank (S3, L1): "Most used words" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- exact-ratio-standings (S3, L2): "Rank Clubs by Exact Win Ratio" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
+- weighted-job-order (S3, L2): "Order Jobs to Minimise the Total Weighted Penalty" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
+- word-frequency-rank (S3, L1): "Rank Words by How Often They Appear" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Points aur vectors ke saath dot/cross product nikal sakta hai
 - Orientation (left/right turn) aur segment intersection check kar sakta hai
@@ -5919,12 +5919,12 @@ rating band (the problems' "rating" field): 1600-1900 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): greedy-proofs-exchange-argument, observations-and-invariants, ladder-1500-1700
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- fest-props-k-cards (S5, L3): "Fest props with k discount cards" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, two-keys-sort-and-heap, exchange-argument, greedy-counterexample
-- onion-mandi-daily-caps (S5, L3): "Onion trading with daily caps" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
-- gali-slabs-rising-cheapest (S5, L3): "Rising slabs in the gali" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
-- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
-- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
-- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- fest-props-k-cards (S5, L3): "Buy the Most Items with K Discount Coupons" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, two-keys-sort-and-heap, exchange-argument, greedy-counterexample
+- onion-mandi-daily-caps (S5, L3): "Maximum Profit Trading with a Daily Limit" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- gali-slabs-rising-cheapest (S5, L3): "Cheapest Way to Make an Array Non-Decreasing" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- pattern-proof-tiles (S3, L1): "Count Tilings of a 2 by N Path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Count Triangles with No Angle Above 90 Degrees" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Rectangle Sides from Area and Perimeter" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Sort karne ki sahi key dhoondhna aur exchange se saabit karna
 - Jawab ki shakal (upper/lower bound) pehle nikaal kar construction se mila dena
@@ -5971,12 +5971,12 @@ rating band (the problems' "rating" field): 1600-1900 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-algorithms-2, number-theory-basics, bitwise-problem-patterns
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
-- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
-- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
-- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- diverse-gcd-grid (S4, L2): "Grid Whose Row and Column GCDs Are All Different" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Split Into Exactly K Blocks With Odd Sums" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Permutation With Exactly K Different Gaps" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Parity, gcd aur divisibility ke observation se impossible case pehle pakadna
 - MEX aur permutation wali constructions banana
@@ -6022,12 +6022,12 @@ rating band (the problems' "rating" field): 1600-1900 (spread evenly; the lower 
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): binary-search-on-answer, two-pointers, fenwick-tree
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
-- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
-- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
-- three-shops-closest-prices (S4, L3): "Three cousins, three gift shops" · topics: two-pointers, arrays, sorting · patterns: pointers-over-several-sequences, advance-the-minimum
-- count-pairs-in-range-sum (S4, L3): "Two plots inside the loan band" · topics: two-pointers, sorting, arrays · patterns: opposite-end-pointers, count-at-most-minus-count-below
-- stall-pairs-far-apart (S4, L2): "Far-apart stall pairs at the mela" · topics: two-pointers, sorting, greedy · patterns: half-and-half-pointers, first-k-with-last-k, max-matching-on-a-line
+- p-pairs-closest-heights (S4, L3): "Form P Pairs to Minimise the Largest Difference" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Longest Time K Torches Can Run on Swappable Batteries" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "Last Deletion After Which a Subsequence Survives" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- three-shops-closest-prices (S4, L3): "Smallest Range Picking One from Three Sorted Lists" · topics: two-pointers, arrays, sorting · patterns: pointers-over-several-sequences, advance-the-minimum
+- count-pairs-in-range-sum (S4, L3): "Count Pairs with Sum Between L and R" · topics: two-pointers, sorting, arrays · patterns: opposite-end-pointers, count-at-most-minus-count-below
+- stall-pairs-far-apart (S4, L2): "Maximum Pairs That Are at Least D Apart" · topics: two-pointers, sorting, greedy · patterns: half-and-half-pointers, first-k-with-last-k, max-matching-on-a-line
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Binary search on answer ke check me greedy, DP ya graph lagana
 - Two pointers ko multiset/BIT ke saath chalana
@@ -6072,12 +6072,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): virtual-contests-and-rating-plan
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
-- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
-- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- upsolve-time-budget (S4, L2): "Most Problems Solvable Within a Time Budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "First Contest After Which the Rating Stayed at Target" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most Frequent Category in a Range of the Log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - ICPC ka format (3 ki team, ek computer, 5 ghante, penalty) samjha sakta hai
 - Online round se regional aur aage ka raasta bata sakta hai
@@ -6122,12 +6122,12 @@ rating band (the problems' "rating" field): 1600-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): icpc-format-and-rules
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
-- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
-- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- upsolve-time-budget (S4, L2): "Most Problems Solvable Within a Time Budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "First Contest After Which the Rating Stayed at Target" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most Frequent Category in a Range of the Log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Team me roles (reader, coder, thinker) aur unka badalna tay kar sakta hai
 - Pehle ghante me problems baant kar aasan wale jaldi AC karwa sakta hai
@@ -6175,12 +6175,12 @@ rating buckets (rating: problems): 1700: 8 (L2) · 1800: 14 · 1900: 14
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): ladder-1500-1700, segment-tree-lazy-propagation, offline-queries, functional-graphs, mst-advanced, euler-tour-and-subtree-queries, scc-and-condensation, shortest-path-tricks, tree-dp-and-rerooting, bitset-optimization, digit-dp, dp-with-data-structures, probability-and-expected-value, manacher-and-palindromes, euler-phi-and-exponent-towers, lucas-legendre-and-ncr-mod-composite, inclusion-exclusion-and-counting-2, game-theory, matrix-exponentiation, geometry-basics, greedy-and-observations-1800, constructive-and-math-adhoc-1800, binary-search-and-two-pointers-1800
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- worst-road-count-on-tanker-route (S6, L3): "The dearest roads on a tanker's route" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
-- smallest-cost-spread-road-plan (S6, L3): "A road plan with the most even costs" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
-- cheapest-plan-after-every-survey (S6, L2): "The cheapest plan after every survey report" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- worst-road-count-on-tanker-route (S6, L3): "Costliest Road on a Tree Path and Its Count" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
+- smallest-cost-spread-road-plan (S6, L3): "Connect Villages with the Smallest Cost Spread" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
+- cheapest-plan-after-every-survey (S6, L2): "Cheapest Village Network After Each New Road" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1700-1900 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -6230,12 +6230,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation, offline-queries
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Segment tree par descend karke 'pehla index jahan shart' O(log n) me nikaalna
 - Merge sort tree se 'range me x se chhote kitne' O(log² n) me dena
@@ -6282,12 +6282,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): merge-sort-tree-and-dynamic-segment-tree
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Path copying se har update par sirf log n naye nodes banana
 - root[i] versions ke saath purane version par query karna
@@ -6333,12 +6333,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation, ordered-sets-as-balanced-bst
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- retiring-room-nearest-wanted-number-queue (S6, L3): "The queue for the retiring rooms" · topics: ordered-set, heaps, simulation · patterns: ordered-set, min-heap, event-simulation
-- forest-guard-stretches-pieces-and-share (S6, L3): "Who guards which part of the forest path" · topics: ordered-map, intervals · patterns: interval-map, split-and-merge, amortised-erase
-- honey-bonus-total-of-top-third (S6, L2): "The honey bonus for the top third" · topics: ordered-set, running-sum · patterns: two-multisets, rebalance, running-sum
-- water-joints-largest-unbroken-branch (S6, L2): "The largest branch with no missing joint number" · topics: trees, binary-search-tree · patterns: postorder-summary, bst-validation
-- highway-shuttle-covers-most-villages (S6, L2): "Where should the short shuttle run?" · topics: trees, binary-search-tree, sliding-window · patterns: inorder-traversal, sliding-window
-- workshop-rack-one-wrong-stamp (S6, L2): "Which tool tag could be the wrong one?" · topics: trees, binary-search-tree · patterns: inorder-traversal, one-change-repair
+- retiring-room-nearest-wanted-number-queue (S6, L3): "Assign the Closest Free Room in Arrival Order" · topics: ordered-set, heaps, simulation · patterns: ordered-set, min-heap, event-simulation
+- forest-guard-stretches-pieces-and-share (S6, L3): "Count Pieces After Each Range Reassignment" · topics: ordered-map, intervals · patterns: interval-map, split-and-merge, amortised-erase
+- honey-bonus-total-of-top-third (S6, L2): "Running Sum of the Heaviest Third" · topics: ordered-set, running-sum · patterns: two-multisets, rebalance, running-sum
+- water-joints-largest-unbroken-branch (S6, L2): "Largest BST Subtree with Consecutive Values" · topics: trees, binary-search-tree · patterns: postorder-summary, bst-validation
+- highway-shuttle-covers-most-villages (S6, L2): "Most BST Values Within a Range of Width D" · topics: trees, binary-search-tree, sliding-window · patterns: inorder-traversal, sliding-window
+- workshop-rack-one-wrong-stamp (S6, L2): "Which Single Node Change Can Repair a BST" · topics: trees, binary-search-tree · patterns: inorder-traversal, one-change-repair
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Treap ka split/merge likh sakta hai
 - Implicit treap se array me insert, delete aur range reverse kar sakta hai
@@ -6384,12 +6384,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): offline-queries, constant-factor-and-java-performance, euler-tour-and-subtree-queries
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
-- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
-- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- anagram-window-count (S3, L2): "Find All Anagram Windows of a Word" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Find Two Disjoint Pairs with Equal Sum" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Count Subarrays with Sum Exactly K" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Array ko √n blocks me baant kar update/query kar sakta hai
 - Mo's algorithm se offline range queries O((n + q)√n) me kar sakta hai
@@ -6438,12 +6438,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): offline-queries, merge-sort-and-inversions
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- crossing-ropes-count (S5, L3): "Crossing ropes at the fair" · topics: sorting, divide-and-conquer, recursion · patterns: inversion-count, count-during-merge, merge-sort
-- merge-k-sorted-lists-small (S5, L2): "Godown lists in rounds" · topics: sorting, divide-and-conquer, recursion · patterns: merge-two-sorted, bottom-up-merge, merge-sort
-- stable-marksheet-sort (S5, L2): "Stable merit list" · topics: sorting, divide-and-conquer, recursion · patterns: merge-sort, merge-two-sorted, stable-sort
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- crossing-ropes-count (S5, L3): "Count Inversions After Each Swap" · topics: sorting, divide-and-conquer, recursion · patterns: inversion-count, count-during-merge, merge-sort
+- merge-k-sorted-lists-small (S5, L2): "Merge K Sorted Lists in Pairwise Rounds" · topics: sorting, divide-and-conquer, recursion · patterns: merge-two-sorted, bottom-up-merge, merge-sort
+- stable-marksheet-sort (S5, L2): "Stable Merit List by Total Marks" · topics: sorting, divide-and-conquer, recursion · patterns: merge-sort, merge-two-sorted, stable-sort
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 3D dominance counting CDQ + BIT se karna
 - Insert/query timeline ko offline aadha-aadha todna
@@ -6486,12 +6486,12 @@ rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): disjoint-set-union
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- when-towers-lose-control-room (S6, L3): "When did each tower go silent?" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
-- fest-teams-from-rumours (S6, L3): "Red team or blue team?" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
-- students-switching-project-groups (S6, L3): "One student walks out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- when-towers-lose-control-room (S6, L3): "When Each Node Loses Its Path to the Root" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
+- fest-teams-from-rumours (S6, L3): "Same or Different Teams from Online Rumours" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
+- students-switching-project-groups (S6, L3): "Merge Groups and Move Single Members Out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Weighted DSU (potential/difference) se relations maintain karna
 - Parity DSU se odd cycle (bipartiteness) pakadna
@@ -6536,12 +6536,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): weighted-and-parity-dsu, offline-queries
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- when-towers-lose-control-room (S6, L3): "When did each tower go silent?" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
-- fest-teams-from-rumours (S6, L3): "Red team or blue team?" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
-- students-switching-project-groups (S6, L3): "One student walks out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- when-towers-lose-control-room (S6, L3): "When Each Node Loses Its Path to the Root" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
+- fest-teams-from-rumours (S6, L3): "Same or Different Teams from Online Rumours" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
+- students-switching-project-groups (S6, L3): "Merge Groups and Move Single Members Out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Deletions ko ulta samay me additions bana kar DSU se hal karna
 - Rollback DSU (bina path compression, union by size) likhna
@@ -6584,12 +6584,12 @@ rating band (the problems' "rating" field): 1900-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): euler-tour-and-subtree-queries
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Chhote set ko bade me jod kar O(n log n) (ya log²) ka proof de sakta hai
 - Subtree me distinct rang jaise sawaal small-to-large se hal kar sakta hai
@@ -6636,12 +6636,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation, lca-and-binary-lifting
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Tree ko heavy paths me tod kar path ko O(log n) segments me badal sakta hai
 - Path update/query segment tree se kar sakta hai
@@ -6687,12 +6687,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): tree-dp-and-rerooting
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pottery-channels-one-free-reversal (S7, L3): "Where the potters should mix the clay" · topics: trees, dynamic-programming · patterns: rerooting, subtree-dp
-- theatre-aisle-guards-marked-spots (S7, L3): "Guards for the theatre aisles" · topics: trees, dynamic-programming · patterns: tree-dp, dominating-set, state-per-node
-- single-summit-trek-most-camps (S7, L3): "The longest trek with one summit" · topics: trees, dynamic-programming · patterns: tree-dp, diameter, state-per-node
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- pottery-channels-one-free-reversal (S7, L3): "Best Tree Root to Reverse Edges with One Free" · topics: trees, dynamic-programming · patterns: rerooting, subtree-dp
+- theatre-aisle-guards-marked-spots (S7, L3): "Cheapest Guards to Watch Marked Tree Nodes" · topics: trees, dynamic-programming · patterns: tree-dp, dominating-set, state-per-node
+- single-summit-trek-most-camps (S7, L3): "Longest Tree Path That Rises Then Falls" · topics: trees, dynamic-programming · patterns: tree-dp, diameter, state-per-node
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Centroid dhoondh kar tree ko recursively tod sakta hai
 - Saare paths ko 'centroid se guzarne wale' me baant kar gin sakta hai
@@ -6737,12 +6737,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): lca-and-binary-lifting, euler-tour-and-subtree-queries, string-hashing
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - tin se sort + LCA se virtual tree banana
 - Har query par O(k log k) me virtual tree par DP karna
@@ -6787,12 +6787,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-with-data-structures, geometry-basics, big-integers-and-precision
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
-- exact-ratio-standings (S3, L2): "Win ratio table" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
-- weighted-job-order (S3, L2): "Tailor's order book" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
-- word-frequency-rank (S3, L1): "Most used words" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- exact-ratio-standings (S3, L2): "Rank Clubs by Exact Win Ratio" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
+- weighted-job-order (S3, L2): "Order Jobs to Minimise the Total Weighted Penalty" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
+- word-frequency-rank (S3, L1): "Rank Words by How Often They Appear" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - dp[i] = min(m_j · x_i + c_j) ko lines ka sawaal bana sakta hai
 - Monotone slopes ke saath deque CHT likh sakta hai
@@ -6837,12 +6837,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-with-data-structures, dp-intervals
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- cricket-circle-merge-gap-cost (S7, L3): "Joining the fielding circle into one group" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
-- wedding-table-exact-ribbons (S7, L3): "Exactly k ribbons at the round table" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
-- boat-nets-current-spoil-least (S7, L3): "Hauling the nets before the fish are lost" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
-- travel-kth-longest-tour (S7, L3): "The k-th of the longest shared tours" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
-- border-beads-mirror-through-each (S7, L3): "The longest mirror pattern through each bead" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
-- festival-garland-count-shortest (S7, L2): "How many shortest garlands are there" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
+- cricket-circle-merge-gap-cost (S7, L3): "Merge Adjacent Groups in a Circle at Least Cost" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
+- wedding-table-exact-ribbons (S7, L3): "Best Exactly k Non-Crossing Pairs Around a Circle" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
+- boat-nets-current-spoil-least (S7, L3): "Visit All Points with Least Waiting Loss" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
+- travel-kth-longest-tour (S7, L3): "K-th Smallest Longest Common Subsequence" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
+- border-beads-mirror-through-each (S7, L3): "Longest Palindromic Subsequence Through Each Position" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
+- festival-garland-count-shortest (S7, L2): "Count the Shortest Common Supersequences" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - opt(i) monotone ho to D&C DP se O(k · n log n) karna
 - Cost prefix sums ya chalte pointers se O(1) laana
@@ -6886,12 +6886,12 @@ rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): divide-and-conquer-dp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- cricket-circle-merge-gap-cost (S7, L3): "Joining the fielding circle into one group" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
-- wedding-table-exact-ribbons (S7, L3): "Exactly k ribbons at the round table" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
-- boat-nets-current-spoil-least (S7, L3): "Hauling the nets before the fish are lost" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
-- travel-kth-longest-tour (S7, L3): "The k-th of the longest shared tours" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
-- border-beads-mirror-through-each (S7, L3): "The longest mirror pattern through each bead" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
-- festival-garland-count-shortest (S7, L2): "How many shortest garlands are there" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
+- cricket-circle-merge-gap-cost (S7, L3): "Merge Adjacent Groups in a Circle at Least Cost" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
+- wedding-table-exact-ribbons (S7, L3): "Best Exactly k Non-Crossing Pairs Around a Circle" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
+- boat-nets-current-spoil-least (S7, L3): "Visit All Points with Least Waiting Loss" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
+- travel-kth-longest-tour (S7, L3): "K-th Smallest Longest Common Subsequence" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
+- border-beads-mirror-through-each (S7, L3): "Longest Palindromic Subsequence Through Each Position" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
+- festival-garland-count-shortest (S7, L2): "Count the Shortest Common Supersequences" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Knuth optimization se interval DP O(n²) karna
 - Quadrangle inequality ko intuition se pehchaanna
@@ -6937,12 +6937,12 @@ rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): convex-hull-trick-and-li-chao, priority-queue-patterns, dp-with-data-structures
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
-- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
-- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
-- last-stone-heap (S3, L1): "The quarry crusher" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
-- merge-sorted-streams (S3, L1): "One ledger from many branches" · topics: heap, priority-queue, merging · patterns: k-way-merge
-- rotate-queue-k (S3, L1): "Night-watch roster turns" · topics: queue, deque, simulation · patterns: rotation-mod-size
+- repair-desk-urgent-first (S5, L3): "Preemptive Priority Scheduling on One Desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median of Every Window of K Days" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Trap Rain Water on a 2D Height Grid" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- last-stone-heap (S3, L1): "Weight Left After Smashing the Two Heaviest" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
+- merge-sorted-streams (S3, L1): "Merge Many Sorted Lists Into One" · topics: heap, priority-queue, merging · patterns: k-way-merge
+- rotate-queue-k (S3, L1): "Run Rotate, Remove and Add Commands on a Queue" · topics: queue, deque, simulation · patterns: rotation-mod-size
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Convex piecewise-linear function ko breakpoints se rakhna
 - Do heaps (left aur right breakpoints) se function maintain karna
@@ -6988,12 +6988,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bitmask-dp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- wedding-cards-two-cousins (S7, L3): "Two cousins deliver the wedding cards" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
-- exam-days-hall-rent-longest (S7, L3): "Pay the least hall rent for the exams" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
-- fishing-boats-in-queue-crates (S7, L3): "How far down the boat queue?" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
-- farm-machines-and-their-attachments (S7, L3): "Machines and their attachments" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
-- mela-profit-if-one-vendor-leaves (S7, L3): "The mela plan when one vendor leaves" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
-- two-suitcases-for-the-trip-home (S7, L2): "Two suitcases for the trip home" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
+- wedding-cards-two-cousins (S7, L3): "Split Houses Between Two Riders to Finish Early" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
+- exam-days-hall-rent-longest (S7, L3): "Schedule Clashing Exams with the Least Hall Rent" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
+- fishing-boats-in-queue-crates (S7, L3): "Fewest Queued Boats Needed to Carry All Crates" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
+- farm-machines-and-their-attachments (S7, L3): "Knapsack Where Add-ons Need Their Main Item" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
+- mela-profit-if-one-vendor-leaves (S7, L3): "Knapsack Answer with Each Item Removed in Turn" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
+- two-suitcases-for-the-trip-home (S7, L2): "Knapsack with Two Bags" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Har mask ke saare submasks ka jod O(2^n · n) me nikal sakta hai
 - Superset sums aur ulta (Möbius) transform kar sakta hai
@@ -7038,12 +7038,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bitmask-dp, digit-dp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- wedding-cards-two-cousins (S7, L3): "Two cousins deliver the wedding cards" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
-- exam-days-hall-rent-longest (S7, L3): "Pay the least hall rent for the exams" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
-- fishing-boats-in-queue-crates (S7, L3): "How far down the boat queue?" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
-- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs that no longest chain can skip" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
-- binding-volumes-never-thinner (S7, L3): "Volumes that never get thinner" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
-- bridge-walk-no-two-steep-legs (S7, L3): "Shortest walk without two steep legs together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
+- wedding-cards-two-cousins (S7, L3): "Split Houses Between Two Riders to Finish Early" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
+- exam-days-hall-rent-longest (S7, L3): "Schedule Clashing Exams with the Least Hall Rent" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
+- fishing-boats-in-queue-crates (S7, L3): "Fewest Queued Boats Needed to Carry All Crates" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
+- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs That Lie on Every Longest Chain" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
+- binding-volumes-never-thinner (S7, L3): "Count Splits into Blocks with Non-Decreasing Sums" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
+- bridge-walk-no-two-steep-legs (S7, L3): "Shortest Routes Without Two Steep Legs Together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Grid tiling jaise sawaal broken profile DP se kar sakta hai
 - Permutation ko insertion DP / connected components DP se gin sakta hai
@@ -7090,12 +7090,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs, shortest-path-tricks, constant-factor-and-java-performance
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Residual graph aur augmenting path samjha sakta hai
 - Dinic likh sakta hai aur uski complexity jaanta hai
@@ -7143,12 +7143,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): max-flow-and-min-cut, cycles-and-bipartite
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kuhn (DFS) aur Hopcroft-Karp se maximum matching nikaalna
 - König se minimum vertex cover / maximum independent set nikaalna
@@ -7195,12 +7195,12 @@ rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bipartite-matching-hall-and-konig, dijkstra
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- keep-shortest-roads-cheapest-upkeep (S6, L3): "Which roads should stay open?" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
-- smallest-toll-cap-within-deadline (S6, L3): "The smallest pass that still arrives on time" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
-- full-tank-only-truck-fuel (S6, L3): "Full tank or nothing" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- keep-shortest-roads-cheapest-upkeep (S6, L3): "Cheapest Roads That Keep All Shortest Distances" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
+- smallest-toll-cap-within-deadline (S6, L3): "Smallest Toll Limit That Meets a Deadline" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
+- full-tank-only-truck-fuel (S6, L3): "Cheapest Trip When Pumps Only Fill the Tank Full" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Successive shortest path ko Johnson potentials ke saath likhna
 - Hungarian algorithm se dense assignment O(n³) me karna
@@ -7243,12 +7243,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): scc-and-condensation
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Boolean shartein (a ∨ b) ko implication graph me badal sakta hai
 - SCC se satisfiable check aur assignment nikal sakta hai
@@ -7293,12 +7293,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bridges-and-articulation-points, lca-and-binary-lifting
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Edge stack se vertex-biconnected components nikaalna
 - Block-cut tree banana
@@ -7343,12 +7343,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): scc-and-condensation, topological-sort
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Euler path/circuit ki degree shartein (directed aur undirected) jaanchna
 - Hierholzer iterative stack se path nikaalna
@@ -7395,12 +7395,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): string-hashing, counting-sort-and-sort-thinking, sparse-table-and-rmq
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- laddoo-for-children (S4, L2): "Laddoos at the Ganpati pandal" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
-- unique-jersey-increments (S4, L2): "Hostel rooms one door up" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
-- strongest-triangle-frame (S4, L2): "Biggest frame that fits the tempo" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- laddoo-for-children (S4, L2): "Most Children Who Can Get a Big Enough Laddoo" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
+- unique-jersey-increments (S4, L2): "Fewest Moves to Give Everyone a Different Room" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
+- strongest-triangle-frame (S4, L2): "Largest Triangle Perimeter Under a Length Limit" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Suffix array O(n log n) (doubling) me bana sakta hai
 - Kasai se LCP array nikal sakta hai
@@ -7447,12 +7447,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): kmp-and-z-function, trie-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- bus-crews-driver-two-conductors (S6, L3): "Crews of one driver and two conductors" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
-- village-name-one-smudged-letter (S6, L2): "Which villages fit a smudged postcard?" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
-- office-title-longest-rank-ladder (S6, L2): "The longest ladder of office titles" · topics: trie, strings · patterns: trie, marks-on-path
-- family-branches-own-coins-cover-gap (S6, L2): "Who can cover the gap in coins" · topics: trees, recursion · patterns: postorder, subtree-sum
-- next-dead-end-village-on-the-round (S6, L2): "The postman's next dead-end village" · topics: trees, arrays · patterns: inorder, precomputation
-- salary-not-below-boss-average (S6, L2): "Salary against the bosses' average" · topics: trees, recursion · patterns: preorder, path-state
+- bus-crews-driver-two-conductors (S6, L3): "Maximum Shared-Prefix Score of One-and-Two Teams" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
+- village-name-one-smudged-letter (S6, L2): "Count Names Matching a Prefix with One Wrong Letter" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
+- office-title-longest-rank-ladder (S6, L2): "Longest Chain of Words Where Each Is a Prefix" · topics: trie, strings · patterns: trie, marks-on-path
+- family-branches-own-coins-cover-gap (S6, L2): "Nodes Whose Value Covers the Subtree Sum Gap" · topics: trees, recursion · patterns: postorder, subtree-sum
+- next-dead-end-village-on-the-round (S6, L2): "Next Leaf After a Node in Inorder" · topics: trees, arrays · patterns: inorder, precomputation
+- salary-not-below-boss-average (S6, L2): "Nodes Not Below Their Ancestors' Average" · topics: trees, recursion · patterns: preorder, path-state
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Trie par failure links BFS se banana
 - Goto function (automaton) aur output links se saare matches ginna
@@ -7496,12 +7496,12 @@ rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): aho-corasick, suffix-array-and-lcp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- bus-crews-driver-two-conductors (S6, L3): "Crews of one driver and two conductors" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
-- village-name-one-smudged-letter (S6, L2): "Which villages fit a smudged postcard?" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
-- office-title-longest-rank-ladder (S6, L2): "The longest ladder of office titles" · topics: trie, strings · patterns: trie, marks-on-path
-- laddoo-for-children (S4, L2): "Laddoos at the Ganpati pandal" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
-- unique-jersey-increments (S4, L2): "Hostel rooms one door up" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
-- strongest-triangle-frame (S4, L2): "Biggest frame that fits the tempo" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
+- bus-crews-driver-two-conductors (S6, L3): "Maximum Shared-Prefix Score of One-and-Two Teams" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
+- village-name-one-smudged-letter (S6, L2): "Count Names Matching a Prefix with One Wrong Letter" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
+- office-title-longest-rank-ladder (S6, L2): "Longest Chain of Words Where Each Is a Prefix" · topics: trie, strings · patterns: trie, marks-on-path
+- laddoo-for-children (S4, L2): "Most Children Who Can Get a Big Enough Laddoo" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
+- unique-jersey-increments (S4, L2): "Fewest Moves to Give Everyone a Different Room" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
+- strongest-triangle-frame (S4, L2): "Largest Triangle Perimeter Under a Length Limit" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Clones ke saath suffix automaton banana
 - Distinct substrings ginna
@@ -7548,12 +7548,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): euler-phi-and-exponent-towers, inclusion-exclusion-and-counting-2
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Multiplicative functions (phi, mu, d, sigma) linear sieve se nikal sakta hai
 - Möbius inversion se gcd = 1 / gcd = g wale pairs gin sakta hai
@@ -7599,12 +7599,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): euler-phi-and-exponent-towers, modular-inverse-and-ncr
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Baby-step giant-step se a^x ≡ b (mod m) hal karna
 - Primitive root dhoondhna aur discrete root ki jhalak
@@ -7649,12 +7649,12 @@ rating band (the problems' "rating" field): 1900-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): inclusion-exclusion-and-counting-2, permutations-and-cycles, modular-inverse-and-ncr, dp-counting-and-dags
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs that no longest chain can skip" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
-- binding-volumes-never-thinner (S7, L3): "Volumes that never get thinner" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
-- bridge-walk-no-two-steep-legs (S7, L3): "Shortest walk without two steep legs together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs That Lie on Every Longest Chain" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
+- binding-volumes-never-thinner (S7, L3): "Count Splits into Blocks with Non-Decreasing Sums" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
+- bridge-walk-no-two-steep-legs (S7, L3): "Shortest Routes Without Two Steep Legs Together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Stirling (dono prakaar), Bell aur partitions ginna
 - Burnside lemma se ghumaav ke baad alag rang-bharaai ginna
@@ -7702,12 +7702,12 @@ rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): modular-inverse-and-ncr, recursion-tree-and-leap-of-faith, euler-phi-and-exponent-towers, number-theory-advanced, constant-factor-and-java-performance
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Polynomial multiplication ko convolution ki tarah pehchaan sakta hai
 - Iterative FFT aur NTT (998244353) likh sakta hai
@@ -7754,12 +7754,12 @@ rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): matrix-exponentiation, bitwise-problem-patterns, probability-and-expected-value
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Gaussian elimination mod p se equations hal kar sakta hai
 - XOR basis (GF(2) par linear basis) bana kar max XOR subset nikal sakta hai
@@ -7806,12 +7806,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): extended-euclid-and-crt, euler-phi-and-exponent-towers, string-hashing
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
-- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
-- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- duplicate-segments-count (S4, L2): "Count Pairs of Identical Line Segments" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Count Distinct Numbers in Every Window" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Count Pairs with Sum K, Safe from Hash Attacks" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Miller-Rabin se 64-bit numbers ka prime test kar sakta hai
 - Pollard rho ka idea aur kab chahiye bata sakta hai
@@ -7857,12 +7857,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): geometry-basics, sweep-line-and-coordinate-compression
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
-- exact-ratio-standings (S3, L2): "Win ratio table" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
-- weighted-job-order (S3, L2): "Tailor's order book" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
-- word-frequency-rank (S3, L1): "Most used words" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- exact-ratio-standings (S3, L2): "Rank Clubs by Exact Win Ratio" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
+- weighted-job-order (S3, L2): "Order Jobs to Minimise the Total Weighted Penalty" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
+- word-frequency-rank (S3, L1): "Rank Words by How Often They Appear" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Monotone chain se convex hull bana sakta hai (collinear points ke saath bhi)
 - Rotating calipers se diameter/width nikal sakta hai
@@ -7908,12 +7908,12 @@ rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): convex-hull-and-sweep-line, binary-search-on-reals-and-ternary
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
-- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
-- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- p-pairs-closest-heights (S4, L3): "Form P Pairs to Minimise the Largest Difference" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Longest Time K Torches Can Run on Swappable Batteries" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "Last Deletion After Which a Subsequence Survives" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Line ka parametric roop aur line-line intersection nikaalna
 - Point se line/segment ki doori nikaalna
@@ -7964,12 +7964,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-algorithms-2, ladder-1700-1900, constructive-and-math-adhoc-1800
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
-- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
-- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- diverse-gcd-grid (S4, L2): "Grid Whose Row and Column GCDs Are All Different" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Split Into Exactly K Blocks With Odd Sums" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Permutation With Exactly K Different Gaps" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Extremal principle (sabse bada/chhota element) se shuru kar sakta hai
 - Problem ko graph/tree me model karke dekh sakta hai
@@ -8015,12 +8015,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): interactive-problems-intro, ladder-1700-1900
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
-- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
-- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
-- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
-- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
-- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
+- hilltop-in-terrain-grid (S4, L3): "Trace a Peak Search on Columns of a Grid" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "Kth Smallest From Prefixes of Three Sorted Lists" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Median of Ranges From Two Sorted Arrays" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- k-closest-stalls (S4, L2): "K Closest Positions to a Point" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Search a Grid Sorted Row by Row" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Search in a Rotated Sorted Array" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Adaptive interactor ke saamne worst case soch sakta hai
 - Query budget se information (bits) ka hisaab laga sakta hai
@@ -8065,12 +8065,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): binary-search-on-reals-and-ternary, segment-tree-basics, offline-queries
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
-- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
-- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- p-pairs-closest-heights (S4, L3): "Form P Pairs to Minimise the Largest Difference" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Longest Time K Torches Can Run on Swappable Batteries" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "Last Deletion After Which a Subsequence Survives" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Unimodal function par ternary search (integer aur real) kar sakta hai
 - Parallel binary search se kai queries ka jawab ek saath dhoondh sakta hai
@@ -8115,12 +8115,12 @@ rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): ladder-1700-1900, advanced-dp-states, combinatorics-basics
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- worst-road-count-on-tanker-route (S6, L3): "The dearest roads on a tanker's route" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
-- smallest-cost-spread-road-plan (S6, L3): "A road plan with the most even costs" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
-- cheapest-plan-after-every-survey (S6, L2): "The cheapest plan after every survey report" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- worst-road-count-on-tanker-route (S6, L3): "Costliest Road on a Tree Path and Its Count" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
+- smallest-cost-spread-road-plan (S6, L3): "Connect Villages with the Smallest Cost Spread" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
+- cheapest-plan-after-every-survey (S6, L2): "Cheapest Village Network After Each New Road" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Observation se DP ka state chhota karna
 - Exchange argument se kram tay karke us par DP chalana
@@ -8166,12 +8166,12 @@ rating buckets (rating: problems): 1900: 12 · 2000: 14 · 2100: 14 · 2200: 10
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): persistent-segment-tree, treaps-and-implicit-keys, sqrt-decomposition-and-mo, weighted-and-parity-dsu, small-to-large-and-dsu-on-tree, convex-hull-trick-and-li-chao, divide-and-conquer-dp, sos-dp, euler-paths, advanced-counting, primality-and-randomized-algorithms, constructive-and-adhoc-hard, interactive-problems-advanced, advanced-search-techniques, greedy-dp-and-counting-2000, ladder-1700-1900
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- retiring-room-nearest-wanted-number-queue (S6, L3): "The queue for the retiring rooms" · topics: ordered-set, heaps, simulation · patterns: ordered-set, min-heap, event-simulation
-- forest-guard-stretches-pieces-and-share (S6, L3): "Who guards which part of the forest path" · topics: ordered-map, intervals · patterns: interval-map, split-and-merge, amortised-erase
-- honey-bonus-total-of-top-third (S6, L2): "The honey bonus for the top third" · topics: ordered-set, running-sum · patterns: two-multisets, rebalance, running-sum
-- when-towers-lose-control-room (S6, L3): "When did each tower go silent?" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
-- fest-teams-from-rumours (S6, L3): "Red team or blue team?" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
-- students-switching-project-groups (S6, L3): "One student walks out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
+- retiring-room-nearest-wanted-number-queue (S6, L3): "Assign the Closest Free Room in Arrival Order" · topics: ordered-set, heaps, simulation · patterns: ordered-set, min-heap, event-simulation
+- forest-guard-stretches-pieces-and-share (S6, L3): "Count Pieces After Each Range Reassignment" · topics: ordered-map, intervals · patterns: interval-map, split-and-merge, amortised-erase
+- honey-bonus-total-of-top-third (S6, L2): "Running Sum of the Heaviest Third" · topics: ordered-set, running-sum · patterns: two-multisets, rebalance, running-sum
+- when-towers-lose-control-room (S6, L3): "When Each Node Loses Its Path to the Root" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
+- fest-teams-from-rumours (S6, L3): "Same or Different Teams from Online Rumours" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
+- students-switching-project-groups (S6, L3): "Merge Groups and Move Single Members Out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1900-2200 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -8221,12 +8221,12 @@ rating band (the problems' "rating" field): 1900-2200 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): virtual-contests-and-rating-plan, ladder-1700-1900
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
-- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
-- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- upsolve-time-budget (S4, L2): "Most Problems Solvable Within a Time Budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "First Contest After Which the Rating Stayed at Target" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most Frequent Category in a Range of the Log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Contest ke pehle 10 minute me problems padh kar kram tay kar sakta hai
 - Penalty ke hisaab se kab chhodna, kab lagna faisla kar sakta hai
@@ -8273,12 +8273,12 @@ rating buckets (rating: problems): 1800: 5 · 1900: 6 · 2000: 7 · 2100: 7 · 2
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): ladder-1900-2200, contest-strategy-individual
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- retiring-room-nearest-wanted-number-queue (S6, L3): "The queue for the retiring rooms" · topics: ordered-set, heaps, simulation · patterns: ordered-set, min-heap, event-simulation
-- forest-guard-stretches-pieces-and-share (S6, L3): "Who guards which part of the forest path" · topics: ordered-map, intervals · patterns: interval-map, split-and-merge, amortised-erase
-- honey-bonus-total-of-top-third (S6, L2): "The honey bonus for the top third" · topics: ordered-set, running-sum · patterns: two-multisets, rebalance, running-sum
-- when-towers-lose-control-room (S6, L3): "When did each tower go silent?" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
-- fest-teams-from-rumours (S6, L3): "Red team or blue team?" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
-- students-switching-project-groups (S6, L3): "One student walks out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
+- retiring-room-nearest-wanted-number-queue (S6, L3): "Assign the Closest Free Room in Arrival Order" · topics: ordered-set, heaps, simulation · patterns: ordered-set, min-heap, event-simulation
+- forest-guard-stretches-pieces-and-share (S6, L3): "Count Pieces After Each Range Reassignment" · topics: ordered-map, intervals · patterns: interval-map, split-and-merge, amortised-erase
+- honey-bonus-total-of-top-third (S6, L2): "Running Sum of the Heaviest Third" · topics: ordered-set, running-sum · patterns: two-multisets, rebalance, running-sum
+- when-towers-lose-control-room (S6, L3): "When Each Node Loses Its Path to the Root" · topics: dsu, graphs · patterns: disjoint-set-union, offline-reverse, member-lists, deletion-to-insertion
+- fest-teams-from-rumours (S6, L3): "Same or Different Teams from Online Rumours" · topics: dsu, math · patterns: disjoint-set-union, parity-dsu, bipartite-online, counting
+- students-switching-project-groups (S6, L3): "Merge Groups and Move Single Members Out" · topics: dsu, data-structures · patterns: disjoint-set-union, fresh-node-deletion, component-sizes, component-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1800-2300 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -8324,12 +8324,12 @@ rating band (the problems' "rating" field): - (spread evenly; the lower levels i
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): team-roles-and-strategy, stress-testing-advanced-and-templates, cdq-divide-and-conquer, heavy-light-decomposition, centroid-decomposition, virtual-tree-and-tree-hashing, min-cost-flow-and-assignment, two-sat, biconnected-components-and-block-cut-tree, suffix-automaton, mobius-and-multiplicative-functions, fft-and-ntt, linear-algebra-for-cp, geometry-circles-and-half-planes
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
-- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
-- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- equal-sum-one-swap (S4, L2): "Swap One Pair to Make Two Array Sums Equal" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest-First Booking Against the Most Possible Bookings" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Number of Days Between Two Dates" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Team notebook (aam taur par 25 page tak; regional ke niyam dekho) me kya rakhein plan kar sakta hai
 - Har snippet ko tested aur chhota rakh sakta hai
@@ -8376,12 +8376,12 @@ rating band (the problems' "rating" field): 1900-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): icpc-notebook, big-integers-and-precision, convex-hull-and-sweep-line, geometry-circles-and-half-planes
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Geometry-heavy sawaal ka kram
 - Lambi implementation ko team me baantna
@@ -8426,12 +8426,12 @@ rating band (the problems' "rating" field): 1400-2400 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): icpc-problem-archetypes, mixed-practice-blind-sets
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
-- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- handshakes-big (S1, L1): "Count Handshakes Among a Huge Group" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Count All Squares on an N by N Board" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Remainder of a Large Product" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 5 ghante ka team mock (12 problems) chala sakta hai
 - Mock ke baad post-mortem (samay, galti, roles) kar sakta hai
@@ -8478,12 +8478,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-and-adhoc-hard, ladder-1900-2200
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
-- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
-- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- diverse-gcd-grid (S4, L2): "Grid Whose Row and Column GCDs Are All Different" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Split Into Exactly K Blocks With Odd Sums" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Permutation With Exactly K Different Gaps" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Chhupa invariant ya monovariant khud dhoondhna
 - Extremal element ya kinaare ke case se proof banana
@@ -8529,12 +8529,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-and-adhoc-hard
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
-- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
-- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
-- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
-- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
-- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- diverse-gcd-grid (S4, L2): "Grid Whose Row and Column GCDs Are All Different" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Split Into Exactly K Blocks With Odd Sums" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Permutation With Exactly K Different Gaps" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- exactly-k-prime-factors (S4, L2): "Count Numbers with K Distinct Prime Factors" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Count Pairs Whose Product is a Perfect Square" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Largest Power of M Dividing N Factorial" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Neeche ki hadd (lower bound) sabit karke usi tak pahunchne wali rachna banana
 - Recursive aur block wali rachna
@@ -8579,12 +8579,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): game-theory, interactive-problems-advanced
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Grundy ko pattern, period aur decomposition se nikaalna
 - Adaptive jawaab dene wale ke khilaaf strategy
@@ -8627,12 +8627,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): greedy-dp-and-counting-2000
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- worst-road-count-on-tanker-route (S6, L3): "The dearest roads on a tanker's route" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
-- smallest-cost-spread-road-plan (S6, L3): "A road plan with the most even costs" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
-- cheapest-plan-after-every-survey (S6, L2): "The cheapest plan after every survey report" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- worst-road-count-on-tanker-route (S6, L3): "Costliest Road on a Tree Path and Its Count" · topics: graphs, trees, union-find · patterns: kruskal, binary-lifting, path-maximum
+- smallest-cost-spread-road-plan (S6, L3): "Connect Villages with the Smallest Cost Spread" · topics: graphs, greedy, union-find · patterns: kruskal, sliding-window, dsu
+- cheapest-plan-after-every-survey (S6, L2): "Cheapest Village Network After Each New Road" · topics: graphs, greedy, union-find · patterns: incremental-mst, kruskal, dsu
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Exchange argument ko weighted aur matroid case me lagana
 - Regret greedy (heap se faisla palatna)
@@ -8677,12 +8677,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bitmask-dp, advanced-dp-states
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- wedding-cards-two-cousins (S7, L3): "Two cousins deliver the wedding cards" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
-- exam-days-hall-rent-longest (S7, L3): "Pay the least hall rent for the exams" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
-- fishing-boats-in-queue-crates (S7, L3): "How far down the boat queue?" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
-- farm-machines-and-their-attachments (S7, L3): "Machines and their attachments" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
-- mela-profit-if-one-vendor-leaves (S7, L3): "The mela plan when one vendor leaves" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
-- two-suitcases-for-the-trip-home (S7, L2): "Two suitcases for the trip home" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
+- wedding-cards-two-cousins (S7, L3): "Split Houses Between Two Riders to Finish Early" · topics: bit-manipulation, dynamic-programming, graphs · patterns: bitmask-dp, two-route-split
+- exam-days-hall-rent-longest (S7, L3): "Schedule Clashing Exams with the Least Hall Rent" · topics: bit-manipulation, dynamic-programming · patterns: bitmask-dp, submask-partition
+- fishing-boats-in-queue-crates (S7, L3): "Fewest Queued Boats Needed to Carry All Crates" · topics: bit-manipulation, dynamic-programming, greedy · patterns: bitmask-dp, best-pair-state
+- farm-machines-and-their-attachments (S7, L3): "Knapsack Where Add-ons Need Their Main Item" · topics: dynamic-programming, arrays · patterns: knapsack-01, dependent-items
+- mela-profit-if-one-vendor-leaves (S7, L3): "Knapsack Answer with Each Item Removed in Turn" · topics: dynamic-programming, arrays · patterns: knapsack-01, prefix-suffix-dp
+- two-suitcases-for-the-trip-home (S7, L2): "Knapsack with Two Bags" · topics: dynamic-programming, arrays · patterns: knapsack-01, two-bags
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Broken profile se grid DP
 - Connectivity state (plug) ko encode karna
@@ -8725,12 +8725,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): digit-dp, aho-corasick
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs that no longest chain can skip" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
-- binding-volumes-never-thinner (S7, L3): "Volumes that never get thinner" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
-- bridge-walk-no-two-steep-legs (S7, L3): "Shortest walk without two steep legs together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
-- bus-crews-driver-two-conductors (S6, L3): "Crews of one driver and two conductors" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
-- village-name-one-smudged-letter (S6, L2): "Which villages fit a smudged postcard?" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
-- office-title-longest-rank-ladder (S6, L2): "The longest ladder of office titles" · topics: trie, strings · patterns: trie, marks-on-path
+- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs That Lie on Every Longest Chain" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
+- binding-volumes-never-thinner (S7, L3): "Count Splits into Blocks with Non-Decreasing Sums" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
+- bridge-walk-no-two-steep-legs (S7, L3): "Shortest Routes Without Two Steep Legs Together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
+- bus-crews-driver-two-conductors (S6, L3): "Maximum Shared-Prefix Score of One-and-Two Teams" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
+- village-name-one-smudged-letter (S6, L2): "Count Names Matching a Prefix with One Wrong Letter" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
+- office-title-longest-rank-ladder (S6, L2): "Longest Chain of Words Where Each Is a Prefix" · topics: trie, strings · patterns: trie, marks-on-path
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Andar wale DP ke vector ko bahar wale ki state banana
 - Automaton chhota (minimise) karke ginna
@@ -8773,12 +8773,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): slope-trick-basics, knuth-and-aliens-trick
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
-- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
-- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
-- last-stone-heap (S3, L1): "The quarry crusher" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
-- merge-sorted-streams (S3, L1): "One ledger from many branches" · topics: heap, priority-queue, merging · patterns: k-way-merge
-- rotate-queue-k (S3, L1): "Night-watch roster turns" · topics: queue, deque, simulation · patterns: rotation-mod-size
+- repair-desk-urgent-first (S5, L3): "Preemptive Priority Scheduling on One Desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median of Every Window of K Days" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Trap Rain Water on a 2D Height Grid" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- last-stone-heap (S3, L1): "Weight Left After Smashing the Two Heaviest" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
+- merge-sorted-streams (S3, L1): "Merge Many Sorted Lists Into One" · topics: heap, priority-queue, merging · patterns: k-way-merge
+- rotate-queue-k (S3, L1): "Run Rotate, Remove and Add Commands on a Queue" · topics: queue, deque, simulation · patterns: rotation-mod-size
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Convex function ko do heaps me rakhna, shift aur merge ke saath
 - Aliens trick me barabari ka sahi hisaab
@@ -8821,12 +8821,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): divide-and-conquer-dp, dp-with-data-structures
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- cricket-circle-merge-gap-cost (S7, L3): "Joining the fielding circle into one group" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
-- wedding-table-exact-ribbons (S7, L3): "Exactly k ribbons at the round table" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
-- boat-nets-current-spoil-least (S7, L3): "Hauling the nets before the fish are lost" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
-- travel-kth-longest-tour (S7, L3): "The k-th of the longest shared tours" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
-- border-beads-mirror-through-each (S7, L3): "The longest mirror pattern through each bead" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
-- festival-garland-count-shortest (S7, L2): "How many shortest garlands are there" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
+- cricket-circle-merge-gap-cost (S7, L3): "Merge Adjacent Groups in a Circle at Least Cost" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
+- wedding-table-exact-ribbons (S7, L3): "Best Exactly k Non-Crossing Pairs Around a Circle" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
+- boat-nets-current-spoil-least (S7, L3): "Visit All Points with Least Waiting Loss" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
+- travel-kth-longest-tour (S7, L3): "K-th Smallest Longest Common Subsequence" · topics: dynamic-programming, strings · patterns: two-string-dp, counting-distinct, kth-lexicographic
+- border-beads-mirror-through-each (S7, L3): "Longest Palindromic Subsequence Through Each Position" · topics: dynamic-programming, strings · patterns: interval-dp, lcs-with-reverse, inside-outside
+- festival-garland-count-shortest (S7, L2): "Count the Shortest Common Supersequences" · topics: dynamic-programming, strings · patterns: two-string-dp, counting, shortest-common-supersequence
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bekaar state ko proof ke saath hatana
 - Answer aur state ki adla-badli
@@ -8870,12 +8870,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): small-to-large-and-dsu-on-tree, tree-dp-and-rerooting
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- pottery-channels-one-free-reversal (S7, L3): "Where the potters should mix the clay" · topics: trees, dynamic-programming · patterns: rerooting, subtree-dp
-- theatre-aisle-guards-marked-spots (S7, L3): "Guards for the theatre aisles" · topics: trees, dynamic-programming · patterns: tree-dp, dominating-set, state-per-node
-- single-summit-trek-most-camps (S7, L3): "The longest trek with one summit" · topics: trees, dynamic-programming · patterns: tree-dp, diameter, state-per-node
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- pottery-channels-one-free-reversal (S7, L3): "Best Tree Root to Reverse Edges with One Free" · topics: trees, dynamic-programming · patterns: rerooting, subtree-dp
+- theatre-aisle-guards-marked-spots (S7, L3): "Cheapest Guards to Watch Marked Tree Nodes" · topics: trees, dynamic-programming · patterns: tree-dp, dominating-set, state-per-node
+- single-summit-trek-most-camps (S7, L3): "Longest Tree Path That Rises Then Falls" · topics: trees, dynamic-programming · patterns: tree-dp, diameter, state-per-node
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Gehraai wale DP me long-path merge
 - Knapsack on tree ka sahi cost
@@ -8921,12 +8921,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): heavy-light-decomposition, centroid-decomposition
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- trolley-visits-listed-stations-any-end (S6, L3): "The shortest inspection ride" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
-- whistle-relay-from-many-towers (S6, L3): "How long each whistle takes to be heard" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
-- three-sisters-least-travel-house (S6, L2): "One house for three sisters to meet" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- trolley-visits-listed-stations-any-end (S6, L3): "Shortest Walk Visiting All Listed Tree Nodes" · topics: trees, graphs · patterns: union-of-paths, parent-map, leave-the-longest-way-open
+- whistle-relay-from-many-towers (S6, L3): "Farthest Distance from Each Queried Tree Node" · topics: trees, graphs · patterns: tree-diameter-ends, eccentricity, offline-queries
+- three-sisters-least-travel-house (S6, L2): "Meeting Node with the Smallest Total Distance to Three" · topics: trees, recursion · patterns: median-of-three, lowest-common-ancestor, tree-distance
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Path aur subtree dono updates ek structure me
 - Non-commutative path queries
@@ -8969,12 +8969,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): persistent-segment-tree, cdq-divide-and-conquer, rollback-dsu-and-offline-connectivity
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- crossing-ropes-count (S5, L3): "Crossing ropes at the fair" · topics: sorting, divide-and-conquer, recursion · patterns: inversion-count, count-during-merge, merge-sort
-- merge-k-sorted-lists-small (S5, L2): "Godown lists in rounds" · topics: sorting, divide-and-conquer, recursion · patterns: merge-two-sorted, bottom-up-merge, merge-sort
-- stable-marksheet-sort (S5, L2): "Stable merit list" · topics: sorting, divide-and-conquer, recursion · patterns: merge-sort, merge-two-sorted, stable-sort
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- crossing-ropes-count (S5, L3): "Count Inversions After Each Swap" · topics: sorting, divide-and-conquer, recursion · patterns: inversion-count, count-during-merge, merge-sort
+- merge-k-sorted-lists-small (S5, L2): "Merge K Sorted Lists in Pairwise Rounds" · topics: sorting, divide-and-conquer, recursion · patterns: merge-two-sorted, bottom-up-merge, merge-sort
+- stable-marksheet-sort (S5, L2): "Stable Merit List by Total Marks" · topics: sorting, divide-and-conquer, recursion · patterns: merge-sort, merge-two-sorted, stable-sort
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Time dimension ko offline D&C se hatana
 - Persistent structure ko queries ke kram se bachana
@@ -9017,12 +9017,12 @@ rating band (the problems' "rating" field): 2300-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
-- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
-- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Sum of Running Totals over a Range" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Fewest Flips to Make a Binary String Sorted" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "Removals that Balance Odd and Even Positions" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - chmin/chmax updates ka amortised proof
 - History sum aur history max ke tags
@@ -9065,12 +9065,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): sqrt-decomposition-and-mo, bitset-optimization
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- three-mela-handcarts-fairest-loads (S7, L3): "Three handcarts for the mela" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
-- farm-pump-skip-neighbour-fields (S7, L2): "Water the fields without flooding the bund" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
-- laddoo-boxes-fewest-packets-leftover (S7, L2): "Laddoos left over after filling boxes" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
-- two-corridor-runs-before-the-bell (S6, L1): "Two-corridor rounds before the bell" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
-- shutters-that-leave-one-way-out (S6, L1): "Shutters and rooms with one way out" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
-- rooms-busier-than-their-neighbours (S6, L1): "Rooms busier than their neighbours" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
+- three-mela-handcarts-fairest-loads (S7, L3): "Split Weights into Three Groups as Evenly as Possible" · topics: dynamic-programming, arrays · patterns: subset-sum, two-dimensional-reachability, partition, bitset
+- farm-pump-skip-neighbour-fields (S7, L2): "Largest Sum at Most t Without Adjacent Elements" · topics: dynamic-programming, arrays · patterns: subset-sum, no-adjacent, bitset
+- laddoo-boxes-fewest-packets-leftover (S7, L2): "Fewest Packets That Leave Remainder r" · topics: dynamic-programming, arrays, math · patterns: subset-sum, remainder-dp, fewest-items
+- two-corridor-runs-before-the-bell (S6, L1): "Count Two-Edge Paths Within a Time Limit" · topics: graphs, sorting, two-pointers · patterns: adjacency-list, sort-each-list, two-pointers
+- shutters-that-leave-one-way-out (S6, L1): "Count Degree-One Nodes After Each Edge Flip" · topics: graphs, matrices, simulation · patterns: adjacency-matrix, degree-count, incremental-update
+- rooms-busier-than-their-neighbours (S6, L1): "Nodes with Degree Above Their Neighbours' Average" · topics: graphs, arrays · patterns: degree-count, adjacency-list, integer-comparison
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Heavy-light sizes ka batwara
 - Operations ko blocks me rebuild karna
@@ -9117,12 +9117,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): max-flow-and-min-cut, bipartite-matching-hall-and-konig
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Project selection aur closure
 - Do-label energy ko cut me badalna
@@ -9165,12 +9165,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): biconnected-components-and-block-cut-tree, scc-and-condensation
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- longest-rule-list-that-works (S6, L3): "The longest list of rules that works" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
-- earliest-and-latest-gate-turn (S6, L3): "The earliest and latest turn of every gate" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
-- ant-nest-least-late-room (S6, L3): "One ant team and many deadlines" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
-- shared-trench-from-any-substation (S6, L3): "How much trench do two supplies share?" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
-- headworks-site-with-least-relining (S6, L3): "Where to build the headworks" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
-- longest-test-route-one-old-cable (S6, L2): "The longest test route with one old cable" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
+- longest-rule-list-that-works (S6, L3): "Longest Prefix of Rules That Has No Cycle" · topics: graphs, topological-sort, binary-search, heap · patterns: binary-search-on-answer, topological-sort, min-heap
+- earliest-and-latest-gate-turn (S6, L3): "Earliest and Latest Position in Any Topological Order" · topics: graphs, topological-sort, bitset · patterns: topological-sort, reachability, bitset
+- ant-nest-least-late-room (S6, L3): "Smallest Maximum Lateness with Task Dependencies" · topics: graphs, topological-sort, greedy, heap · patterns: reverse-topological-sort, max-heap, exchange-argument
+- shared-trench-from-any-substation (S6, L3): "Shared Length of Two Tree Paths from One Source" · topics: trees, graphs · patterns: lowest-common-ancestor, binary-lifting, tree-distance
+- headworks-site-with-least-relining (S6, L3): "Best Root with the Fewest Edge Metres Reversed" · topics: trees, graphs, dynamic-programming · patterns: rerooting, edge-direction
+- longest-test-route-one-old-cable (S6, L2): "Longest Tree Path with at Most One Old Edge" · topics: trees, graphs, dynamic-programming · patterns: tree-dp, tree-diameter
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Path aur cycle ke sawaal ko block-cut tree par le jaana
 - Dominator tree ka istemaal
@@ -9213,12 +9213,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): suffix-automaton, suffix-array-and-lcp
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- laddoo-for-children (S4, L2): "Laddoos at the Ganpati pandal" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
-- unique-jersey-increments (S4, L2): "Hostel rooms one door up" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
-- strongest-triangle-frame (S4, L2): "Biggest frame that fits the tempo" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
-- bus-crews-driver-two-conductors (S6, L3): "Crews of one driver and two conductors" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
-- village-name-one-smudged-letter (S6, L2): "Which villages fit a smudged postcard?" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
-- office-title-longest-rank-ladder (S6, L2): "The longest ladder of office titles" · topics: trie, strings · patterns: trie, marks-on-path
+- laddoo-for-children (S4, L2): "Most Children Who Can Get a Big Enough Laddoo" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
+- unique-jersey-increments (S4, L2): "Fewest Moves to Give Everyone a Different Room" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
+- strongest-triangle-frame (S4, L2): "Largest Triangle Perimeter Under a Length Limit" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
+- bus-crews-driver-two-conductors (S6, L3): "Maximum Shared-Prefix Score of One-and-Two Teams" · topics: trie, strings, greedy · patterns: trie, subtree-count, greedy-by-depth
+- village-name-one-smudged-letter (S6, L2): "Count Names Matching a Prefix with One Wrong Letter" · topics: trie, strings · patterns: trie, branch-with-one-mismatch
+- office-title-longest-rank-ladder (S6, L2): "Longest Chain of Words Where Each Is a Prefix" · topics: trie, strings · patterns: trie, marks-on-path
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - SAM ke link tree par DSU/small-to-large
 - SA + LCP + sparse table + offline
@@ -9261,12 +9261,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): min-cost-flow-and-assignment
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- keep-shortest-roads-cheapest-upkeep (S6, L3): "Which roads should stay open?" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
-- smallest-toll-cap-within-deadline (S6, L3): "The smallest pass that still arrives on time" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
-- full-tank-only-truck-fuel (S6, L3): "Full tank or nothing" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
-- close-one-lane-to-end-every-loop (S6, L3): "Close one lane and end every loop" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
-- peon-in-the-room-at-the-exact-minute (S6, L2): "The peon who cannot stand still" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
-- shortest-courier-round-from-the-depot (S6, L2): "The shortest round that uses no road twice" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
+- keep-shortest-roads-cheapest-upkeep (S6, L3): "Cheapest Roads That Keep All Shortest Distances" · topics: graphs, shortest-path, greedy · patterns: dijkstra, shortest-path-dag
+- smallest-toll-cap-within-deadline (S6, L3): "Smallest Toll Limit That Meets a Deadline" · topics: graphs, shortest-path, binary-search · patterns: binary-search-on-answer, dijkstra
+- full-tank-only-truck-fuel (S6, L3): "Cheapest Trip When Pumps Only Fill the Tank Full" · topics: graphs, shortest-path, heap · patterns: dijkstra, state-graph, fuel-state
+- close-one-lane-to-end-every-loop (S6, L3): "Remove One Directed Edge to Break All Cycles" · topics: graphs, depth-first-search, topological-sort · patterns: directed-cycle, cycle-extraction, in-degree-peeling
+- peon-in-the-room-at-the-exact-minute (S6, L2): "Walk Ending at Node R at Time T" · topics: graphs, breadth-first-search · patterns: bfs-on-states, parity, odd-cycle
+- shortest-courier-round-from-the-depot (S6, L2): "Shortest Cycle Through the Start Node" · topics: graphs, breadth-first-search · patterns: shortest-cycle, bfs-branch-labels, undirected-cycle
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Hall ki shart ko data structure se jaanchna
 - Convex cost ko parallel edges me
@@ -9311,12 +9311,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): fft-and-ntt, advanced-counting
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
-- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
-- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
-- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs that no longest chain can skip" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
-- binding-volumes-never-thinner (S7, L3): "Volumes that never get thinner" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
-- bridge-walk-no-two-steep-legs (S7, L3): "Shortest walk without two steep legs together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
+- kth-call-in-tree (S5, L2): "Argument of the K-th Call in a Recursion" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Depth of Every Employee Below Top Bosses" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Count Red Beads in a Recursive String" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- theatre-show-jobs-no-chain-skips (S7, L3): "Jobs That Lie on Every Longest Chain" · topics: dynamic-programming, graphs, topological-sort · patterns: dag-longest-path, critical-path, sweep
+- binding-volumes-never-thinner (S7, L3): "Count Splits into Blocks with Non-Decreasing Sums" · topics: dynamic-programming, prefix-sums, two-pointers · patterns: partition-dp, prefix-sum-dp, two-pointers, counting-dp
+- bridge-walk-no-two-steep-legs (S7, L3): "Shortest Routes Without Two Steep Legs Together" · topics: dynamic-programming, graphs, shortest-paths · patterns: dag-dp, state-expansion, counting-paths, topological-order
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Ordinary aur exponential GF likhna
 - Convolution, inverse aur power ka istemaal
@@ -9359,12 +9359,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): mobius-and-multiplicative-functions
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
-- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
-- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
-- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
-- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
-- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest Subarray With OR at Least K" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Count Distinct OR Values of All Subarrays" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Smallest XOR of Any Pair" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Largest Bitwise AND of Any Pair" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Count All One Bits From 1 to N" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bitwise AND of All Numbers From L to R" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - gcd wale sums ko todna
 - Dirichlet prefix sums (n^(2/3))
@@ -9407,12 +9407,12 @@ rating band (the problems' "rating" field): 2200-2500 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): linear-algebra-for-cp, matrix-exponentiation
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
-- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
-- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
-- vegetable-truck-one-long-drive (S7, L3): "The vegetable truck and one long drive" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
-- harvester-rentals-with-idle-days (S7, L2): "Renting out the harvester" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
-- flooded-field-stone-hops (S7, L2): "Stones across the flooded field" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
+- stretch-product-queries-mod (S4, L2): "Range Product Queries Modulo a Prime" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Count and Sum of Divisors from Prime Factors" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "Value After K Rounds of Squaring Modulo a Prime" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- vegetable-truck-one-long-drive (S7, L3): "Cheapest Route with One Extra Long Jump Allowed" · topics: dynamic-programming, arrays · patterns: linear-dp, sliding-window-minimum, monotonic-queue, two-states
+- harvester-rentals-with-idle-days (S7, L2): "Most Profit from Fixed Length Jobs with Gaps" · topics: dynamic-programming, arrays · patterns: linear-dp, take-or-skip, prefix-sums
+- flooded-field-stone-hops (S7, L2): "Count Ways to Cross with Bounded Jumps" · topics: dynamic-programming, strings · patterns: linear-dp, count-ways, sliding-window-sum
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Berlekamp-Massey se recurrence
 - n-va term tez nikaalna
@@ -9458,12 +9458,12 @@ rating band (the problems' "rating" field): 2200-2600 (spread evenly; the lower 
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): mixed-practice-blind-sets, greedy-with-proof-hard, state-reduction-dp, min-cut-modelling
 related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
-- cricket-circle-merge-gap-cost (S7, L3): "Joining the fielding circle into one group" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
-- wedding-table-exact-ribbons (S7, L3): "Exactly k ribbons at the round table" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
-- boat-nets-current-spoil-least (S7, L3): "Hauling the nets before the fish are lost" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
-- all-ferries-run-except-cancelled (S6, L2): "Every ferry runs, except the cancelled ones" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
-- one-way-boat-lines-fewest-boardings (S6, L2): "Boats that only sail forward" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
-- cheapest-pass-within-ride-limit (S6, L2): "The cheapest boat pass in time" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
+- cricket-circle-merge-gap-cost (S7, L3): "Merge Adjacent Groups in a Circle at Least Cost" · topics: dynamic-programming · patterns: interval-dp, circular-interval, merge-cost
+- wedding-table-exact-ribbons (S7, L3): "Best Exactly k Non-Crossing Pairs Around a Circle" · topics: dynamic-programming · patterns: interval-dp, non-crossing-pairs, count-in-state
+- boat-nets-current-spoil-least (S7, L3): "Visit All Points with Least Waiting Loss" · topics: dynamic-programming · patterns: interval-dp, two-ended-state
+- all-ferries-run-except-cancelled (S6, L2): "BFS Distances in the Complement of a Directed Graph" · topics: graphs, bfs · patterns: complement-graph, bfs-levels, unvisited-list
+- one-way-boat-lines-fewest-boardings (S6, L2): "Fewest Boardings on One-Way Boat Lines" · topics: graphs, bfs · patterns: bfs-shortest-path, implicit-graph, visited-pruning
+- cheapest-pass-within-ride-limit (S6, L2): "Smallest Maximum Edge Level Within K Rides" · topics: graphs, bfs, binary-search · patterns: binary-search-on-answer, bfs-shortest-path
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke technique pehchaanna
 - 3 ghante me 5 sawaalon ka kram chunna

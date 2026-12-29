@@ -1,12 +1,11 @@
-A branch line starts at one head station. Every station has at most two lines going further: a **left** line and a **right** line. Each station has its own code from `1` to `n`.
+From two registers of a binary tree of stations, print the station codes in closing order.
 
-The line map is lost, but two registers remain.
+Every station has at most a **left** and a **right** line going further. Codes are `1` to `n`, each used once.
 
 - The **opening register** lists a station first, then everything on its left line, then everything on its right line.
-- The **track register** lists everything on the left line first, then the station, then everything on the right line.
+- The **track register** lists everything on the left line, then the station, then everything on the right line.
+- Closing order: everything on the left line, then everything on the right line, and **only then the station itself**.
 
-Winter closing is done in another way: everything on the left line is closed, then everything on the right line, and **only then the station itself**.
-
-**Print the station codes in closing order.**
+**Return the station codes in closing order.**
 
 Write the function `closingOrder(opening, track)` (in Python and C: `closing_order`).

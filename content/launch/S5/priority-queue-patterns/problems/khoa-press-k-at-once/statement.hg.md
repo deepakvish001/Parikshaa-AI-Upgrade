@@ -1,9 +1,7 @@
-Gopal ji Mathura me pede banate hain. Har subah unke paas khoa ke `n` lumps hote hain, aur lump `i` ka wazan `w[i]` gram hai. Pede banane se pehle saare lumps ko dabakar **ek** block banana padta hai.
+Khoa ke `n` gole hain, wazan `w[i]` gram. Press me **kam se kam 2 aur zyada se zyada `k` gole** daal kar ek gola banta hai. Ek press ki mehnat daale gaye golon ka **kul wazan** hai, aur dabaya gola baad me phir daba sakte ho.
 
-Unka lakdi ka press ek baar me **kam se kam 2 aur zyada se zyada `k` lumps** le sakta hai aur unhe dabakar ek lump bana deta hai. Ek press ki mehnat andar jaane wale lumps ka **kul wazan** hai. Dabaya hua lump baad me doosre lumps ke saath phir press me ja sakta hai.
+**Saare `n` golon ko ek block me dabaane ki sabse kam kul mehnat print karo** (ek hi gola ho to 0).
 
-Gopal ji apni baahen bachana chahte hain. **Saare `n` lumps ko ek block me dabane ki sabse kam kul mehnat print karo.** Agar sirf ek lump hai, to koi press nahi chahiye aur mehnat 0 hai.
+`minPressCost(w, k)` function likho (Python aur C me: `min_press_cost`) jo wo total lautaaye.
 
-Function `minPressCost(w, k)` likho (Python aur C me: `min_press_cost`), jo wo total lautata hai.
-
-Bhaari lumps kai baar dabaye ja sakte hain, to total `2147483647` paar kar sakta hai: 64-bit number lo (C++ aur C me `long long`, Java me `long`).
+Total `2147483647` paar kar sakta hai: 64-bit number use karo (C++ aur C me `long long`, Java me `long`).

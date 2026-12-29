@@ -1,6 +1,4 @@
-Trek ka page batata hai ki aur kisne booking ki hai. Trek ke baare me to turant pata hota hai, par office ko walkers ki sheet dhoondhne me der lagti hai, aur tab tak visitor khaali page dekhta hai. Aur checkbox abhi kuch nahi karta.
-
-**`app/treks/[slug]/page.tsx` aur `components/company.tsx` poora karo.** Data `lib/club.ts` se aata hai, jo taiyaar hai.
+**`app/treks/[slug]/page.tsx` aur `components/company.tsx` poora karo taaki trek ka page turant dikhe, walkers ki slow list baad me aaye aur filter ho sake.** Abhi office ko sheet milne tak visitor kuch nahi dekhta, aur checkbox kuch nahi karta. Data `lib/club.ts` se aata hai, jo taiyaar hai.
 
 - Trek ka naam aur line `3 days, meet at Sarola bridge` **turant** bheje jaate hain, jab office abhi dhoondh hi raha hota hai. Tab list ki jagah page kehta hai `Asking the office…`.
 - Sheet mil jaaye to page `3 walkers` dikhata hai, aur har ek ka ek `<li>`: `Ritu Bisht from Sarola`.

@@ -1,6 +1,6 @@
-Surveyor Meher apne map par ek square site banati hai: saare points jahan `-W ≤ x ≤ W` aur `-W ≤ y ≤ W` hai. Khoonta sirf site ke aise point par gaad sakte hain jiske `x` aur `y` dono **poore numbers** hon.
+Ek square site hai: saare points jahan `-W ≤ x ≤ W` aur `-W ≤ y ≤ W`. Khoonta sirf site ke aise point par gaad sakte hain jiske `x` aur `y` dono **poore numbers** hon.
 
-Town office use `n` setback rules deta hai. Rule `i` teen numbers `a b c` hai, aur kehta hai ki `(x, y)` par khoonta tabhi allowed hai jab `a·x + b·y ≤ c` ho. Khoonte ki jagah **legal** hai agar wo site par ho aur **saare** rules maane.
+`n` rules hain. Rule `i` `a b c` hai: `(x, y)` par khoonta tabhi allowed hai jab `a·x + b·y ≤ c` ho. Jagah **legal** hai agar wo site par ho aur **saare** rules maane.
 
 **Khoonte ki legal jagahein gino.**
 

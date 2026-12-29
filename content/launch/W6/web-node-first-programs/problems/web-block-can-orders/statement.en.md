@@ -1,4 +1,4 @@
-Bhola brings the water cans to the four blocks of Sarayu hostel. In the morning the orders come as words, a block, a colon and the number of cans:
+**Finish `cans.js`.** It reads water can orders given as words, a block, a colon and the number of cans:
 
 ```
 node cans.js A:12 B:0 D:x

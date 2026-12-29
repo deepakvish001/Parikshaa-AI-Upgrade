@@ -1,4 +1,4 @@
-Ek ghar har subah ka doodh ledger me likhta hai, ek din ki ek line: tareekh, phir litre. Mahine ke end me kisi ko sab jodna padta hai. **`milk.js` poora karo** taaki ledger khud jod le.
+**`milk.js` poora karo**, jo mahine ka doodh ledger jodta hai, ek din ki ek line: tareekh, phir litre.
 
 ```
 node milk.js ledger.txt

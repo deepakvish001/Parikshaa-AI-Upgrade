@@ -1,4 +1,4 @@
-After the unit tests, a teacher opens a page for **one** subject: who did well, and who needs help? The search behind it mixes up the subjects, and it sends every student's marks in all of them.
+**In `tests.js`, finish two functions** that find students by their marks in **one** subject. Today the search mixes up subjects and sends all of them. `students` is the collection.
 
 Each student is one document with a list of tests, each subject at most once. The list may be empty. A student who was absent has `came: false` and 0 marks:
 
@@ -7,8 +7,6 @@ Each student is one document with a list of tests, each subject at most once. Th
   {"subject": "Maths", "marks": 0, "came": false},
   {"subject": "Science", "marks": 33, "came": true}]}
 ```
-
-**In `tests.js`, finish two functions.** `students` is the collection.
 
 - `atLeast(students, subject, n)`: those with `n` marks or more in this subject. `n` is 1 or more.
 - `needHelp(students, subject, n)`: those who **came** to the test in this subject and have fewer than `n` marks in it.

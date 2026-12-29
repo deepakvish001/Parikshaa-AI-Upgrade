@@ -1,6 +1,6 @@
-Ek radio array raat bhar `n` sources ko dekhta hai, minute `0, 1, 2, ..., T` par. Minute `t` par source `i` ka signal level `b[i] + m[i]·t` hota hai. Level negative bhi ho sakta hai.
+`n` sources hain, jinhe minute `0, 1, 2, ..., T` par dekha jaata hai. Minute `t` par source `i` ka signal level `b[i] + m[i]·t` hai (negative bhi ho sakta hai).
 
-Har minute board **ek** source dikhata hai: us minute par jiska level sabse ooncha ho. Agar kai sources ka wahi level ho, to **sabse chhote number** wala dikhta hai.
+Har minute board **ek** source dikhata hai: jiska level sabse ooncha ho. Agar kai ka wahi level ho, to **sabse chhote number** wala dikhta hai.
 
 **Board jo sources dikhata hai unki list time ke kram me do, har ek ke saath wo pehla minute jab wo dikha.** Nayi entry tabhi banti hai jab dikhne wala source badle.
 

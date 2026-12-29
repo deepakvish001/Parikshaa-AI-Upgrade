@@ -1,4 +1,4 @@
-The same news was printed in many papers with small changes. Comparing every page with every other word by word is too slow, so each page first gets a short **signature**.
+Find near-duplicate pages quickly: give each page a short **signature** (MinHash) and compare only pages that agree in some band (LSH).
 
 A page is a **set** of piece numbers $x$ (a number that comes twice counts once). With $P = 2147483647$, hash function $h$ has two given numbers $a_h$ and $b_h$:
 
@@ -15,4 +15,4 @@ For each pair of candidates give two shares:
 - the **estimate**: at how many of the `H` places the two signatures are equal, divided by `H`;
 - the **true** likeness of the two sets, $J(S, T) = \frac{|S \cap T|}{|S \cup T|}$.
 
-**Write `find_twins(pages, a, b, bands, rows)`.** `pages` is a list of 1-D `int64` arrays; `a` and `b` are `int64` arrays of length `H`. Return three things: an integer array of shape `(K, 2)` with the candidate pairs `i < j`, pages counted from 0, sorted by `i` and then `j`; the `K` estimates; the `K` true values. `K` may be 0. Do not change the inputs.
+**Write `find_twins(pages, a, b, bands, rows)`.** `pages` is a list of 1-D `int64` arrays; `a` and `b` are `int64` arrays of length `H`. **Return three things:** an integer array of shape `(K, 2)` with the candidate pairs `i < j`, pages counted from 0, sorted by `i` and then `j`; the `K` estimates; the `K` true values. `K` may be 0. Do not change the inputs.

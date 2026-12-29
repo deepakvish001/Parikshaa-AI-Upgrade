@@ -1,4 +1,4 @@
-Dopahar ko weather post nadi ki slips ki ek file padhta hai, aur dopahar ki bell pehle se set hai. **`siren.js` me `handleSlips(slips, desk)` likho** taaki sab kuch sahi order me baje.
+**`siren.js` me `handleSlips(slips, desk)` likho** taaki high nadiyon ke siren sahi order me bajein, pehle se set dopahar ki bell se pehle.
 
 `slips` ek list hai, `{ post, level, red }` ki. Nadi **high** tab hai jab uska `level` `red` ke barabar ya upar ho. `desk` ke do functions hain:
 

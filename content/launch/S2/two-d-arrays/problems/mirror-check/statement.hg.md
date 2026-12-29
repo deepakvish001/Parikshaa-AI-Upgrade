@@ -1,6 +1,4 @@
-Sunil Nashik ke bus depot me kaam karta hai. Deewar par `n` towns ka ek **distance chart** laga hai. Chart ki row `i` aur column `j` me `g[i][j]` hai: town `i` se town `j` tak ki doori km me.
-
-Sadak dono taraf utni hi lambi hoti hai. To sahi chart me har pair ke liye `g[i][j] == g[j][i]` hota hai. Grid ki bhasha me, chart ko **apne transpose ke barabar** hona chahiye. Pichhle hafte ek naye clerk ne chart haath se copy kiya, aur Sunil copy ko jaanchna chahta hai.
+Tumhe `n` towns ka distance chart milta hai, ek square grid jisme `g[i][j]` town `i` se town `j` ki distance km me hai. Road dono taraf same lambi hoti hai, to sahi chart **apne transpose ke barabar** hota hai.
 
 **Kya chart dono taraf ek jaisa hai?** Agar har `i` aur `j` ke liye `g[i][j] == g[j][i]` ho to `YES` print karo, aur agar ek bhi pair alag ho to `NO`.
 

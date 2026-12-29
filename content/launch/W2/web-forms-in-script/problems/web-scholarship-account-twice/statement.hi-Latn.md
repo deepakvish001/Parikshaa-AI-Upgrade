@@ -1,19 +1,17 @@
-Pichhle saal ₹12,000 ki scholarship ek ajnabi ke paas chali gayi, ek galat digit ki wajah se. Isliye form ab number do baar poochhta hai. **`script.js` likho** taaki form `#bank-form` tabhi bheja ja sake jab dono number ek jaise hon.
+**`script.js` likho** taaki `#bank-form` tabhi jaaye jab dono account numbers same hon. Browser ki jaanch (`required`, `pattern`) chalu rehti hai. Tumhara hissa `#account` vs `#again`.
 
-Browser ki apni jaanch (`required`, `pattern`) chalu rehti hai. Tumhara hissa hai `#account` ko `#again` se milana.
+**Dono me se kisi ke har change par:**
 
-**Dono me se kisi bhi field ke har badlaav par:**
-
-| Dono fields | `#state` kehta hai | Browser ke liye `#again` |
+| Fields | `#state` | Browser ke liye `#again` |
 |---|---|---|
-| Ek ya dono khaali | `Write the number in both fields` | tumhara koi message nahi |
-| Alag | `The two account numbers are not the same` | **valid nahi**, aur yahi text uska message hai |
-| Ek jaise | `Both numbers are the same` | tumhara koi message nahi |
+| Ek ya dono khaali | `Write the number in both fields` | tumhara message nahi |
+| Alag | `The two account numbers are not the same` | **invalid**, yahi text message |
+| Same | `Both numbers are the same` | tumhara message nahi |
 
-Jab tak tumhara message laga hai, browser khud form bhejne se mana karta hai. Khaali `#again` ko akela `required` hi rok deta hai.
+Tumhara message laga ho to browser khud bhejne se mana karta hai. Khaali `#again` ko `required` hi rokta hai.
 
-**Ek jaise** ka matlab hai wahi digits, ek-ek karke: `0012345678901` aur `12345678901` alag hain. Number 18 digits tak ke ho sakte hain, aur aakhri digit bhi ginta hai.
+**Same** matlab digit-by-digit wahi: `0012345678901` `12345678901` nahi. Number 18 digits tak, aakhri digit bhi ginta hai.
 
-**Form bhejne par** page dobara load nahi hota, aur `#saved` kehta hai `Account ending 4321 saved`, aakhri chaar digits ke saath. Dono me se kisi field ka agla badlaav use khaali kar deta hai.
+**Send par** page reload nahi, `#saved` `Account ending 4321 saved`, aakhri chaar digits. Kisi field ka agla change use khaali kare.
 
-**Example.** `#account` me ek digit galat hai aur `#again` sahi hai. `#account` sudharte hi form bheja ja sakta hai.
+**Example.** `#account` me ek digit galat, `#again` sahi. `#account` sudhaaro, form ja sakta hai. (Scholarship ₹12,000 ki hai.)

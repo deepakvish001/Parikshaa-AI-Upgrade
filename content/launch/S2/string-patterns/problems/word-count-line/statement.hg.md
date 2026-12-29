@@ -1,8 +1,4 @@
-*Nagpur Samachar* akhbaar peeche ke panne par chhote adverts chhapta hai: tuition classes, kiraye ke kamre, purani bikes ki sale. Daam sirf advert ke **words ki ginti** par tay hota hai.
-
-Customers apna advert ek form me type karte hain, aur form har daba hua space rakh leta hai. Isliye advert me **words ke beech do ya zyada spaces** ho sakte hain, aur **pehle word se pehle ya aakhri word ke baad bhi spaces** ho sakte hain. Spaces ka koi paisa nahi. Sirf words gine jaate hain.
-
-**Advert me words ki ginti print karo.**
+Tumhe ek advert ek line me milta hai. **Usme kitne words hain, print karo.** Line me **words ke beech do ya zyada spaces**, aur **pehle word se pehle ya aakhri ke baad spaces** ho sakte hain. Spaces nahi ginte. Sirf words ginte hain.
 
 Function `countWords(line)` likho. Ise poori line milti hai, spaces samet, aur ye words ki ginti lautata hai. Iske aas-paas ka program line padhta hai aur jo tumhara function lautata hai wo print karta hai.
 

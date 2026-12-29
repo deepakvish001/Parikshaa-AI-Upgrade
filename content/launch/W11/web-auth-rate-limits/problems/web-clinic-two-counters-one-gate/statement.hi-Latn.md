@@ -1,4 +1,4 @@
-Clinic ki site ke ab hamare proxy ke peeche **do servers** hain, aur ek database. **`gate.js` me `gate(rule)` likho**, har route se pehle wala middleware. Rules `rules.js` me hain:
+**`gate.js` me `gate(rule)` likho, ek rate limit middleware jo ek database wale **do servers** par saath chale.** Dono hamare proxy ke peeche hain. Rules `rules.js` me hain:
 
 | Route | Ek clock minute me | Ek caller matlab |
 |---|---|---|

@@ -1,15 +1,13 @@
-Library ka computer records kai shapes mein rakhta hai: saada page number, title, record ka pointer jo gayab bhi ho sakta hai, records ki shelf, records ka pair, aur shapes ke andar shapes.
-
-**Class template `Pages<T>` likho** jisme do static functions hon, `static long long total(const T& x)` aur `static std::string label()`:
+Class template `Pages<T>` likho, `static long long total(const T& x)` aur `static std::string label()` ke saath, jo kisi bhi gehrai tak nested records par chale.
 
 | `T` | `total(x)` | `label()` |
 |---|---|---|
-| koi bhi number type (general case) | `x` | `num` |
+| koi number type (general case) | `x` | `num` |
 | `std::string` | title ki length | `title` |
 | `U*` | `x` null ho to `0`, warna `*x` ka total | `ptr(L)` |
-| `std::vector<U>` | elements ke totals ka jod | `shelf(L)` |
-| `std::pair<A, B>` | `first` ka total aur `second` ka total | `pair(LA,LB)` |
+| `std::vector<U>` | elements ke totals ka sum | `shelf(L)` |
+| `std::pair<A, B>` | `first` ka total plus `second` ka total | `pair(LA,LB)` |
 
-Yahan `L`, `LA` aur `LB`, `U`, `A` aur `B` ke labels hain. Shape kitni bhi gehri ho sakti hai.
+`L`, `LA` aur `LB` `U`, `A` aur `B` ke labels hain.
 
-Iske aas paas ka program likha hua hai: wo records banata hai aur har ek par `Pages<T>` call karta hai.
+Program records banata hai aur har ek par `Pages<T>` call karta hai.

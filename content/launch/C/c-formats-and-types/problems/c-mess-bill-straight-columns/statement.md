@@ -1,5 +1,3 @@
-The hostel mess puts its monthly bill on the notice board. The warden wants every column to stand in a straight line.
-
 **Write the function `print_row(int room, const char *name, int amount)`.** It prints one line with three columns, each closed by the bar `|`:
 
 1. the room number, **4 characters wide, filled with zeros** on the left (room `42` shows as `0042`);

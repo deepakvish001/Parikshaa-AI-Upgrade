@@ -1,5 +1,8 @@
-Harjeet's wheat is ripe and will be cut after `n` nights. A guard can be hired for any night. Night `i` costs `cost[i]` rupees. Harjeet is ready to take a small risk, but **the field must never be left without a guard for two nights in a row**.
+Hire a guard on some of `n` nights at the smallest total cost.
 
-**Find the smallest total money Harjeet has to pay.**
+- Night `i` costs `cost[i]` rupees.
+- **The field must never be without a guard for two nights in a row.**
+
+**Return the smallest total money to pay.**
 
 Write the function `cheapestWatch(cost)` (in Python and C: `cheapest_watch`) that returns this amount.

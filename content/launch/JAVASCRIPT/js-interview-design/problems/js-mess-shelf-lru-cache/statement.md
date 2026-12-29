@@ -1,6 +1,4 @@
-The mess keeps jars on a shelf that has room for `cap` units. Each jar takes its own number of units. When a new jar does not fit, the cook removes the jar that was **used least recently**, again and again, until it fits.
-
-**Write the class `ShelfCache`.** `new ShelfCache(cap)` makes an empty shelf.
+**Write the class `ShelfCache`.** `new ShelfCache(cap)` makes an empty shelf of `cap` units. Each jar takes its own number of units. When a new jar does not fit, remove the jar that was **used least recently**, again and again, until it fits.
 
 - `get(name)` returns the jar's value and marks the jar as just used; `-1` if it is not there.
 - `peek(name)` returns the same answer but does **not** change which jar was used when.

@@ -1,4 +1,4 @@
-Hyderabad pays for bus passes by phone; the payment company then tells our server. **Write `POST /payments/events` in `payments.js`**, on the router that is there. You may use `express`. `server.js` is ready: it listens on `process.env.PORT`, has `GET /passes/:no`, and lets the checks play the company with `POST /company/send`.
+**Write `POST /payments/events` in `payments.js`**, on the router that is there: it receives a payment company's message that a bus pass is paid. You may use `express`. `server.js` is ready: it listens on `process.env.PORT`, has `GET /passes/:no`, and lets the checks play the company with `POST /company/send`.
 
 ```json
 {"id": "evt_501", "type": "pass.paid", "data": {"pass": "HYD-2041", "days": 30}}

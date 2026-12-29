@@ -1,6 +1,9 @@
-A lottery prints every ticket with exactly `w` digits, so leading zeros are part of the number. The stall has sold all tickets from `lo` to `hi`.
+Count the numbers from `lo` to `hi` whose reverse is also between `lo` and `hi`.
 
-A clerk sometimes reads a ticket **from the wrong end**: `0473` is read as `3740`. A ticket is **safe** if it is sold and the number read backwards is also a sold ticket. The two numbers may be equal.
+- Every number has exactly `w` digits, so leading zeros are part of it.
+- All tickets from `lo` to `hi` are sold.
+- Read backwards, `0473` is `3740`.
+- A ticket is **safe** if it is sold and the number read backwards is also sold. The two may be equal.
 
 **Count the safe tickets**, modulo `1000000007`.
 

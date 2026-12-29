@@ -1,9 +1,10 @@
-Airport ke peeche `n` parking bays ki ek row hai, left se right numbered. Shaam ki shift shuru hone par bay `i` `a[i]` percent probability se khali hai, baaki bays se independent. Warna usme ek car khadi hai.
+`X · X` ki expected value nikalo, jahan `X` park hui coaches ki ginti hai.
 
-Phir coaches aati hain. Ek coach ko `k` khali bays ek saath saath chahiye. Attendant left se right chalta hai aur jo pehle `k` padosi khali bays abhi use nahi huye, unme ek coach lagata hai, baar baar, jab tak aur coach fit na ho.
+- Row me `n` bays. Bay `i` `a[i]` percent probability se khaali, baaki se independent; warna car khadi hai.
+- Coach ko `k` khaali bays saath-saath chahiye.
+- Left se right, pehle `k` padosi bina use khaali bays me coach lagti hai, baar-baar, jab tak fit ho.
+- `X` coaches park hon to bonus `X · X` rupaye.
 
-Agar `X` coaches park hoti hain, to uska bonus `X · X` rupees hai.
-
-**Bonus ki expected value nikalo.** Use modulo `998244353` print karo: agar exact value fraction `P / Q` hai, to `P · Q⁻¹` modulo `998244353` print karo.
+**Expected bonus modulo `998244353` print karo:** exact value `P / Q` ho to `P · Q⁻¹` modulo `998244353`.
 
 Function `expectedBonus(n, k, a)` likho (Python aur C me: `expected_bonus`).

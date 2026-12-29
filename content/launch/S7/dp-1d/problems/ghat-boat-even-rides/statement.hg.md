@@ -1,7 +1,10 @@
-Vikram ko naav se nadi me ghat `0` se ghat `n` tak jaana hai. Ek ride use kam se kam `1` aur zyada se zyada `k` ghat aage le jaati hai. Jab bhi wo ghat `i` par utarta hai, wahan ki landing fee `fee[i]` deta hai.
+Ghat `0` se ghat `n` tak even ginti ki rides me, sabse kam total fee par jao.
 
-Naavwala ride ke ticket sirf jodon me bechta hai. Isliye **Vikram ki rides ki ginti even honi chahiye**. Use theek ghat `n` par khatam karna hai, aur wo kabhi peeche nahi ja sakta.
+- Ek ride kam se kam `1` aur zyada se zyada `k` ghat aage le jaati hai.
+- Ghat `i` par utarne par `fee[i]` deni padti hai.
+- **Rides ki ginti even honi chahiye.**
+- Theek ghat `n` par khatam karo, peeche kabhi nahi.
 
-**Sabse chhota total landing fee batao.** Agar wo even rides me ghat `n` tak pahunch hi nahi sakta, to jawab `-1` hai.
+**Sabse kam total fee lautao. Even rides me ghat `n` tak na pahunch sako to `-1`.**
 
 Function `cheapestBoat(fee, k)` likho (Python aur C me: `cheapest_boat`), jisme `fee` me ghat `1` se `n` tak ki fees hain, jo ye total lautaye.

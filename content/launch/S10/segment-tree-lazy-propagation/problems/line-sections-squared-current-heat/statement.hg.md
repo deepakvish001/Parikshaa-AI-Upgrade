@@ -1,9 +1,11 @@
-Ek power line me `n` sections ek line me hain. Section `i` ka resistance `res[i]` hai aur usme current `cur[i]` behta hai. Wo `res[i] · cur[i]²` garmi barbaad karta hai. Negative current ulti taraf behta hai aur utni hi garmi barbaad karta hai.
+Current ke range changes ke saath, sections ki range ki total barbaad garmi batao.
 
-Control room `q` messages bhejta hai:
+Line me `n` sections hain. Section `i` ka resistance `res[i]` aur current `cur[i]` hai, aur wo `res[i] · cur[i]²` garmi barbaad karta hai. Negative current ulti taraf behta hai aur utni hi garmi karta hai.
 
-- `1 l r x`: `l` se `r` tak har section ka current `x` se badalta hai (`x` negative bhi ho sakta hai).
-- `2 l r`: batao ki sections `l` se `r` abhi kul kitni garmi barbaad kar rahe hain.
+`q` messages hain:
+
+- `1 l r x`: `l` se `r` ke har section ka current `x` se badalta hai (`x` negative ho sakta hai).
+- `2 l r`: sections `l` se `r` ki abhi ki total garmi batao.
 
 **Type 2 ke har message ka jawab do.**
 

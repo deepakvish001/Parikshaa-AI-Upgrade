@@ -1,16 +1,14 @@
-Ek loan desk har loan ke baare mein kai decision trees se poochta hai. Har loan ke liye har tree har class ka ek chance deta hai, jaise "paisa lautayega" ke liye 0.7, "der se dega" ke liye 0.2 aur "kabhi nahi dega" ke liye 0.1. Ek loan ke liye ek tree ke chances ka jod 1 hota hai.
+Kai trees ke class chances ko do tareekon se jodo: votes se aur mean se.
 
-Kai trees se ek jawab banane ke do tareeke hain:
+Har loan ke liye har tree har class ka ek chance deta hai, jinka jod 1 hai (jaise 0.7, 0.2, 0.1).
 
-- **Vote se.** Har tree us class ko vote deta hai jiska chance uske apne hisaab se sabse bada hai. Sabse zyada vote wali class jeetti hai.
-- **Mean se.** Har class $c$ ke liye saare $T$ trees par uske chance ka mean lo. Sabse bade mean wali class jeetti hai.
+- **Votes se.** Har tree apne sabse bade chance wali class ko vote deta hai. Sabse zyada votes wali class jeetti hai.
+- **Mean se.** Har class $c$ ke chance ka saare $T$ trees par mean lo. Sabse bada mean jeetta hai.
 
 $$m_{c} = \frac{1}{T} \sum_{t=1}^{T} p_{t,c}$$
 
-Yahan $p_{t,c}$ wo chance hai jo tree $t$ is loan ke liye class $c$ ko deta hai.
+$p_{t,c}$ tree $t$ ka is loan ke liye class $c$ ko diya chance hai.
 
-**`forest_votes(proba)` likho.** `proba` ek float array hai jiska shape `(trees, loans, classes)` hai. Teen 1-D arrays return karo, har loan ke liye ek value: vote se chuni class, mean se chuni class, aur us doosri class ka mean chance. Classes 0 se gini jaati hain.
+**`forest_votes(proba)` likho.** `proba` `(trees, loans, classes)` shape ka float array hai. Har loan ki ek value wale **teen 1-D arrays return karo**: votes wali class, mean wali class, aur us doosri class ka mean chance. Classes 0 se numbered hain.
 
-Har tie mein **sabse chhota** class number jeetta hai: ek tree ke andar, vote ki ginti mein, aur means ke beech. `1e-9` se kam farq wale do means barabar maane jaate hain. Input ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Har tie **sabse chhote** class number ko jaata hai: ek tree ke andar, vote counts ke beech, aur means ke beech. `1e-9` se kam farak wale means barabar hain. Input mat badalna.

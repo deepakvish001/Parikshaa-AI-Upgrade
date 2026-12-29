@@ -1,7 +1,9 @@
-Bhola trades at the cattle fair, which runs for `n` days. On day `i` a goat costs `price[i]` rupees, both to buy and to sell. His shed has room for **one goat only**, so he must sell the goat he has before he buys again.
+Find the largest profit from buying and selling a goat over `n` days with at most `k` deals. On day `i` a goat costs `price[i]` rupees, both to buy and to sell.
 
-One deal is one buy followed later by one sell. The fair committee allows him **at most `k` deals**. He may make fewer, or none.
+- There is room for **one goat only**, so you must sell the goat you have before you buy again.
+- One deal is one buy followed later by one sell.
+- You may make **at most `k` deals**, fewer, or none.
 
-**Find the largest total profit Bhola can make.** The total profit is the money from all sales minus the money for all buys.
+**Find the largest total profit.** The total profit is the money from all sales minus the money for all buys.
 
 Write the function `bestProfit(k, price)` (in Python and C: `best_profit`) that returns this profit.

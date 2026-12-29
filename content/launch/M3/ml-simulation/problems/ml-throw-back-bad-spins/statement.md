@@ -1,21 +1,21 @@
-A game designer has a plain spinner: it stops anywhere from $a$ to $b$, every place equally likely. She wants some places to come up more often than others. How often is given by a **weight curve**, a polynomial that is never negative on this range:
+Run rejection sampling under a flat lid and return the kept points, acceptance rate and area estimate.
+
+The weight curve on $[a, b]$ is a polynomial that is never negative there (not necessarily area 1):
 
 $$w(x) = c_0 + c_1 x + c_2 x^2 + \dots$$
 
-A place with twice the weight should come up twice as often. The curve is not scaled: the area under it need not be 1.
-
-She puts a flat **lid** over the curve, at height $L$. Every spin gets two random numbers, $u$ and $v$, both from 0 to 1. The first gives the place, the second a height under the lid:
+A flat lid has height $L$. Each spin uses $u$, $v$ from 0 to 1:
 
 $$x = a + (b - a) \cdot u, \qquad h = L \cdot v$$
 
-If $h < w(x)$, the spin is **kept**. If not, it is thrown back.
+The spin is **kept** if $h < w(x)$.
 
-**Write `keep_spins(coef, a, b, lid, u, v)`.** `coef` is a 1-D array with $c_0$ first; `u` and `v` are 1-D arrays of one length $n$. Return three things:
+**Write `keep_spins(coef, a, b, lid, u, v)`.** `coef` is a 1-D array, $c_0$ first; `u`, `v` are 1-D arrays of length $n$.
 
-- `kept`: a 1-D array of the kept places $x$, in the order of the spins;
-- `rate`: the kept spins divided by all $n$ spins;
-- `total`: the area under the weight curve as these spins guess it. The box under the lid has area $L \cdot (b - a)$, and the part of it under the curve is guessed by `rate`.
+**Return three things:**
 
-A lid that is too low spoils the game. If $w(x) > L$ at the place of **any** spin, kept or not, return `None` instead. Do not change the inputs.
+- `kept`: the kept places $x$ in spin order;
+- `rate`: kept divided by $n$;
+- `total`: the area under the curve estimated as $L \cdot (b - a)$ times `rate`.
 
-The program around your function reads the cases and prints the results.
+If $w(x) > L$ at **any** spin's place, kept or not, return `None`. Do not change the inputs. The surrounding program reads the cases and prints the results.

@@ -1,8 +1,4 @@
-At the Diwali mela in Jaipur, Kabir runs the ring-toss stall. Each throw gets a score. A good throw gets points, and a throw that knocks over the bottles loses points, so a score can be **negative** or **zero**.
-
-Tonight there is a lucky draw, and only throws with an **even** score enter it. Kabir keeps the scores of all `n` throws in a list and wants a second list with the even ones.
-
-**Print how many scores are even, and then the even scores in the order of the throws.**
+You get a list of `n` scores. **Print how many scores are even, and then the even scores in their original order.** A score can be **negative** or **zero**.
 
 Write the function `collectEvens(v)`. It gets the list `v` of scores and returns a **new** list with the even values of `v`, in the same order. It must not change `v`. The program around it reads the input and prints the size of your list and the list.
 

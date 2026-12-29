@@ -1,4 +1,4 @@
-A wedding page groups the guests by bus or by stop, and a desk finds one by token. **Write `groupBy` and `indexBy` in `groups.ts`.** The other files are fixed.
+**Write `groupBy` and `indexBy` in `groups.ts`.** They group wedding guests by bus or stop, and find one by token. The other files are fixed.
 
 Both take `(items, keyOf)`, where `keyOf(item)` gives the key of one item, and both give a `Map`, with `items` left as it is:
 

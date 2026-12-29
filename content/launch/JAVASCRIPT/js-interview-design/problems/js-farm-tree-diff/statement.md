@@ -1,6 +1,4 @@
-A farm shows its fields, sheds and crops on a screen. The screen is a tree of nodes `{ tag, key, value, children }`. To redraw only what changed, you must compare the old tree with the new one.
-
-**Write `diff(oldTree, newTree)`** and return an array of strings, the patches, in the order below.
+**Write `diff(oldTree, newTree)`** and return an array of strings, the patches, in the order below. A tree is made of nodes `{ tag, key, value, children }`.
 
 **Names.** A child with a key is named by its key. A child whose `key` is `null` is named `#0`, `#1`, … : it is counted only among the children **without** a key of the same parent. An old child and a new child of one parent are the same child if they have the same name. The path of the root is `/`; the path of a child is the parent's path, then the name, with `/` between (`/north/#0`).
 

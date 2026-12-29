@@ -1,11 +1,7 @@
-Ramesh uncle ko Rampur tehsil office me apne form par ek stamp chahiye. Office me `n` desks hain, `1` se `n` tak numbered. Desk `i` par clerk ya to form par stamp lagata hai, ya ek parchi likhta hai jisme likha hai "desk `next[i]` par jao". Jis desk par `next[i] = 0` hai, wo form par stamp lagata hai.
+Ek office me `1` se `n` numbered `n` desks hain. Desk `i` par clerk ya to form par stamp lagata hai (`next[i] = 0`) ya desk `next[i]` par bhejta hai. Tum desk `s` se shuru karte ho. Kai desks ek hi desk par bhej sakte hain, aur desk khud par bhi.
 
-Ramesh uncle desk `s` se shuru karte hain aur hamesha wahin jaate hain jahan parchi kehti hai. Ya to koi desk unke form par stamp laga deta hai aur visit khatam ho jaati hai, ya parchiyan unhe gol-gol ghumaati hain, aur kisi pal wo aise desk par pahunchte hain jahan wo pehle ja chuke hain.
+**Har visit ke liye wo pehla desk print karo jahan tum doosri baar pahunchte ho, ya `-1` agar koi desk repeat hone se pehle stamp lag jaaye.**
 
-Kai desks ek hi desk par bhej sakte hain, aur ek desk khud par wapas bhi bhej sakta hai.
+`firstRepeat(nxt, s)` function likho (Python aur C me: `first_repeat`) jo `s` se links follow kare aur wo desk, ya `-1`, lautaaye. Size `n + 1` ka `seen` array rakho: har desk par pahunchte hi mark karo, aur pehle se mark desk par ruk jao. Asli pointers use karo, ya `nxt` array hi, jahan `0`, `nullptr` / `null` ka kaam karta hai.
 
-**Har visit ke liye wo pehla desk print karo jis par Ramesh uncle doosri baar pahunchte hain. Agar kisi desk ke dohrane se pehle koi desk unke form par stamp laga de, to `-1` print karo.**
-
-Ek function `firstRepeat(nxt, s)` likho (Python aur C me: `first_repeat`) jo `s` se links follow kare aur wo desk lautaye, ya `-1`. Size `n + 1` ka ek `seen` array rakho: har desk par pahunchte hi use mark karo, aur pehle se marked pehle desk par ruk jao. Links asli pointers ya references ho sakte hain, ya array `nxt` jaise input deta hai, jahan `0` `nullptr` / `null` ka kaam karta hai.
-
-> **Note:** Dohraya gaya desk hamesha `s` nahi hota. Raasta pehle kuch desks se guzar sakta hai aur uske baad hi doosre desks ke beech ek loop me gir sakta hai. Jawab wo desk hai jahan raasta pehli baar loop me ghusta hai.
+> **Note:** Repeat hone wala desk hamesha `s` nahi hota. Raasta pehle kuch desks se guzar kar loop me gir sakta hai. Jawab wo desk hai jahan raasta loop me pehli baar ghusta hai.

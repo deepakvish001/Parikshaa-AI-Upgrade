@@ -1,5 +1,3 @@
-Ek bus mein `n` seats hain. Seat `i` wale passenger ne conductor ko bata diya hai ki kahan utarna hai. Har seat ko apna request button milta hai.
-
 **Function `makeButtons(stops)` likho.** `stops` `n` words ka array hai; `stops[i]` seat `i + 1` ka stop hai. `n` functions ka array return karo. Index `i` wala function call hone par text `seat stop times` return karta hai:
 
 - `seat` hai `i + 1`,

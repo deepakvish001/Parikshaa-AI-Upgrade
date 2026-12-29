@@ -1,4 +1,4 @@
-Rebuild the method below from its text. The weight table is tall: it can have thousands of rows and only a few columns.
+Build the method below. The weight table is tall: thousands of rows and only a few columns are possible.
 
 ### Setup
 

@@ -1,6 +1,4 @@
-Annapurna Tiffins se nikalne wale har crate par ek label lagta hai, building aur uske gate ke saath. Kitchen ka label wala page ek area ki buildings laata hai, phir har ek ka `link` kholta hai. Un links ka jawab dene wala route abhi hai hi nahi. Aur log building ka naam apne mann se rakhte hain, "Wing A/2" ya "50% Tower": wahan link khud hi toota hua hai.
-
-**`server.js` me `link` theek karo aur ek building ka address jodo.** Naam `areas.js` me hain, use aap badal nahi sakte.
+**`server.js` me `link` theek karo aur ek building ka address jodo**, taaki label page area ki har building khol sake, "Wing A/2" ya "50% Tower" naam wali bhi. Naam `areas.js` me hain, use badal nahi sakte.
 
 | Request | Status | Jawab |
 |---|---|---|

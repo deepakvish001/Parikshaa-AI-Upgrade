@@ -1,7 +1,9 @@
-Verma sir `n` din exam duty karte hain. Din `i` par college ek morning slot deta hai jiske `m[i]` rupaye milte hain, aur ek evening slot jiske `e[i]` rupaye milte hain. Har din wo morning slot lete hain, evening slot lete hain, ya koi duty nahi lete. Ek din me dono kabhi nahi lete.
+`n` din ki exam duty se sabse zyada kitna paisa mil sakta hai, ye batao.
 
-Ek hi niyam hai. **Evening slot ke baad wo agle hi din ka morning slot nahi le sakte.** Agli evening le sakte hain, ya aaram kar sakte hain.
+- Din `i` par morning slot `m[i]` rupaye deta hai aur evening slot `e[i]` rupaye.
+- Har din morning, evening, ya koi duty nahi. Dono kabhi nahi.
+- **Evening slot ke baad agle hi din ka morning slot nahi le sakte.** Agli evening ya aaram chalega.
 
-**Batao `n` dino me wo zyada se zyada kitne rupaye kama sakte hain.**
+**Sabse badi total rakam lautao.**
 
 Function `bestPay(m, e)` likho (Python aur C me: `best_pay`) jo ye rakam lautaye.

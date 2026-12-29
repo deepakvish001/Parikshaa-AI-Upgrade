@@ -1,4 +1,4 @@
-Neeche diye block ko uske text se dobara banao, aise ki wo ek sequence ko tukdon mein bhi padh sake.
+Neeche wala block aise banao ki wo sequence ko tukdon mein bhi padh sake.
 
 ### Setup
 

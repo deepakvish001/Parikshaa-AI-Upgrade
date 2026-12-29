@@ -1,4 +1,4 @@
-The results board of the meet has a search, and people type anything into its address. `?minAge=12abc` gives an empty board, `?minAge=` gives everyone, and nobody is told of the mistake. **Mend `GET /results` in `server.js`.** The results are in `results.js` (read-only).
+**Mend `GET /results` in `server.js`**, the search of a results board, so that a bad value in the address is refused. Today `?minAge=12abc` gives an empty board and `?minAge=` gives everyone. The results are in `results.js` (read-only).
 
 | Parameter | Keeps the results with | Value |
 |---|---|---|

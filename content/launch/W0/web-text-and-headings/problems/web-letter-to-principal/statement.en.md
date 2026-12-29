@@ -1,18 +1,12 @@
-Farida typed a letter to her principal. The address runs along in one line. The message has gaps, but it is really one long paragraph.
+**Do two jobs in `index.html`** so the letter breaks correctly.
 
-A new line and a new paragraph are two different things:
+- `<br>` starts a new line **inside** one paragraph, for lines that belong together: an address, a poem. It has **no closing tag**.
+- `<p>` holds one thought. For a new thought, open a new `<p>`; the space between comes by itself.
 
-- `<br>` starts a new line **inside** one paragraph. Use it where the lines belong together: an address, a poem. It holds no text, so it has **no closing tag**.
-- `<p>` holds one thought. For a new thought, close the paragraph and open a new `<p>`. The space between two paragraphs comes by itself.
-
-**Do two jobs in `index.html`:**
-
-1. Keep the address as **one** `<p class="address">`. Put one `<br>` after each of its first four lines, and none after the last line.
+1. Keep the address as **one** `<p class="address">`. Put one `<br>` after each of its first four lines, and none after the last.
 2. In the `<div class="message">` (a `<div>` is only a box), make **three** `<p>`. They start at `My name is`, `From 13 July` and `Please let`. Delete every `<br>` in this box.
 
-No `<br>` stands between two paragraphs. All the words stay. The closing at the end is already right.
-
-Example, two lines of a poem and then a new thought:
+No `<br>` stands between two paragraphs. All words stay. The closing at the end is already right.
 
 ```html
 <p>

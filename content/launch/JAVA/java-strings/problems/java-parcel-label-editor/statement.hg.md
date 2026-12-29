@@ -1,10 +1,10 @@
-Post office do parcel label chhapta hai, `A` aur `B`, aur clerk chhapne se pehle unhe sudhaarta rehta hai.
+**Class `Label` likho**, `StringBuilder` wala ek badalne layak text. `new Label(start)` `start` se shuru hota hai. Positions `0` se gine jaate hain.
 
-**Class `Label` likho** jiske andar `StringBuilder` ho. `new Label(start)` text `start` se shuru hota hai. Positions `0` se gine jaate hain.
-
-- `boolean add(int pos, String piece)` `piece` ko aise daalta hai ki uska pehla letter position `pos` par aaye. `pos`, `0` se length tak ho sakta hai (length matlab ant mein).
+- `boolean add(int pos, String piece)` `piece` ka pehla letter `pos` par rakhta hai, `0` se length tak (length matlab ant mein).
 - `boolean drop(int pos)` `pos` wala letter hatata hai, `0` se length minus `1` tak.
-- `void flip()` poora text ulta kar deta hai.
+- `void flip()` poora text ulta karta hai.
 - `String text()` text lautata hai.
 
-Range ke bahar `pos` par `add` aur `drop` `false` lautate hain aur kuch nahi badalte. Baaki program likha hua hai: har command ke baad wo refuse hone par `no` print karta hai, warna us label ka text, ya khaali ho to `-`.
+Range ke bahar `pos` par `add` aur `drop` `false` lautate hain aur kuch nahi badalte.
+
+Diya hua program do labels, `A` aur `B`, use karta hai. Har command ke baad refuse hone par `no`, warna us label ka text, ya khaali ho to `-` print karta hai.

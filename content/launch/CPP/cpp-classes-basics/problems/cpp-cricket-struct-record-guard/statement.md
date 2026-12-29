@@ -1,4 +1,4 @@
-A boy at the boundary writes each ball on a paper slip. Anyone may scribble on a slip. The official score book takes only **valid** slips, and nobody can edit it from outside.
+Record balls of a match: a slip for one ball that anyone may edit, and a score book that takes only **valid** slips and cannot be edited from outside.
 
 **Write `struct Ball` and `class ScoreBook`.** In a `struct` members are public unless you say otherwise; in a `class` they are private unless you say otherwise.
 

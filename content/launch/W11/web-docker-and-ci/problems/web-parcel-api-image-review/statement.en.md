@@ -1,4 +1,4 @@
-The parcel API of a courier in Nagpur is written in TypeScript: `npm run build` makes `dist` from `src`, with the dev packages. This `Dockerfile` works. Before it goes to 40 branches, Farah left seven notes. **Change `Dockerfile` and `.dockerignore` until every note is answered.**
+**Change `Dockerfile` and `.dockerignore` until all seven notes below are answered.** The parcel API is in TypeScript: `npm run build` makes `dist` from `src`, with the dev packages. The `Dockerfile` works already, and is to go to 40 branches.
 
 1. Build in one stage, run from another. The last one holds only the **production** packages, `dist` and the two package files. Nothing else, not even in an older layer.
 2. Install with `npm ci`. A change in `src` alone must not install packages again, in any stage.

@@ -1,7 +1,9 @@
-Devi paidal yatra par hai. Raaste me halts `0` se `n` tak numbered hain. Wo halt `0` se shuru karti hai aur use theek halt `n` par khatam karna hai. Ek din me wo aage **1, 2 ya 3 halts** chalti hai, aur din jahan khatam ho wahin soti hai. Halt `i` par sone ka kharcha `fee[i]` rupaye hai.
+Halt `0` se theek halt `n` tak sone ki sabse kam total fee me pahuncho.
 
-Shareer ko badlaav chahiye, isliye **kisi din chale gaye halts ki ginti pichhle din ki ginti se alag honi chahiye**. Pehle din 1, 2 ya 3 kuch bhi chal sakti hai.
+- Ek din me aage **1, 2 ya 3 halts**, aur din jahan khatam wahin sona.
+- Halt `i` par sone ka kharcha `fee[i]` rupaye.
+- **Kisi din ke halts ki ginti pichhle din se alag ho.** Pehla din kuch bhi.
 
-**Poori yatra ki sabse kam total fee batao.**
+**Sabse kam total fee lautao.**
 
 Function `cheapestYatra(fee)` likho (Python aur C me: `cheapest_yatra`) jo ye total lautaye.

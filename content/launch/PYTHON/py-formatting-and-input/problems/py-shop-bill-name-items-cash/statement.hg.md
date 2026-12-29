@@ -1,6 +1,6 @@
-Hostel ke paas ki dukaan har bikri ek line mein likhti hai: **pehle customer ka naam**, phir har kharide saaman ka daam, aur **sabse ant mein diya hua cash**. Saaman ki ginti har line mein alag hoti hai, aur **zero** bhi ho sakti hai (customer jo sirf purana udhaar chukata hai).
+Dukaan ki sale line padho: **pehle customer ka naam**, phir har kharide saaman ka daam, aur **sabse ant me diya hua cash**. Saaman **zero** bhi ho sakta hai.
 
-**Function `settle(text)` likho** jo aisi ek line le aur chaar values return kare:
+**Function `settle(text)` likho** jo aisi ek line le aur **chaar values return kare**:
 
 1. naam
 2. saaman ki ginti

@@ -1,4 +1,4 @@
-A reader wants a book that our library does not have. **Finish `server.js`** so that our server asks the libraries of three villages and gives one answer. It listens on `process.env.PORT`.
+**Finish `server.js`** so that our server asks the library servers of three villages for a book and gives one combined answer. It listens on `process.env.PORT`.
 
 `villages` from `villages.js` (read-only) is like `[{"name": "Devgaon", "url": "http://127.0.0.1:40123"}, …]`. At each `url` a server answers `GET /books?title=…`. Ask it with `fetch`.
 

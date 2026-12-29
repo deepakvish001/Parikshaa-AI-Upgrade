@@ -1,6 +1,6 @@
-April me block office naye students ki ek lambi list bhejta hai. Pichhle saal ek galat row ne poora upload rok diya, aur clerk ko 140 naam haath se type karne pade. Ab sahi rows save honi chahiye, aur baaki ke baare me clerk ko bataya jaana chahiye.
+**`upload.js` me `addAll(register, rows)` poora karo**: naye students ki list ki sahi rows save karo aur baaki batao. Pichle saal ek galat row ne upload roka, aur clerk ne 140 naam haath se type kiye.
 
-**`upload.js` me `addAll(register, rows)` poora karo.** `register` collection hai, `rows` wo list hai jaisi bheji gayi. Har row me `admissionNo` hota hai, aur jo number database ke paas pehle se hai use wo mana kar deta hai. `{added, refused}` par resolve karo:
+`register` collection hai, `rows` wo list hai jaisi bheji gayi. Har row me `admissionNo` hota hai, aur jo number database ke paas pehle se hai use wo mana kar deta hai. `{added, refused}` par resolve karo:
 
 - `added`: kitne students save hue.
 - `refused`: baaki har row ke liye ek `{row, why}`, kisi bhi kram me. `row` list me uski jagah hai, **jaisi list bheji gayi thi**, ginti 1 se.

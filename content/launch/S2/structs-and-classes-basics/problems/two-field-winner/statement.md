@@ -1,6 +1,4 @@
-The hill school at Mussoorie holds a Monsoon Hill Run. On the way up, each runner collects stamps at checkpoints, and every stamp is worth points. At the top, the coach notes each runner's **name**, **points** and **time** in seconds.
-
-You get `n` runners. Each runner is one record with three fields: a name, points and time.
+You get `n` runners of a race. Each runner is one record with three fields: a **name**, **points** and **time** in seconds.
 
 **Print the name of the winner.**
 

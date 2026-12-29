@@ -1,6 +1,4 @@
-Teachers write the day's work in the class diary, and parents read it on the phone. The page now sends hundreds of entries at a time. It should send a few, and more when the parent scrolls down.
-
-**In `diary.js`, finish `diaryPage(diary, req, res)`.** It answers `GET /diary?cls=7B&subject=Maths&limit=2&after=…`, and every part after the `?` may be left out:
+**In `diary.js`, finish `diaryPage(diary, req, res)`** so that parents get the class diary a few entries at a time, not hundreds. It answers `GET /diary?cls=7B&subject=Maths&limit=2&after=…`, and every part after the `?` may be left out:
 
 | Part | Meaning |
 |---|---|

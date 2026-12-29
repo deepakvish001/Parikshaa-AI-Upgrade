@@ -1,4 +1,4 @@
-Camp khaali blood bags sheher ke blood bank se mangwata hai. Bank jawab dene me thoda waqt leta hai, aur tab tak page kuch nahi kehta. Isliye log phir se dabate hain. Pichhle hafte 12 ki jagah 24 bags aa gaye.
+**`components/order-form.tsx` badlo** taaki buttons dikhayein ki blood bags ka order ja raha hai. Abhi page kuch nahi kehta, log dobara dabate hain; pichle hafte 12 ki jagah 24 bags aa gaye.
 
 Form sahi bhejta hai, aur `app/actions.ts` taiyaar hai. `components/order-form.tsx` badlo, taaki buttons dikhayein ki kya chal raha hai:
 

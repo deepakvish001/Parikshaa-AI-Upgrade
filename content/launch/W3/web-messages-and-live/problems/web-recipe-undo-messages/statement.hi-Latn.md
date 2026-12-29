@@ -1,23 +1,23 @@
-Galti se delete hui recipe thodi der ke liye wapas milni chahiye. **`script.js` likho.** Baaki files pakki hain. `time.js` me `SHOW_MS` 8000 ms hai. Button `5 seconds later` page ki ghadi ko aage badhata hai.
+**`script.js` likho** taaki delete hui recipe thodi der wapas mil sake. Baaki files pakki. `time.js` me `SHOW_MS` 8000 ms. `5 seconds later` button ghadi aage badhata hai.
 
-**`Delete`** us `<li>` ko turant hatata hai, aur focus `#title` par jaata hai. `#message` kehta hai `Dal dhokli deleted` (us recipe ka naam), aur `#actions` apne do buttons ke saath dikhta hai.
+**`Delete`** us `<li>` ko turant hataye, focus `#title` par. `#message` `Dal dhokli deleted` (recipe naam), aur `#actions` do buttons ke saath dikhe.
 
-**Ek baar me ek message**
+**Ek waqt ek message**
 
-- Koi message dikh raha ho to naya intezaar karta hai. Message usi order me aate hain jisme delete hue.
-- Har message `SHOW_MS` tak rukta hai. Phir agla turant aata hai, apne poore samay ke saath.
-- Koi message na bache to `#message` khaali hai aur `#actions` `hidden` hai.
+- Koi dikh raha ho to naya wait kare. Delete ke order me aate hain.
+- Har ek `SHOW_MS` tak. Phir agla turant, poore time ke saath.
+- Koi na bache to `#message` khaali, `#actions` `hidden`.
 
-**Samay ruk jaata hai** jab pointer `#box` par ho **ya** focus uske andar ho, us message ke liye bhi jo ruke hue pointer ke neeche aata hai. Jab dono hat jaayein, message ko phir poora `SHOW_MS` milta hai.
+**Time ruk jaata hai** jab pointer `#box` par **ya** focus andar ho, ruke pointer ke neeche aaya message bhi. Dono hat jaayen to phir poora `SHOW_MS`.
 
-**Do buttons** us message par kaam karte hain jo dikh raha hai, aur wo phir chala jaata hai:
+**Do buttons** dikh rahe message par, jo phir chala jaata hai:
 
-| Button | Kya karta hai | Focus kahan jaata hai |
+| Button | Kya kare | Focus |
 |---|---|---|
-| `Undo` | row wapas rakhta hai | us row ke `Delete` button par |
-| `Close` | recipe deleted rehti hai | `#title` par |
+| `Undo` | row wapas | us row ka `Delete` |
+| `Close` | recipe deleted rahe | `#title` |
 
-- "Wapas" ka matlab hai list ka pehla order, tab bhi jab is beech doosri rows delete hui hon.
-- Message chala gaya to uska delete ab undo nahi ho sakta.
+- "Wapas" yaani list ka pehla order, is beech aur rows delete hui hon tab bhi.
+- Message gaya to us delete ka undo nahi.
 
-**Example.** `Dal dhokli` delete karo, phir `Aam ka achaar`. `Undo` `Dal dhokli` ko `Gajar halwa` aur `Methi thepla` ke beech wapas rakhta hai, aur `Aam ka achaar deleted` aata hai.
+**Example.** `Dal dhokli`, phir `Aam ka achaar` delete. `Undo` `Dal dhokli` ko `Gajar halwa` aur `Methi thepla` ke beech rakhta hai, aur `Aam ka achaar deleted` aata hai.

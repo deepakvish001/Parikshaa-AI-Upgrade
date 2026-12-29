@@ -1,6 +1,4 @@
-Nukkad Toli puts a poster in the lane for each street play. Choose a play and its cast should stand under the title. Now two lines are written by hand, and they never change.
-
-**Write the component `CastList` in `cast-list.jsx`.** The other files are fixed. `CastList` gets the prop `cast`, an array from `plays.js`. An entry looks like `{ id: "p2", part: "Dadi", actor: "Meena" }`.
+**Write the component `CastList` in `cast-list.jsx`.** It shows the cast of the chosen street play; now two lines are written by hand and never change. The other files are fixed. `CastList` gets the prop `cast`, an array from `plays.js`. An entry looks like `{ id: "p2", part: "Dadi", actor: "Meena" }`.
 
 - Show a `ul` with one `li` for each entry, in the order of the array. A line reads `Dadi: Meena`. The part may be bold.
 - An actor can have two parts. Then there are two lines.

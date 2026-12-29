@@ -1,7 +1,10 @@
-The Sharma family is planning a holiday. There are `n` activities. Activity `i` costs `cost[i]` rupees and gives `joy[i]` points. Each can be done at most once, and they can spend at most `b` rupees.
+Choose holiday activities for the largest total joy.
 
-They also have **one voucher**. It makes a single activity completely free, but only an activity whose cost is **at most `v`**. They may leave the voucher unused.
+- There are `n` activities. Activity `i` costs `cost[i]` rupees and gives `joy[i]` points.
+- Each can be done at most once, and at most `b` rupees can be spent.
+- **One voucher** makes a single activity completely free, but only one whose cost is **at most `v`**.
+- The voucher may be left unused.
 
-**Find the largest total joy they can get.**
+**Return the largest total joy.**
 
 Write the function `bestJoy(n, b, v, cost, joy)` (in Python and C: `best_joy`).

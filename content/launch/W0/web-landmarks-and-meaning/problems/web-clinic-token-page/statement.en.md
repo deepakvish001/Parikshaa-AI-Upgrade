@@ -1,4 +1,4 @@
-Farida cannot see. At home she listens to the token page of Neem Tree Clinic. Someone added many `role` and `aria-` attributes to help her, and some do harm. **Repair `index.html`.** Texts, classes and `id`s stay. `clinic.js` finds elements by `id`.
+**Repair `index.html`** for a screen reader and keyboard user. Some added `role` and `aria-` attributes do harm. Texts, classes and `id`s stay. `clinic.js` finds elements by `id`.
 
 What she meets, and what she should meet:
 

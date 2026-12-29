@@ -1,4 +1,4 @@
-Ek radio show ki playlist shuru me khaali hai. Har gaane ka ek **beat code** hai. Tumhe `q` events milte hain:
+Playlist shuru me khaali hai, aur har gaane ka ek **beat code** hai. Tumhe `q` events milte hain:
 
 - `1 x`: code `x` wala ek gaana jodo.
 - `2 x`: code `x` wala ek gaana hatao (kam se kam ek playlist par hai).

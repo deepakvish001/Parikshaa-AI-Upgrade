@@ -1,10 +1,12 @@
-Ek gali me `n` bijli ke meters ek row me hain, aur meter `i` par reading `r[i]` hai. Shuru me har meter connected hai. Inspector ke paas ek fixed number `k` hai.
+Updates ke saath, `l` se `r` ke beech `k`-ve, `2k`-ve, `3k`-ve, … connected meter ki readings jodo.
 
-Tumhe `q` events kram se milte hain:
-- `1 i 0`: meter `i` switch hota hai: connected meter cut ho jaata hai, aur cut meter phir connect ho jaata hai. Uski reading bani rehti hai.
-- `2 i x`: meter `i` ki reading `x` ho jaati hai. Wo pehle jaisa connected ya cut rehta hai.
-- `3 l r`: inspector meter `l` se meter `r` tak chalta hai aur **sirf connected meters** ginta hai, har walk par ginti phir 1 se shuru hoti hai. Wo gine hue `k`-th, `2k`-th, `3k`-th meter ka audit karta hai, aur aise hi aage.
+`n` meters ek line me hain, meter `i` reading `r[i]` dikhata hai. Shuru me saare connected. Number `k` fixed hai.
 
-**Har type 3 event ke liye, audit hue meters ki total reading print karo.** Agar wo `k` se kam connected meters ginta hai, to total `0` hai.
+`q` events hain, kram se:
+- `1 i 0`: meter `i` palta jaata hai: connected cut ho jaata hai, cut connected. Reading bani rehti hai.
+- `2 i x`: meter `i` ki reading `x` ho jaati hai. Connected ya cut waisa hi.
+- `3 l r`: meter `l` se meter `r` tak chalo, **sirf connected meters** gino, har walk me 1 se. Gine gaye `k`-ve, `2k`-ve, `3k`-ve meter ka audit, aur aise hi.
+
+**Type 3 ke har event ke liye audit hue meters ki total reading print karo.** `k` se kam connected hon to `0`.
 
 Function `inspectionTotals(k, reading, events)` likho (Python aur C me: `inspection_totals`) jo ye totals kram se lautaye.

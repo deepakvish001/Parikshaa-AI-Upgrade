@@ -1,6 +1,4 @@
-School office ID cards chhapta hai. Card number `501` se shuru hote hain aur **ek number dobara kabhi use nahi hota**, card cancel hone ke baad bhi.
-
-**Class `IdCard` likho.**
+**Class `IdCard` likho.** Card number `501` se shuru hote hain aur **ek number dobara kabhi use nahi hota**, card cancel hone ke baad bhi.
 
 - `new IdCard(name)` fields `name` aur `id` (agla khaali number) set karta hai.
 - `cancel()` is card ko cancel karta hai aur `true` return karta hai. Pehle se cancel hai to `false`.

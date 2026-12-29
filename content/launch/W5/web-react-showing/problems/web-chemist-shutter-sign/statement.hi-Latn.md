@@ -1,4 +1,4 @@
-Arogya Chemist ka ek hi sign hai. Din me wo khidki ke aage latakta hai aur raat me shutter ke aage. Shutter upar neeche hota hai, par sign har waqt `Open now` kehta hai. **`shutter-sign.jsx` me component `ShutterSign` ko aise badlo ki sign sach bole.** Dukaan, `chemist-shop.jsx`, di hui hai: uske chaar buttons ek samay chunte hain, aur use padhna zaroori nahi hai.
+**`shutter-sign.jsx` me component `ShutterSign` ko aise badlo ki dukaan ka sign sach bole.** Shutter upar neeche hota hai, par sign har waqt `Open now` kehta hai. Dukaan, `chemist-shop.jsx`, di hui hai: uske chaar buttons ek samay chunte hain, aur use padhna zaroori nahi hai.
 
 Sign ko teen props milte hain: `open` `true` ya `false` hota hai, `opensAt` aur `closesAt` texts hain, jaise `8 am`. Box `sign` waisa hi rakho. Uske andar `now` aur `next` classes wale elements ek-ek text dikhate hain:
 

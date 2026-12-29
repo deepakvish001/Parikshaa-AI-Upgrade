@@ -1,6 +1,4 @@
-Mr. Iyer's ration shop prints a token for every customer. Before printing a token number, the printer must know **how many digits** the number has, so that it leaves the right width on the slip. Token numbers start at 0, and the number 0 is printed as one digit, `0`.
-
-You get `t` token numbers. **For each number `n`, print how many digits it has.** Numbers have no leading zeros.
+You get `t` token numbers. **For each number `n`, print how many digits it has.** Numbers start at 0, and the number 0 has one digit, `0`. Numbers have no leading zeros.
 
 Write it with one recursive function and no loop:
 

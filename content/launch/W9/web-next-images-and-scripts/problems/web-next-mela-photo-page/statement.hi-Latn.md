@@ -1,6 +1,4 @@
-Winter mela chal raha hai, aur Nadipur Today par uski photo story `/winter-mela` par hai. Bahut log ise slow phone par padhte hain.
-
-**Har caption ke upar ek picture lagao, `app/winter-mela/page.tsx` me.** Chaaron files usi folder me hain jisme page hai. Har ek ko wahan import karo, aur `next/image` ke `Image` se dikhao.
+**`app/winter-mela/page.tsx` me har caption ke upar ek picture lagao.** Ye photo story bahut log slow phone par padhte hain. Chaaron files page wale folder me hain. Har ek ko wahan import karo, aur `next/image` ke `Image` se dikhao.
 
 | Jagah | File | `alt` |
 |---|---|---|

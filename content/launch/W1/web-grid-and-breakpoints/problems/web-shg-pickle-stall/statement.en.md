@@ -1,6 +1,6 @@
-The Jagruti self-help group sells its pickles from one page. People open it on every kind of screen. **Lay out both lists `.jars` in `style.css`, without any `@media`.** The HTML is fixed: `#new` holds two `.jar` cards, `#all` holds seven.
+**In `style.css`, lay out both lists `.jars`, without any `@media`.** The HTML is fixed: `#new` holds two `.jar` cards, `#all` seven.
 
-- As many cards stand in a row as fit, each at least `200px` wide. The space between cards is `16px`, across and down.
+- As many cards stand in a row as fit, each at least `200px` wide, `16px` apart across and down.
 - The cards of a full row fill the list from edge to edge and are equally wide.
 - If the last row of `#all` is not full, its cards keep the width of the others.
 - If all cards of a list fit in one row, they share the whole row. So `#new` never has a hole on the right.

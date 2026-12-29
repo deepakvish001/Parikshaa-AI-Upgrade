@@ -1,7 +1,7 @@
-`n` pedon wale khet me `(wx, wy)` par ek kuan hai. Kisaan kuen se guzarti **do seedhi naaliyan** khodta hai jo **right angle** par katti hain. Har naali poori line hai: wo kuen ke dono taraf, jitna chahiye utna, jaati hai.
+`(wx, wy)` par ek kuan hai aur `n` ped hain. Kuen se **do seedhi naaliyan** guzarti hain jo **right angle** par katti hain. **Zyada se zyada kitne pedon ko paani mil sakta hai, batao.**
 
-Ped ko paani tab milta hai jab wo theek do me se kisi ek naali par ho. Kisaan naaliyon ki jodi ko jaise chahe ghuma sakta hai.
-
-**Zyada se zyada kitne pedon ko paani mil sakta hai, batao.**
+- Har naali poori line hai: kuen ke dono taraf, jitna chahiye utna.
+- Ped ko paani tab milta hai jab wo theek kisi ek naali par ho.
+- Naaliyon ki jodi ko jaise chaho ghuma sakte ho.
 
 Function `mostTrees(wx, wy, x, y)` likho (Python aur C me: `most_trees`).

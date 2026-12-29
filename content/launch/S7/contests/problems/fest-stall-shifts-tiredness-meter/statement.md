@@ -1,12 +1,10 @@
-You help at a food stall on fest night. The night has `n` slots, one after the other, and working in slot `i` pays `p[i]` rupees. In every slot you either **work** or **rest**.
+Choose in which of `n` slots to work so that you earn the most.
 
-You have a tiredness meter that starts at `0`:
+- Working in slot `i` pays `p[i]` rupees. In every slot you either **work** or **rest**.
+- A tiredness meter starts at `0`. Work raises it **by 1**. Rest lowers it **by 2**, never below `0`.
+- The meter must **never be more than `k`**.
+- Its value at the end of the night does not matter.
 
-- if you work, it goes **up by 1**;
-- if you rest, it goes **down by 2**, but never below `0`.
-
-The meter must **never be more than `k`**, so you cannot work in a slot if that would push it past `k`. Nothing is asked about the meter at the end of the night.
-
-**Find the largest total money you can earn.**
+**Return the largest total money.**
 
 Write the function `bestEarning(p, k)` (in Python and C: `best_earning`) that returns it.

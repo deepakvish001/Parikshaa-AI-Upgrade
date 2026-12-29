@@ -1,7 +1,7 @@
-Ek college me `n` students hain, aur saal ke shuru me har student ka apna alag club hai. Saal bhar merge notices aate hain: student `a` ka club aur student `b` ka club ek club ban jaate hain.
+**Har merge notice ke baad poore college me buddy pairs ki ginti print karo.**
 
-Annual dinner ke liye organiser **buddy pairs** ginta hai: do alag students ke jode jo ek hi club me hain. Jodi (1, 2) aur jodi (2, 1) ek hi hai.
+- `n` students hain, shuru me har ek ka apna club.
+- Notice `a b` student `a` ke club aur student `b` ke club ko ek banata hai. Pehle se ek club me hon to kuch nahi badalta.
+- **Buddy pair** ek hi club ke do alag students hain. Pair (1, 2) aur pair (2, 1) ek hi hai.
 
-**Har notice ke baad poore college me buddy pairs ki ginti print karo.** Agar `a` aur `b` pehle se ek club me hain to notice kuch nahi badalta.
-
-Function `pairCounts(n, notices)` likho (Python aur C me: `pair_counts`) jo har notice ke liye ek number lautaye.
+`pairCounts(n, notices)` likho (Python aur C me: `pair_counts`) jo har notice ke liye ek number lautaye.

@@ -1,11 +1,9 @@
-Mess ki lambi table par `n` plates hain, har ek mein kuch rotiyan. Cook baar baar unke paas se guzarta hai.
+`int playRound(vector<int>& plates, int kind, int x)` likho: `n` plates par ek round, har plate par kuch rotiyan.
 
-**Function `int playRound(vector<int>& plates, int kind, int x)` likho.**
+- Kind `1`, parosna: har plate par `x` rotiyan aur.
+- Kind `2`, limit: `x` se zyada rotiyon wali har plate `x` par aa jaaye.
+- Kind `3`, andaaza: har student apni plate se `x` khaye to kitni bachengi? `x` se kam wali plate khaali, zero se neeche nahi. Plates **na** badlein.
 
-- Kind `1`, parosna: har plate par `x` rotiyan aur rakho.
-- Kind `2`, limit: jis plate par `x` se zyada rotiyan hain use `x` par le aao.
-- Kind `3`, sirf andaaza: agar har student apni plate se `x` rotiyan khaaye to kitni bachengi? `x` se kam wali plate khali hoti hai, zero se neeche kabhi nahi. Plates badalni **nahi** chahiye.
+Kind `1` aur `2` mein round ke baad saari plates ki rotiyan lautaao. Kind `3` mein andaaze wala number.
 
-Kind `1` aur `2` mein round ke baad sab plates ki kul rotiyan return karo. Kind `3` mein andaaze wala number return karo.
-
-Program plates aur rounds padhta hai, tumhara function call karta hai aur print karta hai.
+Program tumhara function call karke print karta hai.

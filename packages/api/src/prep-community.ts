@@ -1,8 +1,10 @@
-import { familyOf, type OrgId } from "@parikshaa/core";
+import { familyOf, USERNAME_CHANGE_DAYS, usernameReserved, type OrgId } from "@parikshaa/core";
 import {
   CommunitySlugTaken,
   RATINGS_MAX,
   UsernameTaken,
+  UsernameTooSoon,
+  type UsernameOwner,
   practiceLearner,
   practiceStaff,
   type Company,
@@ -130,6 +132,8 @@ export interface Achievement {
 }
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const CHANGE_MS = USERNAME_CHANGE_DAYS * 86_400_000;
+const dayWords = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const USERNAME = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 /** Stories one learner may have waiting for staff at once. */
 const MAX_PENDING_STORIES = 2;
@@ -684,17 +688,36 @@ export class PrepCommunity {
   async saveProfile(site: PracticeSite, learner: Learner, input: { username: string; public: boolean; bio?: string | undefined }) {
     const username = input.username.trim().toLowerCase();
     if (!USERNAME.test(username)) throw new PracticeError("invalid", "A username is 3 to 30 small letters, digits, - and _, starting with a letter or digit");
+    // The name they have stays theirs, whatever it is.
+    if (usernameReserved(username) && (await this.#store.profile(site.orgId, { learnerId: learner.id }))?.username !== username) throw new PracticeError("slug_taken", "That username is taken");
     const bio = (input.bio ?? "").trim();
     if (bio.length > 200) throw new PracticeError("invalid", "A bio is at most 200 characters");
     if (input.public && (await this.#store.saidUnder18(site.orgId, learner.id))) throw new PracticeError("invalid", "You told a contest that you are under 18, so your profile stays private");
     if (input.public && (await this.#store.profileHidden(site.orgId, learner.id))) throw new PracticeError("invalid", "Our team hid your profile, so it cannot be opened. Write to us if you think that is wrong");
     try {
-      await this.#store.saveProfile(site.orgId, { learnerId: learner.id, username, public: input.public, bio });
+      await this.#store.saveProfile(site.orgId, { learnerId: learner.id, username, public: input.public, bio }, { at: new Date(this.#now()), waitMs: CHANGE_MS });
     } catch (error) {
       if (error instanceof UsernameTaken) throw new PracticeError("slug_taken", "That username is taken");
+      if (error instanceof UsernameTooSoon) throw new PracticeError("invalid", `A username changes once in ${USERNAME_CHANGE_DAYS} days. Yours can change again on ${dayWords(error.until)}`);
       throw error;
     }
     return { username, public: input.public, bio };
+  }
+
+  /** When a learner's username may change next, and the name the migration took from them (0125). */
+  usernameState(orgId: OrgId, learnerId: string) {
+    return this.#store.usernameState(orgId, learnerId, CHANGE_MS, new Date(this.#now()));
+  }
+  /** Whose a username is or was, on any site; at `orgId`'s own older address when it is given. Not whether their profile is open. */
+  usernameOwner(username: string, orgId?: OrgId): Promise<UsernameOwner | null> {
+    return orgId === undefined ? this.#store.usernameOwner(username) : this.#store.usernameHere(orgId, username);
+  }
+
+  /** A learner's contests and rating, for a page of theirs. */
+  async contestsOf(orgId: OrgId, learnerId: string) {
+    const scope = practiceStaff(orgId);
+    const [ratings, contests] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope)]);
+    return this.#standing(learnerId, ratings, contests);
   }
 
   /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */

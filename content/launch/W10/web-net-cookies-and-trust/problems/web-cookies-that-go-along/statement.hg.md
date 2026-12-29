@@ -1,4 +1,4 @@
-Ek zile mein bahut se offices hain, aur har office visitors ko chhote tokens deta hai. Agli baar tum wahi tokens dikhate ho jo us office ke hain, aur sirf wahi. Browser yahi **cookies** ke saath karta hai: chhote texts `name=value` jo server ne pehle diye the. Har request par browser tay karta hai ki unmein se kaunse saath jaayenge.
+**`cookieLine(cookies, scheme, host, path)` likho, jo wo `Cookie: ` line banaye jo browser request ke saath bhejta hai.** Cookie ek chhota text `name=value` hai jo server ne pehle diya tha.
 
 Har rakhi hui cookie ke paanch hisse hain:
 
@@ -16,6 +16,6 @@ Request mein scheme (`http` ya `https`), host aur path hota hai. Cookie tab saat
 
 **Kram.** Lambe path (zyada characters) wali cookies pehle aati hain. Path barabar lambe hon to purani cookie pehle.
 
-**`cookieLine(cookies, scheme, host, path)` likho.** `cookies` in paanch hisson wale objects ka array hai, sabse purani pehle. Line `Cookie: ` aur fit hone wali cookies ke pairs `; ` se jod kar return karo. Koi cookie fit na ho to `none` return karo.
+`cookies` in paanch hisson wale objects ka array hai, sabse purani pehle. Line `Cookie: ` aur fit hone wali cookies ke pairs `; ` se jod kar return karo. Koi cookie fit na ho to `none` return karo.
 
 Ek hi naam ki do cookies saath ja sakti hain: domain ya path alag ho to ye aam baat hai. Paths mein bade chhote letters alag maane jaate hain. Ye chhota roop hai: yahan cookies khatam nahi hoti, hosts hamesha naam hain, IP address kabhi nahi, aur doosri sites wale rules chhode gaye hain.

@@ -1,7 +1,7 @@
-Vadodara ke paas ek toll plaza par ek camera har guzarne wali gaadi ko padhta hai aur uska code likh leta hai, jo ek poora number hai. Readings usi kram me rakhi jaati hain jisme li gayi: reading 1 sabse pehli hai, reading `n` sabse nayi. Jo gaadi kai baar guzarti hai, wo kai baar aati hai.
+**`q` vehicle codes `x` me har ek ke liye `x` ke barabar aakhri reading ki position print karo, ya `-1`.**
 
-Traffic officers ke paas `q` sawaal hain. Har sawaal ek vehicle code `x` hai. **Har code ke liye, wo aakhri baar kab dikha? `x` ke barabar aakhri reading ki position print karo, ya `-1` agar camera ne use kabhi nahi padha.**
+Readings toll camera ke whole-number codes hain, lene ke order me: reading 1 sabse purani aur reading `n` sabse nayi. Ek gaadi kai baar aa sakti hai.
 
-Function `lastPosition(a, x)` likho. Ise readings ka array `a` aur ek code `x` milta hai, aur ye `x` ke barabar aakhri reading ki 1-based position lautata hai, ya `-1`. Baaki program input padhta hai, har sawaal ke liye tumhara function ek baar bulata hai aur har jawab alag line me print karta hai.
+Function `lastPosition(a, x)` likho. Ise array `a` aur ek code `x` milta hai, aur ye `x` ke barabar aakhri reading ki 1-based position return karta hai, ya `-1`. Aas-paas ka program ise har sawaal par ek baar call karke jawab alag line me print karta hai.
 
-Positions 1 se ginti hain: pehli reading position 1 hai.
+Positions 1 se ginti hain.

@@ -1,7 +1,8 @@
-Ek jheel me `n` islands hain. Aam din me **har** island se **har** doosre island tak ek seedhi one-way ferry hoti hai. Aaj unme se `m` ferries cancel hain. Cancelled ferry `i` wo hai jo island `u[i]` se island `v[i]` jaati hai. Ulti direction wali ferry chalti hai, jab tak wo bhi list me na ho.
+**Teen numbers batao: `D`, kitne islands ki ride distance `D` hai, aur kitne islands tak island `s` se pahunch hi nahi sakte.**
 
-Lata island `s` se shuru karti hai. Kisi island ki **ride distance** wo kam se kam rides hain jo use wahan pahunchne me chahiye, aur `D` un islands ki sabse badi ride distance hai jahan wo pahunch sakti hai.
+- `n` islands hain. Aam din me **har** island se **har** doosre island tak ek seedhi one-way ferry hoti hai.
+- Aaj `m` ferries cancel hain. Cancelled ferry `i` island `u[i]` se island `v[i]` jaati hai. Ulti ferry chalti hai, jab tak wo bhi list me na ho.
+- Kisi island ki **ride distance** `s` se wahan pahunchne ki kam se kam rides hain.
+- `D` un islands ki sabse badi ride distance hai jahan pahunch sakte hain.
 
-**Teen numbers batao: `D`, kitne islands ki ride distance `D` hai, aur kitne islands tak wo pahunch hi nahi sakti.**
-
-Function `farthestIslands(n, u, v, s)` likho (Python aur C me: `farthest_islands`).
+`farthestIslands(n, u, v, s)` likho (Python aur C me: `farthest_islands`).

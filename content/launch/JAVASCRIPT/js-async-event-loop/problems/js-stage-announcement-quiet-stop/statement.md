@@ -1,6 +1,4 @@
-At a festival the stage host reads out messages from a **source**. `source.next()` gives a promise of `{ value, done }`, and it may take long, never answer, or reject. `source.return()` tells the source that nobody will ask again.
-
-**Write `async function* untilQuiet(source, ms, clock)`.** It yields the source's values one by one.
+**Write `async function* untilQuiet(source, ms, clock)`**, which yields the source's values one by one and stops when the source stays silent too long. `source.next()` gives a promise of `{ value, done }`; it may take long, never answer, or reject. `source.return()` tells the source that nobody will ask again.
 
 - Ask `source.next()` only when your reader asks you for a value, never earlier.
 - If that answer does not come within `ms` after **this ask**, finish normally. An answer at exactly `ms` is in time. The time the reader holds a value does not count.

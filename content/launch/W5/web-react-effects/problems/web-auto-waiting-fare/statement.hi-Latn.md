@@ -1,4 +1,4 @@
-Auto tumhe dukaan tak laata hai aur bahar wait karta hai. Wait ka paisa lagta hai, par is page ka meter hamesha ₹0 dikhata hai. **Component `WaitingFare` se wait ginvao, file `waiting-fare.jsx` me.** Baaki files fixed hain. Labels aur ids `charge` aur `waited` waise hi rakho.
+**`waiting-fare.jsx` me component `WaitingFare` se auto ka waiting time aur charge ginvao.** Meter abhi hamesha ₹0 dikhata hai. Baaki files fixed hain. Labels aur ids `charge` aur `waited` waise hi rakho.
 
 - Jab tak auto wait karta hai, har poora minute **₹2** jodta hai, ya **₹3** jab Night rate par tick ho. `#charge` jod dikhata hai: `₹6`. `#waited` minutes dikhata hai: `0 minutes`, `1 minute`, `3 minutes`.
 - Rate beech me badal sakta hai. Jo minute gin liye gaye unka daam wahi rehta hai. Baad ka har minute wo rate leta hai jo us minute ke poora hone par tick hai.

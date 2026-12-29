@@ -1,6 +1,6 @@
-Meher ki gem shop hai. Uske gems ek line me rakhe hain, aur gem `i` ka shade code `a[i]` hai. Jab wo kuch gems ek saath apne lamp ke neeche rakhti hai, to lamp unke codes ka **XOR** dikhata hai.
+Gems ek line me rakhe hain, aur gem `i` ka shade code `a[i]` hai. Lamp ke neeche saath rakhe gems unke codes ka **XOR** dikhate hain.
 
-Ek customer chahta hai ki lamp theek code `t` dikhaye. Meher line ka ek lagataar hissa nikaalegi, gem `l` se gem `r` tak. Us hisse me se wo **koi bhi** gems chun sakti hai (unka saath-saath hona zaroori nahi) aur lamp ke neeche rakh sakti hai.
+Lamp ko theek code `t` dikhana hai. Line ka ek lagataar hissa lo, gem `l` se gem `r` tak, aur usme se **koi bhi** gems chuno (unka saath-saath hona zaroori nahi).
 
 **Sabse chhote us hisse ki length batao jisse code `t` ban sakta hai, aur wo hissa kis position se shuru hota hai.** Agar kai sabse chhote hisse chalte hain, to jo pehle shuru hota hai wo lo. Agar koi hissa nahi chalta, to jawab `-1` hai.
 

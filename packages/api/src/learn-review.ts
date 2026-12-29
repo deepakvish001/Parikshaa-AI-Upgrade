@@ -20,7 +20,7 @@ export const REVIEW_SCREENS = [
   "potd", "sql", "ai-track",
 ] as const satisfies readonly LearnScreenId[];
 export const REVIEW_FEATURES = [
-  "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "smartLists", "reportProblem", "outageCard", "loginHistory",
+  "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "profilePage", "smartLists", "reportProblem", "outageCard", "loginHistory",
   "contestRating", "contestVirtual", "contestOneList", "contestShell", "moduleQuizzes", "courseOrder", "planPage", "stageTests", "landing",
 ] as const satisfies readonly LearnFeatureId[];
 
@@ -33,6 +33,7 @@ export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
   privacyPage: "the owner publishes the legal pages later",
   refundPage: "the owner publishes the legal pages later",
   webStudio: "web problems open by their own switch, once the web judge runs on the server (docs/learn/ML-WEB-BUILD.md)",
+  verified: "it opens by its own switch, with the page Pramaan (learn-proof-cli.ts)",
   oneDevice: "it would sign the reviewers' other devices out",
 };
 

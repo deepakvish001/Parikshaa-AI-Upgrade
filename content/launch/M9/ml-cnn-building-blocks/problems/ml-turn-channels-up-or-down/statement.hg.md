@@ -1,20 +1,20 @@
-Shaadi ke hall mein sound sambhalne wala insaan pehle poora hall sunta hai aur phir har mic ko tez ya dheema karta hai. Network ke andar ek chhota block photo ke channels ke saath yahi karta hai.
+Channel averages se har photo ke har channel ka apna gate nikaalo.
 
-Photos ek array `maps` hain jiska shape $(N, C, H, W)$ hai: photo, channel, row, column. **Har photo ke apne knobs hote hain**, har channel ke liye ek, in steps se:
+`maps` $(N, C, H, W)$ hai. **Har photo ke apne gates:**
 
-1. Suno: $z_c$ is photo ke channel $c$ ke saare $H \cdot W$ numbers ka mean hai.
-2. $r$ outputs wali ek patli layer: $h = \max(0, \; W_1 z + b_1)$, number dar number.
-3. Wapas $C$ numbers tak ek layer: $u = W_2 h + b_2$.
-4. Channel $c$ ka knob 0 aur 1 ke beech ka ek number hai:
+1. $z_c$ channel $c$ ke saare $H \cdot W$ numbers ka mean hai.
+2. $r$ outputs wali patli layer: $h = \max(0, \; W_1 z + b_1)$.
+3. Wapas $C$ numbers: $u = W_2 h + b_2$.
+4. Channel $c$ ka gate:
 
 $$g_c = \frac{1}{1 + e^{-u_c}}$$
 
-Phir channel $c$ ka har number $g_c$ se multiply hota hai. `W1` ka shape $(r, C)$ hai, `W2` ka shape $(C, r)$ hai, `b1` mein $r$ numbers hain aur `b2` mein $C$.
+Channel $c$ ka har number $g_c$ se multiply hota hai. `W1` $(r, C)$, `W2` $(C, r)$, `b1` mein $r$ numbers, `b2` mein $C$.
 
-Team ye bhi dekhti hai ki ek photo ke knobs kitne band hain. $\ln$ natural logarithm hai:
+Ye bhi batao ki photo ke gates kitne band hain ($\ln$ natural log):
 
 $$\text{shut} = -\frac{1}{C} \sum_{c} \ln g_c$$
 
-**`turn_knobs(maps, W1, b1, W2, b2)` likho.** Do arrays return karo: naye maps, `maps` jaise shape mein, aur `shut`, har photo ke liye ek number, shape $(N,)$. Inputs ko mat badalna.
+**`turn_knobs(maps, W1, b1, W2, b2)` likho.** Naye maps (`maps` ke shape ke) aur `shut`, shape $(N,)$, return karo. Inputs ko mat badalna.
 
-Numbers $u_c$ 0 ke dono taraf billions jitne ya aur bade ho sakte hain. Asli `shut` hamesha ek aam finite number hota hai, aur tumhara jawab bhi waisa hi hona chahiye. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+$u_c$ 0 ke dono taraf billions aur zyada ho sakta hai. Asli `shut` hamesha finite hai, aur tumhara jawab bhi hona chahiye.

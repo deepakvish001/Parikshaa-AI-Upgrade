@@ -1,10 +1,8 @@
-> **From: Shabnam Rizvi, office, Annapurna Caterers, Lucknow**
->
+**Fix the wrong totals and payments.**
+
 > Mr. Khan came this morning to settle the wedding of 12 December. He has paid twice, ₹50,000 and ₹30,000. Our ledger says he paid ₹2,40,000, and that we owe him ₹31,000! The total is not what we agreed either: ₹1,70,000 on paper, ₹2,09,000 on the screen. When I click on his name, plates, extras and both payments stand there correctly.
 >
 > And the two oldest, Tiwari and Siddiqui, show total ₹0 and balance ₹0. I nearly told Mrs. Tiwari that all is paid. She has given ₹40,000 of ₹1,15,000. Mishra, Verma and Gupta are right.
-
-**Find out why and repair it.**
 
 How it should work:
 

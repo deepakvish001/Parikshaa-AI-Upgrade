@@ -1,19 +1,19 @@
-Mele ke first-aid tent ko helpers chahiye. Field `#helper` me chuna hua har naam ek chip banta hai jise hataya ja sakta hai. **`script.js` likho.** Baaki saari files pakki hain.
+**`script.js` likho** taaki `#helper` me chuna har naam ek removable chip bane. Baaki files pakki.
 
-Suggestions ka kaam `suggest.js` karta hai: `suggest(field, list, names, choose)` ek baar bulao. `names` tumhara function hai: wo un naamon ko deta hai jo abhi suggest ho sakte hain. `choose` bhi tumhara hai: use chuna hua naam milta hai, jab field pehle hi khaali ho chuka hota hai.
+Suggestions `suggest.js` karta hai: `suggest(field, list, names, choose)` ek baar bulao. `names` tumhara function hai jo abhi suggest ho sakne wale naam de. `choose` bhi tumhara: chuna naam milta hai, field pehle hi khaali.
 
-**Chips**, `#chips` me, chunne ke order me: `<li class="chip">` jisme naam ho aur ek `<button class="remove">` jiska `aria-label` `Remove Dev` ho. Cross ka nishaan CSS banata hai.
+**Chips** `#chips` me, chunne ke order me: `<li class="chip">` naam aur `<button class="remove">`, `aria-label` `Remove Dev`. Cross CSS banata hai.
 
-- Chuna hua naam suggest nahi hota. Hatne ke baad wo phir suggest hota hai, `people` me apni jagah par.
-- Button se hatane ke baad focus agle chip ke button par jaata hai; wo na ho to pichhle chip ke; koi chip na bache to field par.
+- Chuna naam suggest nahi hota. Hatne par phir, `people` me apni jagah.
+- Button se hatane ke baad focus agle chip ke button par; na ho to pichhle; koi chip na bache to field par.
 
-**Zyada se zyada 4.** 4 chips hon to field `readonly` hai; kam hon to nahi.
+**Max 4.** 4 chips par field `readonly`; kam par nahi.
 
-**Khaali field me `Backspace`.** Pehli baar dabane se aakhri chip par sirf class `is-marked` lagti hai. Doosri baar me wo hat jaata hai, aur focus field me rehta hai. Kuch type karna ya field chhodna nishaan hata deta hai. Ye 4 chips ke saath bhi chalta hai.
+**Khaali field me `Backspace`.** Pehli baar sirf aakhri chip par class `is-marked`. Doosri baar hatata hai, focus field me. Type karna ya field chhodna mark hatata hai. 4 chips par bhi.
 
-| Kab | `#note` kehta hai |
+| Kab | `#note` |
 |---|---|
-| kisi chip par nishaan ho | `Press Backspace again to remove Dev` |
+| chip marked | `Press Backspace again to remove Dev` |
 | koi chip nahi | `Choose up to 4 helpers` |
 | 1 se 3 chips | `2 of 4 chosen` |
 | 4 chips | `The team is full: 4 of 4` |

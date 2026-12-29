@@ -1,4 +1,4 @@
-Students Gupta print shop par line me khade hokar poochhte hain ki notes ka kitna lagega. Form bana hua hai, par jawab nahi deta. **`print-bill.jsx` me component `PrintBill` ko chalao.** Baaki files fixed hain. Labels, classes aur id `total` waise hi rakho.
+**`print-bill.jsx` me component `PrintBill` ko chalao**: ye batata hai ki pages chhapwane ka kitna lagega. Form bana hai, par jawab nahi deta. Baaki files fixed hain. Labels, classes aur id `total` waise hi rakho.
 
 Line `#total` hamesha form me jo hai usse milti hai:
 

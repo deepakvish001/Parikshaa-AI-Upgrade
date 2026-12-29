@@ -1,12 +1,14 @@
-Riders write to a cab app's helper about fares, lost bags, refunds and so on. Each kind of question is a **slice**, numbered from 0. A small model is cheap, a big one is costly and mostly better. Every slice $g$ gets one **line**, and a question of that slice goes like this:
+Questions come in slices (kinds), numbered from 0. A cheap small model answers first and a costly big model is asked only when needed. Choose each slice's confidence line so the total cost is smallest and accuracy stays at the target.
 
-- The small model answers and says how sure it is, `conf`, from 0 to 1. This costs `small[g]`.
-- If `conf` is **at least** the line, its answer is used. If not, the big model is asked too, for `big[g]` more, and the big model's answer is used.
+**Write `cheapest_cascade(small, big, slice_of, conf, small_ok, big_ok, target)`.** For every question you know its slice `slice_of`, the small model's confidence `conf` (0 to 1), and whether each model was right (`small_ok`, `big_ok`, 1 or 0).
 
-The line of a slice is one of the `conf` values of its own questions, or `2.0`. With the line `2.0` the small model is **skipped**: each question of the slice goes straight to the big model and costs only `big[g]`. A slice without questions has the line `2.0` and costs nothing.
+For slice $g$ with its line:
 
-From a test day you know for every question its slice, its `conf`, and whether each model's answer was right (`small_ok`, `big_ok`, 1 or 0).
+- The small model answers, costing `small[g]`.
+- If `conf` is **at least** the line, use that answer. Else also ask the big model, for `big[g]` more, and use its answer.
 
-The app promises that at least `target` percent of **all questions together** get a right answer: right $\cdot\, 100 \ge$ `target` $\cdot\, n$. One slice may be weak if others make up for it.
+A line is one of the `conf` values of the slice's own questions, or `2.0`. With `2.0` the small model is **skipped**: each question goes straight to the big model and costs only `big[g]`. A slice without questions has line `2.0` and costs nothing.
 
-**Write `cheapest_cascade(small, big, slice_of, conf, small_ok, big_ok, target)`.** Return `(cost, right, lines)` for the cheapest choice of lines that keeps the promise, or `None` if no choice does. If several cost the same, take the one with the **most right answers**; if there are still several, compare the lists of lines from slice 0 on and take the one with the smaller line at the first difference.
+At least `target` percent of **all questions together** must be right: right $\cdot\, 100 \ge$ `target` $\cdot\, n$. One slice may be weak if others make up for it.
+
+**Return `(cost, right, lines)`** for the cheapest choice that does this, or `None` if none does. Equal cost: take the **most right answers**; if still tied, compare the line lists from slice 0 and take the smaller line at the first difference.

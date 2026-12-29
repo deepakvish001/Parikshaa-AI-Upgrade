@@ -1,6 +1,4 @@
-Ek cricket ground par ek board **sabse tez ball** dikhata hai. Kai speed guns ek hi pal mein report kar sakti hain, har ek apne thread par.
-
-**Class `SpeedBoard` likho**, `AtomicInteger` se, bina `synchronized` ke.
+**Class `SpeedBoard` likho** jo **sabse tez ball** rakhe, jab kai speed guns ek saath apne apne threads se report karti hain. `AtomicInteger` use karo, bina `synchronized` ke.
 
 - `void report(int speed)`: agar `speed` board ki value se badi hai, to board ko wo leni hai. Board ki value **padhne ke baad aur board badalne se pehle** `Gate.pause()` call karo.
 - `int fastest()` board ki value return karta hai, kuch report na hua ho to `0`.

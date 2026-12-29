@@ -1,6 +1,4 @@
-In a school exam hall in Lucknow, `n` students sit the maths paper, and their roll numbers are `1` to `n`. After the exam, Mr. Tiwari reads the roll number written on each answer sheet.
-
-Something is wrong. One student wrote a classmate's roll number instead of their own. So **one roll number appears twice**, and **one roll number is missing**. Every other roll number appears exactly once.
+You get `n` roll numbers that should be `1` to `n`, each once. But **one roll number appears twice** and **one is missing**. Every other number appears exactly once.
 
 **Find the roll number that appears twice and the roll number that is missing.**
 

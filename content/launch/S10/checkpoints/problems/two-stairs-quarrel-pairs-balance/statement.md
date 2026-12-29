@@ -1,7 +1,8 @@
-`n` passengers, numbered `1` to `n`, must board an aircraft. Each of them uses either the **front** stairs or the **rear** stairs.
+Split passengers over two stairs so that every quarrelling pair is separated and the two counts are as equal as possible.
 
-The staff has a list of `m` pairs of passengers who argued at the gate. **The two people of every such pair must use different stairs.** All other choices are free.
+- `n` passengers, `1` to `n`, each use the **front** or **rear** stairs.
+- There are `m` pairs who argued. **The two of each pair must use different stairs.** All else is free.
 
-To finish quickly, the two stairs should get almost the same number of people. **Find the smallest possible difference between the number of passengers on the front stairs and on the rear stairs.** If the pairs cannot all be kept apart, print `-1`.
+**Find the smallest possible difference between the front and rear counts.** If the pairs cannot all be separated, print `-1`.
 
 Write the function `bestBalance(n, pairs)` (in Python and C: `best_balance`).

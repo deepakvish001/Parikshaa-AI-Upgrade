@@ -1,4 +1,4 @@
-Library apni books `n` trolleys ki ek line par shift kar rahi hai. Har trolley agli trolley se bandhi hai, aur pehli trolley chain ka head hai. Librarian ko unka naya kram chahiye.
+Linked list ko `k` nodes ke groups me ulto, groups ko end se ginte hue. `n` trolleys hain, har ek agli se bandhi hai, aur pehli trolley chain ka head hai.
 
 **Chain ko tail se ginte hue theek `k` trolleys ke groups me baanto, aur har group ke andar kram ulta karo.** Groups apni jagah par rehte hain. Agar aage `k` se kam trolleys bach jaayein, to unhe waise hi chhodo. Nayi chain ka head lautao.
 

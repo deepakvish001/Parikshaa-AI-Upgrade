@@ -1,5 +1,3 @@
-On sports day the school shows race times on a small board. The board has little room, so long names are **cut**, and every time is shown with **two digits after the point**.
-
 **Write the function `print_runner(const char *name, int cut, double seconds)`.** It prints one line in the form `[name][time]`:
 
 - the name: only its **first `cut` letters** (the whole name if it is shorter), in a column **8 characters wide, pushed to the left**;

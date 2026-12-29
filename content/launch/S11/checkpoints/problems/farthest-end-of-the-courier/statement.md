@@ -1,7 +1,8 @@
-An undercover officer follows a courier who starts at the safe house, the point `(0, 0)`. The courier makes `g` trips, one after another. For trip `i` the officer has decoded a letter that lists some possible moves `(dx, dy)`. The courier **takes exactly one move from each letter**, and his position changes by that move.
+A courier starts at `(0, 0)` and takes exactly one move from each of `g` lists. Find the largest squared distance from the start at which he can end.
 
-The officer must know how large the search area has to be.
+- List `i` (a decoded letter) gives some possible moves `(dx, dy)`.
+- The `g` trips happen one after another. In each, his position changes by the chosen move.
 
-**Over all possible choices, find the largest squared distance from the safe house at which the courier can end, that is, the largest value of `x² + y²`.**
+Over all possible choices, take the largest value of `x² + y²` of the end point.
 
-Write the function `farthestSquare(letters)` (in Python and C: `farthest_square`).
+Write the function `farthestSquare(letters)` (in Python and C: `farthest_square`). **Return that largest value.**

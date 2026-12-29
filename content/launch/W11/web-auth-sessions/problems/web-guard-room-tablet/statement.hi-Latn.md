@@ -1,6 +1,4 @@
-Ek housing society ke guard room me ek tablet rakha hai. Ek subah Dorji bina logout kiye ghar chale gaye. Baad me ek visitor ne usme padh liya ki andar kaun hai. End sirf cookie ka hai, aur copy ki hui cookie use nahi maanti.
-
-**`session.js` ko aise badlo ki har session ko server khud khatam kare.** Jo limit pehle aaye, wahi use khatam karti hai:
+**`session.js` badlo taaki har session ko server khud khatam kare.** Abhi end sirf cookie ka hai, aur copy ki hui cookie use nahi maanti. Jo limit pehle aaye wahi session khatam karti hai:
 
 | Login | Bina use ke | Har haal me | Cookie `sid` |
 |---|---|---|---|

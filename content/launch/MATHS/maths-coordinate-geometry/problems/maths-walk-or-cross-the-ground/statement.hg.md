@@ -1,10 +1,7 @@
-Meera apne school ke hostel gate `(0, 0)` par khadi hai. Recess chhoti hai: wo zyada se zyada `d` kadam chal sakti hai. Point `(x, y)` wali jagah tak pahunchne ke do tareeke hain.
+Tum `(0, 0)` se shuru karte ho aur zyada se zyada `d` kadam chal sakte ho. **Jagahon `(x, y)` ko teen groups me gino: raaste par bhi pahunch sakte ho; sirf maidan paar karke; bilkul nahi pahunch sakte.**
 
-- **Raaste par:** raaste sirf east-west aur north-south jaate hain, to chalna `|x| + |y|` kadam hai. Ise **Manhattan distance** kehte hain. (`|v|` ka matlab `v` bina minus sign ke.)
-- **Maidan paar karke:** wo seedhi line me `√(x² + y²)` kadam chalti hai. Ye **straight line distance** hai.
-
-Theek `d` kadam ka chalna allowed hai.
-
-**Jagahon ko teen groups me gino:** raaste par bhi pahunch sakti hai; sirf maidan paar karke pahunch sakti hai; bilkul nahi pahunch sakti.
+- **Raaste par** (sirf east-west aur north-south) chalna `|x| + |y|` kadam hai: **Manhattan distance**. (`|v|` matlab `v` bina minus sign ke.)
+- **Maidan paar karke** seedhi line me `√(x² + y²)` kadam: **straight line distance**.
+- Theek `d` kadam chalna allowed hai.
 
 Function `sortPlaces(d, places)` likho (Python aur C me: `sort_places`) jo teeno counts lautaye.

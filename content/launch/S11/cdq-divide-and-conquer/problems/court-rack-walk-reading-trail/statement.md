@@ -1,8 +1,8 @@
-A law student reads old case files in a court record room. There are `n` files, listed in the register in order of date. File `i` belongs to a matter with claim value `v_i`, is kept on rack number `r_i`, and reading it is worth `w_i` marks for her project.
+There are `n` case files, listed in order of date. File `i` has claim value `v_i`, is kept on rack number `r_i`, and is worth `w_i` marks.
 
-She picks a **reading trail**: one or more files, read in register order (she may skip any files), such that **the claim value never goes down** from one chosen file to the next.
+A **reading trail** is one or more files, read in list order (any files may be skipped), such that **the claim value never goes down** from one chosen file to the next.
 
-The racks stand in one long line. Walking from rack `a` to rack `b` costs `c × |a − b|` marks, because of the time it wastes. She may start at any rack for free.
+The racks stand in one long line. Walking from rack `a` to rack `b` costs `c × |a − b|` marks. The trail may start at any rack for free.
 
 **Find the largest total of a trail**: the marks of the chosen files minus all the walking between neighbouring files of the trail.
 

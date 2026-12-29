@@ -1,4 +1,4 @@
-Shanti Nagar office writes down where the water tanker stands. Its board says `undefined` at every stop. **Repair `types.ts`, `status.ts` and `desk.ts`.** The other files are fixed.
+**Repair `types.ts`, `status.ts` and `desk.ts`.** A water tanker's board says `undefined` at every stop. The other files are fixed.
 
 1. **`types.ts`.** The office writes `waiting`, `coming` or `filled`. But an `enum` makes values of its own, here `0`, `1` and `2`. Make `Status` a union of the three words.
 2. **`status.ts`.** One `StatusText` object serves every stop, and remembers the time of the stop before. Make `statusLine` a plain function, with no class.

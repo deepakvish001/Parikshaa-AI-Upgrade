@@ -1,4 +1,4 @@
-A stall at the book market sells audio books, and buyers may listen before they pay. When a buyer jumps to the middle, the player asks for some bytes only. The first version always plays from the start. **Finish `listen.js`:** its default export answers `GET /recordings/:id`.
+**Finish `listen.js`:** its default export answers `GET /recordings/:id` for audio books, sending just the bytes a player asks for. The first version always plays from the start.
 
 `tapes.js` is given and read-only, as all else is: `sizeOf(id)` and `read(id, from, to)`, which gives the bytes in pieces, `from` and `to` both counted in.
 

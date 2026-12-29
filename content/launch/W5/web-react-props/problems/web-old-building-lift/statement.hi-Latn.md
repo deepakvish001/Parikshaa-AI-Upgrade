@@ -1,4 +1,4 @@
-Rose Mansion me ek purani jaali wali lift hai aur har floor par ek call button. Par sab par `Floor ?` likha hai, aur dabane par kuch nahi hota. **`call-button.jsx` me component `CallButton` ko poora karo.** Ghar, `old-building.jsx`, diya hua hai. Wo har button ko teen props deta hai:
+**`call-button.jsx` me component `CallButton` ko poora karo.** Ye purani lift ka call button hai; sab par `Floor ?` likha hai aur dabane par kuch nahi hota. Ghar, `old-building.jsx`, diya hua hai. Wo har button ko teen props deta hai:
 
 ```jsx
 <CallButton floor={3} isHere={at === 3} onCall={sendLift} />

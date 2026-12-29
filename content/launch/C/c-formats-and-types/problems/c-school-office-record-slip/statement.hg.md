@@ -1,6 +1,4 @@
-School office har student ke liye ek slip print karta hai. Values ki C types alag alag hain, aur har ek ko sahi format letter chahiye.
-
-**Function `print_slip(long roll, char house, const char *name, long long fund, unsigned int locker, double km)` likho.** Ye do lines print karta hai:
+**Function `print_slip(long roll, char house, const char *name, long long fund, unsigned int locker, double km)` likho.** Ye student ki slip do lines mein print karta hai, isliye har value ko uski C type ka sahi format letter chahiye.
 
 1. `roll house name fund locker`, ek ek space se alag, saare numbers saadhe base 10 mein;
 2. locker code phir se **chhote letters wale hexadecimal mein** aur **octal mein**, phir doori `km` **saadhe decimal mein** aur **exponent form mein**, ek ek space se alag, dono mein point ke baad aam taur ke 6 digits.

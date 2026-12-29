@@ -1,6 +1,6 @@
-A new postman works from the old one's notebook. The old postman wrote down only what he knew, so some doors have no floor and some have no landmark. The page then says `Floor undefined.` **In `door.ts`, repair the type `Door` and the function `where`.** The other files are fixed.
+**In `door.ts`, repair the type `Door` and the function `where`.** A postman's page reads addresses from a notebook where some doors have no floor or no landmark, and then it says `Floor undefined.` The other files are fixed.
 
-First tell the type the truth: `house` and `name` are always there, `floor` and `landmark` may be left out. The compiler then points at each line of `where` that forgets this. Its message says `undefined`: that is what you read from a field that was left out. After a test, TypeScript knows more:
+First tell the type the truth: `house` and `name` are always there, `floor` and `landmark` may be left out. The compiler then points at each line of `where` that forgets this. Its message says `undefined`: that is what you read from a field that was left out. After a check, TypeScript knows more:
 
 ```ts
 if (book.shelf !== undefined) {

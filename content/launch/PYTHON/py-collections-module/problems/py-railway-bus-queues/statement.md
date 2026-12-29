@@ -1,4 +1,4 @@
-Buses leave from the stand outside a railway station. Each city has its own queue of passengers.
+Write a class that manages one passenger queue per city at a bus stand.
 
 **Write the class `Depot`.** `Depot(h)` starts with no passengers.
 - `join(city, name)`: the passenger stands at the back of that city's queue.

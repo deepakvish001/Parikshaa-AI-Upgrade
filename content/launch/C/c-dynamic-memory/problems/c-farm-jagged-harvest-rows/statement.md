@@ -1,6 +1,4 @@
-A farmer has `m` fields. Each field has its own list of sack weights, and the lists have very different lengths.
-
-**Write the functions of `struct Farm { struct Row *rows; int m; }`,** where `struct Row { int *a; int n; int cap; long long sum; }`.
+**Write the functions of `struct Farm { struct Row *rows; int m; }`,** where `struct Row { int *a; int n; int cap; long long sum; }`. Each of the `m` rows (fields) is its own list of sack weights, and their lengths differ a lot.
 
 - `void farm_make(struct Farm *f, int m)` makes `m` empty rows.
 - `void farm_push(struct Farm *f, int r, int w)` adds weight `w` to row `r`.

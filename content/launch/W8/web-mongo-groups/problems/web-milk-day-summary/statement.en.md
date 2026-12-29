@@ -1,10 +1,10 @@
-Every evening the secretary of the Panchganga milk cooperative writes one line in the big register: how did the day go? The pours of all centres are in the collection `pours`:
+**Finish `daySummary(pours, day)` in `reports.js`**, which sums up one day's milk in one object. The pours are in `pours`:
 
 ```json
 { "member": 14, "centre": "Kagal", "day": "2026-12-01", "session": "morning", "litres": 6.5, "fat": 4 }
 ```
 
-Every pour has all these fields. **Finish `daySummary(pours, day)` in `reports.js`.** It gets the collection and a day, and gives back one object, not a list. `server.js` sends that object; you cannot change that file.
+Every pour has all these fields. The function gets the collection and a day, and gives back one object, not a list. `server.js` sends that object; you cannot change that file.
 
 **`GET /reports/day?day=2026-12-01`** answers `200` and:
 

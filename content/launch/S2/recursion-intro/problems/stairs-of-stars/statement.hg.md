@@ -1,6 +1,4 @@
-Meera apni school project file ka cover bana rahi hai. Use cover par **stars ki seedhi (staircase)** chahiye: pehli row me 1 star, doosri row me 2 stars, aur aise hi aakhri row me `n` stars.
-
-Tumhe `n` milta hai. **Seedhi print karo: `n` lines, jahan line `i` me theek `i` stars `*` hon aur kuch nahi.**
+Tumhe `n` milta hai. **`n` lines ki staircase print karo, jisme line `i` me theek `i` stars `*` hon aur kuch nahi.** Pehli row me 1 star, doosri me 2 stars, aur aakhri row me `n` stars.
 
 Ise ek recursive function `stairs(n)` se likho:
 

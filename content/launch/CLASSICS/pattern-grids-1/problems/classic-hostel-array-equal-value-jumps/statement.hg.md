@@ -1,4 +1,4 @@
-Hostel me ek line me `n` lockers hain, number `0` se `n - 1`. Har locker par ek tag number hai. Kabir locker `0` par khada hai aur use locker `n - 1` tak jaana hai.
+Locker `0` se aakhri locker tak kam se kam moves me pahuncho. Ek line me `n` lockers hain, number `0` se `n - 1`, aur har ek par ek tag number hai. Kabir locker `0` par khada hai.
 
 Ek move me wo locker `i` se ja sakta hai:
 - locker `i - 1` ya `i + 1` par, agar wo hai, ya

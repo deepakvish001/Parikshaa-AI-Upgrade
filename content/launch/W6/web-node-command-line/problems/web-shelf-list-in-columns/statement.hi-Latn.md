@@ -1,4 +1,4 @@
-Reading room apni kitabon ki list deewar par lagata hai. File ki har line ek kitab hai: title, author, copies aur pages, beech me `;`. **`shelf.js` poora karo** taaki `node shelf.js books.txt` standard output par ye print kare:
+**`shelf.js` poora karo** taaki `node shelf.js books.txt` standard output par kitabon ki list print kare. File ki har line ek kitab hai: title, author, copies aur pages, beech me `;`.
 
 ```
 Title         Author            Copies  Pages

@@ -1,4 +1,4 @@
-Nashik ke courier counter par Sunita parcel ko taraazu par rakhti hai aur `charge.js` use price batata hai. Ye file badalne se pehle office ko **tests** chahiye: ek chhota program jo code ko call karke bataye ki har jawab sahi hai ya nahi.
+**`charge-test.js` poora karo, parcel ke price ke tests ke saath.** **Test** ek chhota program hai jo code call karke batata hai ki jawab sahi hai.
 
 `charge.js` diya hua hai aur sahi hai. `parcelCharge(grams)` poore grams me weight leta hai aur rupaye me price deta hai, ek number:
 

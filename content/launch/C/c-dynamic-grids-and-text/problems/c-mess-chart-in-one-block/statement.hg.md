@@ -1,6 +1,6 @@
-School mess likhta hai ki sports team ke `c` players mein se har ek ne `r` dinon mein har din kitni rotiyan khaayi. Chart **ek hi block** mein `r * c` numbers ka hai: pehle din `0` poora, phir din `1` poora, aur aise hi aage.
+Ek chart ke chaar functions likho jo `r * c` numbers **ek hi block** mein rakhta hai: `c` players mein se har ek ne `r` dinon mein har din kitni rotiyan khaayi.
 
-**Ye chaar functions likho.**
+Pehle din `0` poora rakha jaata hai, phir din `1` poora, aur aise hi aage.
 
 - `int *make_chart(int r, int c)`: `r * c` numbers ka ek block, sab `0`.
 - `int *cell(int *chart, int r, int c, int day, int player)`: block ke andar us din aur player ka address.

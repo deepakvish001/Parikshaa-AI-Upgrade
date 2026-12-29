@@ -1,6 +1,4 @@
-Telephone par aaye order counter ke board par chalk se likhe jaate hain. Shaam ko Ganesh unhe apne phone me type karta hai, har order ki ek line, aur ye slip kitchen ko bhejta hai. Kitchen ko har area ke tiffin jode hue chahiye. Wo board ki photo bhi bhejta hai, taaki type karne me galti ho to pata chal jaaye. Server sirf JSON padhta hai, isliye dono par `500` aata hai.
-
-**`server.js` me slips aur photos ko chalu karo.** Slips `text/plain` ban kar aati hain, photos `image/png` ban kar; type check karne ki zaroorat nahi.
+**`server.js` me order slips aur board ki photos ko chalu karo.** Slip me area ke hisaab se tiffins hote hain aur wo `text/plain` aati hai; photo `image/png` aati hai; type check karne ki zarurat nahi. Server sirf JSON padhta hai, isliye abhi dono ko `500` milta hai.
 
 | Request | Status | Jawab |
 |---|---|---|
@@ -11,7 +9,7 @@ Telephone par aaye order counter ke board par chalk se likhe jaate hain. Shaam k
 
 - Ek line me area, colon aur ek poora number hota hai. Dono ke aas-paas ke space nahi gine jaate, aur khaali lines chhod di jaati hain.
 - Kuch phone line ko `\n` se khatam karte hain, kuch `\r\n` se. Dono ka jawab ek hi hai.
-- Photo 2 MB tak ki ho sakti hai. Checks picture ki jagah thoda text bhejte hain: aapke server ke liye sab kuch bytes hai, aur har ek byte waapas aana chahiye.
+- Photo 2 MB tak ki ho sakti hai. Checks picture ki jagah thoda text bhejte hain: tumhare server ke liye sab kuch bytes hai, aur har ek byte waapas aana chahiye.
 
 **Example.** Ye slip
 

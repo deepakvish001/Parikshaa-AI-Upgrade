@@ -1,6 +1,4 @@
-Every evening Sharma aunty opens the day book: what was sold today? Each sale is a document in `sales` with `item`, `paise`, `phone` and `at`, a Date. A Date is one moment, the same all over the world; the shop's day, though, is an **Indian** day.
-
-**Write `salesOfDay(sales, day)` in `day-book.js`.** `day` is a text such as `"2026-11-03"`. `server.js` is ready and calls it for `GET /sales?day=2026-11-03`.
+**Write `salesOfDay(sales, day)` in `day-book.js`**, which gives what a shop sold on one **Indian** day. Each sale is a document in `sales` with `item`, `paise`, `phone` and `at`, a Date (one moment, the same all over the world). `day` is a text such as `"2026-11-03"`. `server.js` is ready and calls it for `GET /sales?day=2026-11-03`.
 
 - The day begins at midnight in India, `2026-11-03T00:00:00+05:30`. A sale at exactly that moment belongs to it.
 - It lasts until the next midnight in India. A sale at exactly the next midnight belongs to the next day, and one half a second earlier still to this day.

@@ -1,6 +1,6 @@
-Ek counter ke paas `n` booking codes ki list hai. Saare codes ki lambai `k` same hai aur unme capital letters `A-Z` aur digits `0-9` hain.
+Tumhare paas `n` codes ki list hai. Saare codes ki lambai `k` same hai aur unme capital letters `A-Z` aur digits `0-9` hain.
 
-Clerk ek **typing slip** se ek code ko doosra bana sakta hai. Slip in do me se ek hai:
+Ek code **typing slip** se doosra ban sakta hai. Slip in do me se ek hai:
 
 - **theek ek** character ko kisi doosre character me badalna, ya
 - **do padosi** characters ko aapas me swap karna jo alag hain.

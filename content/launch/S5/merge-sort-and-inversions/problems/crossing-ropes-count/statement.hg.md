@@ -1,15 +1,13 @@
-Gaon ke mele ke liye scout troop ke ladke ek chhoti nadi ke paar rassiyan baandhte hain. Baayein kinare par `n` khambe ek line me hain, upar ki dhaara se neeche ki taraf `1` se `n` tak numbered; daayein kinare par bhi `n` khambe isi tarah numbered hain. Rassi `i` baayein khambe `i` aur daayein khambe `p[i]` se bandhi hai. Har daayein khambe par theek ek rassi hai, to `p` `1..n` ka permutation hai.
+`n` rassiyan left poles `1..n` ko right poles `1..n` se jodti hain: rassi `i` left pole `i` se right pole `p[i]` tak jaati hai, aur `p`, `1..n` ka permutation hai. Rassiyan `i < j` theek tab **cross** karti hain jab `p[i] > p[j]`, yaani cross hone wale pairs `p` ke **inversions** hain.
 
-Do rassiyan `i < j` theek tab **cross** karti hain jab `p[i] > p[j]`: rassi `i` rassi `j` se upar shuru hoti hai par usse neeche khatam hoti hai. To crossing pairs ki ginti `p` ke **inversions** ki ginti hai.
+Phir `q` orders aate hain, "**rassi `x` aur `y` ke right sire swap karo**": rassi `x` pole `p[y]` par aur rassi `y` `p[x]` par. Swap bane rehte hain. `x`, `y` ke barabar (kuch nahi badalta) ya `y` se bada ho sakta hai.
 
-Phir troop leader Irfan `q` order dete hain. Har order hai "**rassi `x` aur `y` ke daayein sire badlo**": rassi `x` daayein khambe `p[y]` par jaati hai aur rassi `y` daayein khambe `p[x]` par. Badlaav bane rehte hain; har order rassiyon par waise kaam karta hai jaise pichhle orders ne unhe chhoda. `x` `y` ke barabar ho sakta hai (kuch nahi badalta) aur `x` `y` se bada ho sakta hai.
-
-**Kisi bhi order se pehle crossing pairs ki ginti print karo, aur phir har order ke baad.**
+**Kisi order se pehle, aur phir har order ke baad, cross hone wale pairs ki ginti print karo.**
 
 Teen functions likho:
 
-- `sortCount(a, lo, hi)` (Python me `sort_count(a, tmp, lo, hi)`, C me `sort_count`): `a[lo..hi]` ko merge sort karo aur uske inversions lautao;
+- `sortCount(a, lo, hi)` (Python me `sort_count(a, tmp, lo, hi)`, C me `sort_count`): `a[lo..hi]` ko merge sort karo aur uske inversions lautaao;
 - `countCrossings(p)` (Python aur C me: `count_crossings`): pehli ginti, `p` ki copy par `sortCount` se;
-- `swapDelta(p, x, y)` (Python aur C me: `swap_delta`): rassi `x` aur `y` ke sire badalne par ginti kitni badalti hai, sab kuch dobara gine **bina**. Sirf pair `(x, y)` khud aur `x` aur `y` ke beech ki rassiyan badal sakti hain; sirf unhe dekho, to ek order ka kharcha `O(|x − y|)` hai.
+- `swapDelta(p, x, y)` (Python aur C me: `swap_delta`): rassi `x` aur `y` ke sire swap hone par ginti kitni badalti hai, sab dobara gine **bina**. Sirf pair `(x, y)` aur `x` aur `y` ke beech ki rassiyan badal sakti hain, isliye ek order `O(|x − y|)` ka hai.
 
-Ginti `4999950000` tak ja sakti hai, `2147483647` se aage: 64-bit numbers lo (C++ aur C me `long long`, Java me `long`).
+Ginti `4999950000` tak ja sakti hai, jo `2147483647` se zyada hai: 64-bit numbers use karo (C++ aur C me `long long`, Java me `long`).

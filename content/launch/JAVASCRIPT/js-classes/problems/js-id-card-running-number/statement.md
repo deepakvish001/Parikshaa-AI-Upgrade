@@ -1,6 +1,4 @@
-A school office prints ID cards. Card numbers start at `501` and **a number is never used twice**, even after a card is cancelled.
-
-**Write the class `IdCard`.**
+**Write the class `IdCard`.** Card numbers start at `501` and **a number is never used twice**, even after a card is cancelled.
 
 - `new IdCard(name)` sets the fields `name` and `id` (the next free number).
 - `cancel()` cancels this card and returns `true`. If it is already cancelled, it returns `false`.

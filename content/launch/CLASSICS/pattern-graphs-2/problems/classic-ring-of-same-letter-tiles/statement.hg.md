@@ -1,4 +1,4 @@
-Ek town library ke reading room ka floor `h` rows aur `w` columns ki square tiles ka grid hai. Har tile par ek lowercase letter paint hai.
+Batao ki letters ke grid me ek hi letter ka band loop hai ya nahi. Grid me `h` rows aur `w` columns ki square tiles hain, har ek par ek lowercase letter.
 
 **Ring** tiles par aisa raasta hai jo:
 
@@ -7,6 +7,6 @@ Ek town library ke reading room ka floor `h` rows aur `w` columns ki square tile
 - kam se kam `4` alag tiles par jaata hai, kisi par do baar nahi, aur
 - apni pehli tile ke bagal me khatam hota hai, taaki wapas us par step karke band ho sake.
 
-**Batao ki floor par kisi bhi letter ki ring hai ya nahi.**
+**Batao ki grid me kisi bhi letter ki ring hai ya nahi.**
 
 Function `hasRing(grid)` likho (Python aur C me: `has_ring`) jo true ya false lautaye.

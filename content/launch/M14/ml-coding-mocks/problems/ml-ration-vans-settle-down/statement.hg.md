@@ -1,13 +1,11 @@
-Agla interview; ise shuru se khud banao. Ek gaon mein `n` ghar aur `k` ration vans hain. Har subah har ghar apni sabse nazdeek van par jaata hai, aur har shaam har van un gharon ke beech mein chali jaati hai jo us par aaye. Humein jaanna hai ki vans aakhir mein kahan rukti hain. Ek ghar `d` numbers ka point hai, kyunki naqshe ki jagah ke alawa hum parivaar ka size jaisi cheezein bhi jod sakte hain.
+`n` gharon ko `k` groups (ration vans) mein k-means se baanto, diye hue starting points se.
 
-Ek round aise chalta hai:
+**`settle_vans(houses, starts, limit)` likho.** `houses` `(n, d)`, `starts` `(k, d)`, dono floats. Ek round:
 
-1. **Chunna.** Har ghar wo van chunta hai jiska squared distance $\|x - c\|^2$, yaani farq ke squares ka jod, sabse kam hai. Jis van ka squared distance sabse kam se zyada se zyada $10^{-7}$ upar ho, wo bhi barabar nazdeek maani jaati hai, aur unmein se ghar sabse chhota van number leta hai.
-2. **Jaanch.** Agar ye pehla round nahi hai aur har ghar ne wahi van chuni jo pichhle round mein chuni thi, to yahin ruk jao. Ye round gina jaata hai, par isme vans nahi hiltin.
-3. **Hilna.** Har van un gharon ke mean par chali jaati hai jinhone use chuna. Jis van ko kisi ne nahi chuna, wo wahin rehti hai.
+1. **Chuno.** Har ghar sabse chhoti squared doori $\|x - c\|^2$ wali van chunta hai. Sabse chhoti se $10^{-7}$ tak upar wali vans barabar paas hain; sabse chhota van number lo.
+2. **Check.** Pehla round na ho aur har ghar ne pichhle round wali hi van chuni ho, to ruko. Ye round gina jaata hai, par vans isme nahi hiltin.
+3. **Hilao.** Har van apne gharon ke mean par jaati hai. Jise kisi ne na chuna wo wahin rehti hai.
 
-`limit` rounds poore hone par bhi ruk jao.
+`limit` rounds poore hon to bhi ruko.
 
-**`settle_vans(houses, starts, limit)` likho.** `houses` `(n, d)` shape ka float array hai aur `starts` `(k, d)` shape ka. Chaar cheezein return karo: aakhri round mein har ghar ki chuni hui van ka number, vans ki aakhri jagah (shape `(k, d)`), rounds ki ginti, aur **spread**: saare gharon par us squared distance ka average jo ghar se uski chuni hui van ki **aakhri** jagah tak hai. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Chaar cheezein return karo:** har ghar ka aakhri round mein chuna van number; vans ki final jagah `(k, d)`; rounds ki ginti; aur **spread**: har ghar ki chuni van ki **final** jagah tak squared doori ka average. Inputs ko mat badalna.

@@ -1,6 +1,6 @@
-Beej ki van kheton aur dukaanon par jaati hai, aur har stop ka ek label banta hai. Abhi har label kehta hai `undefined, PIN undefined`. **`label.ts` theek karo: type `Stop`, aur functions `label` aur `villages`.** Baaki files fixed hain.
+**`label.ts` theek karo: type `Stop`, aur functions `label` aur `villages`.** Abhi beej ki van ke har stop ka label `undefined, PIN undefined` kehta hai.
 
-Ek field me poora object bhi reh sakta hai. Tab ek type doosre ke andar hota hai, aur use do dots se padhte hain:
+Ek field me poora object bhi reh sakta hai, yaani ek type doosre ke andar, aur use do dots se padhte hain:
 
 ```ts
 type Cover = { colour: string };
@@ -8,7 +8,7 @@ type Book = { title: string; cover: Cover };
 // book.cover.colour
 ```
 
-`places.ts` kholo: farm aur shop do alag types hain, aur dono usi `label` me jaate hain. Object kisi type me tab fit hota hai jab usme type ke maange hue fields hon. Baaki fields se koi dikkat nahi.
+`places.ts` kholo: farm aur shop do alag types hain, aur dono usi `label` me jaate hain. Object kisi type me tab fit hota hai jab usme type ke maange hue fields hon. Baaki fields se koi dikkat nahi (structural typing).
 
 - `Stop` sirf wahi maangta hai jo label padhta hai: ek `place`, jisme `village` aur `pin` hain, dono text.
 - `label(stop)` ye shabd deta hai: `Kesla, PIN 461111`.

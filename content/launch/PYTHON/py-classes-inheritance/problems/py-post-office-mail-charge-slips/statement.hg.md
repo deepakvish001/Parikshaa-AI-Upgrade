@@ -1,4 +1,4 @@
-Post office har mail ke liye ek slip chhapta hai. Sab slips ek hi tarah banti hain, par har kind apna charge khud nikalta hai.
+Do tarah ke mail ke liye abstract mail class likho. Sab slips ek hi tarah banti hain, par har kind apna charge khud nikalta hai.
 
 **Classes `Mailpiece`, `Letter` aur `Parcel` likho.**
 
@@ -7,4 +7,4 @@ Post office har mail ke liye ek slip chhapta hai. Sab slips ek hi tarah banti ha
 - `Letter(w)`: kind `Letter`, har shuru hue 20 gram ke 5 rupaye.
 - `Parcel(w)`: kind `Parcel`, pehle 500 gram ke 40 rupaye, phir har aage shuru hue 500 gram ke 10 aur.
 
-Classes ke aas paas ka program likha hua hai. Wo `Mailpiece` ke apne children bhi likhta hai.
+Classes ke aas paas ka program `Mailpiece` ke apne children bhi likhta hai.

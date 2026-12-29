@@ -1,4 +1,4 @@
-The village office at Sonpur has an ordinary HTML page with two empty boxes. React should fill just these two. **Write `start.js`, the file that starts React.** The other files are fixed.
+**Write `start.js`, the file that starts React**: it fills two empty boxes on an ordinary HTML page. The other files are fixed.
 
 - Import `createRoot` from `"react-dom/client"` and `createElement` from `"react"`.
 - `createRoot(element)` takes an element of the page and gives a root. `root.render(...)` draws into that element and **replaces everything inside it**. Each root shows one thing.

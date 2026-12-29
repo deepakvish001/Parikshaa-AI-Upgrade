@@ -1,4 +1,4 @@
-Pahadi bus teen gaon se guzarti hai, aur har gaon ka patthar batata hai ki tum kahan ho. Abhi teeno patthar ek hi baat kehte hain, kyunki ek gaon haath se likha hua hai. **`village-sign.jsx` me component `VillageSign` ko aise badlo ki har patthar apna gaon dikhaye.** Jo file ise use karti hai, `hill-road.jsx`, wo di hui hai. Usme aisi lines hain:
+**`village-sign.jsx` me component `VillageSign` ko aise badlo ki har road patthar apna gaon dikhaye.** Abhi teeno ek hi baat kehte hain, kyunki ek gaon haath se likha hai. Jo file ise use karti hai, `hill-road.jsx`, wo di hui hai. Usme aisi lines hain:
 
 ```jsx
 <VillageSign name="Kothgaon" height={1240} distance={8} />

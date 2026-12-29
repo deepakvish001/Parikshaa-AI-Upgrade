@@ -1,9 +1,11 @@
-Ek crystal har second ek baar flash karta hai. Har flash `c` colours me se ek ka hota hai, har ek ki probability `1/c`, pehle jo bhi aaya ho. Colours pehle `c` chhote letters se likhe jaate hain, to flashes letters ki ek badhti hui row banate hain.
+**Kam se kam `r` alag signatures dikhne tak ke random letters ki expected ginti batao, modulo `998244353`.**
 
-Ek chemist ke paas `k` alag alag **signatures** hain. Signature inhi letters ka ek word hai. Wo tab **dikha** maana jaata hai jab wo row me kahin padosi letters ke block ke roop me aa jaaye. Ek flash kai signatures ek saath poore kar sakta hai, aur ek signature doosre ke andar bhi ho sakta hai.
+Har second ek letter aata hai: pehle `c` chhote letters me se ek, probability `1/c`, pehle se independent. Letters ek badhti row banate hain.
 
-Jaise hi **kam se kam `r` alag signatures** dikh jaate hain, wo crystal band kar deti hai.
+`k` alag **signatures** hain, inhi letters ke words. Signature **dikhi** jab wo row me padosi letters ke block ki tarah aa jaaye. Ek letter kai signatures ek saath poori kar sakta hai, aur ek signature doosri ke andar ho sakti hai.
 
-**Tab tak flashes ki expected ginti batao, modulo `998244353`.** Expected value lowest terms me ek fraction `X/Y` hai; `X · Y^(-1) mod 998244353` print karo, jahan `Y^(-1)`, `Y` ka inverse hai modulo `998244353`. Saare tests me ye inverse hota hai.
+**Kam se kam `r` alag signatures** dikhte hi ruk jaata hai.
 
-Function `expectedFlashes(c, r, words)` likho (Python aur C me: `expected_flashes`) jo ye number lautaye.
+Expected value `X/Y` (lowest terms) ke liye `X · Y^(-1) mod 998244353` print karo, jahan `Y^(-1)`, `Y` ka inverse modulo `998244353` hai. Saare tests me ye hota hai.
+
+`expectedFlashes(c, r, words)` likho (Python aur C me: `expected_flashes`) jo ye number lautaye.

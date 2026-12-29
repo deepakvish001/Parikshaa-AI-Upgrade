@@ -1,9 +1,9 @@
-The chess club has drawn `n` circles on the floor and joined them with `n - 1` lines, so that you can walk from any circle to any other in exactly one way. Two circles joined by a line are **neighbours**.
+**On a tree of `n` circles, count the circles where Asha can put her first pawn and still win.**
 
-Asha has white pawns and Bharat has black pawns. They take turns, and Asha goes first. In one turn a player puts one pawn of their own colour on an empty circle. Pawns never move and nobody may skip a turn. The game ends when every circle has a pawn.
+The circles are joined by `n - 1` lines, with exactly one path between any two. Circles joined by a line are **neighbours**.
 
-A circle is **safe** if it has a white pawn or at least one of its neighbours has a white pawn. Asha wins if every circle is safe at the end. Otherwise Bharat wins.
+Asha has white pawns and Bharat has black ones. They take turns, Asha first. Each turn puts one pawn of the player's colour on an empty circle. Pawns never move and nobody may skip. The game ends when every circle has a pawn.
 
-Both play as well as possible. **Count the circles where Asha can put her first pawn and still win.**
+A circle is **safe** if it has a white pawn or at least one neighbour has one. Asha wins if every circle is safe at the end, otherwise Bharat wins. Both play as well as possible.
 
-Write the function `firstCircles(n, parent)` (in Python and C: `first_circles`) that returns this count.
+Write `firstCircles(n, parent)` (in Python and C: `first_circles`) that returns this count.

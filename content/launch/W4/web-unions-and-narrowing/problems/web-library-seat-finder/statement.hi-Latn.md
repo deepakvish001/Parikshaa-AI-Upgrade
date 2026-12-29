@@ -1,4 +1,4 @@
-Town Library me reader card number type karta hai aur dekhta hai ki aaj uske liye kaunsi seat book hai. **`finder.ts` me function `seatText` likho**. Use field ka text milta hai aur wo page ke liye jawab deta hai. Baaki files fixed hain; bookings `bookings.ts` me hain.
+**`finder.ts` me function `seatText` likho**. Use field me type kiya library card number milta hai aur wo jawab deta hai: kaunsi seat book hai. Baaki files fixed hain; bookings `bookings.ts` me hain.
 
 | Type kiya | Jawab |
 |---|---|

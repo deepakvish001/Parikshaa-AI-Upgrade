@@ -1,4 +1,4 @@
-`n` wrestlers hostel ke ek lambe hall me sote hain, jisme beds `1` se `n` ek line me hain. Har subah warden sabko ek hi chart se shift karta hai: jo bed `i` me soya tha wo agli raat bed `p[i]` me soyega. Chart `p` me har bed number theek ek baar aata hai.
+`n` wrestlers ek line me beds `1` se `n` par sote hain. Har subah sab ek hi chart `p` se shift hote hain: jo bed `i` me soya tha wo agli raat bed `p[i]` me soyega. Chart me har bed number theek ek baar aata hai.
 
 Do wrestlers kisi raat **neighbours** hain agar unke bed numbers me `1` ka fark hai.
 

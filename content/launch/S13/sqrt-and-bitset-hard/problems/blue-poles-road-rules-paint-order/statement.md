@@ -1,12 +1,10 @@
-The city has `n` crossings and `m` roads. Every crossing has one signal pole, and each pole must be painted blue or white. Each road joins two different crossings and carries a rule:
+**Find how many different numbers `k` of blue poles are possible, and the possible `k` closest to `h`.** There are `n` crossings and `m` roads; each crossing's pole is painted blue or white. Each road joins two different crossings with a rule:
 
-- rule `0`: the poles at its two ends must have the **same** colour;
-- rule `1`: the poles at its two ends must have **different** colours.
+- rule `0`: both ends have the **same** colour;
+- rule `1`: the ends have **different** colours.
 
-A painting is allowed if every road's rule holds. A number `k` is **possible** if some allowed painting has exactly `k` blue poles. The store already holds blue paint for `h` poles.
+A painting is allowed if every rule holds. `k` is **possible** if some allowed painting has exactly `k` blue poles. On a tie for closest, take the smaller. If no painting is allowed, the answer is `-1`.
 
-**Find how many different numbers `k` are possible, and which possible `k` is closest to `h`.** If two possible numbers are equally close, take the smaller one. If no painting is allowed, the answer is just `-1`.
+Several roads may join two crossings, and their rules may clash.
 
-Two crossings may be joined by more than one road, and their rules may even clash.
-
-Write the function `bluePoles(n, roads, h)` (in Python and C: `blue_poles`) that returns the two numbers, with `0` as the first one when no painting is allowed.
+Write `bluePoles(n, roads, h)` (in Python and C: `blue_poles`) that returns the two numbers, with `0` as the first when no painting is allowed.

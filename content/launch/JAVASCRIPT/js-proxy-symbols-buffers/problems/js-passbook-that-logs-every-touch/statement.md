@@ -1,5 +1,3 @@
-A bank wants to know everything that happens to an account object.
-
 **Write `watched(account, log)`.** It returns a view of `account` that works like the account itself, and pushes one string into the array `log` for every action on the view:
 
 - reading `name`: `get name`

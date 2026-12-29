@@ -1,6 +1,4 @@
-Head cook Vandana ek hi notebook rakhti hai: hafte ke menu aur apne notes. Notes me sections hain, unke andar pages ya aur sections, kitne bhi gehre. Kitchen ka tablet sirf wo notes khol pata hai jo theek do naam gehre hain, jaise `/notes/portions/rice`.
-
-**`server.js` me aisa karo ki poori notebook padhi ja sake.** Wo `notebook.js` me hai, use aap badal nahi sakte. Wahan object ek section hai aur text ek page.
+**`server.js` me cook ki menus aur notes wali poori notebook padhne layak banao.** Notes me sections hain, unke andar pages ya aur sections, kitni bhi gehrai tak; abhi sirf theek do naam gehre notes khulte hain. Notebook `notebook.js` me hai, use badal nahi sakte. Usme object section hai aur text page.
 
 | Request | Status | Jawab |
 |---|---|---|

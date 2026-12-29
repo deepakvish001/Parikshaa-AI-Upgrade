@@ -1,8 +1,4 @@
-Kavya Pushkar mele ke khaane ke stalls ka hisaab rakhti hai. Har stall ke liye usne har din ka munafa rupees me likha hai. Bure din stall ko nuksaan hota hai, isliye munafa **zero ya negative** bhi ho sakta hai.
-
-Har stall ke liye use do numbers chahiye: **sabse bura din** aur **sabse achha din**.
-
-Tumhe `t` stalls milte hain. **Har stall ke liye uska sabse kam munafa aur sabse zyada munafa print karo.**
+Tumhe `t` stalls milte hain, har ek ke roz ke profits rupees me. Profit **zero ya negative** ho sakta hai. **Har stall ka sabse chhota aur sabse bada profit print karo.**
 
 Ek aisa function likho jo **dono jawab ek saath** wapas de:
 

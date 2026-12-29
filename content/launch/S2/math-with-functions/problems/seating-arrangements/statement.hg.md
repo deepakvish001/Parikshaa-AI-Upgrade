@@ -1,8 +1,6 @@
-Nani ke ghar Diwali hai, aur cousins family photo ke liye line me lagte hain. `n` cousins ke liye `n` chairs ki ek row hai. Photo wale Vinod uncle chahte hain ki chairs par cousins ke **har alag kram ki ek photo** ho.
+Tumhe `n` ki `t` values milti hain. Har ek ke liye **print karo ki `n` cousins `n` chairs ki row me kitne alag orders me baith sakte hain**. Do orders alag hain agar kam se kam ek chair par alag cousin ho. 3 cousins A, B aur C ke 6 orders hain: ABC, ACB, BAC, BCA, CAB aur CBA.
 
-Do kram alag hain agar kam se kam ek chair par alag cousin ho. 3 cousins A, B aur C ke 6 kram hain: ABC, ACB, BAC, BCA, CAB aur CBA.
-
-Pehli chair par `n` me se koi bhi cousin baith sakta hai, agli chair par bache hue `n − 1` me se koi bhi, aur aise hi aage. To kramon ki ginti `n! = 1 × 2 × ... × n` hai.
+Pehli chair par `n` me se koi bhi, agli par bache `n − 1` me se koi bhi, aise hi aage. To orders ki ginti `n! = 1 × 2 × ... × n` hai.
 
 Tumhe `n` ki `t` values milti hain. Har ek ke liye **print karo ki kitne alag kram hain**.
 

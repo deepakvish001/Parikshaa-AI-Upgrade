@@ -1,26 +1,20 @@
-Ek report mein loss ki smooth curve dikhti hai. Tumhare paas us run ka raw log hai aur curve se padhe hue kuch points, 3 decimals ke saath. Report ye nahi batati ki curve ko smooth kaise kiya gaya. Ye pata karo, phir curve ke wo points batao jo kisi ne nahi padhe.
-
-### Curve
-
-Log mein row $1$ se $n$ tak hain; row $k$ mein loss $y_k$ hai, ya `nan` jab logger fail hua. Row 1 mein hamesha loss hota hai. Curve ek running average $s$ se banti hai jiska **factor** $w$ hai. Log mein neeche jaate hue, loss wali har row ye karti hai
-
-$$s \leftarrow w \cdot s + (1 - w) \cdot y_k$$
-
-`nan` wali row chhod di jaati hai: $s$ waisa hi rehta hai, aur curve wahan apni pichhli value dohrati hai. $c_k$ row $1$ se $k$ tak ke loss ki ginti hai, `nan` rows nahi ginte. Curve in teen mein se ek tareeke se shuru hui:
-
-- **0, zero.** Row 1 se pehle $s = 0$, aur row $k$ par curve $s$ hai.
-- **1, corrected.** Row 1 se pehle $s = 0$, aur row $k$ par curve $s / (1 - w^{c_k})$ hai.
-- **2, first.** Row 1 se pehle $s = y_1$, aur row $k$ par curve $s$ hai.
-
-Factor in 900 numbers mein se ek hai: `0.100, 0.101, ..., 0.999`.
-
-### Kaunsa rule fit hota hai
-
-Ek rule (ek start aur ek factor) ka **gap** uski curve aur padhe hue points ke beech ka sabse bada absolute farq hai. Rounding ki wajah se sahi rule ka gap zyada se zyada `0.0005` hai. 2700 rules mein se baaki har ek ka gap kam se kam `0.001` hai.
+Raw loss log aur smooth curve se padhe kuch points se smoothing rule dhundho aur aur points do.
 
 **Do functions likho**, doosra pehle ko use karta hai:
 
-- `start_gaps(y, steps, points)` teen gap aur teen factor return karta hai: har start 0, 1, 2 ke liye saare factors mein sabse chhota gap, aur wo factor jo use deta hai.
-- `read_plot(y, steps, points, asked)` teeno sabse chhote gap, sahi start, sahi factor, aur `asked` rows par sahi curve ki bina round ki values return karta hai.
+- `start_gaps(y, steps, points)`: har start 0, 1, 2 ke liye saare factors par sabse chhota gap, aur use dene wala factor.
+- `read_plot(y, steps, points, asked)`: teen sabse chhote gaps, sahi start, sahi factor, aur `asked` rows par asli curve ki unrounded values.
 
-`y` 1-D float array hai jisme `nan` ho sakte hain, `steps` aur `asked` 1 se gine row numbers ke 1-D array hain, `points` 1-D float array hai. Inputs ko mat badalna. Functions ke aas paas ka program cases padhta hai aur result print karta hai.
+`y` 1-D floats, `nan` ke saath (logger fail); row 1 par loss hai. `steps`, `asked` 1 se row numbers; `points` 3 decimals wale.
+
+Curve **factor** $w$ wala running average $s$ hai. Loss wali har row:
+
+$$s \leftarrow w \cdot s + (1 - w) \cdot y_k$$
+
+`nan` row skip: $s$ aur curve wahi. $c_k$ = rows 1 se $k$ mein losses. Starts:
+
+- **0, zero.** Row 1 se pehle $s = 0$; curve $s$.
+- **1, corrected.** $s = 0$; curve $s / (1 - w^{c_k})$.
+- **2, first.** Row 1 se pehle $s = y_1$; curve $s$.
+
+$w$ 900 numbers `0.100, 0.101, ..., 0.999` mein se ek. Rule ka **gap** padhe points se sabse bada absolute farak. Sahi rule ka gap zyada se zyada `0.0005` (rounding); baaki saare 2700 rules ka kam se kam `0.001`. Inputs ko mat badalna.

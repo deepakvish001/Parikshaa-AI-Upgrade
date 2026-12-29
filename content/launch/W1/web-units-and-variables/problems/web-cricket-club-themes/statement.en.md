@@ -1,4 +1,4 @@
-The Gali League has one page for all clubs. Radio buttons set `data-club` on the `<html>` tag. **Write the themes in `style.css`**; the rest is fixed. A club is two variables:
+**Write the themes in `style.css`**; the rest is fixed. Radio buttons set `data-club` on the `<html>` tag. A club is two variables:
 
 | `data-club` | `--hue` | `--radius` |
 |---|---|---|
@@ -16,7 +16,7 @@ All else comes from them:
 | pale | hue `60% 92%` | background of `.chip` and `.bar` |
 | spark | hue + 150, `70% 30%` | `.bar-fill` background |
 
-- Corners: `.card` has `--radius`; `.button` and `.field` have half of it.
+- Corners: `.card` has `--radius`; `.button` and `.field` half of it.
 - A disabled button is hue `15% 88%`, its words hue `15% 35%`, even under the mouse, as right after a booking.
 - On keyboard focus, `.button` and `.field` get a `3px` solid outline in main, `3px` away. A mouse click on a button gives none.
 - Two cards have their own `data-club` and always look like that club. The `guest` card has its numbers in its `style`.

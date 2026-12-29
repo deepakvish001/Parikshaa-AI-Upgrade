@@ -1,4 +1,4 @@
-Ek hospital ke software mein errors ka ek parivaar hai. Har ek apne upar wale se inherit karta hai:
+Hospital errors ka parivaar banao aur batao har ek par kise bolna hai. Har ek apne upar wale se inherit karta hai:
 
 - `WardError` (`Exception` ki subclass)
   - `BedError`
@@ -8,7 +8,7 @@ Ek hospital ke software mein errors ka ek parivaar hai. Har ek apne upar wale se
   - `MedicineError`
     - `StockOutError`
 
-**Ye saat classes aur function `triage(action)` likho.** `triage` `action()` call karta hai aur batata hai ki kise bolna hai, **sabse sateek** match ke hisaab se:
+**Ye saat classes aur function `triage(action)` likho.** `triage` `action()` call karta hai aur **return karta hai** ki kise bolna hai, **sabse sateek** match ke hisaab se:
 
 - `action` normal return kare: `ok`
 - `IsolationFullError`: `isolate`

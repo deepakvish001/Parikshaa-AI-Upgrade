@@ -1,4 +1,4 @@
-Pahadi mandir ke darwaze par do ghantiyan latki hain, aur ek board ginta hai ki wo kitni baar baji. Ghantiyan aur unki rassi bani hui hain, par kheenchne par kuch nahi hota. **`bell-rope.jsx` me component `BellRope` se uski ghanti bajwao.** Baaki files fixed hain.
+**`bell-rope.jsx` me component `BellRope` se uski ghanti bajwao.** Mandir ke darwaze par do ghantiyan hain aur ek board ginta hai, par button dabane par kuch nahi hota. Baaki files fixed hain.
 
 `BellRope` ko do props milte hain:
 

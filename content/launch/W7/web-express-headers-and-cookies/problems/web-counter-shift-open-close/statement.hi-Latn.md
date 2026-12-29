@@ -1,4 +1,4 @@
-Indore ke bus pass counter par clerk subah shift kholta hai aur ghar jaane se pehle band karta hai. **`counter.js` me teeno routes likho.** Ye ek router hai jise `server.js` `/counter` par lagata hai. Khuli shifts `shifts.js` rakhta hai. In dono ko aap badal nahi sakte.
+**`counter.js` ke teen routes likho**, ek router jise `server.js` `/counter` par lagata hai, taaki clerk shift khol aur band kar sake. Khuli shifts `shifts.js` rakhta hai. Ye dono files badal nahi sakte.
 
 | Request | Jawab |
 |---|---|
@@ -19,4 +19,4 @@ Indore ke bus pass counter par clerk subah shift kholta hai aur ghar jaane se pe
 
 Dono 8 ghante chalti hain, sirf `/counter` aur uske neeche jaati hain, aur kisi doosri site se aayi request ke saath kabhi nahi aati (`strict`). `NODE_ENV` agar `production` hai to dono sirf https par jaati hain; warna saada http bhi chalna chahiye.
 
-`GET /last-cookies` dikhata hai ki aapke pichle jawab ne cookies kaise set ki. Error ki body `{"error": "..."}` hai. `server.js` `process.env.PORT` par sunta hai. Aap `express` aur `cookie-parser` use kar sakte hain.
+`GET /last-cookies` dikhata hai ki tumhare pichle jawab ne cookies kaise set ki. Error ki body `{"error": "..."}` hai. `server.js` `process.env.PORT` par sunta hai. Tum `express` aur `cookie-parser` use kar sakte ho.

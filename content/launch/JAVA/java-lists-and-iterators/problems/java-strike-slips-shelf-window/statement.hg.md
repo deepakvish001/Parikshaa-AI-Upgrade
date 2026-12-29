@@ -1,9 +1,10 @@
-Ek library issue records ki ek line rakhti hai. Har record ek book number hai, aur `0` ek **strike slip** hai. Clerk ko line ki ek window, positions `l` se `r`, milti hai aur wo us par ek baar left se right chalta hai. Har strike slip par:
+`strike(part)` likho, jahan `part` records ki `LinkedList` ka `line.subList(l - 1, r)` hai; tumhare badlaav `line` ko badlein. Record book number hai, aur `0` **strike slip**.
 
-1. slip hata di jaati hai;
-2. jo record ab slip ki jagah se theek pehle hai, **window ke andar**, wo bhi hat jaata hai, agar koi ho;
-3. jo record slip ke theek baad tha, window ke andar, wo bhi hat jaata hai agar wo book hai. Agar wo doosri slip hai to wo rehti hai aur agli baar usi ko dekha jaata hai.
+Window par left se right ek baar chalo. Har strike slip par:
+1. slip hatao;
+2. slip ki jagah se theek pehle wala record, **window ke andar**, ho to hatao;
+3. slip ke theek baad wala record, window ke andar, book ho to wo bhi hatao. Doosri slip ho to rahne do, wo agli baar.
 
-Window ke bahar ke records ko kabhi nahi chhua jaata. Phir walk bache records par aage badhta hai.
+Window ke bahar ke records kabhi mat chhedo. Phir bache hue par aage chalo.
 
-**Method `strike(part)` likho.** `part` ek `LinkedList` ka `line.subList(l - 1, r)` hai, aur usme aapke badlaav `line` ko badalne chahiye. Aas paas ka program likha hua hai. Har window ke baad wo poori line mein bache records ki ginti print karta hai, aur ant mein line.
+Program har window ke baad poori row mein bache records, aur ant mein row print karta hai.

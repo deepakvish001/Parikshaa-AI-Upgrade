@@ -1,6 +1,4 @@
-Gupta ji runs a sweet shop. Before Diwali he has `a` laddoos and `b` barfis, and he wants to pack them into **identical gift boxes**: every box must have the same number of laddoos and the same number of barfis, and no sweet may be left over. The most boxes he can make is the **greatest common divisor** `gcd(a, b)`: the biggest number that divides both `a` and `b`. If he has no barfis at all (`b = 0`), every box holds only laddoos, and `gcd(a, 0) = a`.
-
-You get `t` pairs. **For each pair `a b`, print `gcd(a, b)`.** The two numbers are never both 0.
+You get `t` pairs. **For each pair `a b`, print `gcd(a, b)`**, the **greatest common divisor**: the biggest number that divides both `a` and `b`. If `b = 0`, then `gcd(a, 0) = a`. The two numbers are never both 0.
 
 Write it with one recursive function, named `gcdOf`, and no loop, using **Euclid's rule**:
 

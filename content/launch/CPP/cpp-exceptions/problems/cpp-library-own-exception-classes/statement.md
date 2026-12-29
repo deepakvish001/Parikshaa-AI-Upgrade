@@ -1,4 +1,4 @@
-A library has members `1` to `n`, and a member may hold at most `limit` books. The desk program complains by throwing **two classes that you write**.
+Write the two exception classes a library desk program throws; members are numbered `1` to `n` and may hold at most `limit` books.
 
 `class LimitError`, derived from `std::runtime_error`:
 - constructor `LimitError(int member, int extra)`, where `extra` is how many books are over the limit;
@@ -10,4 +10,4 @@ A library has members `1` to `n`, and a member may hold at most `limit` books. T
 - `what()` gives `no member X`;
 - `int id() const` gives the number.
 
-The rest is written for you. It throws these objects, catches them as your class or as a standard base class, keeps copies of every `LimitError`, and at the end shows the copy with the largest `extra` (the earliest one if several tie).
+The rest is written. It throws these objects, catches them as your class or as a standard base class, keeps copies of every `LimitError`, and at the end shows the copy with the largest `extra` (the earliest one if several tie).

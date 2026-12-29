@@ -1,4 +1,4 @@
-In this repair shop each phone is a card in one of four lists. Nothing moves yet. **Make the board work in `board.tsx`, `job-card.tsx` and `moves.ts`** (this one is empty, use it if you like). The other files are fixed. Keep the markup, ids, classes and button names. There is no dragging by mouse.
+**Make the repair shop board work in `board.tsx`, `job-card.tsx` and `moves.ts`** (this one is empty, use it if you like). Each phone is a card in one of four lists, and nothing moves yet. The other files are fixed. Keep the markup, ids, classes and button names. There is no dragging by mouse.
 
 **Moving by the handle**
 

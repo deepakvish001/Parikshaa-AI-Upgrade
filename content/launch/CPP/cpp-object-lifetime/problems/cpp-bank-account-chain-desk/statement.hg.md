@@ -1,10 +1,10 @@
-Bank ka clerk customer ki requests ek chain mein likhta hai, jaise `a.deposit(50).withdraw(20).transfer(b, 10)`.
+Class `Account` likho jiske operations `Account&` lautaayein, taaki `a.deposit(50).withdraw(20).transfer(b, 10)` jaisi chain bane.
 
-**Class `Account` likho**, `Account(int id, long long balance)`, `int id() const`, `long long balance() const` aur in chaar functions ke saath. Har ek `Account&` return karta hai, taaki chain chalti rahe:
+Isme `Account(int id, long long balance)`, `int id() const`, `long long balance() const` aur:
 
-- `deposit(x)`: `x` jodo. Yahi account return hota hai.
-- `withdraw(x)`: `x` nikalo, aur agar balance `x` se kam hai to kuch mat karo. Yahi account return hota hai.
-- `transfer(to, x)`: `x` account `to` mein bhejo. Bhejne wala `2` ki fee bhi deta hai. Agar balance `x + 2` se kam hai to kuch mat karo. **Usi account** par transfer kuch nahi karta aur koi fee nahi lagti. Yahi account return hota hai.
-- `richer(other)`: is account aur `other` mein se zyada balance wala return karta hai, aur barabar ho to yahi account. Paisa nahi badalta. Baaki chain return hue account par chalti hai.
+- `deposit(x)`: `x` jodo. Yahi account lautaao.
+- `withdraw(x)`: `x` nikaalo; balance `x` se kam ho to kuch nahi. Yahi account lautaao.
+- `transfer(to, x)`: `x` account `to` mein bhejo. Bhejne wala `2` fee bhi deta hai. Balance `x + 2` se kam ho to kuch nahi. **Usi account** ko transfer kuch nahi karta aur muft hai. Yahi account lautaao.
+- `richer(other)`: is account aur `other` mein se bade balance wala lautaao, barabar ho to yahi. Paisa nahi badalta. Baaki chain lautaaye account par chalti hai.
 
-Class ke aas paas ka program chains padhta hai aur har chain ke baad us account ka id aur balance print karta hai jahan chain khatam hui. Ant mein sab balances print hote hain.
+Program har chain ke baad ant wale account ki id aur balance, aur aakhir mein saare balances print karta hai.

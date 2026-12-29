@@ -1,14 +1,18 @@
-Ek chaukidaar nahar ke gate ko number $x$ par set karta hai (0 aam setting hai, 0 se kam matlab zyada band). Tab gaon $k$ ki pareshani $a_k x + b_k$ hai: kuch gaon gate khulne par pareshan hote hain, kuch band hone par. Chaukidaar sirf sabse pareshan gaon ko dekhta hai:
+Har setting `x` ke liye value, subgradients ki range, aur `x` function ko minimise karta hai ya nahi, batao.
+
+Gate $x$ par set hai (0 aam setting). Gaon $k$ ki pareshani $a_k x + b_k$ hai, aur hume sabse buri chahiye:
 
 $$f(x) = \max_k \, (a_k x + b_k)$$
 
-Kono se door $f$ ka ek hi slope hai: jo gaon sabse upar hai uska $a_k$. Kone par kai gaon ek saath sabse upar hote hain, aur $f$ ka koi ek slope nahi hota. Wahan hum poori **slopes ki range** lete hain: har wo slope $g$ jiske saath point $(x, f(x))$ se jaane wali seedhi line **har jagah** $f$ par ya uske neeche rahe. Aise har $g$ ko **subgradient** kehte hain. Jahan $f$ ka ek slope hai, wahan range bas wahi number hai.
+Konon se door $f$ ki ek slope hai, sabse upar wali line ka $a_k$. Kone par ek **range** hai: har wo slope $g$ jiske liye $(x, f(x))$ se guzarti line **har jagah** $f$ par ya neeche rahe. Aisa har $g$ **subgradient** hai.
 
-**`gate_report(a, b, x)` likho.** `a` aur `b` float arrays hain, length `m`, har gaon ki ek entry. `x` float array hai, length `q`, jo settings jaanchni hain. `q` length ke chaar arrays return karo:
+**`gate_report(a, b, x)` likho.** `a`, `b` lambai `m` ke float arrays, har gaon ka ek. `x` lambai `q` ka float array.
 
-1. sabse badi pareshani $f(x)$;
-2. $x$ par range ka sabse chhota slope;
-3. $x$ par range ka sabse bada slope;
-4. `True` agar minus infinity se infinity tak kisi aur setting ki sabse badi pareshani $f(x)$ se kam nahi hai, warna `False`.
+**Lambai `q` ke chaar arrays return karo:**
 
-Saare inputs mein zyada se zyada 2 decimals hain, isliye ek hi setting par do alag pareshaniyon mein kam se kam `0.0001` ka farq hota hai. Computer par isse chhota farq sirf rounding hai: jin pareshaniyon ka farq `0.000001` se kam ho unhe **barabar** maano. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+1. $f(x)$;
+2. $x$ par range ki sabse chhoti slope;
+3. $x$ par range ki sabse badi slope;
+4. `True` agar minus infinity se infinity tak kisi setting par sabse buri pareshani kam nahi, warna `False`.
+
+Saare inputs me zyada se zyada 2 decimals hain, to ek setting par do alag pareshaniyan kam se kam `0.0001` alag hoti hain. `0.000001` se kam farak wali **barabar** maano (rounding). Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

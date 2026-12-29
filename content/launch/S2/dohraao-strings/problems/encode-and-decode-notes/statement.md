@@ -1,8 +1,8 @@
-Neha is in Class 10 in Pune, and she sends her friend Aarav short notes in a secret style to save space. A note is one lowercase word. To **encode** it, every **run** of the same letter next to each other is written as the letter followed by the length of the run. A run of length **1** is written as the **bare letter**, with no number.
+You encode lowercase words into short codes, and decode codes back into words.
 
-For example, `aaabcc` has the runs `aaa`, `b` and `cc`, so it is encoded as `a3bc2`. The word `bookkeeper` is encoded as `bo2k2e2per`.
+To **encode** a word, write every **run** of the same letter next to each other as the letter followed by the length of the run. A run of length **1** is written as the **bare letter**, with no number. For example, `aaabcc` has the runs `aaa`, `b` and `cc`, so it is encoded as `a3bc2`. The word `bookkeeper` is encoded as `bo2k2e2per`.
 
-Aarav also has to **decode** notes: turn a code back into its word. A count can have **many digits**: `p12` means 12 copies of `p`. A letter with no count after it means **one** copy.
+To **decode**, turn a code back into its word. A count can have **many digits**: `p12` means 12 copies of `p`. A letter with no count after it means **one** copy.
 
 You get `t` lines. Each line is either `E word` (encode this word) or `D code` (decode this code).
 

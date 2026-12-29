@@ -1,7 +1,8 @@
-A carpenter keeps `n` planks on a round drying rack, at places `1` to `n`. Place `n` is next to place `1`.
+Make every plank on a round rack show `0` with as few turns of a frame as possible, or say that it cannot be done.
 
-Each plank shows either its **polished** side (`0`) or its **rough** side (`1`). He has a lifting frame that grips **exactly `k` neighbouring places** and turns all `k` planks over. The frame placed at `i` takes places `i, i+1, ..., i+k−1`, going on from place `1` after place `n`.
+- There are `n` places `1` to `n` in a circle. Each plank shows `0` (polished) or `1` (rough).
+- A frame placed at `i` turns over **exactly `k` neighbouring places** `i, i+1, ..., i+k−1`, going on from place `1` after place `n`.
 
-**Make every plank show its polished side with as few turns of the frame as possible, or say that it cannot be done.** Report the places `i` where he must use the frame. Any best answer is accepted.
+Report the places `i` where the frame is used. Any best answer is accepted.
 
-Write the function `frameTurns(s, k)` (in Python and C: `frame_turns`) that returns the list of places, or nothing (in Python `None`, in C `-1`) if it cannot be done. In C it writes the places into `at` and returns how many there are.
+Write the function `frameTurns(s, k)` (in Python and C: `frame_turns`). **Return the list of places, or nothing (Python `None`, C `-1`) if it cannot be done.** In C write the places into `at` and return how many there are.

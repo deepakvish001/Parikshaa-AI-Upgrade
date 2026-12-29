@@ -1,18 +1,20 @@
-Ek photo shop raat ki shaadi ki andheri photos theek karti hai. Ek helper ne program likha, aur wo tumhare editor mein hai. Wo ant tak chalta hai, par photos galat aati hain:
+Dark photos ko bright karne wale program mein **bugs dhoondho**.
 
-- sabse chamakdar lights apne peeche ki deewar se bhi gehri aati hain;
-- zyada contrast par kuch sabse andhere kone `nan` (not a number) print hote hain, aur gamma 2 par wo lagbhag safed aate hain;
-- shop ke maalik ne sirf lights theek ki, par phir lamp, safed shirt aur safed deewar sab ek hi number ban gaye, kam contrast par bhi.
+`photo` `uint8` array `(H, W, C)` hai. **`fix_night_photo(photo, bright, contrast, gamma)` ko** har number $x$ par, order mein, ye karna chahiye:
 
-**Pata karo ki kya galat hai aur `fix_night_photo(photo, bright, contrast, gamma)` ko theek karo.** `photo` ek `uint8` array hai, shape `(H, W, C)`: rows, columns, channels, 0 se 255 tak ke whole numbers. Function ko photo ke har number $x$ ke saath ye karna hai, isi order mein:
-
-1. **Brightness:** `bright` jodo, jo 0 ya usse bada whole number hai: $a = x + \text{bright}$.
-2. **Contrast**, beech ke grey 128 ke aas paas: $b = 128 + \text{contrast} \cdot (a - 128)$. 1 se zyada contrast values ko 128 se door le jaata hai, 1 se kam unhe paas laata hai.
-3. **Allowed range mein kaatna:** $c = 0$ agar $b < 0$, $c = 255$ agar $b > 255$, aur warna $c = b$.
-4. **Gamma:** ek mod jo 0 aur 255 ko apni jagah rakhta hai:
+1. **Brightness:** $a = x + \text{bright}$ (`bright` 0 ya zyada whole number).
+2. **Contrast**, grey 128 ke aas paas: $b = 128 + \text{contrast} \cdot (a - 128)$.
+3. **Clip:** $b < 0$ ho to $c = 0$, $b > 255$ ho to $c = 255$, warna $c = b$.
+4. **Gamma:**
 
 $$y = 255 \cdot \left(\frac{c}{255}\right)^{\text{gamma}}$$
 
-Poori photo ke liye $y$ return karo, usi shape ke **float** array mein. Round mat karo, aur `photo` ko mat badalna.
+Poori photo ke $y$ same shape ke **float** array mein return karo. Round mat karo, aur `photo` ko mat badalna.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Log kya dekhte hain.**
+
+- sabse tez lights apne peeche ki deewar se bhi gehri aati hain;
+- tez contrast par kuch sabse dark kone `nan` aate hain, aur gamma 2 par wo lagbhag safed;
+- kisi ne sirf lights theek ki to lamp, safed shirt aur safed deewar sab same number ban gaye, kam contrast par bhi.
+
+**Dhoondho kya galat hai aur `fix_night_photo` theek karo.**

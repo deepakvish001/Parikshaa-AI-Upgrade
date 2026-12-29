@@ -1,4 +1,4 @@
-Every evening the school librarian notes how many books were issued that day. Right after writing it, she wants to know how good the day was.
+As each day's number arrives, say for how many days in a row it has been at least as large as every number. The number is the count of books issued that day.
 
 The **run** of a day is the number of days in a row, ending with that day and counting it, on which the number of books was **at most** that day's number. The run stops at the first earlier day with more books.
 

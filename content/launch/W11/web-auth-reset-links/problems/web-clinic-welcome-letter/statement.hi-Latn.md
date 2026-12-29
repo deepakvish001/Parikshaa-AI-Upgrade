@@ -1,4 +1,4 @@
-Neem Tree Clinic ki site par naye patient khud sign up karte hain. Ek chitthi ka link saabit karta hai ki email sach me unka hai, aur tabhi wo booking kar sakte hain. App chalta hai, par uski chitthiyon ka galat istemaal aasaan hai. **`patients.js` theek karo**; baaki har file di hui hai.
+**`patients.js` theek karo taaki naya patient booking se pehle link se apna email saabit kare.** App chalta hai, par uski chitthiyon ka galat istemaal aasaan hai. Baaki har file di hui hai.
 
 | Request | Body | Jawab |
 |---|---|---|

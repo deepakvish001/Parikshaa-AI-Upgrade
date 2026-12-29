@@ -1,4 +1,4 @@
-At the festival you can sit down at six stalls and make something. The page draws one tile for each stall from the data in `stalls.ts`. **Finish the function `tile` in `tile.ts`.** The other files are fixed.
+**Finish the function `tile` in `tile.ts`.** It draws the tile of one festival stall from the data in `stalls.ts`. The other files are fixed.
 
 A tile is an `li` with the class `tile`. In it, in this order:
 

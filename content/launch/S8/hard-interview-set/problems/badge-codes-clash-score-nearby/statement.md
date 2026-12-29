@@ -1,7 +1,8 @@
-A game app has a queue of `n` players. Player `i` has a badge code `code[i]`. The **clash score** of two players is the bitwise XOR of their codes.
+**Count the pairs of positions `i < j` with `j - i ≤ d` whose clash score is at least `k`.**
 
-The app can start a duel between players at positions `i < j` only when they are close in the queue, `j - i ≤ d`, and their clash score is **at least** `k`.
+- There are `n` players in a queue. Player `i` has a badge code `code[i]`.
+- The **clash score** of two players is the bitwise XOR of their codes.
 
-**Count the pairs of positions that can start a duel.**
+Such a pair is one that can start a duel.
 
 Write the function `strongPairs(code, d, k)` (in Python and C: `strong_pairs`).

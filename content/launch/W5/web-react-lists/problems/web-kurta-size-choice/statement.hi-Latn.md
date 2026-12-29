@@ -1,4 +1,4 @@
-Ghar wale shaadi ke liye kurte order karte hain. Sabke liye wahi ek part hai, `SizeChoice`, par page use do tareekon se chalata hai. Abhi wo hamesha apni marzi karta hai: Elder brother ke liye `42` dabao to wo mark hoti hai, jabki dukaan me hai nahi. **`size-choice.jsx` badlo** taaki dono tareeke chalein. Baaki files fixed hain.
+**`size-choice.jsx` badlo** taaki part `SizeChoice` controlled aur uncontrolled dono tarah chale. Abhi wo hamesha apni marzi karta hai: Elder brother ke liye `42` dabao to wo mark hoti hai, jabki dukaan me hai nahi. Baaki files fixed hain.
 
 Part ko `label`, `sizes`, `onChange` aur in do me se ek milta hai:
 

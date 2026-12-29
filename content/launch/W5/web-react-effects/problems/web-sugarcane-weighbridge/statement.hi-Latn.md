@@ -1,4 +1,4 @@
-Sugar mill me sadak par laga ek scale ganne ki har trolley taulta hai. Display aur slip desk page par hain, par wo wahi dikhate hain jo scale ne page draw hote waqt kaha tha. **`weighbridge.tsx` ke hisson ko scale ke saath chalao.** Baaki files fixed hain. Ids aur texts waise hi rakho.
+**`weighbridge.tsx` ke hisson ko scale ke saath chalao.** Sugar mill ke weighbridge ka display aur slip desk abhi wahi dikhate hain jo scale ne page draw hote waqt kaha tha. Baaki files fixed hain. Ids aur texts waise hi rakho.
 
 `scale.ts` tumhe `read()` deta hai, jo har baar naya object `{ kg, moving }` hai, aur `subscribe(listener)`. Ye har badlav ke baad `listener` chalata hai aur ise band karne wala function lautata hai.
 

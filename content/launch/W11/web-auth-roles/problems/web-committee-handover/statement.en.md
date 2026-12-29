@@ -1,6 +1,4 @@
-Every year a society's admins give their role to new ones and step down. Last year the only two admins removed each other at the same moment, and nobody could make a new one.
-
-**Change the three routes in `committee.js`, so that the society always has at least one admin.**
+**Change the three routes in `committee.js` so that the society always has at least one admin**, also when requests come at the same moment. Once the only two admins removed each other.
 
 | Request | Who | Answer |
 |---|---|---|

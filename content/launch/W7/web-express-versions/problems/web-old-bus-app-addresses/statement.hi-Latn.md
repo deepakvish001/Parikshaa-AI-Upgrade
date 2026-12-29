@@ -1,4 +1,4 @@
-Nashik ki city bus app ne apne address saaf kiye hain: `/bus/12A` ab `/routes/12A` hai. Naye address chal rahe hain, par hazaaron phones me abhi bhi purani app hai. **`server.js` poora karo**, taaki har phone ko saaf jawab mile.
+**City bus API ka `server.js` poora karo** taaki purane app ko purane address par saaf jawab mile: `/bus/12A` ab `/routes/12A` hai. Naye address pehle se chalte hain.
 
 | Kya maanga, kisi bhi method se | Status | Jawab |
 |---|---|---|
@@ -14,4 +14,4 @@ Nashik ki city bus app ne apne address saaf kiye hain: `/bus/12A` ab `/routes/12
 
 **Example.** Ek purana phone `POST /bus/12A/complaints?lang=mr` se shikayat bhejta hai. Use `308` aur `Location: /routes/12A/complaints?lang=mr` milta hai, aur wo wahi shikayat wahan bhej deta hai.
 
-Naye address waise hi jawab dete rahein jaise aaj dete hain. Routes `routes.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+Naye address waise hi jawab dete rahein jaise aaj dete hain. Routes `routes.js` me hain, use tum badal nahi sakte. Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

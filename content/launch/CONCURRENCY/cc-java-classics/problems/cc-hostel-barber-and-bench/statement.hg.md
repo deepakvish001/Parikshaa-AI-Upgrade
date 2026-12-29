@@ -1,6 +1,4 @@
-Sunday ko hostel ke corridor mein ek nai baithta hai. Uske paas **ek cutting chair** hai aur ek bench jisme `k` wait karte students baith sakte hain. Jab koi nahi hota, wo so jaata hai.
-
-**Class `BarberShop` likho**, jo `new BarberShop(k)` se banti hai.
+**Class `BarberShop` likho**, jo `new BarberShop(k)` se banti hai: ek nai, **ek cutting chair** aur `k` wait karte students ki bench. Koi na ho to nai sota hai.
 
 - `boolean visit(int id)` student ka thread call karta hai. Agar bench par pehle se `k` students baithe hain to turant `false` lautao. Nahi to wo baith jaata hai, aur call `true` **uski apni haircut khatam hone ke baad hi** lautati hai. Cutting chair wala bench par nahi ginte.
 - `int call()` nai ka thread call karta hai. Bench khaali ho to wo sota hai, phir jo **sabse der se** wait kar raha hai use chair par bulata hai aur uska `id` lautata hai.

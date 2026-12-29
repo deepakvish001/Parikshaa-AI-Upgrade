@@ -1,5 +1,10 @@
-Ek porter bhari hui thela-gaadi ek thok mandi se le jaata hai jo `n` rows aur `m` columns ke squares me bani hai. Wo upar-baayein square se shuru karta hai aur use neeche-daayein square tak pahunchna hai, ek baar me ek square **right** ya **down**. Jis square par wo khada hota hai, dono siron samet, uski ek bheed ki cost hai. Bhari gaadi modna mehnat ka kaam hai: **har baar jab uski disha badalti hai**, right se down ya down se right, wo `turn` bhi deta hai. Pehla step mod nahi ginta.
+Grid me sabse sasta path nikaalo, jab har disha badalne ka alag kharch lagta hai.
 
-**Poore raaste ki sabse chhoti total cost batao.**
+Grid me `n` rows aur `m` columns ke squares hain. Ek thela-gaadi upar-baayein square se shuru hoti hai aur neeche-daayein square tak pahunchni hai, ek baar me ek square **right** ya **down**.
+
+- Path ke har square ki, dono siron samet, ek bheed ki cost hai jo deni padti hai.
+- **Har baar jab disha badalti hai**, right se down ya down se right, `turn` bhi dena padta hai. Pehla step turn nahi ginta.
+
+**Poore raaste ki sabse chhoti total cost return karo.**
 
 Function `cheapestCarry(crowd, turn)` likho (Python aur C me: `cheapest_carry`) jo wo cost lautaye.

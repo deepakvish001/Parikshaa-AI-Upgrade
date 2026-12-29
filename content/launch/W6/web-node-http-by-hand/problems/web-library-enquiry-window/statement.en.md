@@ -1,4 +1,4 @@
-At the library's enquiry window people ask which books are on a shelf. An app shall now ask the same. **Finish `server.js`**. The list `books` comes from `books.js`, which you cannot change. The server listens on `process.env.PORT`, that line is written.
+**Finish `server.js`**: an HTTP server that answers which books are on a library shelf. The list `books` comes from `books.js`, which you cannot change. The server listens on `process.env.PORT`, that line is written.
 
 | Request | Status | Answer |
 |---|---|---|

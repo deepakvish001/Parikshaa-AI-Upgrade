@@ -1,4 +1,4 @@
-In June the schools of Ahmedabad order bus passes by the hundred. The printer needs twenty minutes for 500 of them; no page can wait that long for one answer. **Write the three routes in `prints.js`.** Everything else is ready: `server.js` listens on `process.env.PORT` and reads JSON bodies.
+**Write the three routes in `prints.js`** so that printing hundreds of bus passes, which takes many minutes, is accepted at once and its progress can be watched. Everything else is ready: `server.js` listens on `process.env.PORT` and reads JSON bodies.
 
 | Request | Answer |
 |---|---|

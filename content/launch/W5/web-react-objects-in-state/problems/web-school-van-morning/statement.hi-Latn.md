@@ -1,4 +1,4 @@
-Shanti didi school van me saath jaati hain aur har stop par bachchon ko tick karti hain. Abhi tap karne se kuch nahi hota. **`van.jsx` me component `Van` ko chalao.** Baaki files fixed hain. Texts aur ids `count`, `missing` aur `seats` waise hi rakho.
+**`van.jsx` me component `Van` ko chalao**: ye school van me chadhne wale bachchon ko tick karta hai. Abhi tap se kuch nahi hota. Baaki files fixed hain. Texts aur ids `count`, `missing` aur `seats` waise hi rakho.
 
 - **Bachche ka button** par `aria-pressed` `"true"` hai jab bachcha van me hai, warna `"false"`. Ek tap bachche ko andar karta hai, agla tap bahar.
 - **`#seats`** me van ke bachchon ke naam hain, jis order me wo chadhe. Jo utarkar phir chadhta hai wo aakhir me aata hai.

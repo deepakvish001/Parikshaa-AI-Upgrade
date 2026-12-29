@@ -1,8 +1,8 @@
-Ek ambulance control room me `n` ambulances hain. Har ek ka alag **badge number** `0` se `2^30 − 1` tak hai. Badge numbers tum dekh nahi sakte.
+`n` ambulances hain, har ek ka alag **badge number** `0` se `2^30 − 1` tak hai. Badge numbers tum dekh nahi sakte.
 
-Har subah ek **day key** `y` hoti hai. Ambulance ki **priority** `badge XOR y` hai. Ambulances ko priority ke badhte order me call kiya jaata hai, to pehli call sabse chhoti priority ko jaati hai.
+Ek **day key** `y` hai. Ambulance ki **priority** `badge XOR y` hai. Ambulances ko priority ke badhte order me call kiya jaata hai, to pehli call sabse chhoti priority ko jaati hai.
 
-Tum register se `ask(lo, hi)` se sawaal pooch sakte ho. Wo batata hai ki `lo` se `hi` tak, dono included, kitne badge numbers hain. **`ask` ko zyada se zyada 30 baar call kar sakte ho.**
+`ask(lo, hi)` batata hai ki `lo` se `hi` tak, dono included, kitne badge numbers hain. **`ask` ko zyada se zyada 30 baar call kar sakte ho.**
 
 **Us ambulance ka badge number dhoondo jise k-th call jaati hai.**
 

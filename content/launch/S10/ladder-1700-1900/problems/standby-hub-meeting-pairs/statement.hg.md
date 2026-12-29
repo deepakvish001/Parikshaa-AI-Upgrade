@@ -1,5 +1,7 @@
-Ek crew office me `n` pilots hain. Din `0, 1, 2, …` bina end ke gine jaate hain. Pilot `i` har us din `d` hub par hota hai jab `d mod a_i = b_i`. Yaani uski visits har `a_i` din me repeat hoti hain.
+Pilots ke wo pairs gino jo kam se kam ek din hub par saath hote hain.
 
-**Pilots ke aise pairs `i < j` gino jinke liye kam se kam ek din dono hub par hon.** Same `a` aur `b` wale do pilots bhi ek pair banate hain.
+`n` pilots hain, aur din `0, 1, 2, …` bina ant ke numbered hain. Pilot `i` har us din `d` hub par hota hai jahan `d mod a_i = b_i`, yaani har `a_i` din me wapas.
 
-Function `meetingPairs(a, b)` likho (Python aur C me: `meeting_pairs`) jo pairs ki ginti lautaye.
+**`i < j` wale un pairs ki ginti lautao jinka aisa common din hai.** Same `a` aur `b` wale do pilots bhi ek pair hain.
+
+Function `meetingPairs(a, b)` likho (Python aur C me: `meeting_pairs`).

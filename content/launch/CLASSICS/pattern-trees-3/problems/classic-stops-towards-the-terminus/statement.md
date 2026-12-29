@@ -1,4 +1,4 @@
-A railway has `n` stations. All its lines lead to one **terminus**. Every other station has exactly one **next station** on the way to the terminus, and following the next stations always reaches the terminus. The station numbers are in no particular order.
+For each query, find where a train is after `k` stops towards the terminus. There are `n` stations. All lines lead to one **terminus**, and every other station has exactly one **next station** on the way there. Following the next stations always reaches the terminus. Station numbers are in no particular order.
 
 A query `v k` means: a train starts at station `v` and moves towards the terminus.
 

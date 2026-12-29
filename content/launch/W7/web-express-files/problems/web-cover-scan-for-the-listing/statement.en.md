@@ -1,4 +1,4 @@
-Sellers send a scan of a book's cover with the listing. The first `covers.js` believes whatever the phone says of the file. **Write `covers.js` anew.** `settings.js` (`LIMIT` in bytes, and `folder`) and `server.js` are given and read-only; `GET /folder` lists what lies on the disk.
+**Write `covers.js` anew**: it takes an upload of a book cover scan and trusts the file's bytes, not what the phone says. `settings.js` (`LIMIT` in bytes, and `folder`) and `server.js` are given and read-only; `GET /folder` lists what lies on the disk.
 
 **`POST /covers`**, the body is the file itself:
 

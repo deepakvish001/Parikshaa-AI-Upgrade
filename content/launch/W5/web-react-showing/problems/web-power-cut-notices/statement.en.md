@@ -1,4 +1,4 @@
-The electricity office hangs its notices on a wire, one board for each area. But every notice says `Power cut`, even the one with the good news. **Change the component `Notice` in `notice.jsx` so that each kind of notice gets its own look.** The board, `notice-board.jsx`, and all the colours in `style.css` are given.
+**Change the component `Notice` in `notice.jsx` so that each kind of notice gets its own look.** It is an electricity office notice, and now every one says `Power cut`. The board, `notice-board.jsx`, and all the colours in `style.css` are given.
 
 `Notice` gets the props `kind`, `text` and `urgent`. The `kind` decides three things: the words in `label`, the sign in `icon`, and one class beside `notice`.
 

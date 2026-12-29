@@ -1,12 +1,10 @@
-Nadipur Today news ke upar ek patti me mausam dikhata hai. Iske liye ek partner, Skynote, humein ek script deta hai aur uske har run ka bill bhejta hai.
-
-**Patti ko bharo, `components/weather-strip.tsx` me.** Script `/partner/weather` par milti hai. Chalne par wo `window.skynote` set karti hai. Phir `window.skynote.draw(box, ward)` ek ward ka mausam kisi element me likh deta hai.
+**`components/weather-strip.tsx` me weather strip bharo**, partner Skynote ki script se, jo har run ka bill bhejta hai. `/partner/weather` wali script `window.skynote` set karti hai; phir `window.skynote.draw(box, ward)` ward ka mausam element me likhta hai.
 
 - Patti wo element hai jiski class `weather` hai. Mausam aane tak usme `The weather is coming` likha hota hai. Ye text server ke HTML me pehle se hai.
 - Phir wo usi `ward` ka mausam dikhati hai jo use diya gaya, aur kuch nahi.
 - Script **page ke usable hone ke baad** chalti hai. Page ko uske liye rukna nahi chahiye.
-- Reader masthead ke links se ek page se doosre page par jaata rahe, to bhi script **ek baar** chalti hai. Reload ke baad wo phir chal sakti hai.
-- Har patti ko uska mausam milta hai: doosre page par bhi, aur tab bhi jab reader front page se jaakar wapas aata hai.
+- Masthead ke links se pages badalne par bhi script **ek baar** chale. Reload ke baad phir chal sakti hai.
+- Har patti ko mausam mile: doosre page par, aur front page par wapas aane par bhi.
 - Jis page par patti nahi, wahan script nahi chalti.
 
 Script `<html>` par do nishaan chhodti hai:

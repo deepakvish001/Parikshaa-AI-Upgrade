@@ -1,4 +1,4 @@
-Nagpur ka courier office apni branches ka register files me rakhta hai, taaki raat me kuch kho na jaaye. `register.js` aur `app.js` sahi hain. Tests nahi: unhe **do baar** chalao to wo red ho jaate hain, aur `data` me rakha office ka apna register badal chuka hota hai. **`register-test.js` dobara likho.**
+**`register-test.js` dobara likho.** Office branches ka register files me rakhta hai. `register.js` aur `app.js` sahi hain, par tests **do baar** chalane par red ho jaate hain, aur `data` ka asli register badal dete hain.
 
 `await openRegister(folder)` us folder ka register kholta hai; khaali folder matlab bina branches ka register. `createApp(register)` Express app deta hai, jise tumhara test start karta hai.
 

@@ -1,17 +1,19 @@
-A dense layer has `K` output units. Unit $i$ has a weight row $w_i$ of `D` numbers. Here nobody stores $w_i$ itself. The layer stores a number $g_i$, which sets the **length**, and a row $v_i$, of which only the **direction** counts:
+Implement a dense layer with **weight normalisation**, where the length and direction of each weight row are stored apart.
+
+A layer has `K` outputs. Unit $i$ stores a number $g_i$ (the length) and a row $v_i$ (only its direction counts):
 
 $$w_i = g_i \cdot \frac{v_i}{\|v_i\|} \qquad \|v_i\| = \sqrt{\sum_{j} v_{ij}^2} \qquad Y = X W^\top$$
 
-`X` has shape `(N, D)`, the rows $w_i$ form $W$ of shape `(K, D)`, and the outputs `Y` have shape `(N, K)`. There is no bias.
+`X` is `(N, D)`, $W$ with rows $w_i$ is `(K, D)`, `Y` is `(N, K)`. There is no bias.
 
-Training needs the slopes of the loss $L$ for the stored numbers. The rest of the network hands back `dY`, which holds $\partial L / \partial Y$, shape `(N, K)`. From it follows the slope for the weights that were really used:
+The network hands back `dY` $= \partial L / \partial Y$, `(N, K)`. Then
 
 $$\frac{\partial L}{\partial W} = dY^\top X$$
 
-Call row $i$ of this matrix $r_i$. The slope for the length knob is the part of $r_i$ that lies along the direction of $v_i$:
+With $r_i$ row $i$ of this matrix, the slope of the length is the part of $r_i$ along $v_i$:
 
 $$\frac{\partial L}{\partial g_i} = \frac{r_i \cdot v_i}{\|v_i\|}$$
 
-The slope for $v_i$ is what **remains** of $r_i$ when its part along $v_i$ is taken away, times $g_i / \|v_i\|$. So it always stands at a right angle to $v_i$.
+The slope of $v_i$ is what **remains** of $r_i$ after its part along $v_i$ is removed, times $g_i / \|v_i\|$. So it is at right angles to $v_i$.
 
-**Write `two_knobs(X, v, g, dY)`.** `v` has shape `(K, D)` and `g` shape `(K,)`. Return `Y`, the slopes for `g` (shape `(K,)`) and the slopes for `v` (shape `(K, D)`). No row of `v` is all zeros; $g_i$ may be zero or negative, and the same formulas hold. Do not change the inputs.
+**Write `two_knobs(X, v, g, dY)`.** `v` is `(K, D)`, `g` `(K,)`. Return `Y`, the slopes for `g` `(K,)` and the slopes for `v` `(K, D)`. No row of `v` is all zeros; $g_i$ may be zero or negative, and the same formulas hold. Do not change the inputs.

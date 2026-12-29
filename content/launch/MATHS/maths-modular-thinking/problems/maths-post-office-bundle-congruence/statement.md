@@ -1,8 +1,4 @@
-At a post office, letters come tied in bundles of exactly `a`. The clerk takes `x` bundles and packs all their letters into postbags of exactly `m` letters each, as many full bags as possible. Then exactly `b` letters must be left over.
-
-In symbols, `a · x` leaves the remainder `b` when divided by `m`. This is written `a · x ≡ b (mod m)`.
-
-The clerk may take any whole number of bundles from `lo` to `hi`, both ends included.
+Letters come in bundles of exactly `a`. You take `x` bundles and pack all their letters into postbags of exactly `m`, as many full bags as possible; exactly `b` letters must be left over. That is, `a · x` leaves remainder `b` when divided by `m`, written `a · x ≡ b (mod m)`. `x` is any whole number from `lo` to `hi`, both ends included.
 
 **For each of `t` cases, find how many values of `x` work, and the smallest one.** If none works, the smallest one is `-1`.
 

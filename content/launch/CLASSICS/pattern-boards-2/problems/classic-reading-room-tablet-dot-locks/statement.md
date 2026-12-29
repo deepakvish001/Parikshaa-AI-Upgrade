@@ -1,4 +1,4 @@
-The tablet in a library reading room is locked with a pattern on a 3 by 3 grid of dots, numbered like this:
+**For each question `m n`, count the unlock patterns whose length is between `m` and `n`, both included.** The dots of a 3 by 3 grid are numbered like this:
 
 ```
 1 2 3
@@ -10,4 +10,4 @@ A pattern is a sequence of **different** dots joined by straight lines. A line m
 
 The length of a pattern is its number of dots. Two patterns differ if their sequences differ.
 
-**For each question `m n`, count the patterns whose length is between `m` and `n`, both included.** Write the function `countPatterns(m, n)` (in Python and C: `count_patterns`). It is called once for every question.
+Write the function `countPatterns(m, n)` (in Python and C: `count_patterns`). It is called once for every question.

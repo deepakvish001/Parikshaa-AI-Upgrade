@@ -1,8 +1,6 @@
-> **Salim, head cook, Annapurna Caterers se**
->
-> Sunday 22 November, subah 7 baje. Verma ki haldi me 10 plates hain. Unka phone aaya ki 5 aur chahiye, to maine **More plates** me 5 likha aur **Add** dabaya. Board kehta hai 105! Hum sau logon ke pyaaz kaatne hi wale the. Aur board sabse chhote function se sabse bade tak jaana chahiye, kyunki hum usi order me pakaate hain. Mere jodne se pehle wo 10 se shuru hua, phir 100, phir 20, phir 9, phir 250. Imran apni van ke phone se plates jodta hai. Usne Qureshi ke walima me 5 jode to sahi aaya: 255. Page aur phones teen kitchens me chalte hain, unhe waisa hi rehna hai.
+**Theek karo: 10 aur 5 = 105; order galat.**
 
-**Pata lagao kyun, aur theek karo.**
+> Sunday 22 November, subah 7 baje. Verma ki haldi me 10 plates hain. Unka phone aaya ki 5 aur chahiye, to maine **More plates** me 5 likha aur **Add** dabaya. Board kehta hai 105! Hum sau logon ke pyaaz kaatne hi wale the. Aur board sabse chhote function se sabse bade tak jaana chahiye, kyunki hum usi order me pakaate hain. Mere jodne se pehle wo 10 se shuru hua, phir 100, phir 20, phir 9, phir 250. Imran apni van ke phone se plates jodta hai. Usne Qureshi ke walima me 5 jode to sahi aaya: 255. Page aur phones teen kitchens me chalte hain, unhe waisa hi rehna hai.
 
 Kaise chalna chahiye:
 

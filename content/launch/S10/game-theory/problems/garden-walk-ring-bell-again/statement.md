@@ -1,9 +1,12 @@
-A garden has `n` spots and `m` one-way paths. Two children share one token. On a turn, the child to move pushes the token along one path that starts where the token is. The child who has no path to use loses.
+For every starting spot, decide who can force a win in a token game.
 
-Some spots have a **bell**. If a child pushes the token **onto a bell spot**, that child rings the bell and **moves again**. Otherwise the turn passes to the other child. Each child wants to win; if winning is impossible, to keep the game going for ever.
+- `n` spots and `m` one-way paths. Two players share one token.
+- A turn pushes the token along one path starting where it is. A player with no path to use loses.
+- Some spots have a **bell**. If a player pushes the token **onto a bell spot**, that player **moves again**. Otherwise the turn passes.
+- Each player wants to win; if that is impossible, to keep the game going for ever.
 
-**For every spot, decide the result for the child who moves first when the token starts there**: `W` (can force a win), `L` (the other child can force a win), or `D` (neither can force it, the game can go on for ever).
+**For every start spot, give the result for the first mover**: `W` (can force a win), `L` (the other can force a win), or `D` (neither can, the game can go on for ever).
 
-The starting spot does not give an extra turn, even if it has a bell.
+The starting spot gives no extra turn, even with a bell.
 
 Write the function `judgeSpots(n, bell, paths)` (in Python and C: `judge_spots`) that returns the string of results.

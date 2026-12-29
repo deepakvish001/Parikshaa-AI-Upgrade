@@ -1,6 +1,8 @@
-College canteen mein kai counters hain. Har bill ek line hai `counter item amount`. Negative amount refund hai.
+**Function `report` likho** jo har canteen counter ke bills ki summary print kare.
 
-**Function `report` likho.** Use ek file name `$1` milta hai, jisme bills hain. Har counter ke liye ek line print karo:
+Use ek file name `$1` milta hai. File ki har line ek bill hai `counter item amount`. Negative amount refund hai.
+
+Har counter ke liye ek line print karo:
 
 `counter bills=B net=N top=ITEM:A`
 

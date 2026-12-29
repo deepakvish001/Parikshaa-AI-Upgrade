@@ -1,6 +1,6 @@
-A **token** is one piece of text as a language model reads it, and the model's owner is paid per token. A tokenizer that learned mostly from English cuts Hindi into many more pieces, so the same notice costs more in one script than in another.
+Compare what the same notices cost in different scripts, when the model is paid per **token**. A tokenizer that learned mostly from English cuts Hindi into many more pieces.
 
-A letter sorting office has the same `m` notices written in `k` scripts. For each script it wants three numbers:
+The same `m` notices are written in `k` scripts. For each script give three numbers:
 
 1. **Tokens per letter**: all tokens of the script divided by all letters of the script. The wrapper below does not count here.
 2. **The bill in rupees**. The whole set of `m` notices is sent `sends` times. Every notice that is sent also carries a wrapper of `extra` tokens, which is paid for too. The price is `price` rupees for one million tokens.

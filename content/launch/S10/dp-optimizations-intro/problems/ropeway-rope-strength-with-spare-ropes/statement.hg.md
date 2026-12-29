@@ -1,12 +1,12 @@
-Ek gaon ke ropeway me nayi tarah ki rassi lagegi. Loads levels `1` se `n` me aate hain. Ek anjaan **safe level** `S` hai, `0` se `n` tak: rassi level `S` ya usse kam ka har load sah leti hai, aur usse bhaari load par toot jaati hai.
+Rope ka safe level jaanne ke liye kitne ghante hamesha kaafi hain, ye nikaalo.
 
-Tumhare paas `k` sample rassiyan hain. Ek test me tum ek level chunte ho aur wo load rassi par latkaate ho.
+- Loads levels `1` se `n` me hain. `0` se `n` tak ek anjaan **safe level** `S` hai: rope level `S` ya kam ka har load sambhalti hai, aur usse zyada par toot jaati hai.
+- Tumhare paas `k` sample ropes hain. Test me ek rope par ek level latkate ho.
+- **Sambhal le** to test `a` ghante leta hai aur rope dobara use hoti hai.
+- **Toot jaaye** to test `b` ghante leta hai aur wo rope gayi.
 
-- Agar rassi **tik gayi**, to test me `a` ghante lagte hain, aur wahi rassi dobara kaam aati hai.
-- Agar rassi **toot gayi**, to test me `b` ghante lagte hain, aur wo rassi gayi.
+Har test pichhle results dekh kar plan hota hai. Aakhir me zyada se zyada `k` ropes se `S` pakka pata hona chahiye.
 
-Har test tum ab tak ke results dekh kar plan karte ho. Ant me `S` pakka pata hona chahiye, aur zyada se zyada `k` rassiyan lagni chahiye.
-
-**Wo sabse kam ghante batao jo hamesha kaafi hon, `S` chahe kuch bhi ho.**
+**`S` kuch bhi ho, hamesha kaafi hone wale sabse kam ghante batao.**
 
 Function `quickestTest(n, k, a, b)` likho (Python aur C me: `quickest_test`).

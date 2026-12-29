@@ -1,9 +1,6 @@
-Vadodara ke pickup counter par log slot me jagah hold karte hain, jaise `17:00`, phir use confirm karte hain. Counter sambhalne wale ki report:
+**Is report ko `pickups-test.js` me tests banao, phir `pickups.js` theek karo.** Log slot me jagah hold karke confirm karte hain, jaise `17:00`.
 
 > Friday ko 17:00 par ek jagah bachi thi. Harsh aur Kavita ne ek hi pal me button dabaya, aur dono ko haan mil gaya: do jagah, teen log. Aur Mrs Desai ne jagah lene ke paanch minute baad confirm kiya. Uske pandrah minute baad page par wo khaali dikhi, aur kisi aur ko de di gayi.
-
-**Pehle report ko `pickups-test.js` me tests banao, phir `pickups.js` theek karo.** Rules:
-
 | Request | Jawab |
 |---|---|
 | `POST /slots/:time/holds`, `{"name": "Harsh"}` ke saath | 201: `id`, `time`, `name`. Dono jagah li hui hon to 409 |

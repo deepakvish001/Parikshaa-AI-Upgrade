@@ -1,4 +1,4 @@
-Someone added a fourth kind of notice, `postponed`, to `notices.ts`. The two functions that read a notice never heard of it: the board now asks for money, `Tank cleaning: pay ₹undefined`, and hangs that notice in the wrong place. **Repair `text` in `text.ts` and `urgency` in `urgency.ts`.** The other files are fixed.
+**Repair `text` in `text.ts` and `urgency` in `urgency.ts`** so that they handle all four kinds of notice. A fourth kind, `postponed`, was added to `notices.ts`, and the board now says `Tank cleaning: pay ₹undefined` and hangs that notice in the wrong place. The other files are fixed.
 
 | `kind` | `text` gives | `urgency` gives |
 |---|---|---|

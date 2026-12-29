@@ -1,4 +1,4 @@
-"My parcel was refused at ten past four," says a customer. The log has a thousand lines, and nobody knows which are hers. **Finish `log.js` and the log in `server.js`.** The routes work already. `shelf.js` writes its own lines with the `log` it is handed.
+**Finish `log.js` and the log in `server.js`, so that all lines of one request can be found.** The routes work already. `shelf.js` writes its own lines with the `log` it is handed.
 
 **Every line** is one JSON object, printed with `print(line)` from `print.js`:
 

@@ -1,4 +1,4 @@
-"Wo C++ wali kitab hai kya?" Buyers din bhar stall par naam se poochte hain. **`server.js` me `GET /books` ki search likho.** Kitabein `books.js` me hain, use aap badal nahi sakte. Server `process.env.PORT` par sunta hai, aur aap `express` import kar sakte hain.
+**`server.js` me `GET /books` ka search likho**, taaki buyer naam ke hisse se kitab dhoondh sake. Kitabein `books.js` me hain, use badal nahi sakte. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@
 
 - Bade aur chhote letters ek jaise hain: `PHYSICS` se `Physics in the Kitchen` milti hai.
 - Likhe hue text ke aage aur peeche ke space nahi ginte. Beech ke space ginte hain.
-- Har sign saada text hai: `C++`, `(`, `.` ya `?` se wahi kitabein milti hain jinme wahi sign likha ho. (Address me `C++` ko `C%2B%2B` bheja jaata hai; Express aapko `C++` deta hai.)
+- Har sign saada text hai: `C++`, `(`, `.` ya `?` se wahi kitabein milti hain jinme wahi sign likha ho. (Address me `C++` ko `C%2B%2B` bheja jaata hai; Express tumhe `C++` deta hai.)
 - Poora text dono me se kisi ek me ho. Aadha title me aur aadha author me ho to wo milna nahi hai.
 - `q` nahi, khaali, ya sirf space: saari kitabein.
 - Kuch na mile: tab bhi `200`, `{"found": 0, "items": []}` ke saath.

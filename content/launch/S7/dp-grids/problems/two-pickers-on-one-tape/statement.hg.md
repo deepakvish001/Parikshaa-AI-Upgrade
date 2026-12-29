@@ -1,5 +1,11 @@
-Sem ke khet me `n` rows aur `m` columns hain. Do behnein upar wali row se neeche wali row tak, row dar row, todti hain. Har row me dono ek-ek column me khadi hoti hain aur wahan ki sem todti hain. Wo ek naapne wale tape ke do sire pakde hain: agar baayein behen column `a` me aur daayein behen column `b` me hai, to har row me **`low ≤ b - a ≤ high`** hona chahiye. Pehli row me wo koi bhi columns chun sakti hain. Ek row se agli me har behen zyada se zyada ek column left ya right jaati hai, ya wahin rehti hai.
+Do picker ek grid me saath-saath neeche utarte hain; batao wo zyada se zyada kitni sem tod sakte hain.
 
-**Dono milkar zyada se zyada kitni sem tod sakti hain?** Agar koi column ki jodi tape me fit nahi hoti, to `-1` print karo.
+Khet me `n` rows aur `m` columns hain. Upar wali row se neeche wali row tak, row dar row, todai hoti hai. Har row me har picker ek column me khada hota hai aur wahan ki sem todta hai.
+
+- Agar baayan picker column `a` me aur daayan column `b` me hai, to har row me **`low ≤ b - a ≤ high`** hona chahiye.
+- Pehli row me wo koi bhi columns chun sakte hain.
+- Ek row se agli me har picker zyada se zyada ek column left ya right jaata hai, ya wahin rehta hai.
+
+**Dono milkar zyada se zyada kitni sem tod sakte hain, return karo.** Agar koi column ki jodi is rule me fit nahi hoti, to `-1` print karo.
 
 Function `bestHarvest(beans, low, high)` likho (Python aur C me: `best_harvest`) jo ye lautaye.

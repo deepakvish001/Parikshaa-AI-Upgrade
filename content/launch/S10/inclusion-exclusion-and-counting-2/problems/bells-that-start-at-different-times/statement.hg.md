@@ -1,5 +1,7 @@
-Ek mandir me `k` ghantiyan hain. Ghanti `i` pehli baar second `start[i]` par bajti hai, aur phir har `period[i]` second baad: `start[i]`, `start[i] + period[i]`, `start[i] + 2 * period[i]` par, aur aise aage. `start[i]` se pehle wo chup rehti hai.
+Seconds `1, 2, ..., T` me se wo gino jin par `k` ghantiyon me se kam se kam ek bajti hai.
 
-**Seconds `1, 2, ..., T` me se wo gino jin par kam se kam ek ghanti bajti hai.** Kitni bhi ghantiyan bajein, wo second ek hi baar ginta hai.
+Ghanti `i` pehli baar second `start[i]` par bajti hai, phir har `period[i]` second baad: `start[i]`, `start[i] + period[i]`, `start[i] + 2 * period[i]`, aur aise aage. `start[i]` se pehle wo chup rehti hai.
 
-Function `ringingSeconds(T, start, period)` likho (Python aur C me: `ringing_seconds`) jo ye ginti lautaye.
+Kitni bhi ghantiyan bajein, wo second ek hi baar ginta hai. **Ginti lautao.**
+
+Function `ringingSeconds(T, start, period)` likho (Python aur C me: `ringing_seconds`).

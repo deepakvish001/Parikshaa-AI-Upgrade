@@ -1,4 +1,4 @@
-One part of a family goes to Puri by train, the other by bus. The page shows `PeopleGroup` twice, but each has one person only and its labels do nothing. **Make it work in `people-group.jsx`.** The other files are fixed. Keep the classes, the texts and the names of the buttons.
+**Make `PeopleGroup` work in `people-group.jsx`**: a list of people with rows to add and remove. The page shows it twice, train and bus, but each has one person and dead labels. The other files are fixed. Keep the classes, the texts and the names of the buttons.
 
 - Each group starts with one empty person. **Add a person** puts another at the end.
 - Each person is a group named `Person 1`, `Person 2` and so on, with a text field **Name** and a number field **Age**.

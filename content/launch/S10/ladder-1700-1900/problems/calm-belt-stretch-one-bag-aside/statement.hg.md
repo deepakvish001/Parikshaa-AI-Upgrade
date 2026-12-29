@@ -1,7 +1,9 @@
-Luggage belt par `n` bags ek ke peechhe ek chal rahe hain, aur bag `i` ka weight `w_i` kilo hai. **Stretch** matlab saath-saath rakhe ek ya zyada bags ka block.
+Saath wale bags ke wo blocks gino jinke weights paas-paas hain, agar ek bag ko ignore kar sakein.
 
-Handler stretch ko **shaant** tab kehta hai jab uske **zyada se zyada ek** bag ko side me rakhne ke baad, bacha sabse bhaari bag sabse halke se zyada se zyada `d` kilo bhaari ho. Ek ya do bags wala har stretch shaant hai.
+`n` bags ek line me hain, bag `i` ka wazan `w_i` kilo hai. **Stretch** ek ya zyada saath wale bags ka block hai.
 
-**Shaant stretches gino.** Do stretches alag hain agar unki shuruaat ya ant alag jagah par ho.
+Stretch **calm** hai agar uske **zyada se zyada ek** bag ko alag rakhne ke baad bacha sabse bhaari bag sabse halke se zyada se zyada `d` kilo bhaari ho. Ek ya do bags ka har stretch calm hai.
 
-Function `countCalm(n, d, w)` likho (Python aur C me: `count_calm`) jo ye ginti lautaye.
+**Calm stretches ki ginti lautao.** Do stretches alag hain agar unka start ya end alag ho.
+
+Function `countCalm(n, d, w)` likho (Python aur C me: `count_calm`).

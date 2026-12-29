@@ -1,10 +1,10 @@
-A godown hires racks for parcels. Parcel `i` needs one rack of its own from day `l_i` up to day `r_i`, that is for `r_i - l_i` days. A rack freed on day `t` can take a parcel that arrives on day `t`.
+Find the smallest total cost of hiring racks for all parcels.
 
-The godown has no racks at the start. Racks are hired like this:
-
-- every delivery of a rack to the godown costs `F` rupees;
-- every rack costs `R` rupees for each day it stays in the godown, used or idle (from day `t` to day `u` is `u - t` days);
-- a rack can be returned on any day for free, and hired again later (paying `F` again).
+- Parcel `i` needs its own rack from day `l_i` up to day `r_i` (`r_i - l_i` days). A rack freed on day `t` can take a parcel arriving on day `t`.
+- There are no racks at the start.
+- Every delivery of a rack costs `F` rupees.
+- Every rack costs `R` rupees for each day it stays, used or idle (from day `t` to day `u` is `u - t` days).
+- A rack can be returned free on any day, and hired again later (paying `F` again).
 
 **Find the smallest total cost of keeping all parcels.**
 

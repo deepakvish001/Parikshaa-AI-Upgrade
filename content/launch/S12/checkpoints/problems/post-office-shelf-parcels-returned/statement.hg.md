@@ -1,7 +1,9 @@
-Ek gaon ke post office me parcels ek hi shelf par rakhe jaate hain, jisme zyada se zyada `c` parcels aate hain. Din me `n` ghante hain, aur ghante `i` ka ek number `a[i]` hai:
+**Type `2` ki requests ka jawab do: ghante `l` se `r` ke baad shelf par kitne parcels hain, aur kitne lautaye gaye.**
 
-- Agar `a[i] ≥ 0` hai, to van `a[i]` parcels laati hai. Jab tak jagah hai, wo shelf par rakhe jaate hain. **Jo parcel fit nahi hota wo lauta diya jaata hai.**
-- Agar `a[i] < 0` hai, to postman `-a[i]` parcels le jaata hai, ya shelf par kam hon to saare.
+Shelf par zyada se zyada `c` parcels aate hain. `n` ghante hain, aur ghante `i` ka ek number `a[i]` hai:
+
+- Agar `a[i] ≥ 0` hai, to `a[i]` parcels aate hain. Jab tak jagah hai, wo shelf par rakhe jaate hain. **Jo parcel fit nahi hota wo lauta diya jaata hai.**
+- Agar `a[i] < 0` hai, to `-a[i]` parcels le jaaye jaate hain, ya shelf par kam hon to saare.
 
 Tumhe `q` requests milti hain, isi kram me:
 

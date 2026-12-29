@@ -1,4 +1,4 @@
-A chat goes on all day, but the memory for old tokens does not grow. So the model keeps only two groups of tokens: the **first `s`** tokens of the chat, for ever, and the **latest `w`** tokens. Everything in between is forgotten.
+Compute attention when memory keeps only the **first `s`** tokens of the chat for ever and the **latest `w`** tokens.
 
 Token $i$ has a query $q_i$, a key $k_i$ (both of length $d$) and a value $v_i$ (length $m$). The tokens come one at a time. For each new token do three things, in this order:
 

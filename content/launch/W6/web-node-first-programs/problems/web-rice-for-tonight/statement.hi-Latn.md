@@ -1,4 +1,4 @@
-Raju Sarayu hostel ke students ke liye chawal banate hain, aur us raat ruke guests ke liye bhi. Numbers har shaam alag hote hain, isliye wo program me nahi likhe hain. Program shuru karte waqt diye jaate hain:
+**`rice.js` likho**, jo program shuru karte waqt diye do numbers se aaj raat ki plates aur chawal nikaalta hai:
 
 ```
 node rice.js 84 12

@@ -1,6 +1,4 @@
-Gate par aane wala har parcel watchman likh leta hai, aur har flat apne parcels web par dekhta hai. Raghav ka parcel `/parcels/42` par hai. Uski jagah 41 likhne par Raghav ko dikh gaya ki padosi ne kya mangwaya hai, aur use collected bhi likha ja sakta tha.
-
-**`parcels.js` ke teen routes ko aise badlo ki person sirf apne flat ke parcels dekhe aur le sake.**
+**`parcels.js` ke teen routes badlo taaki person sirf apne flat ke parcels dekhe aur le sake.** Abhi `/parcels/42` me 41 likhne par Raghav padosi ka order dekh leta hai aur use collected bhi kar sakta hai.
 
 | Request | Jawab |
 |---|---|

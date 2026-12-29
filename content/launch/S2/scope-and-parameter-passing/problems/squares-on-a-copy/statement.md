@@ -1,8 +1,4 @@
-In Ms. Iyer's physics lab, every group measures the length of a steel rod and writes down its **error**: how far the reading is from the true length, in micrometres. An error can be **positive** (too long), **negative** (too short) or **0**.
-
-For the lab report she needs the **square** of every error. But the original errors must stay in the register **unchanged**, because the next class checks them again.
-
-**Print the errors, then their squares, then the errors once more.** The third line proves that the original list was not touched.
+You get a list of errors, and each can be **positive**, **negative** or **0**. **Print the errors, then their squares, then the errors once more.** The original list must stay **unchanged**, and the third line proves it.
 
 Write the function `squaredCopy(a)`. It gets the list `a` and **returns a new list** of the same size, where box `i` holds `a[i] * a[i]`. It must **not change** `a`:
 

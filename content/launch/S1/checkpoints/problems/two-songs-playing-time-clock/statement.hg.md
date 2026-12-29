@@ -1,5 +1,3 @@
-Kabir school function ke liye playlist bana raha hai. Usme do gaane hain. Pehla gaana `a` seconds ka hai aur doosra `b` seconds ka.
+Do gaane `a` seconds aur `b` seconds ke hain. Unka total time `m:ss` me dikhao: minutes, ek colon, aur bache seconds, hamesha **do digits** me.
 
-Music player time ko `m:ss` me dikhata hai: minutes, ek colon, aur bache hue seconds, hamesha **do digits** me.
-
-**Dono gaanon ka total time `m:ss` form me print karo.**
+**Total time `m:ss` form me print karo.**

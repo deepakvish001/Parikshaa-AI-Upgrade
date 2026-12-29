@@ -1,4 +1,4 @@
-On Saturdays a school has clubs. A student may be in one, in many or in none. The teacher who looks after them has a page with three searches, and all three still give the whole school.
+**In `clubs.js`, finish three functions** that search students by the school clubs they are in. `students` is the collection.
 
 Each student is one document. `clubs` is a **list of names**, in the order in which the student joined. It is always there, but it may be empty:
 
@@ -6,7 +6,7 @@ Each student is one document. `clubs` is a **list of names**, in the order in wh
 {"_id": 5, "name": "Gurpreet Sandhu", "clubs": ["Kho-kho", "Chess", "Drama"]}
 ```
 
-**In `clubs.js`, finish three functions.** `students` is the collection. Each returns a promise of a list of documents.
+ Each returns a promise of a list of documents.
 
 - `inClub(students, club)`: those who are in this club.
 - `inAllOf(students, clubs)`: those who are in **every one** of these clubs. The order does not count, and they may be in others too. `clubs` holds at least one name.

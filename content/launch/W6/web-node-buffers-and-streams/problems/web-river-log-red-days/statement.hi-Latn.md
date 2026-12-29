@@ -1,4 +1,4 @@
-Dam ke neeche laga gauge har 10 second me nadi ka level likhta hai. Baarish ke baad engineers jaanna chahte hain ki sabse lamba waqt kaun sa tha jisme ek bhi achha din nahi aaya. **`red-days.js` me `longestRed(file)` likho.** Wo `{ days, from }` ka promise deta hai: red days ka sabse lamba run kitne din ka hai, aur uska pehla din text me.
+**`red-days.js` me `longestRed(file)` likho.** Wo har 10 second wale nadi gauge ka log padhta hai aur `{ days, from }` ka promise deta hai: red days ke sabse lambe run ke din, aur uska pehla din text me.
 
 **Log**
 

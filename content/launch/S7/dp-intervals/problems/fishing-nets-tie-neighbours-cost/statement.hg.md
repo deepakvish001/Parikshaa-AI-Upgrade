@@ -1,7 +1,9 @@
-Baarish ke baad `n` machhli ke jaal beach par ek seedhi line me pade hain. Jaal `i` ka vazan `w[i]` kilo hai. Machhuaare **sirf ek jaal** chahte hain.
+Line me pade jaalon ko sabse kam total kaam me ek jaal banao.
 
-Ek step me wo **ek doosre ke bagal wale do jaal** baandhte hain. Naya jaal usi jagah par rehta hai aur uska vazan dono ka jod hai. Is step ka kaam, units me, naye jaal ke vazan ke barabar hai.
+`n` machhli ke jaal ek seedhi line me pade hain. Jaal `i` ka vazan `w[i]` kilo hai.
 
-**Ek jaal banane ke liye kam se kam total kaam batao.**
+Ek step me tum **ek doosre ke bagal wale do jaal** baandhte ho. Naya jaal usi jagah par rehta hai aur uska vazan dono ka jod hai. Is step ka kaam, units me, naye jaal ke vazan ke barabar hai.
+
+**Ek jaal banane ke liye kam se kam total kaam return karo.**
 
 Function `netCost(w)` likho (Python aur C me: `net_cost`) jo use lautaye.

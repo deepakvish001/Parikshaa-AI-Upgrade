@@ -1,6 +1,4 @@
-A library prints its catalogue in **editions**. An edition has a number and, for every shelf, the count of copies. New editions are built by some threads while other threads read the board.
-
-**Write the class `Board`** (and your own class that implements `Edition`).
+**Write the class `Board`** (and your own class that implements `Edition`). An edition has a number and, for every shelf, the count of copies. Some threads build new editions while others read the board.
 
 - `boolean publish(int number, int shelves, IntUnaryOperator copiesOf)` builds an edition. It calls `copiesOf.applyAsInt(i)` exactly once for each shelf `i` from `0` to `shelves - 1`, in that order. A call may take a long time.
 - When the edition is complete, it goes on the board **only if its number is strictly greater** than the number on the board at that moment. Return `true` if it went on the board.

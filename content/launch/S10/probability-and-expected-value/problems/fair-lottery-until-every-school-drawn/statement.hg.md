@@ -1,7 +1,9 @@
-Ek zila mele me `n` schools ki lottery hai. School `i` ne ek hi drum me `c[i]` tickets daale. Tickets ek-ek karke nikaale jaate hain, har bache ticket ka chance barabar, aur **wapas nahi daale jaate**.
+Nikaalo ki har school ka kam se kam ek ticket nikalne tak expected kitne tickets khinchte hain.
 
-Jaise hi har school ka kam se kam ek ticket nikal chuka ho, drawing ruk jaati hai.
+`n` schools hain, school `i` ne ek drum me `c[i]` tickets daale. Tickets ek-ek karke nikalte hain, har bacha ticket barabar chance se, aur **wapas nahi daale jaate**.
 
-**Nikaale gaye tickets ki expected ginti batao**, modulo `998244353`. Fraction `P/Q` ko `P · Q⁻¹ mod 998244353` ki tarah print karte hain.
+Jaise hi har school aa jaaye, draw ruk jaata hai.
+
+**Expected draws modulo `998244353` lautao.** Fraction `P/Q` ko `P · Q⁻¹ mod 998244353` ke roop me print karo.
 
 Function `expectedDraws(n, c)` likho (Python aur C me: `expected_draws`).

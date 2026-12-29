@@ -1,4 +1,4 @@
-Hostel gate par gate pass codes Strings mein rakhe jaate hain. Guard jaanna chahta hai ki do codes ek hi object hain, ek jaise text wale do objects hain, ya sach mein alag hain.
+Do gate pass codes `a` aur `b` Strings mein diye hain. Batao wo ek hi object hain, barabar text hain, ya alag.
 
 **`static String compare(String a, String b)` likho.** Inme se jo pehli baat sach ho use return karo:
 - `SAME`: `a` aur `b` **ek hi object** hain

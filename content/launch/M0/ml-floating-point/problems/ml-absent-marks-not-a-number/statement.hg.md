@@ -1,15 +1,15 @@
-Marks table mein har bachche ki ek row hai aur har subject ka ek column. Do tarah ke cell asli marks nahi hain:
+Marks table ke har column ka average nikaalo, sirf uske finite values se.
 
-- `nan` ("not a number"): bachcha absent tha, isliye koi mark nahi hai.
-- `inf` ya `-inf` ("anant"): scaling program ne 0 se divide kiya aur ye cell bigaad diya.
+**`subject_averages(marks)` likho.** `marks` 2-D float array hai jisme `n` rows (bachche) aur `d` columns (subjects) hain. Do tarah ke cell marks nahi hain, unhe chhod do:
 
-Aisa ek cell poora jod kharab kar deta hai: `80 + nan` ka jawab `nan` hai, aur `80 + inf` ka `inf`. Baaki saare cell **finite** hain, matlab aam numbers.
+- `nan`: bachcha absent tha.
+- `inf` ya `-inf`: kharab cell.
 
-**`subject_averages(marks)` likho.** `marks` 2-D float array hai jisme `n` rows (bachche) aur `d` columns (subjects) hain. `d` lambai ke do 1-D arrays return karo:
+Aisa ek cell seedhe jod ko bigaad deta hai: `80 + nan` ka jawab `nan` hai, aur `80 + inf` ka `inf`.
 
-1. har subject ka average, sirf uske finite marks par;
-2. us subject mein kitne finite marks hain.
+`d` lambai ke do 1-D arrays **return karo**:
 
-0 mark asli mark hai aur gina jaata hai. Agar kisi subject mein ek bhi finite mark nahi, to uska average `0.0` aur ginti 0 hai. Input ko mat badalna.
+1. har column ka average, uske **finite** values par;
+2. column me kitne finite values hain.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+0 mark asli mark hai. Jis column me ek bhi finite value nahi, uska average `0.0` aur ginti 0 hai. Input ko mat badalna.

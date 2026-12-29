@@ -1,6 +1,4 @@
-Ek society office me notice desk par ek hi computer rakha hai, aur sab usi se notice daalte hain. Gurleen logout karke ghar chale gaye. Kisi ne pehle hi cookie copy kar li thi, aur us shaam Gurleen ke naam se ek notice lag gaya.
-
-**`desk.js` ko poora karo, taaki logout karne par login sach me khatam ho.** Login pehle se chalta hai, par uski cookie abhi safe nahi hai.
+**`desk.js` poora karo taaki logout se login sach me khatam ho.** Abhi cookie ki copy logout ke baad bhi chalti hai. Login chalta hai, par uski cookie abhi safe nahi.
 
 | Request | Body | Jawab |
 |---|---|---|

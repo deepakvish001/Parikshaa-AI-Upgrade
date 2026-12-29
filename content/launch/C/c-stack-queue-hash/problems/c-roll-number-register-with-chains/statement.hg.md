@@ -1,10 +1,10 @@
-Warden note karta hai ki kaunsa roll number kis room mein rehta hai. Purane records mein negative roll numbers hain, wo bhi valid hain. Register `m` buckets wali hash table hai, aur har bucket ek linked chain hai:
+Roll numbers (negative bhi valid) se room batane wala **register likho**. Ye `m` buckets wali hash table hai, har bucket ek linked chain:
 
 `typedef struct Node { int roll; int room; struct Node *next; } Node;`
 
 `typedef struct { Node **bucket; int m; int size; } Register;`
 
-**Register likho.** Nodes sirf `node_new(roll, room)` se banao aur sirf `node_free(node)` se lautao.
+Nodes sirf `node_new(roll, room)` se banao aur sirf `node_free(node)` se lautao.
 
 - `int reg_hash(int roll, int m)` `roll` ka `m` se remainder deta hai, hamesha `0` se `m - 1` tak. Jaise `m = 5` par roll `-7` bucket `3` mein jaata hai.
 - `void reg_init(Register *r, int m)` `m` khaali chains banata hai.

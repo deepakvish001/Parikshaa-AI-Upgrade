@@ -39,6 +39,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   taskBar: { name: "Task bar", what: "The plan's task and its timer above a problem and a lesson." },
   // ---- Lane D ----
   publicProfile: { name: "Public profiles", what: "A learner may open their profile to anyone with its link. Each profile stays private until its owner opens it.", first: "Shows learners to anyone with the link. Some are under 18: have the privacy review done first." },
+  profilePage: { name: "Profile page and share card", what: "An open profile gets a page of its own at /u/<username>, with contests, a card to share and, if its owner agrees, a place in search engines. It needs Public profiles on.", first: "Shows learners to anyone with the link. Some are under 18: have the privacy review done first." },
   smartLists: { name: "Smart lists", what: "Lists that fill themselves, such as problems tried and not solved." },
   // ---- Lane E ----
   reportProblem: { name: "Report a problem", what: "A form on problems and lessons, with replies under My reports. It takes the place of the mail link." },
@@ -56,6 +57,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   courseOrder: { name: "Practice in course order", what: "Practice lists the main course's problems from 1 to the last, under their stages and modules, with the rest in a second list. Off, one list as before." },
   planPage: { name: "Plan page", what: "The first page of the planner: learners write what they are preparing for and check what was understood. Off, the planner opens on its older page. It needs Plan wizard on." },
   // ---- The timed tests at the end of a stage ----
+  verified: { name: "Verified solves and Pramaan Score", what: "After a solve is accepted, 2 or 3 short questions on the learner's own code, answered by running it on the judge: passed, the solve is Verified. The score (300 to 900) and its history are on the page Pramaan. Off: no questions, no score, and nothing is lost.", },
   webStudio: { name: "Web problems (Code Studio)", what: "Problems answered with HTML, CSS and JavaScript files: an editor with a live preview in the browser, and Submit judged in a real browser on the web judge (WEB_RUNNER_URL). Off: learners see no web problem anywhere.", },
   stageTests: { name: "Stage tests", what: "A timed test at the end of each stage of the main course, on problems kept out of Practice: a first try, then a retake with other problems. The practice contests on the Contests page too, which a learner starts at any time. Off, no page shows any of them and an attempt under way stops." },
   // ---- Lane H ----

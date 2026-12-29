@@ -1,5 +1,11 @@
-Farida `n` alag books ek-ek karke baandhti hai. Book `i` ko shuru se baandhne me `take[i]` minute lagte hain. Har book baandhte waqt wo ek gatte ka template banati hai, aur saare template sambhaal kar rakhti hai. Book `i` shuru karte waqt wo pehle bandhi kisi bhi book ka **ek** template use kar sakti hai, sirf pichhli ka nahi. Book `j` ka template use karne se book `i` par `save[j][i]` minute bachte hain.
+`n` books aise order me baandho ki kul samay sabse kam ho.
 
-**Order uski marzi ka hai. Saari books baandhne ka sabse kam kul samay batao.**
+- Books ek-ek karke bandhti hain. Book `i` ko shuru se `take[i]` minute.
+- Har book ka template banta hai aur sambhaal kar rakha jaata hai.
+- Book `i` shuru karte waqt pehle bandhi kisi bhi book ka **ek** template use kar sakte ho.
+- Book `j` ke template se book `i` par `save[j][i]` minute bachte hain.
+- Order tumhari marzi.
+
+**Saari books ka sabse kam kul samay lautao.**
 
 Function `fastestBinding(n, take, save)` likho (Python aur C me: `fastest_binding`).

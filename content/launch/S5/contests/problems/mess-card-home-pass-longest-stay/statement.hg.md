@@ -1,11 +1,9 @@
-Mess ne agle `n` dinon ka khane ka daam laga diya hai: din `i` par `c[i]` rupaye.
+Sabse lamba dino ka run dhoondho jiska bill de sako jab lagaatar `m` tak din free hain.
 
-Tum lagataar dinon ka ek run, kisi din `l` se din `r` tak, wahan khaoge aur apne card se paise doge, jisme `B` rupaye hain.
+`n` dino me din `i` par khaane ki keemat `c[i]` rupaye hai. Tum din `l` se `r` tak ek run me khaate ho aur `B` rupaye wale card se dete ho. Ek fest pass tumhare run ke andar **lagaatar `m` tak din** ka khaana free karta hai. Din tum chunte ho, aur pass ek hi baar.
 
-Tumhare paas ek fest pass bhi hai. Wo tumhare run ke andar **lagataar `m` dinon tak** khana free kar deta hai. Din tum chunte ho. Pass sirf ek baar chalta hai.
+Run **possible** hai agar uske non-free dino ka total zyada se zyada `B` ho.
 
-Run **possible** hai agar uske jo din free nahi hain unka total daam `B` se zyada nahi hai.
+**Sabse lambe possible run ke dino ki ginti aur uska pehla din lautao.** Kai sabse lambe run hon to sabse pehle shuru hone wala lo.
 
-**Sabse lambe possible run me kitne din hain aur uska pehla din kaunsa hai, ye nikalo.** Agar kai sabse lambe run possible hon, to wo lo jo sabse pehle shuru hota hai.
-
-Function `longestRun` likho. Use `c`, `m` aur `B` milte hain aur wo length aur pehla din return karta hai.
+Function `longestRun` likho jise `c`, `m` aur `B` milte hain.

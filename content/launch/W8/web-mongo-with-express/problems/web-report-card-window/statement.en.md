@@ -1,6 +1,4 @@
-Parents type a roll number and a secret code from a paper slip, and the report card opens. Today someone opened a card without any code. And when the database refuses something, its own words appear on the parent's phone.
-
-The cards are in MongoDB; `db.js` gives you the collection and shows one document. **Make the route in `server.js` safe:**
+The cards are in MongoDB; `db.js` gives you the collection and shows one document. **Make the route in `server.js` safe**, where parents open a report card with a roll number and a secret code. Today someone opened a card without any code, and database errors appear on parents' phones.
 
 `POST /report-cards/open` with `{"roll": 14, "code": "mango-tree"}`
 

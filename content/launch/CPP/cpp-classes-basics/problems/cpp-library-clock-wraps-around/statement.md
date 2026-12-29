@@ -1,4 +1,4 @@
-The reading room of a library has a 24 hour clock. Staff type times carelessly: `25` hours, `-10` minutes, `600` minutes. A `Clock` object must always show a real time, from `00:00` to `23:59`.
+Build a 24 hour clock that accepts any values, such as `25` hours, `-10` minutes or `600` minutes, and always shows a real time from `00:00` to `23:59`.
 
 **Write the class `Clock`** with:
 

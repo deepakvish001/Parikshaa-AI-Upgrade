@@ -1,4 +1,4 @@
-A harbour office shows its tides day by day, Monday to Friday. Now the table vanishes at every step, and a late answer can win. **Change `tide-page.tsx`.** Keep the id `tides` and the buttons' texts.
+**Change `tide-page.tsx`**, a harbour's tide table from Monday to Friday. Now the table vanishes at every step, and a late answer can win. Keep the id `tides` and the buttons' texts.
 
 - **First opening.** `Opening the tide book…` stands in `#tides` until Monday is there.
 - **Going to another day.** The old day stays on the page until the new one is there. Then heading and table change together. In the meantime `#tides` has `aria-busy="true"` and the page says, for example, `Fetching Tuesday…`. Afterwards both are gone.

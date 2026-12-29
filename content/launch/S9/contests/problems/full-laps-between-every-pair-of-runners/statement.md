@@ -1,6 +1,6 @@
-A college holds an endurance run on a circular track that is `L` metres long. All `n` runners start at the same line, run in the same direction, and stop when the final whistle blows. Runner `i` has covered `d[i]` metres by then.
+On a circular track `L` metres long, `n` runners start at the same line and run in the same direction. Runner `i` has covered `d[i]` metres when the run ends.
 
-For the report, the coach looks at **every pair** of runners and writes down how many **full laps** one is ahead of the other: if their distances differ by `x` metres, that number is `x / L` rounded down.
+For **every pair** of runners, take how many **full laps** one is ahead of the other: if their distances differ by `x` metres, that number is `x / L` rounded down.
 
 **Find the sum of these numbers over all pairs.**
 

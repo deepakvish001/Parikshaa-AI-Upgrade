@@ -1,7 +1,9 @@
-Ek sabzi mandi me `n` stall hain. `m` dhoop ki chadarein hain, aur chadar `j` do stall `u` aur `v` ke beech bandhi hai. Uska wazan `w` hai. Stall `i` par `h[i]` kilo apni bachi hui sabzi bhi hai.
+Stalls band karne ka aisa order chuno ki kisi ek maalik ka sabse bhaari bojh sabse kam ho.
 
-Raat ko stall **ek-ek karke** band hote hain, us order me jo tum chuno. Band hone wale stall ki maalkin ko apni `h[i]` kilo sabzi uthani padti hai, aur saath me **har wo chadar jo abhi bhi uske stall se bandhi hai**. Wo chadarein le jaati hai, isliye doosre sire wali maalkin ko wo baad me nahi uthani.
+`n` stall aur `m` dhoop ki chadarein hain. Chadar `j` stall `u` aur `v` ke beech bandhi hai aur uska wazan `w` hai. Stall `i` par `h[i]` kilo apni sabzi bhi hai.
 
-**Aisa order chuno ki kisi ek maalkin ka sabse bhaari bojh jitna ho sake utna kam ho. Wo bojh print karo.**
+Stall **ek-ek karke** band hote hain. Band hone wale stall ka maalik apni `h[i]` kilo uthata hai, saath me **har wo chadar jo abhi bhi us stall se bandhi hai**. Wo chadarein hat jaati hain, to doosre sire wale maalik ko baad me nahi uthani.
+
+**Sabse bhaare bojh ki sabse chhoti possible value print karo.**
 
 Function `worstLoad(h, sheets)` likho (Python aur C me: `worst_load`).

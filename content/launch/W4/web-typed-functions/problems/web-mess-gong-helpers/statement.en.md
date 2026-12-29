@@ -1,4 +1,4 @@
-In the hostel mess, a gong tells the helpers which meal it is. `main.ts` adds a function for each, and these give back a number, `false` or nothing. **In `gong.ts`, correct the types `Helper` and `Leave`, and write `makeGong`.** Other files are fixed.
+**In `gong.ts`, correct the types `Helper` and `Leave`, and write `makeGong`**: a gong that tells subscribed helper functions which meal it is. `main.ts` adds functions that give back a number, `false` or nothing. Other files are fixed.
 
 **The types.** A `Helper` is told the meal, a text. A `Leave` is told nothing. Both may give back anything, but **nobody may look at it**: even `if (helper("Lunch"))` must be refused.
 

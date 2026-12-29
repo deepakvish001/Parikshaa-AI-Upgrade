@@ -1,4 +1,4 @@
-A collector's office has three desks, and each asks the server for its papers. Now one bad answer empties the whole page. **Change `desk-boundary.tsx` and `desk.tsx`** so that a desk fails alone. In React only a class can catch what its children throw. Keep ids, headings and labels.
+**Change `desk-boundary.tsx` and `desk.tsx`** so that each of three office desks, which ask a server for papers, fails alone. Now one bad answer empties the whole page. In React only a class can catch what its children throw. Keep ids, headings and labels.
 
 - **Waiting.** A desk shows `Opening the desk…` until its papers are there.
 - **Failed.** The answer is an error, or it holds a broken paper that makes `PaperRows` throw. Both times that desk alone shows `Licences could not be opened.` (its own name) with `role="alert"`, and a button **Try again**.

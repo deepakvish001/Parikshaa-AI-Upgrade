@@ -1,16 +1,16 @@
-Dost chai peete hain, ek paisa deta hai, aur baaki apna hissa UPI se bhejte hain. Koi ₹33.33 nahi bhejna chahta. **`script.js` likho** taaki page har ek ke liye poore rupaye nikaale, type karte-karte hi.
+**`script.js` likho** taaki page har dost ke liye poore rupaye nikaale, type karte karte hi.
 
-Page par do number fields hain, `#bill` (Bill in rupees) aur `#friends` (Friends), aur jawab ki do lines, `#share` aur `#extra`.
+Page par number fields `#bill` (Bill in rupees), `#friends`, aur lines `#share`, `#extra`.
 
-**Jab dono fields me 1 ya usse bada poora number ho:**
+**Dono me 1 ya zyada poora number ho:**
 
-- Har dost bill ko doston ki ginti se divide karke deta hai, agle poore rupaye tak **round up** karke. `#share` kehta hai `Each pays ₹34` (aapke number ke saath).
-- Jo paisa aaya wo bill se zyada ho sakta hai. Zyada ho to `#extra` kehta hai `₹2 goes to the tip jar`. Bilkul bill jitna ho to `#extra` kehta hai `Nothing is left over`.
+- Har dost bill ko doston se divide karke, agle poore rupaye tak **round up** karke deta hai. `#share` `Each pays ₹34` (tumhare number se).
+- Aaya paisa bill se zyada ho sakta hai. Tab `#extra` `₹2 goes to the tip jar`. Theek bill jitna ho to `#extra` `Nothing is left over`.
 
-**Baaki har haalat me** (koi field khaali hai, `0` hai, negative hai, ya `2.5` jaisa poora number nahi hai):
+**Warna** (field khaali, `0`, negative, ya `2.5` jaisa):
 
-- `#share` kehta hai `Enter the bill and the number of friends`, aur `#extra` khaali hai.
+- `#share` `Enter the bill and the number of friends`, `#extra` khaali.
 
-Dono lines **har key** ke saath badalti hain, bina kisi button ke aur field chhode bina. Kisi bhi field me har badlaav ke baad wo phir sahi hoti hain.
+Dono lines **har key** par badlein, bina button aur field chhode. Koi ₹33.33 nahi bhejna chahta.
 
-**Example.** Bill `100`, friends `3`: har ek ₹34 deta hai, kul ₹102 hua, isliye ₹2 tip jar me jaate hain.
+**Example.** Bill `100`, friends `3`: har ek ₹34, kul ₹102 hua, to ₹2 tip jar me.

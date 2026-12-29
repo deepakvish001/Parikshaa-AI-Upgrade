@@ -1,4 +1,4 @@
-Annual Day se pehle school har captain se poochhta hai ki cup par kaunsa naam aayega. Jawab `plate` me hai, jo `string | null` hai (`cups.ts` dekho): `null` yaani abhi kisi ne jawab nahi diya, aur `""` yaani jawab diya, aur plate **khaali** chahiye. **`plates.ts` ke teeno functions likho**. Baaki files fixed hain.
+**`plates.ts` ke teeno functions likho**, trophy ki plate ke naamon ke liye. Naam `plate` me hai, jo `string | null` hai (`cups.ts` dekho): `null` yaani abhi kisi ne jawab nahi diya, aur `""` yaani jawab diya, aur plate **khaali** chahiye. Baaki files fixed hain.
 
 1. `plateText(plate)` plate ke shabd deta hai:
    - naam: `Engrave: Meena Das`, jo `cups.ts` ka `engrave` banata hai

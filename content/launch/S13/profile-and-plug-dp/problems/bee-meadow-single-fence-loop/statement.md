@@ -1,9 +1,7 @@
-A honey farmer in Punjab looks at a meadow with `n` rows and `m` columns of square cells. Each cell has a value: flowers bring honey (a positive value), and thorns and wasps bring losses (a negative value).
+**Find the largest profit of one closed fence: the values inside minus the wire cost.** A meadow has `n` rows and `m` columns of cells, each with a value (positive or negative).
 
-She will build **one** electric fence. The fence runs along the sides of the cells, and it may also use the outer border of the meadow. The wire is one closed loop: it comes back to its start, and it never crosses or touches itself, not even at a corner of a cell. Each side of a cell used by the wire costs `w`.
+The fence runs along cell sides, and may use the outer border. It is **one** closed loop that never crosses or touches itself, not even at a cell corner. Each cell side used costs `w`.
 
-Her profit is the sum of the values of all cells **inside** the loop, minus the cost of the wire.
+Profit is the sum of values of all cells **inside** the loop minus the wire cost. You must build a loop with at least one cell inside, even if the profit is negative.
 
-**Find the largest profit.** She has already bought the generator, so she must build a loop with at least one cell inside, even if the profit is negative.
-
-Write the function `bestLoop(n, m, w, value)` (in Python and C: `best_loop`) that returns this profit.
+Write `bestLoop(n, m, w, value)` (in Python and C: `best_loop`) that returns this profit.

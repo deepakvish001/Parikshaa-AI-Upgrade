@@ -1,4 +1,4 @@
-A station waiting room sells passes by the minute. A pass bought at clock time `b` is good for `d` minutes. A guard checks it at clock time `c`. The clock shows `HH:MM` from `00:00` to `23:59`. The check is never before the purchase, and it happens **less than 24 hours** after it.
+A pass bought at clock time `b` is good for `d` minutes, and it is checked at clock time `c`. Times are `HH:MM` from `00:00` to `23:59`. The check is never before the purchase, and it happens **less than 24 hours** after it.
 
 So if `c` looks earlier than `b`, midnight has passed in between.
 

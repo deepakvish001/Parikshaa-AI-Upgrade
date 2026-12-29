@@ -1,4 +1,4 @@
-Kushti coach ki report batati hai ki trainee ka daav kitni baar safal hota hai, `k` decimal places tak round karke. Usme poora number `p` likha hai, jiska matlab rate `p / 10^k` hai.
+Ek report success rate ko `k` decimal places tak round karke dikhati hai. Usme poora number `p` likha hai, jiska matlab rate `p / 10^k` hai.
 
 Asli ginti thi: `n` throws me se `m` safal. Report aadhe ko upar round karti hai. To wo `p` theek tab dikhati hai jab `(2p - 1) / (2 · 10^k) ≤ m / n < (2p + 1) / (2 · 10^k)` ho.
 

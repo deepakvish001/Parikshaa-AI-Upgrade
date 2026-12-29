@@ -1,6 +1,4 @@
-Hostel mess mein ek menu board hai. Bahut students ise **ek saath padh** sakte hain. Mess secretary aur uske helpers ise **dobara likhte** hain, aur jab koi ek likh raha ho tab board par aur koi nahi hona chahiye.
-
-**Class `MenuBoard` likho** jisme `startRead()`, `endRead()`, `startWrite()` aur `endWrite()` hon. Har insaan ek thread hai.
+**Class `MenuBoard` likho** jisme `startRead()`, `endRead()`, `startWrite()` aur `endWrite()` hon. Board ko kai threads ek saath **padh** sakte hain, par jab ek **likhta** hai tab aur koi nahi hona chahiye.
 
 - `startRead()` tab hi laut aata hai jab board par koi writer na ho.
 - `startWrite()` tab lautta hai jab board par koi na ho **aur koi reader wait na kar raha ho**. Bhookhe students pehle.

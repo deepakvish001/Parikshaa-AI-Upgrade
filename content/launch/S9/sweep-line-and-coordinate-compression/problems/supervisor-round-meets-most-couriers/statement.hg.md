@@ -1,7 +1,9 @@
-Courier `i` godown me minute `l_i` se minute `r_i` tak wait karta hai. Supervisor theek `d` minute ka ek round lagayega. Round minute `s` par shuru ho to wo `s` se `s + d` tak chalta hai.
+`d` minute ke ek round ka start aisa chuno ki zyada se zyada couriers ke wait se overlap ho.
 
-Supervisor courier se tab **milta** hai jab dono kam se kam 1 minute godown me saath hon. Sirf chhoona, jaise courier usi minute nikle jab round shuru ho, nahi ginta.
+- `n` couriers hain. Courier `i` minute `l_i` se minute `r_i` tak wait karta hai.
+- Minute `s` par shuru hua round `s` se `s + d` tak chalta hai.
+- Supervisor courier se tab **milta** hai jab dono kam se kam 1 minute saath andar hon. Sirf chhoona, jaise round shuru hote hi courier nikle, nahi ginta.
 
-**Aisa poora starting minute `s ≥ 0` chuno ki supervisor zyada se zyada couriers se mile. Aise minutes me sabse pehla lo.**
+**Aisa poora starting minute `s ≥ 0` chuno jo sabse zyada couriers se mile. Barabari me sabse pehla lo.**
 
-Function `bestRound(couriers, d)` likho (Python aur C me: `best_round`) jo milne wale couriers ki ginti aur starting minute lautaye.
+Function `bestRound(couriers, d)` likho (Python aur C me: `best_round`) jo mile couriers ki ginti aur starting minute lautaye.

@@ -1,11 +1,9 @@
-Film ki art team har prop ka ek card likhti hai. Prop ban jaaye to uska card **kabhi nahi badalta**. Par details jama karne wala helper, builder, baar baar use hota hai.
+Class `Prop` likho, static nested class `Builder` ke saath. Bana hua prop **kabhi nahi badalta**, jabki builder baar-baar use hota hai.
 
-**Class `Prop` likho jiske andar static nested class `Builder` ho.**
+- `new Prop.Builder(String name)` price `10` aur bina tags se shuru.
+- `builder.price(int p)` price set karta hai; `builder.tag(String t)` tag ant mein jodta hai. Dono builder lautaate hain.
+- `builder.build()` builder ke **abhi ke** name, price aur tags wala naya `Prop` banata hai.
+- `prop.withTag(String t)` **naya** prop: wahi name, price, tags, phir `t`; purana waisa hi.
+- `prop.card()` `id:name:price:tags` deta hai, tags add order mein `,` se jude; na hon to `-`.
 
-- `new Prop.Builder(String name)` price `10` aur bina tags ke shuru hota hai.
-- `builder.price(int p)` price set karta hai. `builder.tag(String t)` aakhir mein ek tag jodta hai. Dono builder khud return karte hain.
-- `builder.build()` builder ke **abhi** ke name, price aur tags se ek naya `Prop` banata hai.
-- `prop.withTag(String t)` ek **naya** prop banata hai: wahi name aur price, wahi tags aur uske baad `t`. Purana prop jaisa tha waisa rehta hai.
-- `prop.card()` return karta hai `id:name:price:tags`. Tags add hone ke order mein `,` se jude hote hain; koi tag nahi to `-` likho.
-
-Har naya prop, `build` se ho ya `withTag` se, agla `id` leta hai: `1, 2, 3, ...`. Builder koi id nahi leta. Input padhne aur print karne wala program likha hua hai.
+`build` ya `withTag` se bana har naya prop agla `id` leta hai: `1, 2, 3, ...`. Builder id nahi leta.

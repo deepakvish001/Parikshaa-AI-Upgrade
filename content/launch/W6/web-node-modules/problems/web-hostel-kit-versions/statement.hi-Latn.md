@@ -1,4 +1,4 @@
-Tenzin ka office computer dobara set up hona hai, aur Tenzin poochte hain ki har package ka kaun sa version aayega. **`kit.js` poora karo**, jo teen files padhta hai aur ye batata hai:
+**`kit.js` poora karo**: wo office computer ke har package ke liye print karta hai ki `npm ci` aur `npm update` kaun sa version install karenge. Wo teen files padhta hai:
 
 - `package.json`: kit ko kaun se packages chahiye, har ek ke saath versions ki **range** jo use manzoor hai. `dependencies` wale kit chalane ke liye chahiye, `devDependencies` wale sirf us par kaam karte waqt.
 - `package-lock.json`: pichhli baar chune gaye versions. `npm ci` bilkul yahi install karta hai. `@sarayu/room-map` ka version hai `packages["node_modules/@sarayu/room-map"].version`; isse lambe paths packages ke andar ke packages hain, wo yahan nahi pooche gaye.

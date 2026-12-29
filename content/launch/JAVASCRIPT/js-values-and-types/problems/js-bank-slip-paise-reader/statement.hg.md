@@ -1,6 +1,4 @@
-Ek bank deposit slips scan karta hai. Har slip amount ko text mein deti hai. Kuch text sahi amounts hain aur kuch kachra. Bank ko sahi wale paise mein chahiye, **bilkul exact**, chahe amount mein 25 digits hon.
-
-**`toPaise(text)` likho.** Ye `bigint` (paise mein amount) return karta hai, ya `null` jab text valid amount na ho.
+**`toPaise(text)` likho.** Ye `bigint` (paise mein amount) return karta hai, **bilkul exact**, chahe amount mein 25 digits hon, ya `null` jab text valid amount na ho.
 
 Text tab valid hai jab dono siron ke spaces hatane ke baad wo ye ho:
 

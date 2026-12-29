@@ -1,4 +1,4 @@
-People of a housing society sign in with their Town ID, so the society keeps no passwords. Last week Meenal opened a neighbour's link and was, unnoticed, signed in as the neighbour. The car number typed then went into the wrong account. **Repair the two routes in `signin.js`.**
+**Repair the two routes in `signin.js`, which sign people in with their Town ID.** Today, opening a link someone else made can sign you in as that person without your noticing.
 
 1. `GET /signin` answers `302` to `town.page` with the query `response_type=code`, `client_id`, `redirect_uri` and `state`: a random text of 22 or more characters, new each time.
 2. Town ID asks the person, then sends the browser to `GET /signin/back` with a `code` and the same `state`.

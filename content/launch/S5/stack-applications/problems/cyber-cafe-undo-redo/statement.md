@@ -1,15 +1,13 @@
-At Sonu's cyber cafe in Patna, people type wedding cards and job forms on an old editor. It has only five keys, and the text is a single line of lowercase letters that starts empty:
+An editor's text is one line of lowercase letters, empty at the start. Process `q` keys:
 
-- `T c`: type the letter `c` at the end of the text.
-- `D k`: delete the last `k` letters. If the text has fewer than `k` letters, delete all of them. If the text is empty, nothing happens.
-- `U`: undo. Reverse the newest **edit** that has not been undone yet. If there is none, nothing happens.
-- `R`: redo. Do again the edit that was undone most recently and not redone yet. If there is none, nothing happens.
-- `Q p`: print the `p`-th letter of the text (counting from 1), or `-` if the text is shorter than `p`.
+- `T c`: type letter `c` at the end.
+- `D k`: delete the last `k` letters (all, if fewer).
+- `U`: undo the newest **edit** not yet undone.
+- `R`: redo the most recently undone edit not yet redone.
+- `Q p`: print the `p`-th letter (from 1), or `-` if the text is shorter.
 
-An **edit** is a `T`, or a `D` that really deleted something. Edits are undone newest first, and redone in the reverse order of their undos. **Any new edit clears the redo list**: after `U` and then a new `T`, a following `R` does nothing.
+An **edit** is a `T`, or a `D` that really deleted something. `U` and `R` do nothing when there is nothing to undo or redo. **Any new edit clears the redo list.** From `abc`: `D 2` gives `a`, `T x` gives `ax`, `U` gives `a`, `U` gives `abc`, `R` gives `a`.
 
-For example, from `abc`: `D 2` gives `a`, `T x` gives `ax`, `U` gives `a`, `U` gives `abc`, and `R` gives `a` again.
+**Print the answer to every `Q`.**
 
-**For every `Q`, print the answer on its own line.**
-
-Write five functions: `typeChar(c)`, `deleteLast(k)`, `undo()`, `redo()` and `charAt(p)` (in Python and C: `type_char`, `delete_last`, `undo`, `redo`, `char_at`). There can be 200000 keys, and one `D` can delete over 60000 letters and then be undone and redone again and again, so every function must be `O(1)`: an undo or redo must not move all the deleted letters.
+Write `typeChar(c)`, `deleteLast(k)`, `undo()`, `redo()` and `charAt(p)` (in Python and C: `type_char`, `delete_last`, `undo`, `redo`, `char_at`). There can be 200000 keys, and one `D` can delete over 60000 letters and be undone and redone again and again, so every function must be `O(1)`: undo or redo must not move all the deleted letters.

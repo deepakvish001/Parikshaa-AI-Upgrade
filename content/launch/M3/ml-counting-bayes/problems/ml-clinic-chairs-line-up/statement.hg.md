@@ -1,16 +1,17 @@
-Clinic par `n` patients wait kar rahe hain, sab alag log hain, aur doctor ke room ke bahar `k` number wali kursiyan hain. Har kursi par ek patient baithna chahiye, aur koi do kursiyon par nahi baith sakta.
+`n` me se `k` logon ko bithane ke ordered aur unordered tareeke gino.
 
-Do ginti chahiye:
+`n` patients hain, sab alag, aur `k` numbered kursiyan. Har kursi par ek patient; koi do par nahi baithta.
 
-- **Line-ups**: order ka farq padta hai. Kursi 1 par Anu aur kursi 2 par Bala, ye kursi 1 par Bala aur kursi 2 par Anu se alag hai.
-- **Groups**: order ka farq nahi padta. Sirf ye dekho ki kaun baitha hai, kis kursi par baitha hai ye nahi.
+- **Line-ups:** order matter karta hai (Anu kursi 1 par aur Bala kursi 2 par, ulte se alag).
+- **Groups:** sirf kaun baitha ye gina jaata hai.
 
-Jaise, 3 patients aur 2 kursiyon ke saath 6 line-ups hain par sirf 3 groups.
+3 patients aur 2 kursiyon me 6 line-ups par 3 groups hain.
 
-**`seat_counts(n, k)` likho.** Ise do whole numbers milte hain aur ye do whole numbers return karta hai: line-ups ki ginti, phir groups ki ginti.
+**`seat_counts(n, k)` likho.** Do poore numbers milte hain.
 
-Agar `k`, `n` se zyada hai, to saari kursiyan nahi bhar sakti, isliye dono ginti 0 hain. Agar `k` 0 hai, to ek hi tareeka hai, kisi ko na bithana, isliye dono ginti 1 hain.
+**Do poore numbers return karo: line-ups, phir groups.**
 
-Ginti mein sainkdon digits ho sakte hain aur wo **exact** honi chahiye. Python ke apne `int` ki koi size limit nahi hai, par NumPy integer ya float ki hai.
+- `k` `n` se zyada ho to dono 0.
+- `k` 0 ho to dono 1 (ek tareeka: kisi ko na bithao).
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Counts me sainkdon digits ho sakte hain aur **exact** hone chahiye. Python ke `int` ki size limit nahi; NumPy integers aur floats ki hai. Aas paas ka program cases padhta hai aur results print karta hai.

@@ -1,6 +1,6 @@
-A broker keeps a book of flats that are on rent now. A new flat is written in the moment it is let, and struck out when the family leaves. All day long people call and ask: "What would a flat like mine cost?" Each answer must come from a line fitted to exactly the flats that are in the book at that moment.
+Keep a book of flats and predict rents from a least-squares line fitted to exactly the flats in the book at that moment.
 
-The line is ordinary least squares with a starting weight: $\hat{y} = w_0 + \sum_j w_j x_j$, where $x_j$ is feature $j$ of a flat. The weights are the ones that make the sum of $(y - \hat{y})^2$ over the flats in the book smallest, with $y$ as the rent.
+The line has a starting weight: $\hat{y} = w_0 + \sum_j w_j x_j$, where $x_j$ is feature $j$ of a flat. The weights make the sum of $(y - \hat{y})^2$ over the flats in the book smallest, with $y$ the rent.
 
 **Write the class `RentBook`** with these methods:
 

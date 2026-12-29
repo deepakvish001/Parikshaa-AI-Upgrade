@@ -1,6 +1,4 @@
-A family in Baner wants tiffins. The app sends their name, area and rotis to `POST /customers`. The server keeps them, but it answers only `{"ok": true}`, so the app does not know which number the family got. And last week someone added `"balance": 5000` to the request, and had 5000 rupees of tiffins paid for.
-
-**In `server.js`, write `POST /customers` properly.** The two `GET` routes work. `customers.js` holds the list, `nextId()` and `today()`; you cannot change it.
+**In `server.js`, write `POST /customers` properly.** It adds a tiffin customer from `name`, `area` and `rotis`. Today it answers only `{"ok": true}`, and it keeps whatever is sent, even `"balance": 5000`. The two `GET` routes work. `customers.js` holds the list, `nextId()` and `today()`; you cannot change it.
 
 | Request | Status | Answer |
 |---|---|---|

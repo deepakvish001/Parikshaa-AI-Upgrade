@@ -1,6 +1,4 @@
-Camp me teen tarah ke board hote hain. Rules ek baar **chhapte** hain. Camps ki list **chipkayi** jaati hai aur beech-beech me phir dekhi jaati hai. Kitne log wait kar rahe hain, ye tab **pukara** jaata hai jab koi poochhe. Site inhe mila deti hai: queue din bhar `3 people are waiting` kehti hai, aur rules har visitor ke liye naye sire se padhe jaate hain.
-
-Teeno pages badlo. Unke texts waise hi rehte hain.
+**Camp site ke teen pages badlo** taaki har page sahi waqt par bane. Abhi queue din bhar `3 people are waiting` kehti hai, aur rules har visitor ke liye dobara padhe jaate hain. Unke texts wahi rahenge.
 
 | Page | Kab banta hai | Iska doosra naam |
 |---|---|---|

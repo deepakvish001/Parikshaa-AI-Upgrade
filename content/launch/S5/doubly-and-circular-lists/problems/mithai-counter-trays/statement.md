@@ -1,12 +1,12 @@
-Gupta ji's mithai shop has a glass counter with room for `c` trays. Every tray has a number `key` and a price tag `value`. Some trays are **regular** (class `1`: barfi, peda) and some are **festival** trays (class `2`: kaju katli, special laddoo boxes). Trays that are not on the counter wait in the back room.
+Build a cache of `c` trays that removes the least recently used one, regular trays before festival ones.
 
-Two things happen all day:
+Each tray has a `key`, a `value` and a class: `1` regular, `2` festival.
 
-- `get key`: a customer asks for tray `key`. If it is on the counter, say its value; if not, say `-1`. Asking for a tray counts as **using** it.
-- `put key value cls`: tray `key` comes to the counter with value `value` and class `cls`. If it is already on the counter, its value and class are replaced, and this counts as using it. If it is new and the counter is **full**, one tray goes to the back room first: the **least recently used regular tray**; only if there is no regular tray on the counter, the least recently used festival tray.
+- `get key`: print its value if on the counter, else `-1`. This counts as **using** it.
+- `put key value cls`: if the tray is on the counter, replace value and class (this is a use). If new and the counter is **full**, first remove the **least recently used regular tray**; only if there is none, the least recently used festival tray.
 
 **Print the answer to every `get`.**
 
-Write two functions, `getTray(key)` and `putTray(key, value, cls)` (in Python and C: `get_tray`, `put_tray`). Each must run in O(1). Use a map from key to node and **two doubly linked lists**, one per class, with the most recently used tray at the front.
+Write `getTray(key)` and `putTray(key, value, cls)` (in Python and C: `get_tray`, `put_tray`), each O(1), with a map from key to node and **two doubly linked lists**, one per class, most recently used in front.
 
-> **Note:** A regular tray is removed first even if a festival tray was used much longer ago. Updating a tray can move it to the other class.
+> **Note:** A regular tray goes first even if a festival tray is much older. An update can move a tray to the other class.

@@ -1,6 +1,4 @@
-Festival ka generator `units` units bijli deta hai. Har stall job ko chalte waqt `size` units chahiye.
-
-**`function runStalls(jobs, units)` likho.** Har job `{ size, run }` hai, aur `run()` use shuru karke promise deta hai. Kharab job `run()` ke andar turant `throw` bhi kar sakti hai.
+**`function runStalls(jobs, units)` likho**, jo async jobs chalaye aur kabhi `units` se zyada bijli units use na kare. Har job `{ size, run }` hai: chalte waqt use `size` units chahiye, aur `run()` use shuru karke promise deta hai. Kharab job `run()` ke andar turant `throw` bhi kar sakti hai.
 
 - Jobs **theek diye gaye order mein** shuru hoti hain. Agli job tabhi shuru hoti hai jab kaafi units khaali hon. Uske peeche wali chhoti job aage nahi kood sakti.
 - Ek saath `units` se zyada units kabhi use mat karo. Job apne units tab chhodti hai jab uska promise settle ho, achha ya bura. Throw karne wali job koi unit nahi leti.

@@ -1,4 +1,4 @@
-Post office har parcel par ek `unsigned` number (32 bits) chhapta hai. Bit 0 sabse neecha maante hue:
+32-bit `unsigned` tracking code banane, todne aur badalne wale **teen functions likho**. Bit 0 sabse neecha maante hue:
 
 | bits | field |
 |---|---|
@@ -9,8 +9,6 @@ Post office har parcel par ek `unsigned` number (32 bits) chhapta hai. Bit 0 sab
 | 25 se 31 | `zone` |
 
 Program mein `Slip` bhi hai, bit fields `type:3`, `express:1`, `insured:1`, `grams:20`, `zone:7` wala struct. Memory mein bit fields ka order compiler tay karta hai, isliye code **shifts aur masks** se banana hai.
-
-**Teen functions likho.**
 
 - `unsigned pack(Slip s)` code banata hai.
 - `Slip unpack(unsigned code)` use wapas todta hai.

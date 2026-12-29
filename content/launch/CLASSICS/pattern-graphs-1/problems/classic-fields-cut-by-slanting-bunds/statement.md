@@ -1,4 +1,4 @@
-Harpreet's farm is a square, drawn on her map as `n × n` equal square plots. Some plots have a raised mud **bund** (a thin wall) that runs straight from one corner of the plot to the opposite corner. Water cannot cross a bund.
+Count the pieces that diagonal walls cut a square into. A farm is a square of `n × n` equal plots. Some plots have a **bund** (a thin mud wall) that runs straight from one corner of the plot to the opposite corner. Water cannot cross a bund.
 
 The map has `n` rows of `n` characters:
 

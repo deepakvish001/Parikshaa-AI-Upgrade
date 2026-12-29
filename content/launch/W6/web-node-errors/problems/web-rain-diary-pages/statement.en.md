@@ -1,4 +1,4 @@
-At the weather post of Kalgaon every day has its own page in the rain diary: a text file in the month's folder. **Finish the program `diary.js`.** It is called in two ways:
+**Finish the program `diary.js`.** It creates and shows pages of a rain diary: a text file for every day, in the month's folder. It is called in two ways:
 
 ```
 node diary.js new july/14.txt "12 mm, fog till noon"

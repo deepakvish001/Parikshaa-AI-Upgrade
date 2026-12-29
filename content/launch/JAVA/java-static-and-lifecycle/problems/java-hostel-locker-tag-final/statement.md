@@ -1,15 +1,12 @@
-Every locker in a hostel gets a tag with the owner's name and a list of item codes. A printed tag **never changes**. When one code has to be corrected, a **new** tag is printed and the old one stays as it was.
+Write the class `LockerTag` with `final` fields. A printed tag **never changes**; correcting a code makes a **new** tag.
 
-**Write the class `LockerTag`** with `final` fields and:
+- `LockerTag(String owner, int[] codes)`.
+- `String owner()`, `int size()` (number of codes), `int code(int i)` (position `i` from `0`).
+- `LockerTag withCode(int i, int value)`: a new tag with the same owner and codes, except position `i` holds `value`.
 
-- `LockerTag(String owner, int[] codes)`;
-- `String owner()`, `int size()` (the number of codes) and `int code(int i)` (the code at position `i`, counting from `0`);
-- `LockerTag withCode(int i, int value)`: returns a new tag with the same owner and codes, except that position `i` holds `value`.
-
-The program around the class is written for you. It reuses its arrays: after making a tag, it may overwrite the same array for the next one. It runs `q` commands, and tags are numbered `1, 2, 3, …` in the order they are made:
-
+The program reuses its arrays: after making a tag it may overwrite the same array. It runs `q` commands; tags are numbered `1, 2, 3, …` as made:
 - `make NAME k c1 … ck` makes a tag with `k` codes;
-- `fix T i v` makes a new tag `withCode(i, v)` from tag `T`;
-- `show T` prints the owner and all codes of tag `T`.
+- `fix T i v` makes `withCode(i, v)` from tag `T`;
+- `show T` prints tag `T`'s owner and codes.
 
-`make` and `fix` print the number of the new tag.
+`make` and `fix` print the new tag's number.

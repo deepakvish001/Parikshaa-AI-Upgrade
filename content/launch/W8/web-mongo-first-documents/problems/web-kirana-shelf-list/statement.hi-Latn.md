@@ -1,6 +1,6 @@
-Sharma aunty kaagaz par dekhna chahti hain ki dukaan me kya-kya hai. Cards collection `products` me hain, har ek me `name`, rupaye me `price`, `stock` aur `onShelf`.
+**`shelf.js` poora karo** taaki `node shelf.js` `products` ke items print kare: `name`, `price` rupaye me, `stock`, `onShelf`.
 
-**`shelf.js` poora karo**, taaki `node shelf.js` har product ki ek line print kare aur phir do ginti wali ek line:
+`node shelf.js` har product ki ek line print kare aur phir do ginti wali ek line:
 
 ```
 Toor dal 1 kg: ₹168

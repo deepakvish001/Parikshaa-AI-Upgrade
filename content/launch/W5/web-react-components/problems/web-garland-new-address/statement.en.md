@@ -1,4 +1,4 @@
-In Phool Ghar's order form you choose where the garlands go. If the place is not in the list, `New address` should open a small panel with a form of its own. **Write `place-field.tsx` and `address-panel.tsx`.** The other files are fixed. Keep the id `place`, the labels and the button texts.
+**Write `place-field.tsx` and `address-panel.tsx`**: in a garland order form, `New address` opens a small panel with a form of its own to add a delivery place. The other files are fixed. Keep the id `place`, the labels and the button texts.
 
 - **Its place.** HTML allows no form inside a form. So the panel stands in `<div id="layer">` of `index.html`, although `PlaceField` is inside the order form.
 - **Opening.** The panel has the role `dialog` and the name `New address`, by `aria-labelledby` or `aria-label`. The field `Address` is empty and has the focus.

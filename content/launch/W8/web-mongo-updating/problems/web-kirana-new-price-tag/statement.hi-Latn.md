@@ -1,6 +1,6 @@
-Sharma aunty packets par naye price tag lagati hain, aur `products` ke cards bhi unke saath badalne chahiye. Card ka `_id` packet par likha code hai, text ki tarah. `server.js` taiyaar hai aur tumhare functions bulata hai.
+**`prices.js` ke do functions likho** jo dukaan ke `products` cards par price aur offer badalte hain. Card ki `_id` packet ka code hai, text me. `server.js` taiyaar hai aur tumhare functions call karta hai.
 
-**`prices.js` ke dono functions likho.** Yahan naya kya hai: collection ka `updateOne(filter, change)` us ek card ko badalta hai jo filter ko mile, aur report lautata hai ki usne kya kiya.
+Yahan naya kya hai: collection ka `updateOne(filter, change)` us ek card ko badalta hai jo filter ko mile, aur report lautata hai ki usne kya kiya.
 
 | Request | Tumhara function |
 |---|---|

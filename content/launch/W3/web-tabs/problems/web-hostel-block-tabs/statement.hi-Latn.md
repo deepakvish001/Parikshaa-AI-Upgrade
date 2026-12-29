@@ -1,24 +1,24 @@
-Hostel ka page teenon blocks ek saath dikhata hai, aur upar ke teen buttons kuch nahi karte. **`index.html` aur `script.js` me inke asli tabs banao.** Diye hue ids, classes aur texts waise hi rakho; `style.css` taiyaar aur pakka hai.
+**Teen hostel block buttons ke asli tabs banao, `index.html` aur `script.js` me.** Diye ids, classes, texts wahi; `style.css` pakka.
 
 **Naam aur roles**
 
-- `.tabs` par `role="tablist"` hai aur uska naam `Hostel blocks` hai (`aria-label`).
-- Har button par `role="tab"` hai, aur `aria-controls` me uske panel ki id: `tab-kaveri` `panel-kaveri` ko control karta hai, aur aise hi aage.
-- Har panel par `role="tabpanel"` hai, aur wo apna naam `aria-labelledby` se apne tab se leta hai.
+- `.tabs` `role="tablist"`, naam `Hostel blocks` (`aria-label`).
+- Har button `role="tab"`, aur `aria-controls` me panel id: `tab-kaveri` `panel-kaveri` ko, aage aise hi.
+- Har panel `role="tabpanel"`, naam `aria-labelledby` se apne tab se.
 
 **Ek khula block**
 
-- Page khulte hi `Kaveri` khula hai. Sirf khule tab ka panel dikhta hai.
-- Khule tab par `aria-selected="true"` hai aur baaki do par `aria-selected="false"`.
-- Kisi tab par click use kholta hai.
+- Shuru me `Kaveri`. Sirf khule tab ka panel.
+- Khule tab par `aria-selected="true"`, baaki do `aria-selected="false"`.
+- Tab click se khulta hai.
 
-**Keys, jab focus kisi tab par ho**
+**Tab par focus ho to**
 
-| Key | Kise kholti aur focus karti hai |
+| Key | Kholo aur focus |
 |---|---|
-| `ArrowRight` | agla tab; aakhri ke baad pehla |
-| `ArrowLeft` | pichhla tab; pehle se pehle aakhri |
-| `Home` | pehla tab |
-| `End` | aakhri tab |
+| `ArrowRight` | agla; aakhri ke baad pehla |
+| `ArrowLeft` | pichhla; pehle se pehle aakhri |
+| `Home` | pehla |
+| `End` | aakhri |
 
-- `Tab` key tabs par sirf ek baar jaati hai: wo khule tab par pahunchti hai, aur wahan se khule panel ke link par. Isliye khule tab par `tabindex="0"` hai ya kuch nahi, aur baaki do par `tabindex="-1"`.
+- `Tab` key tabs par ek hi baar rukti hai: khule tab, phir khule panel ka link. To khule tab par `tabindex="0"` ya kuch nahi, baaki `tabindex="-1"`.

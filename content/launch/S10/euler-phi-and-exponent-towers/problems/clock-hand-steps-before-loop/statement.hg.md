@@ -1,7 +1,9 @@
-Ek ghadisaaz `m` ghadiyan banata hai, number `a = 0, 1, ..., m - 1`. Har ghadi me `m` marks hain, `0` se `m - 1`. Uski sui mark `1 mod m` se shuru hoti hai. Har tick par ghadi `a` ki sui mark `x` se mark `(x · a) mod m` par kood jaati hai.
+Saari `m` clocks par loop me ghusne se pehle ek baar aane wale marks ka jod nikaalo.
 
-Sui hamesha chalti hai, isliye use kisi loop me ghoomna shuru karna hi padta hai. **Ek-baar wale marks** wo hain jin par sui loop me ghusne se pehle khadi hoti hai aur phir kabhi nahi aati.
+- Clocks `a = 0, 1, ..., m - 1` numbered hain. Har ek par marks `0` se `m - 1`.
+- Sui mark `1 mod m` se shuru hoti hai. Har tick par clock `a` ki mark `x` wali sui `(x · a) mod m` par jaati hai.
+- Wo hamesha chalti hai, to kabhi loop me ghoomne lagti hai. Uske **once-only marks** wo hain jin par wo loop se pehle khadi hoti hai aur phir kabhi nahi aati.
 
-**Saari `m` ghadiyon ke ek-baar wale marks ka kul jod batao.**
+**Saari `m` clocks ke once-only marks ki total ginti batao.**
 
-Function `leadTotal(m)` likho (Python aur C me: `lead_total`) jo ye jod lautaye. Ye input ki har `m` value ke liye ek baar call hota hai.
+Function `leadTotal(m)` likho (Python aur C me: `lead_total`) jo ye total lautaye. Input ki har `m` value ke liye ye ek baar call hota hai.

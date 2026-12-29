@@ -1,8 +1,8 @@
-> **From: Farhan, science teacher, Sharma Classes**
->
+**Fix: remarks are saved without words.** The day is `2026-11-10`.
+
 > Tuesday 10 November, after the evening batch: I choose roll 7, write "Homework not done", tick **Call the parents** and press **Save remark**. The page says "Saved for roll 7", and in the list a new line stands on top with the date and the roll number, and nothing else. No words, no tick. I wrote it again, shorter: a second blank line. The remark for Peter from Monday, when we moved the diary to this server, still has its words. In the office Lata writes the marks on the same page, and they come out right.
 
-**Find out why and repair it.** The day is `2026-11-10` here.
+The day is `2026-11-10` here.
 
 How it should work:
 

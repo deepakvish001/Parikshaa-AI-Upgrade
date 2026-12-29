@@ -1,10 +1,10 @@
-There are `n` village lines, and line `i` has a load `d[i]`. A solar hub starts with a capacity `s`.
+Find the final capacity and the number of lines a hub can connect, starting with capacity `s`.
 
-The hub may connect a line that is not yet connected if the load of the line is **at most the hub's present capacity**. Each connected line brings its own rooftop panels, so after connecting it **the capacity grows by `d[i]`**. The hub connects as many lines as it ever can.
+There are `n` lines, and line `i` has load `d[i]`. The hub may connect a line not yet connected if its load is **at most the hub's present capacity**. After connecting it, **the capacity grows by `d[i]`**. The hub connects as many lines as it ever can.
 
-You get `q` events, in order:
+There are `q` events, in order:
 - `1 i x`: the load of line `i` becomes `x`.
-- `2 s 0`: a trial run starts with capacity `s` and no line connected. **Print the final capacity and the number of lines connected.**
+- `2 s 0`: a trial starts with capacity `s` and no line connected. **Print the final capacity and the number of lines connected.**
 
 A trial changes nothing: the next one starts again with no line connected.
 

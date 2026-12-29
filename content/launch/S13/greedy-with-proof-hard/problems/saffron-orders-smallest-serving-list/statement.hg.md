@@ -1,9 +1,7 @@
-Pampore ki ek kesar ki dukaan me ek packing table aur `n` orders hain, jinke number `1` se `n` tak usi kram me hain jisme wo aaye. Order `i` pack karne me `p_i` minute lagte hain, aur `p_i` ya `1` hai, ya `2`, ya `3`. Order minute `d_i` tak ya usse pehle **khatam** hona chahiye.
+**`n` orders ko pack karne ka lexicographically sabse chhota kram batao jisme har order waqt par khatam ho, ya -1 print karo.** Orders `1` se `n` tak number wale hain. Order `i` me `p_i` minute lagte hain, jahan `p_i` `1`, `2` ya `3` hai, aur use minute `d_i` tak ya pehle **khatam** hona chahiye.
 
-Packing minute 0 par shuru hoti hai. Table ek waqt par ek hi order pack karti hai, aur order ke beech me rukti nahi.
+Packing minute 0 par shuru hoti hai, ek waqt par ek order, order ke beech bina ruke.
 
-Maalik orders ki list usi kram me likhta hai jisme wo pack honge. Sabko waqt par milna chahiye. Aisi saari lists me se use wo chahiye jiska pehla number sabse chhota ho; unme se wo jiska doosra number sabse chhota ho; aur aise hi aage.
+Jin lists me sabko waqt par milta hai, unme se sabse chhote pehle number wali lo; unme se sabse chhote doosre number wali; aur aise hi aage.
 
-**Ye list batao, ya -1 print karo agar saare orders waqt par khatam nahi ho sakte.**
-
-Function `servingList(n, p, d)` likho (Python aur C me: `serving_list`) jo list lautaye, ya khaali list agar aisi list nahi hai.
+`servingList(n, p, d)` likho (Python aur C me: `serving_list`) jo list lautaye, ya khaali list agar aisi list nahi hai.

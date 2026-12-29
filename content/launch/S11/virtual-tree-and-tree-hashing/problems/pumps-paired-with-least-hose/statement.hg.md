@@ -1,7 +1,5 @@
-Ek gaon me `n` field junctions hain jo `n - 1` farm tracks se jude hain, isliye kisi bhi do junctions ke beech theek ek raasta hai. Har track ki ek length hai.
+`n` junctions `n - 1` tracks se judkar ek tree banate hain, aur har track ki ek length hai. Har subah `k` junctions par pump hota hai, aur `k` even hai. Pumps ki jodiyan banao: **har listed pump theek ek jodi me ho**, aur har jodi ko apne do junctions ke beech ke raaste par apna hose milta hai. Ek hi track par do hose hon to dono uski poori length lete hain.
 
-Har subah kuch junctions par pump chalana hota hai. List me pumps ki ginti `k` even hai. Kisan pumps ki jodiyan banate hain: **har listed pump theek ek jodi me hota hai**, aur har jodi ko apna alag hose milta hai jo uske do junctions ke beech ke raaste par bichta hai. Do hose ek hi track par chal sakte hain, aur tab dono us track ki poori length lete hain.
-
-**Har subah ke liye hose ki sabse kam total length batao.** Ek subah ka doosri subah par koi asar nahi.
+**Har subah ke liye hose ki sabse kam total length batao.** Subah ek doosre par asar nahi daalti.
 
 Function `leastHose(n, tracks, queries)` likho (Python aur C me: `least_hose`) jo har subah ke liye ek number lautaye.

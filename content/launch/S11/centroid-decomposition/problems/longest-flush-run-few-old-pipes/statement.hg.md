@@ -1,6 +1,6 @@
-Harpreet ke orchard me `n` drip junctions hain jo `n - 1` pipes se jude hain, isliye kisi bhi do junctions ke beech theek ek raasta hai. Har pipe ki ek length metre me hai aur wo ya to nayi hai ya purani.
+`n` junctions `n - 1` pipes se jude hain, isliye kisi bhi do junctions ke beech theek ek raasta hai. Har pipe ki ek length metre me hai aur wo ya to nayi hai ya purani.
 
-Mitti nikalne ke liye wo ek junction se doosre junction tak ek route par tez pressure se paani bhejta hai. Route koi pipe do baar use nahi karta. Purani pipes aasani se tootti hain, isliye **route me zyada se zyada `k` purani pipes ho sakti hain**.
+Route ek junction se doosre junction tak jaata hai aur koi pipe do baar use nahi karta. Usme **zyada se zyada `k` purani pipes ho sakti hain**.
 
 **Aise route ki sabse badi total length nikalo.** Zero pipes wale route (ek junction) ki length 0 hai.
 

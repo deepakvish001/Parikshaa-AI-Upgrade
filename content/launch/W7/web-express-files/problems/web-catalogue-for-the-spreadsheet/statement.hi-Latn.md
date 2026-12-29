@@ -1,4 +1,4 @@
-Book market apni poori catalogue CSV file me deta hai. Pehla version comma par ladkhadata hai, aur ek bhi bhejne se pehle saari kitabein padh leta hai. **`spreadsheet.js` naye sire se likho:** uska default export `GET /catalogue.csv` ka jawab deta hai.
+**`spreadsheet.js` naye sire se likho:** uska default export `GET /catalogue.csv` par kitaabon ka catalogue CSV me deta hai. Pehla version comma par atakta hai aur ek bhi book bhejne se pehle sab padh leta hai.
 
 Baaki sab read-only hai. `catalogue.js` ka `readBooks()` kitabein ek-ek karke deta hai (`for await`), aur kabhi bhi toot sakta hai.
 
@@ -25,4 +25,4 @@ Dono ke baad server chalta rehta hai. `GET /try` dikhata hai ki caller ne kya de
 
 **Dheeme callers.** Catalogue memory se bhi lambi ho sakti hai. Jab caller lena band kare, to padhna bhi rok do, jab tak wo phir se na le. `GET /slow` aisa hi caller hai: lambi catalogue ke liye `allTaken` `false` hona chahiye.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur jo Node me pehle se hai, wo import kar sakte ho.
+Server `process.env.PORT` par sunta hai. Tum `express` aur jo Node me pehle se hai, wo import kar sakte ho.

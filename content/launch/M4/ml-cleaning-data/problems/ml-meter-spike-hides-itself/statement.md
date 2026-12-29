@@ -1,4 +1,4 @@
-Farida looks after the electricity meters of a housing society in Bhopal. A loose wire sometimes sends one mad reading. She wants to try **two alarms** on the same readings and see which one notices.
+Score the same meter readings with **two outlier alarms** and report where each one rings.
 
 **Alarm A** measures from the mean $\mu$ in units of the standard deviation $\sigma$ (divide by $n$, so `ddof` is 0):
 
@@ -15,4 +15,4 @@ Two special cases:
 - if $\sigma$ is 0, alarm A rings for nobody;
 - if $d$ is 0, alarm B rings for every reading that is **different from** $m$, and for no other.
 
-**Write `two_alarms(readings, limit)`.** `readings` is a 1-D array of whole numbers. Return two arrays of `True` and `False`, both as long as `readings`: first alarm A, then alarm B. Do not change `readings`.
+**Write `two_alarms(readings, limit)`.** `readings` is a 1-D array of whole numbers. **Return two arrays** of `True` and `False`, both as long as `readings`: first alarm A, then alarm B. Do not change `readings`.

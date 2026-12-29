@@ -1,7 +1,9 @@
-Ravi's old phone can keep at most `limit` apps open. The apps stand in order of when Ravi last looked at them.
+Design a list of open apps in order of last use, closing the oldest when there are too many.
 
-- `openApp(app)`: Ravi looks at the app, so it becomes the most recent one. If it was not open and the phone now has more than `limit` open apps, the phone closes the one looked at **longest ago**. Return the number of the closed app, or `-1` if none was closed.
-- `closeApp(app)`: Ravi swipes the app away. Return `1` if it was open, otherwise `0`. The order of the other apps stays.
-- `previousApp()`: return the **second most recent** open app (the one the switch button would show), or `-1` if fewer than two apps are open. It does not change the order.
+At most `limit` apps can be open, ordered by when each was last looked at.
+
+- `openApp(app)`: the app is looked at, so it becomes the most recent one. If it was not open and there are now more than `limit` open apps, close the one looked at **longest ago**. Return the number of the closed app, or `-1` if none was closed.
+- `closeApp(app)`: the app is swiped away. Return `1` if it was open, otherwise `0`. Other apps keep their order.
+- `previousApp()`: return the **second most recent** open app, or `-1` if fewer than two apps are open. The order does not change.
 
 **Write the class `OpenApps`** with the constructor `OpenApps(limit)` and these three methods, each in O(1) average time. In Python and C the names are `open_app`, `close_app` and `previous_app` (C also: `apps_new`).

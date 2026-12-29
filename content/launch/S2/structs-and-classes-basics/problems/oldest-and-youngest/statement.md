@@ -1,6 +1,4 @@
-At a family wedding, the photographer wants one special photo: the **oldest** person of the family in the middle, and the **youngest** person on their lap. He has a list of everyone who came, in the order they arrived: a **name** and an **age** for each person.
-
-You get `n` people. Each person is one record with two fields: a name and an age.
+You get `n` people in the order they arrived. Each person is one record with two fields: a **name** and an **age**.
 
 **Print the name of the oldest person on the first line, and the name of the youngest person on the second line.**
 

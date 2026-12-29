@@ -1,4 +1,4 @@
-The whole village books water from one pump, on one shared tablet. When Kishan opens the pump, the booking form should come. Today the page breaks instead. **Repair `pump-slot.jsx`.** The other files are fixed. Keep the labels, the button **Field details** and the id `cost`.
+**Repair `pump-slot.jsx`.** It is a water pump booking form, and the page breaks when the pump opens. The other files are fixed. Keep the labels, the button **Field details** and the id `cost`.
 
 - While `isOpen` is false, only the text `The pump is closed` is there. When it is true, the form is there.
 - `#cost` says what the chosen hours cost: `To pay: ₹80` for 2 hours.

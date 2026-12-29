@@ -1,7 +1,9 @@
-Ek delivery company apna naya parcel dabba city map par test kar rahi hai. Map me `n` junctions aur `m` one-way lanes hain. Rider lane par sirf `u` se `v` ki taraf ja sakta hai. Kuchh lanes par ramp hai: bike jab bhi aisi lane se guzarti hai, dabba ulta ho jaata hai. Baaki lanes dabbe ko waisa hi chhodti hain.
+Har junction ke liye batao ki wahan se round trip box ko ulta wapas la sakta hai ya nahi.
 
-Test ride kisi junction se seedhe dabbe ke saath shuru hoti hai, lanes par chalti hai, aur usi junction par khatam hoti hai. Wo kisi junction ya lane ko kai baar use kar sakti hai.
+- `n` junctions aur `m` one-way lanes hain; lane par sirf `u` se `v` ja sakte ho.
+- Kuch lanes par ramp hai: har baar us par jaane se box ulta ho jaata hai. Baaki lanes use waisa rakhti hain.
+- Ride junction se seedhe box ke saath shuru hoti hai, lanes follow karti hai aur usi junction par khatam hoti hai. Junctions aur lanes repeat ho sakte hain.
 
-**Har junction ke liye batao ki kya wahan se koi test ride dabbe ko ulta wapas laati hai.**
+**Har junction ke liye batao ki koi ride box ko ulta wapas laati hai ya nahi.**
 
-Function `flipJunctions(n, lanes)` likho (Python aur C me: `flip_junctions`) jo `n` characters ki string lautaye. Character `i` `1` hai agar junction `i` se aisi ride hai, warna `0`.
+Function `flipJunctions(n, lanes)` likho (Python aur C me: `flip_junctions`) jo `n` characters ki string lautaye. Character `i` `1` hai agar junction `i` ki aisi ride hai, warna `0`.

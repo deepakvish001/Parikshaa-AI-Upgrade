@@ -1,5 +1,7 @@
-Ek colony me `n` junctions aur `n - 1` galiyan hain, to kisi bhi do junctions ke beech theek ek hi raasta hai. Dukaan junction `1` par hai. Delivery rider ko `k` junctions par ek ek festival hamper dena hai. Wo dukaan se chalti hai aur kisi bhi order me ja sakti hai. Uski ride **aakhri hamper par khatam** ho jati hai; wo wapas nahi aati.
+**`k` junctions par ek-ek hamper dene ke liye delivery rider ko kam se kam kitna distance chalana padega, batao.**
 
-**Sabse kam distance batao jo use chalana padega.**
+- `n` junctions aur `n - 1` galiyan hain, to kisi bhi do junctions ke beech theek ek raasta hai.
+- Wo dukaan, yaani junction `1`, se chalti hai aur kisi bhi order me ja sakti hai.
+- Ride **aakhri hamper par khatam** hoti hai; wapas nahi aana.
 
-Function `shortestRide(n, parent, length, drops)` likho (Python aur C me: `shortest_ride`) jo distance lautaye.
+`shortestRide(n, parent, length, drops)` likho (Python aur C me: `shortest_ride`) jo distance lautaye.

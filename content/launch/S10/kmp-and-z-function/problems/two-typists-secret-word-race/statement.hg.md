@@ -1,9 +1,11 @@
-Meena aur Raju ek lambi paper strip par type karte hain, jo shuru me khaali hai. Wo baari baari se ek ek letter type karte hain, aur Meena pehle. Meena ke typewriter me sirf string `x` wali letter keys hain. Raju ke paas sirf `y` wali.
+Baari-baari typing wale game ka winner aur ant me strip ki length nikaalo.
 
-Meena ka secret word `a` hai aur Raju ka `b`. Dono ko dono words pata hain. Jaise hi `a` strip par lagataar letters me dikhe, Meena jeet jaati hai. Jaise hi `b` dikhe, Raju jeet jaata hai. Aakhri letter kisne type kiya, isse farak nahi padta. Koi bhi word doosre ka hissa nahi hai.
+Shuru me strip khaali hai. Meena aur Raju baari-baari ek letter type karte hain, Meena pehle. Meena sirf string `x` ke letters type kar sakti hai. Raju sirf `y` ke.
 
-Jo jeet force kar sakta hai, wo kam se kam letters me jeetna chahta hai. Jo haarne wala hai, wo haar ko zyada se zyada taalta hai. Agar koi jeet force nahi kar sakta, to game kabhi khatam nahi hota.
+Meena ka secret word `a` hai aur Raju ka `b`. Dono ko dono words pata hain. Jaise hi strip par lagaatar letters me `a` aaye, Meena jeetti hai. Jaise hi `b` aaye, Raju jeetta hai. Aakhri letter kisne type kiya, farak nahi padta. Koi word doosre ka hissa nahi hai.
 
-**Dono best khelein to winner batao, aur ant me strip par kul kitne letters hain.**
+Jo player jeet pakki kar sakta hai wo kam se kam letters me karna chahta hai. Haarne wala use jitna ho sake taalta hai. Koi jeet pakki na kar sake to game kabhi khatam nahi hota.
+
+**Dono ke best khelne par winner aur strip par kul letters lautao.**
 
 Function `raceWinner(a, b, x, y)` likho (Python aur C me: `race_winner`) jo `Meena L`, `Raju L` ya `Draw` lautaye.

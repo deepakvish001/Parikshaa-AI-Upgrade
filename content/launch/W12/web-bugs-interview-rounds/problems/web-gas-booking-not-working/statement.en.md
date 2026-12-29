@@ -1,8 +1,7 @@
-Dinesh Agrawal owns Annapurna Gas in Hoshangabad. At 7:10 this morning he sent you one message, then switched his phone off for his daughter's wedding:
+**Find why some homes cannot book gas, and repair it; other answers stay.** At 7:10 the owner sent this and switched off:
 
 > "Booking not working pls fix"
-
-You try it yourself: your booking goes through. All else you have is `desk-log.txt`, yesterday's log of the app with the calls that Rekha wrote down.
+You try it yourself: your booking goes through. All else you have is `desk-log.txt`, yesterday's log of the app with the calls that were written down.
 
 ## How the app should work
 
@@ -13,5 +12,3 @@ You try it yourself: your booking goes through. All else you have is `desk-log.t
 - Of a phone, only the last ten digits count. Spaces and other signs do not matter in either. One of them missing: `400`.
 
 The `.json` files, the log and the page's CSS are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

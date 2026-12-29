@@ -1,4 +1,4 @@
-The book market hands out its whole catalogue as a CSV file. The first version trips over a comma and reads all books before it sends one. **Write `spreadsheet.js` anew:** its default export answers `GET /catalogue.csv`.
+**Write `spreadsheet.js` anew:** its default export answers `GET /catalogue.csv` with a book catalogue as CSV. The first version trips over a comma and reads all books before it sends one.
 
 All else is read-only. `readBooks()` in `catalogue.js` gives the books one by one (`for await`), and may break at any moment.
 

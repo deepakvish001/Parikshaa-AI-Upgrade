@@ -1,6 +1,6 @@
-Kavya ek school hostel me rehti hai jahan `m` study rooms hain. Uske exams `n` shaam tak chalte hain, aur use pata hai ki har shaam har room me kitna shor hoga: `noise[i][j]` shaam `i` par room `j` ka shor hai.
+`n` shaamon me se har ek ke liye ek room chuno taaki total shor sabse kam ho. `m` study rooms hain, aur `noise[i][j]` shaam `i` par room `j` ka shor hai.
 
-Har shaam wo theek ek room chunti hai. Warden ka ek niyam hai: **wo lagataar do shaam ek hi room use nahi kar sakti.** Beech me gap ho to us room me wapas aa sakti hai.
+Har shaam theek ek room chunna hai. Ek niyam hai: **lagataar do shaam ek hi room use nahi kar sakte.** Beech me gap ho to us room me wapas aa sakte ho.
 
 **Saari `n` shaamon ka sabse chhota total shor batao.**
 

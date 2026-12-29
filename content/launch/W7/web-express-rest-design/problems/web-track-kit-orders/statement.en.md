@@ -1,4 +1,4 @@
-Schools in Lahaul and Spiti order shoes and bibs for the meet over a poor line. When no answer comes, the phone sends the order again, and it is packed twice. So an order now carries the header `Idempotency-Key`, a text that stays the same in every retry. **Finish `POST /orders` in `server.js`.** `orders.js` cannot be changed. The server listens on `process.env.PORT`.
+**Finish `POST /orders` in `server.js`** so that an order sent again over a poor line is not packed twice. Each order carries the header `Idempotency-Key`, a text that stays the same in every retry. `orders.js` cannot be changed. The server listens on `process.env.PORT`.
 
 The header `X-School` is always there. `GET /orders`, the school's orders, is ready.
 

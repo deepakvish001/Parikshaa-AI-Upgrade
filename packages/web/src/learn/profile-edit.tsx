@@ -220,7 +220,9 @@ function Rows({ what, p, onClose }: { readonly what: keyof typeof KINDS; readonl
 }
 
 const SHOWN: Readonly<Record<ProfileSectionId, string>> = {
+  proof: "What you have proved",
   consistency: "Consistency",
+  contests: "Contests and rating",
   badges: "Badges",
   projects: "Projects",
   progress: "Problems solved",
@@ -241,18 +243,22 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
   const [username, setUsername] = useState((p.open.username ?? "").replace(/_/g, "-"));
   const [adult, setAdult] = useState(p.open.on);
   const [hidden, setHidden] = useState<readonly ProfileSectionId[]>(p.body.keptBack);
+  const [listed, setListed] = useState(p.body.listed ?? false);
+  // The site gives each open profile a page of its own: the words below name what only it shows, so agreeing to them is the second notice.
+  const own = p.sections.includes("contests") || p.sections.includes("proof");
+  const waits = p.open.changesFrom ?? null;
   const api = new SpaceApi(client);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["practice", site, "space"] });
   const open = useMutation({
     mutationFn: async () => {
       // What is kept back is saved first, so nothing shows that was not meant to.
-      await api.saveProfile({ ...p.body, keptBack: hidden });
-      return api.setOpen({ on: true, username, adult: true });
+      await api.saveProfile({ ...p.body, keptBack: hidden, ...(own ? { listed } : {}) });
+      return api.setOpen({ on: true, username, adult: true, ...(own ? { notice: 2 } : {}) });
     },
     onSuccess: (state) => {
       void refresh();
       onClose();
-      notify({ tone: "ok", text: `Your profile is open at ${window.location.origin}${href(`profile/${state.username ?? ""}`)}` });
+      notify({ tone: "ok", text: `Your profile is open at ${window.location.origin}${state.page ?? href(`profile/${state.username ?? ""}`)}` });
     },
   });
   const close = useMutation({
@@ -275,14 +281,16 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
         }}
       >
         <h2 className="ln-h3">Share your profile</h2>
-        <p>Anyone with the address will see your name, the line and words about you, and the parts ticked here. Never your email. You can close it whenever you like.</p>
+        <p>Anyone with the address will see your name, the line and words about you, and the parts ticked here. Never your email{own ? ", phone or college ID. Your contests, rating and Pramaan Score are among them, and each has a card anyone can save" : ""}. You can close it whenever you like.</p>
         {p.open.allowed ? null : <p className="lds-note">This site is not opening profiles now. You can still close yours.</p>}
         <label className="ln-field">
           <span>Username, for the address</span>
-          <input className="ln-input" value={username} maxLength={30} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => setUsername(e.target.value)} aria-describedby="lds-user-h" />
+          <input className="ln-input" value={username} maxLength={30} readOnly={waits !== null} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => setUsername(e.target.value)} aria-describedby="lds-user-h" />
         </label>
         <p className="ln-faint lds-hint" id="lds-user-h">
-          3 to 30 small letters, digits and -. It need not be your name.
+          {waits !== null
+            ? `You changed it not long ago. It can change again on ${new Date(waits).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}.`
+            : `3 to 30 small letters, digits and -. It need not be your name.${p.open.username === null ? "" : " It changes once in 30 days, and your older address keeps leading here."}`}
         </p>
         <fieldset className="lds-checks">
           <legend>Others see</legend>
@@ -293,6 +301,12 @@ function Open({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => v
             </label>
           ))}
         </fieldset>
+        {own ? (
+          <label className="lds-tick">
+            <input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} />
+            Let search engines list my page
+          </label>
+        ) : null}
         <label className="lds-tick">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />I am 18 or older
         </label>

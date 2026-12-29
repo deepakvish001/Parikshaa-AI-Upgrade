@@ -1,10 +1,12 @@
-Post office ka counter har line mein ek command likhta hai. Fields `;` se alag hote hain. Field ke shuru aur ant ke spaces nahi gine jaate. Khaali fields bhi fields hain. Teen commands hain:
+**`int parse_command(char *line, struct Command *cmd)` likho.** Ye `;` se alag fields wala ek command parse karta hai. Tum `line` badal sakte ho.
+
+Field ke shuru aur ant ke spaces nahi gine jaate. Khaali fields bhi fields hain. Teen commands hain:
 
 - `POST;name;pin;grams`
 - `HOLD;pin;days`
 - `CANCEL;pin`
 
-**`int parse_command(char *line, struct Command *cmd)` likho.** Tum `line` badal sakte ho. Is order mein check karo aur pehla lagne wala code return karo:
+Is order mein check karo aur pehla lagne wala code return karo:
 
 1. pehla field theek `POST`, `HOLD` ya `CANCEL` nahi hai
 2. us command ke liye fields ki ginti galat hai

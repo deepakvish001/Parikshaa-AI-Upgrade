@@ -1,11 +1,7 @@
-Ira aur Kabir ek hi hostel me rehte hain. Wo mess ki table par ek-doosre ko chhote notes dete hain, aur nahi chahte ki warden unhe padh le. Isliye wo ek seedha code use karte hain: **word ka har letter alphabet me `k` jagah aage chala jaata hai**.
+**Word `s` ke har letter ko alphabet me `k` jagah aage le jao aur naya word print karo.**
 
-`z` ke baad alphabet phir se `a` se shuru hota hai. To `k = 3` par letter `x` ka `a` banta hai, `y` ka `b` aur `z` ka `c`.
+`z` ke baad `a` aata hai: `k = 3` par `x` se `a`, `y` se `b` aur `z` se `c`. Word me sirf lowercase letters hain, aur `k` 10^9 tak ho sakta hai.
 
-Word me sirf lowercase letters hain. Number `k` bahut bada ho sakta hai, 10^9 tak.
+`shiftWord(s, k)` likho. Ise `s` aur `k` milte hain aur ye usi length ka naya word return karta hai. Aas-paas ka program use print karta hai.
 
-**Code wala word print karo.**
-
-Function `shiftWord(s, k)` likho. Ise word `s` aur number `k` milte hain, aur ye usi lambai ka ek naya word lautata hai. Baaki program input padhta hai aur tumhare function ka lautaya word print karta hai.
-
-Jab `k` 0 ho, word nahi badalta. 26 jagah aage jaane par har letter wapas khud par aa jaata hai.
+`k` 0 ho to word nahi badalta. 26 jagah par har letter wapas khud par aata hai.

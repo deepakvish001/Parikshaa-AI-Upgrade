@@ -1,6 +1,4 @@
-Club ka office ek aisi pahaadi par hai jahan phone line nahi hai. Jab koi kisi trek ka page kholta hai, ek jeep page ke sawaal ghaati tak le jaati hai aur jawab wapas laati hai. Jo sawaal ek saath pooche jaate hain wo sab **ek** hi chakkar me jaate hain. Jo sawaal baad me poocha jaata hai use ek aur chakkar chahiye.
-
-Trek ka page chalta hai, par uske liye jeep chaar baar jaati hai. **`app/treks/[slug]/page.tsx` badlo** taaki wo **do baar** jaaye.
+**`app/treks/[slug]/page.tsx` badlo taaki trek ke page ke data ke liye chaar nahi, sirf do chakkar lagein.** Ek jeep page ke sawaal ghaati le jaati hai aur jawab laati hai. Ek saath pooche sawaal **ek** hi chakkar me jaate hain; baad me poocha sawaal ek aur chakkar leta hai.
 
 Chaaro sawaal `lib/valley.ts` me hain, jo taiyaar hai: `trekCalled(slug)`, `leaderOf(leaderId)`, `weatherIn(village)` aur `busTo(village)`.
 

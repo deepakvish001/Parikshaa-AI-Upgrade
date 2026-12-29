@@ -1,4 +1,4 @@
-A railway line has `n` stations. Station `i` is at kilometre `x_i`, and the kilometres strictly increase. A special train must halt at exactly `k` of these stations. The office has not decided which ones, so every set of `k` stations is one possible **timetable**.
+A line has `n` stations. Station `i` is at kilometre `x_i`, and the kilometres strictly increase. A train must halt at exactly `k` of these stations, and every set of `k` stations is one possible **timetable**.
 
 A **leg** is the run between two halts that follow each other in the timetable. If a leg is **longer than** `L` kilometres, the train needs one water refill on it.
 

@@ -1,4 +1,4 @@
-Two judges read the same `n` song lines and give each line one mood, a number from 0 to `k - 1`. They agree on many lines. But if both say "happy" almost all the time, they would agree often even without reading. We want to know how much they agree **beyond luck**.
+Compute how much two judges agree **beyond luck** on the moods of `n` song lines (Cohen's kappa). Each judge gives every line one mood, a number from 0 to `k - 1`.
 
 Let $a_c$ be the number of lines the first judge gave mood $c$, and $b_c$ the number the second judge gave mood $c$.
 

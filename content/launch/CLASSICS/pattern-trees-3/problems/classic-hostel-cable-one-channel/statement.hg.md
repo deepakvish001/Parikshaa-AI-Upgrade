@@ -1,6 +1,6 @@
-Ek hostel me `n` rooms hain. Wo `n - 1` network cables se jude hain, to kisi bhi do rooms ke beech cables ke raaste theek ek hi hai. Har cable ek **channel** par set hai, jo `1` se `40` tak ka number hai.
+Har room pair ke liye batao ki unke raaste ki kitni kam cables badalni padengi taaki sab ek channel par ho jaayein. `n` rooms `n - 1` cables se jude hain, to kisi bhi do rooms ke beech theek ek raasta hai. Har cable `1` se `40` tak ke ek **channel** par hai.
 
-Room `u` aur `v` ke beech video call ke liye, `u` se `v` tak ke raaste ki saari cables **ek hi channel** par honi chahiye. Warden un me se kisi bhi cable ko kisi bhi channel par reset kar sakta hai.
+`u` aur `v` ke beech call ke liye, `u` se `v` tak ke raaste ki saari cables **ek hi channel** par honi chahiye. Un me se kisi bhi cable ko kisi bhi channel par reset kar sakte ho.
 
 **Har pair `u v` ke liye batao ki kam se kam kitni cables reset karni padengi.** Pairs sirf sawaal hain: koi cable sach me nahi badalti, to har pair diye gaye channels se hi shuru hota hai.
 

@@ -1,4 +1,4 @@
-Sharma Kirana Store par ek customer poochta hai, "60 rupaye se kam me kya milega?" Ab tak tumne wo documents dhoondhe jinme field kisi value ke **barabar** hai. Filter tulna bhi kar sakta hai: value ki jagah ek object aata hai jisme ek **operator** hota hai. Jaise `{ stock: { $gt: 5 } }` wo items dhoondhta hai jinka stock 5 se zyada hai.
+**`prices.js` ke teen functions likho** jo dukaan ke items category aur price se dhoondhte hain. Ab tak tumne wo documents dhoondhe jinki field kisi value ke **barabar** thi. Filter compare bhi karta hai: value ki jagah **operator** wala object, jaise `{ stock: { $gt: 5 } }` 5 se zyada stock wale items deta hai.
 
 | Operator | Matlab |
 |---|---|
@@ -7,7 +7,7 @@ Sharma Kirana Store par ek customer poochta hai, "60 rupaye se kam me kya milega
 
 Aise ek object me do operators bhi ho sakte hain; tab dono baatein sach honi chahiye.
 
-**`prices.js` ke teeno functions likho.** `server.js` taiyaar hai aur inhe call karta hai. `price` ek number hai, rupaye me.
+`server.js` taiyaar hai aur inhe call karta hai. `price` ek number hai, rupaye me.
 
 | Address | Function | Kya dhoondhta hai |
 |---|---|---|

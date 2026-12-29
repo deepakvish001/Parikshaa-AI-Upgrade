@@ -1,9 +1,7 @@
-Dr. Nair do powders mix karti hain. Copper powder ka ek scoop `p` gram ka hai, aur zinc powder ka ek scoop `q` gram ka. Ek **mix** me `x` scoops copper aur `y` scoops zinc hote hain, jahan `x` aur `y` whole numbers hain, dono kam se kam `1`.
+**Kitne alag ratios `x : y` ban sakte hain, batao.** Copper ka scoop `p` gram aur zinc ka `q` gram. **Mix** me `x` scoops copper aur `y` zinc, whole numbers, dono kam se kam `1`.
 
-Unka scale zyada se zyada `n` gram utha sakta hai, to mix tabhi possible hai jab `p · x + q · y ≤ n` ho.
+Scale zyada se zyada `n` gram leta hai, to `p · x + q · y ≤ n`.
 
-Mix ka colour sirf ratio `x : y` par depend karta hai. Jaise `2 : 4` aur `1 : 2` same ratio hain, aur same colour dete hain. Ratios `1 : 2` aur `2 : 1` alag hain, chahe `p = q` ho.
+Sirf ratio `x : y` matter karta hai: `2 : 4` aur `1 : 2` same ratio hain. `1 : 2` aur `2 : 1` alag hain, chahe `p = q` ho.
 
-**Batao wo kitne alag ratios `x : y` bana sakti hain.**
-
-Function `countRatios(n, p, q)` likho (Python aur C me: `count_ratios`) jo ye number lautaye.
+`countRatios(n, p, q)` likho (Python aur C me: `count_ratios`) jo ye number lautaye.

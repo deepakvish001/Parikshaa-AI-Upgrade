@@ -1,6 +1,6 @@
 # FDE Problems: forward deployed engineer ka poora course (29 Dec 2026)
 
-Owner (29 Dec 2026): "FDE ke liye pura Sheet ya Questions banao jaisa WEB ML DSA ke liye hi", phir "sab complete start karo parallel chala kar ... aur FDE Problem tab add karke". Tracker row 186.
+Owner (29 Dec 2026): "FDE ke liye pura Sheet ya Questions banao jaisa WEB ML DSA ke liye hi", phir "sab complete start karo parallel chala kar ... aur FDE Problem tab add karke". Tracker row 191.
 
 FDE wo engineer hai jo customer ke saath baithkar uske apne data aur systems par product ya AI chalata hai. **14 stage, 63 chapter, 600 sawaal, sab apne.** Learn me chautha page **FDE Problems** (`/fde`), design DSA, ML aur Web Problems wala hi.
 

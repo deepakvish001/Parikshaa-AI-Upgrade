@@ -1,7 +1,10 @@
-Ek street par `n` ghar hain. Ghar `i` ek unit bijli ke `rate[i]` rupaye deta hai, aur ye rate kabhi nahi badalta. Mahine ki shuruaat me saare meters zero par hain.
+Usage judte hue street ke bijli bills ka hisaab rakho.
 
-`q` messages aate hain:
-- `1 l r x`: ghar `l` se `r` tak har ghar ne `x` aur units kharch kiye.
-- `2 l r`: ghar `l` se `r` tak ka ab tak ka **kul bill rupaye me** kitna hai? Ghar ka bill uske units guna uska apna rate hai.
+- `n` ghar hain; ghar `i` ek unit ka `rate[i]` rupaye deta hai, aur rate kabhi nahi badalta. Shuru me saare meters zero.
 
-**Type 2 ke har message ka jawab do.** Function `streetBills(n, rate, ops)` likho (Python aur C me: `street_bills`) jo totals kram se lautaye.
+`q` messages hain:
+
+- `1 l r x`: `l` se `r` tak har ghar ne `x` units aur use kiye.
+- `2 l r`: ab tak `l` se `r` gharon ka **rupaye me total bill** kya hai? Ghar ka bill uske units guna uska rate.
+
+**Har type 2 message ka jawab do.** Function `streetBills(n, rate, ops)` likho (Python aur C me: `street_bills`) jo totals kram me lautaye.

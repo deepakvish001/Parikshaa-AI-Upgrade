@@ -1,8 +1,8 @@
-Music class me Ishan ek dhun `n` notes me likhta hai. Har note ek capital letter hai jo batata hai ki wo kitni der chalta hai, short beats me:
+Ek dhun me `n` notes hain. Har note ek capital letter hai jo short beats me uski lambai batata hai:
 
-- `L` (long) `8` short beats chalta hai
-- `H` (half) `4` short beats chalta hai
-- `Q` (quick) `2` short beats chalta hai
-- `T` (tiny) `1` short beat chalta hai
+- `L` (long) `8`
+- `H` (half) `4`
+- `Q` (quick) `2`
+- `T` (tiny) `1`
 
-**Poori dhun ki lambaai short beats me print karo.**
+**Dhun ki total lambai short beats me print karo.**

@@ -1,7 +1,10 @@
-Ek parcel par theek `s` rupaye ka postage chahiye. Post office ki drawer me `n` kism ke stamps hain. Kism `i` ki keemat `value[i]` rupaye hai, aur us kism ke sirf `stock[i]` stamps bache hain.
+Drawer ke stamps se theek `s` rupaye banane ke tareeke gino, modulo `1000000007`.
 
-Clerk tay karta hai ki har kism ke kitne stamps lagane hain, `0` se stock tak. Parcel par order matter nahi karta: do tareeke tabhi alag hain jab **kisi kism ka istemaal alag ginti me hua ho**. Do kismein alag hi maani jaati hain chahe keemat same ho.
+- `n` kismein hain. Kism `i` ki keemat `value[i]` rupaye hai, aur uske sirf `stock[i]` stamps bache hain.
+- Har kism ke `0` se stock tak stamps chuno.
+- Order matter nahi karta: do tareeke tabhi alag hain jab **kisi kism ka istemaal alag ginti me ho**.
+- Same keemat ki do kismein bhi alag hain.
 
-**Theek `s` banane ke tareeke gino, modulo `1000000007`.**
+**Tareekon ki ginti modulo `1000000007` lautao.**
 
 Function `countPostage(s, value, stock)` likho (Python aur C me: `count_postage`) jo count lautaye.

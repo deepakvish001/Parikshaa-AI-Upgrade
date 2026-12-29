@@ -1,4 +1,4 @@
-Sellers listing ke saath kitab ke cover ka scan bhejte hain. Pehla `covers.js` file ke baare me phone ki har baat maan leta hai. **`covers.js` naye sire se likho.** `settings.js` (`LIMIT` bytes me, aur `folder`) aur `server.js` diye hue aur read-only hain; `GET /folder` batata hai ki disk par kya pada hai.
+**`covers.js` naye sire se likho**: wo kitaab ke cover ka scan upload leta hai aur phone ki baat par nahi, file ke bytes par bharosa karta hai. `settings.js` (`LIMIT` bytes me, aur `folder`) aur `server.js` diye hue aur read-only hain; `GET /folder` batata hai ki disk par kya pada hai.
 
 **`POST /covers`**, body khud file hai:
 
@@ -16,10 +16,10 @@ Sellers listing ke saath kitab ke cover ka scan bhejte hain. Pehla `covers.js` f
 {"name": "…", "type": "image/gif", "bytes": 24}
 ```
 
-- `name` aapka server banata hai, har baar naya, restart ke baad bhi. Phone ke `Content-Type` aur `X-File-Name` ka koi matlab nahi.
+- `name` tumhara server banata hai, har baar naya, restart ke baad bhi. Phone ke `Content-Type` aur `X-File-Name` ka koi matlab nahi.
 - Theek `LIMIT` bytes chalte hain. Limit tab bhi lagti hai jab length batayi hi nahi jaati (`Transfer-Encoding: chunked`).
 - Har cover `folder` me ek file hai. Mana ki hui body wahan kuch nahi chhodti.
 
 **`GET /covers/:name`** wahi bytes deta hai, aur upload par mila type `Content-Type` me. Koi aur naam: `404` aur `{"error": "No such cover"}`.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur Node ki apni cheezein import kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` aur Node ki apni cheezein import kar sakte ho.

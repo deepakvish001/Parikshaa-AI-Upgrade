@@ -1,8 +1,11 @@
-A radio array has `n` dishes joined as a tree. Dish `1` is the root, and every other dish `i` has one cable to dish `parent[i]`.
+`n` dishes form a tree. Dish `1` is the root, and every other dish `i` has one cable to dish `parent[i]`.
 
-Each cable has an effect `w`: a signal that passes through it has its strength changed by `w` (negative is a loss, positive is a boost). The receivers cannot hold more than `C`: **if the strength becomes larger than `C`, it is cut to `C` at once**. **If the strength becomes less than `0`, the signal is lost** and cannot come back. Strength exactly `0` still travels.
+Each cable has an effect `w`: a signal passing through it has its strength changed by `w` (negative is loss, positive is boost).
 
-You must handle `q` requests, in order:
+- **If the strength becomes larger than `C`, it is cut to `C` at once.**
+- **If it becomes less than `0`, the signal is lost** and cannot come back. Exactly `0` still travels.
+
+Handle `q` requests in order:
 
 - `1 i w`: the cable above dish `i` now has effect `w`;
 - `2 u v s`: a signal of strength `s` leaves dish `u` and follows the tree path to dish `v`.

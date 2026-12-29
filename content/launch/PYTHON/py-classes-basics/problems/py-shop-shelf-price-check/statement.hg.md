@@ -1,4 +1,4 @@
-Ek shop mein `k` shelves hain, number 1 se. Har shelf par ek tarah ka item hai, uska price aur stock count.
+Aisi shelf class likho jiske attributes galat values mana karein.
 
 **Class `Shelf` likho**, in members ke saath:
 
@@ -7,11 +7,11 @@ Ek shop mein `k` shelves hain, number 1 se. Har shelf par ek tarah ka item hai, 
 - `stock` ko attribute ki tarah padha aur likha ja sakta hai. Sirf `0` se `500` allowed hai.
 - `value` hai `price * stock`. Ise padh sakte hain par **kabhi likh nahi sakte**.
 
-Galat price ya stock par `ValueError` raise hona chahiye, constructor mein bhi. Mana ki gayi write ke baad purana number waisa hi rehta hai. `value` likhne par `AttributeError` aana chahiye.
+Galat price ya stock par `ValueError` raise hona chahiye, constructor me bhi. Mana ki gayi write ke baad purana number waisa hi rehta hai. `value` likhne par `AttributeError` aana chahiye.
 
-Class ke aas paas ka program likha hua hai. Wo `q` commands chalata hai:
+Program `k` shelf places rakhta hai, number 1 se, aur `q` commands chalata hai:
 
-- `new i p s`: place `i` par nayi shelf banao. `ok` print hota hai, ya `bad` agar shelf nahi ban saki (tab place `i` par pehle wali cheez rehti hai).
+- `new i p s`: place `i` par nayi shelf banao. `ok` print hota hai, ya `bad` agar nahi ban saki (tab place `i` par pehle wali cheez rehti hai).
 - `price i x` aur `stock i x`: number likho. `ok` ya `bad` print hota hai.
 - `sell i x`: `shelf.stock -= x` chalta hai. `ok` ya `bad` print hota hai.
 - `value i x`: `shelf.value = x` try hota hai. `read only` print hota hai, ya `changed` agar write maan li gayi.

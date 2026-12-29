@@ -1,20 +1,20 @@
-**Interviewer:** "Ek mill mein kai tarah ki dal mil jaati hai, aur ek chhote network ko seeds phir se chhaantne hain. Diye gaye shuru ke weights se use train karo. Slopes khud nikaalo; koi library nahi jo ye tumhare liye kar de."
+Ek hidden layer wale classifier ko gradient descent se train karo, gradients khud nikaalkar (koi autograd library nahi).
 
-$X$ mein `n` seeds hain, har ek ke `d` naap, aur `y` mein har seed ki kism hai, 0 se `c - 1` tak. Network mein ek hidden layer hai jisme `h` numbers hain:
+**`train_sorter(x, y, w1, b1, w2, b2, rate, lam, steps)` likho.** `x` mein `n` seeds, har ek ke `d` measurements; `y` unki kism, 0 se `c - 1`. `h` hidden numbers hain.
 
 $$H = \tanh(X W_1 + b_1), \quad S = H W_2 + b_2, \quad P_{ij} = \frac{\exp(S_{ij})}{\sum_{k} \exp(S_{ik})}$$
 
-$b_1$ aur $b_2$ har row mein jodte hain. Loss, natural log ke saath, ye hai
+$b_1$, $b_2$ har row mein judte hain. Natural log ke saath:
 
 $$J = -\frac{1}{n} \sum_{i=1}^{n} \log P_{i, y_i} + \frac{\lambda}{2} \left( \|W_1\|^2 + \|W_2\|^2 \right)$$
 
-Yahan $\|W\|^2$ matlab $W$ ke saare numbers ke squares ka sum. Dono rows $b_1$ aur $b_2$ penalty mein nahi hain.
+$\|W\|^2$, $W$ ke saare numbers ke squares ka jod hai; $b_1$, $b_2$ par penalty nahi.
 
-Ek **step** saare `n` seeds use karta hai. Wo abhi ke weights par chaaron arrays ke liye $J$ ke slopes nikaalta hai, aur phir chaaron ko ek saath hilata hai: har array mein se `rate` guna uske slopes ghata do.
+Ek **step** saare `n` seeds use karta hai: abhi ke weights par chaaron arrays ke liye $J$ ke gradients nikaalo, phir chaaron ek saath update: array minus `rate` guna uska gradient.
 
-**`train_sorter(x, y, w1, b1, w2, b2, rate, lam, steps)` likho.** Do cheezein return karo:
+**Do cheezein return karo:**
 
-1. `steps + 1` losses $J$ ka array: pehle step se pehle, step 1 ke baad, aur aise hi aakhri step ke baad tak;
-2. aakhri step ke baad `n` seeds mein se kitna hissa sahi chhaanta gaya. Network wo kism chunta hai jiska score $S$ mein sabse bada hai. Jo scores sabse bade se zyada se zyada $10^{-7}$ neeche hain wo uske barabar maane jaate hain, aur barabar walon mein sabse chhoti kism chuni jaati hai.
+1. `steps + 1` losses ka array: pehle step se pehle, step 1 ke baad, aur aage;
+2. aakhri step ke baad sahi chhaante seeds ka share. $S$ mein sabse bade score wali kism lo; sabse bade se $10^{-7}$ tak neeche wale scores barabar, aur sabse chhoti kism chuno.
 
-Inputs ko mat badalna. "Mere kuch shuru ke weights bade hain. Mujhe `nan` ya `inf` nahi dekhna."
+Kuch shuruaati weights bade hain: `nan` ya `inf` nahi aana chahiye. Inputs ko mat badalna.

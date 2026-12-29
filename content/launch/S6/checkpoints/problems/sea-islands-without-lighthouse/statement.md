@@ -1,5 +1,7 @@
-A sea chart is a grid of `R` rows and `C` columns. A `.` is water, a `#` is land, and an `L` is land with a lighthouse on it. Two land squares belong to the same island if you can go from one to the other through land, moving only up, down, left or right. Squares that touch only at a corner are not joined.
+**Find the number of dark islands, and the number of squares of the biggest dark island.**
 
-An island is **dark** if none of its squares has a lighthouse. **Find the number of dark islands, and the number of squares of the biggest dark island.**
+- A sea chart is a grid of `R` rows and `C` columns. `.` is water, `#` is land, and `L` is land with a lighthouse.
+- Two land squares are on the same island if you can go from one to the other through land, moving only up, down, left or right. Touching only at a corner does not join them.
+- An island is **dark** if none of its squares has a lighthouse.
 
-Write the function `darkIslands(grid)` (in Python and C: `dark_islands`) that returns these two numbers.
+Write `darkIslands(grid)` (in Python and C: `dark_islands`) that returns these two numbers.

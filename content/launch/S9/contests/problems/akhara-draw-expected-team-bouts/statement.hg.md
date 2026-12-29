@@ -1,7 +1,10 @@
-District kushti draw me theek `N = 2^n` pehelwan hain, jinki rank `1` se `N` hai. Kushti me chhoti rank number wala pehelwan hamesha jeetta hai.
+Ek knockout me `N = 2^n` wrestlers hain, rank `1` se `N`, aur ek team ke paas rank `l` se `r` tak ke saare wrestlers hain. **Team ke wrestlers jitni bouts ladte hain, sabko jodkar, uski expected ginti batao.**
 
-Draw knockout hai. Pehelwan `N` jagahon par random kram me rakhe jaate hain, har kram barabar chance wala. Jagah 1 jagah 2 se ladti hai, jagah 3 jagah 4 se, aur aage aise hi. Winners usi kram me rehte hain aur phir usi tarah jodiyan banti hain, jab tak ek champion bache. Haarne wala ghar jaata hai.
+- Bout me chhoti rank number wala wrestler hamesha jeetta hai.
+- Wrestlers `N` spots par random order me rakhe jaate hain, har order barabar chance wala. Spot 1 spot 2 se ladta hai, spot 3 spot 4 se, aur aage aise hi.
+- Winners usi order me rehte hain aur phir usi tarah jodiyan banti hain, jab tak ek champion bache. Haarne wala bahar.
+- Team ke hi do wrestlers ki bout do baar gini jaati hai, dono ke liye ek ek.
 
-Ek akhade ke paas rank `l` se `r` tak ke saare pehelwan hain. **Uske pehelwan jitni kushtiyan ladte hain, sabko jodkar, uski expected ginti batao.** Akhade ke hi do pehelwano ki kushti do baar gini jaati hai, dono ke liye ek ek. Jawab fraction `P/Q` hai; `P · Q^(-1)` modulo `998244353` do.
+Jawab fraction `P/Q` hai; `P · Q^(-1)` modulo `998244353` do.
 
-Tumhe `q` aisi jodiyan milti hain. Function `expectedBouts(n, q, l, r)` likho (Python aur C me: `expected_bouts`) jo `q` jawab lautaye. C me unhe `out` me likho.
+Tumhe `q` jodiyan `l`, `r` milti hain. Function `expectedBouts(n, q, l, r)` likho (Python aur C me: `expected_bouts`) jo **`q` jawab lautaye**. C me unhe `out` me likho.

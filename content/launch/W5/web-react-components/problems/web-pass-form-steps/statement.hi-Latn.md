@@ -1,4 +1,4 @@
-Railway pass ka page `Tabs` do baar use karta hai: help ke liye aur form ke steps ke liye. Abhi wo sirf ek drawing hai. **`tabs.tsx` me `Tabs` likho.** Baaki files fixed hain; props `tab-types.ts` me hain.
+**`tabs.tsx` me `Tabs` likho.** Railway pass page ise do baar use karta hai: help aur form steps. Baaki files fixed hain; props `tab-types.ts` me.
 
 **Kaunsa tab khula hai**
 
@@ -6,7 +6,7 @@ Railway pass ka page `Tabs` do baar use karta hai: help ke liye aur form ke step
 - `value` ke saath (form), khula tab hamesha wahi hai jo `value` me hai, tab bhi jab page use badle. Click ya key sirf maangti hai, aur page mana kar sakta hai.
 - Dono `onChange` ko us tab ki key ke saath bulate hain jo user maangta hai.
 
-**Page kya batata hai**
+**Roles**
 
 - Row ek `tablist` hai jiska naam `label` se aata hai. Usme `tab` role wale buttons hain. Har panel ek `tabpanel` hai, jiska naam uske tab se aata hai.
 - Khule tab par `aria-selected="true"` aur `tabindex="0"`, baaki par `"false"` aur `"-1"`.
@@ -20,8 +20,8 @@ Railway pass ka page `Tabs` do baar use karta hai: help ke liye aur form ke step
 | `ArrowRight`, `ArrowLeft` | agla tab, pichla tab, gol ghoom kar |
 | `Home`, `End` | pehla, aakhri |
 
-**Focus.** Tab par click ya inme se kisi key ke baad focus us tab par hai jo tab khula hai, mana hone ke baad bhi. Jab page khud `value` badalta hai, focus wahin rehta hai.
+**Focus.** Tab par click ya inme se kisi key ke baad focus us tab par hai jo khula hai, mana hone par bhi. Jab page khud `value` badalta hai, focus wahin rehta hai.
 
-Type error ke saath Submit pass nahi hota.
+Type error nahi.
 
 **Example.** Naam khaali hai. `1. Student` par `End` maangta hai `3. Dates`: `#why` kehta hai `Write your name in step 1 first.`, aur step 1 khula rehta hai. `Next step` se `2. Route` khulta hai.

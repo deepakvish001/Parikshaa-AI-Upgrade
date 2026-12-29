@@ -1,4 +1,4 @@
-A hospital ward runs sensor checks. Some errors are only noise and should be muted. All others must reach the nurse.
+Write a context manager that swallows one kind of error, including its subclasses, and counts them.
 
 The errors form a family: `LooseWire` and `LowBattery` are both kinds of `SensorGlitch`. `PatientAlarm` is not.
 
@@ -9,4 +9,4 @@ The errors form a family: `LooseWire` and `LowBattery` are both kinds of `Sensor
 - `m.muted` is the number of errors this object has swallowed so far. One object is used for many blocks, so the number keeps growing.
 - `with` must hand the object itself to `as`.
 
-The program around the class is written. It keeps one `Mute` object for each of the four kinds. Each check picks one of them and runs its readings in order inside a `with` block. The first reading that is not `ok` raises its error, so the rest of that block is skipped.
+The program keeps one `Mute` object for each of the four kinds. Each check picks one of them and runs its readings in order inside a `with` block. The first reading that is not `ok` raises its error, so the rest of that block is skipped.

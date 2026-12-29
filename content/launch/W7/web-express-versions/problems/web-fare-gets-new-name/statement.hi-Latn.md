@@ -1,4 +1,4 @@
-Kochi ki fare API `fare` rupees me bhejti hai. Naya naam `farePaise` hai, paise me. Saari apps ek hi din me nahi badal sakti, isliye kaam do step me hoga. **Dono `server.js` me likho.** Environment me `STEP` `1` ya `2` hota hai; na ho to `1`. Fares `fares.js` rakhta hai, use aap badal nahi sakte.
+**`server.js` me dono steps likho** jo fare API ko rupees wale `fare` se paise wale `farePaise` par le jaayein, kyunki saari apps ek din me nahi badal sakti. Environment me `STEP` `1` ya `2` hai; na ho to `1`. Fares `fares.js` rakhta hai, use badal nahi sakte.
 
 **Step 1: dono naam**
 
@@ -16,4 +16,4 @@ Kochi ki fare API `fare` rupees me bhejti hai. Naya naam `farePaise` hai, paise 
 - Jawab me `fare` nahi hota: `{"route": "12A", "farePaise": 1500}`.
 - Jis `PUT` me `fare` ho use `400` milta hai.
 
-`400` me `{"error": "..."}` hota hai, words aapke apne. Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+`400` me `{"error": "..."}` hota hai, words tumhare apne. Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

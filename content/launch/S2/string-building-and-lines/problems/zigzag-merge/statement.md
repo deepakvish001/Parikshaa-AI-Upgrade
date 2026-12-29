@@ -1,6 +1,6 @@
-At every family wedding, cousin Tanu makes the hashtag. She has her own rule: write the two names one above the other and read the letters in a **zigzag**, top, bottom, top, bottom. For `riya` and `aman` that gives `r a i m y a a n`, so the hashtag is `raimyaan`.
+You get `t` couples, each as two words `a` and `b`. Merge each pair **zigzag**: a letter of `a`, then a letter of `b`, then `a`, then `b`. For `riya` and `aman` that gives `r a i m y a a n`, so `raimyaan`.
 
-When one name is shorter, it runs out first. Then Tanu simply adds **the rest of the longer name** at the end. For `dev` and `kavya`: `d k e a v v`, and then the rest of `kavya`, `ya`, so `dkeavvya`.
+When one word is shorter, add **the rest of the longer word** at the end. For `dev` and `kavya` you get `d k e a v v` and then `ya`, so `dkeavvya`.
 
 You get `t` couples, each as two words `a` and `b`. **For each couple, print the zigzag merge `a[0] b[0] a[1] b[1] ...`, followed by the rest of the longer word.** If both words have the same length, nothing is left after the pairs.
 

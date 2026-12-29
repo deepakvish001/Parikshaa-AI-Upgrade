@@ -1,4 +1,4 @@
-Ek naye district ko `n` railway stations chahiye, `1` se `n` tak numbered, jo theek `n - 1` tracks se aise jude hon ki har station se har station tak ja sakein.
+`n` stations (`1` se `n`) ko theek `n - 1` tracks se aise jodo ki har station se har station tak ja sakein.
 
 **Dead end** wo station hai jiske paas theek ek track ho. **Longest ride** kisi bhi do stations ke beech ke sabse chhote raaste par tracks ki sabse badi ginti hai.
 

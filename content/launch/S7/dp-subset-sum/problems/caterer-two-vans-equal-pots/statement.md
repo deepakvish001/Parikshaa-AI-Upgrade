@@ -1,5 +1,7 @@
-A caterer has to move `n` pots of food to a wedding in two vans. Pot `i` weighs `w[i]` kg. Every pot goes into exactly one van. Both vans have the same small rack, so **the numbers of pots in the two vans may differ by at most 1**.
+Load pots into two vans with nearly equal pot counts so that the weights differ as little as possible.
 
-**Keeping that rule, make the difference between the total weights in the two vans as small as possible, and find that difference.**
+There are `n` pots, and pot `i` weighs `w[i]` kg. Every pot goes into exactly one van. **The numbers of pots in the two vans may differ by at most 1.**
+
+**Keeping that rule, return the smallest possible difference between the total weights in the two vans.**
 
 Write the function `vanGap(n, w)` (in Python and C: `van_gap`) that returns it.

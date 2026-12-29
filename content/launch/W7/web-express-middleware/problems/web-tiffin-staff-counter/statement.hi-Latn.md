@@ -1,6 +1,4 @@
-Annapurna Tiffins ke ek padosi ne apne phone par kitchen ki stock list khol li, aur phir ek order delete kar diya, wo bhi bina kisi password ke. Aaj se kuch addresses sirf staff ke liye hain.
-
-**`server.js` me ye addresses un sab ke liye band karo jinke paas staff key nahi hai.** Routes sahi hain aur waise hi rahenge; `data.js` badla nahi ja sakta.
+**`server.js` me ye address un sab ke liye band karo jinke paas staff key nahi.** Abhi koi bhi kitchen ki stock list khol sakta hai aur order delete kar sakta hai. Routes sahi hain, waise hi rahein; `data.js` badal nahi sakte.
 
 | Address | Kiske liye |
 |---|---|

@@ -1,4 +1,4 @@
-A housing society lets each flat's owner sign up on its small server. Last month someone copied the file `owners.json`, and with it every owner's password. **Change `server.js` so that a password is never kept, never shown and never printed**, while login works as before.
+**Change `server.js` so that a password is never kept, never shown and never printed**, while login works as before. Owners sign up on this server, and someone once copied `owners.json` with every password in it.
 
 `hash.js` is given. `await makeHash(password)` gives a text made from the password, called its **hash**; nobody can turn it back. `await sameAs(password, hash)` says `true` if this is the password it was made from.
 

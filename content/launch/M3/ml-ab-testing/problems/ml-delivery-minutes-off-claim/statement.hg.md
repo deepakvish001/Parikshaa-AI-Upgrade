@@ -1,15 +1,15 @@
-Ek food app vaada karti hai ki delivery mein average `claim` minutes lagte hain. Tum `n` deliveries ka time naapte ho aur unka mean theek `claim` nahi nikalta. Vaada galat hai, ya ye sirf kismat thi?
+Test karo ki naape gaye delivery times ka mean claim se alag hai ya nahi.
 
-Purane anubhav se app ko pata hai ki ek delivery ka time kitna badalta hai: uska standard deviation `sigma` minutes hai. **Maan lo vaada sach hai.** Tab `n` alag deliveries ka mean `claim` ke aas paas failta hai, aur uska standard deviation sirf $\sigma / \sqrt{n}$ hota hai. Isliye pehle gino ki tumhara mean $\bar{x}$ claim se aise kitne kadam door hai:
+App kehta hai delivery average `claim` minute leti hai. Tum `n` deliveries naapte ho, aur ek delivery ka standard deviation `sigma` pata hai. Claim sahi ho to mean $\bar{x}$ `claim` ke aas paas $\sigma / \sqrt{n}$ standard deviation se phaila hota hai. To
 
 $$z = \frac{\bar{x} - \text{claim}}{\sigma / \sqrt{n}}$$
 
-Phir poochho: **agar vaada sach hota, to sirf kismat se mean kitni baar kam se kam itna door aata, kisi bhi taraf?** Yahi chance **p-value** hai. Chhoti p-value kehti hai "kismat aisa kam hi karti hai". $Z$ ko standard normal number maano (bell curve jiska mean 0 aur standard deviation 1 hai):
+**p-value** wo chance hai, claim sahi maan kar, ki mean itna ya zyada door ho, kisi bhi side. $Z$ standard normal (mean 0, sd 1) ho to:
 
 $$p = P(|Z| \ge |z|)$$
 
-Python mein bell ki tail taiyaar milti hai: $a \ge 0$ ke liye `math.erfc(a / math.sqrt(2))` hi $P(|Z| \ge a)$ hai, dono taraf pehle se gini hui.
+$a \ge 0$ ke liye `math.erfc(a / math.sqrt(2))` $P(|Z| \ge a)$ deta hai, dono sides gini hui.
 
-**`off_claim(minutes, claim, sigma)` likho.** `minutes` 1-D float array hai. `z` aur `p` return karo. `z` apna sign rakhta hai: deliveries claim se tez thi to wo negative hai.
+**`off_claim(minutes, claim, sigma)` likho.** `minutes` 1-D float array hai.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`z` aur `p` return karo.** `z` ka sign rehta hai: deliveries claim se tez hon to negative. Aas paas ka program cases padhta hai aur results print karta hai.

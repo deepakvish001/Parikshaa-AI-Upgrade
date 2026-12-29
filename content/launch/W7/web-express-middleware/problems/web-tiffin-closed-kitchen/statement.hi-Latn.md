@@ -1,6 +1,4 @@
-Dopahar do baje Annapurna Tiffins ke cooks tablet par "Close" dabate hain. Button chalta hai, par orders phir bhi aate rehte hain. Aur office ka app jab aisa address maangta hai jo hai hi nahi, to use HTML ka page milta hai jo wo padh nahi sakta.
-
-**`server.js` me dono rules jodo.** Jo routes pehle se hain wo sahi hain. Kitchen aur uske orders `kitchen.js` me hain, use aap badal nahi sakte.
+**`server.js` me do rules jodo:** band kitchen order na le, aur anjaan address ko JSON `404` mile. Abhi "Close" ke baad bhi orders aate hain, aur galat address par app ko HTML milta hai. Jo routes hain wo sahi hain. Kitchen aur uske orders `kitchen.js` me hain, use badal nahi sakte.
 
 **Jab kitchen band ho**
 

@@ -1,8 +1,4 @@
-Meera ki class school fair ke liye ek **word-search board** bana rahi hai. Board ek grid hai jisme `n` rows aur `m` columns hain, aur har cell me ek lowercase letter hai. Board print hone se pehle teacher dekhna chahti hain ki koi letter board ka bahut zyada hissa na ghere.
-
-Grid ki row `r`, `m` letters ki ek string hai. Cell `g[r][c]` row `r` aur column `c` ka letter hai.
-
-**Poore grid me kaunsa letter sabse zyada baar aata hai, aur kitni baar aata hai?**
+Tumhe `n` rows aur `m` columns ka grid milta hai, har cell me ek lowercase letter. Row `r` `m` letters ki string hai, aur `g[r][c]` row `r`, column `c` ka letter hai. **Poore grid me kaunsa letter sabse zyada baar aaya hai, aur kitni baar?**
 
 Do functions likho:
 

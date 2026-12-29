@@ -1,4 +1,4 @@
-Readers nayi kitaabon ki apni wishes library ko bhejte hain, gaon se, ek dheemi line par. **`wishes.js` me `handle(req, res)` likho**. Read-only `server.js` `process.env.PORT` par sunta hai aur use neeche ki do requests ke liye call karta hai; baaki sab requests ka jawab wo khud deta hai.
+**`wishes.js` me `handle(req, res)` likho**: wo library ki nayi kitaabon ki wishes leta aur dikhata hai. Read-only `server.js` `process.env.PORT` par sunta hai, inhi do requests ke liye use call karta hai, baaki ka jawab khud deta hai.
 
 **`GET /wishes`**: `200` aur saari wishes ki list, sabse purani pehle, shuru me `[]`.
 
@@ -10,9 +10,9 @@ Readers nayi kitaabon ki apni wishes library ko bhejte hain, gaon se, ek dheemi 
 | **500 bytes** se lamba | `413` | `{"error": "..."}` |
 | JSON nahi, ya wish nahi | `400` | `{"error": "..."}` |
 
-- Id 1, 2, 3… chalte hain. Wishes ek variable me reh sakti hain. Error ke words aapke apne hain.
-- Wish me `title` aur `author` dono text hote hain, aur khaali nahi. `null`, list ya number JSON to hai, par wish nahi.
-- Poore 500 bytes ab bhi theek hain. Bhejne wale ke liye body ki lambai batana zaroori nahi, aur use `413` sach me milna chahiye.
-- Saare jawab `application/json` hain, aur har ek ke baad server chalta rehta hai.
+- Id 1, 2, 3… chalte hain. Ek variable kaafi hai. Error ke words tumhare.
+- Wish me `title` aur `author` non-empty text hote hain. `null`, list ya number JSON hai, wish nahi.
+- Theek 500 bytes chalte hain. Bhejne wala body ki lambai na bataye tab bhi chale, aur use `413` sach me mile.
+- Saare jawab `application/json` hain; server chalta rehta hai.
 
-**Body kaise aata hai.** `req` ek stream hai: `for await (const piece of req)` uske tukde deta hai, har ek `Buffer`. Is line par (`slow-line.js`, read-only) ek tukde me zyada se zyada 5 bytes hote hain. Hindi ke title poore pahunchne chahiye.
+`req` ek stream hai: `for await (const piece of req)` uske tukde deta hai, har ek `Buffer`. Line dheemi hai (`slow-line.js`, read-only): ek tukde me max 5 bytes. Hindi ke title poore pahunchne chahiye.

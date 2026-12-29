@@ -1,4 +1,4 @@
-Ek model bahut lamba text chhote segments mein padhta hai. Seedha attention sirf abhi wala segment dekhta hai; jo bhi purana hai use fixed size ki memory mein aana hoga. Neeche is problem ke liye likha gaya section padhkar use banao.
+Aisi attention banao jo lamba text segments mein, fixed size ki memory ke saath padhe. Neeche wala method follow karo.
 
 ### Setup
 

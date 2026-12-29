@@ -1,4 +1,4 @@
-Gaon ki mandi mein kai dukaanein ek item ka apna daam ek board par likhti hain. Do dukaanein ek hi item ka same daam maang sakti hain; wo do alag offers hain.
+Price offers ka board banao, jahan kai dukaanein items ke daam likhti hain aur ek item ke do barabar daam do alag offers hain.
 
 **Class `PriceBoard` likho** in functions ke saath:
 

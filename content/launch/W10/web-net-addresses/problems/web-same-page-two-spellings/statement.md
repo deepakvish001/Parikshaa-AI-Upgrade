@@ -1,4 +1,4 @@
-A panchayat office has saved many web links over the years. Different people typed them, so one address often stands in the list in several spellings. The clerk wants to see which entries are really the same address.
+**Write `samePages(addresses)`: for each web address in a list, return the place of the first entry that is the same address in another spelling.**
 
 An address here is `http://` or `https://`, then a host, then maybe a `:` with a port, then maybe a path that starts with `/`, then maybe a query that starts with `?`, then maybe a fragment that starts with `#`. The fragment starts at the first `#`, the query at the first `?` before that. The scheme (`http`, `https`) and the host may have capital letters.
 

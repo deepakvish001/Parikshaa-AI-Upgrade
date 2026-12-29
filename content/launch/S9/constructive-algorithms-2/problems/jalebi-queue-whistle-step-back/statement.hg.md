@@ -1,7 +1,7 @@
-Mele ke jalebi stall par `n` logon ke paas `1` se `n` tak ke token hain, par wo ulti-seedhi line me khade hain. Ek volunteer chahta hai ki token `1` sabse aage ho, phir `2`, aur aise hi aage.
+**Token `1` ko sabse aage, phir `2`, aur aise hi lane ke liye sabse kam whistles batao, aur har whistle ka group do.** Utni hi whistles wala koi bhi sahi plan chalega.
 
-Ek **seeti** (whistle) me wo koi bhi group naam leta hai. Wo sab ek saath line se nikal kar line ke peeche lag jaate hain, **aapas me jo kram tha wahi rakhte hue**. Baaki log aage khisakte hain, wo bhi apna kram rakhte hue.
+- `n` logon ke paas `1` se `n` tak ke token hain aur wo ulte-seedhe kram me khade hain.
+- Ek **whistle** me tum koi bhi group naam lete ho.
+- Wo sab ek saath nikal kar line ke peeche lag jaate hain, **aapas ka kram wahi rakhte hue**. Baaki log aage khisakte hain, wo bhi apna kram rakhte hue.
 
-**Line ko sahi karne ke liye sabse kam seetiyan batao, aur har seeti ka group do.** Utni hi seetiyon wala koi bhi sahi plan chalega.
-
-Function `whistlePlan(n, queue)` likho (Python aur C me: `whistle_plan`). Ye har seeti ke liye length `n` ki ek string lautata hai: character `v` (1 se ginte hue) `1` hai agar token `v` wala nikalta hai, warna `0`.
+Function `whistlePlan(n, queue)` likho (Python aur C me: `whistle_plan`). Ye har whistle ke liye length `n` ki ek string lautata hai: character `v` (1 se ginte hue) `1` hai agar token `v` wala nikalta hai, warna `0`.

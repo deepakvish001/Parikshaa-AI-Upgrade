@@ -1,4 +1,4 @@
-Fort museum ka plan rooms ke andar rooms se bana hai. `plan.tsx` unhe jodta hai, par har room sirf apna naam jaanta hai. **`room.tsx` likho** taaki room ko pata ho ki wo kahan hai. Baaki files fixed hain.
+**`room.tsx` likho** taaki museum plan ke room ko pata ho ki wo kahan hai. `plan.tsx` rooms ke andar rooms rakhta hai, par har room sirf apna naam jaanta hai. Baaki files fixed hain.
 
 Har room par class `room` rehti hai aur ye isi order me dikhta hai:
 

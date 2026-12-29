@@ -1,6 +1,4 @@
-Hostel mess mein kai waiters ek chhote rack par orders rakhte hain, aur kai cooks unhe uthate hain. Rack ek `queue.Queue` hai jisme thode hi orders aate hain.
-
-**`serve_all(waiters, cooks, q, cook)` likho.** `waiters` order lists ki list hai; har order ek integer hai.
+**`serve_all(waiters, cooks, q, cook)` likho.** `waiters` order lists ki list hai (har order ek integer), aur `q` ek `queue.Queue` hai jisme thode hi orders aate hain.
 
 - Har waiter ek thread hai jo apne orders `q` mein ek ek karke daalta hai.
 - `cooks` threads `q` se orders lete hain aur har ek ke liye `cook(order)` call karte hain.

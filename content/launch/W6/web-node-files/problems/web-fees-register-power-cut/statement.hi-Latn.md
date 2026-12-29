@@ -1,4 +1,4 @@
-Meera Nair Sarayu hostel ki har fee ek register me likhti hain, `office/fees.json`. Ek shaam bijli gayi, aur uske saath aadha register bhi. **`register.js` me `addFee(fee)` ko badlo**, taaki aisa ho hi na sake. Bijli ho to kuch nahi badalta:
+**`register.js` me `addFee(fee)` ko badlo**, taaki bijli jaane par fees ka register `office/fees.json` kabhi aadha na bache. Bijli ho to kuch nahi badalta:
 
 ```
 node fees.js c03 1800

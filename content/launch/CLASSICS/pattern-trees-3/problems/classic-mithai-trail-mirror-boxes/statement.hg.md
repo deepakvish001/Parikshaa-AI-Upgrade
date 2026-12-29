@@ -1,8 +1,8 @@
-Ek mithai ki dukaan ne `n` mithai ke dabbe ek tree ki tarah sajaaye hain. Dabba `1` darwaze par hai. Baaki har dabba `i` ek dabbe `up[i]` ke baad rakha gaya hai. Har dabbe par ek label hai, `0` se `9` tak ka ek digit.
+Digits wale tree ke wo root-to-leaf paths gino jinke digits ko palindrome me jamaya ja sake. `n` dabbe hain. Dabba `1` darwaze par hai, aur baaki har dabba `i` ek dabbe `up[i]` ke baad rakha gaya hai. Har dabbe par `0` se `9` tak ka ek digit hai.
 
-Ek **trail** dabba `1` se shuru hoti hai aur darwaze se door ek ek dabba chalti hai, jab tak aisa dabba na aa jaaye jiske baad koi dabba nahi.
+**Trail** dabba `1` se shuru hoti hai aur darwaze se door chalti hai, jab tak aisa dabba na aaye jiske baad koi dabba nahi.
 
-Maalik us trail ko **mirror trail** kehta hai jiske digits ko kisi aise kram me rakha ja sake jo dono taraf se same padha jaaye. Kram kaise bhi badal sakte ho, par har digit use karna hai.
+Trail **mirror trail** hai agar uske digits ko kisi aise kram me rakha ja sake jo dono taraf se same padha jaaye. Kram kaise bhi badal sakte ho, par har digit use karna hai.
 
 **Mirror trails gino.**
 

@@ -1,7 +1,5 @@
-District office ek rainfall chart rakhta hai jisme `r` rows aur `c` columns hain. Har row ek gaon hai aur har column ek din. `g[i][j]` gaon `i` me din `j` ki barish hai, millimetre me.
+**Wo din gino jab har gaon me kuch barish hui.**
 
-Koi din **poore district ke liye geela** tab hai jab **har** gaon me us din kuch barish hui ho, yaani `0` mm se zyada.
+Chart me `r` rows (gaon) aur `c` columns (din) hain. `g[i][j]` gaon `i` me din `j` ki barish millimetre me. Din tab ginta hai jab **har** gaon me `0` mm se zyada ho.
 
-**Aise din gino.**
-
-Function `wetDays(g)` likho (Python aur C me: `wet_days`) jo ye ginti lautaye.
+`wetDays(g)` likho (Python aur C me: `wet_days`) jo ye ginti return kare.

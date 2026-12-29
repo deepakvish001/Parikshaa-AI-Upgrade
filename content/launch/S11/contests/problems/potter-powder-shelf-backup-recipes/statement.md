@@ -1,8 +1,8 @@
-Salim glazes pots. There are `m` kinds of powder, numbered `0` to `m - 1`, and he has `n` recipe cards. Each card needs a certain set of powders. It is written as a number: bit `j` is set if the card needs powder `j`. Two cards may need the same set.
+There are `m` kinds of powder, numbered `0` to `m - 1`, and `n` recipe cards. Each card needs a set of powders, written as a number: bit `j` is set if it needs powder `j`. Two cards may need the same set.
 
-He will keep a **shelf**: a non-empty set of powder kinds. A card is **usable** if every powder it needs is on the shelf.
+A **shelf** is a non-empty set of powder kinds. A card is **usable** if every powder it needs is on the shelf.
 
-A shelf is **safe** if every powder on it is needed by **at least two different usable cards**. Then, if one card gets lost, no powder on the shelf is wasted.
+A shelf is **safe** if every powder on it is needed by **at least two different usable cards**.
 
 **Count the safe shelves.**
 

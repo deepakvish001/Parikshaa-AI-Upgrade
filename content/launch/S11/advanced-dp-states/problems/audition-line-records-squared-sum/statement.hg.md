@@ -1,4 +1,4 @@
-`n` actors audition ke liye ek line me khade hain. Actor `i` ki voice level `a[i]` hai. Director unme se **kuch** ko stage par bulata hai. Bulaye gaye actors line ke kram me ek ek karke gaate hain.
+`n` actors ek line me khade hain, aur actor `i` ki voice level `a[i]` hai. Unme se **kuch** ko stage par bulaya jaata hai. Bulaye gaye actors line ke kram me ek ek karke gaate hain.
 
 Kisi actor ko **applause** tab milta hai jab uski voice pehle gaa chuke har bulaye gaye actor se strictly tez ho. Pehle bulaye gaye actor ko hamesha applause milta hai. Ek audition me applauses ki ginti `r` maano.
 

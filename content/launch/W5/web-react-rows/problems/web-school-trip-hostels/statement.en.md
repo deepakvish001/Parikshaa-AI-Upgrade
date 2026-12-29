@@ -1,4 +1,4 @@
-A school goes on trips, and students hand in their forms one by one. So the list is mixed: two from the same hostel need not stand next to each other. The teacher wants to see each hostel on its own card. **Write the component `HostelLists` in `hostel-lists.jsx`.** The other files are fixed. The buttons choose a trip, and your component gets that trip's list as `students`. Each student has an `id`, a `name`, a `grade` and a `hostel`.
+**Write the component `HostelLists` in `hostel-lists.jsx`**: it shows the students of a school trip grouped by hostel, although the list is mixed. The other files are fixed. The buttons choose a trip, and your component gets that trip's list as `students`. Each student has an `id`, a `name`, a `grade` and a `hostel`.
 
 - Each hostel is **one** `<section>` with the class `hostel`, however mixed the list is. Keep all of them inside the `div` with the class `hostels`.
 - In the section stands an `<h2>` with the hostel's name and how many sleep there: `Alaknanda: 3 students`. For one it is `Mandakini: 1 student`.

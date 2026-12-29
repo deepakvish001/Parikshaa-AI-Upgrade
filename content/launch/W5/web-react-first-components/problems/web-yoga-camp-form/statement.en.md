@@ -1,4 +1,4 @@
-Somebody pasted the form of a yoga camp from an old HTML page into a React component. Now the page is empty: the file does not build. **Repair the component `CampForm` in `camp-form.jsx`.** The other files are fixed. Studio lists the errors with their lines; one open tag may cause several. When none is left, the page shows.
+**Repair the component `CampForm` in `camp-form.jsx`.** An old HTML form was pasted into it, and now the file does not build and the page is empty. The other files are fixed. Studio lists the errors with their lines; one open tag may cause several. When none is left, the page shows.
 
 The HTML in a component is called **JSX**, and three things differ:
 

@@ -1,4 +1,4 @@
-Meera typed a recurrent cell with three gates into her notebook to follow long lecture notes. The program runs, no shape is wrong and no warning appears. But some numbers of the hidden state come out **larger than 1**, and nothing matches a trusted run with the same weights, not even after one word. **Find what is wrong in `read_notes` and repair it.** Two places are broken.
+**Find what is wrong in `read_notes` and repair it.** It is a recurrent cell with three gates. It runs with no shape error and no warning, but some numbers of the hidden state come out **larger than 1**, and nothing matches a trusted run with the same weights, not even after one word. Two places are broken.
 
 This is what the cell must do. For the word $x_t$ and the old hidden state $h_{t-1}$, both rows, first make one long row of `4 * k` numbers:
 

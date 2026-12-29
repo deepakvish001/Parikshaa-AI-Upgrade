@@ -1,7 +1,7 @@
-`n` dancers stand in a line for the Navratri dandiya night. Each one wears a badge with a non-negative integer. A scorer walked along the line and, for every pair of neighbours `i` and `i + 1`, wrote down two numbers: the **sum** `s[i]` of their badges and the bitwise **XOR** `x[i]` of their badges.
+**Count the lines of badge numbers that fit all the notes.** If none fits, the count is 0.
 
-The badges are now lost. A line of badge numbers **fits** the notes when every neighbouring pair gives exactly its written sum and XOR. The scorer may have made a mistake, so there may be no such line.
+There are `n` dancers in a line, each with a non-negative integer badge. For every pair of neighbours `i` and `i + 1`, two numbers were written down: the **sum** `s[i]` of their badges and the bitwise **XOR** `x[i]` of their badges.
 
-**Count the lines of badge numbers that fit all the notes.** Two lines are different if some dancer's number differs. If none fits, the count is 0.
+A line of badge numbers **fits** when every neighbouring pair gives exactly its written sum and XOR. The notes may contain a mistake, so there may be no such line. Two lines are different if some dancer's number differs.
 
 Write the function `countLines(n, s, x)` (in Python and C: `count_lines`) that returns the count.

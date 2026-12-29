@@ -1,6 +1,6 @@
-In the app of Annapurna Tiffins a customer sees an order, orders the same again, and opens the bill. Tushar changed one digit in the address and read the order of a neighbour. He pays for the whole month at once, and still his own bill asks him for 77 rupees.
+**In `server.js`, repair the four order routes** of a tiffin app, so that a customer can open only their own order and bill. Today changing one digit in the address shows a neighbour's order, and a monthly customer's bill is wrong.
 
-**In `server.js`, repair the four routes.** Their last functions, in `desk.js`, are right; they take the order from `res.locals.order`. `desk.js` and `orders.js` cannot be changed.
+Their last functions, in `desk.js`, are right; they take the order from `res.locals.order`. `desk.js` and `orders.js` cannot be changed.
 
 | Request | Status | Answer |
 |---|---|---|

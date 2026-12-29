@@ -1,9 +1,7 @@
-Two cages, `A` and `B`, move up and down in two neighbouring mine shafts. At the start `A` is at level `p` and `B` is at level `q`. There are `n` jobs, and they must be done strictly in the given order, one at a time. For job `i` one cage goes empty from its current level to level `from[i]`, loads coal, and carries it to level `to[i]`. It then waits there until it gets its next job. The other cage does not move meanwhile.
+**Find the smallest total travel of both cages for all `n` jobs.** Cage `A` starts at level `p`, cage `B` at `q`. Jobs are done in the given order, one at a time. For job `i` one cage goes empty from its level to `from[i]`, loads, carries to `to[i]` and waits there. The other does not move.
 
-The motors get hot: **no cage may do more than `limit` jobs in a row**. When the other cage does a job in between, the count starts again.
+**No cage may do more than `limit` jobs in a row.** A job by the other cage restarts the count.
 
-The travel of a cage is the number of levels it passes, empty or loaded: going from level `x` to level `y` is `|x − y|`.
+Going from level `x` to `y` is `|x − y|` travel, empty or loaded.
 
-**Find the smallest total travel of both cages for all jobs.**
-
-Write the function `leastTravel(n, limit, p, q, from, to)` (in Python and C: `least_travel`) that returns this total.
+Write `leastTravel(n, limit, p, q, from, to)` (in Python and C: `least_travel`) that returns this total.

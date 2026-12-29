@@ -1,4 +1,4 @@
-Ek dukaan do dher rakhti hai: price slips (`int`) aur pack kiye boxes, har box `struct Box { char name[52]; int weight; }`. Dono dher ek hi stack code use karte hain.
+Kisi bhi size ke items wala ek stack likho. Wo do dheron ke liye use hota hai: price slips (`int`) aur boxes, har box `struct Box { char name[52]; int weight; }`.
 
 `struct Stack { unsigned char *data; size_t size, len, cap; }` `size` bytes wale items rakhta hai. **Ye paanch functions likho.**
 - `void stackInit(struct Stack *s, size_t size)`: khaali stack.

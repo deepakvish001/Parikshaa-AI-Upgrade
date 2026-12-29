@@ -1,4 +1,4 @@
-At the bus pass counter in Indore a clerk opens a shift each morning and closes it before going home. **Write the three routes in `counter.js`**, a router that `server.js` puts at `/counter`. `shifts.js` keeps the open shifts. You cannot change these two.
+**Write the three routes in `counter.js`**, a router that `server.js` puts at `/counter`, so that a clerk can open and close a shift. `shifts.js` keeps the open shifts. You cannot change these two.
 
 | Request | Answer |
 |---|---|

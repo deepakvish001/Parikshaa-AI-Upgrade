@@ -1,4 +1,4 @@
-Ek ration office ki jagah badal gayi hai. Uske darwaze par notice hai "ab school mein", aur school par bhi ek notice hai. Web servers bhi yahi karte hain: kuch answers kehte hain "wahan poochho", aur browser khud aage badh jaata hai. Tum browser bano.
+**`followAll(table, requests)` likho: browser bano, har request ke redirects follow karo aur wo request return karo jise final answer mila.**
 
 **Addresses** poore hote hain: `http://` ya `https://`, ek host jiske saath shayad port ho, phir `/` se shuru hone wala path. Us path se pehle ka hissa **origin** hai (`https://a.test`, `http://b.test:81`). Do origins tabhi same hain jab ye texts barabar hon. Saare addresses ek hi tay tarike se likhe hain, isliye barabar text matlab barabar address.
 

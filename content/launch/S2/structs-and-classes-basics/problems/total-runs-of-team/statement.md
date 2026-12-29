@@ -1,6 +1,4 @@
-It is Sports Day at Sunrise Public School, and the last event is a long cricket match between two houses: team `A` and team `B`. The scorer, Mr. Bhatt, writes one line for each player: the player's **name**, the **team** letter and the **runs** that player made.
-
-You get `n` players. Each player is one record with three fields: a name, a team and runs.
+Two teams, `A` and `B`, played a cricket match. You get `n` players. Each player is one record with three fields: a **name**, a **team** letter and the **runs** that player made.
 
 **Print the total runs of team A and the total runs of team B. Then print the name of the top scorer of the winning team.**
 

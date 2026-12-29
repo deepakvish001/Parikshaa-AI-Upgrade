@@ -1,4 +1,4 @@
-Kisi ne Bus 14 ke time seedhi lines me chipka diye. Koi nahi bata sakta ki kaunsa time kis stop ka hai. **`index.html` ki in lines ko ek asli `<table>` me badlo.** Styles taiyaar hain.
+**`index.html` ki lines ko ek asli `<table>` banao.** Styles tayyar hain.
 
 | Trip | Hostel Gate | Library | Railway Station |
 |---|---|---|---|
@@ -9,8 +9,8 @@ Kisi ne Bus 14 ke time seedhi lines me chipka diye. Koi nahi bata sakta ki kauns
 
 Niyam:
 
-- Table ka ek `<caption>` hai jisme `Bus 14 timetable` likha hai.
-- Table ki pehli line `<thead>` me hai. Uske chaaron cell header cell `<th>` hain, `scope="col"` ke saath.
-- Baaki chaar lines ek `<tbody>` me hain, upar wale order me. Har line ka pehla cell (`Morning`, `Noon`, `Evening`, `Sunday`) header cell `<th>` hai, `scope="row"` ke saath. Time saade `<td>` cell hain.
-- `Sunday` par **ek** hi cell hai, `No bus`, jo teenon stops ko dhakta hai. Teen cell nahi, aur koi cell khaali nahi.
-- Purani lines hat gayi hain: page har time ek hi baar dikhata hai.
+- Table ka `<caption>` `Bus 14 timetable` hai.
+- Pehli line `<thead>` me hai. Chaaron cells `<th>` hain, `scope="col"` ke saath.
+- Baaki chaar lines ek `<tbody>` me, upar wale order me. Har line ka pehla cell (`Morning`, `Noon`, `Evening`, `Sunday`) `<th>` hai, `scope="row"` ke saath. Times saade `<td>`.
+- `Sunday` par **ek** hi cell `No bus` hai jo teeno stops dhakta hai. Teen cells nahi, aur koi cell khaali nahi.
+- Purani lines hat jaayen: har time page par ek baar.

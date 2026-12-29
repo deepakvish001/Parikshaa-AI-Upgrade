@@ -1,7 +1,10 @@
-Ek binder ke paas ek lambi kitab ke `n` chapters hain, aur chapter `i` me `p[i]` pages hain. Wo kitab ko **volumes** me kaat-ta hai. Har volume padosi chapters ka ek block hai, chapters apne order me rehte hain, aur har chapter exactly ek volume me hai.
+Kitab ko aise volumes me kaatne ke tareeke gino jo kabhi patle na hon, modulo `1000000007`.
 
-Shelf par set achha dikhe, isliye **har volume me usse pehle wale volume se kam pages nahi** hone chahiye. Barabar chalega.
+- `n` chapters hain, chapter `i` me `p[i]` pages.
+- Har volume padosi chapters ka block hai. Order wahi, har chapter theek ek volume me.
+- **Har volume me pichhle se kam pages nahi.** Barabar chalega.
+- Do tareeke alag hain agar koi cut alag jagah ho. Poori kitab ek volume bhi ek tareeka hai.
 
-**Kitab kaatne ke tareeke gino, modulo `1000000007`.** Do tareeke alag hain agar koi cut alag jagah par hai. Poori kitab ko ek volume rakhna bhi ek tareeka hai.
+**Tareekon ki ginti modulo `1000000007` lautao.**
 
 Function `countSplits(p)` likho (Python aur C me: `count_splits`) jo ye ginti lautaye.

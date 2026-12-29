@@ -1,9 +1,9 @@
-A desert fort has a drill ground. Its calendar has the days `1` to `days`. There are `m` companies. Company `i` has a gift worth `w` and a list of drills. A drill `[a, b]` runs from day `a` to day `b`, both days included.
+**Choose a visit from day `L` to day `R` with the largest value of (sum of gifts) − `fee` × (number of days), and return that value.** The days are `1` to `days`, with `1 ≤ L ≤ R ≤ days`.
 
-The governor picks one visit: a run of days from `L` to `R`, with `1 ≤ L ≤ R ≤ days`. He **sees** a drill when all its days are inside the visit, so `L ≤ a` and `b ≤ R`. A company gives its gift when the governor sees **exactly one** of its drills. With no drill seen it gives nothing. With two or more seen the soldiers are tired and it gives nothing either.
+There are `m` companies. Company `i` has a gift worth `w` and a list of drills. A drill `[a, b]` runs from day `a` to `b`, both included. A drill is **seen** when `L ≤ a` and `b ≤ R`.
 
-Each day of the visit costs `fee`. **Find the largest value of (sum of the gifts) − `fee` × (number of days).** The governor may also stay at home, which has the value `0`.
+A company gives its gift only when **exactly one** of its drills is seen. With none, or two or more, it gives nothing. Two drills of one company may overlap or be identical, and still count as two.
 
-Two drills of one company may overlap, and they may even be the same. They still count as two drills.
+Staying at home is allowed and has value `0`.
 
-Write the function `bestVisit(days, fee, companies)` (in Python and C: `best_visit`) that returns this value.
+Write `bestVisit(days, fee, companies)` (in Python and C: `best_visit`) that returns this value.

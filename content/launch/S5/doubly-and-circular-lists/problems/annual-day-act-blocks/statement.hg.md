@@ -1,9 +1,11 @@
-School annual day ke liye Fatima ma'am ke paas `n` acts hain, `1` se `n` tak numbered. Shuru me wo `1, 2, ..., n` ke order me chalte hain. Rehearsals ke dauraan wo running order badalti rehti hain, par hamesha ek hi tareeke se: wo abhi ke order me paas-paas wale acts ka ek **block** chunti hain, act `a` se act `b` tak, aur poore block ko, andar ke usi order me, **act `c` ke theek baad** le jaati hain. Agar `c = 0` hai, to block show ke **sabse aage** jaata hai.
+Saath wale acts ke block ko khiskane wale moves lagao, phir aakhri order print karo.
 
-Tumhe aise `m` moves milte hain. Har ek me abhi ke order me `a` `b` se pehle aata hai (ya `a = b`, ek act ka block), aur `c` block ke andar nahi hai.
+`n` acts, `1` se `n` numbered, shuru me `1, 2, ..., n` order me hain. Move act `a` se act `b` tak ka **block** (abhi ke order me padosi) uthata hai aur andar ka order wahi rakhkar **act `c` ke theek baad** rakhta hai. `c = 0` ho to **sabse aage**.
+
+`m` moves hain. `a`, `b` se pehle hai (ya `a = b`), aur `c` block me nahi.
 
 **Aakhri running order print karo.**
 
-Ek function `moveBlock(a, b, c)` likho (Python aur C me: `move_block`) jo ek move **O(1)** me kare. Order ko acts ki ek **doubly linked list** me rakho (act `k` ke liye arrays `prv[k]` aur `nxt[k]` achhe se chalte hain), dono siron par sentinels ke saath.
+`moveBlock(a, b, c)` likho (Python aur C me: `move_block`) jo ek move **O(1)** me kare. **Doubly linked list** rakho (arrays `prv[k]` aur `nxt[k]`), dono siron par sentinels.
 
-> **Note:** Move sirf un chaar jagahon ke arrows badalta hai jahan block nikala aur wapas rakha jaata hai. Block ke andar ke acts apne arrows rakhte hain, block kitna bhi lamba ho.
+> **Note:** Move sirf un chaar jagah ke arrows badalta hai jahan block kata aur joda jaata hai; andar ke arrows wahi rehte hain.

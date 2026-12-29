@@ -1,6 +1,4 @@
-A board outside the post office shows today's weather. You get the city name `city`, the temperature `temp` and the humidity `hum`.
-
-**Print the board in three lines:**
+**Print a weather board in three lines** from the city name `city`, the temperature `temp` and the humidity `hum`:
 
 ```text
 == <city> ==

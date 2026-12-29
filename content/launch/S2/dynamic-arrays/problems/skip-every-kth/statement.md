@@ -1,6 +1,4 @@
-It is shelf day at the school library. After the holidays, `n` returned books lie in one row on Meena ma'am's desk. Each book has a code.
-
-Some books are worn out, and Meena ma'am has a simple rule. She counts the books from the left, starting at 1. **Every k-th book** (the `k`-th, the `2k`-th, the `3k`-th, ...) goes to the repair room. Every other book goes back to the shelf, in the same order as on the desk.
+You get `n` book codes in a row and a number `k`. **Every k-th book** (the `k`-th, the `2k`-th, the `3k`-th, ...), counting from the left starting at 1, goes to repair. All other books go back to the shelf in the same order.
 
 **Which books go back to the shelf?**
 

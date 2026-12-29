@@ -1,16 +1,12 @@
-The railway is checking an old track before a new train starts running on it. At `n` marker posts along the track, in order, the engineers measure the height of the rail above a fixed reference level, in micrometres: `a[1], a[2], ..., a[n]`. A post below the reference level gets a negative number.
-
-Engineer Farida looks at pairs of posts `i < j` (post `i` comes first). She calls the pair a **drop pair** if the first post is more than `k` higher than the second one:
+You are given `n` heights `a[1], a[2], ..., a[n]`, which can be negative. A pair of posts `i < j` is a **drop pair** if
 
 `a[i] − a[j] > k`
 
-The limit `k` can be negative. For example, with `k = −1` the rule is `a[i] − a[j] ≥ 0`: every pair where the later post is not higher counts, equal heights too.
+**Count the drop pairs** (`0` if there are none). The limit `k` can be negative: with `k = −1` the rule is `a[i] − a[j] ≥ 0`, so equal heights count too.
 
-**Count the drop pairs.** If there are none, print `0`.
+With `n = 2 · 10^5` there are about `2 · 10^10` pairs, too many to check one by one. This is an inversion count with a shift, and merge sort does it:
 
-There are about `2 · 10^10` pairs when `n = 2 · 10^5`, so you cannot check them one by one. This is an inversion count with a shift, and merge sort does it:
+- `sortCount(a, lo, hi, k)` (in Python `sort_count(a, tmp, lo, hi, k)`, in C `sort_count`) sorts `a[lo..hi]` with merge sort and returns the number of drop pairs inside it.
+- `countDropPairs(a, k)` (in Python and C: `count_drop_pairs`) returns `sortCount(a, 0, n − 1, k)`.
 
-- Write `sortCount(a, lo, hi, k)` (in Python `sort_count(a, tmp, lo, hi, k)`, in C `sort_count`). It sorts `a[lo..hi]` with merge sort and returns the number of drop pairs inside `a[lo..hi]`.
-- Write `countDropPairs(a, k)` (in Python and C: `count_drop_pairs`). It returns `sortCount(a, 0, n − 1, k)`.
-
-Watch the sizes: `a[j] + k` can reach `3 · 10^9`, past `2147483647`, and the answer can pass `2 · 10^10`. Use 64-bit numbers (`long long` in C++ and C, `long` in Java).
+`a[j] + k` can reach `3 · 10^9`, past `2147483647`, and the answer can pass `2 · 10^10`: use 64-bit numbers (`long long` in C++ and C, `long` in Java).

@@ -1,7 +1,9 @@
-The wall board of an IT helpdesk shows today's `n` tickets as a row of letters, one per ticket. `U` means urgent and `N` means normal.
+Build the smallest row of `U` and `N` letters with the required counts.
 
-The team lead fixes two numbers. Exactly `u` tickets must be `U` (all others are `N`). A **switch** is a place where two neighbouring letters are different, and the row must have exactly `k` switches.
+- The row has `n` letters, one per ticket. `U` means urgent, `N` normal.
+- Exactly `u` letters must be `U` (the rest `N`).
+- A **switch** is a place where two neighbouring letters differ. The row must have exactly `k` switches.
 
-**Print the smallest row in dictionary order that obeys both rules** (`N` comes before `U`). If no row obeys them, print `-1`.
+**Print the smallest row in dictionary order that obeys both rules** (`N` comes before `U`). If none does, print `-1`.
 
 Write the function `ticketBoard(n, u, k)` (in Python and C: `ticket_board`) that returns the row, or `-1`.

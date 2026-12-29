@@ -1,4 +1,4 @@
-Each plaque in this museum holds its text to three lines. Now a long story is cut, and nobody can read the rest. **Change `plaque.jsx`** so that a cut text can be opened. The other files are fixed. Keep the ids and the classes; the class `held` keeps a text to three lines.
+**Change `plaque.jsx`** so that a cut text can be opened. Each museum plaque holds its text to three lines, and a long story cannot be read. The other files are fixed. Keep the ids and the classes; the class `held` keeps a text to three lines.
 
 - **A button only where it is needed.** If the text does not fit in its three lines, the plaque has a button `Read all`. If all of it is in view, there is no button.
 - **It follows the page.** When the page gets narrower or wider, or someone presses **Large text**, a plaque that no longer fits gets its button, and one that fits now loses it.

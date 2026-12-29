@@ -1,4 +1,6 @@
-Meena works at a library desk. To avoid walking to the big register, she keeps slips on a small board. A slip says on which shelf one book is. The board has room for only `capacity` slips.
+Design a cache of fixed size that removes the least recently used entry when it is full.
+
+A board holds slips, each saying on which shelf one book is. It has room for only `capacity` slips.
 
 - `lookUp(book)`: return the shelf written for this book, or `-1` if the board has no slip for it.
 - `write(book, shelf)`: if the book already has a slip, change its shelf. Otherwise put up a new slip. If the board is full, first throw away the slip that has gone **unused for the longest time**.

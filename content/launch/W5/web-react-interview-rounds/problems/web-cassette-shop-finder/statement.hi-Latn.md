@@ -1,4 +1,4 @@
-Is cassette shop me tum ek word likhte ho aur store room batata hai ki uske paas kaun se songs hain. Abhi har letter poocha jaata hai, aur der se aaye answers list ko bigaad dete hain. **`finder.tsx` poora karo.** Baaki files fixed hain. Uska markup, ids aur classes waise hi rakho.
+**`finder.tsx` poora karo**: tum ek word likhte ho aur store room batata hai ki kaun se songs hain. Abhi har letter poochha jaata hai, aur der se aaye answers list bigaad dete hain. Baaki files fixed hain. Uska markup, ids aur classes waise hi rakho.
 
 **Kab poochna hai**
 

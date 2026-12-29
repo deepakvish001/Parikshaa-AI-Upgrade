@@ -1,4 +1,4 @@
-The plan of a fort museum is made of rooms inside rooms. `plan.tsx` puts them together, but each room knows only its own name. **Write `room.tsx`** so that a room knows where it stands. The other files are fixed.
+**Write `room.tsx`** so that a room of a museum plan knows where it stands. `plan.tsx` puts rooms inside rooms, but each room knows only its own name. The other files are fixed.
 
 Each room keeps the class `room` and draws these, in this order:
 

@@ -1,6 +1,4 @@
-Counter par din bhar do sawaal aate hain: "Redmi Note 13 ke liye kya hai?" aur "wo display kahan hai, blue wala?" Dono search sahi parts dete hain, aur dono iske liye shop ke saare 900 parts dekhte hain.
-
-**`parts.js` dobara likho** taaki search sirf wahi dekhe jo wo deta hai. Baaki files taiyaar hain. Ek part, jaisa har jawab me dikhta hai:
+**`parts.js` dobara likho** taaki spare parts ki search sirf wahi dekhe jo wo deti hai. Abhi dono searches saare 900 parts dekhti hain. Baaki files taiyaar hain. Har jawab me part aisa dikhta hai:
 
 ```json
 {"_id": "P-0002", "name": "Folder display 6.7 inch (green)", "fits": ["Vivo A18", "Oppo Note 13"], "price": 830}

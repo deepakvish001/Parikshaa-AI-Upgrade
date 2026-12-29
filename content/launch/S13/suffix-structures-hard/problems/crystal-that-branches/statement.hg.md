@@ -1,9 +1,7 @@
-Ek laboratory me ek crystal ek seed atom se ugta hai, aur ugte hue usme shaakhayein nikalti hain. Atoms ke number `1` se `n` tak hain. Atom `1` seed hai. Baaki har atom `v` ek purane atom `parent[v]` par ugta hai, aur `parent[v] < v` hai. Ek hi atom par kai atoms ug sakte hain. Atom `v` ka type ek lowercase letter `type[v]` hai.
+**Har atom `v` ke liye uski line ke alag patterns gino.** Atoms `1` se `n` hain; atom `1` seed hai, aur har doosra `v`, `parent[v] < v` par ugta hai. Ek par kai ug sakte hain. Atom `v` ka lowercase letter `type[v]`.
 
-Atom `v` ki **line** seed se `v` tak ke raaste ke types ki string hai, dono sire shaamil hain. Seed ki line me ek hi letter hai.
+`v` ki **line** seed se `v` tak (dono shaamil) ke types ki string hai. **Pattern** usme lagaataar letters wali non-empty string; alag jagah ki barabar strings ek hi pattern.
 
-Kisi line ka **pattern** ek non-empty string hai jo usme lagataar letters ki tarah aati hai. Alag jagahon par barabar strings ek hi pattern hain.
+Ek atom ke do children ka type same ho sakta hai; tab unki lines barabar strings hain.
 
-**Har atom `v` ke liye uski line ke alag patterns gino.** Line ke bahar ke atoms se koi fark nahi padta. Ek hi atom par uge do atoms ka type same ho sakta hai; tab unki lines barabar strings hain.
-
-Function `lineVarieties(n, parent, type)` likho (Python aur C me: `line_varieties`) jo atoms ke kram me `n` counts lautaye.
+`lineVarieties(n, parent, type)` likho (Python aur C me: `line_varieties`) jo kram me `n` counts lautaye.

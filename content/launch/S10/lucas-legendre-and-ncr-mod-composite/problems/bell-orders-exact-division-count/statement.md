@@ -1,7 +1,7 @@
-A temple has many bells. On day `d` of the year count, the priest rings `d` different bells, each once. There are `d!` possible orders, where `d! = 1·2·…·d`.
+Find the largest `k` such that `p^k` divides `N = a! · (a+1)! · … · b!`, where `p` is a prime.
 
-The festival runs from day `a` to day `b`. The register notes one order for every festival day, so the number of different registers is `N = a! · (a+1)! · … · b!`.
+Here `d! = 1·2·…·d` is the number of possible orders of `d` different bells. The festival runs from day `a` to day `b`, so `N` is the number of ways to note one order for each day.
 
-**For a prime `p`, find the largest `k` such that `p^k` divides `N`.**
+**Return `k`.**
 
-Write the function `splitCount(a, b, p)` (in Python and C: `split_count`) that returns `k`.
+Write the function `splitCount(a, b, p)` (in Python and C: `split_count`).

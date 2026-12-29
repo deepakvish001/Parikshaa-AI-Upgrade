@@ -1,7 +1,9 @@
-Ticket number ko do padosi digits ke beech se phaada ja sakta hai, jisse ek **baayan tukda** aur ek **daayan tukda** banta hai. Dono tukdon me kam se kam ek digit hona chahiye. Ticket **tearable** hai agar **kam se kam ek** jagah se phaadne par baayen digits ka sum daayen digits ke sum ke barabar ho.
+`lo` se `hi` tak ke wo numbers gino jinhe barabar digit sum wale left aur right hisse me toda ja sake.
 
-Jaise `11204` tearable hai: `112 | 04` se 4 aur 4 milte hain.
+- Number do padosi digits ke beech se **left piece** aur **right piece** me phata jaata hai, dono me kam se kam ek digit.
+- Wo **tearable** hai agar phaadne ki **kam se kam ek** jagah par dono digit sum barabar hon.
+- `11204` tearable hai: `112 | 04` se 4 aur 4 milta hai.
 
-**`lo` se `hi` tak ke tearable tickets gino.** Jo ticket kai sahi jagahon se phat sakta ho, wo ek hi baar gina jaata hai.
+**`lo` se `hi` tak ke tearable numbers gino.** Kai sahi jagah wala number ek hi baar gina jaata hai.
 
 Function `tearable(lo, hi)` likho jo ye ginti lautaye.

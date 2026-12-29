@@ -1,6 +1,4 @@
-A screen at the door of the hall shows today's camp. Three of its four lines are known at once. The fourth takes a while: somebody has to walk through the hall and count the free beds. Today the whole screen says `Loading…` until that person is back.
-
-Change `app/today/page.tsx`. The texts of the finished page stay as they are.
+**Change `app/today/page.tsx`** so that one slow number does not hold up the whole page. Today the screen of a camp says `Loading…` until the free beds are counted. The texts of the finished page stay as they are.
 
 | Part | Text | Rule |
 |---|---|---|

@@ -1,8 +1,4 @@
-Ramesh runs a chai stall near the ghats in Varanasi. Every evening he writes the day's result: a **profit** is a positive number and a **loss** is a negative number (a rainy day can cost him money).
-
-After `n` days he wants to see his good days: the days whose result is **strictly above the average** of all `n` days.
-
-**Print how many days are above the average, and then their results in the order of the days.**
+You get `n` daily results: a **profit** is positive and a **loss** is negative. **Print how many days are strictly above the average of all `n` days, and then their results in the order of the days.**
 
 Write the function `aboveAverage(v)`. It gets the list `v` of results and returns a **new** list with the values that are strictly above the average, in the same order. The program around it prints the size of your list and the list.
 

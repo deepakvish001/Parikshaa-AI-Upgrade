@@ -1,5 +1,3 @@
-Bank jaanna chahta hai ki account object ke saath kya kya hota hai.
-
 **`watched(account, log)` likho.** Ye `account` ka ek view return karta hai jo account jaisa hi chalta hai, aur view par hone wale har action ke liye array `log` mein ek string push karta hai:
 
 - `name` padhna: `get name`

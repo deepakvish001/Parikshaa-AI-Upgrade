@@ -1,8 +1,6 @@
-At a sangeet night in Jaipur, the DJ has a list of `n` songs. Each song has a code from `1` to `1000000`. The list was made in a hurry, so some songs are in it more than once.
+You get a list of `n` song codes, each from `1` to `1000000`, and some repeat. Songs are played from the first one, in order, without skipping, and playing stops just before the first song that was already played.
 
-Meera's grandmother has one rule: **no song may be played twice tonight.** The DJ plays the list from the very first song, in order, and stops just before the first song that was already played. He cannot skip a song.
-
-**How many songs does the DJ play?**
+**How many songs are played?**
 
 Write the function `longestDistinctPrefix(a)`. It gets the array `a` of song codes and returns the number of songs played. The code that reads the input and prints the answer is already written.
 

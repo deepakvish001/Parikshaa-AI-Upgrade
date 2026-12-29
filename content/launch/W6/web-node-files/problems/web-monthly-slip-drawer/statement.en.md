@@ -1,4 +1,4 @@
-All fee slips of Sarayu hostel land in one drawer. Every evening Meera Nair wants them put away by month. **Write `putAway(folder)` in `tidy.js`.** The read-only `drawer.js` fills the folder `drawer` from `slips.json` on its first run, awaits your function, and prints each file that is there, with its text:
+**Write `putAway(folder)` in `tidy.js`**, which puts fee slips away by month. The read-only `drawer.js` fills the folder `drawer` from `slips.json` on its first run, awaits your function, and prints each file that is there, with its text:
 
 ```
 node drawer.js

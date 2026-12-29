@@ -1,4 +1,4 @@
-Farida at reception has forgotten her password. She types her email, gets a letter with a link, and chooses a new one. The code works on a good day, but it is careless with people's accounts. **Repair `reset.js`**; every other file is given.
+**Repair `reset.js`, which lets a person who forgot the password choose a new one through an emailed link.** It works, but it is careless with accounts. Every other file is given.
 
 | Request | Body | Answer |
 |---|---|---|

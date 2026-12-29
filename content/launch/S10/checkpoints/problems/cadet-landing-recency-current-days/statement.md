@@ -1,7 +1,8 @@
-At the flying academy a cadet may carry a passenger only when her practice is fresh. On day `d` she is **current** if she made at least `k` landings on the days `d - w + 1` to `d`, both ends counted.
+Count the days on which a cadet has made at least `k` landings in the last `w` days.
 
-You get the day of each of her `n` landings. The days come in **any order**, and she may land several times on one day. She makes no other landings, before or after.
+- You get the day of each of the `n` landings, in **any order**. Several may be on one day. There are no other landings.
+- On day `d` the cadet is **current** if at least `k` landings are on days `d - w + 1` to `d`, both ends counted.
 
-**Count the days on which she is current.** Count every such day, also days after her last landing.
+**Count all current days**, including days after the last landing.
 
 Write the function `currentDays(k, w, days)` (in Python and C: `current_days`) that returns this count.

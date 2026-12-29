@@ -1,6 +1,6 @@
-A school gives activity credits for hours spent in a week. The class `Member` is written for you, with the virtual functions `string club() const` and `int credits(int hours) const`.
+Write three public children of `Member`, one per school club, each overriding its two functions.
 
-**Write three public children of `Member`**, each overriding both functions:
+The class `Member` is written, with the virtual functions `string club() const` and `int credits(int hours) const` (credits for hours spent in a week).
 
 | class | `club()` | `credits(hours)` |
 |---|---|---|

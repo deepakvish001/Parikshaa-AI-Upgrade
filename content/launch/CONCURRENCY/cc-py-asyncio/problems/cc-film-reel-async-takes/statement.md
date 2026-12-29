@@ -1,6 +1,4 @@
-On a film set every reel is checked with its own camera. The camera must be switched off when the check ends, even if the director stops it.
-
-**Write two classes.**
+**Write two classes** that read the takes of film reels with `asyncio`.
 
 `Camera(studio, reel)` is used with `async with`. On entry it does `await studio.switch_on(reel)` and gives back the handle that this returns. On exit it does `await studio.switch_off(handle)`. An exception raised inside the block must still reach the code outside.
 

@@ -1,6 +1,4 @@
-Sunrise Cricket Club season ke liye ek cash book rakhta hai. Har entry rupees me ek amount hai: **positive** entry matlab paisa aaya (fees, prize money), aur **negative** entry matlab paisa gaya (naye balls, bus ka kiraya). Koi entry 0 bhi ho sakti hai.
-
-Season ke end me treasurer ek hi sawaal poochhta hai: **saari `n` entries ka total kya hai?**
+Tumhe cash book ki `n` entries rupees me milti hain. **Positive** entry paisa aana hai, **negative** paisa jaana, aur entry 0 bhi ho sakti hai. **Saari `n` entries ka total kya hai? Ise recursion se nikaalo.**
 
 Isse ek recursive function se likho, bina loop ke:
 

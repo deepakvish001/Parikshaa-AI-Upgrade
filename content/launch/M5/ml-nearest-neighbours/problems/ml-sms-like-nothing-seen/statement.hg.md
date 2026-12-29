@@ -1,15 +1,15 @@
-Phone har naye SMS ko 0 se 100 tak importance deta hai, uske paas ke purane messages dekh kar. Message `d` ginti ki ek row hai (digits, links, capital letters wagairah). Is baar kitne purane messages se poochna hai ye tay nahi hai: distance `r` ke andar wala **har** purana message bolta hai.
+Har naye SMS ke liye us se `r` doori ke andar wale **har** purane message ki importance (0 se 100) ka average nikaalo. Message `d` counts ki row hai.
 
-Naye message $q$ ke liye $N(q)$ wo purane messages $x_i$ hain jinki Euclidean distance $r$ ya usse kam hai:
+Naye message $q$ ke liye $N(q)$ wo purane messages $x_i$ hain jinki Euclidean doori zyada se zyada $r$ hai:
 
 $$\sqrt{\sum_{j=1}^{d} (x_{ij} - q_j)^2} \le r$$
 
-Jo message theek $r$ distance par hai wo andar hai. $q$ ka jawab hai ki aise kitne hain, aur unki importance $y_i$ ka mean:
+Theek $r$ doori wala message andar hai. $q$ ka jawab: wo kitne hain, aur unki importance $y_i$ ka mean:
 
 $$\hat y(q) = \frac{1}{|N(q)|} \sum_{i \in N(q)} y_i$$
 
-Agar andar koi nahi hai, to ye message pehle dekhe kisi message jaisa nahi: ginti `0` hai aur mean ki jagah `-1`.
+Koi andar na ho to count `0` aur mean `-1`.
 
-**`ask_within(X, y, Q, r)` likho.** `X` shape `(n, d)` ka integer array hai, purane messages; `y` length `n` ka integer array; `Q` shape `(m, d)` ka integer array, naye messages; aur `r` ek poora number. Length `m` ke do arrays return karo: ginti aur mean. Inputs ko mat badalna.
+**`ask_within(X, y, Q, r)` likho.** `X` `(n, d)` shape mein purane messages ka integer array hai, `y` `n` lambai ka integer array, `Q` `(m, d)` shape mein naye messages, aur `r` poora number. `m` lambai ke **do arrays return karo**: counts aur means. Inputs mat badalna.
 
-Sabse bade test mein naye aur purane message ke 80 million pairs hain. Har pair ka number ek hi samay memory mein mat rakhna.
+Sabse bade test mein naye aur purane message ke 80 million jode hain. Har jode ka number ek saath memory mein mat rakho.

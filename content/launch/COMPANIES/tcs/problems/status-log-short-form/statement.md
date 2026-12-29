@@ -1,4 +1,4 @@
-A machine in a textile unit writes one letter every second. The letter is its state. A small letter is a normal second and a capital letter is a second with a warning. Simran, the shift engineer, wants a shorter log.
+A log is a string of small and capital letters. **Print the shorter log.**
 
 A **run** is a longest block of neighbouring positions with the same letter, where `a` and `A` count as the same letter. Each run is written like this:
 
@@ -8,4 +8,4 @@ A **run** is a longest block of neighbouring positions with the same letter, whe
 
 For example, a run of eleven `b` becomes `9bbb`.
 
-**Print the shorter log.** Write the function `shortLog(log)` (in Python and C: `short_log`) that returns it.
+Write the function `shortLog(log)` (in Python and C: `short_log`) that returns it.

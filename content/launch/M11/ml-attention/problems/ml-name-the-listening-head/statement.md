@@ -1,4 +1,4 @@
-A trained model has several attention heads, and each has its own habit in a discussion: one always hears the word just before, one hears itself, one goes back to the first word. The team wants a program that reads the maps and gives each head a name.
+Give each attention head a name from its attention map, by its habit: hearing the previous word, itself, the first word, or spread out.
 
 `maps` is a float array of shape `(h, n, n)`: `maps[a, i, j]` is how much listener `i` hears word `j` in head `a`. Every row adds up to 1. There is no mask, so a listener may also hear later words.
 

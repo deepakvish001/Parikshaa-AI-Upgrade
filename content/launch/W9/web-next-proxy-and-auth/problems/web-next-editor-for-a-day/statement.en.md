@@ -1,10 +1,8 @@
-At Nadipur Today reporters write and editors publish. Meera is a reporter, but an editor for today. In the evening the office takes the role back, and she is still signed in.
+**Let only editors publish, at the desk and in the API.** Today everyone at `/desk` can publish, and so can anyone who calls the API. Begin in `lib/publishing.ts`; the action, the desk, its list and the API's route are open too.
 
-At the moment everyone at `/desk` can publish, and anyone who calls the API. **Let only editors publish, at the desk and in the API.** Begin in `lib/publishing.ts`; the action, the desk, its list and the API's route are open too.
+What counts is the role a person has **at the moment of publishing**, which `findUser` in `lib/users.ts` knows. A new role counts at once, in both directions, without signing in again.
 
-What counts is the role a person has **at the moment of publishing**. `findUser` in `lib/users.ts` knows it. A new role counts at once, in both directions, without signing in again.
-
-**The desk.** Reporters see the waiting stories without any **Publish** button. When a person presses **Publish** on an old page and is no editor any more:
+**The desk.** Reporters see the waiting stories without any **Publish** button. When a person presses **Publish** on an old page and is no longer an editor:
 
 - nothing is published,
 - `Only editors may publish` appears in an element with `role="alert"`,
