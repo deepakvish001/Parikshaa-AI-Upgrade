@@ -36,7 +36,7 @@ const source = z.enum(["link", "careers", "referral", "manual", "import"]);
 
 const roundState = z.object({ status: roundStatus, score: z.number().nullable().describe("0–100, when known.") });
 /** In a row. */
-const rowState = roundState.extend({ aiScore: z.number().optional().describe("An AI interview's marks by the AI alone: shown as its own, and counted once a person agrees (then they are the score).") });
+const rowState = roundState.extend({ aiScore: z.number().optional().describe("An AI interview's marks by the AI alone: shown as its own, and counted once a person agrees (then they are the score)."), toMark: z.number().int().optional().describe("Of a test: how many written answers wait for a person to mark them. No score until none do.") });
 const screening = z
   .object({ status: z.enum(["done", "failed", "skipped"]), score: z.number().int().nullable(), recommendation: recommendation.nullable() })
   .nullable()

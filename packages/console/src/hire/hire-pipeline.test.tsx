@@ -231,6 +231,14 @@ describe("the applicants' page", () => {
       expect(calls.filter((c) => c.key.endsWith("/grade")).map((c) => c.path)).toEqual(["/attempts/att-a/grade", "/attempts/att-b/grade", "/attempts/att-c/grade"]);
     });
 
+    it("shows in the list whose answers wait to be marked by hand", async () => {
+      const waits = { ...state, toMark: 2 };
+      openHiring("?hire=job-be", { ...BASE, [`GET ${at}`]: pipelineOf([row("a", "Ana Bose", { roundId: "r2", current: waits, rounds: { r2: waits } })]) }, me);
+      const line = await screen.findByRole("row", { name: /Ana Bose/ });
+      expect(line).toHaveTextContent("2 to mark");
+      expect(line).toHaveTextContent("Waiting for you");
+    });
+
     it("stops when the AI's limit is reached, and says who was not tried", async () => {
       const { calls } = openHiring("?hire=job-be", { ...four, "POST /attempts/att-a/grade": () => refusal(402, "spend_cap_reached", "This month's AI limit is reached") }, me);
       await choose(...everyone);

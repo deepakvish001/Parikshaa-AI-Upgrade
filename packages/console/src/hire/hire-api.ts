@@ -108,6 +108,8 @@ export interface RoundState {
   readonly score: number | null;
   /** In a row: an AI interview's marks by the AI alone. They count, as the score, once a person agrees. */
   readonly aiScore?: number;
+  /** In a row: a test's written answers that wait for a person to mark them. */
+  readonly toMark?: number;
 }
 export interface ScreeningSummary {
   readonly status: "done" | "failed" | "skipped";
