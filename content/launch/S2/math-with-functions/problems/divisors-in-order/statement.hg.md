@@ -1,8 +1,4 @@
-Indore me Ravi ki mithai ki dukaan ek shaadi ke order ke liye `n` laddoo pack karti hai. Laddoo dabbon me jaate hain, har dabbe me **barabar** laddoo hote hain, aur **koi laddoo bahar nahi bachta**. Ek dabba `d` laddoo tabhi rakh sakta hai jab `d` `n` ko divide kare.
-
-Ravi customer ko dikhane ke liye har mumkin dabbe ke size ki list chahta hai, **sabse chhote se sabse bade tak**.
-
-**Har `n` ke liye `n` ke saare divisors badhte kram me, ek line me print karo.**
+Tumhe numbers `n` milte hain. **Har `n` ke saare divisors badhte order me ek line par print karo.** Number `d` divisor tab hai jab `d`, `n` ko bina remainder ke divide kare.
 
 Ek function `printDivisors(n)` likho jo unhe **array me store kiye bina** print kare, do loops se:
 

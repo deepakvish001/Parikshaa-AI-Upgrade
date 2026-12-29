@@ -1,6 +1,4 @@
-Coach Sandhu runs the cricket club of a school in Ludhiana. Before every match he must pick a team of `r` players from a squad of `n`. The order does not matter: a team is just a group of players. Two teams are different when at least one player is in one and not in the other.
-
-The coach likes to know how many choices he has. **For each question, print the number of different teams of `r` players out of `n`.** This number is called C(n, r), or "n choose r".
+You get some questions, each with `n` and `r`. **Print the number of different teams of `r` players that can be picked from `n` players.** Order does not matter: two teams differ when at least one player is in one and not in the other. This number is called C(n, r), or "n choose r".
 
 Write a function `nCr(n, r)`. Do not compute big factorials: 21! is already too big for a 64-bit integer, and `n` goes up to 60. Build the answer step by step with `c = c * (n - i) / (i + 1)`, and use C(n, r) = C(n, n - r) to keep the loop short.
 

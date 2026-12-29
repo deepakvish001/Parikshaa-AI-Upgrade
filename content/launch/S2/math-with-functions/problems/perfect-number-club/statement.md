@@ -1,4 +1,4 @@
-The maths club of Kendriya Vidyalaya, Bhopal has a weekly game. The teacher writes a number `n` on the board, and the students must sort it into one of three groups. They add up the **proper divisors** of `n`: all the numbers that divide `n`, except `n` itself. Then:
+You get some numbers. Sort each `n` into one of three groups using its **proper divisors**: all the numbers that divide `n`, except `n` itself. Add them up. Then:
 
 - `n` is **PERFECT** if the sum equals `n` (6 = 1 + 2 + 3);
 - `n` is **ABUNDANT** if the sum is bigger than `n` (12: 1 + 2 + 3 + 4 + 6 = 16);

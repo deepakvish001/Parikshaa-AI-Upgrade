@@ -1,6 +1,4 @@
-The Sunrise Cricket Club keeps a cash book for the season. Each entry is an amount in rupees: a **positive** entry is money in (fees, prize money), and a **negative** entry is money out (new balls, bus fare). An entry can also be 0.
-
-At the end of the season the treasurer asks one question: **what is the total of all `n` entries?**
+You get `n` cash book entries in rupees. A **positive** entry is money in, a **negative** entry is money out, and an entry can also be 0. **What is the total of all `n` entries? Find it with recursion.**
 
 Write it with one recursive function and no loop:
 

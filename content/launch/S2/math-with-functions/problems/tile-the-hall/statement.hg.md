@@ -1,10 +1,10 @@
-Hostel me naya dining hall ban raha hai. Uska floor `a` by `b` centimetre ka rectangle hai. Contractor Gupta ise **ek hi size ki square tiles** se dhakna chahte hain. Niyam seedhe hain:
+Tumhe `t` halls milte hain, har ek `a` by `b` centimetre ka rectangle. Har floor ko **ek hi size ke square tiles** se dhako:
 
-- har tile ki har side poore centimetre ki ho;
-- tiles floor ko **theek-theek** dhakein, na koi gap, na koi tile kati hui;
-- tiles **jitni badi ho sakein utni badi** hon, taaki saaf karne ko kam joints hon.
+- har tile ki side poore centimetres me ho;
+- tiles floor ko **exactly** dhakein, koi gap nahi aur koi tile kati nahi;
+- tiles **jitni badi ho sake** utni ho.
 
-Side `s` wali square tile floor ko theek tab dhakti hai jab `s`, `a` aur `b` dono ko divide kare. To sabse achhi side `a` aur `b` ka **greatest common divisor** hai.
+Side `s` ka square tile floor ko exactly tab dhakta hai jab `s`, `a` aur `b` dono ko divide kare. To sabse achhi side `a` aur `b` ka **greatest common divisor** hai.
 
 Tumhe `t` halls milte hain. Har hall ke liye **sabse badi tile ki side aur kitni tiles lagengi, ye print karo**, beech me ek space ke saath.
 
