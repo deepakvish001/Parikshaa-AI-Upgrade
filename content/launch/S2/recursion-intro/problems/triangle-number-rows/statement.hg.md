@@ -1,6 +1,4 @@
-Lalitha aunty ki mithai ki dukaan counter par laddoo ek triangle me sajaati hai: sabse upar ki row me 1 laddoo, agli me 2, aur aise hi aage. `k` rows wale stack me `T(k) = 1 + 2 + ... + k` laddoo hote hain. Har nayi row `k` laddoo jodti hai, to `T(k) = T(k − 1) + k`, aur `T(0) = 0`.
-
-Unhe 1 row se `n` rows tak har stack size ke liye price card chahiye. **`T(1), T(2), ..., T(n)` ek line me, single spaces se alag karke print karo.**
+`k`-wan triangle number `T(k) = 1 + 2 + ... + k` hai. To `T(k) = T(k − 1) + k`, aur `T(0) = 0`. Jaise laddoos ke triangle stack me upar 1, agli row me 2, aise aage. **`n` diya hai, `T(1), T(2), ..., T(n)` ek line par single spaces ke saath print karo.**
 
 Ise **ek** recursive function `triangle(k)` se likho jo `T(k)` lautata hai:
 

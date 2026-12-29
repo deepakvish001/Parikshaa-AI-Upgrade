@@ -1,6 +1,4 @@
-Sharma ji runs a small stationery shop near a school in Indore. He keeps a list with the price of every item in rupees. From Monday he will sell everything in **packs of two**, so **every price on the list doubles**.
-
-You get the list of `n` prices. **Double every price and print the new list, in the same order.**
+You get the list of `n` prices in rupees. **Double every price and print the new list, in the same order.**
 
 Write the function `doubleAll(a)`. It gets the array `a` of prices and returns nothing. It must **change the caller's array in place**: after the call, every box of the caller's array holds twice its old price. The program around it reads the input, calls `doubleAll(a)` once and prints `a` on one line with single spaces.
 

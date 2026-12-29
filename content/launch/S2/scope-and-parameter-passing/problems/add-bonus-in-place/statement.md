@@ -1,6 +1,4 @@
-Verma sir teaches maths at a school in Lucknow. The unit test was out of 100, and the pass mark is 40. The paper had one confusing question, so the school decides: **every student with marks below 40 gets 5 grace marks**. Students with 40 or more keep their marks.
-
-Verma sir wants two things: the **new marks list**, and **how many marks changed**.
+You get a list of marks from a test out of 100, where the pass mark is 40. **Every student with marks below 40 gets 5 grace marks.** Students with 40 or more keep their marks. Find the **new marks list** and **how many marks changed**.
 
 Write the function `addBonus(marks)`. It gets the array `marks` and must **change the caller's array in place**: every mark below 40 gets 5 more. It **returns** the number of marks it changed. The program around it reads the input, calls `addBonus(marks)` once, prints the array on one line with single spaces, and prints the returned count on the next line.
 

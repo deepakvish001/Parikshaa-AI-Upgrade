@@ -1,6 +1,4 @@
-Gaon ke mele me lucky-ticket stall prize points ajeeb tareeke se deta hai: **points tumhare ticket number ke digits ka product hote hain**. Ticket 2341 ko `2 · 3 · 4 · 1 = 24` points milte hain. Jis ticket me kahin bhi 0 ho use 0 points milte hain, aur ek-digit ticket ko uska apna digit.
-
-Tumhe `t` ticket numbers milte hain. **Har number `n` ke liye uske digits ka product print karo.**
+Tumhe `t` ticket numbers milte hain. **Har number `n` ke digits ka product print karo.** Jaise 2341 ka `2 · 3 · 4 · 1 = 24`. Kahin bhi 0 ho to 0, aur ek digit wale number ka jawab wahi digit hai.
 
 Isse ek recursive function se likho, bina loop ke:
 
