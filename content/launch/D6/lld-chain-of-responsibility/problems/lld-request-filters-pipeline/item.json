@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-request-filters-pipeline",
+  "version": 1,
+  "title": "Request Filters That Answer or Pass On",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "middleware"
+    ],
+    "patterns": [
+      "chain-of-responsibility",
+      "middleware-pipeline"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own desk, answers, filters, commands and tests; the common idea of filters around a request handler.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Chain of responsibility",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `pipe name k`: a new pipeline whose end is a new desk of the program. The desk counts its calls: `m` is 1 for the first. It answers `503 m` when `k` is not 0 and `m` divides by `k`, otherwise `200 user path m`\n- `over name other`: a new pipeline whose end is the pipeline `other`\n- `guard name start`, `rename name from to`, `memory name`, `retry name`: a new filter\n- `use pipe filter`: add the filter to the pipeline\n- `ask user path`: make a new request; it stays the current one until the next `ask`\n- `send pipe`: give the current request to the pipeline\n- `path`: show the path of the current request",
+  "output_format": "For every `send` the answer. For every `path` the path of the current request.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `k = 0` or `2 ≤ k ≤ 9`\n- at most 10 pipelines with at most 10 filters each\n- at most 40 filters, all names different",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 9,
+      "note": "0 or 2 to 9"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A pipeline without filters gives the request straight to its end. At least one `send` or `path` is asked, always after an `ask`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shared-place.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the current place in one shared step, so a second call of next skips the filters behind it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rename-in-place.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new path into the request that came in, so its owner sees another path afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-store-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the answers in a field of the class, so every Memory object shares one store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-every-answer.py"
+      },
+      "expect": "WA",
+      "why": "Also remembers refusals and failures, so a busy desk stays busy for that request for ever."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\npipe app 0\nguard g fees\nmemory m\nuse app g\nuse app m\nask guest fees-due\nsend app\nask asha fees-due\nsend app\nsend app\npath\n",
+          "expected": "401\n200 asha fees-due 1\n200 asha fees-due 1\nfees-due\n",
+          "explanation": "The guest is refused by the guard. Asha's first request reaches the desk, and the second one is answered by the memory, so the desk's count stays 1."
+        },
+        {
+          "input": "12\npipe app 2\nretry again\nrename r dues fees\nuse app again\nuse app r\nask ravi dues\nsend app\nsend app\npath\npipe other 0\nuse other r\nsend other\n",
+          "expected": "200 ravi fees 1\n200 ravi fees 3\ndues\n200 ravi fees 1\n",
+          "explanation": "The second `send` gets `503 2` from the desk. `Retry` calls its `next` again, so the rename runs again too, and call 3 succeeds. The current request still has the path `dues`. The same rename also works in the other pipeline."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npipe a 0\nask guest bus\nsend a\n",
+          "note": "a pipeline without filters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\npipe a 0\nguard g bus\nuse a g\nask guest bus\nsend a\nask guest bu\nsend a\n",
+          "note": "the start of the guard is the whole path, and a path one letter shorter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\npipe a 2\nmemory m\nuse a m\nask asha bus\nsend a\nask asha marks\nsend a\nsend a\nsend a\n",
+          "note": "a busy answer is not remembered"
+        },
+        {
+          "input": "9\npipe a 0\npipe b 0\nmemory m1\nmemory m2\nuse a m1\nuse b m2\nask asha bus\nsend a\nsend b\n",
+          "note": "two memories do not know of each other"
+        },
+        {
+          "input": "8\npipe a 0\npipe b 0\nmemory m\nuse a m\nuse b m\nask ravi bus\nsend a\nsend b\n",
+          "note": "one memory in two pipelines"
+        },
+        {
+          "input": "13\npipe a 0\npipe b 0\nguard g fees\nrename r dues fees\nuse a g\nuse a r\nuse b r\nuse b g\nask guest dues\nsend a\nsend b\nask guest fees\nsend a\n",
+          "note": "the order of guard and rename decides"
+        },
+        {
+          "input": "12\npipe in 2\nover out in\nrename r x y\nrename s y z\nretry t\nuse out t\nuse out r\nuse in s\nuse out r\nask asha x\nsend out\nsend out\n",
+          "note": "a pipeline as the end of another, and a filter used twice"
+        },
+        {
+          "input": "11\npipe a 0\nmemory m\nrename r x y\nuse a m\nuse a r\nask asha x\nsend a\nask ravi x\nsend a\nask asha y\nsend a\n",
+          "note": "the memory keeps users apart, and works before the rename"
+        },
+        {
+          "input": "7\npipe a 0\nguard g b\nask guest bus\nsend a\nuse a g\nsend a\npath\n",
+          "note": "a filter added later counts from the next request on"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "busy"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "busy"
+        ],
+        [
+          22,
+          800,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a filter at place 2 need as its `next`? Something that runs the filters from place 3 on, and then the end.",
+    "Do not store a place in the pipeline or a `next` in the filter: both are used by many requests, and a filter may call `next` twice.",
+    "Write a small `Handler` that knows a place in the list. Its `handle` calls the filter at that place and gives it a new such handler for the place after it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f) for a request that passes f filters",
+      "space": "O(f)",
+      "summary": "The pipeline keeps the current place in a field and moves it on at each call. The second call of the same next then starts too far down."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) for a request that passes f filters",
+      "space": "O(f)",
+      "summary": "Each step of the way is a small handler of its own that knows its place, so it can be called as often as a filter likes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A filter may call the rest of the way twice. Where may the place in the chain be kept?",
+    "back": "Not in the pipeline and not in the filter. Each `next` is a small handler of its own that knows its place, so every call starts at the same point."
+  },
+  "related": [
+    "lld-expense-goes-up",
+    "lld-log-writers-in-chain",
+    "lld-support-desk-router"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Request filters jo jawab dein ya aage badhayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `pipe name k`: nayi pipeline jiska end program ka ek naya desk hai. Desk apni calls ginta hai: pehli ke liye `m` 1 hai. Jab `k` 0 na ho aur `m` `k` se poora bante, to jawab `503 m` hai, warna `200 user path m`\n- `over name other`: nayi pipeline jiska end pipeline `other` hai\n- `guard name start`, `rename name from to`, `memory name`, `retry name`: naya filter\n- `use pipe filter`: pipeline mein filter jodo\n- `ask user path`: nayi request banao; agle `ask` tak wahi current rehti hai\n- `send pipe`: current request pipeline ko do\n- `path`: current request ka path dikhao",
+      "output_format": "Har `send` ke liye jawab. Har `path` ke liye current request ka path.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `k = 0` ya `2 ≤ k ≤ 9`\n- 10 pipelines tak, har ek mein 10 filters tak\n- 40 filters tak, sab naam alag",
+      "statement_rules": {
+        "output_when_empty": "Bina filters wali pipeline request seedhe apne end ko deti hai. Kam se kam ek `send` ya `path` aata hai, hamesha kisi `ask` ke baad."
+      },
+      "hints": [
+        "Jagah 2 wale filter ko `next` ke roop mein kya chahiye? Kuch aisa jo jagah 3 se aage ke filters chalaye, aur phir end.",
+        "Pipeline mein jagah ya filter mein `next` mat rakho: dono kai requests ke kaam aate hain, aur filter `next` ko do baar call kar sakta hai.",
+        "Ek chhota `Handler` likho jo list mein ek jagah jaanta ho. Uska `handle` us jagah ka filter chalata hai aur use agli jagah ke liye waisa hi naya handler deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pipeline current jagah ek field mein rakhti hai aur har call par aage badhati hai. Phir usi next ki doosri call bahut aage se shuru hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Raaste ka har kadam apna ek chhota handler hai jo apni jagah jaanta hai, isliye filter use jitni baar chahe call kar sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guest ko guard mana kar deta hai. Asha ki pehli request desk tak pahunchti hai, aur doosri ka jawab memory deti hai, isliye desk ki ginti 1 rehti hai."
+            },
+            {
+              "explanation": "Doosre `send` ko desk se `503 2` milta hai. `Retry` apne `next` ko phir call karta hai, isliye rename bhi phir chalta hai, aur call 3 safal hoti hai. Current request ka path ab bhi `dues` hai. Wahi rename doosri pipeline mein bhi kaam karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Filter aage ka raasta do baar call kar sakta hai. Chain mein jagah kahan rakhi ja sakti hai?",
+        "back": "Na pipeline mein, na filter mein. Har `next` apna ek chhota handler hai jo apni jagah jaanta hai, isliye har call usi jagah se shuru hoti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-catalogue-page-by-page",
+  "version": 1,
+  "title": "A Catalogue Read Page by Page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "iterator",
+      "pagination"
+    ],
+    "patterns": [
+      "iterator",
+      "lazy-loading",
+      "fail-fast"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop catalogue, rules, names and tests; the common ideas of paged reading and of an iterator that notices a change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Iterator",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open size`: a new empty catalogue with `size` items on a page; all walks are dropped. Always the first command\n- `put item`, `drop item`: change the catalogue. Putting an item that is there, or dropping one that is not, changes nothing, also not the version\n- `walk w limit`: `w` is a new walk\n- `peek w`, `resume w`\n- `next w k`: call `next()` `k` times\n- `asked`: which pages were asked for since the last `asked`\n\nAn empty catalogue has one empty page, marked `last`. A page number that is past the end gives an empty page, marked `last`.",
+  "output_format": "One line for each of these commands:\n\n- `peek`: the word returned\n- `next`: the `k` words returned, joined by single spaces\n- `resume`: `yes` for true, `no` for false\n- `asked`: the page numbers in the order of the calls, joined by single spaces, or `-`",
+  "constraints": "- `1 ≤ q ≤ 2000`, `1 ≤ size ≤ 50`\n- `1 ≤ limit ≤ 2000`, `1 ≤ k ≤ 20`\n- Names have `1` to `12` characters of `a-z` and `0-9`; an item is never `end` or `changed`\n- `peek`, `next` and `resume` name a walk that is open",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A walk over an empty catalogue asks for page 1 once and gives end. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-its-place-by-counting.py"
+      },
+      "expect": "WA",
+      "why": "After a change it skips as many items as it has given, so an item that came or went before its place shifts everything."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-looks-at-the-version.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with the next page number after a change, so items are missed or given twice without a word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-one-page-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Fetches the next page as soon as the last item of a page is given, so a page is paid for that nobody may want."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-change-once-told.py"
+      },
+      "expect": "WA",
+      "why": "Says changed only once and then starts again by itself, so a caller who missed the word never learns of it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nopen 2\nput comb\nput bag\nput pen\nput lamp\nwalk w 3\npeek w\nnext w 4\nasked\n",
+          "expected": "bag\nbag comb lamp end\n1 2\n",
+          "explanation": "The pages are `bag comb` and `lamp pen`. `peek` reads page 1 and `next` uses it. The third item needs page 2, and then the limit of 3 is reached."
+        },
+        {
+          "input": "19\nopen 2\nput bag\nput comb\nput lamp\nput pen\nwalk w 9\nnext w 1\nput axe\nput cup\nnext w 1\nasked\nnext w 2\nresume w\nasked\nnext w 1\nasked\nnext w 3\nresume w\nasked\n",
+          "expected": "bag\ncomb\n1\nchanged changed\nyes\n2\ncup\n1 2\nlamp pen end\nno\n3\n",
+          "explanation": "`comb` still comes from page 1. Page 2 has another version, so nothing is given from it. After `resume` the pages are `axe bag`, `comb cup`, `lamp pen`: the walk passes over all up to `comb` and gives `cup`. `axe` came too late for this walk."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen 3\nwalk w 5\nnext w 2\npeek w\nresume w\nasked\n",
+          "note": "an empty catalogue: one page, then nothing is asked for"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nopen 2\nput a\nput b\nwalk w 9\nnext w 2\nasked\nnext w 2\nasked\n",
+          "note": "the items fill the page exactly, so no second page is asked for"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nopen 2\nput a\nput b\nput c\nwalk w 2\nnext w 3\npeek w\nresume w\nasked\n",
+          "note": "the limit falls on the end of a page"
+        },
+        {
+          "input": "12\nopen 2\nput a\nput b\nput c\nput d\nwalk w 9\nnext w 2\ndrop a\nnext w 1\nresume w\nnext w 3\nasked\n",
+          "note": "an item before the place is dropped; counting would lose one"
+        },
+        {
+          "input": "12\nopen 1\nput a\nput b\nwalk w 9\nnext w 1\nput c\ndrop c\npeek w\npeek w\nresume w\nnext w 2\nasked\n",
+          "note": "an item comes and goes again: the same names, another version"
+        },
+        {
+          "input": "9\nopen 1\nput a\nput b\nwalk w 9\nnext w 1\nput a\ndrop z\nnext w 2\nasked\n",
+          "note": "putting what is there and dropping what is not change nothing"
+        },
+        {
+          "input": "15\nopen 1\nput a\nput b\nput c\nwalk w 9\nwalk v 9\nnext w 2\nnext v 1\ndrop c\ndrop b\nnext w 1\nresume w\nnext w 1\nnext v 1\nasked\n",
+          "note": "the catalogue shrinks to less than the place; two walks learn of it apart"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          "calm"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what one walk must remember: the items it holds and the place in them, the page number, the version, whether that page was the last, and how many items it may still give.",
+    "Let `peek()` do all the finding and `next()` only move on. Then both follow the same rules about pages.",
+    "After a change the page number and the number of items given are worth nothing. Which one thing is still true in the new catalogue?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) to start a walk",
+      "space": "O(n) for a walk",
+      "summary": "Read all the pages into a list when the walk starts. Every page is paid for, even when three items are wanted, and changes are never noticed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a step, one fetch for each page needed",
+      "space": "O(size) for a walk",
+      "summary": "The walk holds one page and a few numbers. It fetches only when that page is used up, compares versions, and finds its place again by the last name it gave."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You read a far list page by page and it changes on the way. What does the walk do, and how does it find its place again?",
+    "back": "It compares the version of each page with that of its first, says so and stops. To go on it reads from page 1 and passes over all names up to the last one it gave, never by counting."
+  },
+  "related": [
+    "lld-nested-music-folders",
+    "lld-bookshelf-many-readers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Catalogue ko page dar page padhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open size`: naya khaali catalogue, ek page par `size` items; saare walks hat jaate hain. Hamesha pehla command\n- `put item`, `drop item`: catalogue badlo. Jo item hai use phir rakhna, ya jo nahi hai use hatana, kuch nahi badalta, version bhi nahi\n- `walk w limit`: `w` naya walk hai\n- `peek w`, `resume w`\n- `next w k`: `next()` ko `k` baar call karo\n- `asked`: pichhle `asked` ke baad kaunse pages maange gaye\n\nKhaali catalogue ka ek khaali page hota hai, jo `last` hai. Ant ke aage ka page number khaali page deta hai, jo `last` hai.",
+      "output_format": "In commands ke liye ek ek line:\n\n- `peek`: jo shabd mila\n- `next`: jo `k` shabd mile, ek ek space se jude hue\n- `resume`: true ke liye `yes`, false ke liye `no`\n- `asked`: page numbers calls ke kram mein, ek ek space se jude hue, ya `-`",
+      "constraints": "- `1 ≤ q ≤ 2000`, `1 ≤ size ≤ 50`\n- `1 ≤ limit ≤ 2000`, `1 ≤ k ≤ 20`\n- Naam mein `1` se `12` characters hain, `a-z` aur `0-9` mein se; item kabhi `end` ya `changed` nahi hota\n- `peek`, `next` aur `resume` mein khula walk hi aata hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali catalogue par walk page 1 ek baar maangta hai aur end deta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Likho ki ek walk ko kya yaad rakhna hai: uske paas ke items aur unme jagah, page number, version, wo page last tha ya nahi, aur kitne items wo abhi de sakta hai.",
+        "Dhoondhne ka saara kaam `peek()` ko do, `next()` sirf aage badhe. Tab dono pages ke wahi niyam maante hain.",
+        "Badlaav ke baad page number aur diye gaye items ki ginti bekaar hain. Naye catalogue mein kaunsi ek cheez ab bhi sach hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Walk shuru hote hi saare pages list mein padh lo. Har page ki keemat lagti hai, chahe teen items chahiye hon, aur badlaav kabhi pata nahi chalte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Walk ek page aur kuch number rakhta hai. Wo page khatam hone par hi fetch karta hai, version milata hai, aur apni jagah aakhri diye naam se phir dhoondhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pages `bag comb` aur `lamp pen` hain. `peek` page 1 padhta hai aur `next` wahi istemal karta hai. Teesre item ke liye page 2 chahiye, aur phir 3 ki limit poori hai."
+            },
+            {
+              "explanation": "`comb` abhi bhi page 1 se aata hai. Page 2 ka version alag hai, isliye usme se kuch nahi milta. `resume` ke baad pages `axe bag`, `comb cup`, `lamp pen` hain: walk `comb` tak sab chhod kar `cup` deta hai. `axe` is walk ke liye der se aaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tum door ki list page dar page padh rahe ho aur wo raaste mein badal jaati hai. Walk kya kare, aur apni jagah phir kaise dhoondhe?",
+        "back": "Wo har page ka version apne pehle page se milata hai, badlaav bata kar ruk jaata hai. Aage chalne ke liye page 1 se padhta hai aur aakhri diye naam tak sab chhodta hai, ginti se kabhi nahi."
+      }
+    }
+  }
+}

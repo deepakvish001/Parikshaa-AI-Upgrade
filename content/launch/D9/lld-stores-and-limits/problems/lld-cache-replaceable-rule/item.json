@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cache-replaceable-rule",
+  "version": 1,
+  "title": "Cache with a Replaceable Eviction Rule",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "design-patterns",
+      "caching"
+    ],
+    "patterns": [
+      "strategy",
+      "open-closed",
+      "observer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, rules, numbers and tests; the common idea of a cache of limited size that throws out keys by a rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Stores and limits",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. `kind` is `oldest`, `recent`, `used` or `longest`; the last is the program's own rule, which chooses the longest key, among equals the first in the alphabet.\n\n- `cache name capacity kind`: make a cache under a new name\n- `put name key value`, `get name key`, `remove name key`, `keys name`\n- `resize name capacity`, `rule name kind`\n- `calls`: what the program's rules have written down since the last `calls`",
+  "output_format": "One line for each command except `cache` and `rule`: for `get` the value (`none` for an empty text), for `put` the key that left (`-` for an empty text), for `remove` `yes` or `no`, for `keys` and `resize` the keys joined by spaces (`-` when there are none). `calls` prints `+key` for `added`, `*key` for `used`, `-key` for `removed` and `?` for `choose`, joined by spaces, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ capacity ≤ 200`\n- `1 to 12 characters in a name, key or value, from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "capacity",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "keys in the cache"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty cache prints - for keys. At least one command prints something.",
+    "ties": "LeastUsed chooses, among keys with equally few uses, the one whose last use is the longest ago.",
+    "no_answer": "get of a key that is not there prints none; put prints - when no key left."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-key-first.py"
+      },
+      "expect": "WA",
+      "why": "Lets the new key in before asking who must leave, so the rule may throw out the key that has just come."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-rule-told-nothing.py"
+      },
+      "expect": "FAIL",
+      "why": "Swaps the rule without telling the new one which keys are already there, so it cannot choose any of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remove-not-reported.py"
+      },
+      "expect": "FAIL",
+      "why": "Tells the rule only about evictions, so after a remove the rule still chooses a key that is long gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-outlives-the-key.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of uses when a key leaves, so a key that comes back does not start from one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\ncache shop 2 recent\nput shop tea 10\nput shop dal 90\nget shop tea\nput shop rice 60\nget shop dal\nput shop tea 12\nput shop oil 150\nkeys shop\n",
+          "expected": "-\n-\n10\ndal\nnone\n-\nrice\ntea oil\n",
+          "explanation": "`tea` was read after `dal` came, so `dal` leaves for `rice`. Then `tea` gets a new value, which is a use, and `rice` leaves for `oil`."
+        },
+        {
+          "input": "12\ncache c1 3 used\nput c1 tea 1\nput c1 sugar 2\nput c1 oil 3\nget c1 tea\nrule c1 longest\nput c1 dal 4\nget c1 oil\ncalls\nrule c1 used\nresize c1 1\ncalls\n",
+          "expected": "-\n-\n-\n1\nsugar\n3\n+tea +sugar +oil ? -sugar +dal *oil\ntea oil\n-\n",
+          "explanation": "The program's rule is told the three keys, chooses `sugar`, and hears of each step in this order. The fresh `LeastUsed` gives every key one use, so `tea` and then `oil` leave."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ncache c1 1 oldest\nkeys c1\nget c1 tea\nremove c1 tea\nresize c1 3\ncalls\n",
+          "note": "an empty cache with room for one key"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ncache c1 2 oldest\nput c1 tea 1\nput c1 dal 2\nput c1 tea 3\nput c1 oil 4\nget c1 tea\nkeys c1\n",
+          "note": "a full cache: a new value for a key that is there throws nobody out"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\ncache c1 2 used\nput c1 tea 1\nput c1 dal 2\nget c1 tea\nget c1 dal\nput c1 oil 3\nput c1 rice 4\nkeys c1\n",
+          "note": "the new key has the fewest uses and must stay"
+        },
+        {
+          "input": "13\ncache c1 2 oldest\ncache c2 2 recent\nput c1 tea 1\nput c1 dal 2\nremove c1 tea\nput c1 oil 3\nput c1 rice 4\nput c2 tea 1\nput c2 dal 2\nremove c2 tea\nput c2 oil 3\nput c2 rice 4\nkeys c2\n",
+          "note": "a removed key must not be chosen again, in any rule"
+        },
+        {
+          "input": "11\ncache c1 2 used\nput c1 tea 1\nget c1 tea\nget c1 tea\nput c1 dal 2\nget c1 dal\nremove c1 tea\nput c1 tea 5\nput c1 oil 6\nget c1 dal\nkeys c1\n",
+          "note": "a key that comes back starts from one use"
+        },
+        {
+          "input": "10\ncache c1 2 longest\nget c1 tea\nput c1 tea 1\nput c1 tea 2\nput c1 sugar 3\nput c1 oil 4\nremove c1 sugar\nremove c1 tea\nresize c1 1\ncalls\n",
+          "note": "the program's rule hears exactly these calls, a miss is none of them"
+        },
+        {
+          "input": "11\ncache c1 3 longest\nput c1 oil 1\nput c1 tea 2\nput c1 dal 3\nget c1 oil\ncalls\nrule c1 recent\nput c1 rice 4\nresize c1 1\nkeys c1\ncalls\n",
+          "note": "the rule is replaced on a full cache and the old one hears nothing more"
+        },
+        {
+          "input": "9\ncache c1 1 used\ncache c2 2 used\nput c1 tea 1\nput c2 tea 2\nput c2 dal 3\nget c2 tea\nput c1 dal 4\nput c2 oil 5\nkeys c2\n",
+          "note": "two caches with the same kind of rule at the same time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "used"
+        ],
+        [
+          3,
+          80,
+          "recent"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "longest"
+        ],
+        [
+          6,
+          200,
+          "oldest"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "used"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw a line between the two sides. Which facts does only the cache need, and which only the rule? The capacity and the values are not the rule's business.",
+    "Let one private method take a key out of the cache and tell the rule. `put`, `resize` and `remove` all use it.",
+    "`LeastRecent` can keep its keys in a row and move a key to the end at each use. `LeastUsed` needs two facts for each key: the number of uses and the moment of the last one. Both must go when the key goes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a put",
+      "space": "O(c)",
+      "summary": "One cache that notes arrival, last use and count for every key and has an if for each rule. It cannot take a rule it has never seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call, O(c) for choose in LeastUsed",
+      "space": "O(c)",
+      "summary": "The cache reports what happens to its keys and asks for a victim; each rule keeps only the notes its own choice needs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A cache must work with eviction rules nobody has written yet. What does the cache tell a rule, and what does it ask?",
+    "back": "It reports each key that came in, was used or left, and asks which one goes next. The rule keeps its own notes, and a new rule is first told the keys that are already there."
+  },
+  "related": [
+    "lld-key-store-nested-changes",
+    "lld-logger-sinks-and-rotation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badle ja sakne wale eviction rule ka cache",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. `kind` hai `oldest`, `recent`, `used` ya `longest`; aakhri program ka apna rule hai, jo sabse lambi key chunta hai, barabar ho to alphabet mein pehli.\n\n- `cache name capacity kind`: naye naam se ek cache banao\n- `put name key value`, `get name key`, `remove name key`, `keys name`\n- `resize name capacity`, `rule name kind`\n- `calls`: program ke rules ne pichhle `calls` ke baad se kya likha",
+      "output_format": "`cache` aur `rule` ko chhodkar har command ke liye ek line: `get` ke liye value (khaali text par `none`), `put` ke liye jo key gayi (khaali text par `-`), `remove` ke liye `yes` ya `no`, `keys` aur `resize` ke liye keys space se jude hue (koi na ho to `-`). `calls` print karta hai `+key` `added` ke liye, `*key` `used` ke liye, `-key` `removed` ke liye aur `?` `choose` ke liye, space se jude hue, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ capacity ≤ 200`\n- `1 to 12 characters in a name, key or value, from a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali cache keys ke liye - print karta hai. Kam se kam ek command kuch print karti hai.",
+        "ties": "LeastUsed barabar kam uses wali keys mein se wo chunta hai jiska aakhri use sabse purana hai.",
+        "no_answer": "Jo key nahi hai uska get none print karta hai; koi key na jaaye to put - print karta hai."
+      },
+      "hints": [
+        "Dono taraf ke beech ek line kheencho. Kaunsi baatein sirf cache ko chahiye aur kaunsi sirf rule ko? Capacity aur values rule ka kaam nahi.",
+        "Ek private method ho jo key ko cache se nikaale aur rule ko bataye. `put`, `resize` aur `remove` teeno use istemal karein.",
+        "`LeastRecent` apni keys ek line mein rakh sakta hai aur har use par key ko ant mein bhej sakta hai. `LeastUsed` ko har key ki do baatein chahiye: uses ki ginti aur aakhri use ka moment. Key jaaye to dono jaani chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek cache jo har key ka aana, aakhri use aur ginti likhta hai aur har rule ke liye ek if rakhta hai. Jo rule usne kabhi nahi dekha use wo nahi le sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cache batata hai ki uski keys ke saath kya hua aur poochta hai ki kaun jaaye; har rule sirf wahi likhta hai jo uske faisle ko chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`tea` ko `dal` ke aane ke baad padha gaya, isliye `rice` ke liye `dal` jaata hai. Phir `tea` ko nayi value milti hai, jo ek use hai, aur `oil` ke liye `rice` jaata hai."
+            },
+            {
+              "explanation": "Program ke rule ko teeno keys batayi jaati hain, wo `sugar` chunta hai, aur har step isi order mein sunta hai. Fresh `LeastUsed` har key ko ek use deta hai, isliye `tea` aur phir `oil` jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache ko aise eviction rules ke saath chalna hai jo abhi kisi ne likhe nahi. Cache rule ko kya batata hai aur kya poochta hai?",
+        "back": "Wo har key batata hai jo aayi, used hui ya gayi, aur poochta hai ki agli kaun jaaye. Rule apne notes khud rakhta hai, aur naye rule ko pehle maujood keys batayi jaati hain."
+      }
+    }
+  }
+}

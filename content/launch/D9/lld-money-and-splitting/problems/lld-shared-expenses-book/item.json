@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shared-expenses-book",
+  "version": 1,
+  "title": "Shared Expenses Book for Flatmates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "machine-coding",
+      "oop",
+      "design-patterns",
+      "expense-sharing"
+    ],
+    "patterns": [
+      "strategy",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own flatmates, rules, numbers and tests; the common idea of a book that divides a shared cost in several ways.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Money and splitting",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `new`: start a new book (one is open at the beginning; the saved splits stay)\n- `member name`\n- `equal id`, `exact id k a1 ... ak`, `percent id k p1 ... pk`, `fixed id each`: save a split under `id`, in place of an older one with that `id`\n- `spend payer amount id k name1 ... namek`: an expense with a saved split; the `k` names are all different\n- `balance name`, `owes from to`",
+  "output_format": "One line for every `member` and `spend`: `yes` for true, `no` for false. One line for every `balance` and `owes`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 8`\n- `1 ≤ amount ≤ 1000000`\n- `0 ≤ a ≤ 1000000, 1 ≤ p ≤ 100, 1 ≤ each ≤ 1000000`\n- names and ids: 1 to 12 characters of `a-z`, `0-9`, `_`, `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "In an empty book every balance is 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-given-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the caller's list of amounts, so the split changes when the program fills that list anew."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-three-splits.py"
+      },
+      "expect": "WA",
+      "why": "Accepts only the three classes it knows, so the program's own split is always refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-split.py"
+      },
+      "expect": "WA",
+      "why": "Never checks that the parts add up to the amount, so a wrong division is written down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-before-checking.py"
+      },
+      "expect": "WA",
+      "why": "Credits the payer before the checks are over, so a refused expense leaves a trace."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nmember asha\nmember ravi\nmember meena\nequal same\nspend asha 100 same 3 asha ravi meena\nbalance asha\nbalance ravi\nowes ravi asha\n",
+          "expected": "yes\nyes\nyes\nyes\n66\n-33\n33\n",
+          "explanation": "100 in three parts is 34, 33 and 33; the extra rupee goes to the first person, Asha. She paid 100 and bears 34, so her balance is 66, and Ravi owes her 33."
+        },
+        {
+          "input": "10\nmember asha\nmember ravi\nexact dinner 2 30 50\npercent rent 2 25 75\nspend asha 80 dinner 2 asha ravi\nspend ravi 90 rent 2 asha ravi\nfixed tea 10\nspend ravi 25 tea 2 asha ravi\nowes ravi asha\nbalance ravi\n",
+          "expected": "yes\nyes\nyes\nyes\nno\n27\n-27\n",
+          "explanation": "Ravi bears 50 of the dinner. Of the 90, Asha bears 22 plus the extra rupee, 23. Two fixed parts of 10 make 20, not 25, so that expense is refused. Ravi owes 50 − 23 = 27."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbalance asha\nowes asha ravi\n",
+          "note": "an empty book and a name nobody knows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nmember asha\nmember ravi\nmember meena\nequal same\nspend asha 2 same 3 meena ravi asha\nowes ravi asha\nbalance asha\n",
+          "note": "less than one rupee for each person"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nmember asha\nmember ravi\nexact one 2 30 50\npercent two 2 60 40\nspend asha 80 one 2 asha ravi\nspend asha 11 two 2 asha ravi\nspend ravi 80 one 2 ravi asha\nbalance asha\nowes ravi asha\n",
+          "note": "a saved exact split is used after the program's list was filled anew"
+        },
+        {
+          "input": "9\nmember asha\nmember ravi\nequal same\nspend asha 90 same 3 ravi asha tom\nbalance asha\nbalance ravi\nowes ravi asha\nmember asha\nbalance tom\n",
+          "note": "the last name is unknown: nothing may be written"
+        },
+        {
+          "input": "8\nmember asha\nmember ravi\nfixed ten 10\nspend asha 20 ten 2 asha ravi\nspend asha 21 ten 2 asha ravi\nspend asha 10 ten 1 ravi\nowes ravi asha\nbalance asha\n",
+          "note": "the program's own split, once right and once wrong"
+        },
+        {
+          "input": "10\nmember asha\nmember ravi\nmember meena\nequal same\nspend asha 60 same 2 ravi meena\nspend ravi 100 same 2 asha meena\nowes asha ravi\nowes ravi asha\nowes meena ravi\nowes asha asha\n",
+          "note": "the payer is not among the people, and debts go both ways"
+        },
+        {
+          "input": "9\nmember asha\nequal same\nspend asha 5 same 1 asha\nnew\nbalance asha\nspend asha 5 same 1 asha\nmember asha\nspend asha 5 same 1 asha\nbalance asha\n",
+          "note": "a new book knows nobody, but the saved splits stay"
+        },
+        {
+          "input": "8\nmember asha\nmember ravi\npercent bad 2 50 49\npercent good 2 50 50\nspend asha 100 bad 2 asha ravi\nspend asha 100 good 1 asha\nspend asha 101 good 2 ravi asha\nbalance ravi\n",
+          "note": "percents that do not make 100, and a wrong number of people"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "own"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ],
+        [
+          6,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "own"
+        ],
+        [
+          22,
+          800,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things change for different reasons: how a sum is divided, and who owes whom. Give each its own class.",
+    "The book does not need to know how a split thinks. It can check the answer: enough numbers, and the right sum.",
+    "Do all the checks before the first change. For `owes`, keep one number for each ordered pair of people."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for an expense, O(1) for a question",
+      "space": "O(m²) for m members",
+      "summary": "One `addExpense` with an if for each way of dividing. It works for three ways and has no answer for the program's fourth."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for an expense, O(1) for a question",
+      "space": "O(m²) for m members",
+      "summary": "Each split only divides; the book checks the answer it gets, and then writes debts and balances in one go."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An expense can be divided in many ways, and new ways will come. What should the book check, and what should it leave alone?",
+    "back": "Leave the dividing to an object with one method. Check only its answer: one part for each person, and the right sum. Then write everything in one go."
+  },
+  "related": [
+    "lld-wallet-with-limits",
+    "lld-shop-offers-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Flatmates ke saajhe kharche ki kitaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: nayi book shuru karo (shuru mein ek khuli hoti hai; save kiye hue split bane rehte hain)\n- `member name`\n- `equal id`, `exact id k a1 ... ak`, `percent id k p1 ... pk`, `fixed id each`: split ko `id` ke naam se save karo, us `id` wale purane ki jagah\n- `spend payer amount id k name1 ... namek`: save kiye hue split se ek kharcha; `k` naam sab alag hain\n- `balance name`, `owes from to`",
+      "output_format": "Har `member` aur `spend` ke liye ek line: true par `yes`, false par `no`. Har `balance` aur `owes` ke liye ek line: number.",
+      "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 8`\n- `1 ≤ amount ≤ 1000000`\n- `0 ≤ a ≤ 1000000, 1 ≤ p ≤ 100, 1 ≤ each ≤ 1000000`\n- naam aur id: `a-z`, `0-9`, `_`, `-` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali book mein har balance 0 hota hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Do cheezein alag wajah se badalti hain: rakam kaise bantti hai, aur kaun kiska denadaar hai. Dono ko apni class do.",
+        "Book ko ye jaanne ki zaroorat nahi ki split kaise sochta hai. Wo jawab jaanch sakti hai: number poore hain, aur jod sahi hai.",
+        "Pehle badlaav se pehle saari jaanch karo. `owes` ke liye logon ke har kram wale jode ka ek number rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek `addExpense` jisme baantne ke har tareeke ka apna if ho. Teen tareekon par chalta hai, program ke chauthe ka jawab nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har split sirf baantta hai; book mile hue jawab ko jaanchti hai, phir udhaar aur balance ek saath likhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "100 ke teen hisse 34, 33 aur 33 hain; bacha hua rupaya pehle insaan, Asha, ko jaata hai. Usne 100 diye aur uska hissa 34 hai, isliye balance 66 hai, aur Ravi par uske 33 hain."
+            },
+            {
+              "explanation": "Dinner mein Ravi ka hissa 50 hai. 90 mein Asha ka hissa 22 aur bacha hua ek rupaya, yaani 23. 10 ke do hisse 20 bante hain, 25 nahi, isliye wo kharcha mana ho jaata hai. Ravi par 50 − 23 = 27 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kharcha kai tarah se bant sakta hai, aur naye tareeke aayenge. Book kya jaanche, aur kya chhod de?",
+        "back": "Baantna ek method wale object par chhodo. Sirf uska jawab jaancho: har insaan ka ek hissa, aur sahi jod. Phir sab kuch ek saath likho."
+      }
+    }
+  }
+}

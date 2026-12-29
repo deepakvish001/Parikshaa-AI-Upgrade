@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cold-room-thermostat",
+  "version": 1,
+  "title": "Cold Room Thermostat That Clamps Readings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "class-invariant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own dairy cold rooms, rules, numbers and tests; the common idea of a setter that keeps a value inside its limits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Encapsulation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `room name low high`: a new thermostat for that room; an old one of that name is thrown away\n- `read name degrees`, `limits name low high`: call `read` or `setLimits`\n- `now name`, `bad name`: ask for `current()` or `badReadings()`\n\nA room is always made before it is used.",
+  "output_format": "One line for every command except `room`: `yes` or `no` for `read` and `limits`, the number for `now` and `bad`.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `-1000 ≤ low, high, degrees ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": -1000,
+      "max": 1000,
+      "note": "degrees"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": -1000,
+      "max": 1000,
+      "note": "degrees"
+    },
+    {
+      "name": "degrees",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command is not `room`, so there is always a line to print."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limits-leave-temperature.py"
+      },
+      "expect": "WA",
+      "why": "Changes the limits and forgets the temperature, which can then lie outside them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clamps-when-asked.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the raw reading and clamps only in current(), so wider limits bring a forgotten reading back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-count-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Counts bad readings on the class, so all rooms share one count."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nroom milk 2 8\nnow milk\nread milk 5\nread milk 11\nnow milk\nread milk -1\nbad milk\n",
+          "expected": "2\nyes\nno\n8\nno\n2\n",
+          "explanation": "The room starts at its low limit, 2. The reading 5 is good. 11 is too high, so 8 is kept. -1 is too low. Two readings were bad."
+        },
+        {
+          "input": "9\nroom milk 0 10\nread milk 9\nlimits milk 0 6\nnow milk\nlimits milk 0 10\nnow milk\nlimits milk 7 3\nnow milk\nbad milk\n",
+          "expected": "yes\nyes\n6\nyes\n6\nno\n6\n0\n",
+          "explanation": "The narrower limits pull 9 down to 6. Wider limits do not bring 9 back. 7 is above 3, so that call is refused. No reading was bad."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nroom a 4 9\nnow a\n",
+          "note": "a room before its first reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nroom a -3 3\nread a -3\nread a 3\nread a 4\nnow a\nread a -4\nnow a\nbad a\n",
+          "note": "readings on both limits and one degree outside them"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nroom a 5 5\nread a 5\nread a 6\nread a 4\nnow a\nbad a\n",
+          "note": "both limits the same"
+        },
+        {
+          "input": "5\nroom a 0 4\nread a 1\nlimits a 7 9\nnow a\nbad a\n",
+          "note": "new limits above the temperature lift it, without a count"
+        },
+        {
+          "input": "6\nroom a 0 10\nread a 6\nlimits a 5 4\nread a 10\nnow a\nbad a\n",
+          "note": "refused limits change neither limits nor temperature"
+        },
+        {
+          "input": "7\nroom a 0 5\nroom b 0 50\nread a 20\nread b 20\nbad a\nbad b\nnow b\n",
+          "note": "two rooms with counts of their own"
+        },
+        {
+          "input": "6\nroom a 0 5\nread a 9\nlimits a 0 20\nnow a\nbad a\nread a 9\n",
+          "note": "a clamped reading is forgotten when the limits grow"
+        },
+        {
+          "input": "7\nroom a 0 5\nread a 9\nroom a 1 5\nbad a\nnow a\nread a 3\nnow a\n",
+          "note": "a room made again starts anew"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "two"
+        ],
+        [
+          2,
+          50,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "two"
+        ],
+        [
+          22,
+          1500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The object needs four numbers: the two limits, the temperature and the count. Which methods may change each of them?",
+    "Store the clamped value, not the raw one. Then `current()` has only to return it.",
+    "After new limits are stored, bring the temperature inside them, but leave the count alone."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1) for a room",
+      "summary": "Keep the raw reading and clamp it each time somebody asks. It fails when the limits change between the reading and the question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1) for a room",
+      "summary": "Whoever changes the temperature or the limits also restores the rule, so the stored temperature is always inside."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A thermostat's limits can change after a reading. Where do you clamp the temperature?",
+    "back": "At every change: when a reading comes and when the limits move. The stored value is then always inside, and a question only returns it."
+  },
+  "related": [
+    "lld-savings-account-floor",
+    "lld-class-register-copy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cold room ka thermostat jo galat reading ko seema mein laata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `room name low high`: us room ka naya thermostat; us naam ka purana hat jaata hai\n- `read name degrees`, `limits name low high`: `read` ya `setLimits` call karo\n- `now name`, `bad name`: `current()` ya `badReadings()` poocho\n\nRoom istemal se pehle hamesha banaya jaata hai.",
+      "output_format": "`room` ko chhodkar har command ke liye ek line: `read` aur `limits` ke liye `yes` ya `no`, `now` aur `bad` ke liye number.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `-1000 ≤ low, high, degrees ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command `room` nahi hota, isliye ek line hamesha chhapti hai."
+      },
+      "hints": [
+        "Object ko chaar number chahiye: do seemaein, temperature aur ginti. Har ek ko kaun se methods badal sakte hain?",
+        "Seema mein laayi hui value rakho, kachchi nahi. Phir `current()` ko sirf use lautana hai.",
+        "Nayi seemaein rakhne ke baad temperature ko unke andar laao, par ginti ko mat chhuo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kachchi reading rakho aur har baar poochhne par seema mein laao. Reading aur sawaal ke beech seema badal jaaye to ye galat hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo temperature ya seema badalta hai, wahi niyam bhi theek karta hai, isliye rakha hua temperature hamesha andar hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room apni low seema 2 se shuru hota hai. Reading 5 achhi hai. 11 zyada hai, isliye 8 rakha jaata hai. -1 kam hai. Do readings galat thi."
+            },
+            {
+              "explanation": "Tang seema 9 ko 6 tak laati hai. Chaudi seema 9 ko wapas nahi laati. 7, 3 se upar hai, isliye wo call mana hai. Koi reading galat nahi thi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Reading ke baad thermostat ki seemaein badal sakti hain. Temperature ko seema mein kahan laate ho?",
+        "back": "Har badlaav par: reading aane par aur seema badalne par. Tab rakhi hui value hamesha andar hoti hai, aur sawaal sirf use lautata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-order-book-for-one-share",
+  "version": 1,
+  "title": "Order Book for One Share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "design-patterns",
+      "matching"
+    ],
+    "patterns": [
+      "strategy",
+      "observer",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own exchange, rules, numbers and tests; the common idea of matching buyers and sellers by price and then by time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. The program has two shares, each with a book and a tape of its own; the first is open at the beginning.\n\n- `share k`: go to share `k` (`1` or `2`); prints nothing\n- `buy id price quantity how`, `sell id price quantity how`: `how` is `stay`, `now`, `all` or `least n`. The last is the program's own: it starts when `available` is at least `n` or at least `wanted`, and the rest waits\n- `left id`, `cancel id`, `change id quantity`, `bids`, `asks`: call the book\n- `tape`: the trades of this share since the last `tape`",
+  "output_format": "One line for every command except `share`: the number returned, `yes` or `no` for true or false, or a list joined by spaces, `-` when it is empty. `tape` prints `buyId:sellId:price:quantity` for each trade.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price, quantity, n ≤ 100000`\n- `1 ≤ k ≤ 2`\n- ids: 1 to 12 characters of `a-z`, `0-9`, `_`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single dash. At least one command prints a line.",
+    "ties": "At the same price the order that stands ahead trades first."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-of-the-newcomer.py"
+      },
+      "expect": "WA",
+      "why": "Writes the price of the new order on the tape, although the waiting order offered a better one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-three-terms.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of the terms, so the rest of an order with terms from outside is dropped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grown-order-keeps-its-place.py"
+      },
+      "expect": "WA",
+      "why": "Only writes the new quantity, so a grown order stays ahead of those who came before the change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-books-share-the-ids.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the orders in one map for all books, so an id used for one share is refused for the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nsell s1 100 5 stay\nsell s2 100 4 stay\nsell s3 102 6 stay\nbuy b1 100 7 stay\nasks\nbuy b2 99 3 stay\nbuy b3 100 5 now\nbids\nleft s2\ntape\n",
+          "expected": "0\n0\n0\n7\n100:2 102:6\n0\n2\n99:3\n0\nb1:s1:100:5 b1:s2:100:2 b3:s2:100:2\n",
+          "explanation": "`b1` empties `s1` and takes 2 of `s2`. `b3` gets the last 2 at 100; its other 3 shares are dropped, so only `b2` waits."
+        },
+        {
+          "input": "14\nbuy b1 50 4 stay\nbuy b2 50 4 stay\nbuy b3 52 3 stay\nchange b1 6\nsell s1 49 5 now\nbids\nsell s2 50 20 all\nsell s3 50 12 least 8\nasks\ntape\nshare 2\nsell s1 50 1 stay\ncancel s1\nasks\n",
+          "expected": "0\n0\n0\nyes\n5\n50:8\n0\n8\n50:4\nb3:s1:52:3 b2:s1:50:2 b2:s3:50:2 b1:s3:50:6\n0\n1\n-\n",
+          "explanation": "`b1` grows and falls behind `b2`. `s1` sells at the buyers' prices, 52 first. `s2` finds 8 of 20 shares and is dropped; `s3` is content with 8, and its other 4 wait. The second share has its own ids."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nbids\nasks\nleft a\ncancel a\nchange a 5\ntape\n",
+          "note": "an empty book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nsell s1 10 5 stay\nsell s2 11 5 stay\nbuy b1 11 11 all\nbuy b2 10 6 all\nbuy b3 9 1 now\nbuy b4 11 10 all\nasks\ntape\n",
+          "note": "exactly enough for all, one share too few, one rupee too low"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nbuy a 10 5 now\nbuy a 10 5 stay\nsell b 10 5 stay\ncancel b\nsell b 10 5 stay\nsell c 10 2 stay\nbuy d 10 2 stay\nsell c 10 2 stay\ntape\n",
+          "note": "ids are used up by dropped, filled and cancelled orders"
+        },
+        {
+          "input": "11\nsell a 10 5 stay\nsell b 10 5 stay\nsell c 10 5 stay\nchange a 3\nchange b 5\nbuy x 10 4 now\nchange b 9\nbuy y 10 6 now\nasks\nleft b\ntape\n",
+          "note": "smaller and equal keep the place, larger loses it"
+        },
+        {
+          "input": "11\nbuy a 10 2 stay\nbuy b 12 2 stay\nbuy c 11 2 stay\nsell d 10 5 stay\nsell e 15 2 stay\nsell f 13 2 stay\nbuy g 20 3 stay\nbids\nasks\nchange g 1\ntape\n",
+          "note": "best price first on both sides, at the price of the one who waited"
+        },
+        {
+          "input": "9\nsell a 10 3 stay\nbuy b 10 9 least 4\nleft b\nbuy c 10 9 least 3\nleft c\nsell d 10 2 least 50\nbuy e 9 1 least 1\nbids\ntape\n",
+          "note": "the program's terms: too few, enough, and the rest waits"
+        },
+        {
+          "input": "9\nbuy a 10 5 stay\nsell b 11 5 stay\nchange a 7\nchange b 1\nsell c 10 7 now\nchange a 3\nbids\nasks\ntape\n",
+          "note": "a change never trades, and a changed order that is gone says no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "own"
+        ],
+        [
+          3,
+          80,
+          "two"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          250,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "own"
+        ],
+        [
+          22,
+          1500,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Buyers and sellers do the same things with \"better\" turned round. Can one class serve for both sides?",
+    "Keep each side in the order of trading: a new order goes behind all that are better or equal. Then a trade always looks at the front.",
+    "Buying and selling can share one private method: add up what is accepted, ask the terms, trade from the front, ask the terms about the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a call",
+      "space": "O(n)",
+      "summary": "Write buying in full, copy it for selling and turn the signs round, with an if for each kind of terms. Every rule then stands twice, and the program's own terms are not known."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a call",
+      "space": "O(n)",
+      "summary": "One class for a side of the book, made twice with the direction turned; terms answer two questions; one method does the matching."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Buyers and sellers follow the same rules with the direction turned. How do you avoid writing the matching twice?",
+    "back": "One class for a side that knows its direction, used twice, and one private method for a new order. How an order wants to be treated comes in as an object with two answers."
+  },
+  "related": [
+    "lld-food-delivery-dispatcher",
+    "lld-task-board-with-search"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek share ki order book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Program ke paas do shares hain, har ek ki apni book aur apna tape; shuru mein pehla khula hai.\n\n- `share k`: share `k` par jao (`1` ya `2`); kuch print nahi hota\n- `buy id price quantity how`, `sell id price quantity how`: `how` hai `stay`, `now`, `all` ya `least n`. Aakhri wala program ka apna hai: shuru hota hai jab `available` kam se kam `n` ya kam se kam `wanted` ho, aur bacha hua wait karta hai\n- `left id`, `cancel id`, `change id quantity`, `bids`, `asks`: book ko call karo\n- `tape`: pichhle `tape` ke baad is share ke trades",
+      "output_format": "`share` ko chhodkar har command ke liye ek line: return hua number, true ya false ke liye `yes` ya `no`, ya list spaces se judi hui, khaali ho to `-`. `tape` har trade ke liye `buyId:sellId:price:quantity` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ price, quantity, n ≤ 100000`\n- `1 ≤ k ≤ 2`\n- ids: `a-z`, `0-9`, `_` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ki jagah ek dash print hota hai. Kam se kam ek command line print karta hai.",
+        "ties": "Ek hi price par aage khada order pehle trade karta hai."
+      },
+      "hints": [
+        "Buyers aur sellers wahi kaam karte hain, bas \"behtar\" ulta hai. Kya ek class dono sides ke liye kaam kar sakti hai?",
+        "Har side ko trade ke kram mein rakho: naya order un sab ke peeche jaata hai jo behtar ya barabar hain. Tab trade hamesha sabse aage dekhta hai.",
+        "Buy aur sell ek private method baant sakte hain: accept hone wala jodo, terms se poocho, aage se trade karo, bache hue ke baare mein terms se poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Buy poora likho, sell ke liye copy karo aur nishaan ulte karo, har terms ke liye ek if. Tab har niyam do baar likha hai, aur program ke apne terms pata hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Book ki ek side ke liye ek class, do baar banayi, disha ulti karke; terms do sawaalon ka jawab dete hain; ek method matching karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`b1` `s1` ko khaali karta hai aur `s2` ke 2 leta hai. `b3` ko 100 par aakhri 2 milte hain; uske baaki 3 shares hata diye jaate hain, isliye sirf `b2` wait karta hai."
+            },
+            {
+              "explanation": "`b1` badhta hai aur `b2` ke peeche chala jaata hai. `s1` buyers ke prices par bechta hai, pehle 52. `s2` ko 20 mein se 8 shares milte hain aur wo hata diya jaata hai; `s3` 8 se khush hai, aur uske baaki 4 wait karte hain. Doosre share ki apni ids hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Buyers aur sellers ke niyam wahi hain, bas disha ulti hai. Matching do baar likhne se kaise bachoge?",
+        "back": "Side ke liye ek class jo apni disha jaanti hai, do baar istemal, aur naye order ke liye ek private method. Order ke saath kya karna hai, wo do jawab wale object se aata hai."
+      }
+    }
+  }
+}

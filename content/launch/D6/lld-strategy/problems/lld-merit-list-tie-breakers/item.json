@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-merit-list-tie-breakers",
+  "version": 1,
+  "title": "Merit List with Tie Breakers in a Row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "sorting-rules"
+    ],
+    "patterns": [
+      "strategy",
+      "composite",
+      "comparator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school, rules, numbers and tests; the common idea of building one order from several small comparing rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Strategy",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The merit list starts with an `InOrder` of no rules. The program keeps a list of rules, empty at first.\n\n- `add name maths science age`\n- `marks subject`, `byname`, `younger`: put this rule at the end of the program's list; `younger` is the program's own and answers with the difference of the ages\n- `flip`: put `Reversed` around the last rule of that list\n- `pack`: make one `InOrder` of that list; it becomes the only rule of a new list\n- `clear`: empty that list\n- `use`: the merit list gets an `InOrder` of that list; the program keeps the list\n- `names`, `rank name`",
+  "output_format": "One line for every `names` (the names with single spaces, or `-` when there are none) and `rank` (the number).",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ maths, science ≤ 100`\n- `5 ≤ age ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "maths",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "science",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 5,
+      "max": 30
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "note": "1 to 12 characters of a-z, 0-9, _ and -"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without students `names` prints `-` and every rank is 0. At least one question is asked.",
+    "ties": "Students the rule cannot separate stay in the order of adding and share a rank."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list it was given, so the program changes the finished rule when it changes its own list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-answers-up.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the answers of all the rules, so a large difference in a later rule beats the first rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rank-is-the-place-in-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Takes the place in the sorted list as the rank, so two students that no rule separates get different ranks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nadd esha 40 50 12\nadd bilal 50 40 13\nadd dev 60 45 12\nmarks total\nmarks maths\nuse\nnames\nrank dev\nrank bilal\n",
+          "expected": "dev bilal esha\n1\n2\n",
+          "explanation": "Dev has 105 in total. Bilal and Esha both have 90, so the second rule decides: Bilal has more in maths."
+        },
+        {
+          "input": "12\nadd gita 70 20 14\nadd hari 70 90 12\nadd asha 80 10 13\nmarks maths\nuse\nyounger\nnames\nrank gita\nrank hari\nflip\nuse\nnames\n",
+          "expected": "asha gita hari\n2\n2\nasha gita hari\n",
+          "explanation": "The first `use` has one rule only: the program put `younger` into its own list later. Gita and Hari share rank 2 and stay in the order of adding. Then `younger` is flipped, the older one comes first, and Gita is older."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnames\nrank asha\n",
+          "note": "no students"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd hari 1 1 9\nadd asha 100 100 9\nnames\nrank asha\nrank nobody\n",
+          "note": "no rules: the order of adding, everybody has rank 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd asha 50 100 10\nadd dev 51 0 10\nmarks maths\nmarks science\nuse\nnames\n",
+          "note": "a big difference in the second rule must not beat a small one in the first"
+        },
+        {
+          "input": "7\nadd dev 10 10 10\nadd asha 90 10 10\nmarks maths\nuse\nclear\nnames\nrank dev\n",
+          "note": "the program empties its list after it used it"
+        },
+        {
+          "input": "8\nadd dev 5 5 10\nadd asha 5 9 10\nadd hari 7 5 10\nmarks maths\nflip\nuse\nnames\nrank asha\n",
+          "note": "a flipped rule keeps the order of adding for equals"
+        },
+        {
+          "input": "13\nadd dev 5 5 10\nadd asha 5 5 11\nadd hari 7 5 10\nadd gita 7 5 11\nmarks maths\nyounger\npack\nflip\nbyname\nuse\nnames\nrank gita\nrank dev\n",
+          "note": "a pack inside a pack, flipped as a whole"
+        },
+        {
+          "input": "9\nadd dev 5 5 30\nadd asha 5 5 7\nadd hari 7 5 18\nyounger\nuse\nnames\npack\nuse\nnames\n",
+          "note": "only the program's rule, then the same pack twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`Reversed` and `InOrder` are rules too: they have `compare` themselves. What do they need to keep?",
+    "In `InOrder`, ask one rule, and go on only when its answer is 0. Keep a list of your own.",
+    "`names` is a stable sort with the rule. For `rank`, count the students for whom the rule says \"before this one\"."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s log s · k) for a list",
+      "space": "O(s + k)",
+      "summary": "One long compare function with an if for each subject, order and tie. Every new order of tie breakers needs a new function."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s log s · k) for a list, O(s · k) for a rank",
+      "space": "O(s + k)",
+      "summary": "Every rule is an object with compare, and a list of rules is a rule again, so any order is built from small parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A merit list needs first total, then maths, then age. How do you build that without a new compare function for each order?",
+    "back": "One small rule object for each comparison, and an `InOrder` that is a rule too: it asks its rules one by one until one can decide."
+  },
+  "related": [
+    "lld-route-planner-choices",
+    "lld-best-plan-with-reason"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Merit list aur ek ke baad ek tie breakers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Merit list bina niyam wale `InOrder` se shuru hoti hai. Program niyamon ki ek list rakhta hai, jo shuru mein khaali hai.\n\n- `add name maths science age`\n- `marks subject`, `byname`, `younger`: ye niyam program ki list ke aakhir mein rakho; `younger` program ka apna hai aur umar ka antar jawab mein deta hai\n- `flip`: us list ke aakhri niyam ke around `Reversed` lagao\n- `pack`: us list ka ek `InOrder` banao; wo ek nayi list ka akela niyam ban jaata hai\n- `clear`: us list ko khaali karo\n- `use`: merit list ko us list ka `InOrder` milta hai; program list ko rakhta hai\n- `names`, `rank name`",
+      "output_format": "Har `names` (naam ek ek space ke saath, ya `-` jab koi na ho) aur `rank` (number) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ maths, science ≤ 100`\n- `5 ≤ age ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Bina students ke `names` `-` print karta hai aur har rank 0 hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Jin students ko niyam alag nahi kar sakta wo jodne ke kram mein rehte hain aur unka rank ek hi hota hai."
+      },
+      "hints": [
+        "`Reversed` aur `InOrder` khud bhi niyam hain: unke paas apna `compare` hai. Unhe kya rakhna padega?",
+        "`InOrder` mein ek niyam se poocho, aur aage tabhi badho jab jawab 0 ho. Apni khud ki list rakho.",
+        "`names` niyam ke saath stable sort hai. `rank` ke liye un students ko gino jinke baare mein niyam kehta hai \"is se pehle\"."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lamba compare function jisme har subject, kram aur tie ka if ho. Tie breakers ke har naye kram ke liye naya function chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har niyam compare wala ek object hai, aur niyamon ki list phir se ek niyam hai, isliye koi bhi kram chhote hisson se banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dev ka total 105 hai. Bilal aur Esha dono ka 90 hai, isliye doosra niyam tay karta hai: Bilal ke maths mein zyada hain."
+            },
+            {
+              "explanation": "Pehle `use` mein ek hi niyam hai: `younger` program ne apni list mein baad mein rakha. Gita aur Hari ka rank 2 hai aur wo jodne ke kram mein rehte hain. Phir `younger` ulta hua, bada pehle aata hai, aur Gita badi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Merit list ko pehle total, phir maths, phir umar chahiye. Har kram ke liye naya compare function likhe bina kaise banaoge?",
+        "back": "Har tulna ke liye ek chhota niyam object, aur `InOrder` jo khud bhi niyam hai: wo apne niyamon se ek ek karke poochta hai jab tak koi tay na kar de."
+      }
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-help-desk-rules-table",
+  "version": 1,
+  "title": "Help Desk Rules Table Loaded from Text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "rules-as-objects"
+    ],
+    "patterns": [
+      "specification",
+      "interpreter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own help desk, line format, numbers and tests; the common idea of keeping rules as data and testing them by priority.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Rules as objects (specification)",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `use a` or `use b`: the commands after it go to this table (`a` at the beginning)\n- `op word kind`: add an operator. `kind` is `atleast`, `atmost`, `equal` or `multiple` (the value can be divided by the number)\n- `load` and then the line of the rule\n- `ask` and then none or more pairs `field value`: ask the table about a ticket with these fields",
+  "output_format": "One line for every `load` and `ask`: the word returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ priority, number ≤ 1000000, 0 ≤ value ≤ 1000000`\n- A rule has at most 5 conditions, a ticket at most 5 fields, all different.\n- Words have at most 12 characters of `a-z`, `0-9`, `-`, `_`. Nobody is called `nobody`.\n- A line always has the right form; only its operators may be unknown.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A table without rules answers `nobody`. At least one line is loaded or one ticket is asked about.",
+    "ties": "With equal priority the rule loaded earlier wins; a replaced rule counts as loaded when its new line came."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-table-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rules on the class, so the two tables share one list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-the-word-up-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the word and looks the operator up at each ticket, so a new meaning of the word changes rules that were loaded long ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-field-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Takes 0 for a field that the ticket does not have, so an \"at most\" condition holds for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-place.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new rule where the old one stood, so it still wins ties against rules loaded in between."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nop least atleast\nop is equal\nload rest 1 asha\nload vip 50 manager plan is 3 age least 2\nload old 20 ravi age least 5\nask plan 3 age 7\nask plan 1 age 7\nask plan 3 age 1\n",
+          "expected": "added\nadded\nadded\nmanager\nravi\nasha\n",
+          "explanation": "The first ticket fits all three rules and `vip` has the highest priority. The second is not on plan 3, so `old` takes it. The third fits only `rest`, which has no conditions."
+        },
+        {
+          "input": "12\nop max atmost\nload x 5 asha days max 3\nload y 5 ravi\nask days 2\nask calls 2\nload x 5 meena days max 9\nload y 5 john days min 1\nask days 2\nuse b\nask days 2\nload y 5 john days max 9\nload z 5 john\n",
+          "expected": "added\nadded\nasha\nravi\nreplaced\nrefused\nravi\nnobody\nrefused\nadded\n",
+          "explanation": "With equal priority `x` wins, because it was loaded earlier; without the field `days` it does not fit. After `x` is replaced, `y` is the older one. `min` is unknown, so the old `y` stays. Table `b` has no rules and no operators of its own yet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nask\n",
+          "note": "a table without rules and a ticket without fields"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nop least atleast\nop most atmost\nload low 9 asha\nload high 10 ravi n least 5 n most 5\nask n 5\nask n 4\nask n 6\nask\n",
+          "note": "conditions exactly at the number, and priority 9 against 10"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nop cmp atleast\nload r 5 asha n cmp 5\nop cmp atmost\nask n 9\nask n 1\nload s 4 ravi n cmp 5\nask n 1\n",
+          "note": "an operator word gets a new meaning after a rule was loaded"
+        },
+        {
+          "input": "6\nload r 5 asha\nuse b\nask\nload r 5 ravi\nuse a\nask\n",
+          "note": "the two tables do not share rules"
+        },
+        {
+          "input": "4\nop most atmost\nload r 5 asha n most 5\nask m 1\nask n 0\n",
+          "note": "a missing field with an \"at most\" operator"
+        },
+        {
+          "input": "5\nload r 5 asha\nload s 5 ravi\nask\nload r 5 meena\nask\n",
+          "note": "a replaced rule loses its place among equals"
+        },
+        {
+          "input": "7\nop is equal\nload r 5 asha n is 1\nload r 9 ravi n is 1 n above 2\nask n 1\nload s 6 john\nask n 1\nask n 2\n",
+          "note": "a refused line leaves the old rule where it was"
+        },
+        {
+          "input": "5\nload r 9 asha\nload s 5 ravi\nask\nload r 1 meena\nask\n",
+          "note": "a rule replaced with a lower priority"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "words"
+        ],
+        [
+          4,
+          100,
+          "deep"
+        ],
+        [
+          5,
+          200,
+          "words"
+        ],
+        [
+          6,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "words"
+        ],
+        [
+          22,
+          900,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is the text read: once in `load`, or at every ticket? Think of an operator word that gets a new meaning in between.",
+    "Turn a line into an object: name, priority, person and conditions, and let each condition hold the operator object itself.",
+    "If the list is always kept in the order of priority, `decide` takes the first rule that fits. Where does a new rule with an equal priority belong?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c) for a ticket",
+      "space": "O(r · c)",
+      "summary": "Keep the lines as text and split them again for each ticket, with an if for each operator word. Slow, blind to mistakes until a ticket comes, and closed to new operators."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c) for a ticket, O(r + c) for a line",
+      "space": "O(r · c)",
+      "summary": "Reading and deciding are two jobs. The line is read once into rule objects kept by priority, and deciding only walks over objects."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Rules come as lines of text and change every week. What should happen to the text, and when?",
+    "back": "Read it once, when it is loaded: check it, turn its words into objects, and keep the objects by priority. Deciding never sees text."
+  },
+  "related": [
+    "lld-parcel-refusal-reasons",
+    "lld-loan-facts-worked-out-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text se load hone wali help desk rules table",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `use a` ya `use b`: iske baad ke commands is table ko jaate hain (shuru mein `a`)\n- `op word kind`: ek operator jodo. `kind` `atleast`, `atmost`, `equal` ya `multiple` hai (value number se poori divide hoti hai)\n- `load` aur phir rule ki line\n- `ask` aur phir ek bhi nahi ya zyada jodiyaan `field value`: table se in fields wale ticket ke baare mein poocho",
+      "output_format": "Har `load` aur `ask` ke liye ek line: jo word return hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ priority, number ≤ 1000000, 0 ≤ value ≤ 1000000`\n- Rule mein zyada se zyada 5 shartein hain, ticket mein zyada se zyada 5 fields, sab alag.\n- Words mein `a-z`, `0-9`, `-`, `_` ke zyada se zyada 12 akshar hain. Kisi ka naam `nobody` nahi hai.\n- Line ka form hamesha sahi hota hai; sirf uske operators anjaan ho sakte hain.",
+      "statement_rules": {
+        "output_when_empty": "Bina rules ki table `nobody` kehti hai. Kam se kam ek line load hoti hai ya ek ticket poochha jaata hai.",
+        "ties": "Priority barabar ho to pehle load hua rule jeetta hai; badla hua rule tab load hua maana jaata hai jab uski nayi line aayi."
+      },
+      "hints": [
+        "Text kab padha jaata hai: `load` mein ek baar, ya har ticket par? Socho ki beech mein operator ke word ka matlab badal jaaye.",
+        "Line ko ek object banao: naam, priority, person aur shartein, aur har shart ke paas operator ka object khud ho.",
+        "Agar list hamesha priority ke kram mein rahe, to `decide` pehla fit hone wala rule leta hai. Barabar priority wala naya rule kahan aayega?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ko text hi rakho aur har ticket par phir se split karo, har operator word ke if ke saath. Dheema hai, galti ticket aane tak nahi dikhti, aur naye operator ki jagah nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padhna aur faisla karna do alag kaam hain. Line ek baar padh kar rule objects banti hai jo priority se rakhe hain, aur faisla bas objects par chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla ticket teeno rules mein fit hota hai aur `vip` ki priority sabse oonchi hai. Doosra plan 3 par nahi hai, isliye `old` use leta hai. Teesra sirf `rest` mein fit hota hai, jiski koi shart nahi."
+            },
+            {
+              "explanation": "Barabar priority par `x` jeetta hai, kyunki wo pehle load hua tha; `days` field ke bina wo fit nahi hota. `x` badalne ke baad `y` purana hai. `min` pata nahi, isliye purana `y` rehta hai. Table `b` mein abhi na rules hain na apne operators."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rules text ki lines mein aate hain aur har hafte badalte hain. Text ka kya hona chahiye, aur kab?",
+        "back": "Load hote waqt use ek baar padho: check karo, words ko objects banao, aur objects ko priority se rakho. Faisla kabhi text nahi dekhta."
+      }
+    }
+  }
+}

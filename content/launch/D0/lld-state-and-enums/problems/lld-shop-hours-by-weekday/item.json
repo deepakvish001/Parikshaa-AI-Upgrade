@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shop-hours-by-weekday",
+  "version": 1,
+  "title": "Shop Hours Kept on Each Weekday",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "enums",
+      "clean-code"
+    ],
+    "patterns": [
+      "enum",
+      "enum-with-data",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own row of shops, timings, rules and tests; the common idea of constants that carry their own data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "State and enums",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new name`: a new shop with this name (an old one with it is gone)\n- `holiday name DAY`: this shop is shut on that weekday\n- `open name DAY hour`: is the shop open?\n- `week name`: its open hours in a week\n- `wait name DAY hour`: the hours until it is open\n- `day DAY`: ask the constant itself\n\nA shop is there before it is used.",
+  "output_format": "One line for every command except `new` and `holiday`. `open` prints `yes` or `no`, `week` and `wait` a number. `day` prints `opens`, `closes`, `hoursOpen` and the name of the next day.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ hour ≤ 23`\n- `1 ≤ length of name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "hour",
+      "type": "int",
+      "min": 0,
+      "max": 23,
+      "note": "the hour of the day"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command that prints is given.",
+    "no_answer": "`waitFrom` returns -1 when every open day of the week is a holiday."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-holiday-written-on-the-day.py"
+      },
+      "expect": "WA",
+      "why": "Writes the holiday into the shared constant, so every shop of the market is shut on that day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-open-at-the-closing-hour.py"
+      },
+      "expect": "WA",
+      "why": "Counts the closing hour as open, though the shutter is down by then."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-week-goes-round.py"
+      },
+      "expect": "WA",
+      "why": "Looks at seven different days only, so it misses the same weekday of the next week."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nday WED\nnew tailor\nweek tailor\nopen tailor WED 13\nwait tailor WED 15\nwait tailor SAT 23\nholiday tailor THU\nweek tailor\nwait tailor WED 15\n",
+          "expected": "9 14 5 THU\n62\nyes\n18\n34\n51\n42\n",
+          "explanation": "On WED at 15 the shop is shut; it opens on THU at 9, 18 hours later. From SAT at 23 the next opening is MON at 9. With THU as a holiday the week loses 11 hours, and the wait from WED at 15 goes on to FRI."
+        },
+        {
+          "input": "10\nnew tailor\nnew sweets\nholiday tailor MON\nopen tailor MON 9\nopen sweets MON 9\nopen sweets MON 20\nday MON\nholiday tailor MON\nweek tailor\nweek sweets\n",
+          "expected": "no\nyes\nno\n9 20 11 TUE\n51\n62\n",
+          "explanation": "The holiday is the tailor's alone: the sweet shop is open, and the constant MON still has its hours. At 20 the shutter is down. The second holiday on MON changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nday SUN\n",
+          "note": "one question to a constant"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nnew tailor\nopen tailor SAT 9\nopen tailor SAT 10\nopen tailor SAT 21\nopen tailor SAT 22\nwait tailor SAT 9\nwait tailor SAT 21\nwait tailor SAT 22\nopen tailor SUN 0\n",
+          "note": "the hour before, the first hour, the last hour and the closing hour"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nday MON\nday TUE\nday WED\nday THU\nday FRI\nday SAT\nday SUN\n",
+          "note": "all seven constants"
+        },
+        {
+          "input": "9\nnew tailor\nholiday tailor MON\nholiday tailor TUE\nholiday tailor THU\nholiday tailor FRI\nholiday tailor SAT\nwait tailor WED 14\nwait tailor WED 13\nweek tailor\n",
+          "note": "only WED is left, and it has just closed"
+        },
+        {
+          "input": "11\nnew tailor\nholiday tailor MON\nholiday tailor TUE\nholiday tailor WED\nholiday tailor THU\nholiday tailor FRI\nholiday tailor SAT\nwait tailor MON 0\nwait tailor SUN 23\nweek tailor\nopen tailor FRI 12\n",
+          "note": "a shop that never opens"
+        },
+        {
+          "input": "6\nnew tailor\nholiday tailor SUN\nweek tailor\nholiday tailor FRI\nholiday tailor FRI\nweek tailor\n",
+          "note": "a holiday on SUN and one taken twice"
+        },
+        {
+          "input": "8\nnew tailor\nholiday tailor TUE\nwait tailor MON 20\nnew tailor\nwait tailor MON 20\nweek tailor\nday TUE\nopen tailor TUE 19\n",
+          "note": "a new shop with an old name has no holiday, and the days are as before"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "single"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "shut"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "shut"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "shut"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "shut"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the two hours next to each constant, once. Then every method of `Day` is one line without an `if` on the day.",
+    "The constants belong to all shops. A holiday belongs to one shop, so the shop must keep it.",
+    "For the wait look at today from this hour on, then at the next days from hour 0. After a week the same weekday comes again: it counts too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "A `switch` over the seven days in `opens`, another in `closes`, another in `next`. A new timing means finding every one of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "Each constant is built with its two hours; a shop keeps only the set of its holidays and asks the days for the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Shop hours differ by weekday. Where do they go, and where does one shop's holiday go?",
+    "back": "The hours are data on the constants of the enum, shared by all. The holiday is state of one shop and stays in that shop."
+  },
+  "related": [
+    "lld-room-fan-speeds",
+    "lld-signal-light-ticks",
+    "lld-parcel-allowed-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har weekday par rakhe dukaan ke ghante",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new name`: is naam ki nayi dukaan (is naam ki purani chali jaati hai)\n- `holiday name DAY`: ye dukaan us weekday par band hai\n- `open name DAY hour`: kya dukaan khuli hai?\n- `week name`: hafte mein iske khule ghante\n- `wait name DAY hour`: khulne tak ke ghante\n- `day DAY`: seedha constant se poocho\n\nIstemal se pehle dukaan maujood hoti hai.",
+      "output_format": "`new` aur `holiday` ko chhodkar har command ke liye ek line. `open` `yes` ya `no` print karta hai, `week` aur `wait` ek number. `day` print karta hai `opens`, `closes`, `hoursOpen` aur agle din ka naam.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ hour ≤ 23`\n- `1 ≤ length of name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command kuch print karti hai.",
+        "no_answer": "`waitFrom` -1 return karta hai jab hafte ka har khula din chhutti ho."
+      },
+      "hints": [
+        "Dono ghante har constant ke saath ek baar likho. Phir `Day` ka har method ek line ka hai, din par kisi `if` ke bina.",
+        "Constants saari dukaanon ke hain. Chhutti ek dukaan ki hai, isliye use dukaan hi rakhe.",
+        "Wait ke liye aaj ko is ghante se dekho, phir agle dinon ko ghante 0 se. Ek hafte baad wahi weekday phir aata hai: wo bhi ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`opens` mein saat dinon ka `switch`, `closes` mein doosra, `next` mein teesra. Timing badli to har ek ko dhoondhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har constant apne do ghanton ke saath banta hai; dukaan sirf apni chhuttiyon ka set rakhti hai aur baaki dinon se poochti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "WED ko 15 baje dukaan band hai; wo THU ko 9 baje khulti hai, 18 ghante baad. SAT 23 baje se agli baar MON 9 baje khulti hai. THU ki chhutti se hafte ke 11 ghante kam hote hain, aur WED 15 baje se wait FRI tak jaata hai."
+            },
+            {
+              "explanation": "Chhutti sirf tailor ki hai: mithai ki dukaan khuli hai, aur MON constant ke ghante wahi hain. 20 baje shutter neeche hai. MON ki doosri chhutti kuch nahi badalti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dukaan ke ghante weekday se badalte hain. Wo kahan jaayen, aur ek dukaan ki chhutti kahan?",
+        "back": "Ghante enum ke constants par data hain, sabke liye ek. Chhutti ek dukaan ki state hai aur usi dukaan mein rehti hai."
+      }
+    }
+  }
+}

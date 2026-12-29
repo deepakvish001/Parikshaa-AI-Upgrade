@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-quiz-gains-question-kinds",
+  "version": 1,
+  "title": "Quiz Engine Gains Kinds and Negative Marks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "polymorphism",
+      "derived-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school quiz, marking rules, numbers and tests; the common interview step of adding question kinds to a quiz that already works.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A `kind` with its numbers is one of `one marks right`, `number marks low high`, `many marks right` and `length marks size`; the last is the program's own and gives `marks` for a text of exactly `size` characters.\n\n- `new`: start a new quiz (one is open at the beginning)\n- `add id penalty kind ...`, `replace id kind ...`\n- `answer student id text`, `clear student id`\n- `score student`, `ranking`",
+  "output_format": "One line for `add`, `replace`, `answer` and `clear`: `yes` or `no`. One line for `score`: the number. One line for `ranking`: the names joined by single spaces, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ marks ≤ 20, 0 ≤ penalty ≤ 20`\n- `0 ≤ low ≤ high ≤ 9999, 1 ≤ size ≤ 8`\n- `a text has 1 to 8 characters, small letters and digits`\n- `right is one letter for one, 1 to 6 different letters for many`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "marks",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "penalty",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A quiz without accepted answers has the ranking `-`. An unknown student has the score 0.",
+    "ties": "Students with equal scores stand in alphabetical order."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Marks only the kinds it knows by class, so every answer to the program's own kind costs the penalty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-marked-when-given.py"
+      },
+      "expect": "WA",
+      "why": "Works the points out when the answer is given, so a corrected answer key changes nothing for answers already there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-store-for-all-quizzes.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the answers on the class, so a new quiz still holds the students of the old one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nadd q1 1 one 4 b\nadd q2 2 many 6 acd\nanswer asha q1 b\nanswer asha q2 ca\nanswer ravi q1 a\nanswer ravi q2 abc\nscore asha\nscore ravi\nranking\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\n8\n-3\nasha ravi\n",
+          "explanation": "`asha` earns 4, and with 2 of 3 right letters another 4. `ravi` is wrong in `q1`, which costs 1, and `abc` holds the wrong letter `b`, which costs 2."
+        },
+        {
+          "input": "14\nadd q1 3 number 5 10 12\nadd q2 1 length 2 3\nanswer meena q1 13\nanswer meena q2 abc\nanswer kabir q1 11\nscore meena\nreplace q1 number 5 13 13\nscore meena\nscore kabir\nranking\nclear kabir q1\nclear kabir q1\nscore kabir\nranking\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\n-1\nyes\n7\n-3\nmeena kabir\nyes\nno\n0\nmeena kabir\n",
+          "explanation": "The program's own kind gives `meena` 2 points for three characters. After the correction 13 is right and 11 is wrong, for answers given before too. A cleared answer costs nothing, and `kabir` stays in the ranking."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nranking\nscore asha\nanswer asha q1 a\nclear asha q1\nreplace q1 one 1 a\n",
+          "note": "nothing in the quiz"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nadd q1 1 number 5 3 7\nanswer a q1 3\nanswer b q1 7\nanswer c q1 2\nanswer d q1 8\nanswer e q1 007\nscore a\nscore b\nscore e\nranking\n",
+          "note": "low and high both count, one step outside does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd q1 2 many 1 abc\nanswer a q1 ab\nscore a\nanswer a q1 cba\nscore a\n",
+          "note": "rounded down to 0 points: the penalty is taken"
+        },
+        {
+          "input": "7\nadd q1 2 many 6 abc\nanswer a q1 aa\nscore a\nanswer a q1 aabbcc\nscore a\nanswer a q1 aad\nscore a\n",
+          "note": "a letter written twice counts once"
+        },
+        {
+          "input": "9\nadd q1 1 one 4 a\nanswer asha q1 a\nnew\nranking\nscore asha\nadd q1 0 one 2 b\nanswer ravi q1 b\nranking\nscore ravi\n",
+          "note": "a new quiz knows nothing of the old one"
+        },
+        {
+          "input": "8\nadd q1 3 one 4 a\nadd q1 9 one 9 b\nanswer x q1 b\nscore x\nreplace q1 many 5 bc\nscore x\nanswer x q1 z\nscore x\n",
+          "note": "an id that is taken keeps its question and penalty, a replaced one keeps its penalty"
+        },
+        {
+          "input": "9\nadd q1 0 length 5 1\nanswer zoya q1 a\nanswer amit q1 b\nanswer ravi q1 cc\nanswer neha q1 dd\nranking\nreplace q1 length 5 2\nranking\nscore zoya\n",
+          "note": "equal scores are alphabetical, and a penalty of 0 costs nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "own"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The old code adds points to a running total. What happens to that total when the answer key is corrected?",
+    "Store what the students wrote, not what it was worth. The worth can be worked out whenever somebody asks.",
+    "`score` goes over the stored texts of one student: ask the question for the points, and if they are 0, take the penalty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a score, O(answers) for a correction",
+      "space": "O(answers)",
+      "summary": "Keep the running totals, add an if for each kind, and mend all totals by hand on every clear and every correction. Each new rule needs one more repair."
+    },
+    {
+      "name": "optimal",
+      "time": "O(answers of the student) for a score",
+      "space": "O(answers)",
+      "summary": "The quiz stores only questions and texts. Every question marks itself, and a score is worked out when it is asked, so a corrected key needs no repair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A quiz keeps a running total for each student. Now the answer key can be corrected. What should it have stored?",
+    "back": "The answers as they were written. Points are worked out when asked, so a new key, a new kind and a penalty need no repair of old totals."
+  },
+  "related": [
+    "lld-canteen-gains-combos",
+    "lld-notifier-gains-quiet-hours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Quiz engine mein naye kinds aur negative marks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Ek `kind` apne numbers ke saath inme se ek hai: `one marks right`, `number marks low high`, `many marks right` aur `length marks size`; aakhri program ki apni hai aur theek `size` characters ke text par `marks` deti hai.\n\n- `new`: naya quiz shuru karo (shuru mein ek khula hota hai)\n- `add id penalty kind ...`, `replace id kind ...`\n- `answer student id text`, `clear student id`\n- `score student`, `ranking`",
+      "output_format": "`add`, `replace`, `answer` aur `clear` ke liye ek line: `yes` ya `no`. `score` ke liye ek line: number. `ranking` ke liye ek line: naam ek space se jude hue, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ marks ≤ 20, 0 ≤ penalty ≤ 20`\n- `0 ≤ low ≤ high ≤ 9999, 1 ≤ size ≤ 8`\n- `a text has 1 to 8 characters, small letters and digits`\n- `right is one letter for one, 1 to 6 different letters for many`",
+      "statement_rules": {
+        "output_when_empty": "Jis quiz mein koi accept hua answer nahi uski ranking `-` hai. Anjaan student ka score 0 hai.",
+        "ties": "Barabar score wale students alphabetical kram mein aate hain."
+      },
+      "hints": [
+        "Purana code points ko chalte hue total mein jodta hai. Answer key sudharne par us total ka kya hoga?",
+        "Jo students ne likha wo rakho, uski keemat nahi. Keemat tab nikal sakti hai jab koi pooche.",
+        "`score` ek student ke rakhe hue texts par chalta hai: question se points poocho, aur wo 0 hon to penalty lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chalte hue totals rakho, har kism ka if jodo, aur har clear aur har sudhaar par saare totals haath se theek karo. Har naye niyam ko ek aur repair chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Quiz sirf questions aur texts rakhta hai. Har question khud mark karta hai, aur score poochhne par nikalta hai, isliye sudhari hui key ko repair nahi chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` 4 kamati hai, aur 3 mein se 2 sahi letters se 4 aur. `ravi` `q1` mein galat hai, jisse 1 katta hai, aur `abc` mein galat letter `b` hai, jisse 2 kat-te hain."
+            },
+            {
+              "explanation": "Program ki apni kism `meena` ko teen characters ke liye 2 points deti hai. Sudhaar ke baad 13 sahi aur 11 galat hai, pehle diye hue answers ke liye bhi. Hataye hue answer par kuch nahi katta, aur `kabir` ranking mein rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Quiz har student ka chalta hua total rakhta hai. Ab answer key sudhar sakti hai. Use kya rakhna chahiye tha?",
+        "back": "Answers, jaise likhe gaye the. Points poochhne par nikalte hain, isliye nayi key, nayi kism aur penalty ke liye purane totals ko repair nahi karna padta."
+      }
+    }
+  }
+}

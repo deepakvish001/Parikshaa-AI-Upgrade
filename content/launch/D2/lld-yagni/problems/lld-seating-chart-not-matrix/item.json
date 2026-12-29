@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-seating-chart-not-matrix",
+  "version": 1,
+  "title": "Seating Chart Instead of a Matrix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "yagni"
+    ],
+    "patterns": [
+      "yagni",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own halls, rules, numbers and tests; the common idea of a small class made for its callers in place of a general one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Only what is needed (YAGNI)",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `hall id rows places`: open an empty hall (it takes the place of an older one with this id)\n- `seat id name row place`, `where id name`, `leave id name`, `row id row`: call `seat`, `placeOf`, `leave` and `row` of a hall that was opened before",
+  "output_format": "One line for each `seat` and `where` (the text returned), `leave` (`yes` or `no`) and `row` (the names joined by a space, or `-` when the list is empty).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rows, places ≤ 1000000`\n- `1 ≤ row, place ≤ 1000001`\n- `id, name: 1 to 12 characters of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "places",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "in each row"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty row prints - and a person without a seat is at none. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-the-old-seat-first.py"
+      },
+      "expect": "WA",
+      "why": "Frees the old seat before it knows that the new one can be had, so a refused person stands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-row-in-order-of-coming.py"
+      },
+      "expect": "WA",
+      "why": "Returns the names of a row in the order in which they came, not by place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-one-of-two-maps.py"
+      },
+      "expect": "WA",
+      "why": "A person who leaves is taken out of the names, but the seat still counts as taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-seat-is-taken.py"
+      },
+      "expect": "WA",
+      "why": "Tells a person that the seat is taken when the one who sits there is that same person."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nhall a 3 4\nseat a ravi 1 2\nseat a ravi 2 3\nrow a 1\nwhere a ravi\n",
+          "expected": "ok\nok\n-\n2-3\n",
+          "explanation": "Ravi moves from `1-2` to `2-3`. Row 1 is empty again, because a person has only one seat."
+        },
+        {
+          "input": "9\nhall a 1000000 1000000\nseat a ravi 7 500\nseat a asha 7 20\nrow a 7\nrow a 7\nseat a asha 7 500\nwhere a asha\nleave a ravi\nseat a asha 7 500\n",
+          "expected": "ok\nok\nasha ravi\nasha ravi\ntaken\n7-20\nyes\nok\n",
+          "explanation": "Asha came later but sits at a smaller place, so she is first in the row. The seat of Ravi is taken, so she keeps `7-20` until he leaves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nhall a 1 1\nseat a ravi 1 1\n",
+          "note": "a hall with one seat"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nhall a 1000000 1000000\nseat a ravi 1000000 1000000\nseat a asha 1000001 1\nseat a asha 1 1000001\nwhere a ravi\nrow a 1000001\n",
+          "note": "the last row and the last place, and one beyond each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhall a 2 2\nseat a ravi 1 1\nseat a ravi 1 1\nrow a 1\nleave a ravi\n",
+          "note": "taking the own seat again"
+        },
+        {
+          "input": "7\nhall a 2 2\nseat a ravi 1 1\nseat a asha 2 2\nseat a asha 1 1\nwhere a asha\nseat a asha 3 1\nrow a 2\n",
+          "note": "refused twice, and the old seat stays"
+        },
+        {
+          "input": "7\nhall a 1 3\nseat a ravi 1 2\nleave a ravi\nleave a ravi\nwhere a ravi\nseat a asha 1 2\nrow a 1\n",
+          "note": "the seat of a person who left is free"
+        },
+        {
+          "input": "6\nhall a 5 5\nhall b 9 9\nseat a ravi 2 2\nseat b ravi 8 8\nwhere a ravi\nleave b ravi\n",
+          "note": "two halls with the same person"
+        },
+        {
+          "input": "9\nhall a 2 3\nseat a ravi 1 1\nseat a asha 1 2\nseat a ravi 1 2\nseat a ravi 1 3\nseat a asha 1 1\nseat a ravi 1 2\nrow a 1\nrow a 1\n",
+          "note": "two people change their seats in three steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "small"
+        ],
+        [
+          2,
+          50,
+          "small"
+        ],
+        [
+          3,
+          60,
+          "small"
+        ],
+        [
+          4,
+          80,
+          "small"
+        ],
+        [
+          5,
+          200,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "row"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "row"
+        ],
+        [
+          22,
+          600,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the grid and read only the calls. Which questions are asked by name, and which by row and place?",
+    "Store the people, not the seats: 2000 entries are enough, however large the hall is.",
+    "In `seat` make both checks first. Only when nothing stands in the way, free the old seat and take the new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rows * places) for a question by name",
+      "space": "O(rows * places)",
+      "summary": "Keep the matrix and search it for the person before each move. In a hall of a million rows it does not even fit in the memory."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a person, O(k log k) for a row with k people",
+      "space": "O(people)",
+      "summary": "Two maps, one from the name to the seat and one from the row and place to the name. Every method keeps the two in step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A seating chart stands on a general matrix class. How do you find out what it really needs?",
+    "back": "Read the calls, not the matrix. They ask for a person's seat, for who sits at a place, and for the people in a row. Two maps answer that and grow with the people, not with the hall."
+  },
+  "related": [
+    "lld-counter-without-middle-layer",
+    "lld-price-book-three-operations"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Matrix ki jagah seating chart",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `hall id rows places`: khaali hall kholo (isi id ka purana ho to uski jagah leta hai)\n- `seat id name row place`, `where id name`, `leave id name`, `row id row`: pehle khole gaye hall ke `seat`, `placeOf`, `leave` aur `row` ko call karo",
+      "output_format": "Har `seat` aur `where` (jo text return hua), `leave` (`yes` ya `no`) aur `row` (naam space se jude hue, ya `-` jab list khaali ho) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rows, places ≤ 1000000`\n- `1 ≤ row, place ≤ 1000001`\n- `id, name: 1 to 12 characters of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali row - print karti hai aur bina seat wala insaan none par hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Grid ko bhool jao aur sirf calls padho. Kaun se sawaal naam lekar poochhe jaate hain, aur kaun se sawaal row aur place lekar?",
+        "Logon ko rakho, seats ko nahi: 2000 entries kaafi hain, hall kitna bhi bada ho.",
+        "`seat` mein pehle dono checks karo. Jab koi rukaawat na ho tabhi purani seat khaali karo aur nayi lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Matrix rakho aur har move se pehle usme insaan ko dhoondho. Das lakh rows ke hall mein wo memory mein aati hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do maps, ek naam se seat tak aur ek row aur place se naam tak. Har method dono ko saath mein rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi `1-2` se `2-3` par jaata hai. Row 1 phir khaali hai, kyunki ek insaan ki sirf ek seat hoti hai."
+            },
+            {
+              "explanation": "Asha baad mein aayi par chhote place par baithi hai, isliye row mein pehle hai. Ravi wali seat bhari hui hai, isliye uske jaane tak `7-20` Asha ke paas rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Seating chart ek general matrix class par khada hai. Kaise pata karoge ki use sach mein kya chahiye?",
+        "back": "Calls padho, matrix nahi. Wo poochti hain insaan ki seat, place par kaun hai, aur row ke log. Do maps iska jawab dete hain, aur wo logon ke saath badhte hain, hall ke saath nahi."
+      }
+    }
+  }
+}

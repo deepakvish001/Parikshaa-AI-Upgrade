@@ -1,0 +1,386 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-price-alerts-own-limit",
+  "version": 1,
+  "title": "Price Alerts with Each Buyer's Limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "price-alerts"
+    ],
+    "patterns": [
+      "observer",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own price board, rules, numbers and tests; the common idea of watchers who each decide what matters to them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Observer",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `limit name limit`: make a `LimitAlert` with a new name\n- `echo name`: make the program's own watcher with a new name; it sends every price it is told\n- `watch name item`, `unwatch name item`\n- `set item price`",
+  "output_format": "For `watch` and `unwatch`: `yes` for true, `no` for false. For `set`: the messages sent, in order, each as `name:item:price`, or `-` when there are none. When `setPrice` returns false the line begins with `same`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit, price ≤ 100000` (rupees)\n- names and items are 1 to 12 characters from `a-z`, `0-9`, `_`, `-`; each name is made once, before it is used",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A changed price for which no message is sent prints -. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-board-knows-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "The board looks at the limit itself and tells only those below it, so a watcher without a limit hears nothing and an alert never learns that the price went up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-flag-for-all-items.py"
+      },
+      "expect": "WA",
+      "why": "Remembers one flag for the whole alert, so a low price of one item silences the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-speaks-every-time.py"
+      },
+      "expect": "WA",
+      "why": "Sends a message for every low price instead of once until the price has been above the limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nlimit asha 500\nlimit ravi 300\nwatch asha lamp\nwatch ravi lamp\nset lamp 800\nset lamp 450\nset lamp 450\nset lamp 900\n",
+          "expected": "yes\nyes\n-\nasha:lamp:450\nsame\n-\n",
+          "explanation": "450 is within asha's limit but not within ravi's. The same price again tells nobody, and 900 is above both limits."
+        },
+        {
+          "input": "13\nlimit asha 500\necho wall\nwatch asha lamp\nwatch asha phone\nwatch wall lamp\nwatch wall lamp\nset lamp 400\nset lamp 400\nset lamp 350\nset phone 500\nset lamp 600\nset lamp 450\nunwatch asha rice\n",
+          "expected": "yes\nyes\nyes\nno\nasha:lamp:400 wall:lamp:400\nsame\nwall:lamp:350\nasha:phone:500\nwall:lamp:600\nasha:lamp:450 wall:lamp:450\nno\n",
+          "explanation": "At 350 asha's alert is quiet about the lamp, but the program's echo hears every change. The phone is counted on its own, and exactly 500 is within the limit. After 600 her alert is ready for the lamp again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nset rice 40\n",
+          "note": "a price nobody watches"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nlimit a 10\nwatch a x\nset x 11\nset x 10\nset x 11\nset x 10\n",
+          "note": "exactly the limit, one above, and the limit again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nlimit a 10\nwatch a x\nset x 5\nunwatch a x\nset x 50\nwatch a x\nset x 6\n",
+          "note": "watching again after a quiet time: the alert was not told the high price"
+        },
+        {
+          "input": "4\nlimit a 10\nset x 5\nwatch a x\nset x 5\n",
+          "note": "a watcher who joins late is not told the present price"
+        },
+        {
+          "input": "8\necho a\necho b\nwatch a x\nwatch b x\nset x 1\nunwatch a x\nwatch a x\nset x 2\n",
+          "note": "leaving and coming back changes the order"
+        },
+        {
+          "input": "7\nlimit a 10\nwatch a x\nwatch a y\nset x 9\nset y 8\nset x 20\nset y 7\n",
+          "note": "two items, one alert, both low"
+        },
+        {
+          "input": "7\nlimit a 10\nwatch a x\nwatch a y\nunwatch a x\nunwatch a x\nset x 3\nset y 3\n",
+          "note": "leaving one item keeps the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "two"
+        ],
+        [
+          2,
+          60,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "three"
+        ],
+        [
+          4,
+          100,
+          "three"
+        ],
+        [
+          5,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "two"
+        ],
+        [
+          22,
+          600,
+          "three"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows the limit? Only the alert. So the board tells everybody, and the alert decides whether to speak.",
+    "To stay quiet after a message, an alert must remember something. One flag is not enough when it watches two items.",
+    "Keep the watchers by item, each item with its own list in the order of watching."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) for a command",
+      "space": "O(watches)",
+      "summary": "The board stores name and limit of every buyer and does the comparing itself. A watcher without a limit does not fit in."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) for a command",
+      "space": "O(watches + prices)",
+      "summary": "The board knows who watches which item and tells them all; each watcher keeps its own rule and its own memory."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Each buyer has a limit of their own. Should the price board compare the price with it?",
+    "back": "No. The board tells every watcher the new price. The limit, and the memory of having spoken, live in the alert."
+  },
+  "related": [
+    "lld-newsletter-who-got-what",
+    "lld-weather-only-what-changed",
+    "lld-channel-round-is-fixed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har buyer ki apni limit wale price alerts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `limit name limit`: naye naam ka `LimitAlert` banao\n- `echo name`: naye naam ka program ka apna watcher banao; use jo daam bataya jaaye wo sab bhejta hai\n- `watch name item`, `unwatch name item`\n- `set item price`",
+      "output_format": "`watch` aur `unwatch` ke liye: true par `yes`, false par `no`. `set` ke liye: bheje gaye messages kram se, har ek `name:item:price` jaisa, ya koi na ho to `-`. `setPrice` false de to line `same` se shuru hoti hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit, price ≤ 100000` (rupaye)\n- naam aur items 1 se 12 characters ke hain, `a-z`, `0-9`, `_`, `-` se; har naam ek baar banta hai, istemal se pehle",
+      "statement_rules": {
+        "output_when_empty": "Daam badle aur koi message na jaaye to - print hota hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Limit kise pata hai? Sirf alert ko. Isliye board sabko batata hai, aur alert tay karta hai ki bolna hai ya nahi.",
+        "Message ke baad chup rehne ke liye alert ko kuch yaad rakhna hoga. Do items dekhne par ek flag kaafi nahi.",
+        "Watchers ko item ke hisaab se rakho, har item ki apni list, watch karne ke kram mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board har buyer ka naam aur limit rakhta hai aur tulna khud karta hai. Bina limit wala watcher isme fit nahi hota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Board jaanta hai kaun kis item ko dekh raha hai aur sabko batata hai; har watcher apna niyam aur apni yaad khud rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "450 asha ki limit ke andar hai, ravi ki nahi. Wahi daam phir aaye to kisi ko nahi bataya jaata, aur 900 dono limits se upar hai."
+            },
+            {
+              "explanation": "350 par asha ka alert lamp ke baare mein chup hai, par program ka echo har badlaav sunta hai. Phone ka hisaab alag hai, aur theek 500 limit ke andar hai. 600 ke baad lamp ke liye uska alert phir taiyaar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har buyer ki apni limit hai. Kya price board ko daam uski limit se milana chahiye?",
+        "back": "Nahi. Board har watcher ko naya daam batata hai. Limit, aur ye yaad ki bol chuke hain, alert ke andar rehti hai."
+      }
+    }
+  }
+}

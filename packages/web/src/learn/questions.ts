@@ -52,7 +52,7 @@ export interface AptSection {
  */
 const LESSON_COURSES: ReadonlySet<string> = new Set(["dsa", "sql", "cn", "os", "dbms", "lld", "ood", "hld"]);
 
-/** A choice or number question to practise here: never a lesson's quiz question, nor one of FDE Problems, which has a page of its own. */
+/** A choice or number question to practise here: never a lesson's quiz question, nor one of FDE or LLD Problems, which have pages of their own. */
 export const isChoiceProblem = (p: ProblemSummary): boolean => (p.kind === "mcq" || p.kind === "numeric") && familyOf(p.slug) === "dsa" && !LESSON_COURSES.has(p.tags[0] ?? "");
 
 const slugify = (text: string) =>

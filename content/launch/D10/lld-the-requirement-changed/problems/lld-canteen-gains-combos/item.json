@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-canteen-gains-combos",
+  "version": 1,
+  "title": "Canteen Billing Gains Combo Deals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "open-closed",
+      "single-source-of-truth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own college canteen, deal rules, numbers and tests; the common interview step of adding offers to a billing system that already works.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `price item rupees`\n- `add order item count`, `remove order item count`\n- `combo name rupees k item count ...`: a new combo with `k` different items, each with its plates\n- `percent name p k item count ...`: the program's own deal, `p` % off, the discount rounded down\n- `receipt order`, `total order`, `close order`",
+  "output_format": "One line for every `add`, `remove` and `close`: `yes` or `no`. One line for every `total`: the number. One line for every `receipt`: its lines joined by single spaces, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ price of an item ≤ 1000, 1 ≤ price of a combo ≤ 5000`\n- `1 ≤ count ≤ 20, 1 ≤ k ≤ 4, 1 ≤ p ≤ 90`\n- `every deal has its own name`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "at most 1000 for an item"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "plates"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "note": "items in a deal"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 90,
+      "note": "percent off"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An order without plates has the receipt `-` and the total 0.",
+    "ties": "Deals are tried in the order they were added, never sorted by saving."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Uses only deals of the class Combo, so the program's own deal is never given."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-map.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the map it was handed, so the combo changes when the caller fills that map for the next deal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plates-used-twice.py"
+      },
+      "expect": "WA",
+      "why": "Every deal looks at the whole order, so two deals are given for the same plates."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nprice tea 10\nprice samosa 15\ncombo snack 30 2 tea 1 samosa 2\nadd t1 tea 3\nadd t1 samosa 5\nreceipt t1\ntotal t1\nadd t1 dosa 1\nreceipt t9\n",
+          "expected": "yes\nyes\nsnack:2:60 tea:1:10 samosa:1:15\n85\nno\n-\n",
+          "explanation": "One `snack` takes 1 tea and 2 samosas, which cost 40 apart, so 30 is cheaper. It fits twice, and one tea and one samosa are left over. `dosa` is not on the menu, and `t9` is unknown."
+        },
+        {
+          "input": "11\nprice tea 10\nprice poha 25\ncombo pair 30 2 tea 1 poha 1\npercent many 10 1 tea 2\nadd a tea 5\nadd a poha 2\nreceipt a\nclose a\nprice tea 1\ntotal a\nadd a tea 1\n",
+          "expected": "yes\nyes\npair:2:60 many:1:18 tea:1:10\nyes\n88\nno\n",
+          "explanation": "`pair` takes 2 teas and 2 pohas. Of the 3 teas left, the program's deal takes 2 for 18 in place of 20. After `close` the new price of tea changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntotal a\nreceipt a\nclose a\n",
+          "note": "an order nobody opened"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nprice tea 10\ncombo same 20 1 tea 2\nadd a tea 2\nreceipt a\ncombo less 19 1 tea 2\nreceipt a\ntotal a\nclose a\n",
+          "note": "a combo that costs exactly the same is not used, one rupee less is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nprice tea 10\nprice poha 20\ncombo x 12 1 tea 2\ncombo y 25 2 tea 1 poha 1\nadd a tea 3\nadd a poha 1\nreceipt a\ntotal a\n",
+          "note": "one map for two deals: the first combo keeps its own plates"
+        },
+        {
+          "input": "8\nprice tea 10\ncombo x 15 1 tea 2\ncombo y 1 1 tea 3\nadd a tea 3\nreceipt a\nadd a tea 2\nreceipt a\ntotal a\n",
+          "note": "two deals want the same plates, the earlier one takes them"
+        },
+        {
+          "input": "9\nprice tea 10\nadd a tea 2\ncombo x 15 1 tea 2\nreceipt a\nprice tea 7\nreceipt a\ntotal a\nprice tea 8\nreceipt a\n",
+          "note": "a deal that came after the plates, and a price that makes it useless"
+        },
+        {
+          "input": "10\nprice tea 10\nprice poha 20\nadd a tea 2\nadd a poha 1\nremove a tea 3\nremove a tea 2\nadd a tea 1\nreceipt a\nremove b tea 1\ntotal a\n",
+          "note": "removed to nothing and added again: the item comes last"
+        },
+        {
+          "input": "12\nprice tea 10\nadd a tea 4\nadd b tea 4\nclose a\nclose a\npercent half 50 1 tea 2\nprice tea 20\nreceipt a\nreceipt b\nremove a tea 1\ntotal a\ntotal b\n",
+          "note": "closed orders keep deals and prices, open ones see the new deal"
+        },
+        {
+          "input": "6\nprice tea 10\nadd a tea 1\nremove a tea 1\nreceipt a\nclose a\nadd a tea 1\n",
+          "note": "an emptied order can still be closed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "own"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`total` and `receipt` go over the same plates in two places. If you add deals now, how many places must agree?",
+    "Let one private method make the lines of an order. `receipt` writes them, `total` adds them up, `close` keeps them.",
+    "In that method copy the plates first, let each deal take its share from the copy, and make lines from what is left at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d + i) for a question",
+      "space": "O(d + i)",
+      "summary": "Paste the combo rule into `total` and again into `receipt`, with an if for the kind of deal. Two copies soon disagree, and an unknown deal has no branch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d + i) for a question",
+      "space": "O(d + i)",
+      "summary": "One method turns an order into lines; deals answer only what they need and what they cost. Receipt, total and close all read the same lines."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Total and receipt both walk over the order, and now deals must change both. What do you do first?",
+    "back": "Make one method that turns the order into lines, and let total, receipt and close read those lines. Then the deals go into one place."
+  },
+  "related": [
+    "lld-notifier-gains-quiet-hours",
+    "lld-quiz-gains-question-kinds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen billing mein combo deals judte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `price item rupees`\n- `add order item count`, `remove order item count`\n- `combo name rupees k item count ...`: naya combo jisme `k` alag items hain, har ek apni plates ke saath\n- `percent name p k item count ...`: program ki apni deal, `p` % kam, discount neeche round hota hai\n- `receipt order`, `total order`, `close order`",
+      "output_format": "Har `add`, `remove` aur `close` ke liye ek line: `yes` ya `no`. Har `total` ke liye ek line: number. Har `receipt` ke liye ek line: uski lines ek space se judi hui, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ price of an item ≤ 1000, 1 ≤ price of a combo ≤ 5000`\n- `1 ≤ count ≤ 20, 1 ≤ k ≤ 4, 1 ≤ p ≤ 90`\n- `every deal has its own name`",
+      "statement_rules": {
+        "output_when_empty": "Bina plates wale order ki receipt `-` aur total 0 hai.",
+        "ties": "Deals judne ke kram mein aazmayi jaati hain, bachat ke hisaab se sort nahi hoti."
+      },
+      "hints": [
+        "`total` aur `receipt` do jagah unhi plates par chalte hain. Abhi deals jodoge to kitni jagahon ko ek jaisa rehna padega?",
+        "Ek private method se order ki lines banwao. `receipt` unhe likhta hai, `total` unhe jodta hai, `close` unhe rakhta hai.",
+        "Us method mein pehle plates ki copy lo, har deal ko copy mein se apna hissa lene do, aur aakhir mein bache hue se lines banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Combo ka niyam `total` mein aur phir `receipt` mein paste karo, deal ki kism par if ke saath. Do copies jaldi alag ho jaati hain, aur anjaan deal ki koi branch nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek method order ko lines mein badalta hai; deals sirf batati hain kya chahiye aur kitne ka. Receipt, total aur close sab wahi lines padhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek `snack` mein 1 tea aur 2 samosa lagte hain, jo alag se 40 ke hain, isliye 30 sasta hai. Wo do baar lagta hai, aur ek tea aur ek samosa bachte hain. `dosa` menu par nahi hai, aur `t9` anjaan hai."
+            },
+            {
+              "explanation": "`pair` 2 tea aur 2 poha leta hai. Bachi 3 tea mein se program ki deal 2 leti hai, 20 ki jagah 18 mein. `close` ke baad tea ka naya daam kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Total aur receipt dono order par chalte hain, aur ab deals ko dono badalne hain. Pehle kya karoge?",
+        "back": "Ek method banao jo order ko lines mein badle, aur total, receipt aur close wahi lines padhein. Phir deals ek hi jagah judti hain."
+      }
+    }
+  }
+}

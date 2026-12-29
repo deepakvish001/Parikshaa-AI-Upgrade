@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-email-step-by-step",
+  "version": 1,
+  "title": "Build an Email Step by Step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns"
+    ],
+    "patterns": [
+      "builder",
+      "fluent-interface"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mail drafts, rules, words and tests; the common idea of collecting the parts of an object before it is made.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Builder",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `d` is a draft: `a`, `b` or `c`. All three are there from the start, empty.\n\n- `new d`: throw the draft away and start it again\n- `to d name`, `cc d name`, `subject d word`, `line d word`\n- `hurry d name word`: the chain `to(name).subject(word).line(\"reply-soon\")`\n- `build d`: build the email and show it",
+  "output_format": "One line for every `build`: the text of `show()` (given in `Email`), or `refused`.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ length of a name or word ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one email is built. An empty list of names or lines is shown as a dash."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all-builders.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the lists on the class, so every draft adds to the same email."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refusal-empties-the-draft.py"
+      },
+      "expect": "WA",
+      "why": "Starts the draft again when it refuses, so the parts collected so far are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-counts-as-receiver.py"
+      },
+      "expect": "WA",
+      "why": "Accepts an email that has only people in copy."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nsubject a exam\nto a asha\ncc a ravi\nline a bring-pens\nto a meena\nbuild a\n",
+          "expected": "to asha meena cc ravi subject exam body bring-pens\n",
+          "explanation": "The parts came in a mixed order. The builder puts each one in its place and keeps the two receivers in the order of adding."
+        },
+        {
+          "input": "6\ncc b john\nbuild b\nto b salma\nbuild b\nhurry c ravi fees\nbuild c\n",
+          "expected": "refused\nto salma cc john subject no-subject body -\nto ravi cc - subject fees body reply-soon\n",
+          "explanation": "Draft `b` has only a copy, so it is refused. It keeps john, and with a receiver it works. Draft `c` knows nothing of `b`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbuild a\n",
+          "note": "an empty draft is refused"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nto a asha\nbuild a\n",
+          "note": "one receiver and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nto a asha\nbuild a\nbuild a\nline a exam\nto a asha\nbuild a\n",
+          "note": "building twice, and again after more parts"
+        },
+        {
+          "input": "5\nsubject a exam\nsubject a fees\nto a ravi\nsubject a trip\nbuild a\n",
+          "note": "the last subject counts"
+        },
+        {
+          "input": "8\nto a asha\nto b ravi\nline b mess\nsubject a trip\ncc c john\nbuild a\nbuild b\nbuild c\n",
+          "note": "three drafts side by side"
+        },
+        {
+          "input": "5\nhurry a asha exam\nbuild a\nnew a\nbuild a\nbuild b\n",
+          "note": "a draft that starts again is empty"
+        },
+        {
+          "input": "7\nline a fees\nsubject a exam\nbuild a\ncc a john\nbuild a\nto a john\nbuild a\n",
+          "note": "refused twice, nothing is lost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "refuse"
+        ],
+        [
+          4,
+          60,
+          "one"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "mix"
+        ],
+        [
+          12,
+          500,
+          "refuse"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "refuse"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the builder remember between two calls? Two lists of names, one list of lines and one word.",
+    "Give each builder its own lists in the constructor, and let each collecting method end by returning the builder itself.",
+    "Check for a receiver in one place only: at the start of `build()`. Nothing has to be cleaned up when it refuses."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) for a build",
+      "space": "O(p)",
+      "summary": "Call the constructor of `Email` with all four parts everywhere. Each caller then has to keep the lists, the default subject and the check itself."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) for a build",
+      "space": "O(p)",
+      "summary": "The builder keeps the unfinished parts, and one method checks them and makes the finished email."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An object needs many parts and one check. Where do the unfinished parts live, and where is the check?",
+    "back": "The parts live in a builder with one method for each part, each returning the builder. The check stands in build(), the only place where the object is made."
+  },
+  "related": [
+    "lld-thali-with-defaults",
+    "lld-reusable-report-query"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Email ko step by step banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `d` ek draft hai: `a`, `b` ya `c`. Teeno shuru se hain, khaali.\n\n- `new d`: draft phenk do aur naya shuru karo\n- `to d name`, `cc d name`, `subject d word`, `line d word`\n- `hurry d name word`: ye chain `to(name).subject(word).line(\"reply-soon\")`\n- `build d`: email banao aur dikhao",
+      "output_format": "Har `build` ke liye ek line: `show()` ka text (`Email` mein diya hua), ya `refused`.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ length of a name or word ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek email build hota hai. Naam ya lines ki khaali list dash ke roop mein dikhti hai."
+      },
+      "hints": [
+        "Do calls ke beech builder ko kya yaad rakhna hai? Naamon ki do lists, lines ki ek list aur ek word.",
+        "Har builder ko constructor mein apni lists do, aur jama karne wala har method aakhir mein builder khud return kare.",
+        "Receiver ki jaanch sirf ek jagah karo: `build()` ke shuru mein. Mana karne par kuch saaf nahi karna padta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah `Email` ka constructor chaaron hisson ke saath call karo. Phir har caller ko lists, default subject aur jaanch khud rakhni padti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Builder adhoore hisse rakhta hai, aur ek method unhe jaanch kar poora email banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hisse mile jule kram mein aaye. Builder har ek ko uski jagah rakhta hai aur dono receivers ko jodne ke kram mein rakhta hai."
+            },
+            {
+              "explanation": "Draft `b` mein sirf copy hai, isliye mana hota hai. john usme rehta hai, aur receiver aate hi email ban jaata hai. Draft `c` ko `b` ka kuch pata nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek object ko kai hisse aur ek jaanch chahiye. Adhoore hisse kahan rehte hain, aur jaanch kahan hoti hai?",
+        "back": "Hisse builder mein rehte hain, har hisse ka ek method jo builder return karta hai. Jaanch build() mein hoti hai, sirf wahin object banta hai."
+      }
+    }
+  }
+}

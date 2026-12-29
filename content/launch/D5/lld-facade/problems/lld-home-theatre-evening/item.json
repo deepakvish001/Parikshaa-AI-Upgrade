@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-home-theatre-evening",
+  "version": 1,
+  "title": "Home Theatre Evening with Start and Stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "facade"
+    ],
+    "patterns": [
+      "facade",
+      "reverse-order-cleanup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own halls, rules, numbers and tests; the common idea of one start and one stop call for several machines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Facade",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The first is a `hall`.\n\n- `hall name`: go to this hall. The first time, it is made new: lights at 100, both machines off. Later it is as it was left.\n- `start film`, `stop`: calls the `HomeTheatre` of the hall you are in\n- `lights level`: somebody sets the lights by hand\n- `projector`, `sound`: somebody flips that machine by hand, on to off or off to on",
+  "output_format": "For every `start` and `stop`: the lines the given objects write, each with the hall's name in front (`name lights 10`, `name projector on`, `name sound off`, `name play film`, `name player stop`). Then `started` or `stopped` when true was returned, `refused` when false. What is done by hand writes nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ level ≤ 100`\n- `name, film: 1 to 10 characters of a-z and 0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one start or stop is called, and each prints a word, so the output is never empty."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lights-always-full.py"
+      },
+      "expect": "WA",
+      "why": "Sets the lights to 100 at the end, whatever they were before the evening."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-switches-everything-off.py"
+      },
+      "expect": "WA",
+      "why": "Switches off every machine at the end, also one that was on before the evening began."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-projector-says-it-runs.py"
+      },
+      "expect": "WA",
+      "why": "Takes the projector as the sign of a running evening, so a projector switched on by hand refuses the start."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nhall red\nstart sholay\nstart lagaan\nstop\nstop\n",
+          "expected": "red lights 10\nred projector on\nred sound on\nred play sholay\nstarted\nrefused\nred player stop\nred sound off\nred projector off\nred lights 100\nstopped\nrefused\n",
+          "explanation": "The evening starts in four steps. A second start is refused, because one is running. The stop goes backwards, and a second stop has nothing to end."
+        },
+        {
+          "input": "7\nhall red\nlights 40\nsound\nstart don2\nprojector\nlights 70\nstop\n",
+          "expected": "red lights 10\nred projector on\nred play don2\nstarted\nred player stop\nred lights 40\nstopped\n",
+          "explanation": "The sound was on before, so it gets no call at all. The projector was switched on by the start, but somebody put it off by hand. The lights go back to 40, the level before the start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nhall a\nstop\n",
+          "note": "a stop without an evening"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nhall a\nlights 10\nstart f\nstop\nlights 0\nstart f\nstop\nstop\n",
+          "note": "the lights are at 10 already, and at 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhall a\nprojector\nstart f\nstop\nstop\n",
+          "note": "the projector was on before, the sound was not"
+        },
+        {
+          "input": "8\nhall a\nstart f\nstop\nsound\nprojector\nlights 55\nstart g\nstop\n",
+          "note": "a second evening remembers nothing of the first"
+        },
+        {
+          "input": "9\nhall a\nlights 30\nstart f\nhall b\nstart g\nhall a\nstop\nhall b\nstop\n",
+          "note": "two halls run at the same time"
+        },
+        {
+          "input": "6\nhall a\nstart f\nsound\nsound\nstop\nstop\n",
+          "note": "switched off and on again by hand: still on, so it is switched off"
+        },
+        {
+          "input": "7\nhall a\nstart f\nprojector\nsound\nstart g\nstop\nstart g\n",
+          "note": "everything is off by hand, but the evening still runs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "one"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "one"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "one"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`stop()` cannot find out alone what `start()` changed. What must be written down at the start?",
+    "Before you dim, take the level. Of the machines, note only those that you are about to switch on.",
+    "Keep a running mark, the old level and the list of machines you switched on. In `stop()` walk that list from the back and ask `isOn()` before `off()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "A stop that switches everything off and sets the lights to 100. It is right only in a hall where everything was off and bright before."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "The facade writes down what this evening changed, and the stop takes back exactly that, last change first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a facade with `start()` and `stop()` have to remember between the two?",
+    "back": "Only what this start changed: the old light level and the machines it switched on itself. The stop takes back exactly that, last change first."
+  },
+  "related": [
+    "lld-school-morning-button",
+    "lld-computer-boot-one-call",
+    "lld-travel-desk-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Home theatre ki shaam, start aur stop ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Pehli command `hall` hoti hai.\n\n- `hall name`: is hall mein jao. Pehli baar wo naya banta hai: lights 100 par, dono machines off. Baad mein wo waisa hi hota hai jaisa chhoda tha.\n- `start film`, `stop`: jis hall mein ho uske `HomeTheatre` ko call karta hai\n- `lights level`: koi haath se lights set karta hai\n- `projector`, `sound`: koi haath se us machine ko ulat deta hai, on se off ya off se on",
+      "output_format": "Har `start` aur `stop` ke liye: wo lines jo diye hue objects likhte hain, har ek ke aage hall ka naam (`name lights 10`, `name projector on`, `name sound off`, `name play film`, `name player stop`). Phir true return hone par `started` ya `stopped`, false par `refused`. Haath se kiya kaam kuch nahi likhta.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ level ≤ 100`\n- `name, film: 1 to 10 characters of a-z and 0-9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek start ya stop call hota hai aur har ek ek shabd print karta hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "`stop()` akela nahi jaan sakta ki `start()` ne kya badla tha. Start par kya likhna padega?",
+        "Dim karne se pehle level le lo. Machines mein se sirf unhe note karo jinhe tum on karne wale ho.",
+        "Running ka nishaan, purana level aur on ki hui machines ki list rakho. `stop()` mein list ko peeche se chalo aur `off()` se pehle `isOn()` poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aisa stop jo sab band kare aur lights 100 par kar de. Ye sirf us hall mein sahi hai jahan pehle sab band aur poori roshni thi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Facade likh leta hai ki is shaam ne kya badla, aur stop theek utna hi wapas karta hai, aakhri badlaav pehle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shaam chaar kadam mein shuru hoti hai. Doosra start refuse hota hai, kyunki ek chal rahi hai. Stop ulta chalta hai, aur doosre stop ke paas khatam karne ko kuch nahi."
+            },
+            {
+              "explanation": "Sound pehle se on tha, isliye use koi call nahi jaati. Projector ko start ne on kiya tha, par kisi ne haath se band kar diya. Lights 40 par wapas jaati hain, jo start se pehle ka level tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`start()` aur `stop()` wale facade ko dono ke beech kya yaad rakhna hota hai?",
+        "back": "Sirf wo jo isi start ne badla: lights ka purana level aur wo machines jo usne khud on ki. Stop theek utna hi wapas karta hai, aakhri badlaav pehle."
+      }
+    }
+  }
+}

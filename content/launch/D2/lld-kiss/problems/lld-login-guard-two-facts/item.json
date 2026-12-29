@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-login-guard-two-facts",
+  "version": 1,
+  "title": "Login Guard with Too Many Flags",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "state"
+    ],
+    "patterns": [
+      "minimal-state",
+      "derived-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own login guard, limits, times and tests; the common idea of a lock after several wrong tries in a row.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Keep it simple (KISS)",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `guard name limit wait`: make a new guard for this account (an old one of the same name is thrown away)\n- `right name now`, `wrong name now`: a try with the right or a wrong password\n- `left name now`: ask how long the lock lasts\n\nEvery account has a guard before it is used. The numbers `now` never get smaller.",
+  "output_format": "One line for every `right`, `wrong` and `left`: the word or the number returned.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ wait ≤ 10000`\n- `0 ≤ now ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "seconds"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one try or question is given, so something is always printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-password-opens-the-lock.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the password before the lock, so a right password gets in while the account is locked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-stays-after-the-lock.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the count belongs to the old lock, so the first wrong try after the wait locks again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-does-not-clear.py"
+      },
+      "expect": "WA",
+      "why": "Lets a right password in but keeps the old count, so wrong tries that are not in a row lock the account."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nguard asha 2 10\nwrong asha 5\nwrong asha 8\nwrong asha 12\nleft asha 12\nleft asha 18\nright asha 18\nwrong asha 20\n",
+          "expected": "wrong\nwrong\nlocked\n6\n0\nin\nwrong\n",
+          "explanation": "The second wrong try at second 8 locks the account up to second 18. At 12 it is locked and 6 seconds are left. At 18 it is open again."
+        },
+        {
+          "input": "9\nguard ravi 2 5\nguard john 1 50\nwrong ravi 1\nright ravi 2\nwrong ravi 3\nwrong john 3\nright john 4\nwrong ravi 4\nleft ravi 4\n",
+          "expected": "wrong\nin\nwrong\nwrong\nlocked\nwrong\n5\n",
+          "explanation": "The right password of `ravi` makes his count start again, so he is locked only at second 4. `john` is locked after one wrong try, and even the right password does not open it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nguard asha 3 30\nleft asha 0\n",
+          "note": "a guard that was never used has no lock"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nguard asha 1 10\nwrong asha 100\nright asha 109\nleft asha 109\nleft asha 110\nright asha 110\n",
+          "note": "the last second of the lock and the first one after it"
+        },
+        {
+          "input": "5\nguard asha 1 1\nwrong asha 0\nwrong asha 0\nwrong asha 1\nwrong asha 2\n",
+          "note": "limit 1, a lock at second 0 and the shortest wait"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nguard asha 3 30\nwrong asha 1\nwrong asha 2\nwrong asha 3\nright asha 32\nright asha 33\nleft asha 33\n",
+          "note": "the old case: 3 wrong tries, 30 seconds"
+        },
+        {
+          "input": "7\nguard asha 2 10\nwrong asha 1\nwrong asha 2\nwrong asha 5\nwrong asha 11\nleft asha 11\nright asha 12\n",
+          "note": "tries during the lock do not make it longer"
+        },
+        {
+          "input": "8\nguard asha 3 4\nwrong asha 1\nwrong asha 1\nwrong asha 1\nwrong asha 5\nwrong asha 5\nright asha 5\nleft asha 5\n",
+          "note": "after the lock the count starts from 0"
+        },
+        {
+          "input": "5\nguard asha 1 100\nwrong asha 1\nguard asha 2 100\nright asha 2\nleft asha 2\n",
+          "note": "a new guard of the same name forgets the old lock"
+        },
+        {
+          "input": "8\nguard asha 2 10\nguard ravi 2 20\nwrong asha 1\nwrong ravi 1\nwrong asha 2\nwrong ravi 3\nleft asha 4\nleft ravi 4\n",
+          "note": "two accounts lock at different times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "deep"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          900,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Ask of every flag: could I work this out from something else I keep?",
+    "The first, second and third wrong try are one number. That the account is locked follows from a time and `now`.",
+    "Keep the count of wrong tries and the second at which the lock ends. When the lock starts, set that second and put the count back to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a try",
+      "space": "O(limit)",
+      "summary": "A flag for each wrong try and more flags for the lock. It is fixed to one limit, and the flags can disagree with each other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a try",
+      "space": "O(1)",
+      "summary": "Two facts are enough: how many wrong tries in a row, and the second at which the lock ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A login guard has six flags. How many facts does it really need?",
+    "back": "Two: the wrong tries in a row, and the second at which the lock ends. Whether it is locked now follows from the time, so no flag can be out of date."
+  },
+  "related": [
+    "lld-delivery-fee-new-city",
+    "lld-leave-desk-plain-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zaroorat se zyada flags wala login guard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `guard name limit wait`: is account ke liye naya guard banao (isi naam ka purana phenk diya jaata hai)\n- `right name now`, `wrong name now`: sahi ya galat password se koshish\n- `left name now`: poocho lock kitna aur chalega\n\nHar account ka guard uske istemal se pehle bana hota hai. `now` ke number kabhi chhote nahi hote.",
+      "output_format": "Har `right`, `wrong` aur `left` ke liye ek line: jo word ya number return hua.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ wait ≤ 10000`\n- `0 ≤ now ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek koshish ya sawaal hota hai, isliye kuch na kuch hamesha print hota hai."
+      },
+      "hints": [
+        "Har flag se poocho: kya ye main kisi aur rakhi hui cheez se nikaal sakta hoon?",
+        "Pehli, doosri aur teesri galat koshish ek hi number hai. Account lock hai ya nahi, ye ek time aur `now` se pata chalta hai.",
+        "Galat koshish ki ginti rakho aur wo second jab lock khatam hota hai. Lock shuru hote hi wo second likho aur ginti wapas 0 karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har galat koshish ka ek flag aur lock ke liye aur flags. Ek hi limit par bandha hai, aur flags aapas mein alag baat bol sakte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do baatein kaafi hain: lagataar kitni galat koshish, aur wo second jab lock khatam hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 8 par doosri galat koshish account ko second 18 tak lock karti hai. 12 par lock hai aur 6 second bache hain. 18 par wo phir khula hai."
+            },
+            {
+              "explanation": "`ravi` ka sahi password uski ginti phir se shuru karta hai, isliye wo second 4 par hi lock hota hai. `john` ek galat koshish ke baad lock hai, aur sahi password bhi use nahi kholta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Login guard mein chhah flags hain. Use asal mein kitni baatein chahiye?",
+        "back": "Do: lagataar galat koshish ki ginti, aur wo second jab lock khatam hota hai. Abhi lock hai ya nahi, ye time se pata chalta hai, isliye koi flag purana nahi pad sakta."
+      }
+    }
+  }
+}

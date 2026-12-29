@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-dispatch-road-water-air",
+  "version": 1,
+  "title": "Relief Dispatch by Road, Water and Air",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "factory"
+    ],
+    "patterns": [
+      "factory-method",
+      "template-method",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own flood relief store, carriers, prices and tests; the common idea of a fixed process with one part that subclasses make.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Factory method",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Four dispatches exist from the beginning: `road`, `water`, `air` and the program's `drone`. A drone has the capacity `500`, and a trip costs `1` for each km.\n\nThe first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `send way kg km`\n- `orders way`, `spent way`\n- `log`: what was called at the drones since the last `log`: `make` for `createCarrier`, `load-kg`, `go-km` and `unload`",
+  "output_format": "One line for every command: for `send` the number returned, or `refused` for `-1`; the number for `orders` and `spent`; for `log` the words joined by spaces, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ kg ≤ 10000`\n- `1 ≤ km ≤ 1000`\n- `way`: `road`, `water`, `air` or `drone`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "kg",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line. A dispatch without orders has 0 orders and has spent 0; an empty log prints \"-\"."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-carrier-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "Makes the carrier at the first order and keeps it, so later orders do not call create_carrier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refuses-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Makes the carrier before it looks at the order, so a refused order still makes one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-trip-is-full.py"
+      },
+      "expect": "WA",
+      "why": "Loads the full capacity on every trip, so the last one carries and pays for goods that do not exist."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-way.py"
+      },
+      "expect": "WA",
+      "why": "The base class looks at the class of the dispatch to find the carrier, so a new way is sent by truck."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nsend road 2500 100\nsend water 3000 50\nsend air 400 100\nspent road\norders water\n",
+          "expected": "6050\n750\n2350\n6050\n1\n",
+          "explanation": "2500 kg need three trucks' trips at 2000, and 50 for the paper. The boat takes all 3000 kg at once: 300, 400 and 50. The plane pays 1500 for the way, 800 for the goods and 50."
+        },
+        {
+          "input": "8\nsend drone 700 12\nlog\nsend drone 0 5\nlog\norders drone\nsend drone 1 3\nlog\nsend air 500 100\n",
+          "expected": "74\nmake load-500 go-12 unload load-200 go-12 unload\nrefused\n-\n1\n53\nmake load-1 go-3 unload\n4050\n",
+          "explanation": "One drone is made for the order and flies twice: 12, 12 and 50. An order of 0 kg is refused before a drone is made. The next order gets a new drone. The plane flies 400 kg and then 100 kg: 2300, 1700 and 50."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlog\n",
+          "note": "nothing was sent"
+        },
+        {
+          "input": "2\nsend road 0 1\norders road\n",
+          "note": "one refused order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nsend road 1000 1\nsend road 1001 1\nsend water 3000 1\nsend water 3001 1\nsend air 400 1\nsend air 401 1\nsend drone 500 1\nsend drone 501 1\n",
+          "note": "exactly full, and one kg more"
+        },
+        {
+          "input": "4\nsend air 10000 1000\nsend drone 10000 1000\nspent air\nspent drone\n",
+          "note": "the largest order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nsend drone 0 7\nlog\norders drone\nspent drone\nsend drone 5 7\nspent drone\n",
+          "note": "a refused order leaves no mark"
+        },
+        {
+          "input": "4\nsend drone 10 1\nsend drone 20 2\nsend drone 30 3\nlog\n",
+          "note": "each order makes its own carrier"
+        },
+        {
+          "input": "9\nsend road 1 1\nsend water 1 1\nsend water 1 1\norders road\norders water\norders air\nspent road\nspent water\nspent air\n",
+          "note": "each way keeps its own numbers"
+        },
+        {
+          "input": "3\nsend air 900 10\nsend air 100 10\nspent air\n",
+          "note": "the last trip of a plane is cheaper"
+        },
+        {
+          "input": "4\nsend drone 1200 40\nspent drone\nlog\nlog\n",
+          "note": "the drone's price is not a truck's"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "drone"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "drone"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "drone"
+        ],
+        [
+          22,
+          400,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the steps of one order. Which of them would read the same for a truck, a boat and a drone?",
+    "All steps go into `send` of the base class. It gets its carrier from `createCarrier()` and then speaks only to the interface.",
+    "Refuse first, then make the carrier, then loop: load the smaller of capacity and rest, add the cost of the trip, unload. A plane must remember what is on board."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(kg / capacity) for an order",
+      "space": "O(1)",
+      "summary": "One send with an if for each way, or the same loop copied into three classes. The program's drone has no branch there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kg / capacity) for an order",
+      "space": "O(1)",
+      "summary": "The base class owns the steps of an order and asks one open method for the carrier, which each subclass makes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every order has the same steps, but road, water and air need another carrier. What is fixed and what is open?",
+    "back": "The steps are written once in the base class. Only createCarrier is open, and each subclass answers it with its own carrier. The steps speak to the interface alone."
+  },
+  "related": [
+    "lld-drawing-tools-make-shapes",
+    "lld-importer-picks-file-parser"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Road, paani aur hawa se relief dispatch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Chaar dispatch shuru se hain: `road`, `water`, `air` aur program ka `drone`. Drone ki capacity `500` hai, aur ek trip mein har km ka `1` lagta hai.\n\nPehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `send way kg km`\n- `orders way`, `spent way`\n- `log`: pichhle `log` ke baad drones par kya kya call hua: `createCarrier` ke liye `make`, phir `load-kg`, `go-km` aur `unload`",
+      "output_format": "Har command ke liye ek line: `send` ke liye return hua number, ya `-1` par `refused`; `orders` aur `spent` ke liye number; `log` ke liye words space se jude hue, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ kg ≤ 10000`\n- `1 ≤ km ≤ 1000`\n- `way`: `road`, `water`, `air` ya `drone`",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karti hai. Bina order wale dispatch ke orders 0 aur kharcha 0 hain; khaali log \"-\" print karta hai."
+      },
+      "hints": [
+        "Ek order ke steps likho. Kaunse steps truck, boat aur drone ke liye ek jaise hain?",
+        "Saare steps base class ke `send` mein jaate hain. Carrier use `createCarrier()` se milta hai, aur phir wo sirf interface se baat karta hai.",
+        "Pehle mana karo, phir carrier banao, phir loop: capacity aur bache hue mein se chhota load karo, trip ka kharcha jodo, unload karo. Plane ko yaad rakhna hai ki uspar kya chadha hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek send jisme har raaste ka if ho, ya wahi loop teen classes mein copy. Program ke drone ki wahan koi branch nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Order ke steps base class ke hain, aur carrier ke liye wo ek khula method call karti hai jise har subclass banati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2500 kg ke liye truck ke teen trips, 2000 har ek ke, aur kaagaz ke 50. Boat saare 3000 kg ek baar mein le jaati hai: 300, 400 aur 50. Plane raaste ke 1500, saamaan ke 800 aur 50 deta hai."
+            },
+            {
+              "explanation": "Order ke liye ek drone banta hai aur do baar udta hai: 12, 12 aur 50. 0 kg ka order drone banne se pehle hi mana hota hai. Agle order ko naya drone milta hai. Plane pehle 400 kg aur phir 100 kg le jaata hai: 2300, 1700 aur 50."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har order ke steps same hain, par road, paani aur hawa ko alag carrier chahiye. Kya pakka hai aur kya khula?",
+        "back": "Steps ek baar base class mein likhe hain. Sirf createCarrier khula hai, aur har subclass wahan apna carrier deti hai. Steps sirf interface se baat karte hain."
+      }
+    }
+  }
+}

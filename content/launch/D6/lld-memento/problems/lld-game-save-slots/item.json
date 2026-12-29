@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-game-save-slots",
+  "version": 1,
+  "title": "Game Saves in a Few Named Slots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "memento"
+    ],
+    "patterns": [
+      "memento",
+      "caretaker"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own game, shelf rules, words and tests; the common idea of a keeper that stores saves without reading them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Memento",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `limit`, the limit of both shelves. Each of the next `q` lines is one command:\n\n- `earn amount`, `pick item`, `drop item`: for the hero; `lap`: the race car drives one more lap\n- `fresh`: a new `Hero` takes the place of the old one; its shelf stays\n- `hero`, `race`: show the game\n- `use hero` or `use race`: which game and shelf the next commands mean (`hero` at the beginning)\n- `save slot`, `load slot`, `lock slot`, `unlock slot`, `slots`",
+  "output_format": "- `drop`, `load`, `lock`, `unlock`: `yes` or `no`\n- `save`: the word returned\n- `slots`: the names joined by spaces, `-` when empty\n- `hero`: the coins, then the bag, `-` when it is empty\n- `race`: the laps, then how often the race was asked to save itself",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ amount ≤ 1000`\n- `item, slot`: 1 to 10 letters `a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "filled slots at most"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty bag and an empty shelf are shown as `-`. At least one command prints something.",
+    "ties": "No two slots have the same age: every `saved` or `replaced` makes its slot the newest."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-save-holds-the-live-bag.py"
+      },
+      "expect": "WA",
+      "why": "The save keeps the hero's own bag, so items picked later turn up in the old save."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replaced-keeps-its-age.py"
+      },
+      "expect": "WA",
+      "why": "A replaced slot stays at its old place, so a fresh save is the next one to be emptied."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empties-a-locked-slot.py"
+      },
+      "expect": "WA",
+      "why": "Empties the oldest slot without asking whether it is locked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-game-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Takes the save before it knows whether there is a place, so refused calls disturb the game."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9 2\npick lamp\nsave cave\nearn 5\nsave fort\nsave lake\nslots\nload fort\nhero\nload cave\n",
+          "expected": "saved\nsaved\nsaved\nfort lake\nyes\n5 lamp\nno\n",
+          "explanation": "The shelf holds two slots. `lake` needs a place, so the oldest slot `cave` is emptied, and loading it later is refused."
+        },
+        {
+          "input": "20 2\npick key\nsave a\npick map\nload a\nhero\nsave b\nlock a\nsave c\nslots\nsave a\nlock c\nsave d\nuse race\nsave a\nlap\nsave a\nlock a\nsave a\nrace\nslots\n",
+          "expected": "saved\nyes\n0 key\nsaved\nyes\nsaved\na c\nlocked\nyes\nfull\nsaved\nreplaced\nyes\nlocked\n1 2\na\n",
+          "explanation": "The map was picked after the save `a`, so loading brings back the key alone. `a` is locked, so `c` takes the place of the younger `b`. With `a` and `c` locked the shelf is full. The race saved itself twice: the refused third call never reached it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\nslots\nhero\nrace\nload cave\n",
+          "note": "an empty shelf and a new hero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1\nsave cave\nsave cave\nsave fort\nslots\nlock fort\nsave cave\nsave fort\nslots\n",
+          "note": "a limit of one slot: replaced, then emptied for another, then locked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\nsave cave\nsave fort\nsave cave\nsave lake\nslots\nload fort\n",
+          "note": "a replaced slot becomes the newest"
+        },
+        {
+          "input": "8 3\nearn 7\npick rope\nsave cave\nfresh\nhero\nload cave\npick lamp\nhero\n",
+          "note": "a save outlives the hero that made it"
+        },
+        {
+          "input": "7 3\npick rope\nsave cave\nload cave\npick lamp\nload cave\nhero\nslots\n",
+          "note": "the same save loaded twice, with a pick between"
+        },
+        {
+          "input": "6 2\nsave cave\nsave fort\nload cave\nsave lake\nslots\nload cave\n",
+          "note": "loading does not make a slot newer"
+        },
+        {
+          "input": "9 2\nlock cave\nunlock cave\nsave cave\nlock cave\nlock cave\nunlock cave\nunlock cave\nsave cave\nslots\n",
+          "note": "locks: empty slots, twice the same, and free again"
+        },
+        {
+          "input": "8 1\nuse race\nsave cave\nlock cave\nsave cave\nsave fort\nrace\nunlock cave\nrace\n",
+          "note": "refused calls never reach the race"
+        },
+        {
+          "input": "6 1\npick key\npick map\npick key\ndrop key\nhero\ndrop rope\n",
+          "note": "the first of two equal items is dropped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          2,
+          "lock"
+        ],
+        [
+          3,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          1,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          3,
+          "lock"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          4,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          10,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          3,
+          "lock"
+        ],
+        [
+          22,
+          400,
+          2,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the shelf do with a `Memo`? It keeps it and gives it back. It never needs to look inside.",
+    "Decide the word first: `locked`, then filled or not, then `full`. Ask the game for a save only when a place is sure.",
+    "Keep the slots in the order of saving. A replaced slot is taken out and put at the end; the first one that is not locked is the one to empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit) for a command",
+      "space": "O(limit) saves",
+      "summary": "A shelf that writes down coins and bag of the hero itself. It works for the hero and can keep nothing for a race."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit) for a command, and O(b) to copy a bag of b items",
+      "space": "O(limit) saves",
+      "summary": "The game packs and unpacks its own state; the shelf only decides which sealed save stays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A shelf keeps saves of many games in a few slots. What does it know about a save?",
+    "back": "Nothing but that it exists. The game packs and unpacks the save; the shelf decides on names, age, locks and the limit, and asks for a save only when it has a place."
+  },
+  "related": [
+    "lld-drawing-pad-snapshots",
+    "lld-form-wizard-checkpoints"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch hi named slots mein game saves",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `limit` hain, dono shelves ki limit. Agli `q` lines mein har ek mein ek command hai:\n\n- `earn amount`, `pick item`, `drop item`: hero ke liye; `lap`: race car ek lap aur chalti hai\n- `fresh`: purane ki jagah naya `Hero` aata hai; uski shelf wahi rehti hai\n- `hero`, `race`: game dikhao\n- `use hero` ya `use race`: agle commands kis game aur shelf ke liye hain (shuru mein `hero`)\n- `save slot`, `load slot`, `lock slot`, `unlock slot`, `slots`",
+      "output_format": "- `drop`, `load`, `lock`, `unlock`: `yes` ya `no`\n- `save`: jo word return hua\n- `slots`: naam space se jude hue, khaali ho to `-`\n- `hero`: coins, phir bag, khaali ho to `-`\n- `race`: laps, phir race ko kitni baar save karne ko kaha gaya",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ amount ≤ 1000`\n- `item, slot`: 1 se 10 letters `a-z`",
+      "statement_rules": {
+        "output_when_empty": "Khaali bag aur khaali shelf `-` dikhte hain. Kam se kam ek command kuch print karta hai.",
+        "ties": "Do slots ki umar ek jaisi nahi hoti: har `saved` ya `replaced` apne slot ko sabse naya bana deta hai."
+      },
+      "hints": [
+        "Shelf `Memo` ke saath kya karti hai? Rakhti hai aur lauta deti hai. Use andar dekhne ki zaroorat kabhi nahi.",
+        "Pehle word tay karo: `locked`, phir bhara hai ya nahi, phir `full`. Game se save tabhi maango jab jagah pakki ho.",
+        "Slots ko save hone ke kram mein rakho. Replaced slot nikal kar end mein jaata hai; jo pehla slot locked nahi hai wahi khaali hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aisi shelf jo hero ke coins aur bag khud likh le. Hero ke liye chalti hai aur race ka kuch nahi rakh sakti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Game apni state khud pack aur unpack karta hai; shelf sirf tay karti hai ki kaun sa sealed save rahega."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shelf mein do slots hain. `lake` ko jagah chahiye, isliye sabse purana slot `cave` khaali hota hai, aur baad mein use load karna mana hota hai."
+            },
+            {
+              "explanation": "Map `a` save hone ke baad uthaya, isliye load karne par sirf key wapas aati hai. `a` locked hai, isliye `c` us se naye `b` ki jagah leta hai. `a` aur `c` dono locked hain to shelf full hai. Race ne khud ko do baar save kiya: mana hui teesri call us tak pahunchi hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek shelf kai games ke saves kuch slots mein rakhti hai. Use save ke baare mein kya pata hai?",
+        "back": "Bas itna ki wo hai. Save ko game pack aur unpack karta hai; shelf naam, umar, lock aur limit tay karti hai, aur save tabhi maangti hai jab jagah ho."
+      }
+    }
+  }
+}

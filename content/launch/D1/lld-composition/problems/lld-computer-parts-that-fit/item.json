@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-computer-parts-that-fit",
+  "version": 1,
+  "title": "A Computer That Refuses Parts That Do Not Fit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "composition"
+    ],
+    "patterns": [
+      "composition",
+      "polymorphism",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sockets, limits, parts and tests; the common idea of a whole whose value is the sum of its parts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Composition",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `c` is the name of a computer.\n\n- `pc c socket slots supply`: a new computer (an older one of that name is forgotten)\n- `cpu c name watts socket`, `ram c name watts`, `fan c name watts`: add a part. A `Fan` refuses with `cold` when no processor is in.\n- `speed c name watts`: the program gives the fan that it put into `c` under this name last new watts; without such a fan nothing happens\n- `remove c name`, `need c`, `count c kind`, `names c`: call the computer\n\nEvery computer is made before it is used.",
+  "output_format": "One line for every command except `pc` and `speed`:\n\n- `cpu`, `ram`, `fan`: the word that `add` returned\n- `remove`: `yes` or `no`\n- `need`, `count`: the number\n- `names`: the names separated by spaces, or `-` when there is none",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ slots ≤ 20, 1 ≤ supply ≤ 100000`\n- `1 ≤ watts ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "slots",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "supply",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "watts"
+    },
+    {
+      "name": "watts",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A computer without parts needs 0 watts and its names are `-`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-only-kinds-it-knows.py"
+      },
+      "expect": "WA",
+      "why": "Asks only its own two classes whether they fit, so a part of a new kind is never asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-a-running-sum.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the watts that a part had when it went in, so a part that changes later makes the sum wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-power-before-fit.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the power before it asks the part, so a part that fails both gets the wrong word."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\npc home am5 2 200\ncpu home ryz 90 lga\ncpu home zen 90 am5\nram home m1 10\nfan home f1 5\nram home m2 120\nneed home\nnames home\n",
+          "expected": "socket\nok\nok\nok\npower\n105\nzen m1 f1\n",
+          "explanation": "`ryz` has another socket. `zen`, `m1` and `f1` fit and need 105. `m2` has a free slot, but 105 + 120 passes 200."
+        },
+        {
+          "input": "10\npc lab s1 1 100\nfan lab f1 10\ncpu lab p1 60 s1\nfan lab f1 10\nspeed lab f1 40\nneed lab\nram lab m1 1\nspeed lab f1 30\nram lab m1 10\ncpu lab p2 90 s1\n",
+          "expected": "cold\nok\nok\n100\npower\nok\nfull\n",
+          "explanation": "A fan is refused while no processor is in. When it runs faster, the need is exactly 100 and nothing more goes in. Later the slot takes `m1`. `p2` is refused with `full`, which is asked before the power."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npc home s1 0 1\nneed home\nnames home\n",
+          "note": "a computer without parts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\npc home s1 2 100\ncpu home p1 60 s1\nram home m1 40\nram home m2 1\nneed home\n",
+          "note": "the sum meets the supply exactly, then one watt more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npc home s1 0 100\nram home m1 5\ncount home memory\n",
+          "note": "no slots at all"
+        },
+        {
+          "input": "6\npc home s1 1 50\ncpu home p1 40 s1\ncpu home p1 999 s2\nram home m1 5\nram home m1 900\nnames home\n",
+          "note": "the same name is asked before everything else"
+        },
+        {
+          "input": "7\npc home s1 1 50\ncpu home p1 5 s1\nfan home f1 5\nremove home p1\nnames home\nfan home f2 5\nremove home p1\n",
+          "note": "a fan stays when its processor goes, but no new one comes in"
+        },
+        {
+          "input": "9\npc home s1 2 50\ncpu home p1 20 s1\nfan home f1 10\nspeed home f1 500\nneed home\nram home m1 1\nremove home f1\nram home m1 30\nneed home\n",
+          "note": "a fan that passes the supply stays in, and leaving frees its power"
+        },
+        {
+          "input": "8\npc home s1 1 50\npc lab s2 1 90\ncpu home p1 20 s1\ncpu lab p1 70 s1\ncpu lab p1 70 s2\nneed home\nneed lab\ncount home processor\n",
+          "note": "two computers with the same names of parts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "two"
+        ],
+        [
+          2,
+          60,
+          "two"
+        ],
+        [
+          3,
+          80,
+          "many"
+        ],
+        [
+          4,
+          150,
+          "two"
+        ],
+        [
+          5,
+          300,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "two"
+        ],
+        [
+          22,
+          600,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who knows best what a fan needs? The fan. `Computer` has only to ask every part the same question.",
+    "`Processor` and `Memory` find all they need through `socket()`, `slots()` and `countOf(kind)`.",
+    "The watts of a part may change after it went in, so add them up when somebody asks, also inside `add`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) for a command",
+      "space": "O(p)",
+      "summary": "Write all rules of all kinds into `add` with one if after another. A kind that somebody else writes has no if there and always goes in."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) for a command",
+      "space": "O(p)",
+      "summary": "The computer keeps the rules about the whole, each part the rule about itself, and the sum is always taken from the parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A computer must refuse parts that do not fit, also kinds it does not know. Where does each rule live?",
+    "back": "The part knows its own rule and answers one question, the computer keeps only the rules about the whole: the name, the sum and the limit."
+  },
+  "related": [
+    "lld-house-builds-its-rooms",
+    "lld-car-hides-its-engine",
+    "lld-timeline-split-clip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Computer jo na fit hone wale part mana karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `c` computer ka naam hai.\n\n- `pc c socket slots supply`: naya computer (us naam ka purana bhula diya jaata hai)\n- `cpu c name watts socket`, `ram c name watts`, `fan c name watts`: part jodo. `Fan` tab `cold` se mana karta hai jab koi processor andar nahi hai.\n- `speed c name watts`: program ne `c` mein is naam se jo fan aakhri baar lagaya tha, use naye watts deta hai; aisa fan na ho to kuch nahi hota\n- `remove c name`, `need c`, `count c kind`, `names c`: computer ko call karo\n\nHar computer istemal se pehle banaya jaata hai.",
+      "output_format": "`pc` aur `speed` ko chhodkar har command ke liye ek line:\n\n- `cpu`, `ram`, `fan`: jo word `add` ne return kiya\n- `remove`: `yes` ya `no`\n- `need`, `count`: number\n- `names`: naam, beech mein space, ya `-` jab koi nahi hai",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ slots ≤ 20, 1 ≤ supply ≤ 100000`\n- `1 ≤ watts ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina parts wale computer ko 0 watts chahiye aur uske names `-` hain. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Fan ko kya chahiye ye sabse achha kaun jaanta hai? Fan khud. `Computer` ko bas har part se ek hi sawaal poochna hai.",
+        "`Processor` aur `Memory` ko jo chahiye wo `socket()`, `slots()` aur `countOf(kind)` se mil jaata hai.",
+        "Part ke watts andar jaane ke baad badal sakte hain, isliye jod tab nikalo jab koi pooche, `add` ke andar bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare kinds ke saare niyam `add` mein ek ke baad ek if se likho. Jo kind koi aur likhta hai uska wahan koi if nahi, aur wo hamesha andar chala jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Computer poore ke niyam rakhta hai, har part apna niyam, aur jod hamesha parts se nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ryz` ka socket alag hai. `zen`, `m1` aur `f1` fit hote hain aur unhe 105 chahiye. `m2` ke liye slot khaali hai, par 105 + 120, 200 se upar jaata hai."
+            },
+            {
+              "explanation": "Bina processor ke fan mana hota hai. Tez chalne par need theek 100 hai aur kuch aur andar nahi jaata. Baad mein slot `m1` leta hai. `p2` ko `full` milta hai, jo power se pehle poocha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Computer ko na fit hone wale parts mana karne hain, wo kinds bhi jo wo nahi jaanta. Har niyam kahan rehta hai?",
+        "back": "Part apna niyam jaanta hai aur ek sawaal ka jawab deta hai, computer sirf poore ke niyam rakhta hai: naam, jod aur seema."
+      }
+    }
+  }
+}

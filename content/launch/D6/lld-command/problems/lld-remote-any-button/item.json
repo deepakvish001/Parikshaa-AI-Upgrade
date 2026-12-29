@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-remote-any-button",
+  "version": 1,
+  "title": "A Remote with Programmable Buttons",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "remote-control"
+    ],
+    "patterns": [
+      "command",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel remote, rules, numbers and tests; the common idea of putting an action into an object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Command",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two remotes: `a` with 5 buttons and `b` with 2 buttons. Each of the next `q` lines is one command, where `r` is `a` or `b`:\n\n- `on r button lamp`, `off r button lamp`: put a `TurnOn` or `TurnOff` for that lamp on the button\n- `louder r button step`: put the program's own command on the button; it raises the volume, 10 at first, by `step`\n- `press r button`\n- `diary`: what has happened since the last `diary`",
+  "output_format": "One line for every command. For `diary`: the entries in order, joined by spaces, or `-` when there are none. An entry is `lamp-on`, `lamp-off` (with the lamp's name) or `volume-` and the new volume. For all others: `ok` when your method returned `true`, `no` when it returned `false`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ button ≤ 9`\n- `1 ≤ step ≤ 20`\n- `lamp` has 1 to 10 letters from `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "button",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line; an empty diary prints -."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Runs only the two commands it knows, so the program's own command does nothing when pressed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-remotes.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the buttons on the class and not on the object, so two remotes share them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-when-programmed.py"
+      },
+      "expect": "WA",
+      "why": "Does the action when the button is programmed and not when it is pressed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\non a 1 hall\noff a 2 hall\npress a 1\npress a 2\npress a 3\ndiary\n",
+          "expected": "ok\nok\nok\nok\nno\nhall-on hall-off\n",
+          "explanation": "Buttons 1 and 2 hold two actions for the same lamp. Button 3 is empty, so pressing it is refused. The diary shows the two calls in the order of pressing."
+        },
+        {
+          "input": "9\nlouder b 2 5\non b 3 porch\ndiary\npress b 2\npress a 2\npress b 2\non b 2 porch\npress b 2\ndiary\n",
+          "expected": "ok\nno\n-\nok\nno\nok\nok\nok\nvolume-15 volume-20 porch-on\n",
+          "explanation": "Remote b has no button 3. Programming runs nothing, so the first diary is empty. Button 2 of remote a is empty although button 2 of b is not. At the end the lamp takes the place of the volume on that button."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ndiary\n",
+          "note": "only an empty diary"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\non a 5 hall\non a 6 hall\non b 2 desk\non b 3 desk\npress a 5\npress a 6\npress b 2\ndiary\n",
+          "note": "the last button of each remote, and one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\non a 0 hall\npress a 0\npress b 0\ndiary\n",
+          "note": "button 0 does not exist"
+        },
+        {
+          "input": "5\non a 1 hall\noff a 1 desk\npress a 1\npress a 1\ndiary\n",
+          "note": "a new command takes the old one's place"
+        },
+        {
+          "input": "5\nlouder b 1 7\noff b 9 hall\npress b 1\npress b 2\ndiary\n",
+          "note": "a refused program leaves the other buttons alone"
+        },
+        {
+          "input": "6\non a 1 hall\noff b 1 hall\npress b 1\npress a 1\npress b 1\ndiary\n",
+          "note": "the same button on two remotes"
+        },
+        {
+          "input": "4\noff a 4 stairs\nlouder a 3 20\ndiary\ndiary\n",
+          "note": "programmed and never pressed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "edge"
+        ],
+        [
+          3,
+          40,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          600,
+          "own"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the remote need to know about a command to use it? Only that it has `run()`.",
+    "`TurnOn` keeps the lamp it was given and calls it in `run()`, not in the constructor.",
+    "Keep a map from the button's number to its command, one map inside each remote. `press` looks the button up and calls `run()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a press",
+      "space": "O(b) for b buttons",
+      "summary": "Keep a word and a lamp for each button and choose with an if in `press`. It works for on and off, and has no answer for the program's own command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a press",
+      "space": "O(b) for b buttons",
+      "summary": "Every action is an object with `run()`; the remote keeps one object for each button and only runs it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A button must hold any action, also one written next year. What does the button keep?",
+    "back": "An object with one method, `run()`. The object knows what to do and to whom; the button only knows when."
+  },
+  "related": [
+    "lld-editor-undo-redo",
+    "lld-stage-light-macros"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Remote jiske button tum tay karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Do remote hain: `a` mein 5 button aur `b` mein 2 button. Agli `q` lines mein har ek mein ek command hai, jahan `r` ya to `a` hai ya `b`:\n\n- `on r button lamp`, `off r button lamp`: us lamp ka `TurnOn` ya `TurnOff` button par rakho\n- `louder r button step`: program ki apni command button par rakho; wo volume ko, jo shuru mein 10 hai, `step` se badhati hai\n- `press r button`\n- `diary`: pichhli `diary` ke baad kya kya hua",
+      "output_format": "Har command ke liye ek line. `diary` ke liye: entries kram mein, space se judi hui, ya `-` jab koi na ho. Entry `lamp-on`, `lamp-off` (lamp ke naam ke saath) ya `volume-` aur naya volume hoti hai. Baaki sab ke liye: `ok` jab tumhare method ne `true` return kiya, `no` jab `false`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ button ≤ 9`\n- `1 ≤ step ≤ 20`\n- `lamp` mein `a` se `z` tak ke 1 se 10 letters hain",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karti hai; khaali diary par - aata hai."
+      },
+      "hints": [
+        "Command ko chalane ke liye remote ko uske baare mein kya jaanna hai? Sirf itna ki uske paas `run()` hai.",
+        "`TurnOn` diya hua lamp apne paas rakhta hai aur use `run()` mein call karta hai, constructor mein nahi.",
+        "Button ke number se command tak ek map rakho, har remote ke andar apna. `press` button dhoondhta hai aur `run()` call karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har button ke liye ek word aur lamp rakho aur `press` mein if se chuno. On aur off par chalta hai, program ki apni command ka jawab uske paas nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kaam `run()` wala ek object hai; remote har button ke liye ek object rakhta hai aur use bas chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Button 1 aur 2 par ek hi lamp ke do kaam hain. Button 3 khaali hai, isliye use dabana mana hai. Diary mein dono call dabane ke kram mein hain."
+            },
+            {
+              "explanation": "Remote b mein button 3 nahi hai. Button par command rakhne se kuch nahi chalta, isliye pehli diary khaali hai. Remote a ka button 2 khaali hai, chahe b ka button 2 bhara ho. Aakhir mein us button par volume ki jagah lamp aa jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek button ko koi bhi kaam rakhna hai, wo bhi jo agle saal likha jaayega. Button kya rakhta hai?",
+        "back": "Ek method `run()` wala object. Kya karna hai aur kis par, ye object jaanta hai; button sirf kab jaanta hai."
+      }
+    }
+  }
+}

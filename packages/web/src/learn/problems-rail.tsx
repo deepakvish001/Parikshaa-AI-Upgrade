@@ -128,11 +128,11 @@ function Potd({ potd, config }: { readonly potd: PotdDay | null; readonly config
 }
 
 /**
- * The learner's DSA (code) problems by level (the progress API, by subject); on the SQL screen, the SQL ones, on ML, Web and FDE Problems, theirs. MCQs and SQL
+ * The learner's DSA (code) problems by level (the progress API, by subject); on the SQL screen, the SQL ones, on ML, Web, FDE and LLD Problems, theirs. MCQs and SQL
  * never count among DSA's (owner, 17 Dec); a site with no DSA problem has no number here: that is meant, not a gap.
  * `children`: the way on.
  */
-export function ProgressBox({ levels, config, next, children }: { readonly levels: LevelNames; readonly config: LearnConfig; /** The page sign-in comes back to. */ readonly next: "practice" | "sql" | "ml" | "web" | "fde"; readonly children: ReactNode }) {
+export function ProgressBox({ levels, config, next, children }: { readonly levels: LevelNames; readonly config: LearnConfig; /** The page sign-in comes back to. */ readonly next: "practice" | "sql" | "ml" | "web" | "fde" | "lld"; readonly children: ReactNode }) {
   const { signedIn } = useLearnData();
   return (
     <Box
@@ -165,7 +165,7 @@ export function ProgressBox({ levels, config, next, children }: { readonly level
   );
 }
 
-function Solved({ levels, subject }: { readonly levels: LevelNames; readonly subject: "dsa" | "sql" | "ml" | "web" | "fde" }) {
+function Solved({ levels, subject }: { readonly levels: LevelNames; readonly subject: "dsa" | "sql" | "ml" | "web" | "fde" | "lld" }) {
   const progress = useProgress();
   if (progress.isPending) {
     return (

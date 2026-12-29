@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-signal-light-ticks",
+  "version": 1,
+  "title": "Signal Light That Counts Its Ticks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "enums",
+      "state-machine"
+    ],
+    "patterns": [
+      "enum",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own crossing, rules and tests; the common idea of a light that goes round its colours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "State and enums",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new name red green yellow`: a new signal at the crossing `name` (an old one there is taken away)\n- `tick name times`: call `tick()` that many times on this signal\n- `jump name COLOUR`: set this colour by hand\n- `show name`: ask the signal for its colour and the ticks left\n\nA crossing has a signal before it is used.",
+  "output_format": "One line for every `show`: the colour and the ticks left, with a space between them.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ red, green, yellow ≤ 60`\n- `1 ≤ times ≤ 100`\n- `1 ≤ length of name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "red",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "ticks"
+    },
+    {
+      "name": "green",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "ticks"
+    },
+    {
+      "name": "yellow",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "ticks"
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one `show` is given."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jump-keeps-the-old-ticks.py"
+      },
+      "expect": "WA",
+      "why": "Changes the colour in `jump` but goes on with the ticks that the old colour had left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-colour-does-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Skips a jump to the colour that shows already, so it does not get all its ticks again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-times-shared-by-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the holding times on the class, so the newest signal changes the times of all the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nnew chowk 3 2 1\nshow chowk\ntick chowk 2\nshow chowk\ntick chowk 1\nshow chowk\ntick chowk 3\nshow chowk\n",
+          "expected": "RED 3\nRED 1\nGREEN 2\nRED 3\n",
+          "explanation": "RED is held for 3 ticks, then GREEN shows with 2 left. Three more ticks use up GREEN's 2 and YELLOW's 1, and RED begins again."
+        },
+        {
+          "input": "10\nnew chowk 5 4 2\nnew station 2 2 2\ntick chowk 3\njump chowk RED\nshow chowk\njump chowk YELLOW\nshow chowk\ntick chowk 2\nshow chowk\nshow station\n",
+          "expected": "RED 5\nYELLOW 2\nRED 5\nRED 2\n",
+          "explanation": "The jump to RED gives RED all its 5 ticks again, though it was showing. The jump to YELLOW gives YELLOW its own 2, and RED follows it. The station's signal had no tick."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew chowk 1 1 1\nshow chowk\n",
+          "note": "a new signal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nnew chowk 60 60 60\ntick chowk 59\nshow chowk\ntick chowk 1\nshow chowk\n",
+          "note": "the last tick of a colour, and the one before it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nnew chowk 1 1 1\ntick chowk 1\nshow chowk\ntick chowk 100\nshow chowk\nshow chowk\n",
+          "note": "every colour held for one tick"
+        },
+        {
+          "input": "5\nnew chowk 9 2 3\njump chowk GREEN\nshow chowk\ntick chowk 2\nshow chowk\n",
+          "note": "jump to a colour with fewer ticks than were left"
+        },
+        {
+          "input": "6\nnew chowk 9 8 1\ntick chowk 8\njump chowk GREEN\nshow chowk\ntick chowk 9\nshow chowk\n",
+          "note": "jump to a colour with more ticks than were left"
+        },
+        {
+          "input": "8\nnew chowk 2 3 4\nnew station 7 6 5\ntick chowk 2\nshow chowk\nshow station\ntick station 7\nshow station\nshow chowk\n",
+          "note": "two signals with different times"
+        },
+        {
+          "input": "8\nnew chowk 4 4 4\ntick chowk 3\njump chowk RED\ntick chowk 3\njump chowk RED\nshow chowk\ntick chowk 4\nshow chowk\n",
+          "note": "the same colour set by hand again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "single"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "ones"
+        ],
+        [
+          4,
+          80,
+          "hand"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "long"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "hand"
+        ],
+        [
+          22,
+          400,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A signal must remember two things that change: the colour, and how many ticks are left.",
+    "Keep the three holding times by colour, so that one line can look up the time of any colour.",
+    "The move to the next colour and `jump` do the same work: set the colour and give it all its ticks. Write it once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a tick",
+      "space": "O(1)",
+      "summary": "Three blocks of `if`, one for each colour, each with its own number and its own next colour. It works, but `jump` has to write all three again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a tick",
+      "space": "O(1)",
+      "summary": "The signal keeps the colour and the ticks left; the holding times are data looked up by colour, and both ways to a colour use one method."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which two things does a signal light remember, and which are only settings?",
+    "back": "It remembers the colour and the ticks left. How long each colour is held is data, looked up by colour and never changed."
+  },
+  "related": [
+    "lld-room-fan-speeds",
+    "lld-parcel-allowed-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apne ticks ginne wali signal light",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new name red green yellow`: `name` crossing par naya signal (wahan purana ho to hata diya jaata hai)\n- `tick name times`: is signal par `tick()` itni baar call karo\n- `jump name COLOUR`: haath se ye colour lagao\n- `show name`: signal se uska colour aur bache hue ticks poocho\n\nIstemal se pehle crossing par signal hota hai.",
+      "output_format": "Har `show` ke liye ek line: colour aur bache hue ticks, beech mein ek space.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ red, green, yellow ≤ 60`\n- `1 ≤ times ≤ 100`\n- `1 ≤ length of name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `show` hota hai."
+      },
+      "hints": [
+        "Signal ko do badalne wali cheezein yaad rakhni hain: colour, aur kitne ticks bache hain.",
+        "Teeno times ko colour ke hisaab se rakho, taaki ek hi line kisi bhi colour ka time nikaal le.",
+        "Agle colour par jaana aur `jump` ek hi kaam karte hain: colour lagao aur uske saare ticks do. Ise ek baar likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`if` ke teen blocks, har colour ka apna, apne number aur apne agle colour ke saath. Chalta hai, par `jump` mein teeno phir likhne padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Signal colour aur bache hue ticks rakhta hai; times data hain jo colour se milte hain, aur colour tak ke dono raaste ek hi method use karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "RED 3 ticks rehta hai, phir GREEN 2 bache hue ticks ke saath dikhta hai. Teen aur ticks mein GREEN ke 2 aur YELLOW ka 1 khatam hote hain, aur RED phir shuru hota hai."
+            },
+            {
+              "explanation": "RED par jump karne se RED ko phir poore 5 ticks milte hain, jabki wahi dikh raha tha. YELLOW par jump se YELLOW ko uske apne 2 milte hain, aur uske baad RED aata hai. Station ke signal par koi tick nahi hua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Signal light kaun si do cheezein yaad rakhti hai, aur kya sirf setting hai?",
+        "back": "Wo colour aur bache hue ticks yaad rakhti hai. Har colour kitni der rehta hai ye data hai, jo colour se milta hai aur kabhi nahi badalta."
+      }
+    }
+  }
+}

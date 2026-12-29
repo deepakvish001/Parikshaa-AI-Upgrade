@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-message-queue-groups",
+  "version": 1,
+  "title": "Message Queue with Groups and Dead Letters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "messaging"
+    ],
+    "patterns": [
+      "observer",
+      "strategy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, commands and tests; topics, groups, acknowledging and dead letters are the common ideas of every message queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Stores and limits",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command, the first of them `new`:\n\n- `new maxTries same seconds`, `new maxTries double seconds`: start a new broker. The program's rule `same` always waits `seconds`; `double` waits `seconds`, then twice as long after each further failure\n- `sub topic group`, `pub topic text`, `poll topic group now`\n- `ack topic group id`, `fail topic group id now`, `pending topic group`\n\nA text is one word. The times `now` never get smaller, but may start again after `new`.",
+  "output_format": "One line for every command except `new`: `yes` or `no` for `sub`, `ack` and `fail`; the id for `pub`; the number for `pending`; `id text` for `poll`, or `-` for nothing. The program's dead box prints `dead topic group id text` at the moment it takes a message, so before the `yes` of that `fail`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ maxTries ≤ 10`\n- `1 ≤ seconds ≤ 1000`\n- `0 ≤ now ≤ 1000000000`\n- `1 ≤ id ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "maxTries",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "seconds",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "seconds"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every input has at least one command besides new, so there is always a line to print. A poll with nothing to give prints a dash.",
+    "ties": "No two messages have the same id, so the smallest id is always one message."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-kept-on-the-message.py"
+      },
+      "expect": "WA",
+      "why": "Counts the tries on the message that all groups share, so one group's failures use up the tries of another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-one-blocks-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the smallest id, so a message that waits for its next try holds up all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-acks-what-is-not-out.py"
+      },
+      "expect": "WA",
+      "why": "Accepts an acknowledge for a message that is still waiting, so work nobody has read disappears."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-a-group.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the lines by the name of the group alone, so a group that reads two topics mixes them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-try-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Gives a message up only when the limit is passed, so it is handed out once more than allowed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nnew 2 same 5\nsub orders shop\npub orders tea\npoll orders shop 1\nfail orders shop 1 2\npoll orders shop 6\npoll orders shop 7\nfail orders shop 1 8\npending orders shop\n",
+          "expected": "yes\n1\n1 tea\nyes\n-\n1 tea\ndead orders shop 1 tea\nyes\n0\n",
+          "explanation": "The first try fails at 2, so the message waits until 7. The second try is the last one allowed. When it fails, the dead box takes the message and nothing is left."
+        },
+        {
+          "input": "14\nnew 2 double 3\nsub orders shop\nsub orders kitchen\npub orders tea\npub orders dal\npoll orders shop 0\nfail orders shop 1 1\npoll orders shop 1\npoll orders kitchen 1\nack orders kitchen 2\npoll orders shop 4\nack orders shop 1\nack orders shop 1\npending orders shop\n",
+          "expected": "yes\nyes\n1\n2\n1 tea\nyes\n2 dal\n1 tea\nno\n1 tea\nyes\nno\n1\n",
+          "explanation": "While message 1 waits until 4 for shop, shop gets message 2, and kitchen gets message 1 as if nothing had happened. kitchen cannot acknowledge 2, which it has not read. In the end only message 2 is out for shop."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew 1 same 1\npoll mail shop 0\n",
+          "note": "reading a topic that nobody knows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nnew 1 same 9\nsub mail shop\npub mail tea\npoll mail shop 0\nfail mail shop 1 0\npoll mail shop 50\nnew 2 same 9\nsub mail shop\npub mail dal\npoll mail shop 0\nfail mail shop 1 1\n",
+          "note": "a single try allowed, and the second just before and at its time"
+        },
+        {
+          "input": "7\nnew 3 double 4\nsub mail shop\npub mail dal\npoll mail shop 0\nfail mail shop 1 1\npoll mail shop 4\npoll mail shop 5\n",
+          "note": "ready at exactly the time, not a second before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nnew 2 same 1\nsub mail shop\npub mail tea\nsub mail kitchen\nsub mail shop\npoll mail kitchen 0\npub mail dal\npoll mail kitchen 0\npoll mail shop 0\n",
+          "note": "a late group gets nothing from before, and subscribing again changes nothing"
+        },
+        {
+          "input": "13\nnew 2 same 1\nsub mail shop\nsub mail kitchen\npub mail tea\npoll mail shop 0\nfail mail shop 1 0\npoll mail shop 1\nfail mail shop 1 1\npoll mail kitchen 1\nfail mail kitchen 1 1\npoll mail kitchen 2\npending mail kitchen\npending mail shop\n",
+          "note": "one group fails to the end, the other still has all its tries"
+        },
+        {
+          "input": "9\nnew 2 same 1\nsub mail shop\nsub orders shop\npub mail tea\npub orders dal\npoll orders shop 0\nack mail shop 2\npending mail shop\npending orders shop\n",
+          "note": "the same group in two topics"
+        },
+        {
+          "input": "9\nnew 3 same 5\npub mail tea\nack mail shop 1\nfail mail shop 1 0\nsub mail shop\npub mail dal\npoll mail shop 0\nfail mail shop 2 0\nfail mail shop 2 0\n",
+          "note": "fail and ack for a pair that never subscribed, and a failed message failed again"
+        },
+        {
+          "input": "9\nnew 3 same 2\nsub mail shop\npub mail tea\npub mail dal\npub mail rice\npoll mail shop 0\nfail mail shop 1 0\npoll mail shop 2\npoll mail shop 2\n",
+          "note": "a retried message with a small id comes before newer ones"
+        },
+        {
+          "input": "6\nnew 2 same 1\nsub mail shop\npub mail tea\nnew 2 same 1\npub mail dal\npoll mail shop 0\n",
+          "note": "a new broker starts its ids at 1 again and knows no groups"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "fails"
+        ],
+        [
+          4,
+          80,
+          "groups"
+        ],
+        [
+          5,
+          120,
+          "fails"
+        ],
+        [
+          6,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "fails"
+        ],
+        [
+          22,
+          500,
+          "groups"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which facts belong to a message itself, and which belong to a message *in one group*? Tries and the time to wait are not the same for everybody.",
+    "Give each pair of topic and group an object of its own with the messages that wait and the messages that are out.",
+    "`poll` moves an entry from waiting to out and counts the try. `ack` drops it from out. `fail` takes it from out and either gives it to the dead box or puts it back with a new time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for each command, m messages kept",
+      "space": "O(m · g)",
+      "summary": "One long list of messages in the broker, each with fields for who has read it, its tries and its time. The fields soon need a map for each group, and every method walks the whole list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) for a poll, w messages waiting in that pair",
+      "space": "O(m · g)",
+      "summary": "One small object for each pair of topic and group owns the waiting and the outgoing entries; the broker only finds it and hands the calls on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two groups read the same message. Where do the tries and the waiting time of that message live?",
+    "back": "Not in the message, which is shared and never changes. Each pair of topic and group keeps its own entry with tries and time, so one group's trouble stays its own."
+  },
+  "related": [
+    "lld-rate-limiter-client-rules",
+    "lld-task-scheduler-repeats"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Groups aur dead letters wali message queue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai, sabse pehla `new`:\n\n- `new maxTries same seconds`, `new maxTries double seconds`: naya broker shuru karo. Program ka niyam `same` hamesha `seconds` rukta hai; `double` pehle `seconds`, phir har agli fail ke baad dugna\n- `sub topic group`, `pub topic text`, `poll topic group now`\n- `ack topic group id`, `fail topic group id now`, `pending topic group`\n\nText ek word hai. `now` ke times kabhi chhote nahi hote, par `new` ke baad phir shuru ho sakte hain.",
+      "output_format": "`new` ke alawa har command ke liye ek line: `sub`, `ack` aur `fail` ke liye `yes` ya `no`; `pub` ke liye id; `pending` ke liye number; `poll` ke liye `id text`, ya kuch na mile to `-`. Program ka dead box message lete hi `dead topic group id text` chhapta hai, yaani us `fail` ke `yes` se pehle.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ maxTries ≤ 10`\n- `1 ≤ seconds ≤ 1000`\n- `0 ≤ now ≤ 1000000000`\n- `1 ≤ id ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Har input mein new ke alawa kam se kam ek command hota hai, isliye hamesha ek line chhapti hai. Poll ke paas dene ko kuch na ho to dash chhapta hai.",
+        "ties": "Do messages ki id kabhi ek nahi hoti, isliye sabse chhoti id hamesha ek hi message hai."
+      },
+      "hints": [
+        "Kaun si baatein message ki apni hain, aur kaun si *ek group mein* us message ki? Tries aur rukne ka time sabke liye ek jaise nahi.",
+        "Topic aur group ki har jodi ko apna object do, jisme ruke hue messages aur bahar gaye messages hon.",
+        "`poll` entry ko ruke hue se bahar mein le jaata hai aur try ginta hai. `ack` use bahar se hata deta hai. `fail` use bahar se leta hai aur ya to dead box ko deta hai ya naye time ke saath wapas rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Broker mein messages ki ek lambi list, har ek mein fields: kisne padha, kitni tries, kaun sa time. Jaldi hi har field ko group ka map chahiye, aur har method poori list par chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Topic aur group ki har jodi ka ek chhota object ruki hui aur bahar gayi entries rakhta hai; broker sirf use dhoondhta hai aur call aage deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli try 2 par fail hoti hai, isliye message 7 tak rukta hai. Doosri try aakhri hai. Wo fail hui to dead box message le leta hai aur kuch nahi bachta."
+            },
+            {
+              "explanation": "Jab tak message 1 shop ke liye 4 tak ruka hai, shop ko message 2 milta hai, aur kitchen ko message 1 aise milta hai jaise kuch hua hi nahi. kitchen 2 ko ack nahi kar sakta, use padha hi nahi. Ant mein shop ke liye sirf message 2 bahar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do groups ek hi message padhte hain. Us message ki tries aur rukne ka time kahan rahenge?",
+        "back": "Message mein nahi, wo sabka hai aur kabhi nahi badalta. Topic aur group ki har jodi apni entry rakhti hai, tries aur time ke saath, isliye ek group ki dikkat usi ki rehti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-parcel-refusal-reasons",
+  "version": 1,
+  "title": "Parcel Rules That Explain a Refusal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "clean-code",
+      "rules-as-objects"
+    ],
+    "patterns": [
+      "specification",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own parcel counter, rules, numbers and tests; the common idea of a rule that returns its reasons and not only yes or no.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Rules as objects (specification)",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `parcel weight length value`: this parcel is on the counter from now on (at the beginning all three are 0)\n- `most name field limit reason`: make an `AtMost` with this name\n- `every name k r1 ... rk`, `oneof name k r1 ... rk`: join `k` rules that already have names\n- `not name r reason`\n- `notice name`: make the program's own rule, with an empty board\n- `put name word`: put a word at the end of this board; `wipe name`: take all words off it\n- `check name`: ask one of your rules about the parcel, never a `notice`",
+  "output_format": "One line for every `check`: the reasons, joined by spaces, or `-` when the parcel is accepted.",
+  "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 6`\n- `0 ≤ weight, length, value, limit ≤ 1000000`\n- Names and reasons have at most 12 characters of `a-z`, `0-9`, `-`, `_`. Each name is given to one rule only.\n- A board has at most 10 words, and a word may be on it twice.\n- A rule with all its parts, and their parts, counted each time they are used, is at most 200 rules.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An accepted parcel prints `-`. At least one check is asked, and a joined rule has at least one part."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Every returns as soon as one part refuses, so the customer hears one reason and comes back with the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-grows-the-list-of-a-part.py"
+      },
+      "expect": "WA",
+      "why": "Collects into the list that the first part returned, so words of other rules land on the program's board."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-says-it-twice.py"
+      },
+      "expect": "WA",
+      "why": "Only puts the lists one after the other, so a reason that two parts share is told twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Makes the list of AtMost once and returns the same one each time, so the program empties it and the next refusal has no reason."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nmost light weight 20 heavy\nmost short length 100 long\nevery bus 2 light short\nnot big short small\nparcel 25 80 500\ncheck bus\ncheck big\ncheck short\n",
+          "expected": "heavy\nsmall\n-\n",
+          "explanation": "25 is over 20, so `bus` says `heavy`; the length is fine. `short` accepts the parcel, so `big` refuses with its own reason. The last line is an accepted parcel."
+        },
+        {
+          "input": "12\nnotice board\nmost light weight 20 heavy\nmost cheap value 1000 costly\nevery counter 3 board light cheap\noneof either 2 light board\nput board strike\nparcel 30 10 5000\ncheck counter\ncheck counter\ncheck either\nwipe board\ncheck either\n",
+          "expected": "strike heavy costly\nstrike heavy costly\nheavy strike\n-\n",
+          "explanation": "All three parts refuse, and all reasons are told, the same ones the second time. `either` gives its reasons in its own order. Once the board is empty, it accepts, and so does `either`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmost a weight 0 heavy\ncheck a\n",
+          "note": "one rule and an empty parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nmost a weight 7 heavy\nparcel 7 0 0\ncheck a\nparcel 8 0 0\ncheck a\n",
+          "note": "exactly at the limit and one over it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmost a weight 1 big\nmost b length 1 big\nevery e 2 a b\noneof o 2 b a\nparcel 5 5 5\ncheck e\n",
+          "note": "two parts with the same reason"
+        },
+        {
+          "input": "5\nmost a weight 1 heavy\nparcel 5 0 0\ncheck a\ncheck a\ncheck a\n",
+          "note": "the same rule asked again after a refusal"
+        },
+        {
+          "input": "8\nnotice n\nput n closed\nmost a weight 1 heavy\nevery e 2 n a\nevery alone 1 n\nparcel 5 0 0\ncheck e\ncheck alone\n",
+          "note": "a board that is the first part, then the board alone through another rule"
+        },
+        {
+          "input": "6\nnotice n\nput n closed\nput n closed\nevery e 1 n\ncheck e\ncheck e\n",
+          "note": "one word twice on a board is told once"
+        },
+        {
+          "input": "9\nmost a weight 3 heavy\nmost b length 3 long\nevery e 2 a b\nnot n e tiny\ncheck n\nparcel 4 0 0\ncheck n\ncheck e\ncheck n\n",
+          "note": "Not over a joined rule"
+        },
+        {
+          "input": "6\nmost a weight 1 heavy\nmost b length 9 long\noneof o 3 a a b\nparcel 5 5 5\ncheck o\ncheck o\n",
+          "note": "OneOf accepts when only its last part does"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "board"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "board"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ],
+        [
+          6,
+          150,
+          "board"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "board"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          700,
+          "board"
+        ],
+        [
+          22,
+          900,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rule returns words, not true or false. How do you see from the list that a part accepted?",
+    "`Every` and `OneOf` build the same list from their parts. Write that once, starting with a list of your own.",
+    "`Not` cannot use the reasons of its part: the part has none exactly when `Not` refuses. That is why it is given a reason."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a check",
+      "space": "O(r)",
+      "summary": "Rules that return true or false, and a second function that finds out why. Each condition is then written twice, and one day only one of the two is changed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + w) for a check, w words in all",
+      "space": "O(r + w)",
+      "summary": "The rule returns its reasons, and accepting is just an empty list, so the answer and its explanation come from one place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A joined rule must say yes or no, and also why. How do you write each condition only once?",
+    "back": "Let the rule return its reasons. An empty list is the yes. Joiners put the lists of their parts together, in a list of their own."
+  },
+  "related": [
+    "lld-scholarship-rule-joiners",
+    "lld-one-kit-rule-three-uses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel ke rules jo mana karne ki wajah batayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `parcel weight length value`: ab se counter par ye parcel hai (shuru mein teeno 0 hain)\n- `most name field limit reason`: is naam ka `AtMost` banao\n- `every name k r1 ... rk`, `oneof name k r1 ... rk`: `k` rules ko jodo jinke naam pehle se hain\n- `not name r reason`\n- `notice name`: program ka apna rule banao, khaali board ke saath\n- `put name word`: is board ke ant mein word lagao; `wipe name`: us par se saare words hatao\n- `check name`: tumhare ek rule se parcel ke baare mein poocho, `notice` se kabhi nahi",
+      "output_format": "Har `check` ke liye ek line: reasons, spaces se jude, ya `-` jab parcel le liya gaya.",
+      "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 6`\n- `0 ≤ weight, length, value, limit ≤ 1000000`\n- Naam aur reasons mein `a-z`, `0-9`, `-`, `_` ke zyada se zyada 12 akshar hain. Har naam ek hi rule ko milta hai.\n- Board par zyada se zyada 10 words hain, aur ek word do baar bhi ho sakta hai.\n- Ek rule apne saare hisson aur unke hisson ke saath, har istemal ko alag ginkar, zyada se zyada 200 rules ka hai.",
+      "statement_rules": {
+        "output_when_empty": "Liye gaye parcel par `-` print hota hai. Kam se kam ek check poochha jaata hai, aur jude hue rule ka kam se kam ek hissa hota hai."
+      },
+      "hints": [
+        "Rule words deta hai, true ya false nahi. List dekh kar kaise pata chalega ki hisse ne parcel le liya?",
+        "`Every` aur `OneOf` apne hisson se ek jaisi list banate hain. Use ek hi baar likho, apni khud ki list se shuru karke.",
+        "`Not` apne hisse ki reasons nahi le sakta: jab `Not` mana karta hai, tab hisse ke paas koi reason hoti hi nahi. Isiliye use reason di jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rules true ya false dein, aur doosra function wajah dhoondhe. Tab har shart do baar likhi jaati hai, aur ek din do mein se ek hi badli jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rule apni reasons deta hai, aur parcel lena bas khaali list hai, isliye jawab aur uski wajah ek hi jagah se aate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "25 20 se zyada hai, isliye `bus` `heavy` kehta hai; length theek hai. `short` parcel le leta hai, isliye `big` apni reason ke saath mana karta hai. Aakhri line mein parcel le liya gaya."
+            },
+            {
+              "explanation": "Teeno hisse mana karte hain, aur saari reasons batayi jaati hain, doosri baar bhi wahi. `either` apni reasons apne kram mein deta hai. Board khaali hote hi wo parcel le leta hai, aur `either` bhi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jude hue rule ko haan ya na kehna hai, aur wajah bhi. Har shart ek hi baar kaise likho?",
+        "back": "Rule apni reasons de. Khaali list hi haan hai. Jodne wale apne hisson ki lists ko apni khud ki list mein jodte hain."
+      }
+    }
+  }
+}

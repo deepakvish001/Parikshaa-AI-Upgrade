@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-key-one-booking",
+  "version": 1,
+  "title": "One Request Key, One Booking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "thread-safety"
+    ],
+    "patterns": [
+      "idempotency",
+      "per-key-lock"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own desk, till, commands and tests; the common idea of a request key that makes a repeated request harmless.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Two people, one seat",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. At the start there is a desk with 10 places.\n\n- `desk places`: a new desk; the till goes on with its receipt numbers 1, 2, 3, …\n- `refuse person`, `accept person`: from now on the till refuses this person, or takes the money again\n- `book key person count`, `left`: call the method\n- `again key person count n`: this same request comes `n` times at the same moment, each in a thread of its own\n- `each count n`: `n` guests with `n` new keys book `count` places each at the same moment",
+  "output_format": "- `book`, `left`: the number returned\n- `again`: `answers a... receipts r`: the different numbers returned, in rising order, and how many receipts the till wrote during this command\n- `each`: `ok x refused y paying z`: `z` is how many guests were at the till at the same time",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ places ≤ 100000, 1 ≤ count ≤ 100`\n- `2 ≤ n ≤ 6`\n- `at most 10 again and each commands together`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "places",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "places in one request"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 6,
+      "note": "threads"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Before any booking `left` is the number of places. At least one command prints something."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-writes-the-key-at-the-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Remembers the key only after the payment, so equal requests that come together all pay."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-lock-while-paying.cpp"
+      },
+      "expect": "WA",
+      "why": "Holds one lock for the whole desk during the payment, so different customers pay one after the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-remembers-a-refusal.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer 0 for the key as well, so a customer who can pay now is refused for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-places-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks the free places before the key, so a repeated request hears 0 in a full hall though it has a booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-believes-the-key-alone.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns the old receipt for any request with this key, so another person is told that he has a booking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\ndesk 5\nbook k1 meera 2\nbook k1 meera 2\nleft\nbook k2 ravi 4\nbook k2 ravi 3\n",
+          "expected": "1\n1\n3\n0\n2\n",
+          "explanation": "The second `k1` is the same request, so it gets receipt 1 again and 3 places stay free. Four places are too many for `k2`. That request leaves nothing behind, so `k2` can ask for 3 and gets receipt 2."
+        },
+        {
+          "input": "11\ndesk 6\nrefuse tara\nbook k1 tara 2\naccept tara\nagain k1 tara 2 4\nbook k1 ravi 2\nleft\neach 1 3\neach 1 2\nagain k1 tara 2 3\nleft\n",
+          "expected": "0\nanswers 1 receipts 1\n-1\n4\nok 3 refused 0 paying 3\nok 1 refused 1 paying 1\nanswers 1 receipts 0\n0\n",
+          "explanation": "Tara is refused once, so her key is new again. Four equal requests then make one booking, and all hear 1. Ravi may not use her key. Three guests pay at the same time, then one place is left for two. The hall is full, and Tara's request still hears 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nagain k1 meera 1 2\n",
+          "note": "one request sent twice at the same moment"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ndesk 4\nbook k1 meera 4\nbook k2 ravi 1\nleft\nagain k1 meera 4 6\neach 1 6\n",
+          "note": "the request takes exactly the last places, then one place too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ndesk 3\nrefuse ravi\nbook k1 ravi 3\nleft\nagain k1 ravi 3 4\nleft\n",
+          "note": "a refused payment gives the places back"
+        },
+        {
+          "input": "6\nrefuse ravi\nbook k1 ravi 2\nbook k1 meera 5\naccept ravi\nbook k1 ravi 2\nleft\n",
+          "note": "the key of a refused request is free for another person"
+        },
+        {
+          "input": "6\ndesk 5\nbook k1 meera 2\ndesk 5\nleft\nbook k1 meera 2\nleft\n",
+          "note": "the same key at two desks"
+        },
+        {
+          "input": "5\nbook k1 meera 2\nbook k1 meera 3\nbook k1 meera 2\nagain k1 meera 1 3\nleft\n",
+          "note": "another count with the same key"
+        },
+        {
+          "input": "5\ndesk 7\neach 2 6\nleft\neach 1 5\nleft\n",
+          "note": "more guests than places, twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "again"
+        ],
+        [
+          3,
+          30,
+          "each"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          "again"
+        ],
+        [
+          22,
+          50,
+          "each"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two equal requests come together, and the first is still paying. What should the second one do in the meantime, and how does it find the first?",
+    "Two kinds of lock help: a short one for the table of keys and the free places, and one for each key that stays closed while that key pays.",
+    "Under the short lock take the places **before** the till is asked, and give them back when it refuses. Never hold the short lock during `charge`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(log k) for a request",
+      "space": "O(k)",
+      "summary": "One lock for all of `book`, also during the payment. Nothing is booked twice, but one slow payment stops every other customer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log k) for a request",
+      "space": "O(k)",
+      "summary": "A short lock finds the entry of the key and reserves the places; the entry's own lock lets one request pay while its copies wait."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The same request comes twice at the same moment. How does it book only once, without stopping other customers?",
+    "back": "Each key has its own entry with its own lock. The first copy pays under it, the others wait there and then read the finished receipt."
+  },
+  "related": [
+    "lld-ticket-stock-never-oversold",
+    "lld-group-booking-all-or-none",
+    "lld-seat-holds-run-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek request key, ek hi booking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Shuru mein 10 jagah wala ek desk hai.\n\n- `desk places`: naya desk; till apne receipt number 1, 2, 3, … aage chalata hai\n- `refuse person`, `accept person`: ab se till is insaan ko mana karta hai, ya phir se paisa leta hai\n- `book key person count`, `left`: method call karo\n- `again key person count n`: yahi request ek hi pal mein `n` baar aati hai, har ek apne thread mein\n- `each count n`: `n` guests `n` nayi keys ke saath ek hi pal mein `count` jagah book karte hain",
+      "output_format": "- `book`, `left`: return hua number\n- `again`: `answers a... receipts r`: return hue alag alag number, badhte kram mein, aur is command mein till ne kitni receipts likhin\n- `each`: `ok x refused y paying z`: `z` hai kitne guests ek saath till ke paas the",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ places ≤ 100000, 1 ≤ count ≤ 100`\n- `2 ≤ n ≤ 6`\n- `at most 10 again and each commands together`",
+      "statement_rules": {
+        "output_when_empty": "Kisi booking se pehle `left` kul jagah ke barabar hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Do barabar requests saath aati hain, aur pehli abhi pay kar rahi hai. Doosri tab tak kya kare, aur pehli ko kaise dhoondhe?",
+        "Do tarah ke lock madad karte hain: ek chhota, keys ki table aur khaali jagah ke liye, aur har key ka apna lock jo us key ke payment tak band rahe.",
+        "Chhote lock mein jagah till se poochne se **pehle** le lo, aur mana ho to wapas karo. `charge` ke dauraan chhota lock kabhi mat pakdo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore `book` ke liye ek lock, payment ke dauraan bhi. Kuch bhi do baar book nahi hota, par ek slow payment har doosre customer ko rok deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhota lock key ki entry dhoondhta hai aur jagah rokta hai; entry ka apna lock ek request ko pay karne deta hai jab tak uski copies intezaar karti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri `k1` wahi request hai, isliye use phir receipt 1 milti hai aur 3 jagah khaali rehti hain. `k2` ke liye chaar jagah zyada hain. Wo request kuch nahi chhodti, isliye `k2` 3 maang sakti hai aur use receipt 2 milti hai."
+            },
+            {
+              "explanation": "Tara ko ek baar mana hota hai, isliye uski key phir nayi hai. Phir chaar barabar requests ek booking banati hain, aur sabko 1 milta hai. Ravi uski key nahi le sakta. Teen guests ek saath pay karte hain, phir do ke liye ek jagah bachti hai. Hall bhar gaya, aur Tara ki request ko ab bhi 1 milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi request ek hi pal mein do baar aati hai. Wo ek hi baar kaise book kare, baaki customers ko roke bina?",
+        "back": "Har key ki apni entry aur apna lock hota hai. Pehli copy uske andar pay karti hai, baaki wahin rukti hain aur phir bani hui receipt padhti hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-thali-with-defaults",
+  "version": 1,
+  "title": "Thali Order with Smart Defaults",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns"
+    ],
+    "patterns": [
+      "builder",
+      "optional-parts",
+      "late-defaults"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own thali counter, parts, prices and tests; the common idea of a builder that fills in what the caller left out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Builder",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `t` is a table: `a`, `b` or `c`. At the start each table has a new builder with the sabzi `aloo`.\n\n- `new t sabzi`: start a new order\n- `rotis t count`, `rice t kind`, `spice t level`, `curd t yes` or `curd t no`, `extra t name`\n- `light t`: the chain `rotis(0).rice(\"jeera\").extra(\"salad\")`\n- `serve t`: build the thali and show it",
+  "output_format": "One line for every `serve`: the text of `show()`, which is given in `Thali` and also works out the price.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ count ≤ 20, 1 ≤ level ≤ 5`\n- `1 ≤ length of a name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "rotis"
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 5,
+      "note": "spice"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A thali without extras shows a dash there. At least one thali is served."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-not-said.py"
+      },
+      "expect": "WA",
+      "why": "Tests whether the wish is empty, so a guest who wants 0 rotis or no curd gets the default."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-set-by-another-step.py"
+      },
+      "expect": "WA",
+      "why": "Sets the rotis when rice is chosen, so the wish of the guest is lost when rice comes later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-written-back.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the default in the field after the first build, so it is taken for a wish of the guest the next time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nnew a paneer\nrice a jeera\nextra a papad\nserve a\nserve b\n",
+          "expected": "paneer rotis 2 rice jeera spice 2 curd no extras papad price 126\naloo rotis 4 rice none spice 2 curd no extras - price 92\n",
+          "explanation": "Table `a` has rice and said nothing of rotis, so it gets 2. The price is 60 + 16 + 30 + 20. Table `b` said nothing at all and gets every default."
+        },
+        {
+          "input": "7\nrotis a 0\nspice a 5\nserve a\ncurd a no\nrice a plain\nserve a\nserve c\n",
+          "expected": "aloo rotis 0 rice none spice 5 curd yes extras - price 75\naloo rotis 0 rice plain spice 5 curd no extras - price 90\naloo rotis 4 rice none spice 2 curd no extras - price 92\n",
+          "explanation": "Zero rotis is a wish and stays. Spice 5 brings curd by default, until the guest says no."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nserve a\n",
+          "note": "nothing was said"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nspice a 3\nserve a\nspice a 4\nserve a\n",
+          "note": "spice 3 and spice 4: curd starts at 4"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nserve a\nrice a lemon\nserve a\nrice a none\nserve a\nserve b\n",
+          "note": "the default follows the rice in every build"
+        },
+        {
+          "input": "4\nrotis a 6\nrice a plain\nserve a\nserve b\n",
+          "note": "rotis said before the rice stay"
+        },
+        {
+          "input": "4\ncurd a no\nspice a 5\nserve a\nserve b\n",
+          "note": "no curd was said before the spice"
+        },
+        {
+          "input": "5\nspice a 5\nserve a\nspice a 1\nserve a\nserve b\n",
+          "note": "the default for curd is not kept"
+        },
+        {
+          "input": "5\nlight a\nextra a salad\nserve a\nnew a chole\nserve a\n",
+          "note": "the chain and the same extra twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "again"
+        ],
+        [
+          4,
+          80,
+          "again"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "mix"
+        ],
+        [
+          12,
+          500,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "again"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "\"The guest said 0\" and \"the guest said nothing\" are two different things. Can your field hold both?",
+    "Start `rotis` and `curd` with a value that means \"not said\": None, null, an empty optional or undefined.",
+    "Work the defaults out inside `build()`, in local variables, after all wishes are known. Do not write them back into the fields."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e) for a thali",
+      "space": "O(e)",
+      "summary": "Write many constructors of `Thali`, one for each set of wishes. Five optional parts already make 32 sets, and nobody can read six bare values in a row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) for a thali",
+      "space": "O(e)",
+      "summary": "The builder stores only what was said, and `build()` alone decides the rest from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A default depends on another optional part. When does the builder decide it?",
+    "back": "In build(), when everything has been said. Until then the field says \"not said\", which is not the same as 0 or false."
+  },
+  "related": [
+    "lld-email-step-by-step",
+    "lld-reusable-report-query",
+    "lld-ticket-steps-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Thali ka order aur samajhdaar defaults",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `t` ek table hai: `a`, `b` ya `c`. Shuru mein har table par `aloo` sabzi ka naya builder hai.\n\n- `new t sabzi`: naya order shuru karo\n- `rotis t count`, `rice t kind`, `spice t level`, `curd t yes` ya `curd t no`, `extra t name`\n- `light t`: ye chain `rotis(0).rice(\"jeera\").extra(\"salad\")`\n- `serve t`: thali banao aur dikhao",
+      "output_format": "Har `serve` ke liye ek line: `show()` ka text, jo `Thali` mein diya hua hai aur daam bhi nikalta hai.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ count ≤ 20, 1 ≤ level ≤ 5`\n- `1 ≤ length of a name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Bina extras wali thali wahan dash dikhati hai. Kam se kam ek thali serve hoti hai."
+      },
+      "hints": [
+        "\"Mehmaan ne 0 bola\" aur \"mehmaan ne kuch nahi bola\" do alag baatein hain. Kya tumhara field dono rakh sakta hai?",
+        "`rotis` aur `curd` ko aisi value se shuru karo jiska matlab ho \"nahi bataya\": None, null, khaali optional ya undefined.",
+        "Defaults `build()` ke andar, local variables mein nikalo, jab saari ichchhaayein pata hon. Unhe fields mein wapas mat likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`Thali` ke bahut saare constructors likho, ichchhaon ke har set ke liye ek. Paanch optional hisson se hi 32 set bante hain, aur chhe khaali values ek line mein koi padh nahi sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Builder sirf wahi rakhta hai jo bola gaya, aur baaki sirf `build()` usse tay karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Table `a` par chawal hai aur rotis ki baat nahi hui, isliye 2 milti hain. Daam 60 + 16 + 30 + 20 hai. Table `b` ne kuch nahi bola, use har default milta hai."
+            },
+            {
+              "explanation": "Zero roti ek ichchha hai aur bani rehti hai. Spice 5 se curd apne aap aata hai, jab tak mehmaan no na bole."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek default kisi doosre optional hisse par tika hai. Builder use kab tay kare?",
+        "back": "build() mein, jab sab kuch bola ja chuka ho. Tab tak field kehta hai \"nahi bataya\", jo 0 ya false ke barabar nahi hai."
+      }
+    }
+  }
+}

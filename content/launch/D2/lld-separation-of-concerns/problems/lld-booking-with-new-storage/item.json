@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-booking-with-new-storage",
+  "version": 1,
+  "title": "Hall Booking with Replaceable Storage",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "separation-of-concerns"
+    ],
+    "patterns": [
+      "separation-of-concerns",
+      "repository",
+      "dependency-inversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village halls, rules, words and tests; the common idea of keeping domain, storage and output apart.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Separation of concerns",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `use memory`, `use rows`: takes one of the program's two stores, a `MemoryStore` and a `RowStore`. It makes two new desks on it: one for the screen, one for the phone. Both stores keep their bookings. At the start `memory` is in use\n- `book id room start end`, `move id start end`, `cancel id`, `day room`: go to your `BookingScreen`\n- `phone id room start end`: calls `book` of the phone's desk, without a screen\n- `raw`: the program calls `all()` of the store in use, prints the ids and then empties the list it got",
+  "output_format": "The program's `Output` puts a running number before every line of the screen: `1 g1 booked`. `phone` prints `phone` and the word that was returned. `raw` prints `raw` and the ids in alphabetical order, or `raw -` when there is none.",
+  "constraints": "- `1 ≤ q ≤ 600`\n- `0 ≤ start, end ≤ 24`\n- Ids and rooms have `1` to `10` characters from `a-z` and `0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 24,
+      "note": "hour"
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 0,
+      "max": 24,
+      "note": "hour"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A room without bookings gives the line with the word free. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-desk-remembers-the-bookings.py"
+      },
+      "expect": "WA",
+      "why": "The desk reads the store once and then trusts its own list, so it does not see what the other desk booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-move-removes-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the old booking out before it looks for a clash, so a refused move loses the booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-store-gives-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "The memory store hands out its own list, so the program empties the store when it empties the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-order-of-the-store.py"
+      },
+      "expect": "WA",
+      "why": "The desk gives the day in the order of the store, which is another one as soon as the storage is replaced."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nbook g1 hall 9 11\nbook g2 hall 10 12\nbook g2 hall 11 12\nmove g2 12 14\nday hall\ncancel g1\ncancel g1\nday court\n",
+          "expected": "1 g1 booked\n2 g2 clash\n3 g2 booked\n4 g2 moved\n5 hall 9-11 g1\n6 hall 12-14 g2\n7 g1 cancelled\n8 g1 unknown\n9 court free\n",
+          "explanation": "10 to 12 overlaps 9 to 11, but a booking may start at 11. The day has two bookings and so two lines. The second cancel finds nothing."
+        },
+        {
+          "input": "11\nuse rows\nbook g1 hall 9 11\nphone g2 hall 14 16\nmove g1 15 17\nmove g1 10 12\nday hall\nraw\nuse memory\nraw\nbook g1 hall 14 16\nday hall\n",
+          "expected": "1 g1 booked\nphone booked\n2 g1 clash\n3 g1 moved\n4 hall 10-12 g1\n5 hall 14-16 g2\nraw g1 g2\nraw -\n6 g1 booked\n7 hall 14-16 g1\n",
+          "explanation": "The phone's desk and the screen's desk share one store, so 15 to 17 clashes with g2, and g1 keeps its time until the next move. The memory store has bookings of its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nday hall\n",
+          "note": "a room without a booking"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nbook a hall 0 24\nbook b hall 24 24\nbook b hall 23 24\nmove a 1 23\nbook b hall 23 24\nbook c hall 0 1\nbook d hall 0 1\nbook d court 0 24\nday hall\n",
+          "note": "the whole day, touching times and no time at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nbook a hall 8 10\nbook b hall 12 14\nmove a 13 15\nmove a 9 9\nmove x 9 9\nday hall\nraw\n",
+          "note": "a refused move changes nothing"
+        },
+        {
+          "input": "5\nbook a hall 8 12\nmove a 9 13\nmove a 9 13\nmove a 10 11\nday hall\n",
+          "note": "a move over its own old time"
+        },
+        {
+          "input": "6\nbook a hall 8 10\nraw\nraw\nbook a court 1 2\ncancel a\nraw\n",
+          "note": "the list from the store is emptied by the program"
+        },
+        {
+          "input": "7\nphone a hall 8 10\nbook a court 1 2\nphone a court 3 2\ncancel a\nphone a court 1 2\nday hall\nday court\n",
+          "note": "the same id in another room, asked by the other desk"
+        },
+        {
+          "input": "11\nbook a hall 20 22\nbook b hall 8 10\nuse rows\nbook a hall 1 3\nbook c hall 5 6\nbook d hall 3 5\nday hall\nuse memory\nday hall\nuse rows\nday hall\n",
+          "note": "both stores keep their bookings through changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "rows"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          600,
+          "wide"
+        ],
+        [
+          12,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "rows"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the old script and mark each line: a rule, the list, or a sentence. Each colour gets its own class.",
+    "The desk has one field, the store. Every question starts with a fresh `store.all()`.",
+    "For `move`, look for a clash among the bookings with another id. Only when there is none, remove the old booking and add the new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) for a day",
+      "space": "O(n)",
+      "summary": "Write the script a second time for the new storage. Two copies of the overlap rule must then be kept the same for ever."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) for a day, O(n) otherwise",
+      "space": "O(n)",
+      "summary": "The desk holds the rules and only knows the store's interface. The screen holds the words, and a store holds the bookings and no rule."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The booking rules sit in the same class as the list and the messages. The data moves to a new storage. How should it be cut?",
+    "back": "Rules in a desk that knows only a store interface, words in a screen, data in a store. Then a new storage is one new class."
+  },
+  "related": [
+    "lld-expense-import-stages",
+    "lld-quiz-in-two-languages",
+    "lld-profile-rules-outside-service"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hall booking jiska storage badal sake",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `use memory`, `use rows`: program ke do stores mein se ek leta hai, ek `MemoryStore` aur ek `RowStore`. Us par do naye desk banata hai: ek screen ke liye, ek phone ke liye. Dono stores apni bookings rakhte hain. Shuru mein `memory` istemal mein hai\n- `book id room start end`, `move id start end`, `cancel id`, `day room`: tumhari `BookingScreen` ko jaate hain\n- `phone id room start end`: phone wale desk ka `book` call karta hai, bina screen ke\n- `raw`: program istemal wale store ka `all()` call karta hai, ids print karta hai aur phir mili hui list khaali kar deta hai",
+      "output_format": "Program ka `Output` screen ki har line ke aage chalta hua number lagata hai: `1 g1 booked`. `phone` `phone` aur return hua word print karta hai. `raw` `raw` aur ids ko alphabetical kram mein print karta hai, ya ek bhi na ho to `raw -`.",
+      "constraints": "- `1 ≤ q ≤ 600`\n- `0 ≤ start, end ≤ 24`\n- Ids aur rooms mein `a-z` aur `0-9` ke `1` se `10` characters",
+      "statement_rules": {
+        "output_when_empty": "Jis room mein booking nahi, uske liye free wali line aati hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Purane script ki har line par nishaan lagao: niyam, list, ya sentence. Har rang ko apni class milti hai.",
+        "Desk ka ek hi field hai, store. Har sawaal naye `store.all()` se shuru hota hai.",
+        "`move` mein doosri id wali bookings mein clash dhoondo. Koi clash na ho tabhi purani booking hatao aur nayi jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naye storage ke liye script dobara likho. Phir overlap ke niyam ki do copies hamesha ek jaisi rakhni padti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Desk ke paas niyam hain aur wo store ka sirf interface jaanta hai. Screen ke paas words hain, aur store ke paas bookings hain, koi niyam nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 se 12 ka time 9 se 11 se takraata hai, par booking 11 par shuru ho sakti hai. Us din do bookings hain, isliye do lines. Doosre cancel ko kuch nahi milta."
+            },
+            {
+              "explanation": "Phone ka desk aur screen ka desk ek hi store par hain, isliye 15 se 17 g2 se takraata hai, aur g1 ka time agle move tak wahi rehta hai. Memory store ki bookings alag hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Booking ke niyam usi class mein hain jisme list aur messages hain. Data naye storage mein ja raha hai. Kaise kaatoge?",
+        "back": "Niyam desk mein jo sirf store ka interface jaanta hai, words screen mein, data store mein. Phir naya storage matlab ek nayi class."
+      }
+    }
+  }
+}

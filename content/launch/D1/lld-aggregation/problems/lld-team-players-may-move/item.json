@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-team-players-may-move",
+  "version": 1,
+  "title": "Team Whose Players May Move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "aggregation"
+    ],
+    "patterns": [
+      "aggregation",
+      "two-way-link"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hockey league, rules, numbers and tests; the common idea of members that outlive and change their group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Aggregation",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `player name`, `team name places`: make one\n- `sign team player`, `release team player`\n- `score player n`\n- `where player`: ask for the player's team\n- `scored player`: ask for the player's goals\n- `players team`, `goals team`: ask the team\n- `disband team`: call `disband()` and delete the team",
+  "output_format": "- `sign`, `release`: `yes` for true, `no` for false\n- `where`: the name of the team, or `free` for no team\n- `scored`, `goals`: the number\n- `players`: the names with spaces between them, or `-` when there is none\n\nThe program itself prints `taken` when a new player or team has the name of a player or team that is there (a player and a team may share a name), and `unknown` when a player or team is not there.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ places ≤ 50`\n- `1 ≤ n ≤ 100`\n- names: 1 to 12 of `a-z 0-9 _ -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "places",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "goals"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty team has 0 goals and its list of players is printed as -. At least one question is asked.",
+    "ties": "A player who leaves and signs again comes at the end of the list."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-before-the-check.py"
+      },
+      "expect": "WA",
+      "why": "Takes the player out of the old team first, so a full new team leaves him without any team."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-old-link.py"
+      },
+      "expect": "WA",
+      "why": "Empties the team's own list but the players still point to the team that is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goals-at-signing.py"
+      },
+      "expect": "WA",
+      "why": "Remembers how many goals a player had when he signed, so goals scored later are missing in the team."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nplayer asha\nplayer bina\nteam lions 2\nteam kites 2\nscore asha 3\nsign lions asha\nsign lions bina\ngoals lions\nsign kites asha\nwhere asha\nplayers lions\ngoals kites\n",
+          "expected": "yes\nyes\n3\nyes\nkites\nbina\n3\n",
+          "explanation": "Asha moves from `lions` to `kites`. `lions` has only Bina left, and Asha's 3 goals now count for `kites`."
+        },
+        {
+          "input": "13\nplayer asha\nplayer dev\nteam lions 1\nteam kites 1\nsign lions asha\nsign kites dev\nsign kites asha\nwhere asha\nscore asha 4\ngoals lions\ndisband lions\nwhere asha\nscored asha\n",
+          "expected": "yes\nyes\nno\nlions\n4\nfree\n4\n",
+          "explanation": "`kites` is full, so Asha stays in `lions`. Her 4 goals count at once. After `disband` she has no team, but keeps her goals."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nplayer a\nwhere a\n",
+          "note": "a player without a team"
+        },
+        {
+          "input": "3\nteam a 1\nplayers a\ngoals a\n",
+          "note": "an empty team"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nplayer a\nplayer b\nplayer c\nteam t 2\nsign t a\nsign t b\nsign t c\nrelease t a\nsign t c\nplayers t\ngoals t\n",
+          "note": "the last place, one too many, and a place that becomes free"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nplayer a\nteam t 1\nsign t a\nsign t a\nwhere a\nplayers t\nrelease t a\n",
+          "note": "signing for the same team again changes nothing, also when it is full"
+        },
+        {
+          "input": "9\nplayer a\nteam t 2\nteam u 2\nsign t a\nrelease u a\nwhere a\nrelease t a\nrelease t a\nwhere a\n",
+          "note": "released by the wrong team, and twice by the right one"
+        },
+        {
+          "input": "8\nplayer a\nplayer b\nteam t 3\nsign t b\nsign t a\nplayers t\nplayers t\ngoals t\n",
+          "note": "the list that was given out is emptied by the program"
+        },
+        {
+          "input": "10\nplayer a\nplayer b\nteam t 2\nsign t a\ndisband t\nwhere a\nteam t 2\nplayers t\nsign t a\nplayers t\n",
+          "note": "a team made again under an old name is a new team"
+        },
+        {
+          "input": "13\nplayer a\nplayer b\nteam t 2\nteam u 1\nsign t a\nsign t b\nsign u a\nsign t a\nplayers t\nplayers u\nrelease t a\nscore a 7\ngoals t\n",
+          "note": "away and back again: now last in the list, and goals scored without a team"
+        },
+        {
+          "input": "9\nplayer a\nteam a 1\nplayer a\nteam a 5\nsign a b\nsign b a\nsign a a\nwhere a\ngoals z\n",
+          "note": "taken and unknown names; a player and a team may share a name"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "ends"
+        ],
+        [
+          4,
+          120,
+          "ends"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "ends"
+        ],
+        [
+          22,
+          500,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two objects know the same fact: the team has the player, and the player has the team. Which methods change it?",
+    "In `sign`, check everything that can refuse first. Only then change something.",
+    "Let the old team's own `release` do the leaving. Goals stay on the player; the team adds them up when it is asked."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · p) for a signing",
+      "space": "O(t · p)",
+      "summary": "Keep only the lists in the teams and search through all of them to find where a player is. A team then has to know every other team."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p) for a signing",
+      "space": "O(p)",
+      "summary": "The player remembers his one team, the team its players, and only `sign` and `release` change both sides together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A player moves to another team, and the new team turns out to be full. How do you keep both sides of the link right?",
+    "back": "Check every reason to refuse first. Then let the old team release him and the new one take him, each changing the list and the player's team together."
+  },
+  "related": [
+    "lld-playlist-songs-live-on",
+    "lld-museum-exhibits-on-loan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Team jiske players team badal sakte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `player name`, `team name places`: ek banao\n- `sign team player`, `release team player`\n- `score player n`\n- `where player`: player ki team poochho\n- `scored player`: player ke goals poochho\n- `players team`, `goals team`: team se poochho\n- `disband team`: `disband()` call karo aur team delete karo",
+      "output_format": "- `sign`, `release`: true ke liye `yes`, false ke liye `no`\n- `where`: team ka naam, ya team na ho to `free`\n- `scored`, `goals`: number\n- `players`: naam, beech mein space, ya koi na ho to `-`\n\nNaye player ya team ka naam pehle se kisi player ya team ka ho to program khud `taken` print karta hai (ek player aur ek team ka naam ek ho sakta hai), aur player ya team na ho to `unknown`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ places ≤ 50`\n- `1 ≤ n ≤ 100`\n- naam: `a-z 0-9 _ -` mein se 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali team ke 0 goals hain aur players ki list - print hoti hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Jo player team chhod kar phir sign kare wo list ke aakhir mein aata hai."
+      },
+      "hints": [
+        "Ek hi baat do objects jaante hain: team ke paas player hai, aur player ke paas team. Ise kaunse methods badalte hain?",
+        "`sign` mein pehle wo sab dekho jisse mana ho sakta hai. Uske baad hi kuch badlo.",
+        "Chhodne ka kaam purani team ke apne `release` ko do. Goals player par rehte hain; team unhe poochhne par jodti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf teams mein lists rakho aur player kahan hai ye jaanne ke liye sab mein dhoondho. Tab ek team ko baaki har team ka pata hona chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Player apni ek team yaad rakhta hai, team apne players, aur sirf `sign` aur `release` dono taraf ko saath badalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha `lions` se `kites` mein jaati hai. `lions` mein sirf Bina bachi hai, aur Asha ke 3 goals ab `kites` mein gine jaate hain."
+            },
+            {
+              "explanation": "`kites` bhari hai, isliye Asha `lions` mein hi rehti hai. Uske 4 goals turant ginte hain. `disband` ke baad uski team nahi, par goals uske paas hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Player doosri team mein ja raha hai, aur nayi team bhari nikalti hai. Link ke dono side sahi kaise rakhoge?",
+        "back": "Mana karne ki har wajah pehle dekho. Phir purani team use release kare aur nayi le, dono list aur player ki team ko saath badlein."
+      }
+    }
+  }
+}

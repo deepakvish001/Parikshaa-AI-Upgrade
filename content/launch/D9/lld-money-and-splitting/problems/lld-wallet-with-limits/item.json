@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-wallet-with-limits",
+  "version": 1,
+  "title": "Digital Wallet with Limits and a Statement",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "machine-coding",
+      "oop",
+      "design-patterns",
+      "digital-wallet"
+    ],
+    "patterns": [
+      "strategy",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wallet, rules, numbers and tests; the common idea of a balance guarded by rules that can be added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Money and splitting",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `wallet name most`: a new wallet\n- `daily id most`, `times id most`, `guard id top`: a new `DayLimit`, `CountLimit` or `Guard`; a guard allows at most `top` rupees at once\n- `limit name id`: put that limit on that wallet, at most once for the same two\n- `add name day amount`, `pay name day amount`, `send name day amount other`: `other` is another wallet\n- `balance name`, `statement name count`\n- `heard id`: ask a guard\n\nEvery wallet name and every limit id is new when it is made, and made before it is used.",
+  "output_format": "One line for every `add`, `pay`, `send` and `balance`: what was returned. For `statement` the entries joined by spaces, or `-` when there are none. For `heard` two numbers: how often the guard's `spent` was called, and the sum of those amounts.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ most, top, amount ≤ 1000000`\n- `1 ≤ day ≤ 1000, 1 ≤ count ≤ 100`\n- names and ids: 1 to 12 characters of `a-z`, `0-9`, `_`, `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "never smaller than the day before"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new wallet has balance 0 and the statement `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-before-looking.py"
+      },
+      "expect": "WA",
+      "why": "Takes the money and tells the limits before it looks for room in the other wallet, so a refused sending costs money."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a copy of the limit, so two wallets no longer count together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-entries.py"
+      },
+      "expect": "WA",
+      "why": "Returns its own list when all entries are asked for, so the program empties the wallet's memory."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-two-limits.py"
+      },
+      "expect": "WA",
+      "why": "Asks only the two limit classes it knows, so the program's own limit never stops anything."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nwallet asha 200\ndaily food 50\nlimit asha food\nadd asha 1 100\npay asha 1 30\npay asha 1 30\npay asha 2 30\nstatement asha 5\n",
+          "expected": "ok\nok\nlimit\nok\nadd:100:100 pay:30:70 pay:30:40\n",
+          "explanation": "On day 1 a second 30 would make 60, over the limit of 50. On day 2 the limit starts again. The refused payment is not in the statement."
+        },
+        {
+          "input": "12\nwallet asha 200\nwallet ravi 60\nguard eye 80\nlimit asha eye\nadd asha 1 150\nsend asha 1 70 ravi\nsend asha 1 90 ravi\nsend asha 1 50 ravi\nheard eye\nbalance asha\nstatement ravi 1\npay ravi 1 60\n",
+          "expected": "ok\nfull\nlimit\nok\n1 50\n100\ngot:50:50\nlow\n",
+          "explanation": "Ravi has room for 60 only, so 70 is refused and the guard hears nothing. 90 breaks the guard's rule, and that comes before the missing room. Only the sending of 50 is heard."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nwallet asha 10\nstatement asha 3\nbalance asha\n",
+          "note": "a new wallet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nwallet asha 100\ndaily d 100\nlimit asha d\nadd asha 1 100\nadd asha 1 1\npay asha 1 99\npay asha 1 1\nbalance asha\nadd asha 2 5\npay asha 2 6\n",
+          "note": "exactly full, exactly the limit, exactly empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nwallet asha 500\nwallet ravi 500\ndaily home 100\nlimit asha home\nlimit ravi home\nadd asha 1 300\nadd ravi 1 300\npay asha 1 60\npay ravi 1 60\npay ravi 1 40\npay asha 2 100\n",
+          "note": "one daily limit on two wallets"
+        },
+        {
+          "input": "10\nwallet asha 500\nwallet ravi 50\ntimes two 2\nlimit asha two\nadd asha 1 100\nsend asha 1 60 ravi\nsend asha 1 50 ravi\nsend asha 1 1 ravi\npay asha 1 10\npay asha 1 10\n",
+          "note": "a sending refused for room leaves the limits as they were"
+        },
+        {
+          "input": "6\nwallet asha 500\nadd asha 1 100\npay asha 1 20\nstatement asha 2\nstatement asha 100\nbalance asha\n",
+          "note": "the program empties the list it got"
+        },
+        {
+          "input": "12\nwallet asha 500\nwallet ravi 500\nadd asha 3 200\npay asha 3 90\ntimes one 1\nlimit asha one\nlimit ravi one\nadd ravi 3 10\nsend asha 3 10 ravi\npay ravi 3 5\npay ravi 4 5\nstatement ravi 9\n",
+          "note": "a limit counts nothing from before, and receiving is no spending"
+        },
+        {
+          "input": "11\nwallet asha 500\ndaily d 50\ntimes t 1\nguard g 30\nlimit asha d\nlimit asha t\nlimit asha g\nadd asha 1 60\npay asha 1 70\npay asha 1 40\nheard g\n",
+          "note": "low comes before limit, and all limits must allow"
+        },
+        {
+          "input": "12\nwallet asha 500\nguard g 90\ndaily d 20\nlimit asha g\nlimit asha d\nadd asha 1 200\npay asha 1 15\npay asha 1 15\nheard g\npay asha 1 5\nheard g\nstatement asha 2\n",
+          "note": "one of many limits refuses: none of them hears it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "send"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "send"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "send"
+        ],
+        [
+          22,
+          900,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who should remember how much was spent today: the wallet or the limit? Think of one limit on two wallets.",
+    "Write one private method that says why a spending is refused. Both `pay` and `send` can use it.",
+    "In `send`, look for room in the other wallet before you touch anything. Only then take, tell the limits, and give."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l) for a spending with l limits",
+      "space": "O(n) for n entries",
+      "summary": "The wallet counts the day's money and spendings in its own fields. A limit shared by two wallets or written by somebody else has no place there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l) for a spending with l limits",
+      "space": "O(n) for n entries",
+      "summary": "Each limit keeps its own count. The wallet asks all of them, checks the rest, and tells them only after the money has moved."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One spending limit is shared by two wallets. Where does the count of the day live, and when is it raised?",
+    "back": "In the limit object, which both wallets hold. Every wallet first asks, does all other checks, moves the money, and only then tells the limit."
+  },
+  "related": [
+    "lld-shared-expenses-book",
+    "lld-shop-offers-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Limits aur statement wala digital wallet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `wallet name most`: naya wallet\n- `daily id most`, `times id most`, `guard id top`: naya `DayLimit`, `CountLimit` ya `Guard`; guard ek baar mein zyada se zyada `top` rupaye ki ijaazat deta hai\n- `limit name id`: us wallet par wo limit lagao, unhi do ke liye zyada se zyada ek baar\n- `add name day amount`, `pay name day amount`, `send name day amount other`: `other` koi doosra wallet hai\n- `balance name`, `statement name count`\n- `heard id`: guard se poocho\n\nHar wallet ka naam aur har limit ki id bante waqt nayi hoti hai, aur istemal se pehle banti hai.",
+      "output_format": "Har `add`, `pay`, `send` aur `balance` ke liye ek line: jo return hua. `statement` ke liye entries ek space se judi hui, ya `-` jab koi na ho. `heard` ke liye do number: guard ka `spent` kitni baar call hua, aur un amounts ka jod.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ most, top, amount ≤ 1000000`\n- `1 ≤ day ≤ 1000, 1 ≤ count ≤ 100`\n- naam aur id: `a-z`, `0-9`, `_`, `-` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Naye wallet ka balance 0 aur statement `-` hota hai. Kam se kam ek command kuch print karta hai."
+      },
+      "hints": [
+        "Aaj kitna kharch hua, ye kise yaad rakhna chahiye: wallet ko ya limit ko? Do wallets par lagi ek limit socho.",
+        "Ek private method likho jo bataye ki kharch kyun mana hai. `pay` aur `send` dono use istemal kar sakte hain.",
+        "`send` mein kuch bhi chhoone se pehle doosre wallet mein jagah dekho. Uske baad hi paisa lo, limits ko batao, aur do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wallet din ka paisa aur kharch ki ginti apne fields mein rakhta hai. Do wallets ki saajhi limit ya kisi aur ki likhi limit ke liye wahan jagah nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har limit apni ginti khud rakhti hai. Wallet sabse poochta hai, baaki jaanch karta hai, aur paisa hilne ke baad hi unhe batata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 par doosra 30 milakar 60 hota, jo 50 ki limit se upar hai. Din 2 par limit phir se shuru hoti hai. Mana kiya hua payment statement mein nahi hai."
+            },
+            {
+              "explanation": "Ravi ke paas sirf 60 ki jagah hai, isliye 70 mana hai aur guard ko kuch pata nahi chalta. 90 guard ka niyam todta hai, aur ye wajah jagah na hone se pehle aati hai. Sirf 50 bhejna sunaai deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kharch ki ek limit do wallets par lagi hai. Din ki ginti kahan rehti hai, aur kab badhti hai?",
+        "back": "Limit object mein, jise dono wallets pakde hain. Har wallet pehle poochta hai, baaki saari jaanch karta hai, paisa hilata hai, aur tab limit ko batata hai."
+      }
+    }
+  }
+}

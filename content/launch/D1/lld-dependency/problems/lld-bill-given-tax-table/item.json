@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-bill-given-tax-table",
+  "version": 1,
+  "title": "Bill Calculator with a Given Tax Table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "constructor-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, categories, rates and tests; the common idea of handing a class what it needs through its constructor.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Dependency",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command, where `c` is calculator `1` or `2`:\n\n- `new`: an empty rate table and two empty calculators (they are also there at the beginning)\n- `rate category percent`: set a rate in the `RateTable`\n- `add c category price`\n- `tax c`, `total c`: ask the calculator",
+  "output_format": "One line for every `add`, `tax` and `total`: `yes` or `no` for `add`, the number for the others.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ percent ≤ 100`\n- `1 ≤ price ≤ 10000`\n- `category: 1 to 12 of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty bill has tax 0 and total 0. At least one add or question is given."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-rate-early.py"
+      },
+      "expect": "WA",
+      "why": "Stores the rate with each thing when it is added, so a rate that changes later is not used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the things in one list of the class, so the two calculators share a bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-only-its-own-table.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether the table is a RateTable, so the table of the program is treated as if it had no rates."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nrate food 5\nrate toys 18\nadd 1 food 110\nadd 1 toys 250\nadd 1 gold 900\ntax 1\ntotal 1\n",
+          "expected": "yes\nyes\nno\n50\n410\n",
+          "explanation": "5 % of 110 is 5 after rounding down, and 18 % of 250 is 45, so the tax is 50. The table does not know gold, so it is not on the bill."
+        },
+        {
+          "input": "8\nrate lamp 15\nadd 2 lamp 200\ntax 2\nrate lamp 30\ntax 2\nadd 1 lamp 100\ntotal 1\ntotal 2\n",
+          "expected": "yes\n14\n30\nyes\n130\n230\n",
+          "explanation": "Calculator 2 has the holiday table: half of 15 is 7, so the tax is 14. After the rate becomes 30, the same thing costs 15 % tax."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nadd 1 soap 10\ntotal 1\n",
+          "note": "one unknown category"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nrate free 0\nrate gift 100\nadd 1 free 10000\nadd 1 gift 10000\ntax 1\ntotal 1\ntax 2\n",
+          "note": "rate 0 is known, rate 100 doubles the price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrate soap 10\nadd 1 soap 99\ntax 1\nrate soap 50\ntax 1\ntotal 1\n",
+          "note": "the rate changes after the thing was added"
+        },
+        {
+          "input": "6\nrate toys 5\nadd 1 toys 19\nadd 1 toys 19\nadd 1 toys 19\ntax 1\ntotal 1\n",
+          "note": "each thing is rounded down on its own"
+        },
+        {
+          "input": "5\nadd 1 books 100\nrate books 10\ntotal 1\nadd 1 books 100\ntotal 1\n",
+          "note": "a refused thing does not come back"
+        },
+        {
+          "input": "5\nrate food 1\nadd 2 food 1000\ntax 2\ntotal 2\ntax 1\n",
+          "note": "half of rate 1 is 0, and it is still known"
+        },
+        {
+          "input": "7\nrate food 20\nadd 1 food 50\nnew\ntotal 1\nadd 1 food 50\nadd 2 food 50\ntotal 2\n",
+          "note": "a new start forgets the rates and the bills"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "rates"
+        ],
+        [
+          4,
+          100,
+          "holiday"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "rates"
+        ],
+        [
+          22,
+          500,
+          "holiday"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the calculator know about the table? Only that it answers `rate(category)`.",
+    "Store the table that comes through the constructor. Store each thing as its category and price, not with its rate or tax.",
+    "In `tax()` go over the things, ask the table for each rate now, and round each tax down before you add it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "Write the rates into the calculator with an if for each category. Every new rate and every holiday needs a change in the calculator."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "The calculator gets a table through its constructor, keeps it, and asks it for the rate each time the tax is needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A calculator needs tax rates. Where should they come from?",
+    "back": "From outside, through the constructor, as an interface. Then another table, a holiday table or a small one in a test, works without a change in the calculator."
+  },
+  "related": [
+    "lld-printer-keeps-nothing",
+    "lld-parking-ticket-given-clock",
+    "lld-notifier-any-sender"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill calculator jise tax table diya jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai, jahan `c` calculator `1` ya `2` hai:\n\n- `new`: khaali rate table aur do khaali calculators (shuru mein bhi ye hote hain)\n- `rate category percent`: `RateTable` mein rate set karo\n- `add c category price`\n- `tax c`, `total c`: calculator se poocho",
+      "output_format": "Har `add`, `tax` aur `total` ke liye ek line: `add` ke liye `yes` ya `no`, baaki ke liye number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ percent ≤ 100`\n- `1 ≤ price ≤ 10000`\n- `category: 1 to 12 of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali bill ka tax 0 aur total 0 hota hai. Kam se kam ek add ya sawaal hota hai."
+      },
+      "hints": [
+        "Calculator ko table ke baare mein kya pata hona chahiye? Sirf ye ki wo `rate(category)` ka jawab deta hai.",
+        "Constructor se aaya table rakh lo. Har cheez ko category aur price ke roop mein rakho, rate ya tax ke saath nahi.",
+        "`tax()` mein cheezon par chalo, har rate table se abhi poocho, aur har tax ko jodne se pehle neeche round karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rates ko calculator ke andar hi likh do, har category ka apna if. Har naye rate aur har holiday par calculator badalna padega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Calculator ko constructor se table milta hai, wo use rakhta hai, aur jab bhi tax chahiye tab usi se rate poochta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "110 ka 5 % neeche round karke 5 hai, aur 250 ka 18 % 45 hai, isliye tax 50 hai. Table gold ko nahi jaanta, isliye wo bill par nahi hai."
+            },
+            {
+              "explanation": "Calculator 2 ke paas holiday table hai: 15 ka aadha 7, isliye tax 14 hai. Rate 30 hone ke baad usi cheez par 15 % tax lagta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Calculator ko tax rates chahiye. Wo kahan se aane chahiye?",
+        "back": "Bahar se, constructor ke raaste, interface ke roop mein. Tab doosra table, holiday wala ya test ka chhota sa, calculator ko badle bina chal jaata hai."
+      }
+    }
+  }
+}

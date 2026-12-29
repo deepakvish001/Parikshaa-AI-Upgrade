@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-smart-home-small-roles",
+  "version": 1,
+  "title": "Smart Home Panel and Its Small Roles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "solid",
+      "oop",
+      "interfaces"
+    ],
+    "patterns": [
+      "interface-segregation",
+      "role-interfaces"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own home, devices, rules and tests; the common idea of a remote that needs one role of many devices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Interface segregation",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. There is one panel.\n\n- `thermo name degrees`, `plug name`, `light name`, `fan name`: make a device. If the name is taken, it now means the new device; the old one stays on the panel.\n- `attach name`, `press button`, `alloff`: use the panel\n- `on name`, `off name`, `dim name level`, `read name`, `state name`: use a device without the panel\n- `roles name`: which roles does it play?\n- `calls name`: how often was this fan called?\n\nEvery name that is used has been made before, and `calls` always names a fan.",
+  "output_format": "Making a device prints nothing. Every other command prints one line:\n\n- `attach`, `press`, `alloff`, `read`: the value returned\n- `on`, `off`, `dim`: `ok`; `state`: `on` or `off`\n- `roles`: those of the words `read switch dim` that fit, in this order\n- `calls`: the number of `turnOn` calls and the number of `turnOff` calls\n\nIf the device does not have the role that a command needs, the program prints `cannot`. `attach`, `on`, `off` and `state` need `Switchable`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `name: 1 to 12 characters of a-z, 0-9`\n- `0 ≤ degrees ≤ 60, 0 ≤ level ≤ 100`\n- `0 ≤ button ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "degrees",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "button",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints a line. On a panel without buttons press returns no-button and allOff returns 0."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-panel-remembers-state.py"
+      },
+      "expect": "WA",
+      "why": "The panel keeps its own on and off for each button, which is wrong as soon as a device is switched elsewhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-everything-off.py"
+      },
+      "expect": "WA",
+      "why": "Calls the switch of every button without asking, so devices that are off get a useless call and are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-switch-on-thermometer.py"
+      },
+      "expect": "WA",
+      "why": "Lets the thermometer grow out of the plug to reuse a class, so it can suddenly be switched."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-level.py"
+      },
+      "expect": "WA",
+      "why": "Stores level 0 as the remembered level, so the light comes back on in the dark."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nlight hall\nplug radio\nattach hall\nattach radio\npress 1\ndim hall 40\nread hall\npress 2\nalloff\n",
+          "expected": "1\n2\non\nok\n40\non\n2\n",
+          "explanation": "Button 1 turns the light on, then it is dimmed to 40. Button 2 turns the radio's plug on. Both are on, so 2 devices are turned off."
+        },
+        {
+          "input": "12\nthermo wall 31\nfan roof\nroles wall\nattach wall\nattach roof\non roof\npress 1\npress 7\nalloff\ncalls roof\nread wall\nread roof\n",
+          "expected": "read\ncannot\n1\nok\noff\nno-button\n0\n1 1\n31\ncannot\n",
+          "explanation": "A thermometer cannot be switched, so it gets no button. The fan was turned on without the panel, so the press turns it off. `alloff` finds nothing that is on and makes no call."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\npress 1\nalloff\n",
+          "note": "the panel has no buttons"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nlight a\nread a\ndim a 1\nread a\ndim a 0\nstate a\non a\nread a\ndim a 100\nread a\nattach a\npress 0\npress 2\npress 1\n",
+          "note": "levels 0, 1 and 100, and the buttons just outside the panel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nfan a\nattach a\nattach a\npress 1\npress 2\npress 2\nalloff\ncalls a\nstate a\n",
+          "note": "one device on two buttons"
+        },
+        {
+          "input": "8\nlight a\nattach a\ndim a 35\npress 1\nread a\npress 1\nread a\nstate a\n",
+          "note": "the light comes back at the remembered level"
+        },
+        {
+          "input": "9\nplug a\nattach a\non a\nfan a\npress 1\nstate a\npress 1\nalloff\ncalls a\n",
+          "note": "the name moves to a new device, the old one stays on the panel"
+        },
+        {
+          "input": "8\nthermo a 0\nplug b\nlight c\nfan d\nroles a\nroles b\nroles c\nroles d\n",
+          "note": "what every kind of device can do"
+        },
+        {
+          "input": "8\nfan a\nattach a\npress 1\noff a\npress 1\nalloff\nalloff\ncalls a\n",
+          "note": "a device is switched on and off between two presses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "fans"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "fans"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go through the devices and write down their roles: one for the thermometer, one for the plug, three for the light.",
+    "The panel keeps a list of `Switchable` things and nothing else. Is there any reason to keep a state of its own?",
+    "`allOff()` asks `isOn()` before each `turnOff()`. A device with two buttons is then counted only once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a press, O(b) for all off",
+      "space": "O(b)",
+      "summary": "One base class that can do everything, with empty bodies, and a panel that takes only its children. A device from outside has no way onto the panel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a press, O(b) for all off",
+      "space": "O(b)",
+      "summary": "Three small roles; each device takes its own, and the panel depends on Switchable alone and keeps no state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A wall panel switches lights, plugs and fans. What should it know about them, and what should it remember?",
+    "back": "Only the role Switchable, and only the list of devices. The state stays in the device, because others switch it too."
+  },
+  "related": [
+    "lld-plugin-only-needed-hooks",
+    "lld-report-store-two-faces",
+    "lld-small-roles-behind-old-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Smart home ka panel aur uske chhote roles",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Panel ek hi hai.\n\n- `thermo name degrees`, `plug name`, `light name`, `fan name`: device banao. Naam pehle se ho to ab wo naye device ka naam hai; purana panel par bana rehta hai.\n- `attach name`, `press button`, `alloff`: panel istemal karo\n- `on name`, `off name`, `dim name level`, `read name`, `state name`: device ko panel ke bina istemal karo\n- `roles name`: wo kaun se roles nibhata hai?\n- `calls name`: is fan par kitni calls aayi?\n\nJo naam istemal hota hai wo pehle ban chuka hota hai, aur `calls` hamesha kisi fan ka naam leta hai.",
+      "output_format": "Device banane par kuch nahi chhapta. Baaki har command ek line chhapti hai:\n\n- `attach`, `press`, `alloff`, `read`: jo value return hui\n- `on`, `off`, `dim`: `ok`; `state`: `on` ya `off`\n- `roles`: `read switch dim` mein se jo shabd fit hote hain, isi kram mein\n- `calls`: `turnOn` calls ki ginti aur `turnOff` calls ki ginti\n\nCommand ko jo role chahiye wo device ke paas na ho to program `cannot` chhapta hai. `attach`, `on`, `off` aur `state` ko `Switchable` chahiye.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `name: 1 to 12 characters of a-z, 0-9`\n- `0 ≤ degrees ≤ 60, 0 ≤ level ≤ 100`\n- `0 ≤ button ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command line chhapti hai. Bina button wale panel par press no-button aur allOff 0 return karta hai."
+      },
+      "hints": [
+        "Devices ko ek ek karke dekho aur unke roles likho: thermometer ka ek, plug ka ek, light ke teen.",
+        "Panel `Switchable` cheezon ki list rakhta hai aur kuch nahi. Kya use apni koi haalat rakhne ki zaroorat hai?",
+        "`allOff()` har `turnOff()` se pehle `isOn()` poochta hai. Tab do button wala device ek hi baar gina jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek base class jo sab kar sakti hai, khaali bodies ke saath, aur panel jo sirf uske bachche leta hai. Bahar ke device ke liye panel par koi raasta nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen chhote roles; har device apne wale leta hai, aur panel sirf Switchable par tika hai aur koi haalat nahi rakhta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Button 1 light on karta hai, phir wo 40 par dim hoti hai. Button 2 radio ka plug on karta hai. Dono on hain, isliye 2 devices off hote hain."
+            },
+            {
+              "explanation": "Thermometer on-off nahi ho sakta, isliye use button nahi milta. Fan panel ke bina on hua tha, isliye press use off karta hai. `alloff` ko kuch bhi on nahi milta aur wo koi call nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Deewar ka panel lights, plugs aur fans ko on-off karta hai. Use unke baare mein kya pata ho, aur wo kya yaad rakhe?",
+        "back": "Sirf Switchable role, aur sirf devices ki list. Haalat device mein hi rehti hai, kyunki use doosre bhi on-off karte hain."
+      }
+    }
+  }
+}

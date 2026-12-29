@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-hub-asks-what-vehicles-do",
+  "version": 1,
+  "title": "Transport Hub That Asks What Vehicles Can Do",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "capabilities"
+    ],
+    "patterns": [
+      "interface-segregation",
+      "capability-interface",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own transport hub, vehicles, rules, numbers and tests; the common idea of small capability interfaces that are looked for at run time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Interfaces",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `bus name seats`, `truck name kilos`, `van name places units`: make a vehicle; it is not at the hub yet\n- `boat name seats units`: the program's own, with `Seats` and `Charges`; people board it only in pairs\n- `cycle name`: the program's own, without any capability\n- `new`: a new empty hub (one is open at the beginning); the vehicles stay as they are\n- `arrive name`, `leave name`: `arrive` names a vehicle that was made\n- `people n`, `goods n`, `power n`: call `seatPeople`, `loadGoods`, `givePower`\n- `can what`: call `whoCan`\n- `asked`: how often `board` and `charge` of all boats were called so far; the program counts this",
+  "output_format": "One line each: `arrive` prints `in` or `already`, `leave` prints `left` or `absent`. `people`, `goods`, `power` and `asked` print the number. `can` prints the names with single spaces, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ n, seats, kilos, places, units ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty hub gives back all that was offered, and nobody can do anything (\"-\"). At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "The hub keeps a list of classes for each capability, so a vehicle written by somebody else is passed by."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-group-for-each-vehicle.py"
+      },
+      "expect": "WA",
+      "why": "Puts each vehicle into the first group that fits, so a van counts only as a vehicle with seats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-counts-in-the-van.py"
+      },
+      "expect": "WA",
+      "why": "The van keeps one count of places for people and another for goods, though both use the same places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-with-nothing-left.py"
+      },
+      "expect": "WA",
+      "why": "Goes on asking the other vehicles with 0 after everything was given away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nbus red 3\ntruck big 100\narrive red\narrive big\npeople 5\ngoods 60\ncan board\ncan load\n",
+          "expected": "in\nin\n2\n0\nred\nbig\n",
+          "explanation": "The bus seats 3 of the 5 people, and the truck is not asked about people. The truck takes all 60 kilos. The full bus still counts as a vehicle with seats."
+        },
+        {
+          "input": "12\nvan eve 3 10\nboat sea 5 4\ncycle bell\narrive eve\narrive sea\narrive bell\ngoods 30\npeople 4\npower 12\ncan charge\nasked\narrive eve\n",
+          "expected": "in\nin\nin\n0\n1\n0\neve sea\n2\nalready\n",
+          "explanation": "30 kilos use up two places of the van, so one person fits. The boat is offered 3 people and takes a pair, 1 is left. The van takes 10 units, the boat 2. The boat was asked twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npeople 5\ngoods 7\ncan load\nleave x\n",
+          "note": "an empty hub"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nvan v 3 1\narrive v\ngoods 20\ngoods 1\npeople 2\ngoods 1\nvan w 2 1\narrive w\ngoods 41\npeople 1\n",
+          "note": "exactly 20 kilos, then one more, then the last place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nbus a 5\nboat b 4 4\narrive a\narrive b\npeople 5\nasked\ncan board\n",
+          "note": "the boat is not asked when nobody is left"
+        },
+        {
+          "input": "12\nbus a 4\nbus b 4\narrive a\narrive b\npeople 2\nleave a\nleave a\narrive a\ncan board\npeople 5\nleave b\npeople 5\n",
+          "note": "a vehicle leaves and comes back at the end, still half full"
+        },
+        {
+          "input": "7\ncycle c\narrive c\npeople 3\npower 3\ncan board\ncan load\ncan charge\n",
+          "note": "a cycle can do nothing"
+        },
+        {
+          "input": "7\nboat b 2 1\narrive b\npeople 2\npeople 2\npower 1\npower 1\nasked\n",
+          "note": "a full boat is still asked"
+        },
+        {
+          "input": "9\nvan v 2 5\narrive v\npower 3\nnew\ncan charge\narrive v\npower 4\ngoods 100\npeople 1\n",
+          "note": "a new hub is empty, and the vehicles keep what they took"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "van"
+        ],
+        [
+          4,
+          80,
+          "boat"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "boat"
+        ],
+        [
+          22,
+          400,
+          "van"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What would the hub have to change if a tram with seats and goods came tomorrow? If the answer is not \"nothing\", it asks the wrong question.",
+    "Asking \"are you a `Seats`?\" is fine: that is a promise, not a class. A vehicle may answer yes to several such questions.",
+    "The three giving methods are the same walk. Keep what is left in one variable, stop at 0, and believe the number that the vehicle returns."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(v) for a call",
+      "space": "O(v)",
+      "summary": "The hub knows `Bus`, `Truck` and `Van` by class and works on their free seats itself. A boat with seats is passed by."
+    },
+    {
+      "name": "optimal",
+      "time": "O(v) for a call",
+      "space": "O(v)",
+      "summary": "One list in the order of arrival; for each call the hub picks the vehicles that have the capability and passes on what is left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is it right to ask an object at run time what it is?",
+    "back": "When the question is about a promise and not about a class: \"can you load goods?\" Then new kinds of objects work at once, and one object may say yes to several questions."
+  },
+  "related": [
+    "lld-clock-and-alarm-device",
+    "lld-editor-plug-in-commands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Transport hub jo poochta hai ki gaadi kya kar sakti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `bus name seats`, `truck name kilos`, `van name places units`: gaadi banao; wo abhi hub par nahi hai\n- `boat name seats units`: program ki apni, `Seats` aur `Charges` ke saath; log ismein sirf jodi mein baithte hain\n- `cycle name`: program ki apni, bina kisi capability ke\n- `new`: naya khaali hub (shuru mein ek khula hota hai); gaadiyan jaisi hain waisi rehti hain\n- `arrive name`, `leave name`: `arrive` mein banayi hui gaadi ka naam aata hai\n- `people n`, `goods n`, `power n`: `seatPeople`, `loadGoods`, `givePower` call karo\n- `can what`: `whoCan` call karo\n- `asked`: ab tak saari boats ke `board` aur `charge` kitni baar call hue; ye program ginta hai",
+      "output_format": "Har ek ki ek line: `arrive` `in` ya `already` chhaapta hai, `leave` `left` ya `absent`. `people`, `goods`, `power` aur `asked` number chhaapte hain. `can` naam chhaapta hai, beech mein ek space, koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ n, seats, kilos, places, units ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali hub jo diya gaya sab wapas deta hai, aur kisi ke paas koi capability nahi (\"-\"). Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Kal seats aur saamaan wali tram aa jaaye to hub mein kya badalna padega? Jawab \"kuch nahi\" na ho to hub galat sawaal pooch raha hai.",
+        "\"Kya tum `Seats` ho?\" poochna theek hai: wo ek vaada hai, class nahi. Gaadi aise kai sawaalon par haan bol sakti hai.",
+        "Dene wale teeno methods ek hi chaal hain. Jo bacha hai use ek variable mein rakho, 0 par ruko, aur gaadi jo number de us par bharosa karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hub `Bus`, `Truck` aur `Van` ko class se pehchaanta hai aur unki khaali seats khud badalta hai. Seats wali boat chhoot jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aane ke kram mein ek list; har call par hub capability wali gaadiyan chunta hai aur jo bacha hai use aage deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bus 5 mein se 3 logon ko bithati hai, aur truck se logon ke baare mein nahi poochha jaata. Truck saare 60 kilo leta hai. Bhari hui bus bhi seats wali gaadi ginti hai."
+            },
+            {
+              "explanation": "30 kilo van ki do places le lete hain, isliye ek insaan aata hai. Boat ko 3 log offer hote hain aur wo ek jodi leti hai, 1 bachta hai. Van 10 units leti hai, boat 2. Boat se do baar poochha gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Program chalte waqt object se ye poochna kab sahi hai ki wo kya hai?",
+        "back": "Jab sawaal vaade ka ho, class ka nahi: \"kya tum saamaan le sakte ho?\" Tab nayi kism ke objects turant chalte hain, aur ek object kai sawaalon par haan bol sakta hai."
+      }
+    }
+  }
+}

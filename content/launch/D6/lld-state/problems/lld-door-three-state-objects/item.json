@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-door-three-state-objects",
+  "version": 1,
+  "title": "A Door Whose States Are Objects",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "state-pattern"
+    ],
+    "patterns": [
+      "state",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own door, jammed state, commands and tests; the common idea of giving every state of an object its own class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "State pattern",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `door name kind`: make the door `name` in the state `open`, `closed` or `locked`; an older door of this name is replaced\n- `jammed name pulls`: the same, in the program's own state\n- `open name`, `close name`, `lock name`, `unlock name`: call this method of the door\n- `state name`: ask for its state",
+  "output_format": "One line for every action: `yes` for true, `no` for false. One line for every `state`: the name.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ pulls ≤ 10`\n- `1 ≤ length of name ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "pulls",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10,
+      "note": "small letters and digits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command asks for something, and a door is always made before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-name.py"
+      },
+      "expect": "WA",
+      "why": "The door looks at the name of its state and decides itself, so a state it does not know can never open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-state-for-all-doors.py"
+      },
+      "expect": "WA",
+      "why": "The present state sits on the class, so all doors share one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-state-twice.py"
+      },
+      "expect": "WA",
+      "why": "Calls the state once to see whether it agrees and once more to take the answer, so one pull counts as two."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\ndoor gate closed\nlock gate\nopen gate\nunlock gate\nopen gate\nlock gate\nclose gate\nstate gate\n",
+          "expected": "yes\nno\nyes\nyes\nno\nyes\nclosed\n",
+          "explanation": "The locked gate cannot be opened, and the open gate cannot be locked. Each refusal leaves the gate as it was. At the end it is closed."
+        },
+        {
+          "input": "9\njammed shop 2\ndoor room locked\nopen shop\nstate shop\nstate room\nopen shop\nstate shop\nopen room\nclose shop\n",
+          "expected": "no\njammed\nlocked\nyes\nopen\nno\nyes\n",
+          "explanation": "The jammed shop door refuses the first pull and opens at the second. The room door stays locked all the time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ndoor a open\nstate a\n",
+          "note": "one door, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\njammed a 1\nopen a\nopen a\nstate a\n",
+          "note": "the smallest number of pulls opens at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ndoor a open\nopen a\nclose a\nclose a\nlock a\nlock a\nunlock a\nunlock a\nstate a\n",
+          "note": "the same action a second time is refused"
+        },
+        {
+          "input": "8\njammed a 3\nclose a\nlock a\nunlock a\nopen a\nopen a\nstate a\nopen a\n",
+          "note": "a jammed door refuses everything but the last pull"
+        },
+        {
+          "input": "8\njammed a 2\njammed b 2\nopen a\nopen b\nstate a\nopen b\nstate a\nstate b\n",
+          "note": "two jammed doors count their own pulls"
+        },
+        {
+          "input": "6\ndoor a locked\nclose a\nopen a\nunlock a\nopen a\nstate a\n",
+          "note": "a locked door must be unlocked before it opens"
+        },
+        {
+          "input": "7\njammed a 2\nopen a\njammed a 2\nopen a\nopen a\ndoor a locked\nstate a\n",
+          "note": "a new door of the same name starts afresh"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "jam"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "jam"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "jam"
+        ],
+        [
+          22,
+          400,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which class should know that an open door cannot be locked? Not the door.",
+    "`Door` holds one field, the state object. Each of its four actions passes the call on and looks at what comes back.",
+    "Keep the answer of the state in a variable. If it is nothing, return false; otherwise store it and return true."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for an action",
+      "space": "O(1) for a door",
+      "summary": "The door keeps a word and asks it with an if in each of its four actions. Every new state means opening all four again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for an action",
+      "space": "O(1) for a door",
+      "summary": "Each state is an object that answers with the next state or a refusal; the door only holds one and passes the calls on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A door is open, closed or locked. Where do the rules about what is allowed belong?",
+    "back": "In one class for each state. An action on it answers with the next state or a refusal, and the door only holds the present one."
+  },
+  "related": [
+    "lld-player-buttons-by-state",
+    "lld-cash-machine-visit-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Darwaza jiske states objects hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `door name kind`: darwaza `name` banao, state `open`, `closed` ya `locked` mein; is naam ka purana darwaza hat jaata hai\n- `jammed name pulls`: wahi, par program ke apne state mein\n- `open name`, `close name`, `lock name`, `unlock name`: darwaze ka ye method call karo\n- `state name`: uska state poocho",
+      "output_format": "Har action ke liye ek line: true par `yes`, false par `no`. Har `state` ke liye ek line: naam.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ pulls ≤ 10`\n- `1 ≤ length of name ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command kuch poochta hai, aur darwaza hamesha istemal se pehle banta hai."
+      },
+      "hints": [
+        "Kis class ko pata hona chahiye ki khula darwaza lock nahi hota? Darwaze ko nahi.",
+        "`Door` mein ek hi field hai, state object. Uske chaaron actions call aage bhejte hain aur dekhte hain kya wapas aaya.",
+        "State ka jawab ek variable mein rakho. Kuch nahi mila to false return karo; warna use rakh lo aur true return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Darwaza ek shabd rakhta hai aur chaaron actions mein if se use dekhta hai. Har naye state par chaaron phir kholne padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har state ek object hai jo agla state ya inkaar deta hai; darwaza sirf ek state rakhta hai aur call aage bhejta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Locked gate khul nahi sakta, aur khula gate lock nahi ho sakta. Har inkaar par gate waisa hi rehta hai. Ant mein wo closed hai."
+            },
+            {
+              "explanation": "Shop ka jammed darwaza pehla pull mana karta hai aur doosre par khulta hai. Room ka darwaza poore waqt locked rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Darwaza open, closed ya locked hai. Kya allowed hai, ye niyam kahan rehne chahiye?",
+        "back": "Har state ki apni class mein. Uspar action agla state ya inkaar deta hai, aur darwaza sirf abhi ka state rakhta hai."
+      }
+    }
+  }
+}

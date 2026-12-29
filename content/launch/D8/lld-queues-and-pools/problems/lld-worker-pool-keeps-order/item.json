@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-worker-pool-keeps-order",
+  "version": 1,
+  "title": "Worker Pool That Keeps the Order of Jobs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "worker-pool"
+    ],
+    "patterns": [
+      "thread-pool",
+      "producer-consumer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own jobs, commands and tests; the common idea of a fixed crew of threads that works through a list of jobs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Queues and pools",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `workers`. Each of the next `q` lines is one command:\n\n- `run job job …`: a list of jobs, maybe empty. The job `7` returns `14`, twice its number. `x7` raises an exception with the text `bad7`. `w7` waits until the next job of the list has ended, then returns `14`.\n- `both job … / job …`: two threads call `run` at the same time, each with its own list. The program makes sure that the lists overlap.\n- `close`",
+  "output_format": "For `run` one line with the results: the value, or `!` and the text of the error; `-` for an empty list. For `both` the two lists with `/` between them. For `close` a line `left n`, the number of threads that still run. A `run` or `both` after closing prints `closed`. At the end the program closes the pool and prints `extra a left b`: how many threads more than `workers` ran a job, and how many threads still run.",
+  "constraints": "- `1 ≤ q ≤ 100, 1 ≤ workers ≤ 8`\n- at most 60 jobs on a line, numbers 0 to 9999\n- fewer than `workers` jobs with `w` in a row; the last job of a list has no `w`\n- `both` needs `workers ≥ 2`, one or more jobs on each side, and no `w`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "workers",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of jobs prints `-`. The last line is always printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-in-the-order-of-ending.py"
+      },
+      "expect": "WA",
+      "why": "Adds each result at the end of the list when its job ends, so a fast job stands before a slow one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-results-kept-in-the-pool.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the results of a run in the pool itself, so two callers at the same time write into one list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-error-ends-the-run.py"
+      },
+      "expect": "WA",
+      "why": "Raises the first error of a job out of run, so the results of all the other jobs are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-thread-for-every-job.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new thread for each job, so the size of the pool limits nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\nrun 5 6\nrun\nclose\nrun 8\n",
+          "expected": "10 12\n-\nleft 0\nclosed\nextra 0 left 0\n",
+          "explanation": "Two jobs give 10 and 12, no jobs give an empty list. After closing no thread is left, and a further `run` raises `RuntimeError`."
+        },
+        {
+          "input": "3 2\nrun w4 5 x6 7\nboth 1 2 3 / 4 x5\nclose\n",
+          "expected": "8 10 !bad6 14\n2 4 6 / 8 !bad5\nleft 0\nextra 0 left 0\n",
+          "explanation": "Job `w4` ends after job `5`, but its result still comes first. `x6` raises and takes only its own place. The two lists run at the same time and do not mix."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nrun\n",
+          "note": "nothing to do, never closed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nrun w1 w2 w3 4\nrun w1 w2 w3 4 w5 w6 w7 8\n",
+          "note": "one worker, and as many waiting jobs in a row as four workers allow"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\nrun x1 x2 x3 x4 x5\nrun 1 2 3\nclose\n",
+          "note": "every job raises, then the pool works on"
+        },
+        {
+          "input": "4 1\nrun 1 2 3 4\nrun x5\nrun\nrun 6 7\n",
+          "note": "one worker does many lists"
+        },
+        {
+          "input": "4 3\nclose\nclose\nrun 1\nboth 1 / 2\n",
+          "note": "closing twice, then asking"
+        },
+        {
+          "input": "3 2\nboth 1 / 2 3 4 5 6\nboth 1 2 3 4 5 / 6\nboth x1 x2 / 3\n",
+          "note": "two callers, lists of different length"
+        },
+        {
+          "input": "8 3\nrun 1\nrun 2\nrun 3\nrun 4\nrun 5\nrun 6\nrun 0\nclose\n",
+          "note": "many small lists on the same threads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          15,
+          3,
+          "errors"
+        ],
+        [
+          3,
+          15,
+          4,
+          "chain"
+        ],
+        [
+          4,
+          20,
+          2,
+          "both"
+        ],
+        [
+          5,
+          20,
+          1,
+          "closes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          8,
+          "big"
+        ],
+        [
+          12,
+          100,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          6,
+          "chain"
+        ],
+        [
+          22,
+          40,
+          4,
+          "both"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A result needs a place that is known before the job starts. What does the position in the list give you?",
+    "What belongs to one `run` should live in that `run`, not in the pool. The pool owns only the threads and the line of work.",
+    "Put small tasks into one `queue.Queue`. Each task writes to its own index and then counts itself as done. For closing, put one stop mark for each worker and join."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "the time of all jobs added up",
+      "space": "O(n) for n jobs",
+      "summary": "One plain loop does the jobs one after the other. The order is right by itself, but nothing runs together."
+    },
+    {
+      "name": "optimal",
+      "time": "about the time of all jobs divided by the workers",
+      "space": "O(n) for n jobs",
+      "summary": "Fixed threads take tasks from one queue; each task knows its own place in the list of its own run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a worker pool return results in the order of the jobs when they end in any order?",
+    "back": "Each task carries its index and writes to that place in a list made for this one call of run. Nothing about a single run is kept in the pool."
+  },
+  "related": [
+    "lld-kitchen-queue-clean-close",
+    "lld-delayed-jobs-given-clock",
+    "lld-pipeline-errors-passed-on"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Worker pool jo jobs ka kram rakhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `workers` hain. Agli `q` lines mein har ek mein ek command hai:\n\n- `run job job …`: jobs ki list, khaali bhi ho sakti hai. Job `7` apne number ka double `14` deti hai. `x7` `bad7` text wali exception deti hai. `w7` list ki agli job khatam hone tak wait karti hai, phir `14` deti hai.\n- `both job … / job …`: do thread ek saath `run` call karte hain, har ek apni list ke saath. Program dekhta hai ki dono lists ek saath chalein.\n- `close`",
+      "output_format": "`run` ke liye results ki ek line: value, ya `!` aur error ka text; khaali list ke liye `-`. `both` ke liye dono lists, beech mein `/`. `close` ke liye `left n`, kitne thread ab bhi chal rahe hain. Band hone ke baad `run` ya `both` `closed` print karta hai. Aakhir mein program pool band karta hai aur `extra a left b` print karta hai: `workers` se kitne zyada threads ne job chalayi, aur kitne ab bhi chal rahe hain.",
+      "constraints": "- `1 ≤ q ≤ 100, 1 ≤ workers ≤ 8`\n- ek line par zyada se zyada 60 jobs, numbers 0 se 9999\n- `workers` se kam jobs lagataar `w` wali; list ki aakhri job mein `w` nahi\n- `both` ke liye `workers ≥ 2`, har taraf ek ya zyada jobs, aur koi `w` nahi",
+      "statement_rules": {
+        "output_when_empty": "Jobs ki khaali list `-` print karti hai. Aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "Result ki jagah job shuru hone se pehle pata honi chahiye. List mein position se kya milta hai?",
+        "Jo ek `run` ka hai wo usi `run` mein rahe, pool mein nahi. Pool ke paas sirf threads aur kaam ki line hai.",
+        "Ek `queue.Queue` mein chhote tasks daalo. Har task apne index par likhta hai aur phir khud ko done ginta hai. Band karne ke liye har worker ke liye ek stop mark daalo aur join karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek seedha loop jobs ko ek ke baad ek karta hai. Kram apne aap sahi hai, par kuch bhi ek saath nahi chalta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Fixed threads ek queue se task lete hain; har task apne run ki list mein apni jagah jaanta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do jobs 10 aur 12 deti hain, koi job nahi to khaali list. Band hone ke baad koi thread nahi bachta, aur agla `run` `RuntimeError` deta hai."
+            },
+            {
+              "explanation": "Job `w4` job `5` ke baad khatam hoti hai, phir bhi uska result pehle aata hai. `x6` exception deti hai aur sirf apni jagah leti hai. Dono lists ek saath chalti hain aur milti nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jobs kisi bhi kram mein khatam hon, worker pool results jobs ke kram mein kaise deta hai?",
+        "back": "Har task apna index saath rakhta hai aur isi run ke liye bani list mein usi jagah likhta hai. Kisi ek run ki koi baat pool mein nahi rakhi jaati."
+      }
+    }
+  }
+}

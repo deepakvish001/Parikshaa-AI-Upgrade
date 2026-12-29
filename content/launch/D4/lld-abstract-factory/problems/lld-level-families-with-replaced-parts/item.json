@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-level-families-with-replaced-parts",
+  "version": 1,
+  "title": "Game Levels That Inherit a World",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "game"
+    ],
+    "patterns": [
+      "abstract-factory",
+      "delegation",
+      "composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small game, worlds, numbers, program and tests; the common idea of a factory that passes calls on to a parent factory and replaces one member.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Abstract factory",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. Kits are numbered 1, 2, 3, … in the order in which they are created, and rooms have their own numbers 1, 2, 3, …\n\n- `kit forest`, `kit snow`: create a kit\n- `kit own word strength`: create the program's kit. It counts everything it makes: `word-enemy-1`, `word-ground-2`, `word-prize-3`, … Its enemies have this strength, its ground adds 1 to the damage, and a prize is worth as many coins as its number\n- `kit level p`: create a `LevelKit` with kit `p` as its parent\n- `replace k part s`: level kit `k` gets its `part` (`enemy`, `ground` or `prize`) from kit `s`. The number `s` is always smaller than `k`\n- `restore k part`: call the restore method of level kit `k`\n- `room k`: open a room with kit `k` and go to it\n- `use r`: go back to room `r`, which is open\n- `look`, `hit damage`, `coins`: call the current room",
+  "output_format": "One line for every `look`, `hit` and `coins`: what the room returned. The two names of `look` are joined by a single space.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ strength, damage ≤ 100`\n- word: 1 to 8 characters of `a-z`\n- at most `60` kits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "strength",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "damage",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "a kit that exists"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A room without a prize has 0 coins. At least one question is asked of a room."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-parent-once.py"
+      },
+      "expect": "WA",
+      "why": "Copies the makers that the parent uses at this moment, so a later change of the parent never reaches the level."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-one-ready-enemy.py"
+      },
+      "expect": "WA",
+      "why": "Creates the replacing enemy once and hands the same object out each time, so the next enemy is already beaten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-prize-made-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Takes the prize when the room is opened, so a level that gets another prize later still pays the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restores-the-whole-family.py"
+      },
+      "expect": "WA",
+      "why": "Restoring the enemy sets all three parts back to the parent, so the other replaced parts are lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nkit forest\nkit snow\nkit level 1\nreplace 3 enemy 2\nroom 3\nlook\nhit 20\nhit 30\nlook\ncoins\n",
+          "expected": "bear grass\nbear 30\nbear beaten honey\nbear grass\n10\n",
+          "explanation": "The level is a forest with the enemy of the snow world. Grass lets all the damage through, so 20 and 30 beat the bear. The prize still comes from the forest."
+        },
+        {
+          "input": "14\nkit forest\nkit own moss 5\nkit level 1\nkit level 3\nroom 4\nreplace 3 enemy 2\nhit 30\nlook\nreplace 4 prize 2\nrestore 3 enemy\nhit 4\nhit 4\ncoins\nlook\n",
+          "expected": "wolf beaten honey\nmoss-enemy-1 grass\nmoss-enemy-1 1\nmoss-enemy-1 beaten moss-prize-2\n12\nwolf grass\n",
+          "explanation": "Kit 4 follows kit 3. The wolf was made before the change, the enemy after it comes from the program's kit. At the second win the prize is replaced and the enemy restored, so 10 and 2 coins and a wolf again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nkit snow\nroom 1\ncoins\n",
+          "note": "one room of a plain world, nothing won"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nkit snow\nroom 1\nhit 1\nhit 3\nhit 97\nhit 2\nlook\ncoins\n",
+          "note": "ice halves and rounds down, a hit of 1 does nothing, exactly 0 left is beaten"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nkit forest\nkit snow\nkit level 1\nroom 3\nreplace 3 ground 2\nlook\nhit 10\nroom 3\nlook\nhit 10\nuse 1\n",
+          "note": "a room keeps its ground, a new room gets the new one"
+        },
+        {
+          "input": "15\nkit forest\nkit snow\nkit level 1\nkit level 3\nkit level 4\nreplace 4 prize 2\nreplace 3 enemy 2\nreplace 3 prize 1\nroom 5\nlook\nhit 50\ncoins\nrestore 3 enemy\nroom 5\nlook\n",
+          "note": "three levels deep: a change at the top comes down to all that did not replace the part"
+        },
+        {
+          "input": "11\nkit forest\nkit own fire 9\nkit level 1\nkit level 1\nreplace 4 enemy 3\nreplace 3 enemy 2\nreplace 3 ground 2\nroom 4\nlook\nhit 9\nlook\n",
+          "note": "replacing by a level: the source is followed as well, its other parts are not taken"
+        },
+        {
+          "input": "12\nkit forest\nkit snow\nkit level 1\nreplace 3 enemy 2\nreplace 3 ground 2\nreplace 3 prize 2\nrestore 3 enemy\nroom 3\nlook\nhit 60\ncoins\nlook\n",
+          "note": "restoring one part keeps the other two"
+        },
+        {
+          "input": "10\nkit own sand 3\nroom 1\nlook\nroom 1\nlook\nhit 2\nlook\nuse 1\nhit 1\nlook\n",
+          "note": "ground first, then the enemy; prize first, then the next enemy; two rooms count on one kit"
+        },
+        {
+          "input": "12\nkit forest\nkit snow\nkit level 1\nkit level 3\nreplace 4 enemy 2\nreplace 4 enemy 1\nreplace 4 ground 2\nroom 3\nlook\nroom 4\nlook\ncoins\n",
+          "note": "the parent and the source do not change"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "deep"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A level needs no copy of its parent's parts. Whom can it ask when somebody asks it for an enemy?",
+    "For each of the three parts, remember which kit makes it. At the start all three are the parent.",
+    "Remember the kit, never a finished object and never the kit that the parent uses at this moment. Then later changes of the parent come through by themselves."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a part",
+      "space": "O(k) for k kits",
+      "summary": "Copy the three makers of the parent into each new level. It is right until a parent changes, and then every level below it must be found and mended."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) for a part, d levels deep",
+      "space": "O(k) for k kits",
+      "summary": "A level keeps one source kit for each part and passes the call on, so it follows its parent and differs in exactly the replaced parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A level is like its parent world except for one part. How does it stay like the parent when the parent changes later?",
+    "back": "It is a factory that keeps one source factory for each part, at first the parent. It passes each call on when it comes, and replacing a part changes one source."
+  },
+  "related": [
+    "lld-one-app-two-cloud-vendors",
+    "lld-furniture-seller-swaps-family",
+    "lld-screens-that-always-match"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Game levels jo duniya inherit karte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Kits ke number 1, 2, 3, … hain, jis kram mein wo bani, aur rooms ke apne number 1, 2, 3, … hain.\n\n- `kit forest`, `kit snow`: ek kit banao\n- `kit own word strength`: program ki kit banao. Wo apni banayi har cheez ginti hai: `word-enemy-1`, `word-ground-2`, `word-prize-3`, … Uske enemies ki strength yahi hai, uska ground damage mein 1 jodta hai, aur prize utne coins ka hai jitna uska number\n- `kit level p`: `LevelKit` banao jiska parent kit `p` hai\n- `replace k part s`: level kit `k` apna `part` (`enemy`, `ground` ya `prize`) kit `s` se leti hai. Number `s` hamesha `k` se chhota hota hai\n- `restore k part`: level kit `k` ka restore method call karo\n- `room k`: kit `k` ke saath room kholo aur usme jao\n- `use r`: room `r` mein wapas jao, jo khula hai\n- `look`, `hit damage`, `coins`: abhi wale room ko call karo",
+      "output_format": "Har `look`, `hit` aur `coins` ke liye ek line: room ne jo return kiya. `look` ke do naam ek space se jude hote hain.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ strength, damage ≤ 100`\n- word: `a-z` ke 1 se 8 characters\n- zyada se zyada `60` kits",
+      "statement_rules": {
+        "output_when_empty": "Jis room ne prize nahi jeeta uske 0 coins hain. Room se kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Level ko parent ke hisson ki copy nahi chahiye. Jab koi usse enemy maange to wo kisse maang sakta hai?",
+        "Teeno hisson mein har ek ke liye yaad rakho ki use kaunsi kit banati hai. Shuru mein teeno ke liye parent hai.",
+        "Kit ko yaad rakho, kabhi bana hua object nahi aur kabhi wo kit nahi jo parent is pal istemal kar raha hai. Tab parent ke baad ke changes apne aap aa jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye level mein parent ke teeno banane wale copy kar do. Parent badalne tak ye sahi hai, phir uske neeche ka har level dhoondhkar theek karna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Level har hisse ke liye ek source kit rakhta hai aur call aage bhej deta hai, isliye wo parent ke saath chalta hai aur sirf badle hue hisson mein alag hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Level ek forest hai jisme snow world ka enemy hai. Grass poora damage aage jaane deta hai, isliye 20 aur 30 se bear haar jaata hai. Prize ab bhi forest se aata hai."
+            },
+            {
+              "explanation": "Kit 4 kit 3 ke peeche chalti hai. Wolf change se pehle bana tha, uske baad ka enemy program ki kit se aata hai. Doosri jeet par prize badla hua hai aur enemy restore ho chuka hai, isliye 10 aur 2 coins aur phir ek wolf."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek level apni parent duniya jaisa hai, bas ek hissa alag hai. Parent baad mein badle to level uske jaisa kaise rehta hai?",
+        "back": "Wo ek factory hai jo har hisse ke liye ek source factory rakhti hai, shuru mein parent. Call aane par wo use aage bhejti hai, aur hissa badalna matlab ek source badalna."
+      }
+    }
+  }
+}

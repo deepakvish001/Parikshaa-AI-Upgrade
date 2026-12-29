@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-museum-exhibits-on-loan",
+  "version": 1,
+  "title": "Museum Rooms and Exhibits on Loan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "oop",
+      "aggregation",
+      "composition"
+    ],
+    "patterns": [
+      "aggregation",
+      "composition",
+      "interface"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small museum, loan rules, numbers and tests; the common idea of a whole that makes some of its parts and only borrows others.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Aggregation",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `piece name value`: the program makes an exhibit\n- `price name value`: the program gives it a new value\n- `open room places`, `show piece room lastDay`, `move piece room`, `value room`, `day d`, `close room`: call the museum; `day` calls `endDay(d)`",
+  "output_format": "- `open`, `show`, `move`: `yes` for true, `no` for false\n- `value`: the number\n- `day`, `close`: the names of the exhibits given back, with spaces between them, or `-` for none. In place of a name the program prints `copy` when the object is not the one it made.\n\nThe program itself prints `taken` when a new piece has the name of another piece, and `unknown` when `show` or `price` names a piece that was never made.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ value ≤ 100000`\n- `1 ≤ places ≤ 50`\n- `1 ≤ lastDay, d ≤ 1000`; the days may come in any order\n- names: 1 to 12 of `a-z 0-9 _ -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "places",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "lastDay",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty room has value 0. A day or a closing that gives nothing back prints -. At least one line is printed.",
+    "ties": "Several exhibits given back at once come room by room in order of opening, and in a room in order of coming into it."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-room-takes-them-along.py"
+      },
+      "expect": "WA",
+      "why": "Treats the exhibits as parts of the room, so closing a room makes them vanish and nobody gets them back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-of-the-first-day.py"
+      },
+      "expect": "WA",
+      "why": "Writes the value down when the exhibit arrives, so a new price is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-out-before-the-check.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exhibit out of its room before it looks for a free place, so a refused move loses it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\npiece vase 500\npiece coin 40\nopen east 2\nopen west 1\nshow vase east 3\nshow coin east 5\nvalue east\nmove coin west\nvalue east\nday 3\nvalue east\nday 9\n",
+          "expected": "yes\nyes\nyes\nyes\n540\nyes\n500\nvase\n0\ncoin\n",
+          "explanation": "The vase may stay until day 3, so it is given back on that day. The coin was moved, but its last day is still 5; on day 9 it goes too."
+        },
+        {
+          "input": "13\npiece mask 100\npiece drum 60\nopen east 1\nopen west 1\nshow mask east 8\nshow drum west 8\nmove mask west\nprice mask 900\nvalue east\nclose east\nshow mask east 9\nopen east 1\nshow mask east 9\n",
+          "expected": "yes\nyes\nyes\nyes\nno\n900\nmask\nno\nyes\nyes\n",
+          "explanation": "`west` is full, so the mask stays in `east`, now worth 900. Closing `east` gives the mask back. It can be shown again as soon as a new room `east` is open."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nvalue east\nday 1\nclose east\n",
+          "note": "nothing in the museum"
+        },
+        {
+          "input": "3\nopen east 1\nvalue east\nclose east\n",
+          "note": "an empty room"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\npiece a 5\npiece b 6\npiece c 7\nopen r 3\nshow a r 4\nshow b r 3\nshow c r 5\nday 4\nvalue r\n",
+          "note": "the last day exactly, one day before it, and one after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\npiece a 5\npiece b 6\nopen r 1\nopen s 1\nshow a r 2\nshow b s 9\nmove a s\nvalue r\nday 2\n",
+          "note": "a refused move into a full room keeps the exhibit and its last day"
+        },
+        {
+          "input": "12\npiece a 1\npiece b 2\npiece c 3\nopen r 3\nopen s 3\nshow c s 5\nshow b r 5\nshow a r 5\nmove b s\nmove b r\nday 5\nclose r\n",
+          "note": "rooms in order of opening, in a room in order of coming into it"
+        },
+        {
+          "input": "9\npiece a 10\nopen r 2\nopen s 2\nshow a r 5\nprice a 70\nvalue r\nmove a s\nprice a 30\nvalue s\n",
+          "note": "the value follows the program's price, also after a move"
+        },
+        {
+          "input": "10\npiece a 10\npiece b 20\nopen r 2\nshow a r 900\nshow b r 1\nclose r\nvalue r\nopen r 1\nshow b r 2\nshow a r 2\n",
+          "note": "closing gives back loans whose last day is far away, and they may come again"
+        },
+        {
+          "input": "8\npiece a 10\nopen r 2\nshow a r 5\nmove a r\nmove a s\nmove b r\nshow a r 9\nday 5\n",
+          "note": "moving to the same room, to a closed one, and a piece that is not here"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "close"
+        ],
+        [
+          4,
+          120,
+          "close"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "close"
+        ],
+        [
+          22,
+          500,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the museum make itself, and what is only handed to it? The two kinds of parts end in different ways.",
+    "Give yourself a small class for a room. Beside each exhibit it needs one more fact: the last day of the loan.",
+    "The value is not yours, so do not keep a sum. In `move`, look at the new room before you take anything out of the old one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e) for a call",
+      "space": "O(e)",
+      "summary": "Copy name and value of each exhibit into the room. The copy misses every new price, and there is no object to give back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) for a call",
+      "space": "O(e)",
+      "summary": "The museum makes and ends its rooms; a room keeps loans, each a reference to an outside exhibit with its last day, and asks for values when needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A museum closes a room with borrowed exhibits in it. What ends, and what does not?",
+    "back": "The room ends, because the museum made it: composition. The exhibits go back to their owners as the same objects, because they were only borrowed: aggregation."
+  },
+  "related": [
+    "lld-team-players-may-move",
+    "lld-college-departments-and-heads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Museum ke rooms aur loan par aaye exhibits",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `piece name value`: program ek exhibit banata hai\n- `price name value`: program use nayi keemat deta hai\n- `open room places`, `show piece room lastDay`, `move piece room`, `value room`, `day d`, `close room`: museum ko call karo; `day` `endDay(d)` call karta hai",
+      "output_format": "- `open`, `show`, `move`: true ke liye `yes`, false ke liye `no`\n- `value`: number\n- `day`, `close`: wapas diye exhibits ke naam, beech mein space, ya koi na ho to `-`. Object wo na ho jo program ne banaya tha to naam ki jagah `copy` print hota hai.\n\nNaye piece ka naam kisi aur piece ka ho to program khud `taken` print karta hai, aur `show` ya `price` mein aisa piece ho jo kabhi bana nahi to `unknown`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ value ≤ 100000`\n- `1 ≤ places ≤ 50`\n- `1 ≤ lastDay, d ≤ 1000`; din kisi bhi kram mein aa sakte hain\n- naam: `a-z 0-9 _ -` mein se 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali room ki value 0 hai. Jis din ya closing mein kuch wapas na ho wahan - print hota hai. Kam se kam ek line print hoti hai.",
+        "ties": "Ek saath kai exhibits wapas hon to room ke hisaab se, khulne ke kram mein, aur room ke andar aane ke kram mein."
+      },
+      "hints": [
+        "Museum khud kya banata hai, aur kya use sirf diya jaata hai? Dono tarah ke parts alag tareeke se khatam hote hain.",
+        "Room ke liye ek chhoti class banao. Har exhibit ke saath use ek aur baat chahiye: loan ka aakhri din.",
+        "Keemat tumhari nahi hai, isliye jod rakh kar mat baitho. `move` mein purane room se kuch nikaalne se pehle naya room dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har exhibit ka naam aur value room mein copy karo. Copy ko nayi keemat ka pata nahi chalta, aur wapas dene ko object hi nahi hota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Museum apne rooms banata aur khatam karta hai; room loans rakhta hai, har loan mein bahar ke exhibit ka reference aur aakhri din, aur value zaroorat par poochhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Vase din 3 tak reh sakta hai, isliye usi din wapas jaata hai. Coin move hua, par uska aakhri din 5 hi hai; din 9 par wo bhi jaata hai."
+            },
+            {
+              "explanation": "`west` bhara hai, isliye mask `east` mein hi rehta hai, ab 900 ka. `east` band hone par mask wapas milta hai. Naya room `east` khulte hi use phir dikhaya ja sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Museum ek room band karta hai jisme udhaar ke exhibits hain. Kya khatam hota hai, kya nahi?",
+        "back": "Room khatam hota hai, kyunki use museum ne banaya tha: composition. Exhibits wahi objects ban kar maalik ke paas laut-te hain, kyunki wo sirf udhaar the: aggregation."
+      }
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-discount-condition-rules",
+  "version": 1,
+  "title": "Discount Conditions Read from Text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "composition"
+    ],
+    "patterns": [
+      "interpreter",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, words, numbers and tests; the common idea of one small object for each part of a sentence.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Interpreter",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `rule r text`: read the text and keep the condition under the name `r`\n- `every r step`: the program's own condition: `total` can be divided by `step`\n- `both r a b`: keep `Both` of the conditions `a` and `b` under `r`\n- `set name number`, `mark word`, `unmark word`: change the order\n- `new`: take a new, empty order (one is there at the beginning)\n- `check r`: ask the condition `r` about the order\n- `asked`: how often the program's own conditions have been asked so far\n\nA name may be used again; what was built with the old condition keeps it.",
+  "output_format": "One line for every `check`, `yes` or `no`, and one for every `asked`, a number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ number ≤ 100000, 1 ≤ step ≤ 1000`\n- `names and marks are 1 to 10 letters a-z, never \"and\"`\n- `a condition has at most 50 parts in all`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty order has every amount 0 and no marks. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-both-sides.py"
+      },
+      "expect": "WA",
+      "why": "Asks both conditions before it decides, so the second one is asked although the first has already failed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first answer inside the condition, so a changed order gets the old answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-two-parts.py"
+      },
+      "expect": "WA",
+      "why": "Builds one pair and stops, so the third part of a text is never looked at."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nrule fest total > 500 and member\nrule small total < 500\nset total 620\nmark member\ncheck fest\ncheck small\nasked\n",
+          "expected": "yes\nno\n0\n",
+          "explanation": "The total 620 is above 500 and the order has the mark `member`, so `fest` holds. 620 is not below 500. The program's own condition was never used."
+        },
+        {
+          "input": "12\nrule club member and items > 2 and total < 900\nevery tens 10\nboth prize club tens\nset total 250\nset items 3\ncheck prize\nasked\nmark member\ncheck prize\nset items 2\ncheck club\nasked\n",
+          "expected": "no\n0\nyes\nno\n1\n",
+          "explanation": "Without the mark, `club` fails, so `tens` is not asked. With the mark all parts hold and 250 can be divided by 10. With 2 items, `items > 2` fails."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrule a member\ncheck a\n",
+          "note": "one mark, an empty order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nrule a total > 5\nrule b total < 5\nset total 5\ncheck a\ncheck b\nset total 6\ncheck a\nset total 4\ncheck b\n",
+          "note": "exactly the limit is neither above nor below"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrule a age < 1\nrule b age > 0\ncheck a\ncheck b\n",
+          "note": "an amount that was never set is 0"
+        },
+        {
+          "input": "6\nrule a one and two and three\nmark one\nmark two\ncheck a\nmark three\ncheck a\n",
+          "note": "the third part decides"
+        },
+        {
+          "input": "8\nevery e 1\nrule no gift\nboth x no e\ncheck x\nasked\nboth y e no\ncheck y\nasked\n",
+          "note": "the first fails, so the program's condition is not asked"
+        },
+        {
+          "input": "8\nrule a total > 10 and member\nset total 20\nmark member\ncheck a\nunmark member\ncheck a\nnew\ncheck a\n",
+          "note": "the same condition before and after the order changes"
+        },
+        {
+          "input": "10\nevery e 2\nrule m member\nboth p e m\nboth p p p\nrule m gift\nmark member\ncheck p\nasked\ncheck m\nasked\n",
+          "note": "a pair inside a pair, and a name used again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "long"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give each kind of part a class with the same method `holds`. What does each class have to remember?",
+    "`Both` holds two conditions and does not care which. So a `Both` can stand inside another `Both`.",
+    "Split the text at ` and `. Start with the first part, and for each next part put what you have and the new part into a `Both`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length of the text) for a question",
+      "space": "O(length of the text)",
+      "summary": "Keep the text and take it apart again at every question. It works for texts, but the program's own condition has no text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(parts) for a question",
+      "space": "O(parts)",
+      "summary": "Read the text once into small condition objects. A question then goes through the objects and stops at the first part that fails."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A shop writes `total > 500 and member` as text. What should the program keep after reading it?",
+    "back": "A small tree of objects. Each part is a class with the same method `holds(order)`, and `and` is an object that holds two others."
+  },
+  "related": [
+    "lld-turtle-language-with-repeat",
+    "lld-photo-search-filters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text se padhi hui discount conditions",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `rule r text`: text padho aur condition ko `r` naam se rakho\n- `every r step`: program ki apni condition: `total` ko `step` se poora divide kar sakte hain\n- `both r a b`: `a` aur `b` conditions ka `Both` `r` naam se rakho\n- `set name number`, `mark word`, `unmark word`: order badlo\n- `new`: naya khaali order lo (shuru mein ek hota hai)\n- `check r`: order ke baare mein condition `r` se poocho\n- `asked`: program ki apni conditions se ab tak kitni baar poocha gaya\n\nEk naam dobara use ho sakta hai; jo purani condition se bana tha, wo use hi rakhta hai.",
+      "output_format": "Har `check` ke liye ek line, `yes` ya `no`, aur har `asked` ke liye ek line, ek number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ number ≤ 100000, 1 ≤ step ≤ 1000`\n- `names and marks are 1 to 10 letters a-z, never \"and\"`\n- `a condition has at most 50 parts in all`",
+      "statement_rules": {
+        "output_when_empty": "Khaali order mein har amount 0 hota hai aur koi mark nahi. Kam se kam ek sawaal poocha jaata hai."
+      },
+      "hints": [
+        "Har tarah ke hisse ko ek class do jisme wahi method `holds` ho. Har class ko kya yaad rakhna hai?",
+        "`Both` do conditions rakhta hai aur use farak nahi padta ki kaunsi. Isliye ek `Both` doosre `Both` ke andar aa sakta hai.",
+        "Text ko ` and ` par todo. Pehle hisse se shuru karo, aur har agle hisse ke liye ab tak ka aur naya hissa ek `Both` mein daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text rakho aur har sawaal par use phir se todo. Text ke liye chalta hai, par program ki apni condition ka koi text nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text ko ek baar padhkar chhote condition objects bana lo. Phir sawaal objects se hokar jaata hai aur pehle jhoothe hisse par ruk jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 620 hai, jo 500 se zyada hai, aur order par `member` mark hai, isliye `fest` sach hai. 620, 500 se kam nahi hai. Program ki apni condition use hi nahi hui."
+            },
+            {
+              "explanation": "Mark ke bina `club` jhooth hai, isliye `tens` se poocha nahi jaata. Mark ke saath sab hisse sach hain aur 250 ko 10 se divide kar sakte hain. 2 items par `items > 2` jhooth hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dukaan `total > 500 and member` text mein likhti hai. Padhne ke baad program ko kya rakhna chahiye?",
+        "back": "Objects ka chhota sa tree. Har hissa ek class hai jisme wahi method `holds(order)` hai, aur `and` ek object hai jo do aur ko rakhta hai."
+      }
+    }
+  }
+}

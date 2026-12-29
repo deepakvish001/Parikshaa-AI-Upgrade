@@ -1,0 +1,616 @@
+=== meta
+n: 2
+slug: lld-bill-any-discount
+title: Bill with Any Kind of Discount
+title_hg: Bill par kisi bhi tarah ka discount
+level: L1
+rating: 1150
+topics: oop, polymorphism
+patterns: polymorphism, open-closed
+fn: Bill
+related: lld-notices-of-many-kinds, lld-electricity-tariff-kinds
+origin: Our own shop, rules, numbers and tests; the common idea of calling one method on objects of different classes.
+
+=== statement.en
+**Write the classes `FlatOff`, `PercentOff` and `Bill`**, so that a bill can take any kind of discount, even one that you have never seen.
+
+The interface `Discount` is given. It has one method, `amountOff(total)`: how many rupees this discount takes off a bill of `total` rupees.
+
+- `FlatOff(amount, least)`: takes off `amount` when `total` is at least `least`, otherwise `0`.
+- `PercentOff(percent, cap)`: takes off `percent` % of `total`, rounded down, but never more than `cap`.
+- `Bill()` starts empty and has four methods:
+  - `addItem(price, quantity)` adds goods to the bill.
+  - `addDiscount(discount)` attaches a discount. A bill may have many, also two of the same kind.
+  - `total()` returns the price of all the goods, without discounts.
+  - `payable()` returns what is left to pay. **Every discount is worked out on `total()`**, not on what another discount left. The answer is never below `0`.
+
+Goods and discounts may come in any order: a discount counts the goods that are on the bill when `payable()` is called.
+
+The program around your classes has a third discount of its own, `RoundDown`. It gives it to your `Bill` like any other. So `Bill` must not ask which class a discount is.
+
+In Python the methods are `amount_off`, `add_item` and `add_discount`.
+
+=== statement.hg
+**`FlatOff`, `PercentOff` aur `Bill` classes likho**, taaki bill kisi bhi tarah ka discount le sake, wo bhi jo tumne kabhi dekha nahi.
+
+`Discount` interface diya hua hai. Usme ek method hai, `amountOff(total)`: `total` rupaye ke bill par ye discount kitne rupaye kam karta hai.
+
+- `FlatOff(amount, least)`: `total` kam se kam `least` ho to `amount` kam karta hai, warna `0`.
+- `PercentOff(percent, cap)`: `total` ka `percent` % kam karta hai, neeche round karke, par `cap` se zyada kabhi nahi.
+- `Bill()` khaali shuru hota hai aur uske chaar methods hain:
+  - `addItem(price, quantity)` bill mein saamaan jodta hai.
+  - `addDiscount(discount)` discount lagata hai. Ek bill par kai ho sakte hain, ek hi tarah ke do bhi.
+  - `total()` saare saamaan ka daam deta hai, bina discount ke.
+  - `payable()` batata hai kitna dena baaki hai. **Har discount `total()` par nikalta hai**, doosre discount ke baad bache hue par nahi. Jawab `0` se neeche kabhi nahi jaata.
+
+Saamaan aur discount kisi bhi kram mein aa sakte hain: discount us saamaan ko ginta hai jo `payable()` call hote waqt bill par hai.
+
+Tumhari classes ke aas paas ke program ke paas apna ek teesra discount hai, `RoundDown`. Wo use baaki sab ki tarah hi tumhare `Bill` ko deta hai. Isliye `Bill` ye na pooche ki discount kis class ka hai.
+
+Python mein methods ke naam `amount_off`, `add_item` aur `add_discount` hain.
+
+=== input.en
+The first line holds `q`, the number of commands. Each of the next `q` lines is one command:
+
+- `new`: start a new bill (one is open at the beginning)
+- `item price quantity`
+- `flat amount least`, `percent percent cap`, `round step`: attach a discount; `round` is the program's own
+- `total`, `payable`: ask the bill
+
+=== input.hg
+Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:
+
+- `new`: naya bill shuru karo (shuru mein ek khula hota hai)
+- `item price quantity`
+- `flat amount least`, `percent percent cap`, `round step`: discount lagao; `round` program ka apna hai
+- `total`, `payable`: bill se poocho
+
+=== output.en
+One line for every `total` and `payable`: the number returned.
+
+=== output.hg
+Har `total` aur `payable` ke liye ek line: jo number return hua.
+
+=== constraints
+- `1 ≤ q ≤ 2000`
+- `1 ≤ price ≤ 10000, 1 ≤ quantity ≤ 100`
+- `1 ≤ amount, least, cap ≤ 100000`
+- `1 ≤ percent ≤ 100, 2 ≤ step ≤ 100`
+
+=== vars
+q int 1 2000
+price int 1 10000 # rupees
+quantity int 1 100
+percent int 1 100
+
+=== rules.en
+output_when_empty: An empty bill has total 0 and payable 0. At least one question is asked.
+
+=== rules.hg
+output_when_empty: Khaali bill ka total 0 aur payable 0 hota hai. Kam se kam ek sawaal poochha jaata hai.
+
+=== hints.en
+- What does `Bill` need to know about a discount to use it? Look at the interface: it is one number.
+- Keep the discounts in a list. Do not work anything out when a discount is attached, because goods may still come.
+- In `payable()` take `total()` once, add up `amountOff(total)` over the list, and compare the difference with 0.
+
+=== hints.hg
+- Discount ko istemal karne ke liye `Bill` ko uske baare mein kya jaanna hai? Interface dekho: sirf ek number.
+- Discounts ko list mein rakho. Discount lagte waqt kuch mat nikalo, kyunki saamaan abhi aur aa sakta hai.
+- `payable()` mein `total()` ek baar lo, list par `amountOff(total)` jodo, aur antar ko 0 se milao.
+
+=== brute
+time: O(d) for a question
+space: O(d)
+en: One `payable` with an if for each kind of discount. It works for the two kinds you know and has no answer for the third.
+hg: Ek `payable` jisme har tarah ke discount ka apna if ho. Jo do kism pata hain unpar chalta hai, teesri ka uske paas jawab nahi.
+
+=== optimal
+time: O(d) for a question
+space: O(d)
+en: Each discount knows its own rule behind one method; the bill only adds up what they answer.
+hg: Har discount apna niyam ek method ke peeche khud jaanta hai; bill sirf unke jawab jodta hai.
+
+=== classes
+        «interface»
+         Discount <-------------- Bill
+       amountOff(total)    0..*   addItem, addDiscount
+        ^     ^     ^             total, payable
+        |     |     |
+  FlatOff PercentOff RoundDown (the program's)
+
+=== py
+class Discount:
+    def amount_off(self, total):
+        raise NotImplementedError
+
+
+#> class FlatOff(Discount): ~     def __init__(self, amount, least): ~         pass  # TODO ~  ~     def amount_off(self, total): ~         return 0 ~  ~  ~ class PercentOff(Discount): ~     def __init__(self, percent, cap): ~         pass  # TODO ~  ~     def amount_off(self, total): ~         return 0 ~  ~  ~ class Bill: ~     def add_item(self, price, quantity): ~         pass  # TODO ~  ~     def add_discount(self, discount): ~         pass ~  ~     def total(self): ~         return 0 ~  ~     def payable(self): ~         return 0
+class FlatOff(Discount):
+    def __init__(self, amount, least):
+        self.amount, self.least = amount, least
+
+    def amount_off(self, total):
+        return self.amount if total >= self.least else 0
+
+
+class PercentOff(Discount):
+    def __init__(self, percent, cap):
+        self.percent, self.cap = percent, cap
+
+    def amount_off(self, total):
+        return min(self.cap, total * self.percent // 100)
+
+
+class Bill:
+    def __init__(self):
+        self._total = 0
+        self._discounts = []
+
+    def add_item(self, price, quantity):
+        self._total += price * quantity
+
+    def add_discount(self, discount):
+        self._discounts.append(discount)
+
+    def total(self):
+        return self._total
+
+    def payable(self):
+        off = sum(d.amount_off(self._total) for d in self._discounts)
+        return max(0, self._total - off)
+#<
+
+
+# ---- The program around your classes. ----
+class RoundDown(Discount):
+    def __init__(self, step):
+        self.step = step
+
+    def amount_off(self, total):
+        return total % self.step
+
+
+def main():
+    bill = Bill()
+    for _ in range(int(input())):
+        name, *rest = input().split()
+        a = [int(x) for x in rest]
+        if name == "new":
+            bill = Bill()
+        elif name == "item":
+            bill.add_item(a[0], a[1])
+        elif name == "flat":
+            bill.add_discount(FlatOff(a[0], a[1]))
+        elif name == "percent":
+            bill.add_discount(PercentOff(a[0], a[1]))
+        elif name == "round":
+            bill.add_discount(RoundDown(a[0]))
+        else:
+            print(bill.total() if name == "total" else bill.payable())
+
+
+main()
+
+=== java
+interface Discount {
+    long amountOff(long total);
+}
+
+//> class FlatOff implements Discount { ~     FlatOff(long amount, long least) {} // TODO ~  ~     public long amountOff(long total) { return 0; } ~ } ~  ~ class PercentOff implements Discount { ~     PercentOff(long percent, long cap) {} // TODO ~  ~     public long amountOff(long total) { return 0; } ~ } ~  ~ class Bill { ~     void addItem(long price, long quantity) {} // TODO ~  ~     void addDiscount(Discount discount) {} ~  ~     long total() { return 0; } ~  ~     long payable() { return 0; } ~ }
+class FlatOff implements Discount {
+    private final long amount, least;
+
+    FlatOff(long amount, long least) {
+        this.amount = amount;
+        this.least = least;
+    }
+
+    public long amountOff(long total) { return total >= least ? amount : 0; }
+}
+
+class PercentOff implements Discount {
+    private final long percent, cap;
+
+    PercentOff(long percent, long cap) {
+        this.percent = percent;
+        this.cap = cap;
+    }
+
+    public long amountOff(long total) { return Math.min(cap, total * percent / 100); }
+}
+
+class Bill {
+    private long total = 0;
+    private final List<Discount> discounts = new ArrayList<>();
+
+    void addItem(long price, long quantity) { total += price * quantity; }
+
+    void addDiscount(Discount discount) { discounts.add(discount); }
+
+    long total() { return total; }
+
+    long payable() {
+        long off = 0;
+        for (Discount d : discounts) off += d.amountOff(total);
+        return Math.max(0, total - off);
+    }
+}
+//<
+
+// ---- The program around your classes. ----
+class RoundDown implements Discount {
+    private final long step;
+
+    RoundDown(long step) { this.step = step; }
+
+    public long amountOff(long total) { return total % step; }
+}
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        StringBuilder out = new StringBuilder();
+        Bill bill = new Bill();
+        for (int q = in.nextInt(); q > 0; q--) {
+            switch (in.next()) {
+                case "new" -> bill = new Bill();
+                case "item" -> bill.addItem(in.nextLong(), in.nextLong());
+                case "flat" -> bill.addDiscount(new FlatOff(in.nextLong(), in.nextLong()));
+                case "percent" -> bill.addDiscount(new PercentOff(in.nextLong(), in.nextLong()));
+                case "round" -> bill.addDiscount(new RoundDown(in.nextLong()));
+                case "total" -> out.append(bill.total()).append('\n');
+                default -> out.append(bill.payable()).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}
+
+=== cpp
+struct Discount {
+    virtual ~Discount() = default;
+    virtual long long amountOff(long long total) const = 0;
+};
+
+//> class FlatOff : public Discount { ~ public: ~     FlatOff(long long amount, long long least) {} // TODO ~     long long amountOff(long long total) const override { return 0; } ~ }; ~  ~ class PercentOff : public Discount { ~ public: ~     PercentOff(long long percent, long long cap) {} // TODO ~     long long amountOff(long long total) const override { return 0; } ~ }; ~  ~ class Bill { ~ public: ~     void addItem(long long price, long long quantity) {} // TODO ~     void addDiscount(shared_ptr<Discount> discount) {} ~     long long total() const { return 0; } ~     long long payable() const { return 0; } ~ };
+class FlatOff : public Discount {
+    long long amount, least;
+
+public:
+    FlatOff(long long amount, long long least) : amount(amount), least(least) {}
+    long long amountOff(long long total) const override { return total >= least ? amount : 0; }
+};
+
+class PercentOff : public Discount {
+    long long percent, cap;
+
+public:
+    PercentOff(long long percent, long long cap) : percent(percent), cap(cap) {}
+    long long amountOff(long long total) const override { return min(cap, total * percent / 100); }
+};
+
+class Bill {
+    long long sum = 0;
+    vector<shared_ptr<Discount>> discounts;
+
+public:
+    void addItem(long long price, long long quantity) { sum += price * quantity; }
+    void addDiscount(shared_ptr<Discount> discount) { discounts.push_back(move(discount)); }
+    long long total() const { return sum; }
+    long long payable() const {
+        long long off = 0;
+        for (const auto& d : discounts) off += d->amountOff(sum);
+        return max(0LL, sum - off);
+    }
+};
+//<
+
+// ---- The program around your classes. ----
+class RoundDown : public Discount {
+    long long step;
+
+public:
+    explicit RoundDown(long long step) : step(step) {}
+    long long amountOff(long long total) const override { return total % step; }
+};
+
+int main() {
+    int q;
+    cin >> q;
+    Bill bill;
+    while (q--) {
+        string name;
+        long long a, b;
+        cin >> name;
+        if (name == "new") bill = Bill();
+        else if (name == "item") { cin >> a >> b; bill.addItem(a, b); }
+        else if (name == "flat") { cin >> a >> b; bill.addDiscount(make_shared<FlatOff>(a, b)); }
+        else if (name == "percent") { cin >> a >> b; bill.addDiscount(make_shared<PercentOff>(a, b)); }
+        else if (name == "round") { cin >> a; bill.addDiscount(make_shared<RoundDown>(a)); }
+        else cout << (name == "total" ? bill.total() : bill.payable()) << "\n";
+    }
+}
+
+=== js
+class Discount {
+  amountOff(total) {
+    throw new Error("write amountOff in your class");
+  }
+}
+
+//> class FlatOff extends Discount { ~   constructor(amount, least) { ~     super(); // TODO ~   } ~   amountOff(total) { ~     return 0; ~   } ~ } ~  ~ class PercentOff extends Discount { ~   constructor(percent, cap) { ~     super(); // TODO ~   } ~   amountOff(total) { ~     return 0; ~   } ~ } ~  ~ class Bill { ~   addItem(price, quantity) {} // TODO ~   addDiscount(discount) {} ~   total() { ~     return 0; ~   } ~   payable() { ~     return 0; ~   } ~ }
+class FlatOff extends Discount {
+  #amount;
+  #least;
+  constructor(amount, least) {
+    super();
+    this.#amount = amount;
+    this.#least = least;
+  }
+  amountOff(total) {
+    return total >= this.#least ? this.#amount : 0;
+  }
+}
+
+class PercentOff extends Discount {
+  #percent;
+  #cap;
+  constructor(percent, cap) {
+    super();
+    this.#percent = percent;
+    this.#cap = cap;
+  }
+  amountOff(total) {
+    return Math.min(this.#cap, Math.floor((total * this.#percent) / 100));
+  }
+}
+
+class Bill {
+  #total = 0;
+  #discounts = [];
+  addItem(price, quantity) {
+    this.#total += price * quantity;
+  }
+  addDiscount(discount) {
+    this.#discounts.push(discount);
+  }
+  total() {
+    return this.#total;
+  }
+  payable() {
+    const off = this.#discounts.reduce((sum, d) => sum + d.amountOff(this.#total), 0);
+    return Math.max(0, this.#total - off);
+  }
+}
+//<
+
+// ---- The program around your classes. ----
+class RoundDown extends Discount {
+  constructor(step) {
+    super();
+    this.step = step;
+  }
+  amountOff(total) {
+    return total % this.step;
+  }
+}
+
+const rows = require("fs").readFileSync(0, "utf8").trim().split("\n");
+const out = [];
+let bill = new Bill();
+for (const row of rows.slice(1)) {
+  const [name, ...rest] = row.trim().split(" ");
+  const [a, b] = rest.map(Number);
+  if (name === "new") bill = new Bill();
+  else if (name === "item") bill.addItem(a, b);
+  else if (name === "flat") bill.addDiscount(new FlatOff(a, b));
+  else if (name === "percent") bill.addDiscount(new PercentOff(a, b));
+  else if (name === "round") bill.addDiscount(new RoundDown(a));
+  else out.push(name === "total" ? bill.total() : bill.payable());
+}
+console.log(out.join("\n"));
+
+=== wrong asks-which-class py WA
+why: Asks for the class of each discount, so a kind it does not know takes nothing off.
+<<<
+        off = sum(d.amount_off(self._total) for d in self._discounts)
+---
+        off = sum(d.amount_off(self._total) for d in self._discounts if isinstance(d, (FlatOff, PercentOff)))
+>>>
+
+=== wrong one-after-the-other py WA
+why: Works out each discount on what the one before it left, so the order changes the bill.
+<<<
+        off = sum(d.amount_off(self._total) for d in self._discounts)
+        return max(0, self._total - off)
+---
+        left = self._total
+        for d in self._discounts:
+            left = max(0, left - d.amount_off(left))
+        return left
+>>>
+
+=== wrong worked-out-too-early py WA
+why: Works the discount out when it is attached, so goods added later are not counted.
+<<<
+        self._discounts.append(discount)
+---
+        self._discounts.append(FlatOff(discount.amount_off(self._total), 0))
+>>>
+
+=== gen
+seed, q, kind = A[0], A[1], A[2]
+rows = []
+while len(rows) < q - 1:
+    x = rng.random()
+    if x < 0.08:
+        rows.append("new")
+    elif x < 0.35:
+        big = kind == "large"
+        rows.append(f"item {rng.randint(1, 10000 if big else 60)} {rng.randint(1, 100 if big else 4)}")
+    elif x < 0.6:
+        k = rng.choice(["flat", "percent", "round"] if kind != "own" else ["round", "percent"])
+        if k == "flat":
+            rows.append(f"flat {rng.randint(1, 80)} {rng.randint(1, 200)}")
+        elif k == "percent":
+            rows.append(f"percent {rng.randint(1, 100 if kind == 'deep' else 40)} {rng.randint(1, 100000 if kind == 'deep' else 60)}")
+        else:
+            rows.append(f"round {rng.randint(2, 100)}")
+    else:
+        rows.append(rng.choice(["payable", "payable", "total"]))
+rows.append("payable")
+print(q)
+print("\n".join(rows))
+
+=== valid
+q = ints(1, 1, 2000)[0]
+size = {"new": 0, "total": 0, "payable": 0, "round": 1, "item": 2, "flat": 2, "percent": 2}
+asked = 0
+for _ in range(q):
+    name, *rest = line().split(" ")
+    need(name in size and len(rest) == size[name] and all(x.isdigit() for x in rest), "a command and its numbers")
+    a = [int(x) for x in rest]
+    need(all(1 <= x <= 100000 for x in a), "a number out of range")
+    need(name != "item" or (a[0] <= 10000 and a[1] <= 100), "price or quantity")
+    need(name != "percent" or a[0] <= 100, "percent")
+    need(name != "round" or 2 <= a[0] <= 100, "step")
+    asked += name in ("total", "payable")
+need(asked > 0, "nothing is asked")
+
+=== sample
+6
+item 120 2
+flat 50 200
+percent 10 100
+total
+payable
+payable
+->
+240
+166
+166
+en: The goods cost 240. The flat discount takes 50 and 10 % takes 24, both worked out on 240, so 166 is left. Asking twice changes nothing.
+hg: Saamaan 240 ka hai. Flat discount 50 aur 10 % se 24 kam hote hain, dono 240 par nikle, isliye 166 bachta hai. Do baar poochhne se kuch nahi badalta.
+
+=== sample
+7
+round 50
+item 30 9
+payable
+item 10 1
+payable
+new
+payable
+->
+250
+250
+0
+en: The program's own discount rounds 270 down to 250. With 10 more the total is 280, and 250 is left again. The new bill is empty.
+hg: Program ka apna discount 270 ko 250 tak neeche laata hai. 10 aur judne par total 280 hai, aur phir 250 bachta hai. Naya bill khaali hai.
+
+=== tests minimal
+# an empty bill with a discount
+2
+flat 5 1
+payable
+
+=== tests boundary
+# exactly the least total, and one rupee under it
+6
+item 199 1
+flat 20 200
+payable
+item 1 1
+payable
+total
+
+=== tests edge
+# discounts larger than the bill
+4
+item 10 1
+flat 8 1
+flat 8 1
+payable
+---
+# the cap of a percent discount, reached exactly and passed
+5
+item 100 1
+percent 25 25
+payable
+item 100 1
+payable
+---
+# two of the same kind both count
+4
+item 100 1
+percent 10 50
+percent 10 50
+payable
+---
+# percent is rounded down
+3
+item 19 1
+percent 10 50
+payable
+---
+# only the program's discount
+3
+item 99 1
+round 100
+payable
+
+=== args random_small
+1 40 mix
+2 60 mix
+3 60 deep
+4 80 own
+5 200 mix
+
+=== args random_large
+11 2000 large
+12 2000 mix
+
+=== args anti
+21 400 own
+22 400 deep
+
+=== card.en
+front: A bill must take discounts of kinds nobody has written yet. What may it know about them?
+back: Only the interface: one method that answers how much comes off. Each class keeps its own rule, and the bill never asks for the class.
+
+=== card.hg
+front: Bill ko aise discount bhi lene hain jo abhi kisi ne likhe nahi. Use unke baare mein kya pata ho sakta hai?
+back: Sirf interface: ek method jo batata hai kitna kam hoga. Har class apna niyam rakhti hai, aur bill class kabhi nahi poochta.
+
+=== editorial.en
+task: Let one bill use any discount through a single method.
+sample: Both discounts are worked out on 240: 50 and 24 come off, so 166 is left. A second question gives the same answer.
+points:
+- `Discount` is a promise: whoever has `amountOff` can be put on a bill.
+- The rule about `least` belongs to `FlatOff`, the rule about `cap` to `PercentOff`. `Bill` knows neither.
+- Goods may come after a discount, so nothing is worked out before it is asked.
+note: This is polymorphism: one call, and the object decides what it means.
+example: a tea stall's evening bill
+walk: Goods for 90 and two discounts, 20 flat from 80 on and 10 % up to 5. On 90 they answer 20 and 5, and 65 is left. If 10 is added, they answer 20 and 5 again, and 75 is left.
+why: The second question shows that the discounts look at the bill of that moment.
+brute: Write one `payable` with an `if` for each kind. It is right for the kinds you know. A new kind means opening `Bill` again, and the program's `RoundDown` is never counted.
+optimal: Give each kind its own class with `amountOff`. `Bill` keeps a list, takes the total once, adds up the answers and stops at 0. A new kind is a new class, and `Bill` stays closed.
+mistake: Using `isinstance`, `instanceof` or a name field inside `Bill`. It passes with your own two classes and fails with the first one somebody else writes.
+last: Do not ask an object what it is, ask it for what you need.
+
+=== editorial.hg
+task: Ek hi method se bill ko koi bhi discount istemal karne do.
+sample: Dono discount 240 par nikalte hain: 50 aur 24 kam hote hain, isliye 166 bachta hai. Doosri baar poochhne par bhi wahi jawab hai.
+points:
+- `Discount` ek vaada hai: jiske paas `amountOff` hai, wo bill par lag sakta hai.
+- `least` ka niyam `FlatOff` ka hai, `cap` ka niyam `PercentOff` ka. `Bill` dono nahi jaanta.
+- Saamaan discount ke baad bhi aa sakta hai, isliye poochhne se pehle kuch nahi nikalte.
+note: Isi ko polymorphism kehte hain: call ek, matlab object tay karta hai.
+example: chai ki dukaan ka shaam ka bill
+walk: Saamaan 90 ka aur do discount, 80 se upar 20 flat aur 10 % jo 5 tak hai. 90 par unke jawab 20 aur 5 hain, aur 65 bachta hai. 10 aur jodo to jawab phir 20 aur 5 hain, aur 75 bachta hai.
+why: Doosra sawaal dikhata hai ki discount usi waqt ka bill dekhte hain.
+brute: Ek `payable` likho jisme har kism ka apna `if` ho. Jo kism pata hain unpar sahi hai. Nayi kism aayi to `Bill` phir kholna padega, aur program ka `RoundDown` kabhi gina nahi jaata.
+optimal: Har kism ko `amountOff` wali apni class do. `Bill` list rakhta hai, total ek baar leta hai, jawab jodta hai aur 0 par rukta hai. Nayi kism matlab nayi class, aur `Bill` band rehta hai.
+mistake: `Bill` ke andar `isinstance`, `instanceof` ya naam wala field dekhna. Tumhari do classes par chal jaata hai, aur kisi aur ki likhi pehli class par fail.
+last: Object se ye mat poocho ki wo kya hai, wo maango jo tumhe chahiye.

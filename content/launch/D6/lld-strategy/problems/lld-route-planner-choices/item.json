@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-route-planner-choices",
+  "version": 1,
+  "title": "Route Planner with a Replaceable Choice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "route-planner"
+    ],
+    "patterns": [
+      "strategy",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own town, routes, rules and tests; the common idea of choosing a route by a rule that can be replaced.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Strategy",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The planner starts with `Fastest`.\n\n- `add name minutes rupees changes`, `close name`\n- `fastest`, `cheapest`, `fewest`: set the choice\n- `within limit`: set the program's own choice; it strikes out the routes above `limit` rupees and picks the fastest of the others, or the first of all when none is left\n- `best`",
+  "output_format": "One line for every `add` (`added` or `taken`), `close` (`closed` or `unknown`) and `best` (a name or `none`).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ minutes, rupees, limit ≤ 10000`\n- `0 ≤ changes ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "changes",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "note": "1 to 12 characters of a-z, 0-9, _ and -, never \"none\""
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without routes the best is `none`. At least one command prints a line.",
+    "ties": "The route that was added first wins."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Gives the choice its own routes, so a choice that strikes routes out of its list closes them in the planner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-when-the-choice-is-set.py"
+      },
+      "expect": "WA",
+      "why": "Picks the route when the choice is set and remembers it, so routes added or closed later are not seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Compares the routes in the planner by the class of the choice, so an unknown choice counts as the fastest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nadd ring 40 25 0\nadd river 25 60 2\nadd metro 30 45 1\nfastest\nbest\ncheapest\nbest\nfewest\nbest\n",
+          "expected": "added\nadded\nadded\nriver\nring\nring\n",
+          "explanation": "River needs 25 minutes, the least. Ring costs 25 rupees, the least, and it is also the only route without a change."
+        },
+        {
+          "input": "9\nadd ring 40 25 0\nadd river 25 60 2\nadd ring 10 10 0\nwithin 30\nbest\nfastest\nbest\nclose river\nbest\n",
+          "expected": "added\nadded\ntaken\nring\nriver\nclosed\nring\n",
+          "explanation": "A second ring is refused. The program's own choice strikes river out of its list, because 60 is above 30, and picks ring. The planner still has river, so the fastest is river until it is closed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbest\n",
+          "note": "no routes at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd ring 9 20 0\nadd hill 5 21 0\nwithin 20\nbest\nwithin 21\nbest\n",
+          "note": "a route that costs exactly the limit, and one rupee more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nadd b 5 5 1\nadd a 5 5 1\nbest\ncheapest\nbest\nfewest\nbest\nwithin 5\nbest\n",
+          "note": "all equal, the first added wins for every choice"
+        },
+        {
+          "input": "7\nadd ring 5 5 0\nadd hill 5 5 0\nclose ring\nbest\nadd ring 5 5 0\nbest\nclose ring\n",
+          "note": "the best route is closed, added again later, and loses the tie"
+        },
+        {
+          "input": "5\ncheapest\nadd ring 9 9 0\nbest\nadd hill 9 3 0\nbest\n",
+          "note": "a choice set before any route"
+        },
+        {
+          "input": "6\nadd ring 9 50 0\nadd hill 5 40 0\nwithin 10\nbest\nbest\nclose hill\n",
+          "note": "nothing is within the limit, the first of all is picked, and asking again gives the same"
+        },
+        {
+          "input": "5\nadd ring 9 50 0\nclose hill\nclose ring\nbest\nclose ring\n",
+          "note": "close an unknown route, and the last one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do the three choices have in common, and what is the only thing that differs?",
+    "`Planner` should not compare routes at all. It keeps them, and asks the choice when `best` is called.",
+    "Before you call `pick`, make a new list with the same routes. Then the choice can do with it what it likes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "One `best` with a mode word and three loops in it. It cannot use a choice that somebody else wrote."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "Each choice is a class with `pick`; the planner keeps the routes and hands a copy of the list to the present choice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A planner hands its list of routes to a choice written by someone else. What can go wrong?",
+    "back": "The choice may sort the list or strike things out. Hand over a copy, and the planner's own routes stay as they are."
+  },
+  "related": [
+    "lld-counter-offer-of-day",
+    "lld-merit-list-tie-breakers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Route planner jiski pasand badli ja sake",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Planner `Fastest` se shuru hota hai.\n\n- `add name minutes rupees changes`, `close name`\n- `fastest`, `cheapest`, `fewest`: choice rakho\n- `within limit`: program ki apni choice rakho; wo `limit` rupaye se upar ke routes kaat deti hai aur baaki mein se sabse tez chunti hai, ya koi na bache to sabse pehla\n- `best`",
+      "output_format": "Har `add` (`added` ya `taken`), `close` (`closed` ya `unknown`) aur `best` (naam ya `none`) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ minutes, rupees, limit ≤ 10000`\n- `0 ≤ changes ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Bina routes ke best `none` hai. Kam se kam ek command ek line print karta hai.",
+        "ties": "Jo route pehle joda gaya wo jeetta hai."
+      },
+      "hints": [
+        "Teeno choices mein kya same hai, aur akeli kaun si cheez alag hai?",
+        "`Planner` ko routes ki tulna karni hi nahi chahiye. Wo unhe rakhta hai, aur `best` call hone par choice se poochta hai.",
+        "`pick` call karne se pehle unhi routes ki nayi list banao. Phir choice us list ke saath jo chahe kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek `best` jisme mode ka word aur teen loop hon. Kisi aur ki likhi choice wo istemal nahi kar sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har choice `pick` wali ek class hai; planner routes rakhta hai aur abhi ki choice ko list ki copy deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "River ko 25 minute lagte hain, sabse kam. Ring 25 rupaye ka hai, sabse kam, aur wahi akela route hai jisme bus nahi badalni."
+            },
+            {
+              "explanation": "Doosra ring mana ho jaata hai. Program ki apni choice river ko apni list se kaat deti hai, kyunki 60 30 se upar hai, aur ring chunti hai. Planner ke paas river abhi bhi hai, isliye river sabse tez hai jab tak wo band nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Planner apni routes ki list kisi aur ki likhi choice ko deta hai. Kya galat ho sakta hai?",
+        "back": "Choice list ko sort kar sakti hai ya usme se kuch kaat sakti hai. Copy do, to planner ke apne routes waise hi rehte hain."
+      }
+    }
+  }
+}
