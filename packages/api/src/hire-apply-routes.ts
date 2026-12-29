@@ -12,7 +12,7 @@ import { z } from "zod";
 import type { CandidateAccount } from "@parikshaa/store";
 import type { Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
-import type { ApplyInput, HireApplications } from "./hire-apply.js";
+import { LONGEST_MESSAGE, type ApplyInput, type HireApplications } from "./hire-apply.js";
 import { hireRefusal, roundKind, screeningQuestion } from "./hire-routes.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
@@ -174,11 +174,19 @@ export const myApplication = z.object({
     .describe("The offer I am to answer, or have accepted. What it says is at GET /candidate/applications/{id}/offer."),
   timeline: z.array(z.object({ at: z.string(), kind: z.string() })).readonly(),
   noteToCandidates: z.string().describe("What the company wrote to every applicant of the job."),
+<<<<<<< HEAD
   messages: z.array(z.object({ at: z.string(), text: z.string() })).readonly().describe("The company's messages about this application, oldest first. Reply to the mail they came with."),
   questions: z
     .array(z.object({ id: z.string(), question: z.string(), askedAt: z.string(), answerBy: z.string(), answer: z.string().nullable(), answeredAt: z.string().nullable(), open: z.boolean() }))
     .readonly()
     .describe("What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer."),
+=======
+  messages: z
+    .array(z.object({ at: z.string(), by: z.enum(["me", "company"]), text: z.string() }))
+    .readonly()
+    .describe("What the company and I wrote to each other about this application, oldest first."),
+  canWrite: z.boolean().describe("Whether I can write to the company now: POST /candidate/applications/{id}/messages."),
+>>>>>>> origin/claude/hire-l3-candidate
   canWithdraw: z.boolean(),
 });
 const applicationParams = z.object({ applicationId: z.string().min(1).max(80) });
@@ -308,6 +316,27 @@ export function registerHireApplyRoutes(
       if (account === null) return;
       const one = await answer(reply, () => applications.one(account, request.params.applicationId));
       if (one !== REFUSED) return reply.send(one);
+    },
+  );
+
+  routes.post(
+    "/candidate/applications/:applicationId/messages",
+    {
+      schema: {
+        tags: APPLICANT,
+        summary: "Write to the company about my application",
+        description: "The company reads it with the application, and a mail tells the job's managers. Up to ten a day; not once the application is over.",
+        security: SIGNED_IN,
+        params: applicationParams,
+        body: z.object({ text: z.string().min(1).max(LONGEST_MESSAGE) }),
+        response: { 200: myApplication, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const account = await signedIn(request, reply);
+      if (account === null) return;
+      const done = await answer(reply, () => applications.write(account, request.params.applicationId, request.body.text));
+      if (done !== REFUSED) return reply.send(done);
     },
   );
 

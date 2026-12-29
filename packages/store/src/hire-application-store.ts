@@ -110,10 +110,15 @@ export interface PortalApplication {
     readonly status: RoundResultStatus | null;
     readonly detail: Readonly<Record<string, unknown>>;
   }[];
+<<<<<<< HEAD
   /** The timeline as the candidate may see it: only events written for them. `text`: a message's, opened (P14). */
   readonly events: readonly { readonly at: string; readonly kind: string; readonly roundId: string | null; readonly text: string | null }[];
   /** What the company asked them, the oldest first, and what they answered. Never which sign one was about. */
   readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null }[];
+=======
+  /** The timeline as the candidate may see it: only events written for them. `text`: what was written in it, opened (P14). */
+  readonly events: readonly { readonly at: string; readonly kind: string; readonly by: "candidate" | "company"; readonly roundId: string | null; readonly text: string | null }[];
+>>>>>>> origin/claude/hire-l3-candidate
 }
 
 /** What a mail about an application needs, read when it is sent. */
@@ -152,6 +157,8 @@ const isoOrNull = (d: string | Date | null) => (d === null ? null : iso(d));
 const json = <T>(value: T | string): T => (typeof value === "string" ? (JSON.parse(value) as T) : value);
 const isUnique = (error: unknown) => (error as { code?: string }).code === "23505";
 const DAY = 86_400_000;
+/** Events that hold words the company and the candidate wrote to each other. */
+const SAID = new Set(["message", "candidate_message", "interview_asked", "joining_question"]);
 
 export class HireApplicationStore {
   readonly #sql: SqlExecutor;
@@ -348,8 +355,8 @@ export class HireApplicationStore {
           WHERE org_id = $1 AND id = ANY($2) AND candidate_id = $3 AND erased_at IS NULL ORDER BY created_at DESC`,
         [orgId, [...applicationIds], candidateId],
       ),
-      events: await tx.query<{ id: string; application_id: string; at: string | Date; kind: string; round_id: string | null; detail: Record<string, unknown> | string }>(
-        `SELECT id, application_id, at, kind, round_id, detail FROM hire_events WHERE org_id = $1 AND application_id = ANY($2) ORDER BY at, seq`,
+      events: await tx.query<{ id: string; application_id: string; at: string | Date; kind: string; by: string; round_id: string | null; detail: Record<string, unknown> | string }>(
+        `SELECT id, application_id, at, kind, by, round_id, detail FROM hire_events WHERE org_id = $1 AND application_id = ANY($2) ORDER BY at, seq`,
         [orgId, [...applicationIds]],
       ),
     }));
@@ -394,6 +401,7 @@ export class HireApplicationStore {
           }),
         events: own.events
           .filter((e) => e.application_id === a.id)
+<<<<<<< HEAD
           .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, text: e.kind === "message" ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
         questions: theirs.questions
           .filter((q) => q.application_id === a.id)
@@ -405,14 +413,54 @@ export class HireApplicationStore {
             answer: this.#seal.open(q.answer, HireApplicationStore.aad(orgId, a.id, `answer:${q.id}`)),
             answeredAt: isoOrNull(q.answered_at),
           })),
+=======
+          .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, by: e.by === "candidate" ? "candidate" : "company", text: SAID.has(e.kind) ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
+>>>>>>> origin/claude/hire-l3-candidate
       };
     });
   }
 
-  /** A message's text (H2c), sealed per event: `hire/{org}/{application}/event:{event}`. */
+  /** What was written in an event (H2c), sealed per event: `hire/{org}/{application}/event:{event}`. */
   #messageText(orgId: string, applicationId: string, eventId: string, detail: Record<string, unknown> | string): string {
     const text = (typeof detail === "string" ? (JSON.parse(detail) as Record<string, unknown>) : detail)["text"];
     return typeof text === "string" ? this.#seal.open(text, HireApplicationStore.aad(orgId, applicationId, `event:${eventId}`)) : "";
+  }
+
+  /**
+   * The candidate writes to the company about an application of theirs. It must be going still, or they must have been
+   * hired; one the company has rejected takes it too until its candidate has been told (`toldSince`: decided before then),
+   * for a refusal would tell them. `limit`: they have written that often within a day.
+   */
+  async write(
+    orgId: OrgId,
+    candidateId: string,
+    applicationId: string,
+    text: string,
+    o: { readonly now: Date; readonly toldSince: Date; readonly mostADay: number; readonly outbox: readonly OutboxDraft[] },
+  ): Promise<"sent" | "over" | "limit"> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ round_id: string | null }>(
+        `SELECT round_id FROM hire_applications
+          WHERE org_id = $1 AND id = $2 AND candidate_id = $3 AND erased_at IS NULL
+            AND (status IN ('active', 'hired') OR (status = 'rejected' AND status_reason = 'company' AND decided_at > $4)) FOR UPDATE`,
+        [orgId, applicationId, candidateId, o.toldSince],
+      );
+      if (rows[0] === undefined) return "over";
+      const said = await tx.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM hire_events WHERE org_id = $1 AND application_id = $2 AND kind = 'candidate_message' AND at > $3`,
+        [orgId, applicationId, new Date(o.now.getTime() - 86_400_000)],
+      );
+      if (said[0]!.n >= o.mostADay) return "limit";
+      const id = this.#newId();
+      const sealed = this.#seal.text(text, HireApplicationStore.aad(orgId, applicationId, `event:${id}`));
+      await tx.query(
+        `INSERT INTO hire_events (org_id, id, application_id, candidate_id, at, kind, round_id, by, detail, candidate_visible)
+         VALUES ($1, $2, $3, $4, $5, 'candidate_message', $6, 'candidate', $7, true)`,
+        [orgId, id, applicationId, candidateId, o.now, rows[0].round_id, JSON.stringify({ text: sealed })],
+      );
+      await enqueue(tx, orgId, o.outbox, this.#newId);
+      return "sent";
+    });
   }
 
   /**
