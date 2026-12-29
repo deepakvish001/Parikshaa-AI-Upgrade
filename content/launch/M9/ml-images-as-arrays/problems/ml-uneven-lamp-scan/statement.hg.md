@@ -1,13 +1,11 @@
-Dukaan ki purani bahi ki photo ek table lamp ke neeche li gayi hai. Lamp ke paas ink bhi chamakti hai, aur door kagaz bhi gehra hai, isliye koi ek grey dono ko alag nahi karta. Har pixel ko **apne aas paas** se milana hoga.
+Har pixel ko uske aas paas ke mean se compare karke ink pixels mark karo.
 
-`img` ek `uint8` array hai jiska shape `(H, W)` hai. Pixel ki window mein wo saare pixels hain jo usse zyada se zyada `r` rows **aur** zyada se zyada `r` columns door hain. Border par window **kat jaati hai**: sirf wahi pixels usmein hain jo maujood hain, aur mean sirf unhi par liya jaata hai.
+`img` `uint8` array `(H, W)` hai. Pixel ki window mein wo saare pixels hain jo zyada se zyada `r` rows **aur** `r` columns door hain; border par wo **kat** jaati hai (sirf maujood pixels gine jaate hain).
 
 $$\text{mean}_{i,j} = \frac{1}{|N_{i,j}|} \sum_{(a,b) \in N_{i,j}} \text{img}_{a,b}$$
 
-Yahan $N_{i,j}$ pixel $(i, j)$ ki window hai aur $|N_{i,j}|$ usmein pixels ki ginti. Pixel **ink** hai jab uska grey, mean minus `c` se **sakhti se kam** ho:
+$N_{i,j}$ pixel $(i, j)$ ki window hai, $|N_{i,j}|$ uska size. Pixel **ink** hai jab wo mean minus `c` se **strictly kam** ho:
 
 $$\text{ink}_{i,j} ⇔ \text{img}_{i,j} < \text{mean}_{i,j} - c$$
 
-**`ledger_ink(img, r, c)` likho.** `(mean, ink)` return karo: ek float array aur ek boolean array, dono ka shape `(H, W)`. `r` 0 ho sakta hai aur poori photo se bada bhi. `img` ko mat badalna.
-
-Photos badi hain aur `r` saikdon mein ho sakta hai. Function ke aas paas ka program har row ka saar print karta hai.
+**`ledger_ink(img, r, c)` likho.** `(mean, ink)` return karo: float aur boolean array, dono `(H, W)`. `r` 0 ho sakta hai, photo se bada, ya badi photos par sainkdon mein. `img` ko mat badalna.

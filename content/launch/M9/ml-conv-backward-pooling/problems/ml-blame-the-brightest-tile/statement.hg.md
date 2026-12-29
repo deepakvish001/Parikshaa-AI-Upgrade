@@ -1,11 +1,9 @@
-Diwali ki raat ek drone diyon se bhare maidan ki photo leta hai. Ek chhota network photo ko `k` by `k` pixels ki chaukor window se dekhta hai aur har window ki sirf **sabse badi** value rakhta hai. Window upar baayein kone se shuru hoti hai aur ek baar mein `s` pixels chalti hai, neeche aur daayein. Wo photo se bahar kabhi nahi jaati, isliye aakhri rows ya columns chhoot sakte hain.
+Max pooling karo aur har window ka gradient us ek pixel ko wapas bhejo jise usne rakha.
 
-Photo `x` ka shape `(C, H, W)` hai: channels, rows, columns. Har channel alag se dekha jaata hai. Result `out` ka shape `(C, Ho, Wo)` hai, jahan
+`x` `(C, H, W)` hai, har channel alag. `k` × `k` window top left se shuru hokar `s` pixels chalti hai, photo se bahar nahi. `out` `(C, Ho, Wo)` hai jahan
 
 $$Ho = ⌊(H - k) / s⌋ + 1, \qquad Wo = ⌊(W - k) / s⌋ + 1$$
 
-Aage ki layers `g` wapas bhejti hain, jiska shape `out` jaisa hai: $g = \partial L / \partial out$, yaani har rakhi hui value ke saath loss $L$ kitni tezi se badalta hai. Window apna `g` ka poora number usi **ek** pixel ko deti hai jise usne rakha. Agar window ke kai pixels ki value sabse badi ho, to usne **row order mein pehla** rakha: sabse chhoti row, phir sabse chhota column. Jis pixel ko kai windows ne rakha, use un sabke numbers ka **sum** milta hai. Baaki sab pixels ko 0 milta hai.
+Aage ki layers `out` ke shape ka `g` wapas bhejti hain: $g = \partial L / \partial out$. Window apna `g` us **ek** pixel ko deti hai jise usne rakha. Barabar maxima mein usne **row order mein pehla** (chhoti row, phir column) rakha. Kai windows ka rakha pixel **sum** paata hai. Baaki pixels ko 0.
 
-**`blame_brightest(x, g, k, s)` likho.** `x` aur `g` float arrays hain. `out` aur `dx` return karo, jahan `dx` ka shape `x` jaisa hai aur usme har pixel ka hissa hai. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`blame_brightest(x, g, k, s)` likho.** `x`, `g` float arrays hain. `out` aur `x` ke shape ka `dx` return karo. Inputs ko mat badalna.

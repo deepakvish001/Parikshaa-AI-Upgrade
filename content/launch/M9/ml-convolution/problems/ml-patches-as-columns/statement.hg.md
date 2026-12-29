@@ -1,14 +1,14 @@
-Ek handloom shed toote dhaage dhoondhne ke liye har saree ki photo leta hai. Photos `x` ka shape `(N, C, H, W)` hai: photo, channel, row, column. Ek layer un par `M` kernels khiskaati hai. Uske weights `w` ka shape `(M, C, kh, kw)` hai aur `b` mein har kernel ka ek bias hai. Kernels flip nahi hote. Har photo ke chaaron taraf pehle `pad` zeros ka border lagta hai; window ek baar mein `stride` pixels khisakti hai, neeche bhi aur daayein bhi. Isliye neeche ki taraf `oh = floor((H + 2·pad - kh) / stride) + 1` jagahein hain aur daayein `ow = floor((W + 2·pad - kw) / stride) + 1`.
+Image patches ko columns ki tarah bichhao, unse convolution nikaalo, aur gino ki har pixel kitni baar dhaka.
 
-Shed ka computer sirf ek kaam mein bahut tez hai: ek bada matrix product. Isliye hum patches ko ek table ke columns bana dete hain.
+`x` `(N, C, H, W)` hai, weights `w` `(M, C, kh, kw)`, `b` mein har kernel ka ek bias. Kernels palte nahi jaate. Chaaron taraf `pad` zeros lagao; window `stride` pixels chalti hai. To neeche `oh = floor((H + 2·pad - kh) / stride) + 1` aur side mein `ow = floor((W + 2·pad - kw) / stride) + 1` jagahein hain.
 
-**`layer_by_columns(x, w, b, stride, pad)` likho.** Saare inputs integer arrays hain. Teen arrays return karo:
+**`layer_by_columns(x, w, b, stride, pad)` likho.** Saare inputs integer arrays hain. Return karo:
 
-- `cols`, shape `(C·kh·kw, N·oh·ow)`. Har **column** ek patch hai. Column ke andar pehle channel 0 ke saare numbers, phir channel 1, aur aise hi aage; channel ke andar patch row dar row padha jaata hai. **Columns** ka kram pehle photo se, phir window ki jagah se: jagahon ki sabse upar wali row baayein se daayein, phir agli row.
-- `out`, shape `(N, M, oh, ow)`: layer ka output. Photo $n$, kernel $m$ aur ek jagah ke liye ye hai
+- `cols` `(C·kh·kw, N·oh·ow)`. Har **column** ek patch hai: pehle channel 0 poora, phir channel 1, aur aage; channel ke andar row by row. **Columns** photo ke order mein, phir window jagah ke: upar wali row left se right, phir agli row.
+- `out` `(N, M, oh, ow)`:
 
 $$\text{out} = b_m + \sum_{c, i, j} w_{m c i j} \cdot \text{patch}_{c i j}$$
 
-- `counts`, shape `(H, W)`: **ek** photo ke har asli pixel ke liye, kitni window jagahein use dhakti hain. Border `counts` mein nahi aata. Jis pixel tak koi window nahi pahunchti uska count 0 hai.
+- `counts` `(H, W)`: **ek** photo ke har asli pixel ko kitni window jagahein dhakti hain. Border shamil nahi. Na pahunchne wale pixel ka 0.
 
 Inputs ko mat badalna.

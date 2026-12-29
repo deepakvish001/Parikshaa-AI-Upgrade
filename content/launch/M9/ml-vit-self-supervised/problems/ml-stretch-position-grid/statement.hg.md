@@ -1,17 +1,17 @@
-Ek model ne `gh` rows aur `gw` columns ki tiles mein kati satellite photos padhna seekha. Har tile ki jagah ke liye usne `D` numbers ki ek row seekhi, us tile ki **position**. Uski position table mein sabse upar ek aur row hai, class token ke liye, jiski photo mein koi jagah nahi hoti.
+Seekhe hue position embeddings ke grid ko bilinear interpolation se naye grid size par le jao.
 
-Ab photos badi hain aur `nh` rows aur `nw` columns ki tiles deti hain. Dobara training koi nahi chahta, isliye positions ke grid ko naye size tak **kheencha** jaata hai.
+`table` mein class token ki ek row (row 0), phir `gh` × `gw` grid ki har tile ki `D` numbers wali ek position hai. Naya grid `nh` × `nw` hai.
 
-Dono grid ek hi photo ko dhakte hain. Maano har position apni tile ke **beech** mein khadi hai. Nayi row `i` (0 se ginkar) ka beech, purani rows mein naapa hua, ye hai
+Dono grids same photo dhakte hain, har position apni tile ke **centre** par. Nayi row `i` (0 se) ka centre, purani rows mein, hai
 
 $$u = \left(i + \frac{1}{2}\right) \cdot \frac{gh}{nh} - \frac{1}{2}$$
 
-`u` 0 se neeche ho to 0 ban jaata hai, aur `gh - 1` se upar ho to `gh - 1` ban jaata hai. Naye column `j` ke liye jagah `v` isi tarah `gw` aur `nw` se milti hai.
+0 … `gh - 1` mein clamp. Naye column `j` ke liye `v` `gw`, `nw` se waise hi. `(u, v)` par nayi position aas paas ki chaar purani positions ko milati hai.
 
-Nayi position `(u, v)` ke aas paas ki chaar purani positions ka **bilinear** mel hai. $a$ matlab `u` ko neeche round karo aur $f = u - a$, aur $b$ matlab `v` ko neeche round karo aur $g = v - b$. Tab
+$a$ = `u` neeche round, $f = u - a$, $b$ = `v` neeche round, $g = v - b$ lekar:
 
 $$new = (1-f)(1-g) \cdot P_{a,b} + (1-f) \, g \cdot P_{a,b+1} + f (1-g) \cdot P_{a+1,b} + f g \cdot P_{a+1,b+1}$$
 
-Grid ke bahar ki purani row ya column kabhi nahi chahiye: tab uska hissa 0 hota hai. `D` mein se har number alag se milaya jaata hai. Koi side chhoti ho tab bhi yahi niyam hai: sirf ye chaar padosi gine jaate hain, koi extra smoothing nahi.
+Grid ke bahar ki row ya column ka share 0 hai. `D` numbers mein se har ek alag milta hai. Chhota karte waqt bhi yahi rule, extra smoothing nahi.
 
-**`stretch_positions(table, old, new)` likho.** `table` ka shape `(1 + gh * gw, D)` hai: row 0 class token hai, phir tiles row by row aati hain, har row baayein se daayein. `old` jodi `(gh, gw)` hai aur `new` jodi `(nh, nw)`. Nayi table return karo, shape `(1 + nh * nw, D)`, usi kram mein, row 0 bina badle.
+**`stretch_positions(table, old, new)` likho.** `table` `(1 + gh * gw, D)` hai, tiles row by row, left se right. `old` `(gh, gw)`, `new` `(nh, nw)` hai. Usi order mein `(1 + nh * nw, D)` return karo, row 0 waisi hi.

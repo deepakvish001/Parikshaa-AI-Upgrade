@@ -1,12 +1,12 @@
-Ek society ke chat group mein `Kal  MILTE hain, theek?` jaisi lines bhari hain. Computer ke liye `Kal` aur `kal` do alag words hain. Kuch bhi ginne se pehle har line ek hi seedhe tareeke se likhi honi chahiye.
+`Kal  MILTE hain, theek?` jaisi ek chat line ko normalise karo, taaki `Kal` aur `kal` ek hi word gine jaayen.
 
-**`tidy_line(text, marks)` likho.** `text` ek chat line hai aur `marks` ek string hai jisme wo nishaan hain jo saaf karne hain. In steps ke baad wali line return karo:
+**`tidy_line(text, marks)` likho.** `text` ek line hai aur `marks` saaf karne wale marks ki string. Order mein:
 
-1. Har capital letter small letter ban jaata hai.
-2. `text` ka har character jo `marks` mein hai, **ek space** ban jaata hai. Jo nishaan `marks` mein nahi hai, wo waisa hi rehta hai.
-3. Lagataar kai spaces ek space ban jaate hain.
-4. Shuru aur ant ke spaces hat jaate hain.
+1. Har capital letter chhota banta hai.
+2. `text` ka har character jo `marks` mein hai **ek space** banta hai. Jo mark `marks` mein nahi wo rehta hai.
+3. Kai spaces ka run ek ban jaata hai.
+4. Shuru aur end ke spaces hat jaate hain.
 
-Agar kuch na bache to khaali string return karo.
+Line return karo, ya kuch na bache to khaali string.
 
-Function ke aas paas ka program cases padhta hai, har string ke double quotes hatata hai aur tumhara jawab double quotes ke andar print karta hai.
+Program har string ke aas paas ke double quotes hataata hai aur tumhara jawab double quotes mein print karta hai.

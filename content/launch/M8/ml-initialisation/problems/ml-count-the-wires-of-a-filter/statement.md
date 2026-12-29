@@ -1,20 +1,20 @@
-A rule for starting weights needs two counts. The **fan-in** is the number of wires that arrive at one output number. The **fan-out** is the number of wires that leave one input number. In a convolution a wire joins one input number to one output number, and many wires share one weight, so the table of weights has to be read with care.
+Compute the fan-in, fan-out and weight spread of a convolution layer from the shape of its weights.
 
-A filter bank reads `in` channels and gives `out` channels. Its filter has a size in each direction, for example 5 (sound), 3 by 3 (image) or 2 by 3 by 3 (video). With `groups` = g, the input channels are cut into g equal parts, and so are the output channels: output part 1 is wired **only** to input part 1, and so on. Inside a part, every output channel is wired to every input channel, once for each place of the filter.
+The **fan-in** is the number of wires arriving at one output number; the **fan-out** is the number leaving one input number. A wire joins one input to one output, and many wires share one weight.
 
-The layer is known only by its kind, its `groups` and the shape of its weights:
+A layer reads `in` channels and gives `out` channels, with a filter of some size in each direction, such as 5 (sound) or 3 by 3 (image). With `groups` = g, the input and output channels are each cut into g equal parts: output part 1 is wired **only** to input part 1, and so on. Inside a part, every output channel is wired to every input channel, once for each place of the filter.
 
-- `conv`: shape `(out, in / g, k1, k2, ...)`
-- `transposed` (the layer that makes a picture bigger): shape `(in, out / g, k1, k2, ...)`
+The layer is given by its kind, its `groups` and the shape of its weights:
 
-There can be 0 to 3 filter sizes. With none, the filter has just one place, as in a dense layer. Count the wires with the filter moving one step at a time, far from the borders.
+- `conv`: `(out, in / g, k1, k2, ...)`
+- `transposed` (makes the picture bigger): `(in, out / g, k1, k2, ...)`
 
-The spread of the starting weights is then one of:
+There can be 0 to 3 filter sizes; with none the filter has one place, as in a dense layer. Count with the filter moving one step at a time, far from the borders.
+
+The spread is one of:
 
 - `xavier`: $\sqrt{\frac{2}{\text{fan-in} + \text{fan-out}}}$
 - `he-in`: $\sqrt{\frac{2}{\text{fan-in}}}$
 - `he-out`: $\sqrt{\frac{2}{\text{fan-out}}}$
 
 **Write `count_wires(shape, kind, groups, rule)`.** `shape` is a tuple of whole numbers. Return the fan-in, the fan-out and the spread.
-
-The program around your function reads the layers and prints the results.

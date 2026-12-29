@@ -1,19 +1,19 @@
-Jo engine plus, times aur `exp` jaanta hai wo lagbhag sab kuch bana sakta hai, par kuch cheezein bigad kar nikalti hain. Unke liye hum use **ek apna op, apne push ke saath** dete hain. Yahan aise do hain.
+Chhote array autograd engine mein do custom ops unke apne backward pass ke saath jodo.
 
-Hamara chhota engine har array ko ek `Sheet` mein rakhta hai jisme `value`, usi shape ka `slope`, uske `parents`, aur ek `push` hai jo parents mein slopes jodta hai. Ek taiyaar method madad karta hai: `sheet.own(result, back)` nayi `Sheet` return karta hai jiski value `result` hai; push mein wo nayi sheet ke slope ke saath `back(slope)` bulata hai aur jo wapas aaye, `sheet` ke shape ka array, use `sheet.slope` mein jodta hai.
+Har array ek `Sheet` hai jisme `value`, usi shape ka `slope`, `parents`, aur ek `push` hota hai jo parents mein slopes jodta hai. Ek helper taiyaar hai: `sheet.own(result, back)` `result` value wala naya `Sheet` return karta hai; push mein wo naye sheet ke slope ke saath `back(slope)` call karta hai aur jo wapas aaye (`sheet` ke shape ka) use `sheet.slope` mein jodta hai.
 
-Yahan saari sheets ke do axes hain. **Do functions likho, har ek nayi `Sheet` return kare.**
+Yahan saari sheets ke do axes hain. **Do functions likho, har ek naya `Sheet` return kare.**
 
-1. `soft_top(sheet)`, har row $x$ ka smooth maximum:
+1. `soft_top(sheet)`, har row $x$ ka smooth maximum (natural log), ek column rakhte hue:
 
 $$\text{out} = \log \sum_j \exp(x_j)$$
 
-Log natural log hai, aur result mein ek column rehta hai. Push ko iska asli derivative hi lena hai, par `1000` ya `-1000` jaisi values par kadam kadam `exp` aur `log` infinity ya minus infinity dete hain. Tumhara wahan bhi sahi hona chahiye.
+Push ko iska asli derivative lagana hai. `1000` ya `-1000` jaisi values par step by step `exp` aur `log` infinity dete hain; tumhara wahan bhi sahi ho.
 
-2. `snap(sheet, step, lo, hi)` har number ko ek mote grid par rakhta hai, jaise chhote devices unhe store karte hain:
+2. `snap(sheet, step, lo, hi)` har number ko mote grid par round karta hai:
 
 $$\text{out} = \min(hi, \max(lo, step \cdot \lfloor x / step + 0.5 \rfloor))$$
 
-Iska asli slope lagbhag har jagah 0 hai, isliye isse pehle ka kuch bhi kabhi nahi seekhta. Push ko iske badle **dikhawa** karna hai: jahan `lo ≤ x ≤ hi` ho, `x` snap se pehle ka number, wahan slope bina badle guzarta hai; baaki jagah 0.
+Iska asli slope lagbhag har jagah 0 hai, to push ko **natak** karna hai: jahan `lo ≤ x ≤ hi` (`x` rounding se pehle wala number), slope waisa hi nikal jaata hai; baaki jagah 0.
 
-Program in dono aur taiyaar ops se ek graph banata hai, aakhri sheet ke har number par slope 1 rakhta hai aur leaves ke slopes print karta hai. `value` ko mat badalna.
+Program in dono aur taiyaar ops se graph banata hai, aakhri sheet ke har number par slope 1 rakhta hai aur leaves ke slopes print karta hai. `value` ko mat badalna.

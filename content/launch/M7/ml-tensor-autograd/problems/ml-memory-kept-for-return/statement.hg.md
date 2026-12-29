@@ -1,21 +1,21 @@
-Training ko jawab dene se kahin zyada memory chahiye, kyunki wapsi ko jaate waqt ke numbers chahiye. Ek recorded program, yaani **tape**, ka bill nikaalo: memory mein kitne numbers hain.
+Gino ki ek recorded program (**tape**) ke forward aur backward chalte waqt memory mein kitne numbers hote hain.
 
-Tape ki har line ek nayi sheet banati hai. `leaf` seekhta hai; `data` nahi. Op ki sheet **seekhti** hai agar jin sheets se wo bani unmein kam se kam ek seekhti ho. Op ko **push** tabhi milta hai jab uski sheet seekhti ho aur aakhri sheet usse bani ho, seedhe ya doosri sheets se hokar. Push ko kya chahiye:
+Har line ek nayi sheet banati hai. `leaf` seekhta hai; `data` nahi. Op ki sheet **seekhti** hai agar kam se kam ek input seekhta hai. Op ko **push** sirf tab milta hai jab uski sheet seekhti hai aur aakhri sheet us par depend karti hai. Push ko kya chahiye:
 
 | op | result | push ko chahiye |
 |---|---|---|
 | `add a b` | broadcast shape | kuch nahi |
-| `mul a b` | broadcast shape | `b` ki value agar `a` seekhta hai, `a` ki value agar `b` seekhta hai |
-| `matmul a b` | (r, c), (r, k) aur (k, c) se | `mul` jaisa hi |
-| `square a` | wahi shape | `a` ki value |
-| `tanh a`, `exp a` | wahi shape | apna result |
+| `mul a b` | broadcast shape | `a` seekhta ho to `b` ki value, `b` seekhta ho to `a` ki value |
+| `matmul a b` | (r, k) aur (k, c) se (r, c) | `mul` jaisa hi |
+| `square a` | same shape | `a` ki value |
+| `tanh a`, `exp a` | same shape | apna result |
 | `sum a` | ek number | kuch nahi |
 
-**Memory ke niyam.**
+**Memory ke rules.**
 
 - Saari `leaf` aur `data` sheets shuru se memory mein hain aur kabhi nahi jaatin.
-- **Jaana**, line dar line: result tab judta hai jab uske inputs abhi wahin hain. Line ke baad har wo op result hat jaata hai jise na koi aage ki line leti hai aur na kisi push ko chahiye.
-- **Mod (turn, jahan se wapsi shuru hoti hai):** agar aakhri sheet seekhti hai to uska slope judta hai, sheet jitna bada.
-- **Wapsi:** push aakhri line se pehli tak chalte hain. Jo inputs seekhte hain unke slopes judte hain, agar pehle se wahan na hon. Push ke baad op ka apna slope hat jaata hai, aur har wo op result bhi jo baad ke kisi push ko nahi chahiye. Leaf ke slopes rehte hain.
+- **Forward**, line by line: result tab judta hai jab inputs abhi maujood hain. Line ke baad har wo op result nikal jaata hai jise na koi baad ki line use karti hai, na kisi push ko chahiye.
+- **Turn:** aakhri sheet seekhti ho to uska slope judta hai, sheet jitna bada.
+- **Backward:** pushes aakhri line se pehli ki taraf chalte hain. Seekhne wale inputs ke slopes judte hain, agar pehle se na hon. Push ke baad op ka apna slope nikalta hai, aur har wo op result bhi jise ab kisi push ko nahi chahiye. Leaf slopes rehte hain.
 
-Ek sheet memory mein ek hi baar hai, chahe kitne bhi push ko chahiye ho. **`memory_bill(tape)` likho.** Har entry `(op, inputs, shape)` hai: pehle ki lines ke number ka tuple, aur shape, jo sirf `leaf` aur `data` ke liye diya hai (warna `None`). Teen cheezein return karo: un lines ki badhti list jinke op results mod par memory mein hain, pehla slope judne se pehle; un results mein kitne numbers hain; aur kisi ek pal mein memory mein sabse zyada kitne numbers the.
+Sheet memory mein ek hi baar hoti hai, chahe kitne bhi pushes ko chahiye. **`memory_bill(tape)` likho.** Har entry `(op, inputs, shape)` hai: pehle wali line numbers ka tuple, aur shape, sirf `leaf` aur `data` ke liye (warna `None`). Teen cheezein return karo: un lines ki badhti list jinke op results turn ke waqt, pehla slope judne se pehle, memory mein hain; un results mein kitne numbers hain; aur ek waqt mein memory mein sabse zyada kitne numbers the.

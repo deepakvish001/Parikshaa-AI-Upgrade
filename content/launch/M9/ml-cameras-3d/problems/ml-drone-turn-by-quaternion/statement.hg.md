@@ -1,16 +1,16 @@
-Ek drone apna har mod chaar numbers $(w, x, y, z)$ mein likhta hai, jise **quaternion** kehte hain. Uska camera drone par ek fixed tirchhepan se laga hai, aur ye tirchhapan 3 × 3 rotation matrix `mount` mein diya hai.
+Camera mount rotation aur phir turns ki list, jo **quaternions** $(w, x, y, z)$ mein di hai, points par lagao.
 
-Pehle quaternion ko uski length $\sqrt{w^2 + x^2 + y^2 + z^2}$ se divide karo. Phir $v = (x, y, z)$ ke saath wo point $p$ ko aise ghumata hai
+Pehle har quaternion ko uski length $\sqrt{w^2 + x^2 + y^2 + z^2}$ se divide karo. Phir $v = (x, y, z)$ lekar wo point $p$ ko banata hai
 
 $$p' = p + 2w\,(v \times p) + 2\,v \times (v \times p)$$
 
-yahan $\times$ cross product hai. Chaar numbers $-w, -x, -y, -z$ bhi wahi mod dete hain.
+($\times$ cross product hai). $-w, -x, -y, -z$ wahi turn dete hain.
 
-Camera ka dekha point $p$ pehle mount se ghoomta hai ($M p$, $p$ column hai), phir row 0 ke mod se, phir row 1 se, aur aise hi aage. Har mod zameen ke fixed axes ke hisaab se hai.
+Point $p$ pehle 3 × 3 rotation `mount` se ghoomta hai ($M p$, $p$ column), phir row 0 wale turn se, phir row 1, aur aage. Har turn ground ke fixed axes ke baare mein hai.
 
-**`drone_after_turns(quats, mount, points)` likho.** `quats` ki shape `(k, 4)` hai, har row `w, x, y, z` hai aur uski length hamesha 1 **nahi** hoti; `k` 0 bhi ho sakta hai. `mount` ki shape `(3, 3)` hai aur `points` ki `(n, 3)`. Do arrays return karo:
+**`drone_after_turns(quats, mount, points)` likho.** `quats` `(k, 4)` hai, har row `w, x, y, z`, hamesha length 1 ki **nahi**; `k` 0 ho sakta hai. `mount` `(3, 3)`, `points` `(n, 3)`. Return karo:
 
-- ghoome hue points, shape `(n, 3)`;
-- length 1 wala wo ek quaternion `(w, x, y, z)` jo mount aur saare mod ek saath kar de. Aise do hote hain; wo return karo jiska **pehla number jiska size** `0.000001` **se zyada hai**, positive ho.
+- ghume hue points, `(n, 3)`;
+- length 1 wala wo ek quaternion `(w, x, y, z)` jo mount aur saare turns ek saath karta hai. Aise do mein se wo do jiska `0.000001` se bade size wala **pehla number** positive ho.
 
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Inputs ko mat badalna.

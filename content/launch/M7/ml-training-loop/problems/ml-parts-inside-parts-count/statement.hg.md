@@ -1,14 +1,16 @@
-Bada model parts se bana hota hai, aur ek part ke andar aur parts ho sakte hain. Starter do chhoti classes deta hai:
+Nested model ka har weight ek baar list karo, train hone wali values gino, aur saved file ke names list karo.
 
-- `Sheet` model ke andar ka ek array hai. Yahan uske paas sirf `shape` hai, ek tuple. Shape `()` matlab ek akela number.
-- `Part` ke paas `frozen` (`True` ya `False`) hai aur teen dicts, naam se cheez tak, usi order mein jisme wo jodi gayi: `weights` (naam se `Sheet`: wo numbers jo training badalti hai), `notes` (naam se `Sheet`: wo numbers jo part sirf yaad rakhta hai, jaise running mean) aur `inner` (naam se `Part`).
+Starter do classes deta hai:
 
-Ek part mein walk aise chalti hai: pehle uske apne weights, phir apne notes, phir ek-ek karke har inner part, uske andar ki har cheez ke saath. Kisi cheez ka poora naam raaste ke naamon ko dots se jodta hai, jaise `encoder.first.bias`. Root ka apna koi naam nahi hai.
+- `Sheet` ek array hai; yahan usme sirf `shape` tuple hai. Shape `()` ek akela number hai.
+- `Part` mein `frozen` (`True` ya `False`) aur teen dicts hain, jodne ke order mein: `weights` (name se `Sheet`, training badalti hai), `notes` (name se `Sheet`, sirf yaad rakhe jaate hain, jaise running mean) aur `inner` (name se `Part`).
 
-**Wahi object** kai jagah latak sakta hai: ek `Sheet` do naamon se, ya ek `Part` do parts ke andar. Tab wo numbers ka ek hi set hai, do nahi. Ek jaisi shape wali do alag sheets phir bhi do sheets hain.
+**Walk ka order:** part ke apne weights, phir uske apne notes, phir har inner part baari se, uske andar ki har cheez ke saath. Full name raaste ke names ko dots se jodta hai, jaise `encoder.first.bias`. Root ka koi name nahi.
+
+**Ek hi object** kai jagah latak sakta hai (ek `Sheet` do names se, ya ek `Part` do parts ke andar). Tab wo numbers ka ek hi set hai. Same shape ki do alag sheets phir bhi do hain.
 
 **`take_stock(root)` likho.** Ye teen cheezein return karta hai:
 
-1. pairs `(name, count)` ki list: har **weight sheet ek baar**, us pehle poore naam se jo walk mein milta hai, saath mein uski values ki ginti, walk ke order mein;
-2. kitni values **learning** hain. Frozen part apne andar ka har weight freeze karta hai, kitni bhi gehraai par. Jo sheet kai jagah latki hai, wo frozen hai agar uski kam se kam ek jagah frozen hai;
-3. saved file ke poore naamon ki list: har weight aur har note ka **har** poora naam, walk ke order mein. Shared sheet apne har naam se aati hai.
+1. `(name, count)` pairs ki list: har **weight sheet ek baar**, walk mein milne wale pehle full name se, uski values ki ginti ke saath, walk order mein;
+2. kitni values **seekh rahi** hain. Frozen part apne andar ka har weight freeze karta hai, kisi bhi depth par. Kai jagah wali sheet frozen hai agar kam se kam ek jagah frozen ho;
+3. saved file ke full names ki list: har weight aur note ka **har** full name, walk order mein. Shared sheet apne har name se aati hai.

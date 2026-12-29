@@ -1,19 +1,19 @@
-Ek drone ka khet ka 3-D model deewaron se nahi bana. Wo rangeen dhund ke naram gole hain, beech mein ghane aur bahar patle. Tumhe us photo ke pixels rangne hain jo ek camera is dhund ki leta.
+Rangeen dhund ke narm golon (3D Gaussian blobs) ko dekhne wale camera ke pixels render karo.
 
-**Camera** `centre` ($C$) par khada hai, aur rotation matrix `R` ki rows uski right, down aur forward directions hain. `lens` mein `fx, fy, cx, cy` hain. Jis jagah ke camera coordinates $(X, Y, Z) = R(P - C)$ hain wo $u = f_x X / Z + c_x$, $v = f_y Y / Z + c_y$ par dikhti hai. Yahan $Z$ **depth** hai: jagah kitna saamne hai, na ki us tak ki ray kitni lambi hai.
+**Camera.** Wo `centre` ($C$) par khada hai; rotation matrix `R` ki rows uski right, down aur forward directions hain. `lens` mein `fx, fy, cx, cy` hain. Camera coordinates $(X, Y, Z) = R(P - C)$ wali jagah $u = f_x X / Z + c_x$, $v = f_y Y / Z + c_y$ par dikhti hai. $Z$ **depth** hai (kitna aage), ray ki length nahi.
 
-**Dhund.** Gole $j$ ka beech $m_j$, radius $r_j$, strength $a_j$ aur ek rang (red, green, blue) hai. Jagah $P$ par wo itni density jodta hai:
+**Dhund.** Ball $j$ ka middle $m_j$, radius $r_j$, strength $a_j$ aur colour hai. Wo density jodti hai
 
 $$\sigma_j(P) = a_j \exp\left(-\frac{\|P - m_j\|^2}{2 r_j^2}\right)$$
 
-$P$ par density $\sigma$ saare golon ka sum hai. $P$ par rang golon ke rangon ka mean hai, har ek ka weight uska $\sigma_j(P)$.
+$P$ par density $\sigma$ saari balls ka sum hai. $P$ par colour ball colours ka $\sigma_j(P)$ se weighted mean hai.
 
-**Ray.** `near` se `far` tak ki depth ko barabar motai ke `slabs` slabs mein kaato. Har slab mein density aur rang us jagah lo jahan pixel ki ray slab ki **beech wali depth** ko paar karti hai, aur unhe poore slab ke liye maano. Agar ray slab ke andar $\ell$ lambai chalti hai, to slab apne tak pahunchi light ka $\alpha = 1 - e^{-\sigma \ell}$ hissa rok leta hai aur baaki aage jaane deta hai. Tirchhi ray slab mein uski motai se zyada lambi chalti hai.
+**Ray.** `near` se `far` tak depths ko `slabs` barabar slabs mein kaato. Har slab ke liye wahan ki density aur colour lo jahan ray uski **middle depth** kaat-ti hai. Ray slab ke andar $\ell$ length chale (tirchhi ray mein motai se zyada) to slab pahunchi roshni ka $\alpha = 1 - e^{-\sigma \ell}$ hissa rokti hai.
 
-Slab ka **weight** $w$ pixel ki light ka wo hissa hai jo wahan rukta hai: uska $\alpha$ guna wo hissa jo camera ke zyada paas wale saare slabs paar kar aaya. Har pixel ke liye batao:
+Slab ka **weight** $w$ uska $\alpha$ guna wo hissa hai jo saari paas wali slabs paar kar gaya. Har pixel ke liye:
 
-- rang: $w$ guna slab ke rang ka sum, aur saath mein `background` guna wo light jo har slab paar kar gayi;
+- colour: $w$ guna slab colour ka sum, plus `background` guna wo roshni jo har slab paar gayi;
 - opacity: weights ka sum;
-- mean depth: slabs ki beech wali depths ka mean jisme weight $w$ hai, ya `far` agar opacity 0.001 se kam hai.
+- mean depth: middle depths ka $w$ se weighted mean, ya opacity 0.001 se kam ho to `far`.
 
-**`paint_pixels(lens, R, centre, pixels, near, far, slabs, balls, background)` likho.** `pixels` ki shape `(n, 2)` hai; `balls` ki shape `(b, 8)`, har row $m_x, m_y, m_z, r, a$, red, green, blue. Rang shape `(n, 3)`, opacities shape `(n,)` aur mean depths shape `(n,)` return karo. Inputs ko mat badalna.
+**`paint_pixels(lens, R, centre, pixels, near, far, slabs, balls, background)` likho.** `pixels` `(n, 2)` hai; `balls` `(b, 8)`, rows $m_x, m_y, m_z, r, a$, red, green, blue. Colours `(n, 3)`, opacities `(n,)`, mean depths `(n,)` return karo. Inputs ko mat badalna.

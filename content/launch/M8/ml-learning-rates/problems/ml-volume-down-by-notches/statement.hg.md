@@ -1,17 +1,17 @@
-Learning rate training ke ek step ka size hai. Ek volume knob socho: shaam ki shuruaat mein tez, baad mein dheema. Usi `base` se use kam karne ke do tareeke hain.
+Maange gaye steps par do learning rate decay schedules nikaalo.
 
-**Notch se.** List `marks` mein step numbers hain. Har mark se aage, us mark ka apna step bhi shaamil, rate `factor` se multiply hota hai:
+**Step decay.** `marks` mein step numbers hain. Har mark se aage, wo step samet, rate `factor` se multiply hota hai:
 
 $$\text{notched}(s) = \text{base} \cdot \text{factor}^{\,c(s)}$$
 
-Yahan $c(s)$ un marks ki ginti hai jo $s$ ke barabar ya usse chhote hain. Marks kisi bhi kram mein aate hain. Do baar likha mark do baar gina jaata hai.
+$c(s)$ un marks ki ginti hai jo zyada se zyada $s$ hain. Marks kisi bhi order mein aate hain; do baar likha mark do baar gina jaata hai.
 
-**Smooth.** Rate har step par thoda ghatta hai, aise ki har `span` steps mein wo `keep` se multiply ho jaaye:
+**Exponential decay.** Rate har step thoda ghatta hai, taaki har `span` steps use `keep` se multiply karein:
 
 $$\text{smooth}(s) = \text{base} \cdot \text{keep}^{\,s / \text{span}}$$
 
-Power $s / \text{span}$ ek aam fraction hai, use round nahi karte.
+$s / \text{span}$ aam fraction hai, round nahi hota.
 
-**`turned_down(base, marks, factor, keep, span, steps)` likho.** `marks` aur `steps` 1-D integer arrays hain, baaki numbers hain. `steps` jitne lambe do float arrays return karo: har pooche gaye step par notched rate aur smooth rate, usi kram mein jisme pucha gaya. Inputs ko mat badalna.
+**`turned_down(base, marks, factor, keep, span, steps)` likho.** `marks` aur `steps` 1-D integer arrays hain, baaki numbers. `steps` jitne lambe do float arrays return karo: har maange step par step-decay rate aur smooth rate, usi order mein. Inputs ko mat badalna.
 
-Step numbers `1000000000` tak jaate hain, isliye ek ek step chal kar mat jaana. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Step numbers `1000000000` tak jaate hain, to steps par ek ek karke mat chalo.

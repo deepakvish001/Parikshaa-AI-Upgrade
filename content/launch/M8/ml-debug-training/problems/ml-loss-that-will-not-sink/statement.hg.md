@@ -1,19 +1,21 @@
-Ek lab answer sheets par haath se likhe marks padhti hai. Har photo numbers ki ek row $x$ hai aur $C$ kinds mein se ek ki hai, jo 0 se number hoti hain. Model mein ek weight matrix $W$ hai, shape `(d, C)`, aur photo ke scores (logits) $z = xW$ hain.
+Us softmax classifier mein **bug dhoondho** jiska loss kabhi 0 ke paas nahi aata.
 
-`train(X, y, W, lr, steps)` ko ye **karna chahiye**. `X` ka shape `(n, d)` hai, `y` mein `n` sahi kinds hain, aur $lr$ learning rate hai. `steps` steps mein se har ek mein, saari $n$ photos ke saath:
+Har photo ek row $x$ hai aur $C$ classes mein se ek ki hai, 0 se. Model mein ek weight matrix $W$ `(d, C)` hai, aur logits $z = xW$ hain.
 
-- Scores ko chances mein badlo, jahan $k$ kinds par chalta hai, aur abhi ke $W$ par mean cross entropy lo (natural log, $y_i$ photo $i$ ki sahi kind hai):
+**`train(X, y, W, lr, steps)` ko** aise kaam karna chahiye. `X` ka shape `(n, d)` hai, `y` mein `n` sahi classes, $lr$ learning rate. `steps` steps mein se har ek mein, saari $n$ photos par:
+
+- Logits ko chances banao aur abhi ke $W$ par mean cross entropy lo (natural log):
 
 $$p_{ik} = \frac{\exp(z_{ik})}{\sum_{j} \exp(z_{ij})} \qquad L = -\frac{1}{n} \sum_{i=1}^{n} \log p_{i, y_i}$$
 
-- $L$ ko likho, phir $W$ ko isi $L$ ke exact gradient ke ulta khiskao:
+- $L$ note karo, phir $W$ ko is $L$ ke exact gradient ke ulta hilao:
 
 $$W \leftarrow W - lr \cdot \nabla_W L$$
 
-Aakhri `W` aur likhe hue losses ki list return karo. Scores mein hazaaron ka farq ho sakta hai, aur tab bhi har loss finite hona chahiye. Inputs ko mat badalna.
+Final `W` aur note kiye losses return karo. Logits mein hazaaron ka farak ho sakta hai, aur har loss phir bhi finite hona chahiye. Inputs ko mat badalna.
 
-Program ke do functions sahi hain aur waise hi rahenge. `softmax(Z)` scores ki har row ko chances mein badalta hai. `cross_entropy(Z, y)` scores ki matrix leta hai aur mean cross entropy aur unhi scores ke hisaab se uska gradient return karta hai.
+Do functions sahi hain aur waise hi rehte hain. `softmax(Z)` logits ki har row ko chances banata hai. `cross_entropy(Z, y)` logits ki matrix leta hai aur mean cross entropy aur un logits ke hisaab se uska gradient deta hai.
 
-**Logon ko kya dikhta hai.** Training stable hai aur loss girta hai, par 0 ke paas kabhi nahi pahunchta. 10 kinds ke saath wo 1.46 ke zara upar atak jaata hai, chahe har photo poore bharose ke saath sahi padhi jaaye. Jo model shuru mein pakka aur galat ho, wo lagbhag kuch nahi seekhta.
+**Log kya dekhte hain.** Training stable hai aur loss girta hai, lekin 10 classes ke saath 1.46 ke thoda upar atak jaata hai, chahe har photo full confidence se sahi padhi jaaye. Jo model pakka aur galat shuru hota hai wo mushkil se seekhta hai.
 
-Program chalta hai. **Galti dhoondo aur `train` ko theek karo.**
+**Dhoondho kya galat hai aur `train` theek karo.**
