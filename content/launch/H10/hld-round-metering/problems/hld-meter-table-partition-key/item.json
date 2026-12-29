@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-meter-table-partition-key",
+  "version": 1,
+  "title": "One key for the bill and the map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-round-metering",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "data-modeling"
+    ],
+    "patterns": [
+      "partition-key",
+      "access-patterns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Round 2: electricity meters that report",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-metering-brief",
+    "title": "12 million electricity meters",
+    "text": "A state's electricity board has **12 million smart meters**, 200 on each street transformer, in 40 districts of equal size.\n\n- **Reading.** For each 15 minutes a meter notes one reading: meter id, time, units used. It takes 100 bytes.\n- **Sending.** Only the meter can open a connection; nothing outside can call it. It sends a reading again until an ack comes, then deletes it. Without an ack it keeps the reading for 40 days. About 1 in 200 acks is lost on the way.\n- **Bill.** A bill is for a calendar month. The first 200 units of the month cost Rs 4 each, the rest Rs 7 each. A missing reading counts as 0 units. All bills go out on the 3rd of the next month. A sent bill is never changed; a correction is a line on the next bill. The billing database is closed from 1 to 2 every night.\n- **Outage map.** It shows how many meters of each transformer reported for the latest quarter hour. It runs day and night and may be at most 30 minutes behind. Past maps are not kept."
+  },
+  "stem": "All readings go into one table. Rows with the same partition key form one partition, sorted by reading time, and a partition must stay under 1 GB. To read any row, a job must open its partition; each partition counts once in a job. There are two jobs: making all bills of a month, in any order and any groups, and one round of the outage map for the whole state. Each job may open at most 100,000 partitions. Which partition key do you choose?",
+  "options": [
+    "Transformer id and quarter hour",
+    "Meter id and month",
+    "District id and month",
+    "Transformer id and month"
+  ],
+  "correct": 3,
+  "explanation": "Count two things for each key: partitions opened, and bytes in one partition. A meter gives 4 × 24 = 96 readings a day, so 2,880 in 30 days, or 288 KB. There are 12,000,000 / 200 = 60,000 transformers.\n\n| Key | Bills open | Map round opens | One partition |\n|---|---|---|---|\n| meter, month | 12,000,000 | 12,000,000 | 288 KB |\n| transformer, quarter hour | 172,800,000 | 60,000 | 20 KB |\n| transformer, month | 60,000 | 60,000 | 57.6 MB |\n| district, month | 40 | 40 | 86.4 GB |\n\nOnly transformer with month keeps both jobs under 100,000 and the size under 1 GB. A map round reads just the end of each partition, because rows are sorted by time.\n\nThe meter is the natural key for a bill, but it groups too little. The district groups too much. The quarter hour suits the map and cuts the month into tiny pieces for the bills.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a map round opens 60,000, but the bills of a 30-day month open 60,000 × 2,880, about 173 million"
+    },
+    {
+      "option": 1,
+      "mistake": "every meter has its own partition, so each job opens 12 million of them"
+    },
+    {
+      "option": 2,
+      "mistake": "each job opens only 40, but 300,000 meters write about 86 GB into one partition in 30 days"
+    }
+  ],
+  "time_target_sec": 210,
+  "solver": "import json\nMETERS, ROW, DAYS = 12_000_000, 100, 30\nquarters = 96 * DAYS\nkeys = {\"Transformer id and month\": (200, quarters), \"Transformer id and quarter hour\": (200, 1),\n        \"Meter id and month\": (1, quarters), \"District id and month\": (METERS // 40, quarters)}\ngood = []\nfor name, (meters, slots) in keys.items():\n    groups = METERS // meters\n    bills, round_ = groups * (quarters // slots), groups\n    if max(bills, round_) <= 100_000 and meters * slots * ROW < 10**9:\n        good.append(name)\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How do you test a partition key?",
+    "back": "For each job count the partitions it opens, then work out the bytes in one partition; both must fit."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill aur map dono ke liye ek key",
+      "stem": "Saari readings ek table me jaati hain. Jin rows ki partition key same hai, wo ek hi partition me rehti hain, reading time ke order me, aur partition 1 GB se kam rehna chahiye. Koi bhi row padhne ke liye job ko uska partition open karna padta hai; ek job me har partition ek baar gina jaata hai. Do jobs hain: ek month ke saare bills banana (kisi bhi order me, aur kitne bhi meters ke bills ek saath), aur poore rajya ke outage map ka ek round. Har job zyada se zyada 100,000 partitions open kar sakta hai. Kaunsi partition key chunoge?",
+      "passage": {
+        "id": "hld-metering-brief",
+        "title": "12 million bijli ke meters",
+        "text": "Ek rajya ke bijli board ke paas **12 million smart meters** hain, gali ke har transformer par 200, aur barabar size ke 40 districts me.\n\n- **Reading.** Har 15 minute (ek quarter hour) ke liye meter ek reading likhta hai: meter id, time, kitne units lage. Ye 100 bytes leti hai.\n- **Bhejna.** Connection sirf meter khol sakta hai; bahar se koi use call nahi kar sakta. Ack aane tak wo reading dobara bhejta hai, phir use delete kar deta hai. Ack na aaye to reading 40 din tak rakhta hai. 200 me se lagbhag 1 ack raaste me kho jaata hai.\n- **Bill.** Bill ek calendar month ka hota hai. Month ke pehle 200 units Rs 4 ke, baaki Rs 7 ke. Jo reading nahi aayi wo 0 units gini jaati hai. Saare bills agle month ki 3 tareekh ko jaate hain. Bheja hua bill kabhi nahi badalta; galti ka sudhaar agle bill me ek alag line ban kar aata hai. Billing database har raat 1 se 2 baje tak band rehta hai.\n- **Outage map.** Ye dikhata hai ki har transformer ke kitne meters ne sabse naye quarter hour ki reading bhej di hai. Ye din raat chalta hai aur zyada se zyada 30 minute peeche ho sakta hai. Purane maps nahi rakhe jaate."
+      },
+      "options": [
+        "Transformer id aur quarter hour",
+        "Meter id aur month",
+        "District id aur month",
+        "Transformer id aur month"
+      ],
+      "explanation": "Har key ke liye do cheezein gino: kitne partitions open hue, aur ek partition me kitne bytes. Ek meter din me 4 × 24 = 96 readings deta hai, yaani 30 din me 2,880, matlab 288 KB. Transformers 12,000,000 / 200 = 60,000 hain.\n\n| Key | Bills ke liye open | Map ke round me open | Ek partition |\n|---|---|---|---|\n| meter, month | 12,000,000 | 12,000,000 | 288 KB |\n| transformer, quarter hour | 172,800,000 | 60,000 | 20 KB |\n| transformer, month | 60,000 | 60,000 | 57.6 MB |\n| district, month | 40 | 40 | 86.4 GB |\n\nSirf transformer ke saath month dono jobs ko 100,000 ke andar aur size ko 1 GB se kam rakhta hai. Map ka round har partition ka sirf aakhri hissa padhta hai, kyunki rows time ke order me hain.\n\nBill ke liye meter sabse seedhi key lagti hai, par usse ek partition me bahut kam rows aati hain. District se bahut zyada aati hain. Quarter hour map ke liye theek hai, par bills ke liye month ke chhote chhote tukde kar deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "map ka round 60,000 open karta hai, par 30 din ke month ke bills 60,000 × 2,880, yaani lagbhag 173 million"
+        },
+        {
+          "option": 1,
+          "mistake": "har meter ka apna partition hai, isliye har job 12 million partitions open karta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "har job sirf 40 open karta hai, par 300,000 meters 30 din me ek partition me lagbhag 86 GB likhte hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Partition key ko kaise jaanchein?",
+        "back": "Har job kitne partitions open karega wo gino, phir ek partition ke bytes nikaalo; dono limit ke andar hone chahiye."
+      }
+    }
+  }
+}
