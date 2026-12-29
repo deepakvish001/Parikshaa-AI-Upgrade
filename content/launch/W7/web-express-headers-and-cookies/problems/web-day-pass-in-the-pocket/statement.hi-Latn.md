@@ -14,4 +14,4 @@
 
 **Secrets.** `process.env.COOKIE_SECRETS` me ek ya zyada secrets hain, beech me comma, sabse naya pehle. Sign pehle wale se karo. **Kisi bhi** secret se signed cookie sahi hai; agar wo pehla nahi tha, to jawab cookie ko dobara bhejta hai, pehle wale se sign karke.
 
-Passes memory me reh sakte hain. Error ki body `{"error": "..."}` hai. Apni cookie ke saath khel karne ke liye `cookie-desk.js` hai. Aap `express`, `cookie-parser` aur Node ke apne modules use kar sakte hain.
+Passes memory me reh sakte hain. Error ki body `{"error": "..."}` hai. Apni cookie ke saath khel karne ke liye `cookie-desk.js` hai. Tum `express`, `cookie-parser` aur Node ke apne modules use kar sakte ho.

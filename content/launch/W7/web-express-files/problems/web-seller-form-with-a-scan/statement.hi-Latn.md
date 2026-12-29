@@ -26,4 +26,4 @@ Warna `201` aur jo `add` wapas deta hai:
 - `file` disk par naam hai, tum banate ho, har scan ka naya. Caller ka file naam sirf `label` hai.
 - **Sab ya kuch nahi:** inkaar ya error ke jawab ke waqt is form ki koi file folder me na ho, baad me bhi na aaye.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur jo Node me pehle se hai, wo import kar sakte ho.
+Server `process.env.PORT` par sunta hai. Tum `express` aur jo Node me pehle se hai, wo import kar sakte ho.

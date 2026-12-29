@@ -13,8 +13,8 @@
 {"number": 14, "title": "Gitanjali", "author": "Rabindranath Tagore"}
 ```
 
-- File ka ek route aapke liye naya hai: `app.get("/books/:number", ...)`. `:number` us jagah **kisi bhi ek word** ke liye hai, aur `req.params.number` wahi word hai, text me.
+- File ka ek route tumhare liye naya hai: `app.get("/books/:number", ...)`. `:number` us jagah **kisi bhi ek word** ke liye hai, aur `req.params.number` wahi word hai, text me.
 - Jo number kisi book ka nahi, jaise `/books/99`, use `404` aur `{"error": "No such book"}` milta hai. Wahan koi aur word ho, jaise `/books/tomorrow`, to bhi yahi.
-- `books` aur `todaysNumber` `books.js` se aate hain, jise aap badal nahi sakte. Librarian use badalti hai: doosri books, har subah doosra number. Aaj ka number register me hamesha hota hai.
+- `books` aur `todaysNumber` `books.js` se aate hain, jise tum badal nahi sakte. Librarian use badalti hai: doosri books, har subah doosra number. Aaj ka number register me hamesha hota hai.
 
 Server `express` use karta hai aur `process.env.PORT` par sunta hai.

@@ -7,7 +7,7 @@
 | `GET /payments` | payments ki list, ledger ke kram me: `id`, `prizeId`, `amountPaise`, `paidAt` |
 
 - **Sahi jawab:** `200` aur `{"data": …}`, `data` ke saath aur kuch nahi. Khaali list `[]` hai.
-- **Aisa prize nahi, ya koi bhi doosra address:** `404` aur `{"error": {"code": "not_found", "message": "..."}}`. Message aapke apne words me.
+- **Aisa prize nahi, ya koi bhi doosra address:** `404` aur `{"error": {"code": "not_found", "message": "..."}}`. Message tumhare apne words me.
 - **Paisa** poore paise me, ek number, bilkul sahi. Ledger me rupaye hain, zyada se zyada do decimal ke saath: `1250.5`, ya text jaise `"750"`, `"1,250.50"`, `"1,00,000"`.
 - **Time** ledger me India ka hai, server ki ghadi India ki nahi. `"2026-11-14 09:30"` ko `"2026-11-14T09:30:00+05:30"` bhejo. `PaidOn` khaali hai to paisa abhi diya nahi gaya: `paidAt` `null` hai.
 

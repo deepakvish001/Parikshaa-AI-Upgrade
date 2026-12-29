@@ -11,7 +11,7 @@
 - `PUT` **poora** stall bhejta hai, `owner` aur `food` hamesha. `phone` na aaye to `null`, `tables` na aaye to `0`, pehle wahan kuch bhi raha ho.
 - Address wali plate hi maani jaati hai, body wali `plate` kabhi nahi.
 - Wahi `PUT` dobara aaye to aur kuch nahi badalta. `GET` kabhi kuch nahi badalta.
-- Jo plate nahi hai (ya ab nahi rahi), uska `GET` ya `DELETE`: `404` aur `{"error": "..."}`, words aapke apne.
+- Jo plate nahi hai (ya ab nahi rahi), uska `GET` ya `DELETE`: `404` aur `{"error": "..."}`, words tumhare apne.
 - `POST /stalls` aur `GET /stalls/:plate/remove` band: `404`.
 
 **Example.** `PUT /stalls/T-31`, body `{"owner": "Nasreen Bano", "food": "poha", "tables": 3}`: jawab `201` aur

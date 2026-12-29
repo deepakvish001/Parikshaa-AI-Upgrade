@@ -11,10 +11,10 @@
 - Aisa event hai hi nahi: `:id` wale har address par `404`, padhne me bhi aur jodne me bhi.
 - Event hai par abhi kisi ne naam nahi diya: uske athletes `200` aur `[]`.
 - Bib kisi ke paas nahi, ya **doosre** event ka hai: `404`.
-- Ye `404` jawab `{"error": "..."}` hain, words aapke apne.
+- Ye `404` jawab `{"error": "..."}` hain, words tumhare apne.
 - Paanchon purane address band: `404`.
 
-Aapko bheji gayi body hamesha sahi hoti hai. Cheezein aur lists waisi hi jaati hain jaisi register deta hai.
+Tumhe bheji gayi body hamesha sahi hoti hai. Cheezein aur lists waisi hi jaati hain jaisi register deta hai.
 
 **Example.** `POST /events/shot-put-boys/athletes`, body `{"name": "Irfan Nadaf", "school": "Town School, Navalgund"}`: jawab `201`, header `Location: /events/shot-put-boys/athletes/57`, aur
 

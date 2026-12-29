@@ -4,7 +4,7 @@
 { "member": 14, "centre": "Kagal", "day": "2026-12-01", "session": "morning", "litres": 6.5, "fat": 4 }
 ```
 
-Har pour me ye saari fields hoti hain. Ise collection aur ek din milta hai, aur ye ek object deta hai, list nahi. `server.js` wahi object bhej deta hai; us file ko aap badal nahi sakte.
+Har pour me ye saari fields hoti hain. Ise collection aur ek din milta hai, aur ye ek object deta hai, list nahi. `server.js` wahi object bhej deta hai; us file ko tum badal nahi sakte.
 
 **`GET /reports/day?day=2026-12-01`** ka jawab `200` aur ye object hai:
 

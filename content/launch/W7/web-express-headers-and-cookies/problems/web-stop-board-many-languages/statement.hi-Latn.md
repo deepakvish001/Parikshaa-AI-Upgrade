@@ -9,7 +9,7 @@
 
 - Screen browser ki tarah `Accept-Language` bhejti hai: `hi-IN, en;q=0.5`. Hamari teen languages me se wo bhejo jo use sabse zyada chahiye. `hi-IN` ke liye `hi` chalega.
 - Ye header aaya hi nahi, ya teeno me se koi nahi chahiye: `en` bhejo.
-- Header `Content-Language` batata hai ki aapne kya bheja: `en`, `hi` ya `mr`.
+- Header `Content-Language` batata hai ki tumne kya bheja: `en`, `hi` ya `mr`.
 
 **Example.** `GET /stops/1042`, saath me `X-Screen: 7` aur `Accept-Language: en`. Jawab: `200`, `X-Served-To: 7`, `Content-Language: en` aur
 
@@ -17,6 +17,6 @@
 {"stop": "1042", "name": "Swargate", "notice": "Buses to Katraj leave from gate 2"}
 ```
 
-Jo stop hamare paas nahi hai use `404` milta hai. `400` aur `404` ki body `{"error": "..."}` hai, words aapke apne.
+Jo stop hamare paas nahi hai use `404` milta hai. `400` aur `404` ki body `{"error": "..."}` hai, words tumhare apne.
 
-Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

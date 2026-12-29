@@ -1,6 +1,6 @@
 **`server.js` poora karo** taaki library ke teeno address data ko hi **JSON** me dein, kyunki unhe ek program padhta hai.
 
-Data `data.js` me hai, jise aap badal nahi sakte. Usme array `shelf`, object `timings` aur array `newBooks` hain. Librarian ye file badalta rehta hai, isliye jo usme hai wahi bhejo, books dobara type mat karo.
+Data `data.js` me hai, jise tum badal nahi sakte. Usme array `shelf`, object `timings` aur array `newBooks` hain. Librarian ye file badalta rehta hai, isliye jo usme hai wahi bhejo, books dobara type mat karo.
 
 | Request | Jawab, status `200` |
 |---|---|

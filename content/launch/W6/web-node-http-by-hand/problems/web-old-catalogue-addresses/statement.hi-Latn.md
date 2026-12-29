@@ -16,4 +16,4 @@ Aise status aur `Location` header wala jawab **redirect** kehlata hai: browser h
 - Baaki har address `newCatalogue(req, res)` ke paas jaata hai. Wo poora jawab deta hai aur use khatam karta hai, page na ho to `404`.
 - Har request ko **ek** jawab milta hai, aur uske baad server chalta rehta hai.
 
-Naam `moved.js` me hain aur naye pages `catalogue.js` me; inhe aap badal nahi sakte. Server `process.env.PORT` par sunta hai.
+Naam `moved.js` me hain aur naye pages `catalogue.js` me; inhe tum badal nahi sakte. Server `process.env.PORT` par sunta hai.

@@ -21,4 +21,4 @@ Cache-Control: private, max-age=60
 {"holder": "Asha Patil", "balance": 340}
 ```
 
-Files `public` me hain, data `data.js` me. Server `process.env.PORT` par sunta hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+Files `public` me hain, data `data.js` me. Server `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

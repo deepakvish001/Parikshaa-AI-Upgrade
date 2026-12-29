@@ -5,11 +5,11 @@
 | `GET` | `/books?q=…&page=…&limit=…&fields=…` | nahi | `200` | `{items, page, limit, total, pages}` |
 | wahi, field jo allowed nahi | | nahi | `400` | `{error, allowed}` |
 
-**`fields`** naamon ki list hai, beech me comma. Tab har item me yahi fields hote hain, aur koi nahi. Na bheja ho to `id`, `title`, `author` aur `price`: buyer bas itna hi dekh sakta hai. Koi bhi aur naam `400` hai: `sellerPhone`, khaali naam (`fields=`, `id,,title`), ya space wala. `error` aapka apna text hai; `allowed` me chaaron naam hain, kisi bhi kram me.
+**`fields`** naamon ki list hai, beech me comma. Tab har item me yahi fields hote hain, aur koi nahi. Na bheja ho to `id`, `title`, `author` aur `price`: buyer bas itna hi dekh sakta hai. Koi bhi aur naam `400` hai: `sellerPhone`, khaali naam (`fields=`, `id,,title`), ya space wala. `error` tumhara apna text hai; `allowed` me chaaron naam hain, kisi bhi kram me.
 
 **`Link` header** aage ka raasta deta hai. `prev` tab hota hai jab `page` 1 se bada ho, `next` jab `page` `pages` se kam ho, kisi bhi kram me. Dono na hon to `Link` header hota hi nahi.
 
-- Har address caller ka apna hai, bas `page` badla hua, apni purani jagah par. `page` na bheja gaya ho to wo aakhir me lagta hai. Jo naam aap nahi jaante, wo bhi rehte hain.
+- Har address caller ka apna hai, bas `page` badla hua, apni purani jagah par. `page` na bheja gaya ho to wo aakhir me lagta hai. Jo naam tum nahi jaante, wo bhi rehte hain.
 - Query waise likhi jaati hai jaise `URLSearchParams` likhta hai: comma `%2C`, space `+`.
 
 Har naam zyada se zyada ek baar aata hai; `page` aur `limit` hamesha sahi hain.

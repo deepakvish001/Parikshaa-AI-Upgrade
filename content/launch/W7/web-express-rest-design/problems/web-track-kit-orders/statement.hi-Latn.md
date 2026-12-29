@@ -15,7 +15,7 @@ Header `X-School` hamesha aata hai. `GET /orders`, yaani is school ke orders, ba
 - `400` se key kharch nahi hoti: theek kiya hua order usi key ke saath aa sakta hai.
 - Do school ittefaaq se ek hi key chun sakte hain. Har ek ko apna order milta hai.
 - Wahi order **ek hi pal me** do baar aa sakta hai. Tab bhi order ek hi hai, aur dono ko `201` milta hai.
-- Errors `{"error": "..."}` hain, words aapke apne.
+- Errors `{"error": "..."}` hain, words tumhare apne.
 - Memory kaafi hai.
 
 **Example.** `POST /orders`, `X-School: kaza`, `Idempotency-Key: kaza-shoes` aur `{"item": "running shoes", "quantity": 12}`: jawab hamesha

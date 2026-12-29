@@ -6,7 +6,7 @@
 
 Office ko mahina din-ba-din dekhna hai, aur saal mahina-dar-mahina. Din aur mahine hamesha wahi hain jo **India ki ghadi** dikhati hai (UTC se 5 ghante 30 minute aage, poore saal). Upar wala pour 1 December ka hai. Server ki apni ghadi UTC par chalti hai.
 
-Dono ek-ek pipeline dete hain. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte. `month` aur `year` text me aate hain aur hamesha sahi hote hain.
+Dono ek-ek pipeline dete hain. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte. `month` aur `year` text me aate hain aur hamesha sahi hote hain.
 
 **`GET /reports/days?month=2026-12`** ka jawab `200` aur us mahine ke har us din ka ek object hai jis din kam se kam ek pour hua:
 

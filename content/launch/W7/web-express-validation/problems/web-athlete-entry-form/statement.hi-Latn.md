@@ -9,7 +9,7 @@
 | `category` | Bilkul inme se ek: `run`, `jump`, `throw` |
 
 - **Sahi entry:** save karo aur `201` ke saath wahi entry lautao.
-- **Galat entry:** `400` aur `{"error": "..."}` do, text aapke apne words me, aur kuch save mat karo.
+- **Galat entry:** `400` aur `{"error": "..."}` do, text tumhare apne words me, aur kuch save mat karo.
 - `"12"` ek text hai, number nahi: ye galat age hai.
 - Jis request me **body hi nahi** hai, wo bhi galat entry hai.
 
@@ -23,4 +23,4 @@ Example: `POST /athletes` me ye bhejo
 
 to `201` aur yahi teen fields wapas milte hain. `"age": "12"` bhejne par `400` milta hai, aur `GET /athletes` ab bhi `[]` deta hai.
 
-Server `process.env.PORT` par sunta hai. Aap `zod` use kar sakte hain; starter me wo pehle se hai.
+Server `process.env.PORT` par sunta hai. Tum `zod` use kar sakte ho; starter me wo pehle se hai.

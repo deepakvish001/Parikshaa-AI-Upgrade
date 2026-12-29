@@ -6,7 +6,7 @@
 
 Kuch centres apne pours der se bhejte hain, isliye documents samay ke order me nahi rakhe hain.
 
-Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte.
 
 **`GET /reports/cards`** ka jawab `200` aur har us member ka ek card hai jiska koi pour ho, sabse chhota member number pehle:
 

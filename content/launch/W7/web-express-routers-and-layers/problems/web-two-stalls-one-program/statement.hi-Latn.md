@@ -21,4 +21,4 @@
 - Bikri par wahi din likha jaata hai jis din wo hui, aur `tell` ek baar call hota hai, `"Ravi Book Corner: Wings of Fire"` ke saath.
 - Kitne bhi stall ban sakte hain, server chalte waqt bhi.
 
-Jo bhi bheja jaata hai wo sahi hota hai. `server.js` (ye `process.env.PORT` par sunta hai) aur `box.json` diye hue hain aur read-only hain. Aap `express` import kar sakte hain.
+Jo bhi bheja jaata hai wo sahi hota hai. `server.js` (ye `process.env.PORT` par sunta hai) aur `box.json` diye hue hain aur read-only hain. Tum `express` import kar sakte ho.

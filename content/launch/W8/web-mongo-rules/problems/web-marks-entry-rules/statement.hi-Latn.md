@@ -18,7 +18,7 @@ Collection `marks` ki ek entry:
 Teen functions:
 
 - `makeRules(db)` har start par chalta hai aur collection ko ye rules deta hai. Collection pehle se hai, aur usme padi purani galat entries rehti hain.
-- `checkEntry(entry)` sirf page ke liye hai: jab `marks` `max` se upar ho to `{error, field: "marks"}`, shabd aapke apne, warna `null`.
+- `checkEntry(entry)` sirf page ke liye hai: jab `marks` `max` se upar ho to `{error, field: "marks"}`, shabd tumhare apne, warna `null`.
 - `statusFor(err)`: `422` jab database ne entry ko apne rules se mana kiya, baaki har error ke liye `500`.
 
 `server.js` taiyaar hai:

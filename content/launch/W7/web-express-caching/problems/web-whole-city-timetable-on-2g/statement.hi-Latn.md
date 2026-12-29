@@ -19,4 +19,4 @@ Phone ko kya milta hai ye dekhne ke liye `GET /seen?path=/timetable&accept=gzip`
 {"status": 200, "encoding": "gzip", "vary": "accept-encoding", "sameBody": true}
 ```
 
-aur kuch aur fields, jinme `bytesSent` bhi hai. Server `process.env.PORT` par sunta hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+aur kuch aur fields, jinme `bytesSent` bhi hai. Server `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

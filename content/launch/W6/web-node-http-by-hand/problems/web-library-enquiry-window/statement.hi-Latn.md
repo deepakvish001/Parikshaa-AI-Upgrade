@@ -9,9 +9,9 @@
 | `/books` ya `/card`, koi aur method | `405` aur header `Allow: GET` | `{"error": "..."}` |
 | koi bhi aur address, koi bhi method | `404` | `{"error": "..."}` |
 
-Har jawab JSON hai, content-type `application/json` ke saath. Error ke words aapke apne hain.
+Har jawab JSON hai, content-type `application/json` ke saath. Error ke words tumhare apne hain.
 
-**Node aapko kya deta hai**
+**Node tumhe kya deta hai**
 
 - `req.method` aur `req.url`. Address apni query ke saath aata hai: `/books?shelf=Science`.
 - `new URL(req.url, "http://localhost")` use hisson me baant deta hai: `pathname` hai `/books`, aur `searchParams.get("shelf")` uski value deta hai, ya `null` agar wo hai hi nahi.

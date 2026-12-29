@@ -11,8 +11,8 @@
 - Khaali text `""` ka matlab hai ki setting hai hi nahi.
 - Result me yahi chaar fields hain aur wo frozen hai: baad me koi use badal nahi sakta.
 - Kuch bhi galat ho to **ek** `Error` throw karo jisme `names` field ho: **saari** galat settings ke pehle column wale naam, kisi bhi kram me.
-- Sirf wahi object padho jo aapko diya gaya, `process.env` kabhi nahi.
+- Sirf wahi object padho jo tumhe diya gaya, `process.env` kabhi nahi.
 
 `{"STALL_NAME": "Kitab Ghar", "TABLES": "12", "HOME_DELIVERY": "false"}` ka result `{"stallName": "Kitab Ghar", "tables": 12, "discountPercent": 10, "homeDelivery": false}` hai.
 
-`server.js` diya hua aur read-only hai. Wo `process.env.PORT` par sunta hai, aaj ki settings `GET /settings` par dikhata hai, ya galat hon to `503` aur `names`; `POST /try` aapka function body par chalata hai. Aap `express` aur `zod` import kar sakte hain.
+`server.js` diya hua aur read-only hai. Wo `process.env.PORT` par sunta hai, aaj ki settings `GET /settings` par dikhata hai, ya galat hon to `503` aur `names`; `POST /try` tumhara function body par chalata hai. Tum `express` aur `zod` import kar sakte ho.

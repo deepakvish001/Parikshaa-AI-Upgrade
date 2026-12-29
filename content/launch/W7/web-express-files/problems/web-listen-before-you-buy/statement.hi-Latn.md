@@ -20,4 +20,4 @@ Kya chahiye, ye header `Range` batata hai. 250 bytes ki recording ke liye:
 - Tape se **sirf wahi bytes padho jo bhejte ho**; `GET /tape-counter` unhe ginta hai.
 - Anjaan `id` par `404` aur `{"error": "No such recording"}`.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur jo Node me pehle se hai, wo import kar sakte ho.
+Server `process.env.PORT` par sunta hai. Tum `express` aur jo Node me pehle se hai, wo import kar sakte ho.

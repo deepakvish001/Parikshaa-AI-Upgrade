@@ -4,7 +4,7 @@
 { "member": 14, "centre": "Kagal", "day": "2026-12-01", "session": "morning", "litres": 6.5 }
 ```
 
-Ye ek pipeline deta hai: stages ki list. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte. Pehla stage pehle se hai: wo us din ke pours rakhta hai.
+Ye ek pipeline deta hai: stages ki list. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte. Pehla stage pehle se hai: wo us din ke pours rakhta hai.
 
 **`GET /reports/centres?day=2026-12-01`** ka jawab `200` aur ek list hai, jisme us din pour wale har centre ka ek document ho:
 

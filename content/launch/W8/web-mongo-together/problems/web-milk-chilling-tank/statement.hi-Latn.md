@@ -6,7 +6,7 @@
 
 Kai counter aksar ek hi pal me pour karte hain; tank me jagah se zyada ya daale gaye se kam litres dikhe hain.
 
-`server.js` use bulata hai aur jawab banata hai; `db.js` database kholta hai, jahan har call 20 ms leti hai. In dono ko aap badal nahi sakte.
+`server.js` use bulata hai aur jawab banata hai; `db.js` database kholta hai, jahan har call 20 ms leti hai. In dono ko tum badal nahi sakte.
 
 **`POST /tanks/T1/pours`**, body `{ "litres": 12.5 }`:
 

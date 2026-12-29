@@ -24,6 +24,6 @@ Parent ko har slip theek in chaar fields ke saath milti hai. Document me office 
 | … ye text id ho hi nahi sakta | `400` |
 | … id sahi hai, par kisi slip ki nahi | `404` |
 
-Id me 24 characters hote hain, har ek `0` se `9` ya `a` se `f`; bade letters bhi chalte hain. `400` aur `404` ki body `{"error": "…"}` hai, shabd aapke apne.
+Id me 24 characters hote hain, har ek `0` se `9` ya `a` se `f`; bade letters bhi chalte hain. `400` aur `404` ki body `{"error": "…"}` hai, shabd tumhare apne.
 
 **Example.** `GET /slips/hello` par `400`. `GET /slips/6a4b000000000000000000ff` par `404`: likha sahi hai, par kisi ka nahi.

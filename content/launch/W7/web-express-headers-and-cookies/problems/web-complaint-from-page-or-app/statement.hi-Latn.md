@@ -20,4 +20,4 @@
 
 Page me: `Driver didn&#39;t stop &amp; wait`.
 
-`400`, `404` ya `406` ki body `{"error": "..."}` hai, words aapke apne. Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+`400`, `404` ya `406` ki body `{"error": "..."}` hai, words tumhare apne. Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

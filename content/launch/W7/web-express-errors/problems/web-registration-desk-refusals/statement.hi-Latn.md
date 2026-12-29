@@ -17,6 +17,6 @@ Har error ek hi shape me jaata hai:
 | baaki sab | 500 | `internal` |
 
 - `fields` sirf `invalid_input` ke saath aata hai: **har** galat field ke liye ek text.
-- `message` ke words aapke apne. Par `DeskError` ka message wahi rehta hai, aur `internal` hamesha `Something went wrong` kehta hai.
+- `message` ke words tumhare apne. Par `DeskError` ka message wahi rehta hai, aur `internal` hamesha `Something went wrong` kehta hai.
 - Caller ke form ke zod error par `readInput` `status` 400 laga deta hai. Desk ka apna data bhi toota ho sakta hai: kharaab row, aadha kata hua saved text. Wo caller ki galti nahi hai, isliye 500.
 - Badge printer ke error ka `status` 3 hota hai, ye uska apna number hai.

@@ -10,7 +10,7 @@ Cards MongoDB me hain; `db.js` collection deta hai aur ek document dikhata hai. 
 | Dono sahi hain | `200` | `{"roll", "name", "cls", "marks"}`, aur kuch nahi |
 | Database error deta hai | `500` | theek `{"error": "Something went wrong"}` |
 
-- Jahan `…` hai, wahan shabd aapke apne hain. Quotes me `"14"` text hai.
+- Jahan `…` hai, wahan shabd tumhare apne hain. Quotes me `"14"` text hai.
 - Har baar card khulne par uska `opened` 1 se badhta hai. `400` aur `401` par database me kuch nahi badalta.
 - `500` par asli error, apne message ke saath, sirf server ke log me jaata hai. Server chalta rehta hai.
 
