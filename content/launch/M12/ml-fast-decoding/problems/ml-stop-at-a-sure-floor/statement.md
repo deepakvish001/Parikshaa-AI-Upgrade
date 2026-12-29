@@ -1,4 +1,4 @@
-A deep network works like a building: each token climbs through $L$ layers, and after every layer it has a new **hidden state**. Easy tokens are clear long before the top. So after each layer we ask the same output matrix for an answer, and a token that is sure enough leaves there.
+Simulate **early exit**: after each layer, ask the output matrix for an answer, and let a token that is sure enough leave there.
 
 `H` has shape `(L, n, d)`: `H[l, i]` is the hidden state of token `i` after layer `l + 1`. `W` has shape `(d, V)`. The scores of token $i$ after a layer are $z = H_{l,i} \cdot W$, and the chance of word $j$ is
 

@@ -1,17 +1,13 @@
-Ek chhota **draft** model agle `k` tokens ka andaza ek ke baad ek lagata hai. Phir bada model un sabko ek hi call mein check karta hai. Wo pehle refusal tak ke andaze rakhta hai, aur aakhri rakhe hue andaze ke baad hamesha **ek apna token** jodta hai.
+Speculative decoding me kitne guesses `k` sabse achha speed-up dete hain, har tarah ke text ke liye aur ek shared `k` ke roop me.
 
-Text `M` kism ka aata hai. Kism `m` ke liye `A[m, j]` wo chance hai ki andaza `j + 1` rakha jaaye, **jab usse pehle ke saare andaze rakhe gaye hon**. Ek refusal ke baad aage ka kuch nahi gina jaata.
+Chhota **draft** model agle `k` tokens ek ke baad ek guess karta hai. Phir bada model sab ek call me check karta hai. Wo pehle refusal tak guesses rakhta hai, aur aakhri rakhe guess ke baad hamesha **apna ek token** jodta hai.
 
-`k` andazon wale ek round mein itna time lagta hai:
+Text `M` tarah ka aata hai. Kind `m` ke liye `A[m, j]` chance hai ki guess `j + 1` rakha jaaye, **ye dekhte hue ki pehle ke saare rakhe gaye**. Refusal ke baad kuch nahi ginta. `k` guesses wala ek round leta hai
 
 $$T_k = 1 + k \cdot c + k \cdot v$$
 
-Yahan `c` draft model ka ek step hai aur `v` har andaze par bade model ka extra kaam. Plain decoding `k = 0` hai: time 1 mein ek token.
+Yahan `c` draft model ka ek step aur `v` har guess par bade model ka extra kaam hai. Plain decoding `k = 0` hai: time 1 me ek token. Ek kind ke liye `k` ka **speed-up** round ke expected tokens bhaag `T_k` hai.
 
-Ek kism ke liye `k` ka **speed-up** hai: ek round ke expected tokens bhaag `T_k`.
+Server **ek shared `k`** bhi use kar sakta hai. `share[m]` positive whole number hai: likhe `sum(share)` tokens me `share[m]` kind `m` ke hain. Shared speed-up: in saare tokens ke liye plain decoding ka time, bhaag har round me `k` guesses wala time. Jo kind ek round me average $E$ tokens likhti hai use har token ke liye $T_k / E$ time lagta hai.
 
-Server sabke liye **ek hi shared `k`** bhi rakh sakta hai. `share[m]` positive whole number hai: likhe gaye `sum(share)` tokens mein se `share[m]` kism `m` ke hain. Shared speed-up hai: in saare tokens par plain decoding ka time, bhaag har round mein `k` andaze lagane par laga time. Jo kism ek round mein average $E$ tokens likhti hai, use har token par $T_k / E$ time lagta hai.
-
-**`best_guess_counts(A, share, c, v)` likho.** `A` ka shape `(M, K)` hai. 0 se `K` tak har `k` chal sakta hai. Chaar cheezein return karo: har kism ke best `k` ka integer array, un speed-ups ka float array, best shared `k`, aur uska speed-up. Jin speed-ups mein `1e-9` tak ka farq ho, wo barabar maane jaate hain: **sabse chhota** `k` lo jiska speed-up best minus `1e-9` ke barabar ya zyada ho. Inputs ko mat badalna.
-
-Ye server ka hisaab hai; yahan koi model nahi chalta.
+**`best_guess_counts(A, share, c, v)` likho.** `A` ki shape `(M, K)` hai. 0 se `K` tak har `k` use ho sakta hai. Chaar cheezein return karo: har kind ke best `k` ka integer array, un speed-ups ka float array, best shared `k`, aur uska speed-up. Zyada se zyada `1e-9` farak wale speed-ups barabar hain: wo **sabse chhota** `k` lo jiska speed-up best minus `1e-9` se kam nahi. Inputs ko mat badalna.
