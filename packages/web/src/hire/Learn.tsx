@@ -7,6 +7,7 @@ import { Button, Lines, Link, Note, Refused } from "./kit.tsx";
 import { hasLearnSession, learnHome, learnToken, saveLearnToken } from "./learn-session.ts";
 import { learnKey, useLearn } from "./queries.ts";
 import { hrefs } from "./routes.ts";
+import { readSession } from "./session.ts";
 import { plural } from "./words.ts";
 
 /**
@@ -161,6 +162,7 @@ export function LearnOnProfile() {
           </Button>
         )}
       </div>
+      {readSession()?.kept === true ? null : <p className="hj-mut">On a shared computer, sign out here when you finish: that closes Learn too. Closing the tab alone leaves Learn open for up to 12 hours.</p>}
       {open.isError ? <Refused error={open.error} /> : null}
       {stop.isError ? <Refused error={stop.error} /> : null}
     </>

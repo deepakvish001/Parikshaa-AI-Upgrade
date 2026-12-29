@@ -353,6 +353,7 @@ export async function wire(
     publicUrl: PUBLIC_URL,
     staff: (org) => identity.listUsers(org),
     mailer: options.mailer ?? null,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     enqueue: (org, drafts) => invitationStore.enqueue(staffScope(org), drafts), ...(options.now === undefined ? {} : { now: options.now }),
   });
   const aiInterviewStore = new AiInterviewStore(sql, records.records("ai-interviews"));
@@ -657,6 +658,7 @@ export async function wire(
     store: new LiveVideoStore(sql),
     provider: options.liveVideo ?? null,
     interviews: interviewStore,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     jobs: hireStore,
     identity,
@@ -671,6 +673,7 @@ export async function wire(
     store: new HireRoomStore(sql, new DataKeys(DATA_KEY).records("hire")),
     runner: options.runner ?? null,
     interviews: interviewStore,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
     identity,
@@ -717,7 +720,7 @@ export async function wire(
     reporters: new DataKeys(DATA_KEY).blind("hire-report"),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }) });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }), photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id) });
   const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,
@@ -878,6 +881,7 @@ export async function wire(
     hireInterviews,
     liveVideo,
     hireRooms,
+    jobTest: (orgId, attemptId) => invitationStore.ofJob(staffScope(orgId), attemptId),
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireQuestions,

@@ -108,7 +108,7 @@ export function standingOf(a: MyApplication, now: number = Date.now()): Standing
   const asked = a.questions.find((q) => q.open);
   // A test or a room that waits comes first; the question stands on the application's page beside it.
   if (asked === undefined || s.waiting) return s;
-  return { title: "A question for you", tone: "wait", tint: 3, says: `${a.company.name} has asked you something. Answer by ${moment(asked.answerBy, now)}.`, next: null, waiting: true };
+  return { title: "A question for you", tone: "wait", tint: 3, says: `Answer by ${moment(asked.answerBy, now)}.`, next: null, waiting: true };
 }
 /** By its steps alone, whatever the company has asked beside them. */
 export function stepStanding(a: MyApplication, now: number = Date.now()): Standing {

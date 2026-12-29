@@ -69,6 +69,8 @@ export interface JobFields {
   readonly maxApplicants: number | null;
   readonly reapplyAfterDays: number;
   readonly reviewSlaDays: number;
+  /** Whether "Find a job", the public list of every company's open jobs, may show it. */
+  readonly listed: boolean;
   readonly managers: readonly string[];
 }
 export type JobInput = JobFields & { readonly rounds?: readonly RoundInput[] };
@@ -558,6 +560,10 @@ export class HireApi {
   }
   finalCheck(id: string): Promise<FinalCheck> {
     return this.#get(`/applications/${at(id)}/final-check`);
+  }
+  /** One of the photos `finalCheck` names. */
+  finalCheckPhoto(id: string, photoId: string): Promise<Blob> {
+    return this.#client.download(`/hire/applications/${at(id)}/final-check/photos/${at(photoId)}`);
   }
 
   // --- integrity --------------------------------------------------------------

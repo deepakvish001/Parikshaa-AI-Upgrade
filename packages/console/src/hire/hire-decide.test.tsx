@@ -10,7 +10,10 @@ import { reportCsv } from "./report-csv.ts";
 
 /** Compare, reports, integrity and settings (lane L2), each at its address against a stub of the server. */
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+});
 const VIEWER = { permissions: ["hire:review"] };
 const cells = (tr: HTMLElement) => within(tr).getAllByRole("cell").map((c) => c.textContent);
 
@@ -115,7 +118,7 @@ describe("integrity", () => {
     // What is certain already is not confirmed again.
     expect(within(line(INTEGRITY.reasons[0]!.detail)).queryByRole("button")).toBeNull();
     expect(screen.getByText("Signs are reasons to look, never a finding.")).toBeInTheDocument();
-    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not yet");
+    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not run");
     expect(await violations()).toEqual([]);
   });
 

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configure, render } from "@testing-library/react";
 import axe from "axe-core";
 import { vi } from "vitest";
-import type { Account, Careers, Invitation, MyApplication, MyLearn, Profile, PublicJob, SignedIn } from "./client.ts";
+import type { Account, Careers, FoundJob, Invitation, MyApplication, MyLearn, Profile, PublicJob, SignedIn } from "./client.ts";
 import HireApp from "./HireApp.tsx";
 
 /**
@@ -152,6 +152,23 @@ export const careers = (over: Partial<Careers> = {}): Careers => ({
     { code: CODE, title: "Backend engineer", location: "Bengaluru", workMode: "hybrid", employment: "full_time", expMin: 1, expMax: 3, publishedAt: "2026-12-17T06:00:00.000Z" },
     { code: "FE4X9P", title: "Frontend intern", location: "Bengaluru", workMode: "onsite", employment: "internship", expMin: 0, expMax: 0, publishedAt: "2026-12-24T06:00:00.000Z" },
   ],
+  ...over,
+});
+/** A line of "Find a job". */
+export const found = (over: Partial<FoundJob> = {}): FoundJob => ({
+  company: { name: "Tarang Systems", publicId: COMPANY },
+  code: CODE,
+  title: "Backend engineer",
+  location: "Bengaluru",
+  workMode: "hybrid",
+  employment: "full_time",
+  expMin: 1,
+  expMax: 3,
+  ctc: { minLpa: 14, maxLpa: 20 },
+  openings: 3,
+  skills: ["Node.js", "PostgreSQL"],
+  applyBy: "2027-01-16",
+  publishedAt: "2026-12-17T06:00:00.000Z",
   ...over,
 });
 /** The steps of `job()`, with the one at `at` as it stands now and those before it done. */

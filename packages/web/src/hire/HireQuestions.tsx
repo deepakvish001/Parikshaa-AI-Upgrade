@@ -52,7 +52,7 @@ function Answer({ a, q }: { readonly a: MyApplication; readonly q: Question }) {
   const [words, setWords] = useState("");
   const [missing, setMissing] = useState(false);
   const send = useMutation({
-    mutationFn: () => client.answer(a.id, q.id, words.trim()),
+    mutationFn: () => client.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(a.id)}/questions/${encodeURIComponent(q.id)}/answer`, { answer: words.trim() }),
     onSuccess: (now) => {
       queries.setQueryData([...mineKey, "applications", a.id], now);
       void queries.invalidateQueries({ queryKey: [...mineKey, "applications"] });

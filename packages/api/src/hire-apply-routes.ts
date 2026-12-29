@@ -14,6 +14,7 @@ import type { Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import type { ApplyInput, HireApplications } from "./hire-apply.js";
 import { hireRefusal, roundKind, screeningQuestion } from "./hire-routes.js";
+import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 
 /**
@@ -93,6 +94,33 @@ const careers = z.object({
     .readonly(),
 });
 
+/** A whole college may search from one address: the first pages come at once, then a few a second. */
+const FINDS_FROM_ONE_NETWORK = { burst: 120, perSecond: 4 } as const;
+const words = (max: number) => z.string().trim().max(max);
+const findQuery = z.object({
+  q: words(100).default("").describe("Words, each somewhere in the job's title, its company, its place or its skills."),
+  place: words(80).default(""),
+  mode: workMode.optional(),
+  years: z.coerce.number().int().min(0).max(60).optional().describe("The years of experience I have."),
+  skill: z.union([words(40).min(1), z.array(words(40).min(1)).max(5)]).default([]).describe("A skill the job names, whole. More than one: all of them."),
+  page: z.coerce.number().int().min(1).max(50).default(1),
+});
+const foundJob = z.object({
+  company: z.object({ name: z.string(), publicId: z.string() }),
+  code: z.string(),
+  title: z.string(),
+  location: z.string(),
+  workMode,
+  employment,
+  expMin: z.number().int(),
+  expMax: z.number().int().nullable(),
+  ctc: z.object({ minLpa: z.number().nullable(), maxLpa: z.number().nullable() }).nullable().describe("Null when the company does not show it."),
+  openings: z.number().int(),
+  skills: z.array(z.string()).readonly(),
+  applyBy: z.string().nullable(),
+  publishedAt: z.string(),
+});
+
 const company = z.string().min(3).max(40).describe("The company's Parikshaa ID, such as PKC-7K2M9Q.");
 const code = z.string().min(4).max(12).describe("The job's code within the company.");
 
@@ -162,6 +190,7 @@ export function registerHireApplyRoutes(
   deps: { readonly applications: HireApplications; readonly candidates: Candidates; readonly bearer: (request: FastifyRequest) => string | null },
 ): void {
   const { applications, candidates, bearer } = deps;
+  const finding = new RateLimiter(FINDS_FROM_ONE_NETWORK);
 
   /** Runs `fn`, answering a refusal in Hire's terms (and then returning REFUSED). */
   async function answer<T>(reply: FastifyReply, fn: () => Promise<T>): Promise<T | typeof REFUSED> {
@@ -196,6 +225,28 @@ export function registerHireApplyRoutes(
       const job = await answer(reply, () => applications.publicJob(request.params.company, request.params.code));
       // The store's readonly arrays are the schema's arrays; the cast says only that.
       if (job !== REFUSED) return reply.send(job as z.infer<typeof publicJob>);
+    },
+  );
+
+  routes.get(
+    "/hire/public/jobs",
+    {
+      schema: {
+        tags: JOBS,
+        summary: "Find a job",
+        description:
+          "Every company's open jobs, newest first, twenty a page: only companies Parikshaa has checked, only jobs that take applications now, and never one its company keeps off the list. Says nothing the job's own page does not.",
+        security: OPEN,
+        querystring: findQuery,
+        response: { 200: z.object({ jobs: z.array(foundJob).readonly(), more: z.boolean().describe("There is another page.") }), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const turn = finding.take(request.ip);
+      if (!turn.ok) return reply.code(429).header("retry-after", String(turn.retryAfterSeconds)).send({ error: "too_many", message: "Too many searches at once. Try again in a minute" });
+      const { q, place, mode, years, skill, page } = request.query;
+      const found = await answer(reply, () => applications.find({ words: q, place: place === "" ? null : place, workMode: mode ?? null, years: years ?? null, skills: typeof skill === "string" ? [skill] : skill, page }));
+      if (found !== REFUSED) return reply.send(found);
     },
   );
 

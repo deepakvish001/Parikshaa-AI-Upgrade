@@ -154,13 +154,23 @@ const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(
 
 /**
  * `opened`, `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the
- * attempt's token, held in memory alone; what to do when it runs out; where to go once the test is over.
+ * attempt's token, held in memory alone; what to do when it runs out; where to go once the test is over. `sent`: that
+ * page's own words once it is handed in, in place of the record and the result here.
  */
 export interface AppProps {
   readonly client?: ParikshaaClient;
   readonly opened?: string;
   readonly onExpired?: () => void;
   readonly onward?: ReactNode;
+  readonly sent?: (sent: Sent) => ReactNode;
+}
+
+/** A test handed in: when, how much of it was answered, and the fingerprint of its record. */
+export interface Sent {
+  readonly at: number | null;
+  readonly answered: number;
+  readonly total: number;
+  readonly receipt: string | null;
 }
 
 export function App(props: AppProps = {}) {
@@ -221,7 +231,7 @@ export function App(props: AppProps = {}) {
   );
 }
 
-function Screens({ client: injected, opened: given, onExpired: reopen, onward }: AppProps) {
+function Screens({ client: injected, opened: given, onExpired: reopen, onward, sent }: AppProps) {
   const [invite, setInvite] = useState<string | null>(() =>
     injected === undefined && given === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
   );
@@ -276,7 +286,7 @@ function Screens({ client: injected, opened: given, onExpired: reopen, onward }:
   // A token that ran out, with the invitation still in hand: open it again.
   // Without one, the candidate is asked for a code once more.
   const onExpired = reopen ?? (invite !== null ? expired : injected === undefined ? refuse : undefined);
-  const rest = { onward, ...(onExpired === undefined ? {} : { onExpired }) };
+  const rest = { onward, sent, ...(onExpired === undefined ? {} : { onExpired }) };
   if (injected === undefined && token !== null && isStrict(token)) {
     return (
       <Suspense fallback={null}>
@@ -306,7 +316,7 @@ function useOnline(): boolean {
 }
 
 /** `watch`: a job's stricter test, watched by what is around this page (strict/StrictTest.tsx) rather than by the page. */
-function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient; onExpired?: () => void; onward?: ReactNode; watch?: TestWatch }) {
+function Attempt({ client, onExpired, onward, sent, watch }: { client: ParikshaaClient; onExpired?: () => void; onward?: ReactNode; sent?: AppProps["sent"]; watch?: TestWatch }) {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Record<string, DraftStatus>>({});
@@ -962,6 +972,9 @@ function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient
   const offered = [...new Set(exam.questions.flatMap((q) => Object.keys(q.translations ?? {})))] as Language[];
 
   if (!open) {
+    if (sent !== undefined && (attemptState === "submitted" || attemptState === "graded")) {
+      return sent({ at: submittedAt(ledger.data), answered: exam.questions.filter((q) => (answered.get(q.id) ?? "") !== "").length, total: exam.questions.length, receipt: ledger.data?.head ?? null });
+    }
     return (
       <>
         <TopBar title={exam.title} offered={offered} />

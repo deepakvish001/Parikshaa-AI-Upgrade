@@ -174,7 +174,7 @@ function Offer({ application, rooms, offer, again, onAnswered }: { readonly appl
           </p>
         </CodeAsk>
       ) : asking === "decline" ? (
-        <CodeAsk title="Decline this offer?" confirm="Decline" look="danger" rooms={rooms} ready={reason !== ""} onConfirm={(code) => answer(false, code)} onClose={() => setAsking(null)}>
+        <CodeAsk title="Decline this offer?" keep="Keep it" confirm="Decline" look="danger" rooms={rooms} ready={reason !== ""} onConfirm={(code) => answer(false, code)} onClose={() => setAsking(null)}>
           <p>The company is told now, with the reason you choose. You cannot accept it later.</p>
           <label className="hr-select hr-select-wide">
             <span>Why are you declining?</span>

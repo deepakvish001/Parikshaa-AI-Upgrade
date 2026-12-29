@@ -68,7 +68,7 @@ describe("one application", () => {
     expect(box).toHaveTextContent(/Answer by .*30 Dec.*10:30 am India time/);
     expect(document.body).not.toHaveTextContent(/score|integrity|sign you|camera|flag/i);
     expect(await violations(container)).toEqual([]);
-    expect(screen.getByRole("region", { name: "Your steps" })).not.toHaveTextContent("asked you something");
+    expect(screen.getByRole("region", { name: "Your steps" })).not.toHaveTextContent("Answer by");
     const u = user();
     await u.click(within(box).getByRole("button", { name: "Send my answer" }));
     expect(within(box).getByLabelText("Your answer")).toHaveAccessibleDescription(expect.stringContaining("Write your answer first."));

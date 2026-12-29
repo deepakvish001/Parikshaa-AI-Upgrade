@@ -5,6 +5,7 @@ import type { CandidateAccount, HireRoomStore, IdentityStore, Interview, Intervi
 import type { Candidates } from "./candidates.js";
 import { HireRefused } from "./hire.js";
 import { OPEN_AFTER, OPENS_BEFORE } from "./live-video.js";
+import { reached, type Managed } from "./interview-reach.js";
 import { RateLimiter } from "./rate-limit.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
@@ -56,6 +57,8 @@ export interface HireRoomsOptions {
   /** Null: this server runs no code. */
   readonly runner: CodeRunner | null;
   readonly interviews: Pick<InterviewStore, "get">;
+  /** The applications of the jobs a hiring manager manages (B47). */
+  readonly managed: Managed;
   /** The applicant's own interview, booked and still to be held; refuses in Hire's words. */
   readonly booked: (account: CandidateAccount, orgId: OrgId, applicationId: string) => Promise<Interview>;
   /** Keep the applicant's code, as when they type. */
@@ -83,9 +86,9 @@ export class HireRooms {
   }
 
   async #panel(actor: Actor, interviewId: string): Promise<Interview> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#o.interviews.get(actor.orgId, interviewId);
-    if (interview === null || interview.hireApplication === null) throw new HireRefused("not_found", "There is no such interview");
+    const found = await this.#o.interviews.get(actor.orgId, interviewId);
+    const [interview] = await reached(actor, found === null ? [] : [found], this.#o.managed);
+    if (interview === undefined || interview.hireApplication === null) throw new HireRefused("not_found", "There is no such interview");
     if (actor.kind !== "user" || !interview.panel.includes(actor.id)) throw new HireRefused("conflict", "Only the interview's panel enters its room", ["not_on_panel"]);
     return interview;
   }
