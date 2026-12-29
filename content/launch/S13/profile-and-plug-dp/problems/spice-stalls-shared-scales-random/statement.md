@@ -1,7 +1,7 @@
-A spice market in Kochi has places for stalls in `r` rows and `c` columns. On a market day the place in row `i`, column `j` is taken by a trader with a chance of `open[i][j]` percent. If no trader comes, the place stays empty. No trader changes the chance of another one.
+**Find the expected number of pairs, modulo `998244353`.** A market has places in `r` rows and `c` columns. Place `(i, j)` gets a trader with chance `open[i][j]` percent, independently.
 
-Two traders whose places share a side can use one scale together. They then form a **pair**. A trader can be in at most one pair. When everyone has arrived, the market clerk looks at the whole market and makes **as many pairs as possible**.
+Two traders whose places share a side can form a **pair** (use one scale). A trader is in at most one pair. When everyone has arrived, **as many pairs as possible** are made.
 
-**Find the expected number of pairs.** This value is a fraction `P / Q`. Print `P * Q^(-1)` modulo `998244353`, where `Q^(-1)` is the number whose product with `Q` leaves the remainder `1`.
+The value is a fraction `P / Q`. Print `P * Q^(-1)` modulo `998244353`, where `Q^(-1)` is the number whose product with `Q` leaves remainder `1`.
 
-Write the function `expectedPairs(r, c, open)` (in Python and C: `expected_pairs`) that returns this number.
+Write `expectedPairs(r, c, open)` (in Python and C: `expected_pairs`) that returns this number.

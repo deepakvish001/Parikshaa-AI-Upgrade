@@ -1,9 +1,7 @@
-Shimla ke paas `n` seb ke ped ek lambi line me khade hain. Ped `i` par `a[i]` kg seb hain.
+**`1` se `n - 1` tak har gap `i` ke liye sabse kam total payment batao jab `k` stretches me gap `i` par cut hona zaroori ho.** `n` ped ek line me, ped `i` par `a[i]` kg seb.
 
-Maalik theek `k` gangs rakhta hai. Line ko `k` stretches me kaata jaata hai, har gang ke liye ek. Ek stretch me ek ya zyada padosi ped hote hain, aur har ped theek ek stretch me hota hai. Jo gang kul `x` kg todta hai wo `x · x` rupaye maangta hai.
+Line theek `k` stretches me kat-ti hai, har ek me ek ya zyada padosi ped, har gang ke liye ek, har ped theek ek me. `x` kg todne wali gang `x · x` rupaye leti hai.
 
-Ek gaadi ka raasta bhi banana hai. Wo line ko ek gap par paar karta hai: gap `i` ped `i` aur ped `i + 1` ke beech hai. Koi gang raaste ke dono taraf kaam nahi kar sakta, isliye ek stretch ped `i` par khatam hona chahiye, aur agla ped `i + 1` se shuru hona chahiye.
+Gaadi ka raasta gap `i` (ped `i` aur `i + 1` ke beech) se jaata hai, to ek stretch ped `i` par khatam aur agla `i + 1` se shuru. Har gap alag sawaal hai.
 
-Raaste ki jagah abhi tay nahi hai. **`1` se `n - 1` tak har gap `i` ke liye batao ki raasta gap `i` par ho to `k` gangs milkar kam se kam kitne rupaye maangte hain.** Har gap alag sawaal hai: har baar sirf ek hi raasta hai.
-
-Function `trackCosts(n, k, a)` likho (Python aur C me: `track_costs`) jo `n - 1` jawab gaps ke kram me de.
+`trackCosts(n, k, a)` likho (Python aur C me: `track_costs`) jo `n - 1` jawab kram se de.
