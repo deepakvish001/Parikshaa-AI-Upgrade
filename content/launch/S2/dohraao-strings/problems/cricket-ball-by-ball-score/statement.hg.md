@@ -1,4 +1,4 @@
-Indore ke ek gully cricket tournament ka scorer innings ki har ball ek hi line par likhta hai, chhote **tokens** ki tarah, single spaces se alag:
+Ek line me har ball ke **tokens** hain (beech me ek space). Innings ka score print karo:
 
 - `0`, `1`, `2`, `3`, `4`, `5` ya `6`: ek **legal ball** aur us par bane runs;
 - `W`: ek **wicket**. Ye legal ball hai aur isme koi run nahi;

@@ -1,6 +1,4 @@
-Sharma General Store in Kanpur prints a **receipt** for every customer. Each line of the receipt has an **item**, a **quantity** and the **price of one unit**, like `rice 2 45.50`.
-
-The old billing machine added prices as decimal numbers, and once in a while the total came out **one paisa wrong**. The owner wants a new program that is always exact.
+You get the lines of a shop receipt, each with an **item**, a **quantity** and the **price of one unit**, like `rice 2 45.50`. Compute the total. It must be exact: adding prices as decimal numbers can come out **one paisa wrong**.
 
 A price is written with **exactly two digits after the dot**: rupees, a dot, and paise. `45.50` is 45 rupees 50 paise, and `0.05` is 5 paise.
 

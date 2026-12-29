@@ -1,4 +1,4 @@
-Kabir Lucknow se ek cricket fan page chalata hai. Uske dost mazaak karte hain ki wo bina vowels ke jaldi post kar sakta hai, to usne isse ek khel bana diya: har post **saare vowels hata kar** jaati hai.
+Tumhe text ki ek line, ek tweet, milti hai. Usme se **saare vowels** hatao aur gino ki kitne hataye.
 
 Vowels hain `a`, `e`, `i`, `o` aur `u`, **chhote aur capital** dono. Aur kuch vowel nahi hai: `y` aur `Y` rehte hain. Spaces, digits aur punctuation bhi theek apni jagah par rehte hain, lagaatar do spaces bhi.
 
