@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-upi-referral-chain-path",
-  "version": 1,
-  "title": "Who brought whom on a payments app",
+  "version": 2,
+  "title": "Root, Depth and Path of Each Referral Chain",
   "tier": "public",
   "text_language": "en",
   "difficulty": "hard",
@@ -37,7 +37,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "A UPI payments app pays a reward when users bring friends. To audit the rewards, the fraud team needs every user's **referral chain**: who brought whom, all the way back to the person who started it.\n\n**Table** `users`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `user_id` | INTEGER, primary key | Not in joining order |\n| `name` | TEXT, not null | Names can repeat |\n| `referred_by` | INTEGER | `user_id` of the referrer; **NULL if the user joined on their own** |\n\nA user **starts a chain** (is a root) in any of these cases:\n\n- `referred_by` is NULL;\n- the referrer's account was deleted, so no row has that `user_id`;\n- the user is entered as their own referrer (a known app bug).\n\nApart from that self-referral bug, the links never form a loop.\n\n**Task:** for **every** user return\n\n- `user_id`;\n- `root_id`: the `user_id` of the root of their chain (their own id if they are a root);\n- `depth`: the number of referral links from the root (0 for a root);\n- `path`: the names from the root down to the user, joined by `' > '` (space, greater-than, space).\n\nSort by `depth` ascending, then `user_id` ascending.",
+  "stem": "Find every user's **referral chain**: who brought whom, all the way back to the person who started it.\n\n**Table** `users`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `user_id` | INTEGER, primary key | Not in joining order |\n| `name` | TEXT, not null | Names can repeat |\n| `referred_by` | INTEGER | `user_id` of the referrer; **NULL if the user joined on their own** |\n\nA user **starts a chain** (is a root) in any of these cases:\n\n- `referred_by` is NULL;\n- the referrer's account was deleted, so no row has that `user_id`;\n- the user is entered as their own referrer (a known app bug).\n\nApart from that self-referral bug, the links never form a loop.\n\n**Task:** for **every** user return\n\n- `user_id`;\n- `root_id`: the `user_id` of the root of their chain (their own id if they are a root);\n- `depth`: the number of referral links from the root (0 for a root);\n- `path`: the names from the root down to the user, joined by `' > '` (space, greater-than, space).\n\nSort by `depth` ascending, then `user_id` ascending.",
   "schema_sql": "CREATE TABLE users (\n  user_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  referred_by INTEGER\n);",
   "datasets": [
     {
@@ -201,8 +201,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Payments app par kisne kisko laya",
-      "stem": "Ek UPI payments app dost laane par reward deta hai. Rewards audit karne ke liye fraud team ko har user ki **referral chain** chahiye: kisne kisko laya, chain shuru karne wale tak.\n\n**Table** `users`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `user_id` | INTEGER, primary key | Join karne ke order mein nahi |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `referred_by` | INTEGER | Referrer ka `user_id`; **NULL agar user khud aaya** |\n\nUser **chain shuru karta hai** (root hai) in mein se kisi bhi case mein:\n\n- `referred_by` NULL hai;\n- referrer ka account delete ho chuka, yaani us `user_id` ki koi row nahi;\n- user khud ko hi apna referrer darj hai (app ka ek jaana hua bug).\n\nUs self-referral bug ke alawa links kabhi loop nahi banate.\n\n**Kaam:** **har** user ke liye lautao\n\n- `user_id`;\n- `root_id`: uski chain ke root ka `user_id` (root ho to apni hi id);\n- `depth`: root se referral links ki ginti (root ke liye 0);\n- `path`: root se user tak ke naam, `' > '` se jude (space, greater-than, space).\n\n`depth` ascending, phir `user_id` ascending sort karo.",
+      "title": "Har Referral Chain ka Root, Depth aur Path",
+      "stem": "Har user ki **referral chain** nikaalo: kisne kisko laya, shuru karne wale tak.\n\n**Table** `users`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `user_id` | INTEGER, primary key | Join karne ke order mein nahi |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `referred_by` | INTEGER | Referrer ka `user_id`; **NULL agar user khud aaya** |\n\nUser **chain shuru karta hai** (root hai) in mein se kisi bhi case mein:\n\n- `referred_by` NULL hai;\n- referrer ka account delete ho chuka, yaani us `user_id` ki koi row nahi;\n- user khud ko hi apna referrer darj hai (app ka ek jaana hua bug).\n\nUs self-referral bug ke alawa links kabhi loop nahi banate.\n\n**Kaam:** **har** user ke liye lautao\n\n- `user_id`;\n- `root_id`: uski chain ke root ka `user_id` (root ho to apni hi id);\n- `depth`: root se referral links ki ginti (root ke liye 0);\n- `path`: root se user tak ke naam, `' > '` se jude (space, greater-than, space).\n\n`depth` ascending, phir `user_id` ascending sort karo.",
       "hints": [
         "Pehle tay karo ki chain kaun shuru karta hai. Root banne ke teen tareeke hain, aur sirf ek NULL hai.",
         "Roots ko recursive CTE ka anchor banao, `root_id`, `depth` aur `path` saath le chalo; har step pichhle users ke laaye users jodta hai.",
