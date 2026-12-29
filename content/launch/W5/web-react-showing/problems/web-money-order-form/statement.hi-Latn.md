@@ -1,4 +1,4 @@
-Pahaad ke post office ke money order form me do hisse hain jo har kisi ko nahi chahiye: ek message, aur postman ke liye ek secret word. Aaj dono hamesha khule hain. **`order-form.jsx` me `OrderForm` ko aise badlo ki har hissa tabhi ho jab insaan ko chahiye.** File `post-counter.jsx` di hui hai; use padhna zaroori nahi.
+**`order-form.jsx` me `OrderForm` ko aise badlo ki do optional hisse tabhi hon jab insaan ko chahiye.** Money order form me ek message aur postman ke liye secret word hai, abhi dono hamesha khule hain. File `post-counter.jsx` di hui hai; use padhna zaroori nahi.
 
 Tumhare component ko do props milte hain jo true ya false hain. Button aur tick box unhe pehle se badalte hain. Saare labels, names aur classes waise hi rakho.
 

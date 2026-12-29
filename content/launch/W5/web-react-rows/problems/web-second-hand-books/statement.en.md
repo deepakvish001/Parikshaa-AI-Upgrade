@@ -1,6 +1,4 @@
-Students ask at the book stall: "What do you have up to ₹150?" The page shows the shelf on one side and the answer on the other. Now the answer is only the shelf once more.
-
-**Finish the component `BookStall` in `book-stall.jsx`.** The other files are fixed. It gets two props: `books`, an array in the order the books came, and `limit`, a number.
+**Finish the component `BookStall` in `book-stall.jsx`**: one list shows the whole shelf, the other the books up to a price, cheapest first. Now the second is only the shelf again. The other files are fixed. It gets two props: `books`, an array in the order the books came, and `limit`, a number.
 
 - **On the shelf** (the list with the id `shelf`) shows every book in the order it came. This never changes, whatever a person presses.
 - **Cheapest first** (the list with the id `cheap`) shows only books that cost `limit` or less, the cheapest on top. Books of the same price stay in the order of the shelf.

@@ -1,4 +1,4 @@
-Bunkar har shuttle par ek dhaaga lagata hai. Is page par `Red` par click karne se poora loom laal ho jaata hai. **`loom.jsx` ko aise badlo ki har shuttle apna dhaaga khud rakhe.** Baaki files fixed hain. `Loom` ko list `shuttles` milti hai, har ek me `id` aur `name` hai. Class `thread`, list wala shuttles ka order, aur har ek me buttons `Red`, `Indigo` aur `Gold` waise hi rakho.
+**`loom.jsx` ko aise badlo ki loom ka har shuttle apna dhaage ka colour khud rakhe.** Abhi `Red` par click se poora loom laal ho jaata hai. Baaki files fixed hain. `Loom` ko list `shuttles` milti hai, har ek me `id` aur `name` hai. Class `thread`, list wala shuttles ka order, aur har ek me buttons `Red`, `Indigo` aur `Gold` waise hi rakho.
 
 - Shuru me har shuttle ke `.thread` me `No thread` likha hai.
 - Colour par click sirf usi shuttle ko badalta hai jisme wo button hai: uske `.thread` me colour aata hai, jaise `Red`. Baaki waise hi rehte hain.

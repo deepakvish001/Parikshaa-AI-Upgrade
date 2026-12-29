@@ -1,6 +1,4 @@
-Nukkad Toli har street play ka ek poster gali me lagati hai. Play chuno, to uski cast title ke neeche aani chahiye. Abhi do lines haath se likhi hain, aur wo kabhi nahi badalti.
-
-**`cast-list.jsx` me component `CastList` likho.** Baaki files fixed hain. `CastList` ko prop `cast` milta hai, jo `plays.js` ka ek array hai. Ek entry aisi hoti hai: `{ id: "p2", part: "Dadi", actor: "Meena" }`.
+**`cast-list.jsx` me component `CastList` likho.** Ye chune hue street play ki cast dikhata hai; abhi do lines haath se likhi hain aur kabhi nahi badalti. Baaki files fixed hain. `CastList` ko prop `cast` milta hai, jo `plays.js` ka ek array hai. Ek entry aisi hoti hai: `{ id: "p2", part: "Dadi", actor: "Meena" }`.
 
 - Ek `ul` dikhao jisme har entry ka ek `li` ho, array ke hi order me. Line aisi ho: `Dadi: Meena`. Part bold ho sakta hai.
 - Ek actor ke do parts ho sakte hain. Tab do lines aati hain.

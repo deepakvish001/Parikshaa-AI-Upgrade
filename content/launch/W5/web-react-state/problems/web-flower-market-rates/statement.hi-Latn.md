@@ -1,4 +1,4 @@
-Phool mandi me rates din bhar badalte hain. Kharidne wala ek flower chunta hai aur sirf bade hare panel ko dekhta hai. Wahan purana rate ho to paise ka nuksaan hai. **`flower-rates.jsx` me component `FlowerRates` ko chalao.** Baaki files fixed hain. Ids `flowers` aur `picked` waise hi rakho, aur har flower ka ek button uske naam aur rate ke saath.
+**`flower-rates.jsx` me component `FlowerRates` ko chalao**: flower chuno aur bada panel uska abhi ka rate dikhaye, rates badalne ke baad bhi. Baaki files fixed hain. Ids `flowers` aur `picked` waise hi rakho, aur har flower ka ek button uske naam aur rate ke saath.
 
 Component ko `flowers` milta hai, yaani abhi ki list. Har flower me `id`, `name` aur `rate` hai. Button Next rates nayi list deta hai. Flower ki `id` wahi rehti hai, par uska rate aur list me uski jagah badal sakti hai, aur wo khatam bhi ho sakta hai.
 

@@ -1,4 +1,4 @@
-Meena din bhar daam badalti hai, kabhi angoothe se, kabhi keyboard se. **`price-tag.jsx` me component `PriceTag` likho.** Baaki files fixed hain. Tag ko `name`, `price` aur `onSave` milte hain.
+**`price-tag.jsx` me component `PriceTag` likho**: aisa daam jo wahin badla jaata hai, angoothe ya keyboard se. Baaki files fixed hain. Tag ko `name`, `price` aur `onSave` milte hain.
 
 - **Band** tag ek button hai jisme naam aur daam hai: `Tomatoes ₹40`. Dabane par wo khulta hai.
 - **Khule** tag me ek field hai jiska label `New price of Tomatoes` hai, daam usme bhara hua aur caret field me, aur ek button **Cancel**.
