@@ -1,4 +1,4 @@
-At the Phaltan bus depot the clerk writes announcements next to the board of buses. The page works, but each letter draws all 12 rows of the board again. The strip on top counts them: a row that is drawn adds one to `Rows drawn`. **Change `depot.tsx` so that writing an announcement draws no row.** The other files are fixed.
+**Change `depot.tsx` so that writing an announcement draws no row.** Now each letter draws all 12 rows of the bus board again; the strip on top adds one to `Rows drawn` for every row drawn. The other files are fixed.
 
 - **While you write**, the preview and the letters left change with every letter, and `Rows drawn` stays as it is. This is so with **Late buses only** on, too.
 - **Read out** draws no row either.

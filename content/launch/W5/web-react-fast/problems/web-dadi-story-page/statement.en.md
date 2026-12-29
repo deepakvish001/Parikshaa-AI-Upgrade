@@ -1,4 +1,4 @@
-Dadi reads tonight's story on the tablet, with larger letters or on night paper. The page works, but each tap on the tools draws all 8 paragraphs again. The strip on top counts them in `Paragraphs drawn`. **Change `reading-page.tsx` so that the tools draw no paragraph.** The other files are fixed.
+**Change `reading-page.tsx` so that the tools draw no paragraph.** On a story page, each tap on the letter size or night paper tools draws all 8 paragraphs again; the strip on top counts them in `Paragraphs drawn`. The other files are fixed.
 
 - **Smaller letters**, **Larger letters** and **Night paper** leave `Paragraphs drawn` as it is.
 - **A meaning that is open stays open** when the size or the paper changes. The button that was pressed keeps the focus.

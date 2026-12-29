@@ -1,4 +1,4 @@
-Deodar guest house apni jaankari ek card par dikhata hai. Card ek `<dl>` hai jisme do columns hain: har `<dt>` ek label hai, aur uske baad ka `<dd>` baaki baat batata hai. Card file `guest-house.jsx` me hai, aur `<dl>` ke beech me wo tumhara component lagata hai. **`stay-times.jsx` me `StayTimes` ko aisa banao ki wo teeno jaankari de, har ek card ke do columns me.** Baaki files fixed hain.
+**`stay-times.jsx` me `StayTimes` ko aisa banao ki wo teeno jaankari de, har ek card ke do columns me.** `guest-house.jsx` ka card ek `<dl>` hai: har `<dt>` label hai aur uske baad ka `<dd>` baaki baat. `<dl>` ke beech me wo tumhara component lagata hai. Baaki files fixed hain.
 
 Teeno jaankari, isi kram me:
 

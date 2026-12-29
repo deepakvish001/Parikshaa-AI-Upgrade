@@ -1,4 +1,4 @@
-At Assi ghat a board tells people about the boat that is at the steps now. Its texts were typed in by hand yesterday, and today some of them are wrong. **In `ghat-board.jsx`, make the component `GhatBoard` take its texts from `boat`.** The other files are fixed. Keep the tags and the classes.
+**In `ghat-board.jsx`, make the component `GhatBoard` take its texts from `boat`.** It is a board about the boat at a ghat; its texts are typed in by hand, and some are wrong. The other files are fixed. Keep the tags and the classes.
 
 `boats.js` gives you the object `boat`, and the starter imports it already. It has a `name`, a `time`, the `seats` that are left, and the `fare` for one person in rupees.
 

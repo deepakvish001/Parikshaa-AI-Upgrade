@@ -1,4 +1,4 @@
-At the mela, people come to the desk with a message, and Kamla reads it out from a pink slip. The form is there, but the slip stays empty. **Make the component `SlipForm` in `slip-form.jsx` work.** The other files are fixed. Keep the labels `Message` and `Place`.
+**Make the component `SlipForm` in `slip-form.jsx` work**: a message and a place are typed, and a slip shows them. Now the slip stays empty. The other files are fixed. Keep the labels `Message` and `Place`.
 
 The page keeps the message and the place, and draws the slip. `SlipForm` gets them as props:
 

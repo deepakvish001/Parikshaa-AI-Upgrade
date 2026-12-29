@@ -1,6 +1,4 @@
-Sitapuri ki phone book chalti hai, par purane phone par letters der se aate hain: har letter tab tak rukta hai jab tak naamo ki lambi list taiyaar na ho jaaye.
-
-**`phone-book.tsx` ko aise badlo ki letters kabhi list ka intezaar na karein.** Baaki sab files fixed hain. `NameField`, `NameList`, texts, ids aur labels wahi rakho.
+**`phone-book.tsx` ko aise badlo ki letters kabhi list ka intezaar na karein.** Purane phone par is phone book ka har letter tab tak rukta hai jab tak naamo ki lambi list taiyaar na ho. Baaki sab files fixed hain. `NameField`, `NameList`, texts, ids aur labels wahi rakho.
 
 - **Pehle letter.** Jab koi likh raha ho, naya letter page par apni list se pehle aata hai.
 - **Purani list par nishaan.** Jab tak list pehle wale letters ki hai, `#results` par `aria-busy="true"` hota hai aur wo halka dikhta hai. Baaki har samay us par `aria-busy="false"` hota hai.

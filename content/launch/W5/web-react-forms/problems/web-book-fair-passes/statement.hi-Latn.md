@@ -1,4 +1,4 @@
-Book fair ke gate par ek volunteer har visitor ka pass banata hai. Line lambi hai, isliye form turant phir taiyaar hona chahiye. **`pass-desk.jsx` me component `PassDesk` ko chalao.** Baaki files fixed hain. Labels aur ids `passes` aur `count` waise hi rakho.
+**`pass-desk.jsx` me component `PassDesk` ko chalao**: ek form jo book fair ke har visitor ka pass banata hai aur turant phir taiyaar ho jaata hai. Baaki files fixed hain. Labels aur ids `passes` aur `count` waise hi rakho.
 
 - **Pehli values.** Visitor khaali hai, City `Nagpur` hai, Day `Saturday` hai. Teeno badle ja sakte hain.
 - **Make the pass** list `#passes` ke aakhir me ek pass jodta hai: class `pass` wala ek `li`, jiska text aisa hai: `Asha, Nagpur, Saturday`. Text field me **Enter** bhi wahi karta hai jo button.

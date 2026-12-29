@@ -1,4 +1,4 @@
-It is garba night, and the requests lie on the music desk as cards. The cards are drawn, but they do nothing yet. **Make the component `SongCard` in `song-card.jsx` work.** The other files are fixed.
+**Make the component `SongCard` in `song-card.jsx` work**: a clickable card that plays a song request, with a Remove button inside it. The other files are fixed.
 
 `SongCard` gets three props: `song`, `onPlay` and `onRemove`. Call `onPlay(song.id)` to play the song and `onRemove(song.id)` to take the card off the desk. The page does the rest, and each call of `onPlay` adds 1 to the songs played.
 
