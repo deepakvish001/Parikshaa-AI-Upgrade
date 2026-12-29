@@ -22,7 +22,7 @@ const AT = T0 + DAY;
 const NAME = "Ashalata Devarakonda";
 const EMAIL = "ashalata@example.com";
 /** Words of theirs, or about them, each put in another place. */
-const WORDS = { phone: "9876501234", resume: "kohinoorledger", answer: "narrowgaugerailway", referrer: "Uncle Venkatadri", note: "quietcandidatenote", message: "messagetoashalata", chat: "chattingaboutmangoes", code: "printmangoes", input: "inputofmangoes", spoken: "monsoonqueues", scorecard: "cardsaysthoughtful", offer: "relocationofsixty", testAnswer: "halvestheinterval", card: "keptnoteintegrity", employer: "Dakshin Weavers" };
+const WORDS = { phone: "9876501234", resume: "kohinoorledger", answer: "narrowgaugerailway", referrer: "Uncle Venkatadri", note: "quietcandidatenote", message: "messagetoashalata", chat: "chattingaboutmangoes", code: "printmangoes", input: "inputofmangoes", spoken: "monsoonqueues", scorecard: "cardsaysthoughtful", offer: "relocationofsixty", testAnswer: "halvestheinterval", card: "keptnoteintegrity", employer: "Dakshin Weavers", asked: "whydidyoutypefast", reply: "becauseofpractice", second: "secondproblemmangoes", wrote: "writtentothecompany" };
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 let db: PGlite;
@@ -145,6 +145,12 @@ async function whole(): Promise<{ readonly token: string; readonly applications:
   await ok(token, "PUT", `${room}/room/code`, { code: `console.log("${WORDS.code}")`, language: "javascript" });
   await ok(token, "POST", `${room}/room/run`, { code: `console.log("${WORDS.code}")`, language: "javascript", input: WORDS.input });
   await ok(token, "POST", `${room}/room/messages`, { text: WORDS.chat });
+  await ok(staff["reviewer"]!, "PUT", `/hire/interviews/${booked}/problems/1`, { problem: "Reverse a list" });
+  await ok(token, "PUT", `${room}/room/problems/1/code`, { code: `console.log("${WORDS.second}")`, language: "javascript" });
+  const asked = await ok(owner, "POST", `/hire/applications/${a.live}/questions`, { question: WORDS.asked });
+  const questionId = asked.id ?? asked.questions?.at(-1)?.id;
+  await ok(token, "POST", `/candidate/applications/${a.live}/questions/${questionId}/answer`, { answer: WORDS.reply });
+  await ok(token, "POST", `/candidate/applications/${a.live}/messages`, { text: WORDS.wrote });
   await ok(staff["reviewer"]!, "POST", `/interviews/${booked}/scorecard`, { criteria: [{ name: "Go", score: 4 }], recommendation: "yes", summary: WORDS.scorecard });
 
   // The offer.
@@ -173,7 +179,7 @@ describe("a candidate who deletes their account", () => {
     // So that a table nobody wrote to is not taken for one that was emptied.
     const theirs = (all: typeof had) => new Set(all.filter((r) => [id, ids["attempt"]!, ...applications].some((w) => r.j.includes(w))).map((r) => r.t));
     expect([...theirs(had)]).toEqual(expect.arrayContaining(["ai_interviews", "hire_applications", "hire_attempt_rules", "hire_offers", "hire_screenings", "interview_phones", "interview_recording_answers", "interview_recordings", "interviews", "invitations", "proctor_media"]));
-    for (const t of ["ai_interview_signals", "interview_log", "interview_calls_outside", "interview_scores", "interview_transcripts"].filter((x) => had.some((r) => r.t === x))) expect(had.filter((r) => r.t === t).length, t).toBeGreaterThan(0);
+    for (const t of ["ai_interview_signals", "hire_questions", "interview_problems", "interview_log", "interview_calls_outside", "interview_scores"]) expect(had.filter((r) => r.t === t).length, t).toBeGreaterThan(0);
     expect(blobs.objects.size).toBeGreaterThan(7);
 
     await ok(token, "POST", "/candidate/step-up");
