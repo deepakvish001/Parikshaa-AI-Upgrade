@@ -1,6 +1,6 @@
-A drama troupe has `n` costumes, numbered `1` to `n`. Actors walk into the costume room one at a time. Actor `i` fits only two costumes, `a_i` and `b_i` (they may be the same one).
+There are `n` costumes, numbered `1` to `n`. Actors arrive one at a time. Actor `i` fits only two costumes, `a_i` and `b_i` (they may be the same one).
 
-The costume keeper **takes** a new actor if all the actors taken so far, together with the new one, can wear different costumes at the same moment. Costumes may be handed out afresh every time. Otherwise the actor is sent away and is not counted later.
+A new actor is **taken** if all the actors taken so far, together with the new one, can wear different costumes at the same moment. Costumes may be handed out afresh every time. Otherwise the actor is sent away and is not counted later.
 
 A costume is **spare** if all the taken actors can still be dressed while nobody wears it.
 

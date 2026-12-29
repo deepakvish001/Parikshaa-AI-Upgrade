@@ -1,6 +1,6 @@
-A stage crew dyes a backdrop made of cloth squares, in `h` rows and `w` columns. There are `k` dyes, and every square gets exactly one of them. A dye may be used any number of times, or not at all.
+A backdrop is made of cloth squares in `h` rows and `w` columns. There are `k` dyes, and every square gets exactly one of them. A dye may be used any number of times, or not at all.
 
-The designer has two rules:
+Two rules:
 
 1. Two squares that share a side must have **different** dyes.
 2. Every `2 × 2` block of squares may show **at most three** different dyes.

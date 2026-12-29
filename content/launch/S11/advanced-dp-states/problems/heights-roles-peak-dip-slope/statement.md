@@ -1,4 +1,4 @@
-A drama troupe has `n` dancers with heights `1, 2, ..., n`, all different. They stand in one line. At each end of the line there is a low stool that is shorter than every dancer, so every dancer has two neighbours.
+`n` dancers with heights `1, 2, ..., n`, all different, stand in one line. At each end of the line there is a stool that is shorter than every dancer, so every dancer has two neighbours.
 
 In the finished line each dancer has one of three roles:
 
@@ -6,7 +6,7 @@ In the finished line each dancer has one of three roles:
 - `V` (**dip**): both neighbours are taller.
 - `S` (**slope**): one neighbour is shorter and the other is taller.
 
-The director gives a string `roles` of length `n`. Its `i`-th letter is the role wanted for the dancer of height `i`: `P`, `V`, `S`, or `?` if any role is fine.
+You get a string `roles` of length `n`. Its `i`-th letter is the role wanted for the dancer of height `i`: `P`, `V`, `S`, or `?` if any role is fine.
 
 **Count the orders of the `n` dancers that match the string**, modulo `1000000007`.
 
