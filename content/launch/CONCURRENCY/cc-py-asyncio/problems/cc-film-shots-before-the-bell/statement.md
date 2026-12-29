@@ -1,6 +1,4 @@
-A film unit has `n` shots to take, numbered `0` to `n-1`, and `k` cameras. When the light goes, someone rings a bell: the `asyncio.Event` called `bell` is set.
-
-**Write `async def shoot(n, k, take, bell)`** that returns a list with one entry for every shot.
+**Write `async def shoot(n, k, take, bell)`** that runs shots `0` to `n-1` with `k` cameras and returns a list with one entry for every shot. `bell` is an `asyncio.Event`.
 
 - `await take(i)` takes shot `i`. **At most `k`** takes run at once; shots start in the order of their numbers, each as soon as a camera is free.
 - If the take returns a number, that is the entry. If it raises `Spoiled`, the entry is `"spoiled"`, and the other shots go on.
