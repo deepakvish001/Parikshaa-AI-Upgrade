@@ -259,18 +259,18 @@ The ages of a mother and her daughter are now in the ratio 7 : 3. In 8 years the
 
 ### 19. Time and work (hard)
 
-Alone, Arif would finish a job in 12 days and Bela in 15 days. They work on alternate days, one person a day, and Arif takes the first day. How long does the job take?
+Alone, Arif would finish a job in 12 days and Bela in 15 days. They start it together, but Arif leaves 3 days before it is done, and Bela finishes it. How many days does the job take in all?
 
-1. 13 days
-   *After 13 days 59 of 60 parts are done. One part is left.*
-2. ✅ 13¼ days
-   *Take 60 parts: Arif does 5 a day and Bela 4, so 9 in every two days. 12 days do 54 and Arif's next day makes 59. The last part is a quarter of Bela's day.*
-3. 13⅓ days
-   *60 ÷ 4.5, at their average pace. The last stretch is not an average one: Arif's faster day comes first.*
-4. 14 days
-   *The last day counted whole, though Bela needs only a quarter of it.*
+1. 6⅔ days
+   *The time if both had stayed to the end.*
+2. ✅ 8⅓ days
+   *Take 60 parts: Arif does 5 a day and Bela 4. Bela works all x days and Arif x − 3, so 4x + 5(x − 3) = 60, and x = 75 ÷ 9.*
+3. 8 days
+   *This has Bela leave early instead of Arif: 5x + 4(x − 3) = 60.*
+4. 9⅔ days
+   *3 days added to the 6⅔ they would need together. In those 3 days Bela is working too.*
 
-<sub>apt-turn-by-turn. Worked out again by a program (node).</sub>
+<sub>apt-leaves-early. Worked out again by a program (node).</sub>
 
 ### 20. Probability (hard)
 
@@ -289,18 +289,18 @@ A quiz has three questions with four options each, one of them right. Someone gu
 
 ### 21. Number system (hard)
 
-What is the last digit of 7²⁰²⁶?
+What is the last digit of 8²⁰²⁵ + 3²⁰²⁵?
 
-1. 1
-   *The last digit when the power is a multiple of 4. 2026 is 2 more than one.*
-2. 7
-   *The last digit when the power is 1 more than a multiple of 4.*
-3. 3
-   *The last digit when the power is 3 more than a multiple of 4.*
-4. ✅ 9
-   *The last digits of the powers of 7 go 7, 9, 3, 1 and round again. 2026 = 4 × 506 + 2, so it is the second of the four.*
+1. 8
+   *The last digit of 8²⁰²⁵ alone.*
+2. 3
+   *The last digit of 3²⁰²⁵ alone.*
+3. 4
+   *The two last digits multiplied, 8 × 3 = 24, where they should be added.*
+4. ✅ 1
+   *The last digits of the powers of 8 go 8, 4, 2, 6 and of 3 go 3, 9, 7, 1, each round again after four. 2025 is 1 more than a multiple of 4, so they end in 8 and 3, and 8 + 3 = 11.*
 
-<sub>apt-last-digit. Worked out again by a program (node).</sub>
+<sub>apt-last-digit-sum. Worked out again by a program (node).</sub>
 
 ### 22. Mixtures (hard)
 

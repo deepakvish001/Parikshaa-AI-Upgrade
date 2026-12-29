@@ -20,7 +20,7 @@ const packs = [...READ_PACKS, ...WAITING_PACKS];
 const plain = (text: string) => text.replace(/^`+|`+$/g, "").trim();
 
 /** The section of the roles each pack is for, by its title. */
-const FOR: Record<string, string> = { "hire-aptitude": "Quantitative aptitude" };
+const FOR: Record<string, string> = { "hire-aptitude": "Quantitative aptitude", "hire-python": "Python", "hire-linux": "Linux and scripting", "hire-web": "HTML, CSS and JavaScript" };
 
 describe("the packs that wait for the owner", () => {
   it("are in nothing the server files", () => {

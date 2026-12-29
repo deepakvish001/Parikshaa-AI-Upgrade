@@ -22,6 +22,8 @@ interface Base {
   /** Markdown. */
   readonly ask: string;
   readonly proof?: Proof;
+  /** How it was seen to be so by hand, where no program in the tests can show it. */
+  readonly seen?: string;
 }
 
 export interface Choice extends Base {
