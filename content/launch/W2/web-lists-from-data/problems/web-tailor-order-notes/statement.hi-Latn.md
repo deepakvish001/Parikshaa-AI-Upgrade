@@ -8,7 +8,7 @@
 
 **Order.** `#sort`: `came` (`ORDERS` jaisa, shuru me), `due` (pehli date upar), `customer` (A se Z). Barabar wale aane ke order me.
 
-**Hide.** `#urgent` tick ho to sirf urgent orders, `#sort` ke hisaab se.
+**Hide.** `#urgent` tick ho to `#orders` me sirf urgent orders, `#sort` ke hisaab se.
 
 **Typed aur ticked** `ORDERS` me nahi. Wo har `#sort` / `#urgent` change me apne order ke saath, hide hone par bhi. Meera Joshi ke do orders `41` aur `45`, har ek ka apna note.
 

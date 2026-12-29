@@ -1,7 +1,5 @@
 **`app/today/page.tsx` badlo** taaki ek dheema number poore page ko na roke. Abhi camp ki screen free beds gine jaane tak `Loading…` dikhati hai. Poore page ke texts waise hi rahenge.
 
-`app/today/page.tsx` badlo. Poore bane page ke texts waise hi rehte hain.
-
 | Hissa | Text | Rule |
 |---|---|---|
 | Heading aur hall | `The camp in Nashik` aur `Town Hall, Gangapur Road` | Us din kabhi nahi badalte. Pehle visitor se pehle taiyaar hote hain, aur koi visit unhe dobara nahi padhti |

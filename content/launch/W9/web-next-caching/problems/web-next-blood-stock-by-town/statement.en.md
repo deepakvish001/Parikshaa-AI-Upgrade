@@ -1,6 +1,6 @@
 **Change `app/stock/page.tsx`** so that a town's blood bank is asked **once for each town** and the answer is kept for minutes, whoever is looking. The page `/stock` shows how many bags of blood the town's bank has; today every visit calls `askBank(town)`.
 
-The rules:
+Change `app/stock/page.tsx` by these rules:
 
 - `name` is used in the greeting, `Hello Asha, this is the stock in Nashik.` Without a name it says `Hello guest, …`.
 - `sort=bags` shows the group with the most bags first. Without it the groups stay in the bank's order. Today `sort` does nothing.

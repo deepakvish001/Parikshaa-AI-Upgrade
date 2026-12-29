@@ -2,7 +2,7 @@
 
 In Next.js, `app/layout.tsx` is the **root layout**. It stands around every page of the site. It gives the `<html>` and the `<body>`, and Next.js puts the page of the moment where it says `{children}`. CSS for the whole site comes in here too: `import "./globals.css"` at the top of the file is all it takes.
 
-The pages are ready, do not change them. Every page must have:
+**Finish `app/layout.tsx`.** The pages are ready, do not change them. Every page must have:
 
 - `lang="en"` on `<html>`, because the site is in English
 - the styles of `app/globals.css`, so the background turns cream

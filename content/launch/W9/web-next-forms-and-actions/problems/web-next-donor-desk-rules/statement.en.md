@@ -1,6 +1,6 @@
 **Finish `putOnList` in `app/actions.ts`** so that only a fit donor is put on the blood camp's list, **whichever form is sent**. The desk's form on `/` has `min`, `max` and `required`, but an old tablet form on `/tablet` checks nothing and calls the same action.
 
-The rules:
+Finish `putOnList` in `app/actions.ts` by these rules:
 
 - **Name:** not empty. Spaces at both ends are cut off, and a name of only spaces is empty.
 - **Age:** a whole number from 18 to 65. Both 18 and 65 are allowed.

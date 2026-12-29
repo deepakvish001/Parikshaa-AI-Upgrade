@@ -1,6 +1,6 @@
 **Correct `app/desk/actions.ts` and `components/camp-list.tsx`.** At a camp desk, both actions save well, but moving a camp or changing the helpline still shows the old value.
 
-What follows the saving is wrong:
+Both actions save well. What follows the saving is wrong. Correct `app/desk/actions.ts` and `components/camp-list.tsx`:
 
 - **`moveCamp`**: `components/camp-list.tsx` keeps the list with `unstable_cache`, for the home page and the desk, but the kept answer has no tag. After a move the desk shows the new day **at once**, in the same answer, without loading the page again. The next visitor of any page with the list sees it too.
 - **`changeHelpline`**: the number stands in the root layout, so it is part of **every** page. After a change all pages have the new one, for every visitor.

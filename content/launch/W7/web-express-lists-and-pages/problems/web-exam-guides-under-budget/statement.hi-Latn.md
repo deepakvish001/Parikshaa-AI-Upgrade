@@ -1,4 +1,4 @@
-**`server.js` me `GET /guides` poora karo**, taaki students stall ke exam guides subject, price aur stock se filter kar sakein. `guides.js` (guides) aur `order.js` badal nahi sakte; `order.js` ka `inOrder(list, sort)` sorting kar deta hai. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
+**`server.js` me `GET /guides` poora karo**, taaki students stall ke exam guides subject, price aur stock se filter kar sakein. `guides.js` (guides) badal nahi sakte, aur na `order.js`, jiska `inOrder(list, sort)` sorting kar deta hai. Server `process.env.PORT` par sunta hai, aur `express` import kar sakte ho.
 
 | Method | Address | Body | Status | Jawab |
 |---|---|---|---|---|
