@@ -35,6 +35,41 @@ const SECURED = [{ staffAuth: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 410: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 
 const media = z.object({ id: z.string(), kind: z.enum(["selfie", "id", "snapshot", "screen", "phone", "room"]), takenAt: z.string(), sha256: z.string() });
+const op = z.object({
+  t: z.number().describe("The browser's clock, ms since 1970."),
+  at: z.number().int().min(0),
+  del: z.number().int().min(0),
+  ins: z.string().max(256 * 1024),
+  paste: z.boolean().optional(),
+  reset: z.boolean().optional().describe("The whole text became `ins`."),
+});
+
+/** How each code answer was written. */
+export const attemptPlayback = z
+  .array(
+    z.object({
+      questionId: z.string(),
+      ops: z.array(op).readonly(),
+      pastes: z.array(z.object({ t: z.number(), chars: z.number() })).readonly(),
+      largePastes: z.number().describe("Pastes of 200 characters or more."),
+    }),
+  )
+  .readonly();
+
+/** What the camera and the browser saw. */
+export const attemptWatched = z.object({
+  policy: S.watchedPolicy.nullable(),
+  identity: z.object({
+    selfie: media.nullable(),
+    id: media.nullable(),
+    capturedAt: z.number().nullable(),
+    review: z.object({ outcome: z.enum(["verified", "rejected"]), reason: z.string(), decidedBy: z.string(), at: z.number() }).nullable(),
+    matchesLedger: z.boolean().describe("The stored photos are the ones the ledger committed to."),
+  }),
+  snapshots: z.array(media).readonly(),
+  events: z.array(z.object({ kind: z.string(), at: z.string() })).readonly(),
+});
+
 const base64Image = z.string().min(100).describe("A JPEG or PNG, base64 (a data: URL prefix is accepted).");
 
 export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDeps): void {
@@ -128,15 +163,6 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
     },
   );
 
-  const op = z.object({
-    t: z.number().describe("The browser's clock, ms since 1970."),
-    at: z.number().int().min(0),
-    del: z.number().int().min(0),
-    ins: z.string().max(256 * 1024),
-    paste: z.boolean().optional(),
-    reset: z.boolean().optional().describe("The whole text became `ins`."),
-  });
-
   routes.post(
     "/attempts/me/code/:questionId/timeline",
     {
@@ -171,16 +197,7 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
         params: S.attemptParams,
         response: {
           200: z.object({
-            questions: z
-              .array(
-                z.object({
-                  questionId: z.string(),
-                  ops: z.array(op).readonly(),
-                  pastes: z.array(z.object({ t: z.number(), chars: z.number() })).readonly(),
-                  largePastes: z.number().describe("Pastes of 200 characters or more."),
-                }),
-              )
-              .readonly(),
+            questions: attemptPlayback,
           }),
           ...refusals,
         },
@@ -203,18 +220,7 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
         security: SECURED,
         params: S.attemptParams,
         response: {
-          200: z.object({
-            policy: S.watchedPolicy.nullable(),
-            identity: z.object({
-              selfie: media.nullable(),
-              id: media.nullable(),
-              capturedAt: z.number().nullable(),
-              review: z.object({ outcome: z.enum(["verified", "rejected"]), reason: z.string(), decidedBy: z.string(), at: z.number() }).nullable(),
-              matchesLedger: z.boolean().describe("The stored photos are the ones the ledger committed to."),
-            }),
-            snapshots: z.array(media).readonly(),
-            events: z.array(z.object({ kind: z.string(), at: z.string() })).readonly(),
-          }),
+          200: attemptWatched,
           ...refusals,
         },
       },

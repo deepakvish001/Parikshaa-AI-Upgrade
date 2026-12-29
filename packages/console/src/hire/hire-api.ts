@@ -1,4 +1,4 @@
-import type { ConsoleClient } from "../api.ts";
+import type { AttemptReview, CandidateReport, CodePlayback, ConsoleClient, ProctoringView } from "../api.ts";
 
 /**
  * Hiring's staff calls (docs/HIRE-V2.md §3, §10): every `/hire/*` route of docs/openapi.json, through the console's own
@@ -104,6 +104,8 @@ export interface JobSummary {
 export interface RoundState {
   readonly status: RoundStatus;
   readonly score: number | null;
+  /** In a row: an AI interview's marks by the AI alone. They count, as the score, once a person agrees. */
+  readonly aiScore?: number;
 }
 export interface ScreeningSummary {
   readonly status: "done" | "failed" | "skipped";
@@ -127,7 +129,7 @@ export interface PipelineRow {
   readonly current: RoundState | null;
   readonly rounds: Readonly<Record<string, RoundState>>;
   readonly screening: ScreeningSummary | null;
-  readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null };
+  readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null; /** What each sign says, for who decides. */ readonly signs?: readonly string[] };
 }
 export interface PipelineRound {
   readonly id: string;
@@ -158,6 +160,7 @@ export interface RoundResult extends RoundState {
   readonly invitedAt: string | null;
   readonly completedAt: string | null;
   readonly attemptId: string | null;
+  readonly aiInterviewId?: string | null;
   readonly decidedBy: string | null;
   readonly decidedAt: string | null;
 }
@@ -290,6 +293,8 @@ export interface Compared {
     readonly status: RoundStatus | null;
     readonly score: number | null;
     readonly rating: number | null;
+    /** Whose marks the rating is: only a person's count. */
+    readonly ratedBy?: "person" | "ai" | null;
     readonly recommendation: string | null;
   }[];
   readonly sections: readonly { readonly title: string; readonly percent: number | null }[];
@@ -312,6 +317,12 @@ export interface JobReport {
   readonly signs: { readonly cases: number; readonly decided: number };
   readonly skills: readonly { readonly roundId: string; readonly title: string; readonly people: number; readonly percent: number; readonly need: number | null }[];
   readonly rejectReasons: Readonly<Partial<Record<RejectReason, number>>>;
+}
+export interface TestRead {
+  readonly report: CandidateReport;
+  readonly watched: ProctoringView | null;
+  readonly playback: readonly CodePlayback[];
+  readonly assists: NonNullable<AttemptReview["assists"]>;
 }
 export interface FinalCheck {
   readonly name: string;
@@ -537,6 +548,13 @@ export class HireApi {
   }
   finalCheck(id: string): Promise<FinalCheck> {
     return this.#get(`/applications/${at(id)}/final-check`);
+  }
+  /** An applicant's test, for who decides on them but reviews no attempts of the organisation's. */
+  test(id: string, attemptId: string): Promise<TestRead> {
+    return this.#get(`/applications/${at(id)}/tests/${at(attemptId)}`);
+  }
+  testPhoto(id: string, attemptId: string, photoId: string): Promise<Blob> {
+    return this.#client.download(`/hire/applications/${at(id)}/tests/${at(attemptId)}/photos/${at(photoId)}`);
   }
   /** One of the photos `finalCheck` names. */
   finalCheckPhoto(id: string, photoId: string): Promise<Blob> {

@@ -617,7 +617,12 @@ export class ProctorService {
   async view(actor: Actor, attemptId: AttemptId): Promise<ProctoringView> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     await this.#contestRule(actor, attemptId);
-    const scope = staffScope(actor.orgId);
+    return this.viewFor(actor.orgId, attemptId);
+  }
+
+  /** The same, for a page that has settled who may see this attempt itself: a job's applicant's. */
+  async viewFor(orgId: OrgId, attemptId: AttemptId): Promise<ProctoringView> {
+    const scope = staffScope(orgId);
     const { opened } = await this.#o.store.loadBoth(scope, attemptId);
     const first = opened[0]?.event;
     if (first === undefined || first.type !== "attempt_started") throw new AttemptError("not_found", "No such attempt");
@@ -654,9 +659,14 @@ export class ProctorService {
   async playback(actor: Actor, attemptId: AttemptId): Promise<readonly CodePlayback[]> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     await this.#contestRule(actor, attemptId);
+    return this.playbackFor(actor.orgId, attemptId);
+  }
+
+  /** The same, for a page that has settled who may see this attempt itself. */
+  async playbackFor(orgId: OrgId, attemptId: AttemptId): Promise<readonly CodePlayback[]> {
     let batches;
     try {
-      batches = await this.#o.proctor.timeline(staffScope(actor.orgId), attemptId);
+      batches = await this.#o.proctor.timeline(staffScope(orgId), attemptId);
     } catch (error) {
       if (error instanceof NoDataKey) throw new AttemptError("not_found", "This attempt's typing has been erased");
       throw error;

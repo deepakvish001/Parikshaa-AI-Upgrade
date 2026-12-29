@@ -259,7 +259,7 @@ describe("the company, on the real API", () => {
       const talk = await screen.findByRole("region", { name: "The conversation" }, { timeout: 10_000 });
       expect(talk).toHaveTextContent("I would lock the row first, answer 0");
       await user.click(await button("Yes"));
-      await user.click(await button("Save"));
+      await user.click(await button("I agree"));
       expect(await screen.findByRole("region", { name: "Your team's marks" })).toHaveTextContent("Would take them onYes");
       await next();
 

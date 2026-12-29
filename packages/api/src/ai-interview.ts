@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { Mailer } from "./delivery.js";
 import { roleById } from "./roles.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { managesNone, reached, type Managed } from "./interview-reach.js";
 import { can, type Actor } from "./staff-auth.js";
 
 /**
@@ -135,6 +136,7 @@ export class AiInterviewService {
   readonly #mailer: Mailer | null;
   readonly #enqueue: ((orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>) | null;
   readonly #listeners: readonly AiInterviewListener[];
+  readonly #managed: Managed;
 
   constructor(options: {
     readonly store: AiInterviewStore;
@@ -148,7 +150,10 @@ export class AiInterviewService {
     readonly enqueue?: (orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>;
     /** Read when an interview changes, so one may be added after this is made. A failure is theirs to repair: the change stands. */
     readonly listeners?: readonly AiInterviewListener[];
+    /** The applications of the jobs a hiring manager manages (B47); without it they reach no interview. */
+    readonly managed?: Managed;
   }) {
+    this.#managed = options.managed ?? managesNone;
     this.#listeners = options.listeners ?? [];
     this.#mailer = options.mailer ?? null;
     this.#enqueue = options.enqueue ?? null;
@@ -246,14 +251,28 @@ export class AiInterviewService {
   }
 
   async list(actor: Actor): Promise<readonly (AiInterview & { readonly link: string })[]> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    return (await this.#store.list(actor.orgId)).map((i) => ({ ...AiInterviewService.#seen(actor, i), link: this.link(actor.orgId, i.id, i.hireApplication !== null) }));
+    const all = can(actor, "attempt:review");
+    if (!all && !can(actor, "hire:interview")) throw new Forbidden("attempt:review");
+    return (await this.#store.list(actor.orgId, all ? null : [...(await this.#managed(actor.orgId, actor.id, null))])).map((i) => ({ ...AiInterviewService.#seen(actor, i), link: this.link(actor.orgId, i.id, i.hireApplication !== null) }));
+  }
+
+  /** An interview this person reaches; to anyone else there is none. */
+  async #reach(actor: Actor, id: string): Promise<AiInterview> {
+    const interview = await this.#store.get(actor.orgId, id);
+    const [found] = await reached(actor, interview === null ? [] : [interview], this.#managed);
+    if (found === undefined) throw new AttemptError("not_found", "No such interview");
+    return found;
+  }
+
+  /** The same, to say something of it: an applicant's is for who decides on them. */
+  async #judge(actor: Actor, id: string): Promise<AiInterview> {
+    const interview = await this.#reach(actor, id);
+    if (interview.hireApplication !== null && !can(actor, "hire:decide")) throw new Forbidden("hire:decide");
+    return interview;
   }
 
   async view(actor: Actor, id: string): Promise<StaffView> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#reach(actor, id);
     const turns = await this.#store.turns(actor.orgId, id);
     return { ...AiInterviewService.#seen(actor, interview), link: this.link(actor.orgId, id, interview.hireApplication !== null), answered: answered(turns), turns, transcriptIntact: chainHolds(turns) };
   }
@@ -310,9 +329,7 @@ export class AiInterviewService {
 
   /** A person's decision, after reading the transcript and the model's reading. */
   async decide(actor: Actor, id: string, card: AiScorecard): Promise<StaffView> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#judge(actor, id);
     if (interview.status !== "done") throw new AttemptError("invalid_state", "Score the interview once it has finished");
     if (card.criteria.some((c) => !Number.isInteger(c.score) || c.score < 1 || c.score > 5)) throw new AttemptError("invalid_state", "Each score is a whole number from 1 to 5");
     await this.#store.update(actor.orgId, id, { scorecard: card, decidedBy: actor.name, decidedAt: new Date(this.#now()).toISOString() });
@@ -323,9 +340,7 @@ export class AiInterviewService {
 
   /** Read the transcript again, when the reading after the interview failed (the model was busy, the spend cap was reached). */
   async reassess(actor: Actor, id: string): Promise<StaffView> {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#judge(actor, id);
     if (interview.status !== "done") throw new AttemptError("invalid_state", "The interview has not finished");
     await this.#assess(actor.orgId, interview, await this.#store.turns(actor.orgId, id));
     await this.#changed(actor.orgId, id, actor.id);

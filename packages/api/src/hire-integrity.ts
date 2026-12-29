@@ -177,7 +177,6 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
   check("viva", sat && record.viva.asked > 0, "viva_inconsistent", "viva_shallow", "viva_unanswered");
 
   // The interviews.
-  for (const concern of facts.aiConcerns.slice(0, 3)) add("ai_interview_concern", "warn", "ai", concern);
   const room = facts.room;
   if (room !== null) {
     if (room.pastedChars >= LARGE_PASTE) add("ai_paste", "warn", "pattern", `Pasted ${room.pastedChars.toLocaleString("en-IN")} characters into answers of the AI interview`);
@@ -185,7 +184,6 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
     if (room.fastest > FASTEST_TYPING) add("ai_fast", "warn", "pattern", `An answer in the AI interview was written at ${Math.round(room.fastest)} characters a second, faster than people type`);
   }
   check("ai_room", room !== null, "ai_paste", "ai_away", "ai_fast");
-  check("ai_interview", facts.results.some((r) => r.kind === "ai_interview" && r.status === "done"), "ai_interview_concern");
   const seen = facts.results.map((r) => r.detail["samePerson"]).filter((v) => typeof v === "string");
   if (seen.includes("no")) add("not_same_person", "high", "person", "An interviewer said this is not the person who sat the test");
   else if (seen.includes("unsure")) add("not_sure_same_person", "warn", "person", "An interviewer was not sure this is the person who sat the test");
@@ -206,8 +204,8 @@ export function levelOf(reasons: readonly IntegrityReason[], coverage: Readonly<
   return checked ? { level: "clear", score } : { level: "not_checked", score: null };
 }
 
-/** What identifies a sign from one reading to the next: two concerns of one interview are two signs. */
-const same = (a: IntegrityReason, b: IntegrityReason) => a.code === b.code && (a.code !== "ai_interview_concern" || a.detail === b.detail);
+/** What identifies a sign from one reading to the next. */
+const same = (a: IntegrityReason, b: IntegrityReason) => a.code === b.code;
 
 export interface HireIntegrityOptions {
   readonly store: HireIntegrityStore;

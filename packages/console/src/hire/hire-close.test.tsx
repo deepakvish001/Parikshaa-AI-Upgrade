@@ -423,16 +423,14 @@ describe("the AI interview", () => {
     return openHiring("?hire=job-be&application=dev&tab=ai", {
       "GET /hire/jobs": { jobs: [summary()] },
       "GET /hire/jobs/job-be": JOB,
-      "GET /hire/applications/dev": at("r3", { status: "done", score: 80 }),
-      // Someone else's, and one of theirs that was called off, are not it.
-      "GET /ai-interviews": () => [ai({ id: "x", hireApplication: "other" }), ai({ id: "old", status: "cancelled", createdAt: "2026-12-29T05:00:00.000Z" }), ...(now() === null ? [] : [now()])],
+      "GET /hire/applications/dev": at("r3", { status: "done", score: null, detail: { rating: 4, ratedBy: "ai" }, aiInterviewId: now() === null ? null : "ai1" }),
       "GET /ai-interviews/ai1": now,
       ...more,
     }, me);
   };
 
   it("shows the AI's marks as the AI's, with the candidate's words, and the conversation with its code", async () => {
-    const { container } = show(ai());
+    const { container, calls } = show(ai());
     const measured = await screen.findByRole("region", { name: "What was measured" });
     expect(measured).toHaveTextContent("AI, may be wrong");
     expect(within(measured).getByText("Finds the cause").closest("li")).toHaveTextContent('"I would send the same request twice"4 of 5');
@@ -441,7 +439,25 @@ describe("the AI interview", () => {
     const talk = screen.getByRole("region", { name: "The conversation" });
     expect(talk).toHaveTextContent("28 minutes");
     expect(within(talk).getByRole("group", { name: "The candidate's code, javascript" })).toHaveTextContent("pay(1); pay(1);");
+    // The round names it: the organisation's list is not read to find it.
+    expect(calls.some((c) => c.key === "GET /ai-interviews")).toBe(false);
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("opens for the job's hiring manager, who agrees as it stands; one who does not decide only reads", async () => {
+    let i = ai();
+    const { calls, unmount } = show(() => i, { "POST /ai-interviews/ai1/scorecard": ({ body }: { body: unknown }) => (i = ai({ scorecard: body as NonNullable<AiInterviewDetail["scorecard"]>, decidedBy: "Nisha Rao" })) }, { permissions: ["hire:review", "hire:decide", "hire:interview"] });
+    const agree = await screen.findByRole("button", { name: "I agree" });
+    expect(screen.getByText("Draft by AI. Marks count once a person agrees.")).toBeInTheDocument();
+    expect(agree).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await userEvent.click(agree);
+    await screen.findByRole("region", { name: "Your team's marks" });
+    expect(calls.find((c) => c.key.endsWith("/scorecard"))!.body).toEqual({ criteria: [{ name: "Finds the cause", score: 4 }], recommendation: "yes", summary: "" });
+    unmount();
+    show(ai(), {}, { permissions: ["hire:review", "attempt:review"] });
+    await screen.findByRole("region", { name: "What was measured" });
+    expect(screen.queryByRole("button", { name: "I agree" })).toBeNull();
   });
 
   it("lets a person agree with the AI's marks or change them, and theirs stand from then on", async () => {
@@ -453,7 +469,7 @@ describe("the AI interview", () => {
     expect(await screen.findByRole("button", { name: "Finds the cause: 4 of 5" })).toHaveAttribute("aria-pressed", "true");
     // The AI gave none here: nor is one put in its place.
     expect(screen.getByRole("button", { name: "Tests the idea: 1 of 5" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "I agree" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Finds the cause: 3 of 5" }));
     await user.click(screen.getByRole("button", { name: "Yes" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -533,6 +549,20 @@ describe("the test", () => {
     expect(await violations(container)).toEqual([]);
     await user.click(await screen.findByRole("button", { name: "See how answer 2 was written" }));
     expect(await screen.findByRole("dialog", { name: "Playback" })).toHaveTextContent("return -1;");
+  });
+
+  it("is read through the application by the job's hiring manager, who has no attempts to open", async () => {
+    const { calls } = show({ status: "done", score: 91, attemptId: "att-1" }, {
+      "GET /hire/applications/dev/tests/att-1": { report: REPORT, watched: WATCH, playback: [], assists: [{ questionId: "q2", prompt: "Why -1?", reply: "Nobody is refused.", code: null, at: 1 }] },
+      "DOWNLOAD /hire/applications/dev/tests/att-1/photos/p1": new Blob(["x"]),
+      "DOWNLOAD /hire/applications/dev/tests/att-1/photos/s0": new Blob(["x"]),
+    }, { permissions: ["hire:review", "hire:decide", "hire:interview"] });
+    expect(await screen.findByText("41 of 45 marks")).toBeInTheDocument();
+    expect(await screen.findByText("Nobody is refused.")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Photos from the test" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Full report" })).toBeNull();
+    expect(calls.filter((c) => c.key.startsWith("GET /attempts"))).toEqual([]);
+    expect(calls.filter((c) => c.path === "/hire/applications/dev/tests/att-1")).toHaveLength(1);
   });
 
   it("says that one with no answer to read is being marked, with nothing to press", async () => {

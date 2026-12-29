@@ -11,6 +11,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { AiInterviewGone, CRITERIA, type AiInterviewService } from "./ai-interview.js";
 import * as S from "./schemas.js";
+import { interviewRight } from "./interview-reach.js";
 import type { Actor, LoginThrottle, Permission } from "./staff-auth.js";
 
 /** The AI interviewer: set up and scored by staff, held with the candidate by link. */
@@ -20,7 +21,7 @@ type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, Raw
 export interface AiInterviewRouteDeps {
   readonly aiInterviews: AiInterviewService;
   readonly throttle: LoginThrottle;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
 }
 
 const TAGS = ["AI interviews"];
@@ -157,7 +158,7 @@ export function registerAiInterviewRoutes(routes: Routes, deps: AiInterviewRoute
     "/ai-interviews",
     { schema: { tags: TAGS, summary: "AI interviews, latest first", security: SECURED, response: { 200: z.object({ interviews: z.array(interview).readonly() }), ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send({ interviews: await aiInterviews.list(actor) });
     },
@@ -167,7 +168,7 @@ export function registerAiInterviewRoutes(routes: Routes, deps: AiInterviewRoute
     "/ai-interviews/:id",
     { schema: { tags: TAGS, summary: "An AI interview with its transcript", description: "Whether the transcript's hash chain holds, and the model's reading beside it.", security: SECURED, params: idParams, response: { 200: full, ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await aiInterviews.view(actor, request.params.id));
     },
@@ -176,10 +177,10 @@ export function registerAiInterviewRoutes(routes: Routes, deps: AiInterviewRoute
   routes.post(
     "/ai-interviews/:id/scorecard",
     {
-      schema: { tags: TAGS, summary: "Record a person's decision", description: "Once the interview has finished: criteria on 1–5 and a recommendation, by the person who read it. Audited.", security: SECURED, params: idParams, body: scorecard, response: { 200: full, ...refusals } },
+      schema: { tags: TAGS, summary: "Record a person's decision", description: "Once the interview has finished: criteria on 1–5 and a recommendation, by the person who read it. For an application, by who decides on it; its round then counts these marks. Audited.", security: SECURED, params: idParams, body: scorecard, response: { 200: full, ...refusals } },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await aiInterviews.decide(actor, request.params.id, request.body));
     },
@@ -189,7 +190,7 @@ export function registerAiInterviewRoutes(routes: Routes, deps: AiInterviewRoute
     "/ai-interviews/:id/assess",
     { schema: { tags: TAGS, summary: "Read the transcript again", description: "When the reading after the interview did not come (the model was busy, or the spend cap was reached).", security: SECURED, params: idParams, response: { 200: full, ...refusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:review");
+      const actor = await staff(request, reply, interviewRight);
       if (actor === null) return;
       return reply.send(await aiInterviews.reassess(actor, request.params.id));
     },

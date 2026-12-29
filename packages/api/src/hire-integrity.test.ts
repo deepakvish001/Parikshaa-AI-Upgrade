@@ -139,7 +139,7 @@ afterEach(async () => {
 });
 
 const TEST: NonNullable<IntegrityFacts["test"]> = { attemptId: "at", durationMs: 1_800_000, others: [], events: {}, sameNetwork: 0, sameDevice: 0, samePhoto: 0, faceCheck: null, snapshots: 3 };
-const FACTS: IntegrityFacts = { applicationId: "a", jobId: "j", ref: "R", twins: [], results: [], screening: null, aiConcerns: [], room: null, test: TEST };
+const FACTS: IntegrityFacts = { applicationId: "a", jobId: "j", ref: "R", twins: [], results: [], screening: null, room: null, test: TEST };
 const RECORD: TestRecord = { identity: "pending", watches: { identity: true, snapshots: true, browser: true }, percent: 90, sections: [], viva: { asked: 0, replied: 0, verdicts: {} }, largePastes: [] };
 const interview = (samePerson: string) => [{ kind: "final_check" as const, status: "done", score: 80, detail: { samePerson }, attemptId: null, aiInterviewId: null }];
 
@@ -168,7 +168,6 @@ describe("the signs", () => {
     ["ai_paste", "warn", { room: { pastedChars: 400, awayMs: 0, fastest: 0 } }, {}],
     ["ai_away", "warn", { room: { pastedChars: 0, awayMs: 45_000, fastest: 0 } }, {}],
     ["ai_fast", "warn", { room: { pastedChars: 0, awayMs: 0, fastest: 40 } }, {}],
-    ["ai_interview_concern", "warn", { aiConcerns: ["Reads as pasted"] }, {}],
   ];
   it.each(cases)("%s is %s, by itself", (code, severity, facts, record) => {
     const { reasons } = signsOf({ ...FACTS, ...facts }, { ...RECORD, ...record });
@@ -200,7 +199,7 @@ describe("the signs", () => {
     expect(level({}, "verified", false).level).toBe("not_checked");
     expect(level({ test: { ...TEST, faceCheck: { flagged: false, flags: [] } } }, "pending").level).toBe("clear");
     expect(level({ results: interview("yes") }, "pending").level).toBe("clear");
-    expect(level({ aiConcerns: ["one", "two"] }, "verified")).toEqual({ level: "review", score: 80 });
+    expect(level({ room: { pastedChars: 400, awayMs: 45_000, fastest: 0 } }, "verified")).toEqual({ level: "review", score: 80 });
     expect(level({ twins: [{ applicationId: "b", same: "phone" }] }, "verified")).toEqual({ level: "high", score: 70 });
   });
 });
