@@ -1,6 +1,5 @@
-A wholesale shop keeps the number of soap bars on its shelf in an `unsigned int`, `have`. Each order is an `int`, `order`. A positive order takes bars away. A negative order is a return and puts `-order` bars back.
+**Write two functions** for a shop's stock, an `unsigned int` `have`, and an order, an `int` `order`. A positive order takes bars away. A negative order is a return and puts `-order` bars back.
 
-**Write two functions.**
 - `compare_order(have, order)` returns `-1` if `order` is smaller than `have`, `0` if they are equal and `1` if it is larger. Compare the true values: a return is smaller than any stock that is zero or more.
 - `after_order(have, order)` returns, as a `long long`, the true value of `have - order`. It may be negative.
 

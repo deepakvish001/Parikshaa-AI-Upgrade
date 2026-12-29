@@ -1,12 +1,12 @@
-A school scorer has a small machine with four buttons. The score starts at `0`, and every button takes one number `x`:
+Write four score functions and a lookup table. The score starts at `0`; each button takes a number `x`:
 
 | name | new score |
 |---|---|
-| `run` | score + x, but at most `1000000` |
-| `undo` | score - x, but at least `0` |
-| `boost` | score * x, but at most `1000000` |
-| `best` | the larger of score and x |
+| `run` | score + x, at most `1000000` |
+| `undo` | score - x, at least `0` |
+| `boost` | score * x, at most `1000000` |
+| `best` | larger of score and x |
 
-The type `struct Button { const char *name; int (*apply)(int score, int x); };` is given. **Write the four functions, the array `buttons`** (in the order of the table, ended by `{NULL, NULL}`) **and `const struct Button *findButton(const char *name)`**, which returns the button with exactly that name, or `NULL`.
+Given: `struct Button { const char *name; int (*apply)(int score, int x); };`. **Write the functions, the array `buttons`** (table order, ended by `{NULL, NULL}`) **and `const struct Button *findButton(const char *name)`**, returning the button with exactly that name, or `NULL`.
 
-The program first prints the names by walking your array, then presses the buttons. A name that is no button prints `?` and the score stays.
+The program prints the names from your array, then presses buttons. An unknown name prints `?` and the score stays.
