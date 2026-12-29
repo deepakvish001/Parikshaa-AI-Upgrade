@@ -1,11 +1,11 @@
-Kitchen ki shelf par jars ek line me rakhe hain. Har jar ek lowercase letter hai, aur line string `s` hai. Cook chahti hai ki line `t` ban jaaye.
+Jars ki line `s` ko `t` sabse kam total kharche me banao.
 
-Wo teen kaam kar sakti hai:
+- Har jar ek lowercase letter hai.
+- Kahin bhi jar **jodo**, `p` rupaye.
+- Koi bhi jar **hataao**, `q` rupaye.
+- Do paas wale jars **swap** karo, `w` rupaye. Swap ke baad un dono ko dobara haath nahi: beech me kuch nahi rakhte, na hilate na hataate.
+- Ek jar ko doosre me badal nahi sakte.
 
-- kahin bhi ek jar **jodna**, `p` rupaye me;
-- koi bhi jar **hataana**, `q` rupaye me;
-- do paas paas wale jars ko **aapas me badalna** (swap), `w` rupaye me. Swap ke baad un dono jars ko dobara haath nahi lagta: beech me kuch nahi rakha jaata, unhe na hilaya jaata hai na hataya jaata hai.
+**Sabse kam total kharcha lautao.**
 
-Ek jar ko doosre me badalna allowed nahi.
-
-**Sabse kam total kharcha batao.** Function `shelfCost(s, t, p, q, w)` likho (Python aur C me: `shelf_cost`).
+Function `shelfCost(s, t, p, q, w)` likho (Python aur C me: `shelf_cost`).

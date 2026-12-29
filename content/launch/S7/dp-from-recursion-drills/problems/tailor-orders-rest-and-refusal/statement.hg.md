@@ -1,11 +1,10 @@
-Shaadi ke season me Noor ki dukaan par `n` din tak har din ek order aata hai. Order `i` ke teen numbers hain: `pay_i`, `penalty_i` aur `rest_i`.
+`n` dino me kaunse order lo ki aakhri balance sabse bada ho.
 
-Agar din `i` par Noor **free** hai, to wo chunti hai:
-- **Accept:** wo `pay_i` kamati hai, aur agle `rest_i` din busy rehti hai.
-- **Refuse:** customer naraz hota hai, aur wo `penalty_i` gawati hai.
+- Har din ek order aata hai. Order `i` ke `pay_i`, `penalty_i` aur `rest_i`.
+- Din `i` par free ho to **accept** karo: `pay_i` kamao, aur agle `rest_i` din busy.
+- Ya **refuse** karo: `penalty_i` gawao.
+- Busy rehte aaye order chale jaate hain: na pay, na penalty.
 
-Jo order uske busy rehte aate hain wo chupchaap chale jaate hain: na pay, na penalty.
-
-**Sabse bada aakhri balance batao** (saari pay minus saari penalty). Ye negative bhi ho sakta hai.
+**Sabse bada aakhri balance lautao** (saari pay minus saari penalty). Negative bhi ho sakta hai.
 
 Function `bestBalance(pay, penalty, rest)` likho (Python aur C me: `best_balance`) jo ye lautaye.

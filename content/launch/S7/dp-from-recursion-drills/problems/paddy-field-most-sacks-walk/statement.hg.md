@@ -1,7 +1,9 @@
-Katai ke baad khet plots ka ek grid hai, jisme `r` rows aur `c` columns hain. Har plot par dhaan ke kuch bhare bore pade hain.
+Upar-baayen se neeche-daayen plot tak jaate hue tractor sabse zyada kitne bore load kar sakta hai, ye batao.
 
-Balu apna tractor upar-baayen wale plot se shuru karke neeche-daayen wale plot tak le jaata hai. Kisi plot se wo sirf **right** ya **down** ja sakta hai, ek baar me ek plot. Jis bhi plot me wo aata hai uske saare bore load karta hai, pehle aur aakhri plot ke bhi.
+- Khet `r` rows aur `c` columns ka grid hai. Har plot par kuch bhare bore hain.
+- Sirf **right** ya **down**, ek baar me ek plot.
+- Har plot ke saare bore load hote hain, pehle aur aakhri ke bhi.
 
-**Ek chakkar me wo zyada se zyada kitne bore load kar sakta hai?**
+**Ek chakkar ke sabse zyada bore lautao.**
 
 Function `mostSacks(r, c, field)` likho (Python aur C me: `most_sacks`) jo ye number lautaye.
