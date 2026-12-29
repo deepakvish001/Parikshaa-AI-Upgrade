@@ -22,6 +22,6 @@ Given interfaces: `DeliveryFee` with `fee(food, km)`, and `RefundRule` with `ref
 - `status(id)`: the stage, or `unknown`. `bill(id)`: `food + fee`, `0` if unknown.
 - `earned()`: all bills less all refunds.
 
-An unknown number is refused like a wrong stage. In Python: `set_dish`, `add_to_cart`, `pick_up` and so on.
+An unknown number is refused like a wrong stage.
 
-In Python the methods are `remove_dish`, `add_restaurant`, `add_rider`, `set_fee`, `set_rule`, `cart_total` and `clear_cart`.
+In Python the methods are `set_dish`, `add_to_cart`, `pick_up`, `remove_dish`, `add_restaurant`, `add_rider`, `set_fee`, `set_rule`, `cart_total` and `clear_cart`.
