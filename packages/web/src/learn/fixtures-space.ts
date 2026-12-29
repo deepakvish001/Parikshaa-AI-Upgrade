@@ -101,7 +101,7 @@ export const SPACE_PROFILE: MyProfile = {
   intro: "What you did here.",
   today: "2026-10-27",
   sections: ["consistency", "badges", "projects", "progress", "topics", "skills", "work", "education", "coding", "social", "other"],
-  body: { headline: "Third year, CSE", about: "", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [{ label: "Judge", url: "https://judge.example.com/aarav" }], social: [], other: [], keptBack: [] },
+  body: { headline: "Third year, CSE", about: "", cover: "leaf", skills: ["C++"], projects: [], work: [{ place: "Acme", role: "Intern", from: "2026-05", to: null, what: "" }], education: [], coding: [{ label: "Judge", url: "https://judge.example.com/aarav" }], social: [], other: [], keptBack: [], listed: false },
   years: [2026, 2025],
   days: [day("2026-10-25", { problems: 2 }), day("2026-10-26", { problems: 1, contests: 1 }), day("2026-10-27", { lessons: 1 }), day("2026-02-03", { problems: 1 })],
   totals: { contributions: 6, activeDays: 4, bestRun: 14, currentRun: 12, contests: 1 },

@@ -20,6 +20,8 @@ import { LearnPlanner } from "./learn-planner.js";
 import { LearnPotd } from "./learn-potd.js";
 import { registerLearnPlannerRoutes } from "./learn-planner-routes.js";
 import { LearnPublic } from "./learn-public.js";
+import { ProfilePages } from "./learn-profile-page.js";
+import { registerProfilePageRoutes } from "./learn-profile-page-routes.js";
 import { registerLearnPublicRoutes } from "./learn-public-routes.js";
 import { LearnSocial } from "./learn-social.js";
 import { registerLearnSocialRoutes } from "./learn-social-routes.js";
@@ -27,6 +29,7 @@ import { LearnSpace } from "./learn-space.js";
 import { registerLearnSpaceRoutes } from "./learn-space-routes.js";
 import { LearnStageTests } from "./learn-stage-tests.js";
 import { registerLearnStageTestsRoutes } from "./learn-stage-tests-routes.js";
+import { LearnProof } from "./learn-proof.js";
 
 /**
  * TP2 to TP8's services and routes, wired once for the server, the tests' harness and the OpenAPI document
@@ -44,9 +47,12 @@ export interface LearnLanes {
   readonly aptitude: LearnAptitude;
   readonly ide: LearnIde;
   readonly public: LearnPublic;
+  readonly profilePages: ProfilePages;
   readonly notices: LearnNotices;
   readonly stageTests: LearnStageTests;
   readonly aiWork: LearnAiWork;
+  /** Verified solves and the Pramaan Score: `proof.proofOf(learner)`, and the questions on accepted code, `proof.questions`. */
+  readonly proof: LearnProof;
   /** The problems of the learner's timed set or stage test running now, or null when neither runs: the tutor is closed then. */
   readonly runningPaper: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
   /** Every lane that keeps itself tidy, one after the other; one that fails does not stop the rest. */
@@ -66,11 +72,15 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const aptitude = new LearnAptitude(base);
   const ide = new LearnIde(base);
   const pages = new LearnPublic(base, { contests });
+  const profilePages = new ProfilePages(base, space, pages);
   const notices = new LearnNotices(base);
   const stageTests = new LearnStageTests(base, badges.streak);
   const potd = new LearnPotd(base);
   const aiWork = new LearnAiWork(base);
-  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork];
+  const proof = new LearnProof(base);
+  // The profile's page shows it to whoever may open the page.
+  space.useProof((orgId, id) => proof.proofOf({ orgId, id }));
+  const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, proof];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {
     for (const service of services) {
@@ -95,9 +105,11 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     aptitude,
     ide,
     public: pages,
+    profilePages,
     notices,
     stageTests,
     aiWork,
+    proof,
     // A stage test closes the tutor everywhere, as nobody can tell which problem a question is about.
     runningPaper: async (site, learner) => (await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner)),
     sweep: async () => {
@@ -124,6 +136,7 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnAptitudeRoutes(routes, all, lanes.aptitude);
   registerLearnIdeRoutes(routes, all, lanes.ide);
   registerLearnPublicRoutes(routes, all, lanes.public);
+  registerProfilePageRoutes(routes, all, lanes.profilePages);
   registerLearnNoticeRoutes(routes, all, lanes.notices);
   registerLearnStageTestsRoutes(routes, all, lanes.stageTests);
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);

@@ -100,6 +100,7 @@ export const LEARN_FEATURE_IDS = [
   "taskBar",
   // ---- Lane D ----
   "publicProfile",
+  "profilePage",
   "smartLists",
   // ---- Lane E ----
   "reportProblem",
@@ -120,6 +121,8 @@ export const LEARN_FEATURE_IDS = [
   "stageTests",
   // ---- Code Studio: web problems (migration 0124 reads this id too: a learner sees none while it is off) ----
   "webStudio",
+  // ---- Questions on a learner's own accepted code, and the Pramaan Score made from them (migration 0126) ----
+  "verified",
   // ---- Lane H ----
   "landing",
   "termsPage",

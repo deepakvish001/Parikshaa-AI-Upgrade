@@ -144,6 +144,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/\\.well-known/assetlinks\\.json$", dest: `${origin}/.well-known/assetlinks.json`, transforms: edge, headers: uncached },
       // The outside pages the API writes as HTML (learn-public.ts): the CDN may keep them as long as their own headers say, a minute.
       { src: "^/(site/.+)$", dest: `${origin}/api/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
+      // A learner's page and its cards (learn-profile-page.ts): the API's too, and kept by nobody, so one its owner closes is gone at once.
+      { src: "^/(u/.+)$", dest: `${origin}/api/$1`, transforms: edge, headers: uncached },
       ...(options.rootSite === true
         ? [
             { src: "^/$", middlewarePath: ROOT_FUNCTION, continue: true },

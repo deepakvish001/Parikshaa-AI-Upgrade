@@ -75,6 +75,20 @@ export class UsernameTaken extends Error {
   }
 }
 
+/** A username changed not long ago: it may be changed again from `until`. */
+export class UsernameTooSoon extends Error {
+  constructor(readonly until: string) {
+    super("The username was changed not long ago");
+  }
+}
+
+/** Whose a username is, and what they go by now (another name, when they left the one asked for). */
+export interface UsernameOwner {
+  readonly orgId: OrgId;
+  readonly learnerId: string;
+  readonly username: string;
+}
+
 /** A learner's public profile: off until they turn it on. */
 export interface Profile {
   readonly learnerId: string;
@@ -339,6 +353,13 @@ const toStory = (r: StoryRow): Story => ({
 const PROFILE_OPEN = `(p.public AND NOT EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = p.org_id AND c.learner_id = p.learner_id AND NOT c.adult_declared)
   AND NOT EXISTS (SELECT 1 FROM learn_profiles h WHERE h.org_id = p.org_id AND h.learner_id = p.learner_id AND h.hidden_at IS NOT NULL))`;
 
+interface OwnerRow {
+  readonly org_id: string;
+  readonly learner_id: string;
+  readonly username: string;
+}
+const ownerIn = (rows: readonly OwnerRow[]): UsernameOwner | null => (rows[0] === undefined ? null : { orgId: rows[0].org_id as OrgId, learnerId: rows[0].learner_id, username: rows[0].username });
+
 export class PrepCommunityStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -380,20 +401,51 @@ export class PrepCommunityStore {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => (await tx.query(`SELECT 1 FROM learn_profiles WHERE org_id = $1 AND learner_id = $2 AND hidden_at IS NOT NULL`, [orgId, learnerId])).length > 0);
   }
 
-  /** Make or change a learner's profile. */
-  async saveProfile(orgId: OrgId, profile: Profile): Promise<Profile> {
+  /**
+   * Make or change a learner's profile. The name is theirs alone on every site (0125): one that is or was somebody else's
+   * is `UsernameTaken`. The first is no change; a changed one waits `changeMs` for the next (`UsernameTooSoon`), unless
+   * the migration gave it to them.
+   */
+  async saveProfile(orgId: OrgId, profile: Profile, change: { readonly at: Date; readonly waitMs: number }): Promise<Profile> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const had = (await tx.query<{ username: string; changed_at: string | Date | null }>(`SELECT username, username_changed_at AS changed_at FROM prep_profiles WHERE org_id = $1 AND learner_id = $2 FOR UPDATE`, [orgId, profile.learnerId]))[0];
+      if (had !== undefined && had.username !== profile.username && had.changed_at !== null) {
+        const until = new Date(had.changed_at).getTime() + change.waitMs;
+        if (until > change.at.getTime()) throw new UsernameTooSoon(new Date(until).toISOString());
+      }
       try {
         await tx.query(
-          `INSERT INTO prep_profiles (org_id, learner_id, username, public, bio) VALUES ($1, $2, $3, $4, $5)
-           ON CONFLICT (org_id, learner_id) DO UPDATE SET username = $3, public = $4, bio = $5, updated_at = now()`,
-          [orgId, profile.learnerId, profile.username, profile.public, profile.bio],
+          `INSERT INTO prep_profiles AS p (org_id, learner_id, username, public, bio) VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (org_id, learner_id) DO UPDATE SET username = $3, public = $4, bio = $5, updated_at = now(),
+             username_changed_at = CASE WHEN p.username = $3 THEN p.username_changed_at ELSE $6 END`,
+          [orgId, profile.learnerId, profile.username, profile.public, profile.bio, change.at],
         );
       } catch (error) {
         if (isUnique(error)) throw new UsernameTaken();
         throw error;
       }
       return profile;
+    });
+  }
+
+  /** Whose a username is or was, on any site; null when it is nobody's, or its account is deleted. Whether their profile is open is for the caller to ask. */
+  async usernameOwner(username: string): Promise<UsernameOwner | null> {
+    return ownerIn(await this.#sql.query<OwnerRow>(`SELECT org_id, learner_id, username FROM prep_username_owner($1)`, [username]));
+  }
+
+  /** The same at one site's older address, where a name may be one its learner had before it became somebody else's (0125). */
+  async usernameHere(orgId: OrgId, username: string): Promise<UsernameOwner | null> {
+    return ownerIn(await this.#sql.query<OwnerRow>(`SELECT org_id, learner_id, username FROM prep_username_here($1, $2)`, [orgId, username]));
+  }
+
+  /** What there is to say about a learner's name: when it may change next (null: now), and the one the migration took from them, until they choose. */
+  async usernameState(orgId: OrgId, learnerId: string, waitMs: number, at: Date): Promise<{ readonly changesFrom: string | null; readonly was: string | null }> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const r = (await tx.query<{ changed_at: string | Date | null; site_username: string | null }>(`SELECT username_changed_at AS changed_at, site_username FROM prep_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]))[0];
+      if (r === undefined) return { changesFrom: null, was: null };
+      if (r.changed_at === null) return { changesFrom: null, was: r.site_username };
+      const from = new Date(r.changed_at).getTime() + waitMs;
+      return { changesFrom: from > at.getTime() ? new Date(from).toISOString() : null, was: null };
     });
   }
 
