@@ -136,7 +136,7 @@ export class LearnerReset {
     // The password is changed: nothing below may tell the learner that it is not.
     await this.#accounts.endSignIns(site.orgId, done.learner.id, done.ended.map(sessionId), "password_changed").catch((error: unknown) => this.#missed("the sign-in history", error));
     if (done.newlyVerified) await this.#onVerified(site.orgId, done.learner).catch((error: unknown) => this.#missed("what a confirmed address is owed", error));
-    return this.#practice.sessionFor(done.learner, { ...from, method: "password" });
+    return this.#practice.sessionFor(done.learner, { ...from, method: "password" }, { proved: true });
   }
 
   #missed(what: string, error: unknown): void {

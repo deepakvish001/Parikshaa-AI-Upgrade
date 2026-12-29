@@ -17,12 +17,23 @@ import type { HirePrivacy } from "./hire-privacy.js";
 import type { HireScreening } from "./hire-screen.js";
 import { registerHireTestRoutes } from "./hire-test-routes.js";
 import type { HireTests } from "./hire-tests.js";
+import { registerHireLearnRoutes } from "./hire-learn-routes.js";
+import type { HireLearn } from "./hire-learn.js";
 import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
+import { registerLiveVideoRoutes } from "./live-video-routes.js";
+import type { LiveVideoService } from "./live-video.js";
+import { COMPANYS, entriesFor } from "./job-record.js";
+import type { HireRooms } from "./hire-rooms.js";
+import { registerHireRoomRoutes } from "./hire-rooms-routes.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
 import type { HireIntegrity } from "./hire-integrity.js";
+import { registerHireInsightRoutes } from "./hire-insight-routes.js";
+import type { HireInsight } from "./hire-insight.js";
+import { registerHireOperatorRoutes } from "./hire-operator-routes.js";
+import type { HireOperator } from "./hire-operator.js";
 import type { HireStaffMail } from "./hire-staff-mail.js";
 import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
@@ -44,7 +55,7 @@ import { DEVICE_HEADER, attemptId, candidateId, examId, questionId, vivaId, type
 import { RunnerUnavailable } from "@parikshaa/runner";
 import { JudgeBusy } from "./judge-queue.js";
 import { TestsUnavailable } from "./test-sets.js";
-import { ExamFrozen, type FeedbackStore, type IdentityStore, type QuestionBank, type QuestionMedia } from "@parikshaa/store";
+import { ExamFrozen, type FeedbackStore, type IdentityStore, type LibraryStore, type QuestionBank, type QuestionMedia } from "@parikshaa/store";
 import { registerAccountRoutes } from "./account-routes.js";
 import type { Onboarding } from "./onboarding.js";
 import { registerOnboardingRoutes } from "./onboarding-routes.js";
@@ -107,6 +118,8 @@ import { registerResultsRoutes } from "./results-routes.js";
 import { registerFeedbackRoutes } from "./feedback-routes.js";
 import { OutsideNetwork, type LabService } from "./lab.js";
 import { registerLabRoutes } from "./lab-routes.js";
+import { SafeBrowserRequired, type SafeBrowserService } from "./safe-browser.js";
+import { proofOf, registerSafeBrowserRoutes } from "./safe-browser-routes.js";
 import type { RecheckService } from "./rechecks.js";
 import { registerRecheckRoutes } from "./rechecks-routes.js";
 import { registerCandidateReportRoutes } from "./candidate-report-routes.js";
@@ -120,6 +133,8 @@ import { registerProgressRoutes } from "./progress-routes.js";
 import type { PlacementService } from "./placement.js";
 import { registerPlacementRoutes } from "./placement-routes.js";
 import { JobTestService } from "./job-test.js";
+import type { QuestionDrafts } from "./question-drafts.js";
+import { registerQuestionDraftRoutes } from "./question-draft-routes.js";
 import type { SeatService } from "./seats.js";
 import { registerSeatRoutes } from "./seats-routes.js";
 import type { ShortlistService } from "./shortlists.js";
@@ -291,6 +306,8 @@ export interface ServerOptions {
   readonly feedback?: FeedbackStore;
   /** Lab mode: candidates' requests are checked against the exam's networks. */
   readonly lab?: LabService;
+  /** Exams that open only in Safe Exam Browser (row 108). Absent: none do, and there are none of its routes. */
+  readonly safeBrowser?: SafeBrowserService;
   /** Results as candidates see them, rechecks and scorecards. */
   readonly rechecks?: RecheckService;
   /** Marking by hand: written answers read after the model. */
@@ -325,6 +342,10 @@ export interface ServerOptions {
   readonly operator?: OperatorService;
   /** The Parikshaa Library (G2). Absent: none of its routes. */
   readonly library?: LibraryService;
+  /** Where a test drafted for a job looks when the bank is short (F16). */
+  readonly libraryStore?: LibraryStore;
+  /** Questions drafted by the AI for the bank (H6). */
+  readonly questionDrafts?: QuestionDrafts;
   /** Candidates' own accounts for Hire (H1a): code sign-in, profile, export, delete. Absent: none of their routes. */
   readonly candidates?: Candidates;
   /** A company's jobs for Hire (H2a). Absent: none of their routes. */
@@ -341,10 +362,22 @@ export interface ServerOptions {
   readonly hireScreening?: HireScreening;
   /** A job's online test (H4a). Needs `hireApplications` and `candidates`. */
   readonly hireTests?: HireTests;
+  /** One sign-in for Learn and Jobs, and the Learn record a candidate shares (docs/HIRE-V2.md §10 M1). */
+  readonly hireLearn?: HireLearn;
   /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
   readonly hireInterviews?: HireInterviews;
+  /** A live interview's video in our own room (row 106). Needs `hireInterviews`. */
+  readonly liveVideo?: LiveVideoService;
+  /** Running the code and the chat in a live interview (docs/HIRE-V2.md §10 B25). Needs `hireInterviews`. */
+  readonly hireRooms?: HireRooms;
+  /** Whether an attempt is a job's test: its candidate reads their own part of the record (job-record.ts). */
+  readonly jobTest?: (orgId: AttemptClaims["orgId"], attemptId: AttemptClaims["attemptId"]) => Promise<boolean>;
   /** Whether an applicant is who they say (H5a). */
   readonly hireIntegrity?: HireIntegrity;
+  /** Applicants compared, job reports and the final check's papers (H5b). */
+  readonly hireInsight?: HireInsight;
+  /** Hire for Parikshaa's operators, and "Report this job" (H7). Needs `operator` and `candidates`. */
+  readonly hireOperator?: HireOperator;
   /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
   readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
@@ -532,6 +565,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         { name: "Placement", description: "A placement cell's students on file, and its recruitment drives from eligibility to offer." },
         { name: "Integrations", description: "Signed webhooks, and setting up the Greenhouse connector." },
         { name: "Invigilation", description: "The sitting live: progress, who has gone quiet, announcements, and reopening an attempt." },
+        { name: "Safe Exam Browser", description: "Tests that open only in Safe Exam Browser: the setting, a candidate's own configuration, and what the page inside it asks." },
         { name: "Privacy", description: "The DPDP Act: the notice candidates agree to, retention, and erasure." },
         { name: "Billing", description: "Prepaid attempt credits, Razorpay payments and GST tax invoices." },
         { name: "Practice", description: "An institution's practice site, as its learners use it: problems, Run and Submit, progress, contests and discussion. No answer key reaches it." },
@@ -698,6 +732,16 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       } catch (error) {
         if (!(error instanceof OutsideNetwork)) throw error;
         await reply.code(403).send({ error: "outside_network", message: error.message });
+        return null;
+      }
+    }
+    // Every request of a test that opens only there, but the one that asks for the way in.
+    if (options.safeBrowser !== undefined && request.routeOptions.url !== "/attempts/me/safe-browser") {
+      try {
+        await options.safeBrowser.check(claims, proofOf(request));
+      } catch (error) {
+        if (!(error instanceof SafeBrowserRequired)) throw error;
+        await reply.code(403).send({ error: "safe_browser_required", message: error.message });
         return null;
       }
     }
@@ -1050,6 +1094,28 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         const actor = await staff(request, reply, "exam:read_key");
         if (actor === null) return;
         return reply.send(await service.loadExam(actor, examId(request.params.examId)));
+      },
+    );
+
+    routes.get(
+      "/exams/:examId/resting",
+      {
+        schema: {
+          tags: INSTITUTION,
+          summary: "Which of an exam's sections have questions resting",
+          description: "For an exam with `restAfter`: how many of each section's questions enough people have seen. A section with fewer than `pick` left makes up its number with the resting ones fewest have seen, so no paper is short.",
+          security: [{ staffAuth: [] }],
+          params: S.examParams,
+          response: {
+            200: z.object({ after: z.number().int().nullable(), sections: z.array(z.object({ id: z.string(), pick: z.number().int(), pool: z.number().int(), resting: z.number().int() })).readonly() }),
+            ...errors,
+          },
+        },
+      },
+      async (request, reply) => {
+        const actor = await staff(request, reply, "exam:read");
+        if (actor === null) return;
+        return reply.send(await service.resting(actor, examId(request.params.examId)));
       },
     );
 
@@ -1572,21 +1638,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         if (claims === null) return;
 
         const ledger = await service.candidateLedger(claims);
+        const jobTest = (await options.jobTest?.(claims.orgId, claims.attemptId)) ?? false;
         return reply.send({
           head: ledger.head,
           length: ledger.length,
           sealed: ledger.sealed,
-          entries:
-            ledger.entries === null
-              ? null
-              : ledger.entries.map((e) => ({
-                  seq: e.seq,
-                  timestamp: e.timestamp,
-                  type: e.event.type,
-                  event: e.event,
-                  prevHash: e.prevHash,
-                  hash: e.hash,
-                })),
+          entries: ledger.entries === null ? null : entriesFor(ledger.entries, jobTest),
+          ...(jobTest ? { note: COMPANYS } : {}),
         });
       },
     );
@@ -1698,9 +1756,19 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     registerBillingRoutes(routes, { billing: options.billing, staff });
     registerProctoringRoutes(routes, { proctor: options.proctor, staff, candidate: requireAttempt });
     if (options.lab !== undefined) registerLabRoutes(routes, { lab: options.lab, staff });
+    if (options.safeBrowser !== undefined) {
+      registerSafeBrowserRoutes(routes, {
+        safeBrowser: options.safeBrowser,
+        throttle,
+        staff,
+        candidate: requireAttempt,
+        bearer,
+        hire: options.hireApplications === undefined || options.candidates === undefined ? undefined : { applications: options.hireApplications, candidates: options.candidates },
+      });
+    }
     if (options.marking !== undefined) registerMarkingRoutes(routes, { marking: options.marking, staff });
     if (options.placement !== undefined) registerPlacementRoutes(routes, { placement: options.placement, staff, throttle });
-    registerJobTestRoutes(routes, { jobs: new JobTestService({ bank: options.bank, exams: service }), staff });
+    registerJobTestRoutes(routes, { jobs: new JobTestService({ bank: options.bank, library: options.libraryStore, exams: service }), staff });
     if (options.seats !== undefined) registerSeatRoutes(routes, { seats: options.seats, throttle, staff });
     if (options.departments !== undefined) registerDepartmentRoutes(routes, { departments: options.departments, staff });
     if (options.examReviews !== undefined) registerExamReviewRoutes(routes, { reviews: options.examReviews, staff });
@@ -1725,12 +1793,17 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       ...(options.operator === undefined ? {} : { operators: options.operator.operators }),
     });
     if (options.operator !== undefined) registerOperatorRoutes(routes, { operator: options.operator, staff });
+    if (options.operator !== undefined && options.hireOperator !== undefined && options.candidates !== undefined) {
+      registerHireOperatorRoutes(routes, { hire: options.hireOperator, operator: options.operator, candidates: options.candidates, bearer, staff });
+    }
+    if (options.questionDrafts !== undefined) registerQuestionDraftRoutes(routes, { drafts: options.questionDrafts, staff });
     if (options.library !== undefined) registerLibraryRoutes(routes, { library: options.library, staff });
     if (options.security !== undefined) registerSecurityRoutes(routes, { service, security: options.security, throttle, staff });
     if (options.onboarding !== undefined) registerOnboardingRoutes(routes, { onboarding: options.onboarding, staff, ...(options.signupLimit === undefined ? {} : { limit: options.signupLimit }) });
     if (options.candidates !== undefined) registerCandidateRoutes(routes, { candidates: options.candidates, bearer, throttle });
     if (options.hire !== undefined) registerHireRoutes(routes, { hire: options.hire, staff });
     if (options.hirePipeline !== undefined) registerHirePipelineRoutes(routes, { pipeline: options.hirePipeline, staff });
+    if (options.hireInsight !== undefined) registerHireInsightRoutes(routes, { insight: options.hireInsight, staff });
     if (options.hireIntegrity !== undefined) registerHireIntegrityRoutes(routes, { integrity: options.hireIntegrity, staff });
     if (options.hireScreening !== undefined) registerHireScreenRoutes(routes, { screening: options.hireScreening, staff });
     if (options.hireInvitations !== undefined && options.hirePrivacy !== undefined) {
@@ -1740,6 +1813,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
       if (options.hireTests !== undefined) registerHireTestRoutes(routes, { tests: options.hireTests, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.liveVideo !== undefined) registerLiveVideoRoutes(routes, { video: options.liveVideo, applications: options.hireApplications, candidates: options.candidates, throttle, bearer, staff });
+      if (options.hireLearn !== undefined && options.practice !== undefined) registerHireLearnRoutes(routes, { learn: options.hireLearn, candidates: options.candidates, practice: options.practice, bearer, staff });
+      if (options.hireRooms !== undefined) registerHireRoomRoutes(routes, { rooms: options.hireRooms, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 

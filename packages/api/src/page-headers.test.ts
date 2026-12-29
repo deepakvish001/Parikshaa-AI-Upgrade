@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baseHeaders, isPreviewPage, pagePolicy, previewHeaders, PERMISSIONS_POLICY, VIDEO_FRAME_ORIGINS } from "./page-headers.js";
+import { baseHeaders, isCallPage, isPreviewPage, pagePolicy, previewHeaders, PERMISSIONS_POLICY, VIDEO_FRAME_ORIGINS } from "./page-headers.js";
 
 /** Every page's headers (ROADMAP §11), with what a proctored contest asks of the browser (docs/learn/CONTEST.md §6.8). */
 
@@ -60,5 +60,20 @@ describe("Code Studio's preview page", () => {
     expect(frames).not.toContain("'self'");
     expect(pagePolicy("/", env)).toContain("frame-src 'none'");
     for (const bad of ["preview.example.in", "https://a.in/x", "javascript:1", "https://a.in; script-src *"]) expect(() => pagePolicy("/practice/demo", { STUDIO_PREVIEW_ORIGIN: bad }), bad).toThrow(/is an origin/);
+  });
+});
+
+describe("the pages a live interview's call is on", () => {
+  const reach = (path: string, url?: string) => /connect-src ([^;]+)/.exec(pagePolicy(path, url === undefined ? {} : { LIVEKIT_URL: url }))![1]!;
+
+  it("may reach the video provider, and no other page may", () => {
+    for (const path of ["/my", "/my/applications/a1", "/interview-phone", "/console/"]) {
+      expect(isCallPage(path), path).toBe(true);
+      expect(reach(path, "wss://demo.livekit.cloud"), path).toContain("wss://*.livekit.cloud https://*.livekit.cloud");
+      expect(reach(path), path).not.toContain("livekit");
+    }
+    for (const path of ["/", "/myth", "/jobs/x", "/practice/nit/problems", "/interview-phones"]) expect(reach(path, "wss://demo.livekit.cloud"), path).not.toContain("livekit");
+    // One's own server by its name alone.
+    expect(reach("/my", "wss://live.example.in")).toBe("'self' wss://live.example.in https://live.example.in");
   });
 });

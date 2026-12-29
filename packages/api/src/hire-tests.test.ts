@@ -60,10 +60,13 @@ async function candidate(email: string): Promise<string> {
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
   await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
-  const docx = zipSync({
-    "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Go and SQL ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
-  });
+  const docx = zipSync(
+    {
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Go and SQL ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  );
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;
 }
@@ -147,7 +150,7 @@ describe("a job's online test", () => {
     expect(brief).toMatchObject({ title: "Java test", started: false, questionCount: 2 });
 
     const { attemptId } = await sit(asha, id, ["1", "0"]);
-    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: null, detail: { graded: false } });
+    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: null, attemptId, detail: { graded: false } });
     expect((await mine(asha, id)).test).toBeNull();
     expect((await call(asha, "POST", `/candidate/applications/${id}/test`, {})).json().problems).toEqual(["no_test"]);
     await grade(attemptId);
@@ -157,6 +160,86 @@ describe("a job's online test", () => {
     // Never a mark to the candidate, and nothing here moved them on.
     expect(JSON.stringify(await mine(asha, id))).not.toMatch(/score|100|qualified/);
     expect(seen.status).toBe("active");
+  });
+
+  it("gives the candidate their own part of the record, and tells them that the rest is the company's", async () => {
+    const j = await job();
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [id] });
+    const { token, attemptId } = await sit(asha, id, ["1", "1"]);
+    const own = (await call(token, "GET", "/attempts/me/ledger")).json();
+    await grade(attemptId);
+    sent.length = 0;
+    const released = await call(staff["owner"]!, "POST", "/exams/java/results/release", { outcome: true });
+    expect(released.statusCode, released.payload).toBe(202);
+    await settle();
+    expect(released.json().sent).toBe(0);
+
+    const record = await call(token, "GET", "/attempts/me/ledger");
+    expect(record.statusCode, record.payload).toBe(200);
+    const ledger = record.json() as { head: string; length: number; note: string; entries: { seq: number; type: string; event: object; hash: string; withheld?: boolean }[] };
+    // What they did stands as it was, entry by entry; the chain is as long as it is.
+    const theirs = ledger.entries.filter((e) => e.withheld !== true);
+    expect(theirs.map((e) => e.type)).toEqual(expect.arrayContaining(["attempt_started", "answer_submitted", "attempt_submitted"]));
+    expect(theirs).toEqual(own.entries);
+    expect(ledger.entries).toHaveLength(ledger.length);
+    expect(ledger.entries.at(-1)!.hash).toBe(ledger.head);
+    expect(ledger.entries.length).toBeGreaterThan(theirs.length);
+    for (const e of ledger.entries.filter((x) => x.withheld === true)) expect(e).toMatchObject({ type: "withheld", event: null });
+    expect(record.payload).not.toMatch(/question_scored|attempt_graded|"score"|"total"/);
+    expect(ledger.note).toMatch(/Marks, .* are the company's/);
+
+    const result = await call(token, "GET", "/attempts/me/result");
+    expect(result.json()).toEqual({ released: false, note: expect.stringMatching(/are the company's/) });
+    expect((await call(token, "GET", "/attempts/me/scorecard.pdf")).statusCode).toBe(409);
+    expect((await call(token, "POST", "/attempts/me/rechecks", { questionId: "q2", reason: "I think that this is right" })).statusCode).toBe(409);
+
+    const data = await call(token, "GET", "/attempts/me/data");
+    expect(data.statusCode, data.payload).toBe(200);
+    expect(data.json()).toMatchObject({ answers: [{ questionId: "q1", answer: "1" }, { questionId: "q2", answer: "1" }], note: expect.stringMatching(/are the company's/) });
+    expect(data.payload).not.toMatch(/graded|score/);
+    // Staff read it whole.
+    expect((await call(staff["owner"]!, "GET", `/attempts/${attemptId}/review`)).json()).toMatchObject({ state: "graded", total: 1 });
+  });
+
+  it("marks itself a while after it is handed in, but waits for a person where an answer has to be read", async () => {
+    const j = await job();
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [id] });
+    const { attemptId } = await sit(asha, id, ["1", "1"]);
+    // It can still be given back, if they handed it in by mistake.
+    clock += 14 * 60_000;
+    expect(await wiring.hireTests.tick()).toEqual({ expired: 0, marked: 0 });
+    clock += 60_000;
+    expect(await Promise.all([wiring.hireTests.tick(), wiring.hireTests.tick()])).toEqual([{ expired: 0, marked: 1 }, { expired: 0, marked: 1 }]);
+    await settle();
+    expect((await drawer(id)).results[0]).toMatchObject({ status: "done", score: 50, detail: { graded: true, qualified: false } });
+    expect(await asOwner(`SELECT actor_kind, detail FROM audit_log WHERE action = 'attempt.graded'`)).toEqual([{ actor_kind: "system", detail: { total: 1 } }]);
+    expect(await wiring.hireTests.tick()).toEqual({ expired: 0, marked: 0 });
+    // The people's own way to mark is refused now, as for any marked attempt.
+    expect((await call(staff["owner"]!, "POST", `/attempts/${attemptId}/grade`)).statusCode).toBe(409);
+
+    // Code with no tests is read by a model, which costs: nobody but a person asks for that.
+    const read = await call(staff["owner"]!, "POST", "/exams", {
+      id: "read",
+      title: "Read by someone",
+      questions: [
+        { id: "q1", kind: "mcq", stem: "2 + 2?", maxScore: 1, rubric: [], options: ["3", "4"], correctIndex: 1 },
+        { id: "q2", kind: "code", stem: "Find a duplicate.", maxScore: 10, rubric: [{ id: "r1", description: "Finds it", weight: 1 }], language: "python" },
+      ],
+      policy: { durationMs: HOUR, allowRevision: true, vivaTriggerRatio: 0.99 },
+    });
+    expect(read.statusCode, read.payload).toBe(201);
+    const other = await job({}, "read");
+    const second = await apply(asha, other.publicCode);
+    await act(other.id, "send-test", { ids: [second] });
+    await sit(asha, second, ["1", "print(1)"]);
+    clock += HOUR;
+    expect((await wiring.hireTests.tick()).marked).toBe(0);
+    expect((await drawer(second)).results[0]).toMatchObject({ status: "done", score: null, detail: { graded: false, marking: "person" } });
+    expect(await asOwner(`SELECT count(*)::int AS n FROM model_usage`)).toEqual([{ n: 0 }]);
   });
 
   it("opens for nobody but the applicant: not by a code, not for another candidate, and staff get no link to pass on", async () => {
@@ -256,7 +339,7 @@ describe("a job's online test", () => {
 
     clock = T0 + 2 * DAY + HOUR;
     expect((await mine(asha, id)).test).toBeNull();
-    expect(await wiring.hireTests.tick()).toBe(1);
+    expect(await wiring.hireTests.tick()).toEqual({ expired: 1, marked: 0 });
     staff["owner"] = await signIn(app, "owner@acme.test");
     expect((await drawer(id)).results[0].status).toBe("expired");
     expect((await mine(asha, id)).steps[0].state).toBe("not_moving_forward");

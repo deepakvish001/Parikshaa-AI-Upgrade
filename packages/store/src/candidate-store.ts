@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import type { BlobStore } from "./blobs.js";
+import { rootAliveSql } from "./session-root.js";
 import { NO_SEAL, type RecordSeal } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
 
@@ -24,15 +25,18 @@ import type { SqlExecutor } from "./sql.js";
 export type HireScope =
   | { readonly actor: "staff"; readonly orgId: OrgId }
   /** `orgId` absent: reading across organisations (the candidate's links). */
-  | { readonly actor: "applicant"; readonly candidateId: string; readonly orgId?: OrgId };
+  | { readonly actor: "applicant"; readonly candidateId: string; readonly orgId?: OrgId }
+  /** Parikshaa's operators, for the reports only they read (F1). No organisation: none of its rows are theirs. */
+  | { readonly actor: "operator" };
 
+export const hireOperator: HireScope = { actor: "operator" };
 export const hireStaff = (orgId: OrgId): HireScope => ({ actor: "staff", orgId });
 export const hireApplicant = (candidateId: string, orgId?: OrgId): HireScope =>
   orgId === undefined ? { actor: "applicant", candidateId } : { actor: "applicant", candidateId, orgId };
 
 export function hireScoped<T>(sql: SqlExecutor, scope: HireScope, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
   return sql.transaction(fn, {
-    "parikshaa.org_id": scope.orgId ?? "",
+    "parikshaa.org_id": scope.actor === "operator" ? "" : (scope.orgId ?? ""),
     "parikshaa.actor": scope.actor,
     "parikshaa.attempt_id": "",
     "parikshaa.learner_id": "",
@@ -73,6 +77,8 @@ export interface CandidateSession {
   readonly kept: boolean;
   readonly createdAt: string;
   readonly expiresAt: string;
+  /** The session of Learn it was opened from, by its hash; null: signed in to with a code. */
+  readonly root: string | null;
 }
 
 /** How many codes were asked for, to hold the limits (S5). */
@@ -344,7 +350,7 @@ export class CandidateStore {
       await tx.query(
         `UPDATE candidate_accounts
             SET email = '', name = NULL, phone = NULL, profile = NULL, resume_text = NULL, resume_file = NULL, resume_key = NULL,
-                resume_name = NULL, resume_type = NULL, resume_sha256 = NULL, resume_at = NULL, warned_at = NULL, erased_at = $2
+                resume_name = NULL, resume_type = NULL, resume_sha256 = NULL, resume_at = NULL, warned_at = NULL, link_mail_day = NULL, link_mails = 0, erased_at = $2
           WHERE id = $1`,
         [id, now],
       );
@@ -358,24 +364,34 @@ export class CandidateStore {
     return true;
   }
 
+  /** Count one more link mailed to them today; false when they had `most` already. */
+  async takeLinkMail(id: string, most: number, now: Date): Promise<boolean> {
+    const rows = await this.#sql.query(
+      `UPDATE candidate_accounts SET link_mails = CASE WHEN link_mail_day = $2::date THEN link_mails + 1 ELSE 1 END, link_mail_day = $2::date
+        WHERE id = $1 AND erased_at IS NULL AND (link_mail_day IS DISTINCT FROM $2::date OR link_mails < $3) RETURNING id`,
+      [id, now.toISOString().slice(0, 10), most],
+    );
+    return rows.length > 0;
+  }
+
   // --- sessions -----------------------------------------------------------------
 
-  async createSession(s: { readonly tokenHash: string; readonly candidateId: string; readonly kept: boolean; readonly now: Date; readonly expiresAt: Date }): Promise<void> {
+  async createSession(s: { readonly tokenHash: string; readonly candidateId: string; readonly kept: boolean; readonly now: Date; readonly expiresAt: Date; /** The session of Learn it was opened from (0134). */ readonly root?: string | null }): Promise<void> {
     await this.#sql.query(
-      `INSERT INTO candidate_sessions (token_hash, candidate_id, kept, created_at, expires_at) VALUES ($1, $2, $3, $4, $5)`,
-      [s.tokenHash, s.candidateId, s.kept, s.now, s.expiresAt],
+      `INSERT INTO candidate_sessions (token_hash, candidate_id, kept, created_at, expires_at, root_session) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [s.tokenHash, s.candidateId, s.kept, s.now, s.expiresAt, s.root ?? null],
     );
   }
 
   async session(tokenHash: string, now: Date): Promise<CandidateSession | null> {
-    const rows = await this.#sql.query<AccountRow & { kept: boolean; session_created_at: string | Date; expires_at: string | Date }>(
-      `SELECT a.id, a.email, a.name, a.created_at, a.last_seen_at, s.kept, s.created_at AS session_created_at, s.expires_at
+    const rows = await this.#sql.query<AccountRow & { kept: boolean; session_created_at: string | Date; expires_at: string | Date; root_session: string | null }>(
+      `SELECT a.id, a.email, a.name, a.created_at, a.last_seen_at, s.kept, s.created_at AS session_created_at, s.expires_at, s.root_session
          FROM candidate_sessions s JOIN candidate_accounts a ON a.id = s.candidate_id
-        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND a.erased_at IS NULL`,
+        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND a.erased_at IS NULL AND ${rootAliveSql("s", "$2")}`,
       [tokenHash, now],
     );
     const r = rows[0];
-    return r === undefined ? null : { account: toAccount(r), kept: r.kept, createdAt: iso(r.session_created_at), expiresAt: iso(r.expires_at) };
+    return r === undefined ? null : { account: toAccount(r), kept: r.kept, createdAt: iso(r.session_created_at), expiresAt: iso(r.expires_at), root: r.root_session };
   }
 
   /** A session in use: a kept one runs on to `expiresAt`, and the account was seen (a warning about disuse lapses). */

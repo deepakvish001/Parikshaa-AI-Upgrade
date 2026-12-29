@@ -134,7 +134,7 @@ test("an address that already has an account is told so, and offered sign-in", a
   await expect(page.getByRole("heading", { name: "Sign in to the console" })).toBeVisible();
 });
 
-test("a company signs itself up and has a test from a role in a few clicks", async ({ page }) => {
+test("a company signs itself up, and writes a job with a test from a role in a few clicks", async ({ page }) => {
   test.slow();
   const email = `hr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}@startup.e2e.test`;
 
@@ -160,22 +160,43 @@ test("a company signs itself up and has a test from a role in a few clicks", asy
   await expect(page.getByRole("region", { name: "Welcome to Parikshaa. Three ways to begin." })).toHaveCount(0);
   expect(await violations(page)).toEqual([]);
   await page.emulateMedia({ colorScheme: "dark" });
+  // Colours fade from one theme to the other: read halfway, they are neither's.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished)));
   expect(await violations(page)).toEqual([]);
   await page.emulateMedia({ colorScheme: "light" });
 
-  // An empty bank takes the starter questions, then a role becomes a test.
+  // An empty bank takes the starter questions; a job is written from its step, and Home ticks nothing until it is published.
   await path.getByRole("button", { name: "Add starter questions" }).click();
-  await path.getByRole("button", { name: "Choose a role" }).click();
+  await expect(path.getByRole("button", { name: "Add starter questions" })).toHaveCount(0);
+
+  // A job reaches other people, so the owner's address is confirmed first; until then the card says so.
+  await expect(path.getByRole("button", { name: "Post a job" })).toHaveCount(0);
+  await expect(path.getByText(`Open the link we sent to ${email} first.`, { exact: false }).first()).toBeVisible();
+  const token = await page.evaluate(() => sessionStorage.getItem("parikshaa.console.session"));
+  const me = (await (await page.request.get("/api/auth/me", { headers: { authorization: `Bearer ${token}` } })).json()) as { id: string };
+  await page.goto(`/console/?verify=${encodeURIComponent(new StaffSecrets(SECRET).emailToken(me.id, email))}`);
+  await path.getByRole("button", { name: "Post a job" }).click();
+  await page.getByLabel("Paste the job description").fill("You will own the service that settles payments to shops every night.");
+  await page.getByLabel("Job title").fill("Backend engineer");
+  await page.getByRole("button", { name: "Next" }).click();
+
+  // Its test is made from a role, without leaving the job.
+  await page.getByRole("button", { name: "Settings of Online test" }).click();
+  await page.getByRole("button", { name: "Make a test for this job" }).click();
   const drawer = page.getByRole("dialog", { name: "New test from a job" });
   await drawer.getByRole("searchbox", { name: "Find a role" }).fill("intern");
   await drawer.getByRole("radio", { name: /Software engineering intern/ }).check();
   await drawer.getByRole("button", { name: "Draft the test" }).click();
   await drawer.getByRole("button", { name: /Make the test · 10 questions/ }).click();
   await expect(drawer).toHaveCount(0);
+  expect(await violations(page)).toEqual([]);
+  await page.getByRole("button", { name: "Save the draft" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
 
-  // Home ticks the first step and offers the next.
-  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Home" }).click();
-  await expect(path.getByText("1 of 4 done.", { exact: false })).toBeVisible();
-  await expect(path.getByRole("heading", { name: "1. Choose a role (done)" })).toBeVisible();
-  await expect(path.getByRole("button", { name: "Open the test" })).toBeVisible();
+  // Home goes on with the draft.
+  const home = page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Home" });
+  await home.click();
+  await path.getByRole("button", { name: "Finish your draft" }).click();
+  await expect(page.getByRole("heading", { name: "Change Backend engineer" })).toBeVisible();
 });

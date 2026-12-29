@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { BatteryCharging, CalendarClock, CalendarX2, Check, Copy, Hourglass, IdCard, Link2Off, Loader, MapPinOff, TriangleAlert, Video, VolumeX, WifiOff } from "lucide-react";
+import { lazy } from "../lazy-chunk.ts";
 import { ApiError, briefInvitation, redeemInvitation, type Briefing, type Notice } from "../api.ts";
 import { BriefingScreen } from "./Instructions.tsx";
 import { type Language, uiLocaleOf, usePreferences } from "../i18n.tsx";
@@ -7,7 +8,16 @@ import { GateShell, type GateWidth, type Steps } from "./Chrome.tsx";
 import type { ProctoringPolicy } from "@parikshaa/core/browser";
 import { CameraCheck } from "./CameraCheck.tsx";
 
+export const SafeBrowserGuide = lazy(() => import("../safe-browser/Guide.tsx"));
+
+/** Another way to read and open the test than its link: from inside Safe Exam Browser (safe-browser/SafeBrowser.tsx). */
+export interface Door {
+  readonly brief: () => Promise<Briefing>;
+  readonly open: (consent?: { readonly noticeVersion: number }, camera?: boolean) => Promise<{ readonly token: string }>;
+}
+
 interface Props {
+  readonly door?: Door;
   readonly code: string;
   readonly onOpened: (token: string) => void;
   /** Leave the invitation and enter a code by hand instead. */
@@ -29,6 +39,7 @@ type Stage =
   | { readonly kind: "waiting"; readonly consent: { noticeVersion: number } | undefined; readonly camera: boolean | undefined }
   | { readonly kind: "outside"; readonly consent: { noticeVersion: number } | undefined; readonly camera: boolean | undefined }
   | { readonly kind: "invalid" }
+  | { readonly kind: "seb"; readonly clock?: "waiting" | "running" }
   | { readonly kind: "unavailable" }
   | { readonly kind: "offline" };
 
@@ -53,7 +64,7 @@ const stepsOf = (brief: Briefing): readonly Step[] => [
  * moment. After the window, it says so plainly. An invalid link says only
  * that, and who to ask.
  */
-export function InviteGate({ code, onOpened, onForget }: Props) {
+export function InviteGate({ code, door, onOpened, onForget }: Props) {
   const { t, language } = usePreferences();
   const [stage, setStage] = useState<Stage>({ kind: "opening" });
   const [consent, setConsent] = useState<{ noticeVersion: number } | undefined>(undefined);
@@ -63,7 +74,7 @@ export function InviteGate({ code, onOpened, onForget }: Props) {
     async (agreed?: { noticeVersion: number }, camera?: boolean, quietly = false) => {
       if (!quietly) setStage({ kind: "opening" });
       try {
-        onOpened((await redeemInvitation(code, "/api", agreed, camera)).token);
+        onOpened((await (door?.open(agreed, camera) ?? redeemInvitation(code, "/api", agreed, camera))).token);
       } catch (error) {
         if (!(error instanceof ApiError)) return setStage({ kind: "offline" });
         // The organisation's account, not the candidate's doing: say so without the details.
@@ -74,10 +85,10 @@ export function InviteGate({ code, onOpened, onForget }: Props) {
         if (error.code === "window_closed") return setStage({ kind: "closed", closesAt: String(error.detail["closesAt"]) });
         if (error.code === "waiting_for_start") return setStage({ kind: "waiting", consent: agreed, camera });
         if (error.code === "outside_network") return setStage({ kind: "outside", consent: agreed, camera });
-        setStage({ kind: "invalid" });
+        setStage({ kind: error.code === "safe_browser_required" ? "seb" : "invalid" });
       }
     },
-    [code, onOpened],
+    [code, door, onOpened],
   );
 
   /**
@@ -88,7 +99,8 @@ export function InviteGate({ code, onOpened, onForget }: Props) {
    */
   const enter = useCallback(async () => {
     try {
-      const brief = await briefInvitation(code);
+      const brief = await (door?.brief() ?? briefInvitation(code));
+      if (brief.safeBrowser === true && door === undefined) return setStage({ kind: "seb", clock: brief.started ? "running" : "waiting" });
       // Larger text, arranged for this candidate (CL62): the test opens at the largest size, and A− still works.
       if (brief.arrangements?.largeText === true && !brief.started) {
         try {
@@ -104,7 +116,7 @@ export function InviteGate({ code, onOpened, onForget }: Props) {
       // Opening explains an invalid or unreachable link better than this could.
     }
     await open();
-  }, [code, open]);
+  }, [code, door, open]);
 
   useEffect(() => {
     void enter();
@@ -197,6 +209,13 @@ export function InviteGate({ code, onOpened, onForget }: Props) {
           {t("invite.tryAgain")}
         </button>
       </StatusCard>
+    );
+  } else if (stage.kind === "seb") {
+    width = "reading";
+    body = (
+      <Suspense>
+        <SafeBrowserGuide code={code} {...stage} />
+      </Suspense>
     );
   } else if (stage.kind === "invalid") {
     body = (

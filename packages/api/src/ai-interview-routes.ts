@@ -67,6 +67,7 @@ const interview = z.object({
   status,
   startedAt: z.string().nullable(),
   endedAt: z.string().nullable(),
+  endedBy: z.enum(["questions", "time", "candidate"]).nullable().describe("How it ended: its questions were done, its time ran out, or the candidate finished it. Null when it has not ended, was called off, or ended before this was kept."),
   assessment: assessment.nullable(),
   scorecard: z.object({ criteria: z.array(z.object({ name: z.string(), score: z.number() })).readonly(), recommendation, summary: z.string() }).nullable(),
   decidedBy: z.string().nullable(),
@@ -77,6 +78,7 @@ const interview = z.object({
   link: z.string().describe("The candidate's link to the interview."),
 });
 const full = interview.extend({
+  answered: z.number().describe("Of its `questions`, how many the candidate answered. In one that is over, the rest were not reached: they are not wrong answers, and count for nothing."),
   turns: z.array(turn).readonly(),
   transcriptIntact: z.boolean().describe("Whether every turn's hash holds: false means the transcript was changed after it was written."),
 });
@@ -93,6 +95,14 @@ export const aiRoomSchema = z.object({
   turns: z.array(z.object({ speaker: z.enum(["interviewer", "candidate"]), kind: z.enum(["question", "follow_up", "answer", "closing"]), body: z.string(), code: z.string().nullable(), language: z.string().nullable(), at: z.string() })).readonly(),
 });
 export const aiAnswerSchema = z.object({ text: z.string().max(8_000), code: z.string().max(40_000).nullable().default(null), language: z.string().max(20).nullable().default(null) });
+/** With what the page counted while the answer was written: an applicant's page sends it (P8). */
+export const aiAnswerSignalsSchema = aiAnswerSchema.extend({
+  signals: z
+    .object({ pastes: z.number().int().min(0).max(10_000), pastedChars: z.number().int().min(0).max(1_000_000), awayMs: z.number().int().min(0).max(86_400_000) })
+    .strict()
+    .optional()
+    .describe("Pastes, characters pasted, and how long the page was not in view, since the question was asked."),
+});
 const idParams = z.object({ id: z.string() });
 const codeParams = z.object({ code: z.string().min(5).max(300) });
 

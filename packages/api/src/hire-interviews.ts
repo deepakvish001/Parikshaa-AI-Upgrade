@@ -20,6 +20,7 @@ import { HireRefused } from "./hire.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
 import { LANGUAGES, type InterviewListener, type InterviewService, type RoomView } from "./interviews.js";
 import { AttemptError, Forbidden } from "./service.js";
+import { takesInterviewsOf } from "./interview-reach.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 
 /**
@@ -51,6 +52,8 @@ const OFFER_REMINDER = 48 * HOUR;
 const OFFER_AHEAD = HOUR;
 const TAKE_AHEAD = 30 * MINUTE;
 const MAX_AHEAD = 90 * DAY;
+/** The interview's room opens this long before it: a minute more than the page says, so that no clock is too early. */
+const ROOM_OPENS_MS = 16 * MINUTE;
 export const MAX_ASK = 300;
 const MAX_JOB = 12_000;
 const MAX_RESUME = 20_000;
@@ -135,7 +138,7 @@ export class HireInterviews {
   async #job(actor: Actor, jobId: string, needs: readonly Permission[]): Promise<Job> {
     for (const permission of needs) if (!can(actor, permission)) throw new Forbidden(permission);
     const job = await this.#o.jobs.job(actor.orgId, jobId);
-    if (job === null) throw new HireRefused("not_found", "There is no such job");
+    if (job === null || (actor.kind === "user" && actor.role === "hiring_manager" && !job.managers.includes(actor.id))) throw new HireRefused("not_found", "There is no such job");
     if (job.status === "held") throw new HireRefused("conflict", "This job is waiting for Parikshaa to read it");
     return job;
   }
@@ -263,7 +266,8 @@ export class HireInterviews {
 
   /** The application, standing in a round held with people, and how the interview is to be held. */
   async #arranging(actor: Actor, jobId: string, applicationId: string, input: LiveInput) {
-    const job = await this.#job(actor, jobId, ["hire:decide", "attempt:review"]);
+    const job = await this.#job(actor, jobId, ["hire:decide"]);
+    if (!takesInterviewsOf(actor, job.managers)) throw new Forbidden("attempt:review");
     const a = (await this.#o.store.interviewees(actor.orgId, { jobId }, [applicationId])).get(applicationId);
     if (a === undefined) throw new HireRefused("not_found", "There is no such application");
     if (a.status !== "active") throw new HireRefused("conflict", "This application is not going any more", ["not_active"]);
@@ -285,8 +289,8 @@ export class HireInterviews {
     for (const id of panel) {
       const user = staff.get(id);
       if (user === undefined || user.disabled) throw new HireRefused("invalid", "Someone on the panel is not on your staff", ["panel"]);
-      if (!can({ kind: "user", id: user.id, name: user.name, orgId: actor.orgId, role: user.role } as Actor, "attempt:review")) {
-        throw new HireRefused("invalid", `${user.name} cannot score interviews: give them a role that can, or leave them off the panel`, ["panel_cannot_score"]);
+      if (!takesInterviewsOf({ kind: "user", id: user.id, name: user.name, orgId: actor.orgId, role: user.role } as Actor, job.managers)) {
+        throw new HireRefused("invalid", user.role === "hiring_manager" ? `${user.name} takes interviews only for the jobs they manage: name them a manager of this one, or leave them off the panel` : `${user.name} cannot score interviews: give them a role that can, or leave them off the panel`, ["panel_cannot_score"]);
       }
     }
     const standing = a.result?.status === "invited" && a.result.interviewId !== null ? await this.#o.calendar.get(actor.orgId, a.result.interviewId) : null;
@@ -460,8 +464,13 @@ export class HireInterviews {
     return this.#o.ai.start(await this.#aiCode(account, orgId, applicationId, false), { viaHire: true });
   }
 
-  async answerAi(account: CandidateAccount, orgId: OrgId, applicationId: string, reply: { readonly text: string; readonly code?: string | null; readonly language?: string | null }): Promise<AiRoomView> {
+  async answerAi(account: CandidateAccount, orgId: OrgId, applicationId: string, reply: Parameters<AiInterviewService["answer"]>[1]): Promise<AiRoomView> {
     return this.#o.ai.answer(await this.#aiCode(account, orgId, applicationId, false), reply, { viaHire: true });
+  }
+
+  /** They end it before its time. Asked again, or late, it answers with the interview as it ended. */
+  async finishAi(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<AiRoomView> {
+    return this.#o.ai.finish(await this.#aiCode(account, orgId, applicationId, true), { viaHire: true });
   }
 
   /** Their round with people, still to be held, and the interview booked for it. */
@@ -519,14 +528,22 @@ export class HireInterviews {
     return this.mine(account, orgId, applicationId);
   }
 
-  async #liveCode(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+  /** The interview booked for them and still to be held: for its call in our own room (live-video.ts), too. */
+  async booked(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<Interview> {
     const { interview } = await this.#myLive(account, orgId, applicationId);
     if (interview === null) throw new HireRefused("conflict", "Your interview has no time yet", ["not_scheduled"]);
-    return this.#o.live.hireCode(orgId, interview.id);
+    return interview;
   }
 
+  async #liveCode(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+    return this.#o.live.hireCode(orgId, (await this.booked(account, orgId, applicationId)).id);
+  }
+
+  /** The interview's room. Its question is held back until the room opens. */
   async room(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<RoomView> {
-    return this.#o.live.room(await this.#liveCode(account, orgId, applicationId), { viaHire: true });
+    const room = await this.#o.live.room(await this.#liveCode(account, orgId, applicationId), { viaHire: true });
+    const early = room.status === "scheduled" && Date.parse(room.scheduledAt) - this.#now() > ROOM_OPENS_MS;
+    return early ? { ...room, problem: "" } : room;
   }
 
   async writeCode(account: CandidateAccount, orgId: OrgId, applicationId: string, source: string, language: string): Promise<{ readonly savedAt: string }> {
@@ -539,7 +556,7 @@ export class HireInterviews {
   readonly onAi: AiInterviewListener = async (orgId, id, by) => {
     const found = await this.#o.ai.outcome(orgId, id);
     if (found === null || found.interview.hireApplication === null) return;
-    const { interview: i, answers } = found;
+    const { interview: i, answers, answered } = found;
     const now = new Date(this.#now());
     if (i.status === "invited") return;
     if (i.status === "in_progress") {
@@ -560,7 +577,7 @@ export class HireInterviews {
       {
         status: answers === 0 ? "abandoned" : "done",
         score: rating === null || answers === 0 ? null : round2(rating * 20),
-        detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt },
+        detail: { rating: rating === null ? null : round2(rating), ratedBy: i.scorecard !== null ? "person" : i.assessment !== null ? "ai" : null, recommendation: i.scorecard?.recommendation ?? null, endedAt: i.endedAt, endedBy: i.endedBy, answered, questions: i.questions },
         event: "ai_interview_done",
         by: "candidate",
       },

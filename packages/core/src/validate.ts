@@ -76,6 +76,12 @@ export function validateQuestion(question: Question, at: string): ExamProblem[] 
     });
   }
 
+  if (question.aiRule !== undefined && !["off", "limited", "allowed"].includes(question.aiRule)) {
+    problems.push({ path: `${at}.aiRule`, message: "AI on a question is off, limited or allowed." });
+  } else if (question.aiRule === "off" && question.kind === "code" && question.aiAssist === true) {
+    problems.push({ path: `${at}.aiRule`, message: "This question offers the AI assistant: say AI is limited or allowed, or take the assistant away." });
+  }
+
   const weights = question.rubric.map((c) => c.weight);
   if (weights.some((w) => !Number.isFinite(w) || w <= 0)) {
     problems.push({ path: `${at}.rubric`, message: "Every rubric criterion needs a weight greater than zero." });
@@ -307,6 +313,10 @@ export function validateExam(exam: Exam): ExamValidation {
       path: "policy.vivaTriggerRatio",
       message: "The viva trigger ratio is a fraction of a question's marks, so it must be between 0 and 1.",
     });
+  }
+  const { restAfter } = exam.policy;
+  if (restAfter !== undefined && (!Number.isInteger(restAfter) || restAfter < 1 || restAfter > 100_000)) {
+    problems.push({ path: "policy.restAfter", message: "A question rests after a whole number of people have seen it, from 1 to 100,000." });
   }
   const cutoff = exam.policy.cutoff;
   if (cutoff !== undefined) {

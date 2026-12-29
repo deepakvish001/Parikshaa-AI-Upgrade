@@ -15,7 +15,7 @@ import {
 } from "@parikshaa/store";
 import type { Candidates } from "./candidates.js";
 import { offerAsksForMoney, HireRefused, type HireService } from "./hire.js";
-import { offerLetter } from "./hire-letter.js";
+import { offerLetter, unprintableIn, type LetterWords } from "./hire-letter.js";
 import { MAX_BULK, MAX_TEXT } from "./hire-pipeline.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -145,6 +145,10 @@ export class HireOffers {
     // A false offer is how job seekers are robbed: only a company Parikshaa knows makes one (B30).
     if ((await this.#o.identity.getOrganisation(actor.orgId))?.verified == null) throw new HireRefused("limit", "Offers go out once Parikshaa verifies your company", ["unverified"]);
     const terms = this.#terms(job, input);
+    // Before anything is sent: a letter that could not print someone's name would have to print "?" for it.
+    const candidate = await this.#o.store.nameOf(actor.orgId, applicationId);
+    if (candidate === null) throw new HireRefused("not_found", "There is no such application");
+    await this.#printable({ company: (await this.#o.identity.getOrganisation(actor.orgId))!.name, candidate, ...terms });
     const now = this.#now();
     // The evening before the last day's eve: a day and a half to go.
     const reminder = morningOf(terms.expiresOn, -1);
@@ -190,8 +194,23 @@ export class HireOffers {
     return this.#letter(actor.orgId, of);
   }
 
+  /** Refuse words the letter cannot print, saying where they are (the letter has English and India's scripts, hire-letter.ts). */
+  async #printable(words: LetterWords): Promise<void> {
+    const { company, candidate, title, location, note } = words;
+    const found = await unprintableIn({ company, candidate, title, location, note });
+    if (found.length === 0) return;
+    const where: Record<keyof LetterWords, string> = { company: "your company's name", candidate: "their name", title: "the job's title", location: "the location", note: "the note" };
+    throw new HireRefused(
+      "invalid",
+      `The offer letter prints English and Indian scripts, and has no letters for ${found.map((f) => `${f.characters} in ${where[f.part]}`).join(", ")}`,
+      found.map((f) => `cannot_print_${f.part}`),
+    );
+  }
+
   async #letter(orgId: OrgId, of: OfferOf): Promise<Uint8Array> {
     const org = (await this.#o.identity.getOrganisation(orgId))!;
+    // One sent before letters were checked, or a company renamed since.
+    await this.#printable({ company: org.name, candidate: of.name, title: of.offer.title, location: of.offer.location, note: of.offer.note });
     return offerLetter({ company: org.name, candidate: of.name, ref: of.ref, offer: { ...of.offer, status: this.#status(of.offer) } });
   }
 

@@ -278,6 +278,14 @@ describe("App", () => {
     expect(screen.queryByRole("button", { name: "Save answer" })).not.toBeInTheDocument();
   });
 
+  it("gives a page that opened a job's test its own ending: no mark, no record, nothing of a result", async () => {
+    const { client, setState } = stubClient({ result: vi.fn(async () => ({ released: true, total: 1, maximum: 2 })) });
+    setState({ state: "graded", answers: [{ questionId: "q-mcq", answer: "1", submittedAt: 1 }] });
+    renderApp(<App client={client} sent={(sent) => <p>{JSON.stringify(sent)}</p>} />);
+    await waitFor(() => expect(document.body.textContent).toBe(JSON.stringify({ at: null, answered: 1, total: 2, receipt: "f".repeat(64) })));
+    expect(client.result).not.toHaveBeenCalled();
+  });
+
   it("tells a candidate why their attempt was set aside, not only that it was", async () => {
     const { client } = stubClient();
     client.state = vi.fn(async () => ({

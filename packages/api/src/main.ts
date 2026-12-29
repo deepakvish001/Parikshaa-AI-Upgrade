@@ -15,6 +15,7 @@ import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
 import { shaFromEnv, trustProxyFromEnv } from "./server.js";
 import { storageFromEnv, testsStorageFromEnv } from "./storage.js";
+import { LiveKitVideo, liveVideoFromEnv } from "./live-video-provider.js";
 
 /** Read a required environment variable, or fail at boot rather than at 10:00am. */
 function required(name: string): string {
@@ -124,6 +125,10 @@ async function main(): Promise<void> {
   // them, photos stay in Postgres as before.
   const blobs = storageFromEnv(process.env);
   if (blobs !== null) await blobs.ensureBucket();
+  // Live interviews' video in our own room, and its recording (live-video-provider.ts names the variables). Without
+  // them an interview keeps its outside video link.
+  const liveVideoProvider = liveVideoFromEnv(process.env);
+  if (liveVideoProvider instanceof LiveKitVideo) await liveVideoProvider.prepare();
   // Test sets over 64 KiB (the content import's problems) in their own private bucket, LEARN_TESTS_BUCKET
   // ("learn-tests" unless set), in the same project: Postgres keeps a reference and the samples (test-sets.ts). In
   // production, with no storage, such a set fails its item rather than fill the database.
@@ -139,8 +144,9 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireOffers, hireStaffMail, contentUploads, contests, learnLanes } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, questionDrafts, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, liveVideo, hireChecks, hireOffers, hireStaffMail, hireOperator, contentUploads, contests, learnLanes } = assemble({
     blobs,
+    liveVideo: liveVideoProvider,
     testBlobs,
     requireTestStorage,
     // The judge's cache of stored test sets, in MiB of their JSON (TESTS_CACHE_MB, 256 unless set).
@@ -148,10 +154,13 @@ async function main(): Promise<void> {
     learnMediaPurge,
     // Parikshaa's own operators, by address: they see and open every organisation (docs/STAGING.md).
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
+    operatorNetworks: (process.env["OPERATOR_ALLOW_CIDRS"] ?? "").split(",").map((n) => n.trim()).filter((n) => n !== ""),
     // Parikshaa's grievance officer for Hire, named in every apply notice (S8).
     // Without both, job pages and applying answer 503: no notice, no applications.
     // Reading applications as they arrive waits for the readings to be measured (docs/HIRE-V2.md §10 P16).
     hireAutoScreen: process.env["HIRE_AUTO_SCREEN"] === "on",
+    // The address (slug) of Parikshaa's own Learn site, whose learners sign in to Jobs too; absent: the two are not joined.
+    ...((process.env["HIRE_LEARN_SITE"] ?? "") === "" ? {} : { hireLearnSite: process.env["HIRE_LEARN_SITE"]! }),
     hireGrievance:
       (process.env["HIRE_GRIEVANCE_NAME"] ?? "") !== "" && (process.env["HIRE_GRIEVANCE_EMAIL"] ?? "") !== ""
         ? { name: process.env["HIRE_GRIEVANCE_NAME"]!, email: process.env["HIRE_GRIEVANCE_EMAIL"]! }
@@ -227,6 +236,8 @@ async function main(): Promise<void> {
   // from sending anything twice. Set DELIVERY_WORKER=off to run API-only nodes.
   let delivering: ReturnType<typeof setInterval> | undefined;
   let screening: ReturnType<typeof setInterval> | undefined;
+  let checks: ReturnType<typeof setInterval> | undefined;
+  let drafting: ReturnType<typeof setInterval> | undefined;
   if (process.env["DELIVERY_WORKER"] !== "off") {
     let busy = false;
     delivering = setInterval(() => {
@@ -247,6 +258,26 @@ async function main(): Promise<void> {
         .tick()
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "screening tick failed"))
         .finally(() => (reading = false));
+    }, 5_000);
+    // The checks after an applicant's test, the AI's look at the photos among them: the same, apart from the readings.
+    let checking = false;
+    checks = setInterval(() => {
+      if (checking) return;
+      checking = true;
+      hireChecks
+        .tick()
+        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire checks tick failed"))
+        .finally(() => (checking = false));
+    }, 5_000);
+    // Questions drafted for a bank (H6): a minute or more each, so apart from everything a candidate waits for.
+    let writing = false;
+    drafting = setInterval(() => {
+      if (writing) return;
+      writing = true;
+      questionDrafts
+        .tick()
+        .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "question drafts tick failed"))
+        .finally(() => (writing = false));
     }, 5_000);
   }
 
@@ -275,6 +306,11 @@ async function main(): Promise<void> {
     5 * 60 * 1000,
   );
   expiring.unref();
+  // Recordings of interviews: saved, or deleted, within a minute of being ready to be (live-video.ts).
+  const recordings = setInterval(() => {
+    void liveVideo.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "interview recordings tick failed"));
+  }, 60_000);
+  recordings.unref();
 
   let retaining: ReturnType<typeof setInterval> | undefined;
   if (process.env["RETENTION_WORKER"] !== "off") {
@@ -290,6 +326,7 @@ async function main(): Promise<void> {
         .then((swept) => (swept.warned + swept.erased > 0 ? app.log.info({ warned: swept.warned, erased: swept.erased }, "unused candidate accounts") : undefined))
         .then(() => hirePrivacy.sweep())
         .then((swept) => (swept.erased + swept.lapsed + swept.closed > 0 ? app.log.info(swept, "hire retention sweep") : undefined))
+        .then(() => hireOperator.sweep())
         .catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "retention sweep failed"))
         // Learn's lanes keep themselves tidy (learn-lanes.ts), whatever happened above; each logs its own failure.
         .then(() => learnLanes.sweep());
@@ -361,7 +398,10 @@ async function main(): Promise<void> {
     process.once(signal, () => {
       clearInterval(delivering);
       clearInterval(screening);
+      clearInterval(drafting);
+      clearInterval(checks);
       clearInterval(expiring);
+      clearInterval(recordings);
       clearInterval(retaining);
       clearInterval(invoicing);
       clearInterval(reporting);

@@ -604,6 +604,11 @@ export class PracticeClient {
     }
   }
 
+  /** Whether they have a Jobs account of the same address too, and what deleting this one does to it. */
+  jobsAccount(): Promise<{ readonly jobs: boolean; readonly ifDeleted: { readonly en: string; readonly hi: string } | null }> {
+    return this.#request("/me/jobs");
+  }
+
   async deleteAccount(): Promise<void> {
     await this.#request("/me", { method: "DELETE" });
   }

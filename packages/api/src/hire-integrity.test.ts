@@ -58,10 +58,13 @@ async function candidate(email: string, phone = "9876543210", words = "Go and SQ
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
   await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
-  const docx = zipSync({
-    "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>${words}</w:t></w:r></w:p></w:body></w:document>`),
-  });
+  const docx = zipSync(
+    {
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>${words}</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  );
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;
 }
@@ -136,7 +139,7 @@ afterEach(async () => {
 });
 
 const TEST: NonNullable<IntegrityFacts["test"]> = { attemptId: "at", durationMs: 1_800_000, others: [], events: {}, sameNetwork: 0, sameDevice: 0, samePhoto: 0, faceCheck: null, snapshots: 3 };
-const FACTS: IntegrityFacts = { applicationId: "a", jobId: "j", ref: "R", twins: [], results: [], screening: null, aiConcerns: [], test: TEST };
+const FACTS: IntegrityFacts = { applicationId: "a", jobId: "j", ref: "R", twins: [], results: [], screening: null, aiConcerns: [], room: null, test: TEST };
 const RECORD: TestRecord = { identity: "pending", watches: { identity: true, snapshots: true, browser: true }, percent: 90, sections: [], viva: { asked: 0, replied: 0, verdicts: {} }, largePastes: [] };
 const interview = (samePerson: string) => [{ kind: "final_check" as const, status: "done", score: 80, detail: { samePerson }, attemptId: null, aiInterviewId: null }];
 
@@ -161,6 +164,10 @@ describe("the signs", () => {
     ["viva_shallow", "warn", {}, { viva: { asked: 2, replied: 2, verdicts: { shallow: 2 } } }],
     ["viva_unanswered", "warn", {}, { viva: { asked: 2, replied: 1, verdicts: {} } }],
     ["claim_not_shown", "warn", { screening: screening({ skills: [SKILL] }) }, { sections: [{ title: "Core Java", percent: 20 }] }],
+    ["similar_code", "warn", { test: { ...TEST, similar: { percent: 91, people: 1 } } }, {}],
+    ["ai_paste", "warn", { room: { pastedChars: 400, awayMs: 0, fastest: 0 } }, {}],
+    ["ai_away", "warn", { room: { pastedChars: 0, awayMs: 45_000, fastest: 0 } }, {}],
+    ["ai_fast", "warn", { room: { pastedChars: 0, awayMs: 0, fastest: 40 } }, {}],
     ["ai_interview_concern", "warn", { aiConcerns: ["Reads as pasted"] }, {}],
   ];
   it.each(cases)("%s is %s, by itself", (code, severity, facts, record) => {

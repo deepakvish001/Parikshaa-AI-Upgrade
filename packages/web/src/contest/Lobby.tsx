@@ -9,6 +9,7 @@ import { extendedDisplay, shareScreen, ScreenShareUnavailable } from "../screen.
 import type { ContestBrief, ContestClient, ContestNotice, EyeLink, EyeState } from "./client.ts";
 import { contestKey, useContest } from "./context.tsx";
 import { qrPath } from "./eye.ts";
+import { useEyePairing, type EyeProblem } from "./eye-pairing.ts";
 import { NoticeText } from "./Notice.tsx";
 import { codeOf, cx } from "./parts.tsx";
 import { needsCamera, type ContestMedia } from "./proctor-seam.ts";
@@ -396,76 +397,15 @@ export function QrCode({ modules, label }: { readonly modules: readonly string[]
   );
 }
 
+const EYE_PROBLEM: Readonly<Record<EyeProblem, string>> = {
+  no_code: "Could not make a code. Try again in a moment.",
+  nobody: "No phone is waiting to be confirmed: open the link on your phone first.",
+  unsent: "That did not reach Parikshaa. Try again.",
+};
+
 export function EyeStep({ client, onDone }: { readonly client: ContestClient; readonly onDone: () => void }) {
-  const [link, setLink] = useState<EyeLink | null>(null);
-  const [state, setState] = useState<EyeState | null>(null);
-  const [shown, setShown] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { link, state, shown, setShown, problem, busy, newLink, confirm, change } = useEyePairing(client);
   const now = useServerNow();
-
-  const newLink = async () => {
-    setBusy(true);
-    setProblem(null);
-    setShown(false);
-    try {
-      setLink(await client.eyeLink());
-      setState(await client.eye());
-    } catch (error) {
-      // A phone already linked (claimed, paired or lost): its state shows; the learner confirms it or changes phone.
-      if (codeOf(error) === "eye_in_use") setState(await client.eye().catch(() => null));
-      else setProblem("Could not make a code. Try again in a moment.");
-    }
-    setBusy(false);
-  };
-
-  useEffect(() => {
-    let stopped = false;
-    void client.eye().then(
-      (s) => {
-        if (stopped) return;
-        setState(s);
-        // No code in hand (a code is only shown when it is made: a reload loses it): make one, unless a phone is
-        // there, or was (lost: it may come back, or the learner changes it below).
-        if (s.state === "none" || s.state === "expired" || s.state === "revoked" || s.state === "waiting") void newLink();
-      },
-      () => !stopped && void newLink(),
-    );
-    const timer = setInterval(() => {
-      void client.eye().then((s) => !stopped && setState(s), () => undefined);
-    }, 3000);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-    // Once: the timer keeps the state fresh.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client]);
-
-  const confirm = async (yes: boolean) => {
-    setBusy(true);
-    try {
-      const next = await client.confirmEye(yes);
-      setState(next);
-      if (!yes) await newLink();
-    } catch (error) {
-      if (codeOf(error) === "no_phone_waiting") {
-        setProblem("No phone is waiting to be confirmed: open the link on your phone first.");
-        setState(await client.eye().catch(() => null));
-      } else setProblem("That did not reach Parikshaa. Try again.");
-    }
-    setBusy(false);
-  };
-  const change = async () => {
-    setBusy(true);
-    try {
-      await client.dropEye();
-    } catch {
-      // A new code replaces it either way.
-    }
-    setBusy(false);
-    await newLink();
-  };
 
   const s = state?.state ?? "none";
   const ago = state?.lastPhotoAt == null ? null : Math.max(0, Math.round((now - Date.parse(state.lastPhotoAt)) / 1000));
@@ -554,7 +494,7 @@ export function EyeStep({ client, onDone }: { readonly client: ContestClient; re
           </div>
         </div>
       )}
-      {problem === null ? null : <Problem>{problem}</Problem>}
+      {problem === null ? null : <Problem>{EYE_PROBLEM[problem]}</Problem>}
     </>
   );
 }

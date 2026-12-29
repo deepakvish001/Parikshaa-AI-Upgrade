@@ -36,6 +36,8 @@ export interface TestSent {
   readonly opensAt: string;
   readonly closesAt: string;
   readonly minutes: number;
+  /** How strictly it is watched, for the candidate to know what they will need. */
+  readonly level?: string | null | undefined;
   readonly event: "test_sent" | "test_done";
   readonly outbox: readonly OutboxDraft[];
 }
@@ -47,6 +49,12 @@ export interface OpenTest {
   readonly roundId: string;
   readonly invitationId: string;
   readonly status: RoundResultStatus;
+  /** What the round asked as the test was sent (M3, M4), kept on the invitation. */
+  readonly level: string | null;
+  readonly aiRule: string | null;
+  /** They asked that no AI be used on their application (S8), and which notice they applied under. */
+  readonly aiOptOut: boolean;
+  readonly noticeVersion: string | null;
 }
 
 /** What came of an attempt, for the rounds that stand on it. */
@@ -146,7 +154,7 @@ export class HireTestStore {
           [orgId, t.applicationId, t.roundId],
         );
         if (rows[0] === undefined) continue;
-        const detail = { opensAt: t.opensAt, closesAt: t.closesAt, minutes: t.minutes };
+        const detail = { opensAt: t.opensAt, closesAt: t.closesAt, minutes: t.minutes, ...(t.level == null ? {} : { level: t.level }) };
         await tx.query(
           `INSERT INTO hire_round_results (org_id, application_id, round_id, status, exam_id, invitation_id, attempt_id, invited_at, detail)
            VALUES ($1, $2, $3, 'invited', $4, $5, $6, $7, $8)
@@ -203,15 +211,16 @@ export class HireTestStore {
   /** The test a candidate may open for an application of theirs: its current round's, sent and not finished. */
   async open(orgId: OrgId, candidateId: string, applicationId: string): Promise<OpenTest | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ round_id: string; invitation_id: string; status: RoundResultStatus }>(
-        `SELECT x.round_id, x.invitation_id, x.status FROM hire_applications a
+      const rows = await tx.query<{ round_id: string; invitation_id: string; status: RoundResultStatus; level: string | null; ai_rule: string | null; ai_opt_out: boolean; consent_version: string | null }>(
+        `SELECT x.round_id, x.invitation_id, x.status, i.source ->> 'level' AS level, i.source ->> 'aiRule' AS ai_rule, a.ai_opt_out, a.consent_version FROM hire_applications a
            JOIN hire_round_results x ON x.org_id = a.org_id AND x.application_id = a.id AND x.round_id = a.round_id
+           LEFT JOIN invitations i ON i.org_id = x.org_id AND i.id = x.invitation_id
           WHERE a.org_id = $1 AND a.id = $2 AND a.candidate_id = $3 AND a.status = 'active' AND a.erased_at IS NULL
             AND x.invitation_id IS NOT NULL AND x.status IN ('invited', 'in_progress')`,
         [orgId, applicationId, candidateId],
       );
       const r = rows[0];
-      return r === undefined ? null : { orgId, applicationId, roundId: r.round_id, invitationId: r.invitation_id, status: r.status };
+      return r === undefined ? null : { orgId, applicationId, roundId: r.round_id, invitationId: r.invitation_id, status: r.status, level: r.level, aiRule: r.ai_rule, aiOptOut: r.ai_opt_out, noticeVersion: r.consent_version };
     });
   }
 
@@ -280,6 +289,28 @@ export class HireTestStore {
       );
       return rows.length;
     });
+  }
+
+  /** Tests handed in before then and not marked, that nobody is asked to mark: the longest waiting first. */
+  async unmarked(orgId: OrgId, before: Date, limit: number): Promise<readonly { readonly applicationId: string; readonly roundId: string; readonly attemptId: string }[]> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ application_id: string; round_id: string; attempt_id: string }>(
+        `SELECT x.application_id, x.round_id, x.attempt_id FROM hire_round_results x
+           JOIN hire_applications a ON a.org_id = x.org_id AND a.id = x.application_id
+          WHERE x.org_id = $1 AND x.attempt_id IS NOT NULL AND x.status NOT IN ('pending', 'invited', 'in_progress') AND x.completed_at <= $2
+            AND x.detail ->> 'graded' = 'false' AND coalesce(x.detail ->> 'voided', 'false') = 'false' AND x.detail ->> 'marking' IS NULL AND a.erased_at IS NULL
+          ORDER BY x.completed_at LIMIT $3`,
+        [orgId, before, limit],
+      );
+      return rows.map((r) => ({ applicationId: r.application_id, roundId: r.round_id, attemptId: r.attempt_id }));
+    });
+  }
+
+  /** Some answer in it needs a reader: marking it waits for a person to ask. */
+  async marksWait(orgId: OrgId, applicationId: string, roundId: string): Promise<void> {
+    await hireScoped(this.#sql, hireStaff(orgId), (tx) =>
+      tx.query(`UPDATE hire_round_results SET detail = detail || '{"marking": "person"}'::jsonb WHERE org_id = $1 AND application_id = $2 AND round_id = $3`, [orgId, applicationId, roundId]),
+    );
   }
 
   // --- erasing (S3) -----------------------------------------------------------------------

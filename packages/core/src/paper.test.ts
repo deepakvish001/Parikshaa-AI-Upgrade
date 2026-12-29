@@ -55,6 +55,22 @@ describe("resolvePaper", () => {
     expect(new Set(paper).size).toBe(paper.length);
   });
 
+  it("passes over the questions at rest, and fills up with those fewest have seen rather than give a short paper", () => {
+    const papers = (rested: Record<string, number>) => Array.from({ length: 60 }, (_, i) => resolvePaper(exam, attemptId(`r-${i}`), new Map(Object.entries(rested))));
+    for (const paper of papers({ q1: 60, q2: 70 })) {
+      expect(paper).toHaveLength(5);
+      expect(paper).not.toContain("q1");
+      expect(paper).not.toContain("q2");
+    }
+    // Two awake for a draw of three: the third is always the least seen of the resting ones.
+    for (const paper of papers({ q1: 90, q2: 61, q3: 70, q4: 80, v1: 60, v2: 60 })) {
+      expect([...paper.slice(1, 4)].sort()).toEqual(["q2", "q5", "q6"]);
+      expect(paper).toHaveLength(5);
+    }
+    // A fixed question is everyone's, whoever has seen it; and nothing at rest changes nothing.
+    expect(papers({ "fixed-1": 999 })[0]).toEqual(resolvePaper(exam, attemptId("r-0")));
+  });
+
   it("is the same paper every time for the same attempt, so it can be recomputed", () => {
     expect(resolvePaper(exam, attemptId("a1"))).toEqual(resolvePaper(exam, attemptId("a1")));
   });

@@ -16,9 +16,9 @@ import {
   type SqlExecutor,
   type StaffRole,
 } from "@parikshaa/store";
-import { HireRefused } from "./hire.js";
+import { HireRefused, HireService } from "./hire.js";
 import { HireApplications } from "./hire-apply.js";
-import { HirePipeline, MAX_BULK, resumeFilename } from "./hire-pipeline.js";
+import { askOf, HirePipeline, MAX_BULK, resumeFilename } from "./hire-pipeline.js";
 import { Forbidden } from "./service.js";
 import type { Actor } from "./staff-auth.js";
 import { addOrganisation, addStaff, freshDatabase } from "./testing/harness.js";
@@ -68,7 +68,7 @@ const FIELDS: JobFields = {
   screenDailyMax: 200,
   maxApplicants: null,
   reapplyAfterDays: 0,
-  reviewSlaDays: 2,
+  reviewSlaDays: 2, listed: true,
   managers: [],
 };
 
@@ -159,8 +159,10 @@ beforeEach(async () => {
   applications = new HireApplicationStore(sql, KEYS.records("hire"));
   pipelines = new HirePipelineStore(sql, KEYS.records("hire"));
   audit = [];
+  const hire = new HireService({ store: jobs, identity, recordAudit: async () => undefined, now: () => clock });
   service = new HirePipeline({
     jobs,
+    list: (actor) => hire.jobs(actor),
     pipeline: pipelines,
     screenings: new HireScreeningStore(sql, KEYS.records("hire")),
     identity,
@@ -187,6 +189,54 @@ describe("reading the pipeline", () => {
     expect(await refusal(service.pipeline(staff["hiring_manager"]!, "job-2", {}))).toBe("not_found");
     expect(await refusal(service.pipeline(staff["invigilator"]!, "job-1", {}))).toBe("forbidden:hire:review");
     expect(await refusal(service.pipeline(staff["otherOwner"]!, "job-1", {}))).toBe("not_found");
+  });
+
+  it("adds up what waits for the company, over the jobs the reader sees", async () => {
+    expect(await service.home(staff["viewer"]!)).toEqual({ jobs: [] });
+    const [asha, ravi] = [await apply("Asha"), await apply("Ravi", "job-2")];
+    await apply("Meera", "job-2");
+    const [screen, interview] = (await service.pipeline(staff["viewer"]!, "job-2", {})).job.rounds;
+    await db.query(`RESET ROLE`);
+    await db.query(`INSERT INTO hire_integrity (org_id, application_id, level) VALUES ($1, $2, 'review')`, [A, ravi]);
+    await db.query(`SET ROLE parikshaa_app`);
+    await service.move(staff["owner"]!, "job-1", { ids: [asha], to: "next" });
+    const read = { ask: "read", n: 2, roundId: screen!.id };
+    const signs = { ask: "signs", n: 1, roundId: null };
+    expect((await service.home(staff["viewer"]!)).jobs).toMatchObject([
+      { id: "job-2", waiting: 2, asks: [read, signs] },
+      { id: "job-1", waiting: 1, asks: [{ ask: "send_interview", n: 1 }] },
+    ]);
+    await service.move(staff["owner"]!, "job-2", { ids: [ravi], to: "next" });
+    expect((await service.home(staff["owner"]!)).jobs[0]).toMatchObject({ id: "job-2", waiting: 2, asks: [{ ...read, n: 1 }, { ask: "send_interview", n: 1, roundId: interview!.id }, signs] });
+    // F6, and another company's people.
+    expect((await service.home(staff["hiring_manager"]!)).jobs.map((j) => j.id)).toEqual(["job-1"]);
+    expect(await service.home(staff["otherOwner"]!)).toEqual({ jobs: [] });
+    expect(await refusal(service.home(staff["invigilator"]!))).toBe("forbidden:hire:review");
+  });
+
+  it("lists everyone in a kind of round, over the jobs the reader sees", async () => {
+    const [asha, ravi] = [await apply("Asha"), await apply("Ravi", "job-2")];
+    await apply("Meera", "job-2");
+    for (const [job, id] of [["job-1", asha], ["job-2", ravi]] as const) await service.move(staff["owner"]!, job, { ids: [id], to: "next" });
+    const found = await service.inRounds(staff["viewer"]!, ["interview"]);
+    expect(found).toMatchObject({ total: 2, jobs: expect.arrayContaining([expect.objectContaining({ id: "job-1", title: "Backend engineer", rounds: [expect.objectContaining({ kind: "interview" })] })]) });
+    expect(found.rows.map((r) => [r.id, r.jobId, r.current?.status ?? null]).sort()).toEqual([[asha, "job-1", "pending"], [ravi, "job-2", "pending"]].sort());
+    expect((await service.inRounds(staff["viewer"]!, ["interview", "screen"])).total).toBe(3);
+    expect(await service.inRounds(staff["viewer"]!, ["offer"])).toEqual({ total: 0, jobs: [], rows: [] });
+    // F6, and another company's people.
+    expect((await service.inRounds(staff["hiring_manager"]!, ["interview"])).rows.map((r) => r.id)).toEqual([asha]);
+    expect((await service.inRounds(staff["otherOwner"]!, ["interview", "screen"])).total).toBe(0);
+    expect(await refusal(service.inRounds(staff["invigilator"]!, ["interview"]))).toBe("forbidden:hire:review");
+  });
+
+  it("knows whose turn it is in each kind of round", () => {
+    const all = (kind: Parameters<typeof askOf>[0]) => ([null, "pending", "invited", "in_progress", "done", "abandoned", "expired"] as const).map((status) => askOf(kind, status));
+    const [test, talk] = ["send_test", "send_interview"];
+    expect(all("screen")).toEqual(Array(7).fill("read"));
+    expect(all("review")).toEqual(Array(7).fill("review"));
+    expect(all("assessment")).toEqual([test, test, null, null, "test", "test", test]);
+    for (const kind of ["ai_interview", "interview", "final_check"] as const) expect(all(kind)).toEqual([talk, talk, null, null, "interview", "interview", talk]);
+    expect(all("offer")).toEqual(["offer", "offer", null, "offer", "offer", "offer", "offer"]);
   });
 
   it("gives contact details only to those who may decide (S22)", async () => {

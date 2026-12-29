@@ -55,6 +55,18 @@ function mount(client: Partial<ConsoleClient>, canWrite = true) {
 }
 
 describe("the AI interviews page", () => {
+  it("says what was not reached in one that ended early, and that it is no mark against the candidate", async () => {
+    const early: AiInterviewDetail = { ...done, endedBy: "candidate", answered: 1 };
+    const first = mount({ aiInterviews: async () => [early], aiInterview: async () => early });
+    await userEvent.click(await screen.findByRole("button", { name: "Open" }));
+    expect(await screen.findByText(/The candidate finished it before its last question. 1 of 2 questions not reached. That says nothing about the candidate/)).toBeInTheDocument();
+    first.unmount();
+    mount({ aiInterviews: async () => [done], aiInterview: async () => ({ ...done, endedBy: "questions", answered: 2 }) });
+    await userEvent.click(await screen.findByRole("button", { name: "Open" }));
+    expect(await screen.findByText("Clear reasoning on the basics.")).toBeInTheDocument();
+    expect(screen.queryByText(/not reached/)).toBeNull();
+  });
+
   it("sets one up for a role, without sending the candidate's details to the model", async () => {
     const createAiInterview = vi.fn(async () => ({ ...done, status: "invited" as const, turns: [], assessment: null }));
     mount({ aiInterviews: async () => [], jobRoles: async () => [role], createAiInterview, aiInterview: async () => ({ ...done, status: "invited" as const, turns: [], assessment: null }) });
