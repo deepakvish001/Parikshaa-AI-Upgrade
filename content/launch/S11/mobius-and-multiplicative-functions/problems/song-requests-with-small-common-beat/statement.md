@@ -1,4 +1,4 @@
-A radio show keeps a playlist that starts empty. Each song has a **beat code**. You get `q` events:
+A playlist starts empty, and each song has a **beat code**. You get `q` events:
 
 - `1 x`: add one song with code `x`.
 - `2 x`: remove one song with code `x` (at least one is on the playlist).
