@@ -1,4 +1,4 @@
-import type { ConsoleClient } from "../api.ts";
+import type { AttemptReview, CandidateReport, CodePlayback, ConsoleClient, ProctoringView } from "../api.ts";
 
 /**
  * Hiring's staff calls (docs/HIRE-V2.md §3, §10): every `/hire/*` route of docs/openapi.json, through the console's own
@@ -106,6 +106,10 @@ export interface JobSummary {
 export interface RoundState {
   readonly status: RoundStatus;
   readonly score: number | null;
+  /** In a row: an AI interview's marks by the AI alone. They count, as the score, once a person agrees. */
+  readonly aiScore?: number;
+  /** In a row: a test's written answers that wait for a person to mark them. */
+  readonly toMark?: number;
 }
 export interface ScreeningSummary {
   readonly status: "done" | "failed" | "skipped";
@@ -129,7 +133,9 @@ export interface PipelineRow {
   readonly current: RoundState | null;
   readonly rounds: Readonly<Record<string, RoundState>>;
   readonly screening: ScreeningSummary | null;
-  readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null };
+  readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null; /** What each sign says, for who decides. */ readonly signs?: readonly string[] };
+  /** The candidate has written, and nobody has opened it. */
+  readonly unread: boolean;
 }
 export interface PipelineRound {
   readonly id: string;
@@ -160,6 +166,7 @@ export interface RoundResult extends RoundState {
   readonly invitedAt: string | null;
   readonly completedAt: string | null;
   readonly attemptId: string | null;
+  readonly aiInterviewId?: string | null;
   readonly decidedBy: string | null;
   readonly decidedAt: string | null;
 }
@@ -241,6 +248,8 @@ export interface Application {
   readonly results: readonly RoundResult[];
   readonly screening: ScreeningSummary | null;
   readonly integrity: { readonly level: IntegrityLevel; readonly verdict: Verdict | null };
+  /** The candidate has written, and nobody has opened it. */
+  readonly unread: boolean;
   readonly timeline: readonly TimelineEntry[];
   /** Null for someone who may not decide on the application. */
   readonly contact: {
@@ -292,6 +301,8 @@ export interface Compared {
     readonly status: RoundStatus | null;
     readonly score: number | null;
     readonly rating: number | null;
+    /** Whose marks the rating is: only a person's count. */
+    readonly ratedBy?: "person" | "ai" | null;
     readonly recommendation: string | null;
   }[];
   readonly sections: readonly { readonly title: string; readonly percent: number | null }[];
@@ -315,6 +326,12 @@ export interface JobReport {
   readonly skills: readonly { readonly roundId: string; readonly title: string; readonly people: number; readonly percent: number; readonly need: number | null }[];
   readonly rejectReasons: Readonly<Partial<Record<RejectReason, number>>>;
 }
+export interface TestRead {
+  readonly report: CandidateReport;
+  readonly watched: ProctoringView | null;
+  readonly playback: readonly CodePlayback[];
+  readonly assists: NonNullable<AttemptReview["assists"]>;
+}
 export interface FinalCheck {
   readonly name: string;
   readonly ref: string;
@@ -325,6 +342,27 @@ export interface FinalCheck {
     readonly followUps: readonly { readonly question: string; readonly reply: string | null }[];
   } | null;
 }
+export type SeenBy = "camera" | "screen" | "phone" | "page";
+/** The latest test handed in, on one line of time. */
+export interface TestTimeline {
+  readonly attemptId: string;
+  readonly startedAt: string;
+  readonly endedAt: string;
+  readonly photos: Readonly<Record<Exclude<SeenBy, "page">, readonly { readonly id: string; readonly at: string }[]>>;
+  readonly moments: readonly { readonly at: string; readonly code: string; readonly seenBy: SeenBy; readonly seconds: number | null }[];
+  readonly more: number;
+}
+export type Questions = readonly {
+  readonly id: string;
+  readonly code: string | null;
+  readonly question: string;
+  readonly askedBy: string;
+  readonly askedAt: string;
+  readonly answerBy: string;
+  readonly answer: string | null;
+  readonly answeredAt: string | null;
+  readonly state: "waiting" | "answered" | "not_answered";
+}[];
 export interface IntegrityReason {
   readonly code: string;
   readonly severity: "info" | "warn" | "high";
@@ -389,6 +427,15 @@ export interface HireSettings {
   readonly keepDays: number;
   /** The company's own choice; null while it follows its privacy setting, else 180 days. */
   readonly ownKeepDays: number | null;
+  /** What it says once for all its jobs; a job's own words, address and days come first. */
+  readonly company: CompanySaid & { readonly logoAt: string | null };
+}
+export interface CompanySaid {
+  readonly line: string;
+  readonly replyTo: string | null;
+  readonly rejectionLine: string;
+  /** Null: thirty days. */
+  readonly videoDays: number | null;
 }
 
 export type WaitingFor = "read" | "send_test" | "test" | "send_interview" | "interview" | "review" | "offer";
@@ -397,8 +444,8 @@ export interface HomeJob {
   readonly id: string;
   readonly title: string;
   readonly waiting: number;
-  /** `roundId`: where most of them stand; null for signs, which are over the whole job. */
-  readonly asks: readonly { readonly ask: WaitingFor | "signs"; readonly n: number; readonly roundId: string | null }[];
+  /** `roundId`: where most of them stand; null for signs and messages, which are over the whole job. */
+  readonly asks: readonly { readonly ask: WaitingFor | "signs" | "message"; readonly n: number; readonly roundId: string | null }[];
 }
 
 /** Whether a job's interviews may be recorded. Even then only with the candidate's yes, when someone on the panel begins it. */
@@ -410,6 +457,15 @@ export interface RecordingSetting {
 }
 
 const at = encodeURIComponent;
+
+/** Where the company is, about how many it is, and the short address of its careers page. */
+export interface CompanyPlace {
+  readonly city: string;
+  readonly people: number | null;
+  readonly address: string | null;
+  /** It has no address, and Parikshaa has verified it. */
+  readonly mayChoose: boolean;
+}
 
 export class HireApi {
   readonly #client: Pick<ConsoleClient, "request" | "download">;
@@ -534,11 +590,22 @@ export class HireApi {
   note(id: string, text: string): Promise<Application> {
     return this.#send("POST", `/applications/${at(id)}/notes`, { text });
   }
+  /** The candidate's messages up to this one have been opened. */
+  messagesRead(id: string, messageId: string): Promise<unknown> {
+    return this.#send("POST", `/applications/${at(id)}/messages/read`, { messageId });
+  }
   message(id: string, text: string): Promise<Application> {
     return this.#send("POST", `/applications/${at(id)}/messages`, { text });
   }
   finalCheck(id: string): Promise<FinalCheck> {
     return this.#get(`/applications/${at(id)}/final-check`);
+  }
+  /** An applicant's test, for who decides on them but reviews no attempts of the organisation's. */
+  test(id: string, attemptId: string): Promise<TestRead> {
+    return this.#get(`/applications/${at(id)}/tests/${at(attemptId)}`);
+  }
+  testPhoto(id: string, attemptId: string, photoId: string): Promise<Blob> {
+    return this.#client.download(`/hire/applications/${at(id)}/tests/${at(attemptId)}/photos/${at(photoId)}`);
   }
   /** One of the photos `finalCheck` names. */
   finalCheckPhoto(id: string, photoId: string): Promise<Blob> {
@@ -548,6 +615,15 @@ export class HireApi {
   // --- integrity --------------------------------------------------------------
   integrity(id: string): Promise<Integrity> {
     return this.#get(`/applications/${at(id)}/integrity`);
+  }
+  async testTimeline(id: string): Promise<TestTimeline | null> {
+    return (await this.#get<{ timeline: TestTimeline | null }>(`/applications/${at(id)}/integrity/timeline`)).timeline;
+  }
+  async questions(id: string): Promise<Questions> {
+    return (await this.#get<{ questions: Questions }>(`/applications/${at(id)}/questions`)).questions;
+  }
+  async ask(id: string, input: { readonly question: string; readonly code: string | null }): Promise<Questions> {
+    return (await this.#send<{ questions: Questions }>("POST", `/applications/${at(id)}/questions`, input)).questions;
   }
   refreshIntegrity(id: string): Promise<Integrity> {
     return this.#send("POST", `/applications/${at(id)}/integrity/refresh`);
@@ -565,6 +641,10 @@ export class HireApi {
   }
   async cancelInterview(jobId: string, applicationId: string): Promise<void> {
     await this.#send("DELETE", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview`);
+  }
+  /** Someone on the panel cannot hold it: it goes on with the others. */
+  async takeOffPanel(jobId: string, applicationId: string, userId: string): Promise<void> {
+    await this.#send("DELETE", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview/panel/${at(userId)}`);
   }
   async offerTimes(jobId: string, applicationId: string, input: InterviewHow & { readonly slots: readonly string[] }): Promise<void> {
     await this.#send("POST", `/jobs/${at(jobId)}/applications/${at(applicationId)}/interview/offer`, input);
@@ -597,6 +677,22 @@ export class HireApi {
   }
   saveSettings(keepDays: number | null): Promise<HireSettings> {
     return this.#send("PUT", "/settings", { keepDays });
+  }
+  place(): Promise<CompanyPlace> {
+    return this.#get("/settings/place");
+  }
+  savePlace(said: Pick<CompanyPlace, "city" | "people">): Promise<CompanyPlace> {
+    return this.#send("PUT", "/settings/place", said);
+  }
+  chooseAddress(address: string): Promise<CompanyPlace> {
+    return this.#send("POST", "/settings/address", { address });
+  }
+  saveCompany(said: CompanySaid): Promise<HireSettings> {
+    return this.#send("PUT", "/settings/company", { line: said.line, replyTo: said.replyTo, rejectionLine: said.rejectionLine, videoDays: said.videoDays });
+  }
+  /** A picture in base64, or null to take it away. */
+  setLogo(logo: string | null): Promise<HireSettings> {
+    return this.#send("PUT", "/settings/logo", { logo });
   }
   async morningMail(): Promise<boolean> {
     return (await this.#get<{ on: boolean }>("/morning-mail")).on;

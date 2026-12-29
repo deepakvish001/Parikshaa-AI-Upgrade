@@ -1,13 +1,14 @@
 import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Play } from "lucide-react";
-import type { AttemptReview, CandidateReport, CodePlayback, ProctoringView } from "../api.ts";
+import type { CandidateReport, CodePlayback, ProctoringView } from "../api.ts";
 import type { PanelProps } from "./applicant-tabs.ts";
 import { NotYours, Nums } from "./decide-kit.tsx";
 import { Box, Btn, count, dayTime, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
 import { ROUND_STATUS } from "./hire-words.ts";
-import { marksItself } from "./mark-tests.tsx";
-import { TestPhoto } from "./test-photo.tsx";
+import { markingUrl, marksItself, toMark } from "./mark-tests.tsx";
+import { Photo } from "./test-photo.tsx";
+import { useTestSource, type TestSource } from "./test-source.ts";
 import { time } from "./when.ts";
 
 /**
@@ -46,34 +47,33 @@ const marks = (n: number): number => Math.round(n * 10) / 10;
 const SOME = 8;
 
 export default function TestTab({ a, job }: PanelProps) {
-  const { client, can } = useHire();
-  const allowed = can("attempt:review");
   const tests = job.rounds.filter((r) => r.kind === "assessment");
   // With more than one test, the latest they began.
   const result = tests.map((r) => a.results.find((x) => x.roundId === r.id)).filter((r) => r !== undefined).reverse().find((r) => r.attemptId !== null);
   const attemptId = result?.attemptId ?? null;
-  const report = useQuery({ queryKey: ["hire", "test", attemptId], queryFn: () => client.report(attemptId!), enabled: allowed && attemptId !== null });
-  const watch = useQuery({ queryKey: ["hire", "proctoring", attemptId], queryFn: () => client.proctoring(attemptId!), enabled: allowed && attemptId !== null });
+  const from = useTestSource(a.id, attemptId);
+  const report = useQuery({ queryKey: ["hire", "test", attemptId], queryFn: () => from!.report(), enabled: from !== null });
+  const watch = useQuery({ queryKey: ["hire", "proctoring", attemptId], queryFn: () => from!.watched(), enabled: from !== null });
   if (tests.length === 0) return <NotYours>This job has no test.</NotYours>;
   if (attemptId === null) {
     const sent = a.results.find((r) => tests.some((t) => t.id === r.roundId))?.status;
     return <NotYours>{a.name.split(" ")[0]} has not taken the test yet.{sent === undefined || sent === "pending" ? "" : ` ${ROUND_STATUS[sent]}.`}</NotYours>;
   }
-  if (!allowed) return <NotYours>Your account may not read answers. Ask an owner.</NotYours>;
+  if (from === null) return <NotYours>Your account may not read answers. Ask an owner.</NotYours>;
   return (
     <div className="hr-stack hr-stack-l">
       <Read query={report} what="Loading the test">
-        {(r) => <Answers r={r} attemptId={attemptId} itself={result !== undefined && marksItself(result)} />}
+        {(r) => <Answers r={r} attemptId={attemptId} from={from} itself={result !== undefined && marksItself(result)} unread={toMark(result)} noAi={a.aiOptOut} />}
       </Read>
-      {watch.data !== undefined ? <Watched v={watch.data} attemptId={attemptId} name={a.name} /> : watch.error == null ? null : <Note tone="bad">What the camera and the browser saw could not be read. {wordsOf(watch.error)}</Note>}
+      {watch.data === null ? null : watch.data !== undefined ? <Watched v={watch.data} from={from} name={a.name} /> : watch.error == null ? null : <Note tone="bad">What the camera and the browser saw could not be read. {wordsOf(watch.error)}</Note>}
     </div>
   );
 }
 
-function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: string; /** Every answer has a key or tests, or nobody has looked yet: it is marked with nobody asking. */ itself: boolean }) {
+function Answers({ r, attemptId, from, itself, unread, noAi }: { r: CandidateReport; attemptId: string; from: TestSource; /** Every answer has a key or tests, or nobody has looked yet: it is marked with nobody asking. */ itself: boolean; /** Written answers a person has still to mark. */ unread: number; noAi: boolean }) {
   const { client } = useHire();
   const coded = r.questions.some((q) => q.kind === "code" && q.answer !== null);
-  const playback = useQuery({ queryKey: ["hire", "playback", attemptId], queryFn: () => client.playback(attemptId), enabled: coded });
+  const playback = useQuery({ queryKey: ["hire", "playback", attemptId], queryFn: () => from.playback(), enabled: coded });
   const [playing, setPlaying] = useState<{ readonly playback: CodePlayback; readonly title: string } | null>(null);
   const { can } = useHire();
   const mark = useAct(() => client.request<{ total: number }>(`/attempts/${encodeURIComponent(attemptId)}/grade`, { method: "POST" }), { said: "Marked", quiet: true });
@@ -103,15 +103,32 @@ function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: stri
               }
             : {})}
         >
-          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? "It could not be marked by itself. Marking it has the AI read each answer that has no key and no tests, which uses your company's AI limit. Until then it has no score in the list or the comparison." : "Ask someone who marks tests."}
+          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? noAi ? "They asked for no AI. Marking it marks the answers that have a key or tests; what they wrote then waits for you to mark by hand." : "It could not be marked by itself. Marking it has the AI read each answer that has no key and no tests, which uses your company's AI limit. Until then it has no score in the list or the comparison." : "Ask someone who marks tests."}
+        </Note>
+      )}
+      {unread === 0 ? null : (
+        <Note
+          tone="warn"
+          {...(can("attempt:grade")
+            ? {
+                action: (
+                  <a className="hr-btn hr-btn-s hr-btn-main" href={markingUrl(r.exam.id)} target="_blank" rel="noreferrer">
+                    Mark by hand
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                ),
+              }
+            : {})}
+        >
+          <b>{plural(unread, "answer")} to mark by hand.</b> They asked for no AI, so a person reads what they wrote. The test has no score until then.{can("attempt:grade") ? "" : " Ask someone who marks tests."}
         </Note>
       )}
       {mark.error === null ? null : <Note tone="bad">{wordsOf(mark.error)}</Note>}
       <Nums
         of={[
-          [r.result.percent === null ? "Not yet" : `${Math.round(r.result.percent)}%`, r.result.total === null ? "marks" : `${marks(r.result.total)} of ${r.result.maxTotal} marks`],
+          [r.result.percent === null || unread > 0 ? "Not yet" : `${Math.round(r.result.percent)}%`, r.result.total === null || unread > 0 ? "marks" : `${marks(r.result.total)} of ${r.result.maxTotal} marks`],
           [r.result.durationMs === null ? "Not yet" : mins(r.result.durationMs), "taken"],
-          r.standing?.rank != null && [`${count(r.standing.rank)} of ${count(r.standing.graded)}`, "place among those marked"],
+          unread === 0 && r.standing?.rank != null && [`${count(r.standing.rank)} of ${count(r.standing.graded)}`, "place among those marked"],
           [going ? "In progress" : r.result.submittedAt === null ? "Not yet" : dayTime(new Date(r.result.submittedAt).toISOString()), "handed in"],
         ]}
       />
@@ -119,10 +136,12 @@ function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: stri
         title="Answers"
         sub={r.exam.title}
         right={
-          <a className="hr-btn hr-btn-s" href={`/console/?report=${encodeURIComponent(attemptId)}`} target="_blank" rel="noreferrer">
-            <ExternalLink aria-hidden="true" />
-            Full report
-          </a>
+          !can("attempt:review") ? undefined : (
+            <a className="hr-btn hr-btn-s" href={`/console/?report=${encodeURIComponent(attemptId)}`} target="_blank" rel="noreferrer">
+              <ExternalLink aria-hidden="true" />
+              Full report
+            </a>
+          )
         }
       >
         {r.questions.length === 0 ? <None>Nothing answered yet.</None> : null}
@@ -178,7 +197,7 @@ function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: stri
           </ul>
         </Box>
       )}
-      {r.aiUse === undefined || r.aiUse.length === 0 ? null : <Assistant attemptId={attemptId} r={r} />}
+      {r.aiUse === undefined || r.aiUse.length === 0 ? null : <Assistant attemptId={attemptId} from={from} r={r} />}
       {playing === null ? null : (
         <Suspense fallback={null}>
           <PlaybackDrawer playback={playing.playback} title={playing.title} onClose={() => setPlaying(null)} />
@@ -189,13 +208,12 @@ function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: stri
 }
 
 /** All they asked the assistant and what it answered, on the questions that allow it. */
-function Assistant({ attemptId, r }: { attemptId: string; r: CandidateReport }) {
-  const { client } = useHire();
-  const review = useQuery({ queryKey: ["hire", "test-review", attemptId], queryFn: () => client.review(attemptId) });
+function Assistant({ attemptId, from, r }: { attemptId: string; from: TestSource; r: CandidateReport }) {
+  const review = useQuery({ queryKey: ["hire", "test-review", attemptId], queryFn: () => from.assists() });
   const nameOf = (id: string) => `Question ${r.questions.findIndex((q) => q.id === id) + 1}`;
   return (
     <Read query={review} what="Loading what they asked the assistant">
-      {({ assists = [] }: AttemptReview) =>
+      {(assists) =>
         assists.length === 0 ? null : (
           <Box title="How the assistant was used" sub={`${plural(assists.length, "question")} asked, and each answer`}>
             <ul className="hr-talk hr-tall-talk" tabIndex={0} aria-label="What was asked and answered">
@@ -216,7 +234,7 @@ function Assistant({ attemptId, r }: { attemptId: string; r: CandidateReport }) 
 
 const ID_STATE = { verified: ["A person matched them", "ok"], rejected: ["A person turned them down", "bad"] } as const;
 
-function Watched({ v, attemptId, name }: { v: ProctoringView; attemptId: string; name: string }) {
+function Watched({ v, from, name }: { v: ProctoringView; from: TestSource; name: string }) {
   const [all, setAll] = useState(false);
   if (v.policy === null) {
     return (
@@ -236,12 +254,12 @@ function Watched({ v, attemptId, name }: { v: ProctoringView; attemptId: string;
             <ul className="hd-photos">
               {v.policy.identity ? (
                 <>
-                  <TestPhoto attemptId={attemptId} id={v.identity.id?.id ?? null} name="Photo ID" when="At the test" of={name} />
-                  <TestPhoto attemptId={attemptId} id={v.identity.selfie?.id ?? null} name="Their photo" when="Before it began" of={name} />
+                  <Photo open={from.photo} id={v.identity.id?.id ?? null} name="Photo ID" when="At the test" of={name} />
+                  <Photo open={from.photo} id={v.identity.selfie?.id ?? null} name="Their photo" when="Before it began" of={name} />
                 </>
               ) : null}
               {shots.map((s) => (
-                <TestPhoto key={s.id} attemptId={attemptId} id={s.id} name="While answering" when={time(s.takenAt)} of={name} />
+                <Photo key={s.id} open={from.photo} id={s.id} name="While answering" when={time(s.takenAt)} of={name} />
               ))}
             </ul>
             {v.snapshots.length <= SOME ? null : (

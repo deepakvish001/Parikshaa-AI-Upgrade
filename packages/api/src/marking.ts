@@ -44,12 +44,15 @@ export class MarkingService {
   readonly #store: LedgerStore;
   readonly #marking: MarkingStore;
   readonly #exams: ExamService;
+  /** Told of each attempt an answer of which was read: a job's test may have waited for it. */
+  readonly #marked: (orgId: OrgId, attemptId: string) => Promise<void>;
   readonly #now: () => number;
 
-  constructor(options: { readonly store: LedgerStore; readonly marking: MarkingStore; readonly exams: ExamService; readonly now?: () => number }) {
+  constructor(options: { readonly store: LedgerStore; readonly marking: MarkingStore; readonly exams: ExamService; readonly marked?: (orgId: OrgId, attemptId: string) => Promise<void>; readonly now?: () => number }) {
     this.#store = options.store;
     this.#marking = options.marking;
     this.#exams = options.exams;
+    this.#marked = options.marked ?? (async () => undefined);
     this.#now = options.now ?? (() => Date.now());
   }
 
@@ -114,6 +117,7 @@ export class MarkingService {
     const changed = found.score !== item.score;
     if (changed) await this.#exams.reviseScore(actor, toAttemptId(item.attemptId), item.questionId, item.score, "Read and re-marked by a marker");
     await this.#marking.mark(actor.orgId as OrgId, examId, item.attemptId, item.questionId, actor.name, new Date(this.#now()));
+    await this.#marked(actor.orgId as OrgId, item.attemptId);
     return { score: item.score, changed };
   }
 }

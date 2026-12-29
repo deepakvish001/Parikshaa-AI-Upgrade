@@ -15,6 +15,7 @@ import {
   type Round,
   type TestCandidate,
   type TestSent,
+  type MarkingStore,
 } from "@parikshaa/store";
 import { OutOfCredits } from "./billing.js";
 import { ContestError } from "./contest-errors.js";
@@ -25,7 +26,7 @@ import { inSafeBrowser, levelPolicy, NOT_WITH_SAFE_BROWSER, testNoticeOf } from 
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
 import type { Briefing, InvitationService, RedeemOptions, RoundAsks } from "./invitation-service.js";
 import type { ResultsService } from "./results.js";
-import { AttemptError, Forbidden } from "./service.js";
+import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 import type { EventListener } from "./webhooks.js";
 
@@ -70,10 +71,22 @@ export interface HireTestsOptions {
   readonly safeBrowser: (orgId: OrgId, examId: string) => Promise<boolean>;
   /** Marks a test whose answers need no reader (ExamService.gradeByKey). */
   readonly gradeByKey: (orgId: OrgId, attemptId: AttemptId) => Promise<"graded" | "needs_person">;
+  /** For someone who asked for people instead of AI: how many answers no person has read yet ({@link unread}). Null: everyone else. */
+  readonly toMark?: (orgId: OrgId, attemptId: AttemptId) => Promise<number | null>;
   /** Told of each application whose test is over, or marked: its integrity is read again (H5a). */
   readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
 }
+
+/** How many answers of someone who asked for people instead of AI nobody has read yet. */
+export const unread =
+  (exams: Pick<ExamService, "forPeople">, marking: Pick<MarkingStore, "reviewed">) =>
+  async (orgId: OrgId, attemptId: AttemptId): Promise<number | null> => {
+    const theirs = await exams.forPeople(orgId, attemptId);
+    if (theirs === null) return null;
+    const read = await marking.reviewed(orgId, theirs.examId);
+    return theirs.questionIds.filter((q) => !read.has(`${attemptId}:${q}`)).length;
+  };
 
 /** A test an applicant had before, which one application may take as its own (P5). */
 export interface TestBefore {
@@ -109,7 +122,7 @@ export class HireTests {
     // Sending a test spends the company's credits: both rights are needed (P3).
     for (const permission of ["hire:decide", "attempt:start"] as const) if (!can(actor, permission)) throw new Forbidden(permission);
     const job = await this.#o.jobs.job(actor.orgId, jobId);
-    if (job === null) throw new HireRefused("not_found", "There is no such job");
+    if (job === null || (actor.kind === "user" && actor.role === "hiring_manager" && !job.managers.includes(actor.id))) throw new HireRefused("not_found", "There is no such job");
     return job;
   }
 
@@ -177,7 +190,7 @@ export class HireTests {
       const out = await this.#o.invitations.inviteApplicants(
         actor,
         HireTests.#exam(round),
-        people.map((c) => ({ applicationId: c.id, ref: c.ref, name: c.name, email: c.email, phone: c.phone })),
+        people.map((c) => ({ applicationId: c.id, ref: c.ref, name: c.name })),
         window,
         asks,
       );
@@ -270,7 +283,7 @@ export class HireTests {
     // One invitation a person a test: another sitting is the same person under a marked reference.
     for (let n = 2; n <= 20; n++) {
       const ref = `${c.ref}~${n}`;
-      const out = await this.#o.invitations.inviteApplicants(actor, examId, [{ applicationId: c.id, ref, name: c.name, email: c.email, phone: c.phone }], this.#window(round), asks);
+      const out = await this.#o.invitations.inviteApplicants(actor, examId, [{ applicationId: c.id, ref, name: c.name }], this.#window(round), asks);
       const made = out.invited.get(ref);
       if (made === undefined) continue;
       await this.#o.store.sent(actor.orgId, [this.#sent(c.id, round, out.exam, made, "test_sent")], actor.id, now);
@@ -392,6 +405,12 @@ export class HireTests {
     await this.#settle(toOrgId(orgId), invitation, attemptId as AttemptId);
   };
 
+  /** An answer of an attempt was read by a person: its result may have waited for that. */
+  async marked(orgId: OrgId, attemptId: string): Promise<void> {
+    const invitation = await this.#o.invitationStore.byAttempt(staffScope(orgId), attemptId);
+    if (invitation !== null) await this.#settle(orgId, invitation, attemptId as AttemptId);
+  }
+
   /** From the attempt as it stands now, whatever the event was: they can arrive late or out of order. */
   async #settle(orgId: OrgId, invitation: Invitation, attemptId: AttemptId): Promise<void> {
     const now = new Date(this.#now());
@@ -401,7 +420,9 @@ export class HireTests {
       await this.#o.store.settle(orgId, invitation.id, attemptId, { status: "in_progress", score: null, detail: { startedAt: new Date(r.startedAt).toISOString() } }, now);
       return;
     }
-    const graded = r.state === "graded" && r.percent !== null;
+    // An answer that waits for a person's reading has no mark yet: until all are read there is no result, good or bad.
+    const toMark = r.state === "graded" ? ((await this.#o.toMark?.(orgId, attemptId)) ?? null) : null;
+    const graded = r.state === "graded" && r.percent !== null && (toMark ?? 0) === 0;
     const applications = await this.#o.store.settle(
       orgId,
       invitation.id,
@@ -412,9 +433,10 @@ export class HireTests {
         detail: {
           graded,
           voided: r.state === "void",
-          qualified: r.outcome === null ? null : r.outcome === "qualified",
+          qualified: r.outcome === null || (toMark ?? 0) > 0 ? null : r.outcome === "qualified",
           durationMs: r.durationMs,
-          sections: r.sections.map((s) => ({ title: s.title, percent: s.percent })),
+          sections: r.sections.map((s) => ({ title: s.title, percent: (toMark ?? 0) > 0 ? null : s.percent })),
+          ...(toMark === null ? {} : { toMark }),
         },
       },
       now,

@@ -55,6 +55,13 @@ function mount(client: Partial<ConsoleClient>, canWrite = true) {
 }
 
 describe("the AI interviews page", () => {
+  it("shows what the candidate drew with an answer", async () => {
+    const drew: AiInterviewDetail = { ...done, turns: [done.turns[0]!, { ...done.turns[1]!, drawing: { boxes: [{ x: 10, y: 10, text: "Phone" }, { x: 300, y: 10, text: "API" }], arrows: [{ from: 0, to: 1 }], lines: [[1, 1, 5, 5]] } }] };
+    mount({ aiInterviews: async () => [drew], aiInterview: async () => drew });
+    await userEvent.click(await screen.findByRole("button", { name: "Open" }));
+    expect(await screen.findByRole("img", { name: "Candidate's drawing. boxes: Phone, API; arrows: Phone to API; 1 line by hand" })).toBeInTheDocument();
+  });
+
   it("says what was not reached in one that ended early, and that it is no mark against the candidate", async () => {
     const early: AiInterviewDetail = { ...done, endedBy: "candidate", answered: 1 };
     const first = mount({ aiInterviews: async () => [early], aiInterview: async () => early });

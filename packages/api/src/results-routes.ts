@@ -131,7 +131,7 @@ const resultsResponse = z.object({
       .describe("The cohort's follow-ups, as evidence for a person to weigh. Attached to no one."),
   }),
 });
-const reportResponse = z.object({
+export const reportResponse = z.object({
   exam: examHead,
   candidate: z.object({ ref: z.string(), name: z.string(), email: z.string().nullable() }),
   result,

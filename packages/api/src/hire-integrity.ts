@@ -15,6 +15,7 @@ import {
 } from "@parikshaa/store";
 import { HireRefused } from "./hire.js";
 import { MAX_TEXT, MIN_REASON } from "./hire-pipeline.js";
+import { MAX_EVENT_ROWS } from "./proctoring.js";
 import type { ResultsService } from "./results.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -87,8 +88,13 @@ export const EVENT_REASONS: Readonly<Partial<Record<string, { readonly code: str
   "tab_hidden.phone": { code: "phone_used", over: 1, says: (n) => `The phone showed something else ${n} times` },
 };
 const BROWSER = new Set(["left_tab", "left_full_screen", "pasted", "stopped_sharing", "second_screen", "devtools", "device_changed", "handed_in_by_rule", "paste_refused", "drop_refused", "devtools_keys", "print_screen", "two_devices", "device_cloned"]);
+/** An event's kind as {@link EVENT_REASONS} names it, by who saw it. */
+const countedAs = (kind: string, source: string | undefined): string =>
+  source === "phone" ? `${kind}.phone` : source === "server" && ["camera_off", "offline", "face_check_unavailable"].includes(kind) ? `${kind}.server` : kind;
 /** What the phone camera says, where there is one. */
 const PHONE = ["phone_lost", "phone_covered", "phone_used"];
+/** What one watches the screen for: the rest of the browser's come from the page. */
+const SCREEN = ["stopped_sharing", "second_screen", "screen_missing", "left_full_screen", "handed_in_by_rule", "print_screen"];
 const CAMERA = ["camera_off", "no_face", "many_faces", "virtual_camera", "face_turned", "camera_covered", "frozen_camera", "photos_stopped", "face_check_silent"];
 
 /** What the test's own ledger and typing add to the store's facts. */
@@ -177,7 +183,6 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
   check("viva", sat && record.viva.asked > 0, "viva_inconsistent", "viva_shallow", "viva_unanswered");
 
   // The interviews.
-  for (const concern of facts.aiConcerns.slice(0, 3)) add("ai_interview_concern", "warn", "ai", concern);
   const room = facts.room;
   if (room !== null) {
     if (room.pastedChars >= LARGE_PASTE) add("ai_paste", "warn", "pattern", `Pasted ${room.pastedChars.toLocaleString("en-IN")} characters into answers of the AI interview`);
@@ -185,7 +190,6 @@ export function signsOf(facts: IntegrityFacts, record: TestRecord | null): Asses
     if (room.fastest > FASTEST_TYPING) add("ai_fast", "warn", "pattern", `An answer in the AI interview was written at ${Math.round(room.fastest)} characters a second, faster than people type`);
   }
   check("ai_room", room !== null, "ai_paste", "ai_away", "ai_fast");
-  check("ai_interview", facts.results.some((r) => r.kind === "ai_interview" && r.status === "done"), "ai_interview_concern");
   const seen = facts.results.map((r) => r.detail["samePerson"]).filter((v) => typeof v === "string");
   if (seen.includes("no")) add("not_same_person", "high", "person", "An interviewer said this is not the person who sat the test");
   else if (seen.includes("unsure")) add("not_sure_same_person", "warn", "person", "An interviewer was not sure this is the person who sat the test");
@@ -206,20 +210,37 @@ export function levelOf(reasons: readonly IntegrityReason[], coverage: Readonly<
   return checked ? { level: "clear", score } : { level: "not_checked", score: null };
 }
 
-/** What identifies a sign from one reading to the next: two concerns of one interview are two signs. */
-const same = (a: IntegrityReason, b: IntegrityReason) => a.code === b.code && (a.code !== "ai_interview_concern" || a.detail === b.detail);
+/** What identifies a sign from one reading to the next. */
+const same = (a: IntegrityReason, b: IntegrityReason) => a.code === b.code;
 
 export interface HireIntegrityOptions {
   readonly store: HireIntegrityStore;
   readonly jobs: HireStore;
   readonly pipeline: Pick<HirePipelineStore, "jobOf">;
   readonly results: Pick<ResultsService, "attemptFacts">;
-  readonly proctor: Pick<ProctorStore, "timeline">;
+  readonly proctor: Pick<ProctorStore, "timeline" | "media" | "events">;
   readonly identity: IdentityStore;
   readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
   /** A reading that failed, for the operator: its kind only, never its message, which can quote a row. */
   readonly warn?: (message: string) => void;
   readonly now?: () => number;
+}
+
+/** Most of an attempt's photos and moments that one reading gives. */
+const MAX_PHOTOS = 3_000;
+const MAX_MOMENTS = 500;
+
+export type SeenBy = "camera" | "screen" | "phone" | "page";
+/** The test as it was seen, on one line of time (docs/hire/mock-v1 `c-case`): photos by their ids, and when what lies behind the signs happened. */
+export interface TestTimeline {
+  readonly attemptId: string;
+  readonly startedAt: string;
+  readonly endedAt: string;
+  readonly photos: Readonly<Record<Exclude<SeenBy, "page">, readonly { readonly id: string; readonly at: string }[]>>;
+  /** Only of kinds that made a sign, by its code: the rest is in the test's own record. */
+  readonly moments: readonly { readonly at: string; readonly code: string; readonly seenBy: SeenBy; readonly seconds: number | null }[];
+  /** Moments left out, past the most one reading gives. */
+  readonly more: number;
 }
 
 export interface IntegrityView extends Omit<Integrity, "reasons"> {
@@ -235,7 +256,8 @@ export class HireIntegrity {
     this.#now = o.now ?? (() => Date.now());
   }
 
-  async #allowed(actor: Actor, applicationId: string, permission: Permission): Promise<void> {
+  /** Refuses whoever may not see this application, or do this with it. */
+  async allowed(actor: Actor, applicationId: string, permission: Permission): Promise<void> {
     if (!can(actor, permission)) throw new Forbidden(permission);
     const jobId = await this.#o.pipeline.jobOf(actor.orgId, applicationId);
     const job = jobId === null ? null : await this.#o.jobs.job(actor.orgId, jobId);
@@ -319,11 +341,50 @@ export class HireIntegrity {
 
   /** The signs, the checks and the verdict, for those who decide on the application. */
   async read(actor: Actor, applicationId: string, again: boolean): Promise<IntegrityView> {
-    await this.#allowed(actor, applicationId, "hire:decide");
+    await this.allowed(actor, applicationId, "hire:decide");
     const kept = again ? null : await this.#o.store.get(actor.orgId, applicationId);
     const view = await this.#view(actor, kept ?? (await this.refresh(actor.orgId, applicationId)));
     if (view === null) throw new HireRefused("not_found", "There is no such application");
     return view;
+  }
+
+  /**
+   * When what the signs speak of was seen, beside the photos of that moment. Null if they have handed in no test, or its
+   * record is gone. The photos themselves are opened one by one, as the attempt's are.
+   */
+  async timeline(actor: Actor, applicationId: string): Promise<TestTimeline | null> {
+    await this.allowed(actor, applicationId, "hire:decide");
+    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
+    const handed = await this.#o.store.handedIn(actor.orgId, applicationId);
+    if (handed === null) return null;
+    const attemptId = handed.attemptId as AttemptId;
+    const scope = staffScope(actor.orgId);
+    const [facts, media, events, kept] = await Promise.all([
+      this.#o.results.attemptFacts(actor.orgId, attemptId),
+      this.#o.proctor.media(scope, attemptId, undefined, MAX_PHOTOS),
+      this.#o.proctor.events(scope, attemptId, MAX_EVENT_ROWS * 2),
+      this.#o.store.get(actor.orgId, applicationId),
+    ]);
+    if (facts === null || facts.result.submittedAt === null) return null;
+    const signs = new Set((kept?.reasons ?? []).map((r) => r.code));
+    const moments = events.flatMap((e) => {
+      // As the store counts them (facts): the phone's and the server's own are apart, and an exit the page caused is none.
+      if (e.kind === "fullscreen_exit" && String(e.detail?.["expected"] ?? "") === "true") return [];
+      const code = EVENT_REASONS[countedAs(e.kind, e.source)]?.code;
+      if (code === undefined || !signs.has(code)) return [];
+      const ms = e.detail?.["awayMs"] ?? e.detail?.["gapMs"];
+      const seenBy: SeenBy = CAMERA.includes(code) ? "camera" : PHONE.includes(code) ? "phone" : SCREEN.includes(code) ? "screen" : "page";
+      return [{ at: e.at, code, seenBy, seconds: typeof ms === "number" && ms >= 1000 ? Math.round(ms / 1000) : null }];
+    });
+    const photos = (...kinds: string[]) => media.filter((m) => kinds.includes(m.kind)).map((m) => ({ id: m.id, at: m.takenAt })).reverse();
+    return {
+      attemptId,
+      startedAt: new Date(facts.result.startedAt).toISOString(),
+      endedAt: new Date(facts.result.submittedAt).toISOString(),
+      photos: { camera: photos("snapshot"), screen: photos("screen"), phone: photos("phone", "room") },
+      moments: moments.slice(0, MAX_MOMENTS),
+      more: Math.max(0, moments.length - MAX_MOMENTS),
+    };
   }
 
   static #note(value: string): string {
@@ -335,7 +396,7 @@ export class HireIntegrity {
 
   /** A person's verdict (§6), kept for the company and in the timeline. It turns nobody down. */
   async review(actor: Actor, applicationId: string, verdict: "genuine" | "not_genuine", note: string): Promise<IntegrityView> {
-    await this.#allowed(actor, applicationId, "hire:decide");
+    await this.allowed(actor, applicationId, "hire:decide");
     const text = HireIntegrity.#note(note);
     if ((await this.#o.store.get(actor.orgId, applicationId)) === null) await this.refresh(actor.orgId, applicationId);
     const now = new Date(this.#now());
@@ -349,7 +410,7 @@ export class HireIntegrity {
 
   /** Someone looked at a sign and says it is so (F18): from then on it counts as `high`. */
   async confirm(actor: Actor, applicationId: string, code: string, note: string): Promise<IntegrityView> {
-    await this.#allowed(actor, applicationId, "hire:decide");
+    await this.allowed(actor, applicationId, "hire:decide");
     const text = HireIntegrity.#note(note);
     const now = new Date(this.#now());
     let found = false;

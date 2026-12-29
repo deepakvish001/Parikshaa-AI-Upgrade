@@ -118,6 +118,10 @@ export class InterviewGone extends Error {
   }
 }
 
+export const NOT_ON_PANEL = "They are not on this interview's panel";
+export const LAST_ON_PANEL = "Someone has to hold it: call it off, or book it with others";
+export const HAS_SCORED = "They have scored it already, so they stay";
+
 /** Told when an interview has been scored, moved, cancelled, or not come to. */
 export type InterviewListener = (orgId: OrgId, interviewId: string, by: string) => Promise<void>;
 
@@ -223,6 +227,13 @@ export class InterviewService {
     return found;
   }
 
+  /** One they may change: an applicant's only for who decides on them, as on the application's own page, or who sits on its panel. */
+  async #change(actor: Actor, id: string): Promise<Interview> {
+    const interview = await this.#reach(actor, id);
+    if (interview.hireApplication !== null && !can(actor, "hire:decide") && !interview.panel.includes(actor.id)) throw new Forbidden("hire:decide");
+    return interview;
+  }
+
   /** `by`: a staff member's id, or "candidate" or "system". */
   async #changed(orgId: OrgId, id: string, by: string): Promise<void> {
     for (const listener of this.#listeners) await listener(orgId, id, by).catch(() => undefined);
@@ -289,7 +300,7 @@ export class InterviewService {
 
   /** Hold it at another time (P10): the invite is replaced in every calendar it is in. */
   async reschedule(actor: Actor, id: string, to: { readonly scheduledAt: string; readonly minutes?: number | undefined; readonly unlessBusy?: boolean | undefined }) {
-    await this.#reach(actor, id);
+    await this.#change(actor, id);
     const interview = await this.move(actor.orgId, id, to, actor.id);
     await this.#exams.recordAudit(actor, "interview.rescheduled", id, { at: interview.scheduledAt });
     return (await this.#view(actor.orgId, [interview]))[0]!;
@@ -315,13 +326,39 @@ export class InterviewService {
 
   /** The candidate did not come (P10). Said once its time has begun. */
   async noShow(actor: Actor, id: string) {
-    const interview = await this.#reach(actor, id);
+    const interview = await this.#change(actor, id);
     if (Date.parse(interview.scheduledAt) > this.#now()) throw new AttemptError("invalid_state", "The interview's time has not come yet");
     const ended = await this.#store.end(actor.orgId, id, "no_show");
     if (ended === null) throw new AttemptError("invalid_state", "This interview is over already");
     await this.#exams.recordAudit(actor, "interview.no_show", id);
     await this.#changed(actor.orgId, id, actor.id);
     return (await this.#view(actor.orgId, [ended]))[0]!;
+  }
+
+  /**
+   * Take someone off the panel, for whoever arranges the interview: they are ill, or no longer take the job's interviews.
+   * Whoever has scored stays. With everyone left scored, it closes.
+   */
+  async takeOffPanel(actor: Actor, id: string, userId: string): Promise<void> {
+    const interview = await this.#reach(actor, id);
+    const refuse = (message: string) => new AttemptError("invalid_state", message);
+    if (!interview.panel.includes(userId)) throw refuse(NOT_ON_PANEL);
+    if (interview.panel.length === 1) throw refuse(LAST_ON_PANEL);
+    const scores = (await this.#store.scores(actor.orgId, [id])).get(id) ?? [];
+    if (scores.some((s) => s.userId === userId)) throw refuse(HAS_SCORED);
+    const left = interview.panel.filter((p) => p !== userId);
+    const meets = (await this.#staff(actor.orgId)).find((u) => u.id === left[0])?.name ?? interview.interviewer;
+    const now = await this.#store.leavePanel(actor.orgId, id, userId, meets);
+    if (now === null) throw refuse("This interview is over already");
+    await this.#exams.recordAudit(actor, "interview.panel_left", id, { left: now.panel.length });
+    if (this.#enqueue !== null && this.#mailer !== null) {
+      await this.#enqueue(actor.orgId, [{ kind: "interview", purpose: "cancel", id: `interview:${id}:${userId}:off:${now.sequence}`, subject: { interviewId: id, to: userId, offPanel: true }, sendAfter: new Date(this.#now()) }]);
+    }
+    const cards = scores.filter((s) => now.panel.includes(s.userId)).sort((a, b) => now.panel.indexOf(a.userId) - now.panel.indexOf(b.userId));
+    if (now.panel.every((p) => cards.some((c) => c.userId === p))) {
+      await this.#store.update(actor.orgId, id, { scorecard: combine(cards)!, status: "done" });
+      await this.#changed(actor.orgId, id, actor.id);
+    }
   }
 
   /** Call one off with no staff member behind it: the application it was for has ended. */
@@ -406,8 +443,11 @@ export class InterviewService {
     const join = this.link(orgId, interview.id, interview.hireApplication !== null);
     const moved = item.purpose === "invite" && interview.sequence > 0;
     const cancelled = item.purpose === "cancel";
+    const off = item.subject["offPanel"] === true;
     const name = forCandidate ? interview.candidateName : (member?.name ?? "");
-    const lines = cancelled
+    const lines = off
+      ? [`Hello ${name},`, "", `You are no longer on the panel for ${interview.title} with ${interview.candidateName}, on ${when(interview.scheduledAt)}. The interview goes on without you.`]
+      : cancelled
       ? [`Hello ${name},`, "", `${interview.title} on ${when(interview.scheduledAt)} has been cancelled.`]
       : [
           `Hello ${name},`,
@@ -422,7 +462,7 @@ export class InterviewService {
         ];
     await this.#mailer.send({
       to: email,
-      subject: cancelled ? `Cancelled: ${interview.title}` : `${moved ? "New time" : "Interview"}: ${interview.title} — ${when(interview.scheduledAt)}`,
+      subject: off ? `You are off the panel: ${interview.title}` : cancelled ? `Cancelled: ${interview.title}` : `${moved ? "New time" : "Interview"}: ${interview.title} — ${when(interview.scheduledAt)}`,
       text: lines.join("\n"),
       html: lines.map((l) => (l === "" ? "" : `<p>${escape(l)}</p>`)).join(""),
       attachments: [{ filename: "interview.ics", content: new TextEncoder().encode(calendar({ ...interview, status: cancelled ? "cancelled" : interview.status }, { now: this.#now(), join, forCandidate })), contentType: `text/calendar; charset=utf-8; method=${cancelled ? "CANCEL" : "PUBLISH"}` }],
@@ -432,7 +472,7 @@ export class InterviewService {
 
   /** The interviewer changes the problem the candidate sees, or their own notes. */
   async edit(actor: Actor, id: string, patch: { readonly problem?: string | undefined; readonly notes?: string | undefined; readonly cancel?: boolean | undefined }) {
-    await this.#reach(actor, id);
+    await this.#change(actor, id);
     const updated = await this.#store.update(actor.orgId, id, {
       ...(patch.problem === undefined ? {} : { problem: patch.problem }),
       ...(patch.notes === undefined ? {} : { notes: patch.notes }),
@@ -453,7 +493,7 @@ export class InterviewService {
    * the average, and it closes once everyone on the panel has scored.
    */
   async score(actor: Actor, id: string, card: Scorecard) {
-    const interview = await this.#reach(actor, id);
+    const interview = await this.#change(actor, id);
     if (card.criteria.length === 0) throw new AttemptError("invalid_state", "Score at least one criterion");
     if (card.criteria.some((c) => !Number.isInteger(c.score) || c.score < 1 || c.score > 5 || c.name.trim() === "")) throw new AttemptError("invalid_state", "Each criterion has a name and a score from 1 to 5");
     if (interview.status === "cancelled") throw new AttemptError("invalid_state", "This interview was cancelled");

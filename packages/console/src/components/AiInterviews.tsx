@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bot, Copy, Plus, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Drawer, useToast } from "@parikshaa/brand/ui";
 import { ConsoleError, type AiInterviewDetail, type ConsoleClient, type Recommendation, type Seniority } from "../api.ts";
 import { EmptyState } from "./kit.tsx";
 import "./AiInterviews.css";
+
+const Picture = lazy(() => import("@parikshaa/brand/drawing"));
 
 /**
  * The AI interviewer (docs/PREP-TRACKER.md plan row 86). Set one up for a role
@@ -292,6 +294,11 @@ function Transcript({ client, id, canWrite, onBack }: { client: ConsoleClient; i
                   <pre aria-label={`Candidate's code (${t.language ?? "text"})`}>
                     <code>{t.code}</code>
                   </pre>
+                )}
+                {t.drawing == null ? null : (
+                  <Suspense>
+                    <Picture drawing={t.drawing} label="Candidate's drawing" />
+                  </Suspense>
                 )}
               </li>
             ))}

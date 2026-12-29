@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compared, INTEGRITY, REPORT } from "./decide-fixtures.ts";
 import type { Application, Integrity } from "./hire-api.ts";
 import { application, JOB, openHiring, pipelineOf, refusal, row, ROWS, summary, violations } from "./hire-fixtures.tsx";
 
+import { REJECT_REASON, sourceName } from "./hire-words.ts";
 import { reportCsv } from "./report-csv.ts";
 
 /** Compare, reports, integrity and settings (lane L2), each at its address against a stub of the server. */
@@ -82,11 +83,11 @@ describe("reports", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT });
     await userEvent.click(await screen.findByRole("button", { name: "Export" }));
+    await waitFor(() => expect(saved).toHaveLength(1));
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("backend-engineer-report.csv");
-    expect(saved).toHaveLength(1);
     click.mockRestore();
     vi.unstubAllGlobals();
-    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0, far: 0 }] }).split("\r\n");
+    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0, far: 0 }] }, { source: sourceName, within: (t) => t, declined: {}, stopped: REJECT_REASON }).split("\r\n");
     expect(lines[0]).toBe('\uFEFFJob,"Engineer, ""backend"""');
     expect(lines).toContain("Online test,35,14,6,15,3");
     expect(lines).toContain("Skills,40");
@@ -121,7 +122,7 @@ describe("integrity", () => {
     expect(await violations()).toEqual([]);
   });
 
-  it("offers to ask them, and to have the code explained live, from where they stand", async () => {
+  it("offers to have the code explained live, from where they stand", async () => {
     const see = async (patch: Partial<Application>, i: Integrity = INTEGRITY) => {
       const { unmount } = openHiring(at, { ...routes(i), "GET /hire/jobs/job-be": JOB, "GET /hire/applications/dev": application(patch) });
       await screen.findByRole("region", { name: "Signs" });
@@ -129,7 +130,6 @@ describe("integrity", () => {
       return unmount;
     };
     const early = await see({ roundId: "r2" });
-    expect(screen.getByRole("link", { name: "Ask a question" })).toHaveAttribute("href", expect.stringContaining("application=dev&tab=messages"));
     await userEvent.click(screen.getByRole("button", { name: "Move to a later round…" }));
     expect(screen.getByRole("dialog", { name: "Move Dev Sharma" })).toBeInTheDocument();
     early();
@@ -138,6 +138,78 @@ describe("integrity", () => {
     there();
     await see({ roundId: "r5" }, { ...INTEGRITY, verdict: "genuine" });
     expect(screen.queryByRole("region", { name: "Quickest way to know" })).toBeNull();
+  });
+
+  it("asks them, from fair words to begin with, and keeps what they answer", async () => {
+    let questions: object[] = [];
+    let refuse = true;
+    const q = { id: "q1", code: "pasted", question: "How?", askedBy: "Nisha Rao", askedAt: "2026-12-28T05:00:00.000Z", answerBy: "2026-12-29T05:00:00.000Z", answer: null, answeredAt: null, state: "waiting" };
+    const { calls } = openHiring(at, routes(INTEGRITY, {
+      "GET /hire/applications/dev/questions": () => ({ questions }),
+      "POST /hire/applications/dev/questions": () => {
+        if (refuse) return refusal(422, "invalid", "Ask only what happened. Leave out what was seen, how, and any judgement of it", ["question", "judges"]);
+        questions = [q];
+        return { questions };
+      },
+    }));
+    const user = userEvent.setup();
+    const box = await screen.findByRole("region", { name: "In their words" });
+    await user.click(await within(box).findByRole("button", { name: "Ask a question" }));
+    const dialog = screen.getByRole("dialog", { name: "Ask Dev Sharma" });
+    const words = within(dialog).getByLabelText("Your question") as HTMLTextAreaElement;
+    expect(words.value).toBe("Did someone help you with your application? Tell us who, and how.");
+    await user.selectOptions(within(dialog).getByLabelText("About, for your team only"), "Pasted 5 times");
+    // It never says what was seen, or how.
+    expect(words.value).toMatch(/^How did you write your code/);
+    expect(await violations(dialog)).toEqual([]);
+    await user.clear(words);
+    await user.type(words, "Did you cheat here?");
+    await user.click(within(dialog).getByRole("button", { name: "Send the question" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Ask only what happened.");
+    refuse = false;
+    await user.click(within(dialog).getByRole("button", { name: "Send the question" }));
+    expect(calls.filter((c) => c.key.startsWith("POST")).at(-1)!.body).toEqual({ question: "Did you cheat here?", code: "pasted" });
+    expect(await within(box).findByText(/They have been asked, and can answer until 29 Dec/)).toBeInTheDocument();
+    expect(within(box).queryByRole("button")).toBeNull();
+  });
+
+  it("shows their answer, and says that none is no sign", async () => {
+    const q = { code: null, askedBy: "Nisha Rao", askedAt: "2026-12-28T05:00:00.000Z", answerBy: "2026-12-29T05:00:00.000Z" };
+    openHiring(at, routes(INTEGRITY, {
+      "GET /hire/applications/dev/questions": { questions: [{ ...q, id: "1", question: "Where were you?", answer: "At home, with my mother.", answeredAt: "2026-12-28T06:00:00.000Z", state: "answered" }, { ...q, id: "2", question: "And then?", answer: null, answeredAt: null, state: "not_answered" }] },
+    }));
+    const box = await screen.findByRole("region", { name: "In their words" });
+    expect(await within(box).findByText('"At home, with my mother."')).toBeInTheDocument();
+    expect(box).toHaveTextContent("No answer came by 29 Dec, 10:30 am. That is no sign by itself.");
+    expect(within(box).getByRole("button", { name: "Ask another question" })).toBeInTheDocument();
+  });
+
+  it("puts the camera, the screen and the phone on one line of time, by moment or by hand", async () => {
+    const t0 = Date.parse("2026-12-28T05:00:00.000Z");
+    const on = (seconds: number) => new Date(t0 + seconds * 1000).toISOString();
+    const photoUrl = vi.fn((_: string, id: string) => Promise.resolve(`blob:${id}`));
+    openHiring(at, routes(INTEGRITY, {
+      photoUrl,
+      "GET /hire/applications/dev/integrity/timeline": {
+        timeline: {
+          attemptId: "att-1", startedAt: on(0), endedAt: on(4500), more: 0,
+          photos: { camera: [{ id: "c1", at: on(60) }, { id: "c2", at: on(590) }], screen: [{ id: "s1", at: on(600) }], phone: [] },
+          moments: [{ at: on(592), code: "many_faces", seenBy: "camera", seconds: 40 }, { at: on(1200), code: "pasted", seenBy: "page", seconds: null }],
+        },
+      },
+    }), { permissions: ["hire:review", "hire:decide", "attempt:review"] });
+    const line = await screen.findByRole("region", { name: "More than one face in view" });
+    expect(line).toHaveTextContent("Seen by the camera, at 09:52, for 40 seconds. A reason to look, never a finding.");
+    expect(await within(line).findByRole("img", { name: "Dev Sharma: camera, 09:50 into the test" })).toHaveAttribute("src", "blob:c2");
+    expect(await within(line).findByRole("img", { name: "Dev Sharma: screen, 10:00 into the test" })).toBeInTheDocument();
+    expect(await violations(line)).toEqual([]);
+    await userEvent.click(within(line).getByRole("button", { name: /^20:00/ }));
+    expect(line).toHaveTextContent("Seen by the test's page, at 20:00.");
+    const slider = within(line).getByRole("slider", { name: "Moment in the test" });
+    expect(slider).toHaveValue("1200");
+    fireEvent.change(slider, { target: { value: "30" } });
+    expect(await within(line).findByRole("heading", { name: "The test at 00:30" })).toBeInTheDocument();
+    expect(await within(line).findByRole("img", { name: "Dev Sharma: camera, 01:00 into the test" })).toBeInTheDocument();
   });
 
   it("keeps a verdict with what was seen, and shows the server's refusal beside it", async () => {
@@ -214,8 +286,77 @@ describe("integrity", () => {
   });
 });
 
+describe("where the company is", () => {
+  const settings = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true } };
+  const place = (over: object = {}) => ({ city: "", people: null, address: null, mayChoose: true, ...over });
+
+  it("saves the city and the size, and keeps the words when they are refused", async () => {
+    let now = place();
+    let refuse = true;
+    const { calls } = openHiring("?hire=settings", {
+      ...settings,
+      "GET /hire/settings/place": () => now,
+      "PUT /hire/settings/place": ({ body }: { body: unknown }) => (refuse ? refusal(422, "invalid", "Write only the city, in 80 characters at most: no links") : (now = place(body as object))),
+    });
+    const user = userEvent.setup();
+    const box = within(await screen.findByRole("region", { name: "Where you are" }));
+    const save = box.getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    await user.type(box.getByLabelText("Head office city"), "Pune");
+    await user.type(box.getByLabelText("People who work there"), "many");
+    expect(box.getByText("Write a whole number, such as 120")).toBeInTheDocument();
+    expect(save).toBeDisabled();
+    await user.clear(box.getByLabelText("People who work there"));
+    await user.type(box.getByLabelText("People who work there"), "120");
+    await user.click(save);
+    expect(await box.findByText(/no links/)).toBeInTheDocument();
+    expect(box.getByLabelText("Head office city")).toHaveValue("Pune");
+    refuse = false;
+    await user.click(save);
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === "PUT /hire/settings/place").at(-1)!.body).toEqual({ city: "Pune", people: 120 });
+  });
+
+  it("asks before an address is taken for good, says when it is another's, and then only shows it", async () => {
+    let now = place();
+    const { calls } = openHiring("?hire=settings", {
+      ...settings,
+      "GET /hire/settings/place": () => now,
+      "POST /hire/settings/address": ({ body }: { body: unknown }) => {
+        const { address } = body as { address: string };
+        return address === "tarang" ? refusal(409, "conflict", "Another company has this address. Choose another") : (now = place({ address, mayChoose: false }));
+      },
+    });
+    const user = userEvent.setup();
+    const field = await screen.findByLabelText("Address");
+    await user.type(field, " Tarang");
+    expect(screen.getByText(/\/careers\/tarang$/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Use this address" }));
+    const ask = () => screen.getByRole("dialog", { name: "Use this address for good?" });
+    expect(calls.filter((c) => c.key.startsWith("POST"))).toEqual([]);
+    await user.click(within(ask()).getByRole("button", { name: "Use it" }));
+    expect(await within(ask()).findByText("Another company has this address. Choose another")).toBeInTheDocument();
+    await user.click(within(ask()).getByRole("button", { name: "Cancel" }));
+    await user.type(field, "-systems{Enter}");
+    expect(within(ask()).queryByText(/Another company/)).toBeNull();
+    await user.click(within(ask()).getByRole("button", { name: "Use it" }));
+    expect(await screen.findByRole("button", { name: "Copy the short address" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Address")).toBeNull();
+    expect(calls.filter((c) => c.key.startsWith("POST")).map((c) => c.body)).toEqual([{ address: "tarang" }, { address: "tarang-systems" }]);
+  });
+
+  it("offers no address until the company is verified, nor to one who may not", async () => {
+    openHiring("?hire=settings", { ...settings, "GET /hire/settings/place": place({ mayChoose: false }) });
+    expect(await screen.findByText("You can pick one once Parikshaa has verified your company.")).toBeInTheDocument();
+    cleanup();
+    openHiring("?hire=settings", { ...settings, "GET /hire/settings/place": place() }, VIEWER);
+    expect(await screen.findByText("Someone who manages jobs can pick one.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+});
+
 describe("settings", () => {
-  const routes = { "GET /hire/settings": { keepDays: 180, ownKeepDays: 180 }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365 } };
+  const routes = { "GET /hire/settings/place": { city: "", people: null, address: null, mayChoose: false }, "GET /hire/settings": { keepDays: 180, ownKeepDays: 180, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } }, "GET /hire/morning-mail": { on: true }, "PUT /hire/settings": { keepDays: 365, ownKeepDays: 365, company: { line: "", replyTo: null, rejectionLine: "", videoDays: null, logoAt: null } } };
 
   it("asks before a time that erases; a longer one is just saved", async () => {
     const { calls } = openHiring("?hire=settings", routes);

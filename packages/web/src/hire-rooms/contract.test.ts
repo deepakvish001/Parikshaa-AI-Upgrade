@@ -78,7 +78,7 @@ describe("the rooms and docs/openapi.json", () => {
     const c = roomsOf(new HireClient({ token: "t" }));
     const signals = { pastes: 1, pastedChars: 2, awayMs: 3 };
     await Promise.all([
-      c.ai("APP"), c.startAi("APP"), c.finishAi("APP"), c.answerAi("APP", { text: "a", code: null, language: null, signals }), c.answerAi("APP", { text: "", code: "x", language: "python", signals }),
+      c.ai("APP"), c.startAi("APP"), c.finishAi("APP"), c.answerAi("APP", { text: "a", code: null, language: null, drawing: null, signals }), c.answerAi("APP", { text: "", code: "x", language: "python", drawing: { boxes: [{ x: 1, y: 2, text: "a" }], arrows: [], lines: [[1, 2]] }, signals }),
       c.interview("APP"), c.choose("APP", "2027-01-08T05:30:00.000Z"), c.askAnotherTime("APP", ""), c.room("APP"), c.saveCode("APP", "x", "sql"),
       c.log("APP", 4), c.run("APP", { code: "x", language: "sql", input: "", problem: 1 }), c.problems("APP"), c.saveProblem("APP", 2, "x", "python"), c.say("APP", "hi"),
       c.briefing("APP"), c.mailLink("APP"), c.openTest("APP", {}), c.openTest("APP", { consent: { noticeVersion: 1 }, camera: true }),

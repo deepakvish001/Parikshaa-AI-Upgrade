@@ -202,6 +202,18 @@ export class InterviewStore {
   }
 
   /** Change where it stands, only from `scheduled`: of two at once, one finds null. */
+  /** Take someone off the panel of an interview still to be held, never its last. Whom the candidate meets is then the first of those left. */
+  async leavePanel(orgId: OrgId, id: string, userId: string, meets: string): Promise<Interview | null> {
+    return withScope(this.#sql, staffScope(orgId), async (tx) => {
+      const rows = await tx.query<Row>(
+        `UPDATE interviews SET panel = array_remove(panel, $3), interviewer = $4
+          WHERE org_id = $1 AND id = $2 AND status = 'scheduled' AND $3 = ANY(panel) AND cardinality(panel) > 1 RETURNING ${COLUMNS}`,
+        [orgId, id, userId, meets],
+      );
+      return rows[0] === undefined ? null : this.#open(orgId, rows[0]);
+    });
+  }
+
   async end(orgId: OrgId, id: string, status: "cancelled" | "no_show"): Promise<Interview | null> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
       const rows = await tx.query<Row>(`UPDATE interviews SET status = $3 WHERE org_id = $1 AND id = $2 AND status = 'scheduled' RETURNING ${COLUMNS}`, [orgId, id, status]);
