@@ -1,16 +1,15 @@
-Ek city map deewar par ek pin se laga hai. Uski jagahein points (x, y) hain. Map pehle **stretch** hota hai aur phir **ghoomta** hai, aur dono waqt pin apni jagah par rehti hai:
+`turn_about_pin(points, pin, stretch, degrees)` ko theek karo taaki points pehle stretch hon aur phir pin ke gird ghoomein, aur pin wahin rahe.
 
-- stretch pin se har doori ko x ki taraf `sx` guna aur y ki taraf `sy` guna karta hai
-- phir stretch hua map pin ke chaaron taraf `degrees` ghoomta hai, anticlockwise (negative ho to clockwise)
+Pehle stretch pin se har doori ko x me `sx` guna aur y me `sy` guna lamba karta hai. Phir nateeja pin ke gird `degrees` se anticlockwise ghumta hai (negative ho to clockwise). Angle $a$ radians me ho to ye table point ko (0, 0) ke gird ghumati hai:
 
 $$R = \begin{bmatrix} \cos a & -\sin a \\ \sin a & \cos a \end{bmatrix}$$
 
-Yahan $a$ radians mein angle hai aur $R$ wo table hai jo point ko (0, 0) ke chaaron taraf ghumata hai.
+Ready program me dikkatein:
 
-Iska program taiyaar hai, par office use ek note ke saath wapas bhejta hai:
+- Pin (0, 0) par ho aur dono stretch 1 hon to sab theek.
+- Koi aur pin ho to pin ke neeche wali jagah khud hil jaati hai.
+- `sx` aur `sy` barabar na hon to x aur y ki do sadkein 30 degrees ghumane ke baad right angle par nahi milti. Milni chahiye.
 
-- "Pin (0, 0) par ho aur dono stretch 1 hon to sab theek hai."
-- "Koi aur pin: pin ke neeche ki jagah khud hil jaati hai."
-- "`sx` aur `sy` barabar na hon: do sadkein, ek x ki taraf aur ek y ki taraf, 30 degrees ghoomne ke baad right angle par nahi miltin. Asli map par milti hain."
+**`turn_about_pin(points, pin, stretch, degrees)` theek karo.** `points` `(n, 2)` float array hai, `pin` me pin ke do numbers hain, `stretch` me `sx` aur `sy`.
 
-**`turn_about_pin(points, pin, stretch, degrees)` ko theek karo.** `points` ek `(n, 2)` float array hai, `pin` mein pin ke do numbers hain, `stretch` mein `sx` aur `sy`. Naye points `(n, 2)` array mein return karo, usi kram mein. Inputs ko mat badalna.
+**Naye points `(n, 2)` array me usi order me return karo.** Inputs ko mat badalna.
