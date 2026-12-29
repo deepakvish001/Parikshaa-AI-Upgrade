@@ -1,7 +1,9 @@
-`n` mountain villages want to share one cable network. Village `i` has a connection fee `a[i]`. A cable between two villages `i` and `j` costs `a[i] + a[j]`.
+Find the smallest total cost of cables that connect all villages, when some pairs cannot be joined.
 
-A cable can be laid between any two different villages, **except** for `k` pairs that are separated by a deep gorge. Pair number `t` is made of the villages `x[t]` and `y[t]`, and no cable can join these two directly.
+There are `n` villages, and village `i` has a fee `a[i]`. A cable between villages `i` and `j` costs `a[i] + a[j]`.
 
-**Find the smallest total cost of cables such that all villages are connected,** possibly through other villages. If it cannot be done, return `-1`.
+A cable can be laid between any two different villages, **except** for `k` pairs. Pair `t` is made of villages `x[t]` and `y[t]`, and no cable can join these two directly.
+
+**Return the smallest total cost such that all villages are connected,** possibly through other villages, or `-1` if it cannot be done.
 
 Write the function `cableCost(n, k, a, x, y)` (in Python and C: `cable_cost`). The value `a[0]` belongs to village 1.

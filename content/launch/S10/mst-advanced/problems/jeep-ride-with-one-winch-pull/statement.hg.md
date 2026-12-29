@@ -1,7 +1,9 @@
-`n` pahadi gaon aur `m` do-tarfa sadkein hain. Sadak `i` gaon `u[i]` aur `v[i]` ko jodti hai aur uski chadhai `w[i]` hai.
+Har trip ke liye wo sabse kam engine strength nikaalo jisse jeep ek gaon se doosre pahunche, ek sadak free maan kar.
 
-Engine strength `s` wali jeep har us sadak par chal sakti hai jiski chadhai `s` ya usse kam ho. Jeep me ek winch bhi hai. Poori trip me **zyada se zyada ek baar** winch jeep ko **kisi bhi chadhai wali ek sadak** par uske ek sire se doosre sire tak kheench sakta hai.
+`n` gaon aur `m` two-way sadkein hain. Sadak `i` gaon `u[i]` aur `v[i]` ko jodti hai aur uski khadai `w[i]` hai.
 
-`q` trips hain. Trip `j` gaon `a[j]` se gaon `b[j]` tak jaati hai. **Har trip ke liye sabse chhoti engine strength `s ≥ 0` batao jisse trip ho sake.** Agar kisi bhi strength se nahi ho sakti, to jawab `-1` hai.
+Strength `s` wali jeep `s` tak ki khadai wali har sadak par chal sakti hai. Trip me **zyada se zyada ek baar** winch use **kisi bhi khadai wali ek sadak** ke ek sire se doosre tak kheench sakta hai.
+
+Trip `j` gaon `a[j]` se gaon `b[j]` hai. **`q` trips me se har ek ke liye wo sabse chhota `s ≥ 0` lautao jisse trip ho sake**, ya `-1` agar koi strength kaafi nahi.
 
 Function `winchStrength(n, m, q, u, v, w, a, b)` likho (Python aur C me: `winch_strength`) jo jawab kram se lautaye.

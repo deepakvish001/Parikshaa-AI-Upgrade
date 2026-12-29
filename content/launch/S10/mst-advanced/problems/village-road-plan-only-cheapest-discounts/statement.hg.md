@@ -1,7 +1,9 @@
-Ek block ke pahadi gaon `1` se `n` tak numbered hain. Survey me `m` possible sadkein hain, har ek ka ek price. Panchayat apna **plan** chun chuki hai: list ki pehli `n - 1` sadkein. Plan saare gaon jodta hai, par zaroori nahi ki wo sabse sasta tareeka ho.
+Plan ko har doosre network se strictly sasta banane wali sabse chhoti total price katauti nikaalo.
 
-Network matlab list ki koi bhi `n - 1` sadkein jo saare gaon jodti hain. Uski cost prices ka sum hai. Panchayat chahti hai ki uska plan **har doosre network se strictly sasta** ho. Contractor kisi bhi **plan** wali sadak ka price kisi bhi whole number se ghata sakta hai, `0` tak. Baaki sadkon ke price badal nahi sakte, aur koi price badh nahi sakta.
+`n` gaon `1` se `n` numbered hain, aur `m` possible sadkein keemat ke saath listed hain. Sadak `i` `u[i]` aur `v[i]` ko jodti hai aur `w[i]` ki hai. **Plan** list ki pehli `n - 1` sadkein hain. Wo saare gaon jodta hai par sabse sasta ho, zaroori nahi.
 
-**Sabse kam total kitna ghatana padega, wo batao.**
+Network koi bhi `n - 1` listed sadkein hain jo saare gaon jodein; kharch keematon ka jod. Plan **har doosre network se strictly sasta** hona chahiye. Kisi bhi **plan** sadak ki keemat kisi bhi poore number se ghata sakte ho, `0` tak. Baaki keematein nahi badalti, aur koi keemat badh nahi sakti.
 
-Function `discountTotal(n, m, u, v, w)` likho (Python aur C me: `discount_total`). Sadak `i` gaon `u[i]` aur `v[i]` ko jodti hai aur uska price `w[i]` hai.
+**Zaroori sabse chhoti total katauti lautao.**
+
+Function `discountTotal(n, m, u, v, w)` likho (Python aur C me: `discount_total`).
