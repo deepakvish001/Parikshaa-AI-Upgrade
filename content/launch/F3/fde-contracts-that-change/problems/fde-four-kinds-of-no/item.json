@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-four-kinds-of-no",
+  "version": 1,
+  "title": "The railway says no in four ways",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "error-normalisation",
+      "defensive-parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, error forms, messages and tests; the common practice of turning many error forms into one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of answers. Each of the next `t` lines is one answer as JSON: `status` and `body`, where `body` is a text.",
+  "output_format": "For every answer one line of JSON: `null`, or `code`, `message` and `again`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `200 ≤ status ≤ 599`\n- a `body` has at most 600 characters\n- every item of `errors` is an object with the texts `field` and `reason`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 200,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty body is no error with a status from 200 to 299, and an error without code and message otherwise.",
+    "ties": "The first form of the list that fits decides."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-json.py"
+      },
+      "expect": "RE",
+      "why": "Takes for granted that the body is JSON, and stops on the gateway's HTML page, just when an error is most likely."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-200-is-always-good.py"
+      },
+      "expect": "WA",
+      "why": "Believes the status alone, so the old program's refusal with status 200 looks like a booked wagon."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-name-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Sees the name `error` or `errors` and calls it an error, though a good answer sends them as null and as an empty list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-message-shown.py"
+      },
+      "expect": "WA",
+      "why": "Fills in only what is missing or null, so the clerk sees an empty box when the message is blank or a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n{\"status\": 404, \"body\": \"{\\\"error\\\": {\\\"code\\\": \\\"NO_WAGON\\\", \\\"message\\\": \\\"No empty wagon at Barkuhi\\\"}}\"}\n{\"status\": 422, \"body\": \"{\\\"errors\\\": [{\\\"field\\\": \\\"to\\\", \\\"reason\\\": \\\"is empty\\\"}, {\\\"field\\\": \\\"wagons\\\", \\\"reason\\\": \\\"must be 1 to 58\\\"}]}\"}\n{\"status\": 503, \"body\": \"{\\\"error\\\": \\\"Closed for the night\\\"}\"}\n",
+          "expected": "{\"again\": false, \"code\": \"NO_WAGON\", \"message\": \"No empty wagon at Barkuhi\"}\n{\"again\": false, \"code\": \"CHECK_FIELDS\", \"message\": \"to: is empty; wagons: must be 1 to 58\"}\n{\"again\": true, \"code\": \"HTTP_503\", \"message\": \"Closed for the night\"}\n",
+          "explanation": "Forms 1, 2 and 3. The third has no code of its own, so the status is written there, and 503 may pass by itself."
+        },
+        {
+          "input": "4\n{\"status\": 200, \"body\": \"{\\\"ok\\\": false, \\\"reason\\\": \\\"Siding is full\\\"}\"}\n{\"status\": 200, \"body\": \"{\\\"wagons\\\": 12, \\\"error\\\": null, \\\"errors\\\": []}\"}\n{\"status\": 502, \"body\": \"<html><h1>Bad Gateway</h1></html>\"}\n{\"status\": 400, \"body\": \"{\\\"error\\\": {\\\"code\\\": \\\"\\\", \\\"message\\\": \\\" \\\"}}\"}\n",
+          "expected": "{\"again\": false, \"code\": \"REFUSED\", \"message\": \"Siding is full\"}\nnull\n{\"again\": true, \"code\": \"HTTP_502\", \"message\": \"no message given\"}\n{\"again\": false, \"code\": \"HTTP_400\", \"message\": \"no message given\"}\n",
+          "explanation": "The first is a refusal although the status is 200. The second is a good answer. The third is no JSON. The fourth has form 1, but no usable text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"status\": 204, \"body\": \"\"}\n",
+          "note": "an empty body and all is well"
+        },
+        {
+          "input": "1\n{\"status\": 500, \"body\": \"\"}\n",
+          "note": "an empty body and an error"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"status\": 299, \"body\": \"{}\"}\n{\"status\": 300, \"body\": \"{}\"}\n",
+          "note": "299 is good, 300 is not"
+        },
+        {
+          "input": "7\n{\"status\": 429, \"body\": \"\"}\n{\"status\": 502, \"body\": \"\"}\n{\"status\": 503, \"body\": \"\"}\n{\"status\": 504, \"body\": \"\"}\n{\"status\": 428, \"body\": \"\"}\n{\"status\": 500, \"body\": \"\"}\n{\"status\": 505, \"body\": \"\"}\n",
+          "note": "the four statuses worth another try, and their neighbours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n{\"status\": 200, \"body\": \"[]\"}\n{\"status\": 409, \"body\": \"[\\\"error\\\"]\"}\n{\"status\": 200, \"body\": \"null\"}\n{\"status\": 400, \"body\": \"\\\"error\\\"\"}\n{\"status\": 200, \"body\": \"false\"}\n",
+          "note": "JSON that is not an object"
+        },
+        {
+          "input": "3\n{\"status\": 400, \"body\": \"{\\\"ok\\\": false, \\\"reason\\\": \\\"no\\\", \\\"error\\\": \\\"Too late\\\"}\"}\n{\"status\": 400, \"body\": \"{\\\"error\\\": \\\"Too late\\\", \\\"errors\\\": [{\\\"field\\\": \\\"to\\\", \\\"reason\\\": \\\"unknown\\\"}]}\"}\n{\"status\": 400, \"body\": \"{\\\"errors\\\": [{\\\"field\\\": \\\"to\\\", \\\"reason\\\": \\\"unknown\\\"}], \\\"error\\\": {\\\"code\\\": \\\"E17\\\"}}\"}\n",
+          "note": "two forms in one body: the first of the list decides"
+        },
+        {
+          "input": "4\n{\"status\": 200, \"body\": \"{\\\"ok\\\": null, \\\"reason\\\": \\\"x\\\"}\"}\n{\"status\": 200, \"body\": \"{\\\"ok\\\": 0, \\\"reason\\\": \\\"x\\\"}\"}\n{\"status\": 200, \"body\": \"{\\\"reason\\\": \\\"x\\\"}\"}\n{\"status\": 200, \"body\": \"{\\\"ok\\\": false}\"}\n",
+          "note": "ok must be false, not only missing, null or 0"
+        },
+        {
+          "input": "2\n{\"status\": 200, \"body\": \"{\\\"error\\\": {\\\"code\\\": \\\"SIDING_FULL\\\", \\\"message\\\": \\\"Full until 6\\\"}}\"}\n{\"status\": 200, \"body\": \"{\\\"error\\\": {}}\"}\n",
+          "note": "an error object with status 200, and an empty one"
+        },
+        {
+          "input": "4\n{\"status\": 500, \"body\": \"{\\\"error\\\": {\\\"code\\\": \\\"NO_WA\"}\n{\"status\": 400, \"body\": \"{\\\"error\\\": {\\\"code\\\": 17, \\\"message\\\": 0}}\"}\n{\"status\": 200, \"body\": \"{\\\"error\\\": \\\" \\\"}\"}\n{\"status\": 404, \"body\": \"{\\\"error\\\": \\\"\\\", \\\"ok\\\": false, \\\"reason\\\": \\\" Not today \\\"}\"}\n",
+          "note": "a body that was cut off, a number as code, a blank text as error"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "good"
+        ],
+        [
+          3,
+          40,
+          "blank"
+        ],
+        [
+          4,
+          40,
+          "both"
+        ],
+        [
+          5,
+          80,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          "both"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "both"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "good"
+        ],
+        [
+          22,
+          200,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make sure that you hold an object. Which bodies cannot be parsed, and which can be parsed but have no fields?",
+    "Test the type of `error` before you use it: an object, a text and `null` mean three different things.",
+    "Collect a raw `code` and a raw `message` from the form that fits, and fill the gaps at one place at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b) for a body of b letters",
+      "space": "O(b)",
+      "summary": "Try every form on its own as a list of candidates, each with its place in the order, and take the first that is there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b) for a body of b letters",
+      "space": "O(b)",
+      "summary": "Parse once with care, walk down the four forms, and fill in the missing code and message at one place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One API sends errors in several forms. Where do you deal with that, and what do you trust?",
+    "back": "In one function at the border that returns one form. Trust neither the status alone nor the body alone: parse with care, look at the type, and fall back to the status when there is no usable text."
+  },
+  "related": [
+    "fde-courier-says-wait",
+    "fde-old-zones-and-new-zones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Railway chaar tareeke se na kehti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, jawabon ki ginti. Agli `t` lines mein har ek jawab JSON mein hai: `status` aur `body`, jahan `body` ek text hai.",
+      "output_format": "Har jawab ke liye JSON ki ek line: `null`, ya `code`, `message` aur `again`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `200 ≤ status ≤ 599`\n- `body` mein zyada se zyada 600 characters\n- `errors` ka har item ek object hai jisme `field` aur `reason` text hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali body 200 se 299 ke status par error nahi hai, warna bina code aur message wala error hai.",
+        "ties": "List ka jo roop pehle fit ho wahi faisla karta hai."
+      },
+      "hints": [
+        "Pehle pakka karo ki tumhare paas object hai. Kaunsi body parse nahi hoti, aur kaunsi parse hoti hai par usme fields nahi hain?",
+        "`error` ko use karne se pehle uski type dekho: object, text aur `null` ke teen alag matlab hain.",
+        "Jo roop fit ho usse kaccha `code` aur kaccha `message` lo, aur khaali jagah ant mein ek hi jagah bharo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har roop ko alag se try karke candidates ki list banao, apne order mein, aur jo pehla mile use lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sambhalkar parse karo, chaaron roop ek ek karke dekho, aur missing code aur message ek hi jagah bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Roop 1, 2 aur 3. Teesre ka apna code nahi hai, isliye wahan status likha gaya, aur 503 apne aap theek ho sakta hai."
+            },
+            {
+              "explanation": "Pehla na hai, jabki status 200 hai. Doosra achha jawab hai. Teesra JSON nahi hai. Chautha roop 1 mein hai, par usme usable text nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek API kai roop mein error bhejti hai. Isse kahan nipatoge, aur kis par bharosa karoge?",
+        "back": "Border par ek function mein jo ek hi roop lautaye. Na akele status par bharosa, na akeli body par: sambhalkar parse karo, type dekho, aur usable text na ho to status par wapas aao."
+      }
+    }
+  }
+}

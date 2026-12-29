@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-check-before-loading-wagons",
+  "version": 1,
+  "title": "Check the answer before it is loaded",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "schema-check",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, schema form, data and tests; the common practice of checking an answer against a small schema at the border.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of answers. Each of the next `t` lines is one case as JSON: `schema` and `answer`.",
+  "output_format": "For every case one line of JSON: the list of troubles. The program sorts it, so your order does not matter.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 6 levels of objects and lists inside each other\n- at most 20 items in a list, at most 8 names in an object\n- numbers in an answer are whole numbers; names hold no `.` and no `[`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An answer without troubles gives an empty list `[]`.",
+    "multiple_answers": "Every trouble is listed once; the order does not matter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-is-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Uses isinstance, and in Python true is also an int, so a yes/no in the place of a weight passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Treats null as a missing field, so an optional field sent as null passes and other nulls get the wrong name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-field-is-trouble.py"
+      },
+      "expect": "WA",
+      "why": "Reports every field that the schema does not know, so each harmless addition stops the loading."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-item-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the first item of a list and trusts the others, but one zone's wagons differ from the next zone's."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"schema\": {\"type\": \"object\", \"fields\": {\"rake\": {\"type\": \"text\"}, \"wagons\": {\"type\": \"whole\"}}}, \"answer\": {\"rake\": \"R-7\", \"wagons\": \"58\"}}\n{\"schema\": {\"type\": \"object\", \"fields\": {\"rake\": {\"type\": \"text\"}, \"wagons\": {\"type\": \"whole\"}}}, \"answer\": {\"rake\": \"R-7\"}}\n",
+          "expected": "[{\"at\": \"wagons\", \"what\": \"type\"}]\n[{\"at\": \"wagons\", \"what\": \"missing\"}]\n",
+          "explanation": "Answer 1: `\"58\"` is a text, not a whole number. Answer 2: `wagons` must be there and is not."
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {\"wagons\": {\"type\": \"list\", \"items\": {\"type\": \"object\", \"fields\": {\"no\": {\"type\": \"text\"}, \"kg\": {\"type\": \"whole\", \"nullable\": true}, \"seal\": {\"type\": \"text\", \"optional\": true}}}}}}, \"answer\": {\"wagons\": [{\"no\": \"BX-1\", \"kg\": null, \"speed\": 40}, {\"no\": null, \"kg\": true, \"seal\": null}]}}\n",
+          "expected": "[{\"at\": \"wagons[1].kg\", \"what\": \"type\"}, {\"at\": \"wagons[1].no\", \"what\": \"null\"}, {\"at\": \"wagons[1].seal\", \"what\": \"null\"}]\n",
+          "explanation": "Wagon 0 is fine: `kg` may be `null`, `seal` may be left out, and `speed` is an addition. Wagon 1 has three troubles: `true` is not a whole number, and `no` and `seal` may not be `null`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {}}, \"answer\": null}\n",
+          "note": "the answer itself is null"
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {\"rake\": {\"type\": \"text\"}}}, \"answer\": []}\n",
+          "note": "the answer itself has another type"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {\"wagons\": {\"type\": \"list\", \"items\": {\"type\": \"object\", \"fields\": {\"no\": {\"type\": \"text\"}}}}}}, \"answer\": {\"wagons\": []}}\n",
+          "note": "an empty list has no items to check"
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {\"a\": {\"type\": \"text\"}, \"b\": {\"type\": \"whole\"}, \"c\": {\"type\": \"yesno\"}}}, \"answer\": {\"a\": \"\", \"b\": 0, \"c\": false}}\n",
+          "note": "empty text, 0 and false are good values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {\"a\": {\"type\": \"text\", \"optional\": true}, \"b\": {\"type\": \"text\", \"nullable\": true}, \"c\": {\"type\": \"text\", \"optional\": true, \"nullable\": true}, \"d\": {\"type\": \"text\", \"optional\": true}}}, \"answer\": {\"a\": null, \"c\": null}}\n",
+          "note": "optional and null are two promises"
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"list\", \"items\": {\"type\": \"object\", \"fields\": {\"kg\": {\"type\": \"whole\"}, \"sealed\": {\"type\": \"yesno\"}}}}, \"answer\": [{\"kg\": true, \"sealed\": 1}, {\"kg\": 0, \"sealed\": false}]}\n",
+          "note": "yes/no and number change places"
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"list\", \"items\": {\"type\": \"list\", \"items\": {\"type\": \"whole\"}}}, \"answer\": [[1, 2], [3, \"4\"], null, 5]}\n",
+          "note": "a list of lists"
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"object\", \"fields\": {\"load\": {\"type\": \"object\", \"fields\": {\"kg\": {\"type\": \"whole\"}}}}}, \"answer\": {\"load\": [{\"kg\": \"x\"}]}}\n",
+          "note": "do not look inside a value of the wrong type"
+        },
+        {
+          "input": "1\n{\"schema\": {\"type\": \"list\", \"items\": {\"type\": \"object\", \"fields\": {\"no\": {\"type\": \"text\"}}}}, \"answer\": [{\"no\": \"BX-1\", \"zone\": null}, {\"no\": \"BX-2\", \"zone\": 4}, {\"nO\": \"BX-3\"}]}\n",
+          "note": "only the last item is bad, and new names are fine"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          3,
+          "gaps"
+        ],
+        [
+          3,
+          30,
+          3,
+          "bool"
+        ],
+        [
+          4,
+          30,
+          3,
+          "clean"
+        ],
+        [
+          5,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          4,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          12,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "bool"
+        ],
+        [
+          22,
+          150,
+          10,
+          "clean"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A value inside a value has the same three questions as the whole answer: is it null, has it the right type, what is inside?",
+    "Let the function take the place as a third thing, and call itself for each field and each item with a longer place.",
+    "Ask whether a field is missing in the parent, with `name not in value`. Ask for null in the value itself. Then the two promises stay apart."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(v) per answer, v the values it holds",
+      "space": "O(v)",
+      "summary": "Keep a pile of (place, value, schema) still to be checked. Take one, note its trouble, or put its children on the pile."
+    },
+    {
+      "name": "optimal",
+      "time": "O(v) per answer, v the values it holds",
+      "space": "O(d) for d levels, and the list of troubles",
+      "summary": "A function that checks one value and calls itself for what is inside, passing the place along."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When you check an answer against a schema, which differences are troubles?",
+    "back": "A missing required field, a null that was not promised, another type (true is not a number). An extra field is no trouble. Report all of them, each with its exact place."
+  },
+  "related": [
+    "fde-board-says-all-on-time",
+    "fde-washery-weights-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Load karne se pehle jawab check karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, jawabon ki ginti. Agli `t` lines mein har ek case JSON mein hai: `schema` aur `answer`.",
+      "output_format": "Har case ke liye JSON ki ek line: dikkaton ki list. Program use sort kar deta hai, isliye tumhara order matter nahi karta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- object aur list ek doosre ke andar zyada se zyada 6 level tak\n- ek list mein zyada se zyada 20 items, ek object mein zyada se zyada 8 naam\n- jawab ke numbers poore numbers hain; naamon mein `.` aur `[` nahi hote",
+      "statement_rules": {
+        "output_when_empty": "Bina dikkat wale jawab ka result khaali list `[]` hai.",
+        "multiple_answers": "Har dikkat ek baar likhi jaati hai; order matter nahi karta."
+      },
+      "hints": [
+        "Value ke andar ki value ke liye wahi teen sawaal hain jo poore jawab ke liye: null hai kya, type sahi hai kya, andar kya hai?",
+        "Function ko jagah bhi do, aur wo har field aur har item ke liye lambi jagah ke saath khud ko call kare.",
+        "Field missing hai ya nahi, ye parent mein poocho, `name not in value` se. Null value mein hi poocho. Tab dono vaade alag rehte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "(Jagah, value, schema) ka ek dher rakho jo abhi check hone hain. Ek uthao, dikkat ho to likho, warna uske andar ki cheezein dher par rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function jo ek value check karta hai aur andar ki cheezon ke liye khud ko call karta hai, jagah saath bhejkar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jawab 1: `\"58\"` text hai, poora number nahi. Jawab 2: `wagons` hona chahiye tha aur nahi hai."
+            },
+            {
+              "explanation": "Wagon 0 theek hai: `kg` `null` ho sakta hai, `seal` chhoda ja sakta hai, aur `speed` nayi cheez hai. Wagon 1 mein teen dikkatein hain: `true` poora number nahi hai, aur `no` aur `seal` `null` nahi ho sakte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jawab ko schema se check karte waqt kaunse farak dikkat hain?",
+        "back": "Zaroori field missing, aisa null jiska vaada nahi tha, doosri type (true number nahi hai). Extra field dikkat nahi. Sab report karo, har ek apni theek jagah ke saath."
+      }
+    }
+  }
+}

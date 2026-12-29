@@ -1,0 +1,23 @@
+import json
+
+
+def board(wagons):
+    delays = [w["late_min"] for w in wagons if "late_min" in w]
+    loads = [w["tonnes"] for w in wagons if w.get("tonnes") is not None]
+    on_time = sum(1 for d in delays if d <= 15)
+    n = len(delays)
+    return {
+        "on_time": on_time,
+        "late": n - on_time,
+        "not_told": len(wagons) - n,
+        "average": (2 * sum(delays) + n) // (2 * n) if n else None,
+        "tonnes": sum(loads) if len(loads) == len(wagons) else None,
+    }
+
+
+def main():
+    for _ in range(int(input())):
+        print(json.dumps(board(json.loads(input())), sort_keys=True))
+
+
+main()

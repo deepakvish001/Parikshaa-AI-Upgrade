@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-board-says-all-on-time",
+  "version": 1,
+  "title": "The board says all wagons are on time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "apis"
+    ],
+    "patterns": [
+      "missing-is-not-zero",
+      "silent-default"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, program, numbers and tests; the common trouble of a missing value that is shown as a good one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of moments. Each of the next `t` lines is the list of wagons at one moment as JSON.",
+  "output_format": "For every moment one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- 1 to 80 wagons in a list\n- `0 ≤ late_min ≤ 5000`, a whole number, or `null`, or missing\n- `0 ≤ tonnes ≤ 90`, a whole number, or `null`, or missing",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one wagon.",
+    "no_answer": "`average` is null when no delay is known; `tonnes` is null when even one load is not known.",
+    "floating": "No fractions: the average is rounded to a whole number, a half goes up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-on-time-is-not-told.py"
+      },
+      "expect": "WA",
+      "why": "Tests the value itself, so a wagon that is exactly on time, with 0 minutes, is shown as not told."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-still-there.py"
+      },
+      "expect": "RE",
+      "why": "Looks only for a missing name, so a null from the other zones is compared with a number and the board stops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-over-everyone.py"
+      },
+      "expect": "WA",
+      "why": "Divides the known minutes by all wagons, so each silent wagon still pulls the average down as a zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-part-of-the-load.py"
+      },
+      "expect": "WA",
+      "why": "Mends the delays only and still shows the sum of the known loads as if it were the whole load."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": 5, \"tonnes\": 58}, {\"no\": \"BX-2\", \"late_min\": 40, \"tonnes\": 60}, {\"no\": \"BX-3\", \"late_min\": 15, \"tonnes\": 59}]\n",
+          "expected": "{\"average\": 20, \"late\": 1, \"not_told\": 0, \"on_time\": 2, \"tonnes\": 177}\n",
+          "explanation": "An evening when everything is known. 5 and 15 minutes are on time, 40 is late, and 60 / 3 = 20."
+        },
+        {
+          "input": "2\n[{\"no\": \"BX-1\", \"late_min\": 0, \"tonnes\": 58}, {\"no\": \"BX-2\", \"tonnes\": 60}, {\"no\": \"BX-3\", \"late_min\": 31, \"tonnes\": 0}, {\"no\": \"BX-4\", \"late_min\": null, \"tonnes\": 59}]\n[{\"no\": \"BX-5\", \"tonnes\": 57}, {\"no\": \"BX-6\"}]\n",
+          "expected": "{\"average\": 16, \"late\": 1, \"not_told\": 2, \"on_time\": 1, \"tonnes\": 177}\n{\"average\": null, \"late\": 0, \"not_told\": 2, \"on_time\": 0, \"tonnes\": null}\n",
+          "explanation": "Moment 1: two delays are known, 0 and 31, and 31 / 2 = 15.5 goes up to 16. All four loads are known. Moment 2: no delay is known, and one load is missing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"no\": \"BX-1\"}]\n",
+          "note": "one wagon that tells nothing"
+        },
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": 0, \"tonnes\": 0}]\n",
+          "note": "one wagon on time and empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": 15, \"tonnes\": 1}, {\"no\": \"BX-2\", \"late_min\": 16, \"tonnes\": 1}]\n",
+          "note": "15 minutes is on time, 16 is late"
+        },
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": 1, \"tonnes\": 90}, {\"no\": \"BX-2\", \"late_min\": 0, \"tonnes\": 90}, {\"no\": \"BX-3\", \"late_min\": 0, \"tonnes\": 90}, {\"no\": \"BX-4\", \"tonnes\": 90}]\n",
+          "note": "just under a half goes down"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": null, \"tonnes\": 40}, {\"no\": \"BX-2\", \"late_min\": null, \"tonnes\": 0}]\n",
+          "note": "every delay is null, every load is known"
+        },
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": 3, \"tonnes\": null}, {\"no\": \"BX-2\", \"late_min\": 4, \"tonnes\": 60}]\n",
+          "note": "every delay is known, one load is null"
+        },
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"late_min\": 0, \"tonnes\": 60}, {\"no\": \"BX-2\", \"late_min\": 0, \"tonnes\": 60}]\n",
+          "note": "all on time to the minute"
+        },
+        {
+          "input": "1\n[{\"no\": \"BX-1\"}, {\"no\": \"BX-2\", \"late_min\": 5000, \"tonnes\": 58}, {\"no\": \"BX-3\", \"late_min\": null}, {\"no\": \"BX-4\"}]\n",
+          "note": "one late wagon among silent ones"
+        },
+        {
+          "input": "1\n[{\"no\": \"BX-1\", \"tonnes\": 58}, {\"no\": \"BX-2\", \"late_min\": null, \"tonnes\": 58}, {\"no\": \"BX-3\", \"late_min\": 20, \"tonnes\": 58}, {\"no\": \"BX-4\", \"late_min\": 21, \"tonnes\": 58}]\n",
+          "note": "silent wagons first, known ones after them"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "silent"
+        ],
+        [
+          3,
+          40,
+          6,
+          "zero"
+        ],
+        [
+          4,
+          40,
+          6,
+          "loads"
+        ],
+        [
+          5,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "silent"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          80,
+          "loads"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          40,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          40,
+          "silent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Run the program in your head for one wagon that is only `{\"no\": \"BX-1\"}`. What does the board say about it?",
+    "Keep the wagons with a known delay apart from the others before you count anything.",
+    "`x or 0` turns three different things into 0. Compare with `None` instead, and divide by the number of known delays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) per moment",
+      "space": "O(1)",
+      "summary": "Go through the wagons one by one with separate counters for what is known and what is not, and round by hand at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) per moment",
+      "space": "O(w)",
+      "summary": "Make a list of the known delays and a list of the known loads. Every box of the board is then a question about one of these lists."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `record.get(\"late_min\") or 0` hide?",
+    "back": "Three cases become one: a real 0, a null and a missing name. \"We do not know\" turns into \"all is well\", and the average falls too. Keep unknown values apart and count them."
+  },
+  "related": [
+    "fde-gate-screen-lost-wagons",
+    "fde-check-before-loading-wagons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board kehta hai saare wagon time par hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, kitne moments. Agli `t` lines mein har ek line ek moment ke wagons ki list hai, JSON mein.",
+      "output_format": "Har moment ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- ek list mein 1 se 80 wagon\n- `0 ≤ late_min ≤ 5000`, poora number, ya `null`, ya missing\n- `0 ≤ tonnes ≤ 90`, poora number, ya `null`, ya missing",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek wagon hamesha hota hai.",
+        "no_answer": "Koi delay pata na ho to `average` null hai; ek bhi load pata na ho to `tonnes` null hai.",
+        "floating": "Fraction nahi: average poore number tak round hota hai, aadha upar jaata hai."
+      },
+      "hints": [
+        "Dimaag mein program ko ek aise wagon ke liye chalao jo sirf `{\"no\": \"BX-1\"}` hai. Board uske baare mein kya kehta hai?",
+        "Kuch bhi ginne se pehle, jin wagon ka delay pata hai unhe baaki se alag karo.",
+        "`x or 0` teen alag cheezon ko 0 bana deta hai. Iski jagah `None` se compare karo, aur jitne delay pata hain unse divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wagon ek ek karke dekho, jo pata hai aur jo nahi pata uske alag counter rakho, aur ant mein haath se round karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo delay pata hain unki ek list banao aur jo load pata hain unki ek. Tab board ka har dabba inhi lists se poocha gaya sawaal hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aisi shaam jab sab kuch pata hai. 5 aur 15 minute time par hain, 40 late hai, aur 60 / 3 = 20."
+            },
+            {
+              "explanation": "Moment 1: do delay pata hain, 0 aur 31, aur 31 / 2 = 15.5 upar jaakar 16 hota hai. Chaaron load pata hain. Moment 2: koi delay pata nahi, aur ek load missing hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`record.get(\"late_min\") or 0` kya chhupa deta hai?",
+        "back": "Teen case ek ban jaate hain: asli 0, null aur missing naam. \"Hume pata nahi\" badalkar \"sab theek hai\" ho jaata hai, aur average bhi girta hai. Anjaan values ko alag rakho aur gino."
+      }
+    }
+  }
+}

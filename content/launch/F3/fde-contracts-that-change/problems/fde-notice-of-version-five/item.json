@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-notice-of-version-five",
+  "version": 1,
+  "title": "The notice about version 5",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "breaking-change",
+      "compatibility-direction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, API descriptions, rules and tests; the common practice of sorting changes into additive and breaking ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of notices. Each of the next `t` lines is one case as JSON: `old`, `new` and `uses`, each with `request` and `answer`.",
+  "output_format": "For every case one line of JSON: the list of differences. The program sorts it, so your order does not matter.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 12 fields on a side, at most 8 words in a field, no word twice in one list\n- a `word` field has at least one word",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Two equal descriptions give an empty list `[]`.",
+    "multiple_answers": "Every difference is listed once; the order does not matter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adding-never-breaks.py"
+      },
+      "expect": "WA",
+      "why": "Believes that an addition is always harmless, but a new must field in the request refuses every old call."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-word-is-harmless.py"
+      },
+      "expect": "WA",
+      "why": "Treats a new word in an answer as a mere addition, though the old program does not know what to do with it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-must-breaks-everyone.py"
+      },
+      "expect": "WA",
+      "why": "Says that a field which is now must breaks each program, although this one has always sent it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-rule-both-ways.py"
+      },
+      "expect": "WA",
+      "why": "Judges a request like an answer, so a word that the railway no longer takes passes as harmless."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whoever-uses-it.py"
+      },
+      "expect": "WA",
+      "why": "Judges the change for programs in general and not for this one, so fields it never touches fill the list of alarms."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"request\": {\"to\": {\"type\": \"text\", \"must\": true}}, \"answer\": {\"rake\": {\"type\": \"text\", \"must\": true}, \"kg\": {\"type\": \"whole\", \"must\": true}}}, \"new\": {\"request\": {\"to\": {\"type\": \"text\", \"must\": true}, \"note\": {\"type\": \"text\", \"must\": false}}, \"answer\": {\"rake\": {\"type\": \"text\", \"must\": true}, \"kg\": {\"type\": \"text\", \"must\": true}}}, \"uses\": {\"request\": [\"to\"], \"answer\": [\"rake\", \"kg\"]}}\n",
+          "expected": "[{\"breaks\": true, \"change\": \"type\", \"field\": \"kg\", \"side\": \"answer\"}, {\"breaks\": false, \"change\": \"added\", \"field\": \"note\", \"side\": \"request\"}]\n",
+          "explanation": "The program reads `kg` as a whole number and now gets a text. `note` is new in the request, but it may be left out."
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {\"cover\": {\"type\": \"word\", \"must\": true, \"words\": [\"OPEN\", \"FLAT\"]}, \"day\": {\"type\": \"text\", \"must\": false}}, \"answer\": {\"status\": {\"type\": \"word\", \"must\": true, \"words\": [\"HELD\", \"MOVING\"]}, \"siding\": {\"type\": \"text\", \"must\": true}}}, \"new\": {\"request\": {\"cover\": {\"type\": \"word\", \"must\": true, \"words\": [\"OPEN\", \"TANK\"]}, \"day\": {\"type\": \"text\", \"must\": true}, \"grade\": {\"type\": \"text\", \"must\": true}}, \"answer\": {\"status\": {\"type\": \"word\", \"must\": true, \"words\": [\"MOVING\", \"DIVERTED\"]}}}, \"uses\": {\"request\": [\"cover\"], \"answer\": [\"status\"]}}\n",
+          "expected": "[{\"breaks\": false, \"change\": \"removed\", \"field\": \"siding\", \"side\": \"answer\"}, {\"breaks\": true, \"change\": \"words added\", \"field\": \"status\", \"side\": \"answer\"}, {\"breaks\": false, \"change\": \"words removed\", \"field\": \"status\", \"side\": \"answer\"}, {\"breaks\": false, \"change\": \"words added\", \"field\": \"cover\", \"side\": \"request\"}, {\"breaks\": true, \"change\": \"words removed\", \"field\": \"cover\", \"side\": \"request\"}, {\"breaks\": true, \"change\": \"must\", \"field\": \"day\", \"side\": \"request\"}, {\"breaks\": true, \"change\": \"added\", \"field\": \"grade\", \"side\": \"request\"}]\n",
+          "explanation": "We may still send `FLAT`, which is refused now, and we send neither `day` nor `grade`. In the answer `DIVERTED` is unknown to us, while a word that never comes any more does no harm. `siding` goes away, but we never read it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"request\": {}, \"answer\": {}}, \"new\": {\"request\": {}, \"answer\": {}}, \"uses\": {\"request\": [], \"answer\": []}}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {}, \"answer\": {}}, \"new\": {\"request\": {\"to\": {\"type\": \"text\", \"must\": true}}, \"answer\": {}}, \"uses\": {\"request\": [], \"answer\": []}}\n",
+          "note": "one new must field in an empty request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"request\": {\"cover\": {\"type\": \"word\", \"must\": true, \"words\": [\"OPEN\", \"FLAT\"]}}, \"answer\": {\"status\": {\"type\": \"word\", \"must\": true, \"words\": [\"HELD\", \"MOVING\"]}}}, \"new\": {\"request\": {\"cover\": {\"type\": \"word\", \"must\": true, \"words\": [\"FLAT\", \"OPEN\"]}}, \"answer\": {\"status\": {\"type\": \"word\", \"must\": true, \"words\": [\"MOVING\", \"HELD\"]}}}, \"uses\": {\"request\": [\"cover\"], \"answer\": [\"status\"]}}\n",
+          "note": "the same words in another order are no difference"
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {}, \"answer\": {}}, \"new\": {\"request\": {\"kg\": {\"type\": \"whole\", \"must\": true}}, \"answer\": {\"kg\": {\"type\": \"whole\", \"must\": true}}}, \"uses\": {\"request\": [], \"answer\": []}}\n",
+          "note": "a must field is new on both sides, and only the request is hurt"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"request\": {\"day\": {\"type\": \"text\", \"must\": false}, \"note\": {\"type\": \"text\", \"must\": false}}, \"answer\": {}}, \"new\": {\"request\": {\"day\": {\"type\": \"text\", \"must\": true}, \"note\": {\"type\": \"text\", \"must\": true}}, \"answer\": {}}, \"uses\": {\"request\": [\"day\"], \"answer\": []}}\n",
+          "note": "now must in the request: one field we send, one we do not"
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {\"to\": {\"type\": \"text\", \"must\": true}}, \"answer\": {\"kg\": {\"type\": \"whole\", \"must\": true}, \"rake\": {\"type\": \"text\", \"must\": true}}}, \"new\": {\"request\": {\"to\": {\"type\": \"text\", \"must\": false}}, \"answer\": {\"kg\": {\"type\": \"whole\", \"must\": false}, \"rake\": {\"type\": \"text\", \"must\": false}}}, \"uses\": {\"request\": [\"to\"], \"answer\": [\"kg\"]}}\n",
+          "note": "must becomes may on both sides"
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {\"day\": {\"type\": \"word\", \"must\": false, \"words\": [\"TODAY\"]}}, \"answer\": {}}, \"new\": {\"request\": {\"day\": {\"type\": \"text\", \"must\": true}}, \"answer\": {}}, \"uses\": {\"request\": [], \"answer\": []}}\n",
+          "note": "type and must change together in a field we do not send"
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {\"note\": {\"type\": \"text\", \"must\": false}, \"siding\": {\"type\": \"text\", \"must\": false}}, \"answer\": {}}, \"new\": {\"request\": {}, \"answer\": {}}, \"uses\": {\"request\": [\"note\"], \"answer\": []}}\n",
+          "note": "a removed request field, sent and not sent"
+        },
+        {
+          "input": "1\n{\"old\": {\"request\": {}, \"answer\": {\"kg\": {\"type\": \"whole\", \"must\": false}, \"status\": {\"type\": \"word\", \"must\": true, \"words\": [\"HELD\", \"MOVING\"]}}}, \"new\": {\"request\": {}, \"answer\": {\"kg\": {\"type\": \"whole\", \"must\": true}, \"status\": {\"type\": \"word\", \"must\": true, \"words\": [\"HELD\"]}}}, \"uses\": {\"request\": [], \"answer\": [\"kg\", \"status\"]}}\n",
+          "note": "in the answer: may becomes must, and a word goes away"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          4,
+          "words"
+        ],
+        [
+          3,
+          30,
+          4,
+          "must"
+        ],
+        [
+          4,
+          30,
+          4,
+          "same"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          9,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          8,
+          "must"
+        ],
+        [
+          22,
+          150,
+          9,
+          "words"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Finding the differences is the same work on both sides. Only the judgement is not. Keep the two apart.",
+    "For each kind of change ask: who sends this field, and who has to understand it? A new word is harmless in one direction only.",
+    "Two changes in a request can hurt a program that never sends the field. Which ones?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · w) for f fields and w words",
+      "space": "O(f · w)",
+      "summary": "Write the verdicts as a table with one row for each side and change, then ask for every possible change of every field whether it happened."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f + w) for f fields and w words",
+      "space": "O(f + w)",
+      "summary": "One walk over all field names of a side finds the differences; each gets its verdict where it is found, from the side and from whether we use the field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can one and the same change be harmless in a request and breaking in an answer?",
+    "back": "Because the sender and the reader change places. Whoever reads must understand all that can come: fewer words allowed hurts who sends, more words possible hurts who reads. Then ask whether this client uses the field at all."
+  },
+  "related": [
+    "fde-old-zones-and-new-zones",
+    "fde-wagon-diverted-overnight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Version 5 ka notice",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, notices ki ginti. Agli `t` lines mein har ek case JSON mein hai: `old`, `new` aur `uses`, har ek mein `request` aur `answer`.",
+      "output_format": "Har case ke liye JSON ki ek line: farakon ki list. Program use sort kar deta hai, isliye tumhara order matter nahi karta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- ek side par zyada se zyada 12 fields, ek field mein zyada se zyada 8 words, ek list mein koi word do baar nahi\n- `word` field mein kam se kam ek word hota hai",
+      "statement_rules": {
+        "output_when_empty": "Do barabar varnan ka jawab khaali list `[]` hai.",
+        "multiple_answers": "Har farak ek baar likha jaata hai; order matter nahi karta."
+      },
+      "hints": [
+        "Farak dhoondna dono side par ek jaisa kaam hai. Sirf faisla alag hai. Dono ko alag rakho.",
+        "Har tarah ke change ke liye poocho: ye field kaun bhejta hai, aur kise samajhni hai? Naya word sirf ek disha mein bina nuksaan ka hai.",
+        "Request ke do change us program ko bhi tod sakte hain jo wo field kabhi bhejta hi nahi. Kaunse?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Faislon ki table banao, har side aur change ki ek row, phir har field ke har mumkin change ke liye poocho ki wo hua ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek side ke saare field naamon par ek chakkar farak dhoondta hai; har farak ka faisla wahin hota hai, side se aur is baat se ki hum field use karte hain ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Program `kg` ko poora number maankar padhta hai aur ab text milega. `note` request mein naya hai, par chhoda ja sakta hai."
+            },
+            {
+              "explanation": "Hum ab bhi `FLAT` bhej sakte hain, jo ab mana hai, aur hum na `day` bhejte hain na `grade`. Answer mein `DIVERTED` hum nahi jaante, jabki jo word ab kabhi nahi aayega usse nuksaan nahi. `siding` hat raha hai, par hum use padhte hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi change request mein bina nuksaan ka aur answer mein todne wala kyun ho sakta hai?",
+        "back": "Kyunki bhejne wala aur padhne wala jagah badal lete hain. Jo padhta hai use har aane wali cheez samajhni hai: kam words allowed hon to bhejne wale ko nuksaan, zyada words aa sakte hon to padhne wale ko. Phir poocho ki ye client field use karta bhi hai ya nahi."
+      }
+    }
+  }
+}

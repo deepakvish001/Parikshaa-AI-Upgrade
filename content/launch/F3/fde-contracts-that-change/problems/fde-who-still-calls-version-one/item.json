@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-who-still-calls-version-one",
+  "version": 1,
+  "title": "Who still calls the old version?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "sunset",
+      "usage-log",
+      "gaps-between-dates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, call log, rule and tests; the common practice of closing an old API version by looking at who still uses it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `today`, `sunsets` and `log`.",
+  "output_format": "For every case one line of JSON: the dict you returned. The order of both lists matters.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- 0 to 100 lines in a log, 1 to 5 old versions\n- `1 ≤ calls ≤ 100000`\n- all days are from `2026-01-01` to `2028-12-31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty log nobody is phoned, and every version whose sunset date is over can be closed.",
+    "ties": "Equal days_left are ordered by most calls, then by caller, then by version."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-three-weeks-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Uses one limit of 21 days for everybody, so the monthly billing job is taken for gone, as it was last year."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-day-on-two-lines.py"
+      },
+      "expect": "WA",
+      "why": "Takes each line of the log as a day of its own, so one day on two servers looks like a gap of 0 days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-by-the-calendar.py"
+      },
+      "expect": "WA",
+      "why": "Closes every version whose date is over, although some customer still calls it each day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shut-on-the-last-day.py"
+      },
+      "expect": "WA",
+      "why": "Counts the sunset day as over, but the letter promised that the version may be used on that day too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moved-to-the-new-one.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a caller who also calls a new version has left the old one, but many move one job at a time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2027-04-10\", \"sunsets\": {\"v1\": \"2027-04-30\", \"v2\": \"2027-03-31\"}, \"log\": [{\"day\": \"2027-04-09\", \"caller\": \"yard-screen\", \"version\": \"v1\", \"calls\": 40}, {\"day\": \"2027-04-10\", \"caller\": \"yard-screen\", \"version\": \"v1\", \"calls\": 35}, {\"day\": \"2027-01-04\", \"caller\": \"asha-cement\", \"version\": \"v2\", \"calls\": 9}, {\"day\": \"2027-01-05\", \"caller\": \"asha-cement\", \"version\": \"v2\", \"calls\": 9}]}\n",
+          "expected": "{\"close\": [\"v2\"], \"phone\": [{\"caller\": \"yard-screen\", \"calls\": 75, \"days_left\": 20, \"version\": \"v1\"}]}\n",
+          "explanation": "`yard-screen` called today, and `v1` has 20 days left. `asha-cement` called daily and has been silent since January, and the date of `v2` is over, so `v2` can be closed."
+        },
+        {
+          "input": "1\n{\"today\": \"2027-04-25\", \"sunsets\": {\"v1\": \"2027-04-20\", \"v2\": \"2027-04-25\"}, \"log\": [{\"day\": \"2027-02-01\", \"caller\": \"billing-job\", \"version\": \"v1\", \"calls\": 3}, {\"day\": \"2027-04-01\", \"caller\": \"billing-job\", \"version\": \"v1\", \"calls\": 3}, {\"day\": \"2027-03-01\", \"caller\": \"billing-job\", \"version\": \"v1\", \"calls\": 3}, {\"day\": \"2027-03-26\", \"caller\": \"asha-cement\", \"version\": \"v1\", \"calls\": 8}, {\"day\": \"2027-03-26\", \"caller\": \"asha-cement\", \"version\": \"v1\", \"calls\": 2}, {\"day\": \"2027-04-24\", \"caller\": \"asha-cement\", \"version\": \"v3\", \"calls\": 50}]}\n",
+          "expected": "{\"close\": [], \"phone\": [{\"caller\": \"billing-job\", \"calls\": 3, \"days_left\": -5, \"version\": \"v1\"}, {\"caller\": \"asha-cement\", \"calls\": 0, \"days_left\": -5, \"version\": \"v1\"}]}\n",
+          "explanation": "`billing-job` has gaps of 28 and 31 days, so 24 days of silence are normal. `asha-cement` has one call day on two lines: its gap is 30, and 30 days of silence are not more than 60; that day lies just outside the last 30 days. So `v1` stays open. Today is the last day of `v2`, so it is not over yet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"today\": \"2027-01-02\", \"sunsets\": {\"v1\": \"2027-01-01\"}, \"log\": []}\n",
+          "note": "an empty log and a date that is over"
+        },
+        {
+          "input": "1\n{\"today\": \"2027-01-02\", \"sunsets\": {\"v1\": \"2027-01-02\"}, \"log\": [{\"day\": \"2027-01-02\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}]}\n",
+          "note": "one call today"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"today\": \"2027-05-10\", \"sunsets\": {\"v1\": \"2027-05-01\"}, \"log\": [{\"day\": \"2027-05-02\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}, {\"day\": \"2027-05-03\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}]}\n{\"today\": \"2027-05-11\", \"sunsets\": {\"v1\": \"2027-05-01\"}, \"log\": [{\"day\": \"2027-05-02\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}, {\"day\": \"2027-05-03\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}]}\n",
+          "note": "a daily caller, silent for 7 and for 8 days"
+        },
+        {
+          "input": "2\n{\"today\": \"2027-05-25\", \"sunsets\": {\"v1\": \"2027-05-01\"}, \"log\": [{\"day\": \"2027-04-25\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}, {\"day\": \"2027-05-05\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}]}\n{\"today\": \"2027-05-26\", \"sunsets\": {\"v1\": \"2027-05-01\"}, \"log\": [{\"day\": \"2027-04-25\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}, {\"day\": \"2027-05-05\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 1}]}\n",
+          "note": "exactly twice the gap, and one day more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"today\": \"2027-03-02\", \"sunsets\": {\"v1\": \"2027-02-01\"}, \"log\": [{\"day\": \"2027-01-01\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 5}]}\n{\"today\": \"2027-03-03\", \"sunsets\": {\"v1\": \"2027-02-01\"}, \"log\": [{\"day\": \"2027-01-01\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 5}]}\n",
+          "note": "one call day: silent for 60 and for 61 days"
+        },
+        {
+          "input": "1\n{\"today\": \"2027-03-31\", \"sunsets\": {\"v1\": \"2027-06-30\"}, \"log\": [{\"day\": \"2027-03-02\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 7}, {\"day\": \"2027-03-01\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 100}]}\n",
+          "note": "the 30 days: 29 days back counts, 30 days back does not"
+        },
+        {
+          "input": "1\n{\"today\": \"2027-03-31\", \"sunsets\": {\"v2\": \"2027-04-30\", \"v1\": \"2027-04-30\", \"v3\": \"2027-04-01\"}, \"log\": [{\"day\": \"2027-03-31\", \"caller\": \"b\", \"version\": \"v2\", \"calls\": 5}, {\"day\": \"2027-03-31\", \"caller\": \"b\", \"version\": \"v1\", \"calls\": 5}, {\"day\": \"2027-03-31\", \"caller\": \"a\", \"version\": \"v2\", \"calls\": 5}, {\"day\": \"2027-03-31\", \"caller\": \"c\", \"version\": \"v1\", \"calls\": 6}, {\"day\": \"2027-03-31\", \"caller\": \"z\", \"version\": \"v3\", \"calls\": 1}]}\n",
+          "note": "the order of the phone list, with every tie"
+        },
+        {
+          "input": "1\n{\"today\": \"2027-03-31\", \"sunsets\": {\"v1\": \"2027-03-30\", \"v10\": \"2027-01-31\", \"v2\": \"2027-02-28\"}, \"log\": [{\"day\": \"2027-03-31\", \"caller\": \"a\", \"version\": \"v4\", \"calls\": 5}]}\n",
+          "note": "only new versions are called"
+        },
+        {
+          "input": "1\n{\"today\": \"2028-03-20\", \"sunsets\": {\"v1\": \"2028-03-01\"}, \"log\": [{\"day\": \"2028-02-22\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 2}, {\"day\": \"2028-03-02\", \"caller\": \"a\", \"version\": \"v1\", \"calls\": 2}]}\n",
+          "note": "a leap day between two calls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          30,
+          "month"
+        ],
+        [
+          3,
+          40,
+          30,
+          "over"
+        ],
+        [
+          4,
+          40,
+          30,
+          "once"
+        ],
+        [
+          5,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          40,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          100,
+          "month"
+        ],
+        [
+          22,
+          200,
+          100,
+          "once"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Group the log first: for each pair of caller and version, the calls of each different day. What happens to the gap if one day is counted twice?",
+    "`date.fromisoformat` turns the text into a date, and the difference of two dates has `.days`.",
+    "Look at the limits: 7 days of silence, exactly twice the gap, the sunset day itself, and the 30th day back. On which side does each fall?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · g) for p pairs and g days on the calendar",
+      "space": "O(p · g)",
+      "summary": "Give each pair a calendar with one box a day, fill in the calls, and walk over the boxes one by one, counting empty days."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l log l) for l lines",
+      "space": "O(l)",
+      "summary": "Add up the calls per pair and day, sort the days of each pair, and read the gap, the silence and the last 30 days from that short list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line of 92 days with the calls of one caller as dots. The line for today moves to the right, and a bar shows how long this caller may be silent before it counts as gone. You can choose a caller that calls daily, weekly or monthly.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"caller","kind":"choice","label":{"en":"Caller","hi-Latn":"Caller"},"values":[{"en":"Daily","hi-Latn":"Roz"},{"en":"Weekly","hi-Latn":"Hafte mein"},{"en":"Monthly","hi-Latn":"Mahine mein"}],"start":0}],"marks":[{"type":"rects","boxes":[[36,1.2,43,1.8]],"tone":"second"},{"type":"dots","points":[[1,1.5],[2,1.5],[3,1.5],[4,1.5],[5,1.5],[6,1.5],[7,1.5],[8,1.5],[9,1.5],[10,1.5],[11,1.5],[12,1.5],[13,1.5],[14,1.5],[15,1.5],[16,1.5],[17,1.5],[18,1.5],[19,1.5],[20,1.5],[21,1.5],[22,1.5],[23,1.5],[24,1.5],[25,1.5],[26,1.5],[27,1.5],[28,1.5],[29,1.5],[30,1.5],[31,1.5],[32,1.5],[33,1.5],[34,1.5],[35,1.5],[36,1.5]],"tone":"main","big":true},{"type":"segments","pairs":[[36,0.3,36,2.7]],"tone":"good"},{"type":"words","at":[36,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"rects","boxes":[[40,1.2,47,1.8]],"tone":"second"},{"type":"dots","points":[[1,1.5],[2,1.5],[3,1.5],[4,1.5],[5,1.5],[6,1.5],[7,1.5],[8,1.5],[9,1.5],[10,1.5],[11,1.5],[12,1.5],[13,1.5],[14,1.5],[15,1.5],[16,1.5],[17,1.5],[18,1.5],[19,1.5],[20,1.5],[21,1.5],[22,1.5],[23,1.5],[24,1.5],[25,1.5],[26,1.5],[27,1.5],[28,1.5],[29,1.5],[30,1.5],[31,1.5],[32,1.5],[33,1.5],[34,1.5],[35,1.5],[36,1.5],[37,1.5],[38,1.5],[39,1.5],[40,1.5]],"tone":"main","big":true},{"type":"segments","pairs":[[40,0.3,40,2.7]],"tone":"good"},{"type":"words","at":[40,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[44,0.3,44,2.7]],"tone":"good"},{"type":"words","at":[44,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[48,0.3,48,2.7]],"tone":"bad"},{"type":"words","at":[48,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[52,0.3,52,2.7]],"tone":"bad"},{"type":"words","at":[52,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[56,0.3,56,2.7]],"tone":"bad"},{"type":"words","at":[56,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[60,0.3,60,2.7]],"tone":"bad"},{"type":"words","at":[60,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[64,0.3,64,2.7]],"tone":"bad"},{"type":"words","at":[64,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[68,0.3,68,2.7]],"tone":"bad"},{"type":"words","at":[68,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[72,0.3,72,2.7]],"tone":"bad"},{"type":"words","at":[72,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[76,0.3,76,2.7]],"tone":"bad"},{"type":"words","at":[76,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[80,0.3,80,2.7]],"tone":"bad"},{"type":"words","at":[80,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[84,0.3,84,2.7]],"tone":"bad"},{"type":"words","at":[84,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[88,0.3,88,2.7]],"tone":"bad"},{"type":"words","at":[88,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"segments","pairs":[[92,0.3,92,2.7]],"tone":"bad"},{"type":"words","at":[92,2.8],"text":{"en":"today","hi-Latn":"aaj"},"tone":"mute"},{"type":"rects","boxes":[[31,1.2,45,1.8]],"tone":"second"},{"type":"dots","points":[[3,1.5],[10,1.5],[17,1.5],[24,1.5],[31,1.5]],"tone":"main","big":true},{"type":"rects","boxes":[[38,1.2,52,1.8]],"tone":"second"},{"type":"dots","points":[[3,1.5],[10,1.5],[17,1.5],[24,1.5],[31,1.5],[38,1.5]],"tone":"main","big":true},{"type":"rects","boxes":[[45,1.2,59,1.8]],"tone":"second"},{"type":"dots","points":[[3,1.5],[10,1.5],[17,1.5],[24,1.5],[31,1.5],[38,1.5],[45,1.5]],"tone":"main","big":true},{"type":"segments","pairs":[[48,0.3,48,2.7]],"tone":"good"},{"type":"rects","boxes":[[52,1.2,66,1.8]],"tone":"second"},{"type":"dots","points":[[3,1.5],[10,1.5],[17,1.5],[24,1.5],[31,1.5],[38,1.5],[45,1.5],[52,1.5]],"tone":"main","big":true},{"type":"segments","pairs":[[52,0.3,52,2.7]],"tone":"good"},{"type":"segments","pairs":[[56,0.3,56,2.7]],"tone":"good"},{"type":"segments","pairs":[[60,0.3,60,2.7]],"tone":"good"},{"type":"segments","pairs":[[64,0.3,64,2.7]],"tone":"good"},{"type":"rects","boxes":[[31,1.2,91,1.8]],"tone":"second"},{"type":"dots","points":[[1,1.5],[31,1.5]],"tone":"main","big":true},{"type":"rects","boxes":[[61,1.2,121,1.8]],"tone":"second"},{"type":"dots","points":[[1,1.5],[31,1.5],[61,1.5]],"tone":"main","big":true},{"type":"segments","pairs":[[68,0.3,68,2.7]],"tone":"good"},{"type":"segments","pairs":[[72,0.3,72,2.7]],"tone":"good"},{"type":"segments","pairs":[[76,0.3,76,2.7]],"tone":"good"},{"type":"segments","pairs":[[80,0.3,80,2.7]],"tone":"good"},{"type":"segments","pairs":[[84,0.3,84,2.7]],"tone":"good"},{"type":"segments","pairs":[[88,0.3,88,2.7]],"tone":"good"},{"type":"rects","boxes":[[92,1.2,124,1.8]],"tone":"second"},{"type":"dots","points":[[1,1.5],[31,1.5],[61,1.5],[92,1.5]],"tone":"main","big":true},{"type":"segments","pairs":[[92,0.3,92,2.7]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Day 36: silent for 0 days, longest gap 1, allowed 7. It still calls.","hi-Latn":"Day 36: 0 din se chup, sabse lamba gap 1, allowed 7. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[0,1,2,3],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"0"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 40: silent for 0 days, longest gap 1, allowed 7. It still calls.","hi-Latn":"Day 40: 0 din se chup, sabse lamba gap 1, allowed 7. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"0"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 44: silent for 4 days, longest gap 1, allowed 7. It still calls.","hi-Latn":"Day 44: 4 din se chup, sabse lamba gap 1, allowed 7. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,8,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"4"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 48: silent for 8 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 48: 8 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,10,11],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"8"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 52: silent for 12 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 52: 12 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,12,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"12"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 56: silent for 16 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 56: 16 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,14,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"16"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 60: silent for 20 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 60: 20 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,16,17],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"20"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 64: silent for 24 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 64: 24 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,18,19],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"24"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 68: silent for 28 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 68: 28 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,20,21],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"28"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 72: silent for 32 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 72: 32 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,22,23],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"32"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 76: silent for 36 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 76: 36 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,24,25],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"36"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 80: silent for 40 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 80: 40 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,26,27],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"40"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 84: silent for 44 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 84: 44 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,28,29],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"44"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 88: silent for 48 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 88: 48 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,30,31],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"48"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 92: silent for 52 days, longest gap 1, allowed 7. It has stopped.","hi-Latn":"Day 92: 52 din se chup, sabse lamba gap 1, allowed 7. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[4,5,32,33],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"52"},{"label":"Allowed","value":"7","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 36: silent for 5 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 36: 5 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[34,35,2,3],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"5"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 40: silent for 2 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 40: 2 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[36,37,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"2"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 44: silent for 6 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 44: 6 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[36,37,8,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"6"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 48: silent for 3 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 48: 3 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[38,39,40,11],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"3"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 52: silent for 0 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 52: 0 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,43,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"0"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 56: silent for 4 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 56: 4 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,44,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"4"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 60: silent for 8 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 60: 8 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,45,17],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"8"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 64: silent for 12 days, longest gap 7, allowed 14. It still calls.","hi-Latn":"Day 64: 12 din se chup, sabse lamba gap 7, allowed 14. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,46,19],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"12"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 68: silent for 16 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 68: 16 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,20,21],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"16"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 72: silent for 20 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 72: 20 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,22,23],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"20"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 76: silent for 24 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 76: 24 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,24,25],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"24"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 80: silent for 28 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 80: 28 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,26,27],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"28"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 84: silent for 32 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 84: 32 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,28,29],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"32"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 88: silent for 36 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 88: 36 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,30,31],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"36"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]},{"caption":{"en":"Day 92: silent for 40 days, longest gap 7, allowed 14. It has stopped.","hi-Latn":"Day 92: 40 din se chup, sabse lamba gap 7, allowed 14. Band ho gaya."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[41,42,32,33],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"40"},{"label":"Allowed","value":"14","tone":"second"},{"label":"State","value":"gone","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 36: silent for 5 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 36: 5 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,2,3],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"5"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 40: silent for 9 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 40: 9 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,6,7],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"9"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 44: silent for 13 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 44: 13 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,8,9],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"13"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 48: silent for 17 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 48: 17 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,40,11],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"17"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 52: silent for 21 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 52: 21 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,43,13],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"21"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 56: silent for 25 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 56: 25 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,44,15],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"25"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 60: silent for 29 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 60: 29 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[47,48,45,17],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"29"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 64: silent for 3 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 64: 3 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,46,19],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"3"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 68: silent for 7 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 68: 7 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,51,21],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"7"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 72: silent for 11 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 72: 11 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,52,23],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"11"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 76: silent for 15 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 76: 15 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,53,25],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"15"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 80: silent for 19 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 80: 19 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,54,27],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"19"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 84: silent for 23 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 84: 23 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,55,29],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"23"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 88: silent for 27 days, longest gap 30, allowed 60. It still calls.","hi-Latn":"Day 88: 27 din se chup, sabse lamba gap 30, allowed 60. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[49,50,56,31],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"27"},{"label":"Allowed","value":"60","tone":"second"},{"label":"State","value":"calls","tone":"good"}]},{"caption":{"en":"Day 92: silent for 0 days, longest gap 31, allowed 62. It still calls.","hi-Latn":"Day 92: 0 din se chup, sabse lamba gap 31, allowed 62. Abhi call karta hai."},"panels":[{"type":"plot","x":[0,125],"y":[0,3],"marks":[57,58,59,33],"xLabel":{"en":"day","hi-Latn":"din"},"hideNumbers":"y"}],"readouts":[{"label":"Silent","value":"0"},{"label":"Allowed","value":"62","tone":"second"},{"label":"State","value":"calls","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The sunset date of an old API version is over. What do you check before you close it?",
+    "back": "Who still calls it, each caller by its own rhythm: a monthly job is silent for weeks and still alive. Close only when the date is over and nobody calls; phone the others, the most urgent first."
+  },
+  "related": [
+    "fde-notice-of-version-five",
+    "fde-old-zones-and-new-zones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purana version abhi kaun call karta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `today`, `sunsets` aur `log`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya. Dono lists ka order matter karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- ek log mein 0 se 100 lines, 1 se 5 purane version\n- `1 ≤ calls ≤ 100000`\n- saare din `2026-01-01` se `2028-12-31` tak",
+      "statement_rules": {
+        "output_when_empty": "Log khaali ho to kisi ko phone nahi, aur jis version ki sunset date nikal chuki hai wo band ho sakta hai.",
+        "ties": "Barabar days_left hon to zyada calls pehle, phir caller, phir version."
+      },
+      "hints": [
+        "Pehle log ko group karo: caller aur version ki har jodi ke liye, har alag din ki calls. Ek din do baar gina jaaye to gap ka kya hoga?",
+        "`date.fromisoformat` text ko date banata hai, aur do dates ke farak mein `.days` hota hai.",
+        "Limits dekho: 7 din ki silence, theek dugna gap, khud sunset ka din, aur peeche ka 30va din. Har ek kis taraf girta hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jodi ko ek calendar do, har din ka ek box, calls bharo, aur ek ek box par chalkar khaali din gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jodi aur din ki calls jodo, har jodi ke din sort karo, aur usi chhoti list se gap, silence aur pichhle 30 din nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`yard-screen` ne aaj call kiya, aur `v1` ke 20 din baaki hain. `asha-cement` roz call karta tha aur January se chup hai, aur `v2` ki date nikal chuki hai, isliye `v2` band ho sakta hai."
+            },
+            {
+              "explanation": "`billing-job` ke gap 28 aur 31 din hain, isliye 24 din ki silence normal hai. `asha-cement` ka ek hi call din do lines par hai: uska gap 30 hai, aur 30 din ki silence 60 se zyada nahi; wo din pichhle 30 dinon ke theek bahar hai. Isliye `v1` khula rehta hai. Aaj `v2` ka aakhri din hai, isliye uski date abhi nikli nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "92 din ki time line, jisme ek caller ki calls dots hain. Aaj ki line daayein chalti hai, aur ek bar dikhata hai ki ye caller kitne din chup reh sakta hai, uske baad wo gaya hua maana jaayega. Roz, hafte mein ya mahine mein call karne wala caller chun sakte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "API ke purane version ki sunset date nikal gayi. Band karne se pehle kya dekhoge?",
+        "back": "Abhi kaun call karta hai, har caller uski apni raftaar se: mahine wala job hafton chup rehkar bhi zinda hai. Tabhi band karo jab date nikal gayi ho aur koi call na karta ho; baaki ko phone karo, sabse urgent pehle."
+      }
+    }
+  }
+}

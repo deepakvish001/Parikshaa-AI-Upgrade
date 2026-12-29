@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-washery-weights-total",
+  "version": 1,
+  "title": "The washery's weights do not add up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "type-drift",
+      "parse-strictly"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, feed, numbers and tests; the common trouble of a number that begins to arrive as text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f3",
+      "module": "A contract that changes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of nights. Each of the next `t` lines is one night as JSON: `limit` and `wagons`.",
+  "output_format": "For every night one line of JSON with `total`, `over` and `unread`. The program sorts both lists.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- 0 to 60 wagons in a night\n- `0 ≤ limit ≤ 200000`\n- `0 ≤ kg ≤ 200000` when it can be read\n- every `no` is different within one night",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 200000,
+      "note": "kg"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A night without wagons gives a total of 0 and two empty lists.",
+    "ties": "A weight equal to the limit is not over it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unread-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Turns a weight it cannot read into 0, so the total looks fine and nobody weighs the wagon again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-is-one-kilo.py"
+      },
+      "expect": "WA",
+      "why": "Asks isinstance(value, int), and in Python true passes that test, so a broken sensor adds one kilo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-comma-not-expected.py"
+      },
+      "expect": "WA",
+      "why": "Calls int() on the text as it comes, so weights with commas are sent back to be weighed again, and \"-40\" is taken."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 81000, \"wagons\": [{\"no\": \"BX-10\", \"kg\": 58200}, {\"no\": \"BX-11\", \"kg\": \"81500\"}, {\"no\": \"BX-12\", \"kg\": \"300\"}]}\n",
+          "expected": "{\"over\": [\"BX-11\"], \"total\": 140000, \"unread\": []}\n",
+          "explanation": "58200 + 81500 + 300 = 140000. Only 81500 is more than 81000."
+        },
+        {
+          "input": "2\n{\"limit\": 81000, \"wagons\": [{\"no\": \"BX-20\", \"kg\": \"1,02,400\"}, {\"no\": \"BX-21\", \"kg\": true}, {\"no\": \"BX-22\", \"kg\": \"NA\"}, {\"no\": \"BX-23\"}]}\n{\"limit\": 500, \"wagons\": [{\"no\": \"BX-30\", \"kg\": \" 500 \"}, {\"no\": \"BX-31\", \"kg\": 0}]}\n",
+          "expected": "{\"over\": [\"BX-20\"], \"total\": 102400, \"unread\": [\"BX-21\", \"BX-22\", \"BX-23\"]}\n{\"over\": [], \"total\": 500, \"unread\": []}\n",
+          "explanation": "Night 1: one text with commas can be read; `true`, `\"NA\"` and a missing weight cannot. Night 2: 500 is equal to the limit, not over it, and a weight of 0 can be read."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 0, \"wagons\": []}\n",
+          "note": "no wagons"
+        },
+        {
+          "input": "1\n{\"limit\": 100, \"wagons\": [{\"no\": \"BX-1\"}]}\n",
+          "note": "one wagon without a weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 81300, \"wagons\": [{\"no\": \"BX-1\", \"kg\": \"81300\"}, {\"no\": \"BX-2\", \"kg\": \"81,301\"}, {\"no\": \"BX-3\", \"kg\": 81299}]}\n",
+          "note": "the limit and one kilo more, as text"
+        },
+        {
+          "input": "1\n{\"limit\": 199999, \"wagons\": [{\"no\": \"BX-1\", \"kg\": 200000}, {\"no\": \"BX-2\", \"kg\": \"200000\"}, {\"no\": \"BX-3\", \"kg\": \"2,00,000\"}]}\n",
+          "note": "the largest weight in every form"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 0, \"wagons\": [{\"no\": \"BX-1\", \"kg\": true}, {\"no\": \"BX-2\", \"kg\": false}, {\"no\": \"BX-3\", \"kg\": 1}]}\n",
+          "note": "true and false from a sensor that is off"
+        },
+        {
+          "input": "1\n{\"limit\": 0, \"wagons\": [{\"no\": \"BX-1\", \"kg\": 0}, {\"no\": \"BX-2\", \"kg\": \"0\"}, {\"no\": \"BX-3\", \"kg\": \"000\"}]}\n",
+          "note": "a zero can be read in both forms"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"wagons\": [{\"no\": \"BX-1\", \"kg\": \"-40\"}, {\"no\": \"BX-2\", \"kg\": \"58200.0\"}, {\"no\": \"BX-3\", \"kg\": \"5e4\"}, {\"no\": \"BX-4\", \"kg\": \"+700\"}, {\"no\": \"BX-5\", \"kg\": \"58 200\"}]}\n",
+          "note": "texts that are nearly numbers"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"wagons\": [{\"no\": \"BX-1\", \"kg\": \"५८२००\"}, {\"no\": \"BX-2\", \"kg\": \"²\"}, {\"no\": \"BX-3\", \"kg\": \"1_000\"}]}\n",
+          "note": "digits of another script and a raised two"
+        },
+        {
+          "input": "1\n{\"limit\": 10, \"wagons\": [{\"no\": \"BX-1\", \"kg\": \",\"}, {\"no\": \"BX-2\", \"kg\": \" \"}, {\"no\": \"BX-3\", \"kg\": \"\"}, {\"no\": \"BX-4\", \"kg\": null}]}\n",
+          "note": "nothing is left after the commas go"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "text"
+        ],
+        [
+          4,
+          40,
+          8,
+          "bad"
+        ],
+        [
+          5,
+          60,
+          5,
+          "bad"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "text"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "bad"
+        ],
+        [
+          22,
+          200,
+          30,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a helper that turns one `kg` into a whole number, or into `None` when it cannot be read.",
+    "In Python `isinstance(True, int)` is true. What would that do to the total?",
+    "For a text: strip it, remove the commas, then check that it is not empty and that every letter is one of `0123456789`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) per night",
+      "space": "O(w)",
+      "summary": "Describe a readable text with a pattern, sort every wagon into a readable or an unreadable pile, and count each pile afterwards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) per night",
+      "space": "O(w)",
+      "summary": "One strict helper decides for each weight: a number, or None. One loop then adds, compares, or lists the wagon as unread."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A number in a feed begins to arrive as text. What does a safe reader do?",
+    "back": "It accepts exactly the forms agreed on (number, digits, commas), refuses the rest, and puts what it refused in a list. It never turns it into 0."
+  },
+  "related": [
+    "fde-gate-screen-lost-wagons",
+    "fde-check-before-loading-wagons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Washery ke wazan ka jod galat hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, raaton ki ginti. Agli `t` lines mein har ek raat JSON mein hai: `limit` aur `wagons`.",
+      "output_format": "Har raat ke liye JSON ki ek line jisme `total`, `over` aur `unread` hain. Program dono lists sort kar deta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- ek raat mein 0 se 60 wagon\n- `0 ≤ limit ≤ 200000`\n- `0 ≤ kg ≤ 200000`, jab padha ja sake\n- ek raat mein har `no` alag hai",
+      "statement_rules": {
+        "output_when_empty": "Bina wagon wali raat ka total 0 hai aur dono lists khaali hain.",
+        "ties": "Limit ke barabar wazan limit se zyada nahi hai."
+      },
+      "hints": [
+        "Ek helper likho jo ek `kg` ko poore number mein badle, ya `None` de jab wo padha na ja sake.",
+        "Python mein `isinstance(True, int)` true hota hai. Isse total ka kya hoga?",
+        "Text ke liye: strip karo, comma hatao, phir dekho ki wo khaali nahi hai aur uska har letter `0123456789` mein se hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Padhe ja sakne wale text ko pattern se batao, har wagon ko padhe ya na padhe dher mein daalo, aur baad mein dono dher gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek sakht helper har wazan ka faisla karta hai: number, ya None. Phir ek loop jodta hai, compare karta hai, ya wagon ko unread mein daalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "58200 + 81500 + 300 = 140000. Sirf 81500 hi 81000 se zyada hai."
+            },
+            {
+              "explanation": "Raat 1: comma wala ek text padha ja sakta hai; `true`, `\"NA\"` aur missing wazan nahi. Raat 2: 500 limit ke barabar hai, zyada nahi, aur 0 wazan padha ja sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Feed ka ek number text mein aane lage. Safe reader kya karta hai?",
+        "back": "Sirf tay kiye hue roop leta hai (number, digits, comma), baaki ko mana karta hai, aur mana kiye hue ko list mein daalta hai. Use 0 kabhi nahi banata."
+      }
+    }
+  }
+}
