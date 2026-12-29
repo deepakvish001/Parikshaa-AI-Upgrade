@@ -1,4 +1,4 @@
-School office 64 MB ki pen drive bharta hai. **`picker.tsx` aur `tree.ts` me folder picker likho.** Baaki sab fixed hai: folders `office.ts` me, row ke andar ka hissa `row-face.tsx` me.
+**`picker.tsx` aur `tree.ts` me folder picker likho**, 64 MB ki pen drive bharne ke liye. Baaki sab fixed hai: folders `office.ts` me, row ke andar ka hissa `row-face.tsx` me.
 
 **Tree**
 

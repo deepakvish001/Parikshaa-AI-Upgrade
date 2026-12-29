@@ -1,4 +1,4 @@
-Tilak Lane Carrom Club apni shaam is page par rakhta hai. Page lagbhag chalta hai, par club ki chaar shikayatein hain. **`club-table.tsx` ko, aur zaroorat ho to `board-row.tsx` ko, theek karo jab tak chaaron door na ho jaayen aur baaki sab waisa hi rahe.** Baaki files fixed hain. Har text, label, class aur id waisa hi rakho.
+**`club-table.tsx` ko, aur zaroorat ho to `board-row.tsx` ko, theek karo jab tak neeche ki chaar shikayatein door na hon aur baaki sab waisa hi rahe.** Page carrom club ki shaam ke scores rakhta hai. Baaki files fixed hain. Har text, label, class aur id waisa hi rakho.
 
 **Club kya kehta hai**
 

@@ -1,4 +1,4 @@
-A kabaddi coach chooses who starts. The rows move already, but nothing else follows. **Finish `playing-seven.jsx`.** The other files are fixed; `player-row.jsx` shows which buttons a row can have. Keep the ids and classes.
+**Finish `playing-seven.jsx`**: a kabaddi coach chooses who starts. The rows move already, but nothing else follows. The other files are fixed; `player-row.jsx` shows which buttons a row can have. Keep the ids and classes.
 
 - **Two groups.** Players on the mat come first, then the bench, each in the order of `squad`.
 - **The board.** `#count`, `#roles` and `#captain` always tell what is true now, written as at the start.

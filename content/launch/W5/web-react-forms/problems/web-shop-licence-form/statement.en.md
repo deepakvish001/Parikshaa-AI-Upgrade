@@ -1,4 +1,4 @@
-A shop licence takes a form in three steps. Now only the first is there. **Build the flow in `licence-form.jsx`.** The steps, their labels and error texts are in `steps.js`, and `StepField` draws one field. These files are fixed.
+**Build the flow of a three-step shop licence form in `licence-form.jsx`.** Now only the first step is there. The steps, their labels and error texts are in `steps.js`, and `StepField` draws one field. These files are fixed.
 
 - **One step at a time** is on the page, with its title as heading. In the list on top, only the open step has `aria-current="step"`.
 - **Next**, or Enter in a field, checks this step. If a field is wrong, the step's errors show and the focus goes to the first wrong field. An error goes once its value is right. A step always opens without errors.

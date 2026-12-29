@@ -1,4 +1,4 @@
-Tilak Lane Carrom Club keeps its evening on this page. It nearly works, but the club has four complaints. **Repair `club-table.tsx`, and `board-row.tsx` if needed, until all four are gone and the rest is as before.** The other files are fixed. Keep every text, label, class and id.
+**Repair `club-table.tsx`, and `board-row.tsx` if needed, until the four complaints below are gone and the rest is as before.** The page keeps a carrom club's evening scores. The other files are fixed. Keep every text, label, class and id.
 
 **What the club says**
 

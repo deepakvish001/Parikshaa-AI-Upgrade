@@ -1,4 +1,4 @@
-Is hafte yard me kapaas ke 47 lots aaye. Register unme se das dikhata hai, aur us par abhi kuch kaam nahi karta. **Use `register.tsx` aur `lot-table.tsx` me chalao.** Baaki files fixed hain. Markup, labels, ids aur classes waise hi rakho.
+**`register.tsx` aur `lot-table.tsx` me cotton lots ka register chalao**: isme 47 lots hain, das dikhte hain, aur abhi kuch kaam nahi karta. Baaki files fixed hain. Markup, labels, ids aur classes waise hi rakho.
 
 **Kaun se lots**
 

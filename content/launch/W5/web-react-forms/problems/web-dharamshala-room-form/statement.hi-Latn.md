@@ -1,4 +1,4 @@
-Yatri is form se dharamshala me room maangte hain, aur office sirf neeche ki slip padhta hai. Form bana hua hai, par slip kabhi badalti nahi. **`room-form.jsx` me component `RoomForm` ko chalao.** Baaki files fixed hain. Labels aur id `slip` waise hi rakho.
+**`room-form.jsx` me component `RoomForm` ko chalao**: dharamshala me room maangne ka form, neeche ek slip jo poora hisaab dikhati hai. Abhi slip kabhi badalti nahi. Baaki files fixed hain. Labels aur id `slip` waise hi rakho.
 
 **Pehli values:** Name khaali, Pilgrims `2`, Room `Fan room`, Arrival `Morning`, dono boxes bina tick.
 
