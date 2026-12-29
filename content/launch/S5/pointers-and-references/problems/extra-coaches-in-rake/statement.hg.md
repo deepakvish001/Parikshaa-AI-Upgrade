@@ -1,16 +1,12 @@
-Itarsi yard me Narmada Express ka rake apne engine ke peeche khada hai. Isme `n` coaches hain, aur har coach par ek number painted hai, `1` se `n` tak. Numbers kram ke baare me kuch nahi batate: coach `1` rake me kahin bhi ho sakta hai.
+`1` se `n` numbered `n` coaches ki rake linked list hai. `h` engine ke theek peechhe wala coach hai, aur `next[i]` coach `i` ke peechhe wala, ya `0` agar `i` aakhri hai. Tumhe `q` orders milte hain; `k`-th order coach `n + k` jodta hai. Har order ek number `x` hai:
 
-Yard kram ko links ki ek chain ki tarah rakhta hai. `h` us coach ka number hai jo engine ke theek peeche juda hai. Har coach `i` ke liye, `next[i]` us coach ka number hai jo coach `i` ke peeche juda hai, ya `0` agar coach `i` aakhri hai.
+- `x ≥ 1` ho to naya coach **coach `x` ke theek peechhe** jodo;
+- `x = 0` ho to use **engine ke theek peechhe**, abhi ke pehle coach ke aage jodo.
 
-Diwali ki bheed hai, isliye yard master Sharma ji `q` extra coaches jodte hain, ek-ek karke. `k`-va extra coach number `n + k` paata hai. Har order ek number `x` hai:
+Coach `x` hamesha rake me pehle se hota hai: shuru wala ya pehle joda gaya extra.
 
-- agar `x ≥ 1`, naya coach **coach `x` ke theek peeche** juda jaata hai, coach `x` aur uske peeche wale coach ke beech;
-- agar `x = 0`, naya coach **engine ke theek peeche** juda jaata hai, abhi ke pehle coach ke aage.
+**Saare `q` orders ke baad engine se aakhir tak coach numbers print karo.**
 
-Coach `x` hamesha pehle se rake me hota hai: pehle `n` coaches me se ek, ya pehle joda gaya koi extra coach.
+`insertAfter(nxt, head, x, c)` function likho (Python aur C me: `insert_after`) jo coach `c` ko order `x` ke hisaab se jode aur badlaav ke baad pehla coach lautaaye. Asli nodes bana sakte ho, ya links `nxt` me hi rakho, jahan index pointer ka aur `0`, `nullptr` / `null` ka kaam karta hai.
 
-**Saare `q` orders ke baad, engine se rake ke end tak coach numbers print karo.**
-
-Ek function `insertAfter(nxt, head, x, c)` likho (Python aur C me: `insert_after`) jo naye coach `c` ko order `x` ke hisaab se jode aur badlaav ke baad pehle coach ka number lautaye. Tum pointers ya references se asli nodes bana sakte ho, ya links ko array `nxt` me rakh sakte ho jaise input deta hai; array lesson wala CP tareeka hai, jahan ek index pointer ka kaam karta hai aur `0` `nullptr` / `null` ka kaam karta hai.
-
-> **Note:** Har naye coach ke liye do links badalte hain. Unhe sahi kram me karo: pehle naya coach `x` ke peeche wale coach ko pakadta hai, phir `x` naye coach ki taraf point karta hai. Ulta kram baaki rake ko kho deta hai.
+> **Note:** Dono links sahi order me badlo: pehle naya coach `x` ke peechhe wale coach ko pakde, phir `x` naye coach ko point kare. Ulta karoge to baaki rake kho jaayegi.
