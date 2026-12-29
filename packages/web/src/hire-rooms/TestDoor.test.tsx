@@ -194,6 +194,17 @@ describe("going on with it", () => {
   });
 });
 
+describe("coming out of it", () => {
+  it("has the application read again: it may have been handed in", async () => {
+    const { refresh, unmount } = open({ briefing: vi.fn(async () => ({ ...BRIEFING, started: true })), openTest: vi.fn(async () => ({ token: "eyJ1", attemptId: "a", resumed: true })) });
+    fireEvent.click(await screen.findByRole("button", { name: "Go on with the test" }));
+    await screen.findByText("The exam page");
+    expect(refresh).not.toHaveBeenCalled();
+    unmount();
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("on a phone", () => {
   it("sends them to a computer, with no way round it when the screen must be shared", async () => {
     media(true);

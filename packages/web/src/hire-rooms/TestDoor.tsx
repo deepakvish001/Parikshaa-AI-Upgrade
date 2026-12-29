@@ -99,7 +99,7 @@ export default function TestDoor({ application, client: portal, refresh }: RoomP
   const [phone] = useState(isPhone);
   const [onPhone, setOnPhone] = useState(false);
 
-  if (token !== null) return <Exam key={token} token={token} back={hrefs.application(id)} onExpired={() => void open()} />;
+  if (token !== null) return <Exam key={token} token={token} back={hrefs.application(id)} onExpired={() => void open()} onLeft={refresh} />;
 
   const back = hrefs.application(id);
   const sub = about(application);
@@ -418,8 +418,10 @@ function OnComputer({ brief, onPhone, children }: { readonly brief: Briefing; re
  * The exam page as it stands, with this attempt's token, and the way back to the application once it is over. It has a
  * place of its own on the page, with Hire's put away: it brings its own landmarks, and Hire's styles are not for it.
  */
-function Exam({ token, back, onExpired }: { readonly token: string; readonly back: string; readonly onExpired: () => void }) {
+function Exam({ token, back, onExpired, onLeft }: { readonly token: string; readonly back: string; readonly onExpired: () => void; readonly onLeft: () => Promise<void> }) {
   const [client] = useState(() => new ParikshaaClient(token));
+  // Handed in or not, the application is no longer as it was read before.
+  useEffect(() => () => void onLeft(), [onLeft]);
   const App = use(ExamPage);
   const [place] = useState(() => document.createElement("div"));
   useLayoutEffect(() => {
