@@ -16,6 +16,10 @@ type Screen<P extends HirePage> = LazyExoticComponent<ComponentType<{ readonly a
 const SCREENS: { readonly [P in HirePage]?: Screen<P> } = {
   // --- lane L1 ---
   home: lazy(() => import("./HireHome.tsx")),
+  jobs: lazy(() => import("./HireJobs.tsx")),
+  new: lazy(() => import("./HireEditor.tsx")),
+  edit: lazy(() => import("./HireEditor.tsx")),
+  settings: lazy(() => import("./HireSettings.tsx")),
   // --- lane L2 ---
 };
 /** The row over every page: Hiring's own menu, in the mock's order. */

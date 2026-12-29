@@ -1,5 +1,5 @@
 import {
-  AudioLines, Bot, CalendarClock, Check, CircleX, CodeXml, Eye, FileSearch, FileSignature, Mail, MessageSquare, NotebookPen, Send, ShieldCheck, Undo2, UserPlus, Users, Video,
+  AudioLines, Bot, CalendarCheck, Check, CircleX, CodeXml, Eye, FileSearch, FileSignature, Mail, MessageSquare, NotebookPen, Send, ShieldCheck, Undo2, UserPlus, Users, Video,
   type LucideIcon,
 } from "lucide-react";
 import type { ApplicationStatus, IntegrityLevel, JobStatus, PipelineRow, Recommendation, RejectReason, RoundKind, RoundStatus, Source, Verdict } from "./hire-api.ts";
@@ -136,11 +136,11 @@ const EVENTS: Readonly<Record<string, readonly [string, LucideIcon]>> = {
   test_blocked: ["Could not begin: no tests left to use", CircleX],
   ai_interview_sent: ["AI interview sent", AudioLines],
   ai_interview_done: ["Finished the AI interview", AudioLines],
-  interview_slots: ["Offered times for the interview", CalendarClock],
-  interview_scheduled: ["Interview booked", CalendarClock],
-  interview_moved: ["Interview moved to another time", CalendarClock],
+  interview_slots: ["Offered times for the interview", CalendarCheck],
+  interview_scheduled: ["Interview booked", CalendarCheck],
+  interview_moved: ["Interview moved to another time", CalendarCheck],
   interview_cancelled: ["Interview called off", CircleX],
-  interview_asked: ["Asked for another time", CalendarClock],
+  interview_asked: ["Asked for another time", CalendarCheck],
   interview_done: ["Interview held", Video],
   interview_no_show: ["Did not come to the interview", CircleX],
   integrity_reviewed: ["Signs looked at by a person", ShieldCheck],

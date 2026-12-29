@@ -152,7 +152,7 @@ export function BtnTo({ kind, small, icon: Icon, children, className, to, ...res
 }
 export function IconBtn({ label, icon: Icon, className, ...rest }: { label: string; icon: LucideIcon } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label">) {
   return (
-    <button type="button" {...rest} className={cx("hr-ib", className)} aria-label={label} title={label}>
+    <button type="button" {...rest} className={cx("hr-ib quiet", className)} aria-label={label} title={label}>
       <Icon aria-hidden="true" />
     </button>
   );
