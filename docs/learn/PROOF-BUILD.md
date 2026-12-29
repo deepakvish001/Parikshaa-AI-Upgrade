@@ -67,3 +67,13 @@ Contest ka engine, screens aur roop waise hi ([CONTEST.md](CONTEST.md)). Judega:
 Kisi live sawaal ke naye version me sirf shabd badle hon (title, statement/stem, input/output ka text, hints, explanation, editorial, `translations`, `seo`, `revision_card`) to runner na chale:
 pichhle live version ke `built` (tests, samples ke expected, stored tests ka pointer, visuals) wahi rahein, aur baaki har gate (schema, rules, bhasha, maths, duplicate) chale. Kaise pata: shabd nikaal kar bacha hissa (tests,
 solutions, limits, checker, generators, starters, seed) hash me bilkul barabar ho; zara sa bhi farak ho to poora purana raasta. 8,668 sawaal, chhoti machine: naap kar dikhao ki 300 item ka stage kitne minute leta hai.
+
+## Sessions
+
+| Lane | Session |
+|---|---|
+| P1 | `session_01MiRzQ6yfbG4TM9nwF25NoY` |
+| P2 | `session_01MiRzQ5vLeRRg7R5B8EaZnB` |
+| P3 | `session_01MiRzQ5xBmFnhmzd77SaZCu` |
+| P4 | `session_01MiRzQ7uJgNhQfNvqHw2ij4` |
+| N01 · N02 · N07 · N22 (pehle namoona) | `session_01MiRzQ8sVKyqGvWMLisXdgL` · `session_01MiRzQ7iZXhyZ129Lr32cAt` · `session_01MiRzQ8Ga7CmEoAv5mChdWv` · `session_01MiRzQ94gHBEnhKRX41HMGk` |
