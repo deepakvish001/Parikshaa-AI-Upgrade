@@ -148,7 +148,6 @@ describe("a test from a job", () => {
     title: "Java Developer — online test",
     roleId: "java-developer",
     seniority: "junior",
-        restAfter: null,
     source: "model",
     skills: ["Apache Kafka"],
     sections: [
