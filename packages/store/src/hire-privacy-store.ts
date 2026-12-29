@@ -175,7 +175,7 @@ export class HirePrivacyStore {
                 email = $4, phone = NULL, profile = NULL, answers = NULL, referrer = NULL,
                 resume_text = NULL, resume_file = NULL, resume_key = NULL, resume_name = NULL, resume_type = NULL,
                 email_hash = 'erased:' || id, email_canonical_hash = 'erased:' || id, phone_hash = NULL, resume_hash = NULL,
-                claim_hash = NULL, ref = CASE WHEN $5 THEN ref ELSE 'erased:' || id END, candidate_id = NULL,
+                claim_hash = NULL, candidate_wrote_at = NULL, messages_read_at = NULL, ref = CASE WHEN $5 THEN ref ELSE 'erased:' || id END, candidate_id = NULL,
                 status = CASE WHEN $6 THEN 'withdrawn' ELSE status END,
                 status_reason = CASE WHEN $6 THEN 'erased' ELSE status_reason END,
                 decided_at = CASE WHEN $6 THEN $3 ELSE decided_at END,
