@@ -1914,7 +1914,7 @@ export class PracticeService {
     orgId: OrgId,
     input: { bankQuestionId: string; title?: string; slug?: string; difficulty?: Difficulty; tags?: readonly string[]; editorial?: string; hint?: string; published?: boolean },
   ): Promise<PracticeProblem> {
-    const entry = (await this.#bank.list({ orgId, actor: "staff" }, { includeArchived: false })).find((e) => e.id === input.bankQuestionId);
+    const entry = (await this.#bank.named({ orgId, actor: "staff" }, [input.bankQuestionId]))[0];
     if (entry === undefined) throw new PracticeError("not_found", "No such question in the bank");
     const unfit = PracticeService.practicable(entry.question);
     if (unfit !== null) throw new PracticeError("not_practicable", unfit);

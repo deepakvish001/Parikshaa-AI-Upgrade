@@ -1,6 +1,7 @@
 import { Onboarding } from "./onboarding.js";
 import { OperatorService, Operators } from "./operator.js";
 import { LibraryService } from "./library.js";
+import { QuestionDrafts } from "./question-drafts.js";
 import { Candidates } from "./candidates.js";
 import { HireService } from "./hire.js";
 import { HirePipeline } from "./hire-pipeline.js";
@@ -18,7 +19,7 @@ import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore, LiveVideoStore, SafeBrowserStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
 import { SafeBrowserService } from "./safe-browser.js";
@@ -159,6 +160,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     security: new StaffSecurity({ identity, auth, secrets, publicUrl: "https://example.invalid" }),
     onboarding: new Onboarding({ identity, auth, billing: new BillingStore(unusable), bank: new QuestionBank(unusable), exams: service }),
     operator: new OperatorService({ identity, billing: new BillingStore(unusable), reports: new ReportStore(unusable), exams: service, operators: new Operators([]), now: () => 0 }),
+    questionDrafts: new QuestionDrafts({ store: new QuestionDraftStore(unusable), bank: new QuestionBank(unusable), library: new LibraryStore(unusable), identity, exams: service, outbox: new OutboxStore(unusable) }),
     library: new LibraryService({
       library: new LibraryStore(unusable),
       operator: new OperatorService({ identity, billing: new BillingStore(unusable), reports: new ReportStore(unusable), exams: service, operators: new Operators([]), now: () => 0 }),

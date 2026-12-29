@@ -75,9 +75,12 @@ export function registerJobTestRoutes(routes: Routes, deps: JobTestRouteDeps): v
         tags: TAGS,
         summary: "Draft a test from a role or a job description",
         description:
-          "With `description`, the model reads the job (closest role, seniority, skills beyond the role's) and its cost counts toward the monthly spend cap; with only `roleId`, no model is asked. The questions always come from the organisation's own bank, and `notes` says where it is short. Nothing is saved.",
+          "With `description`, the model reads the job (closest role, seniority, skills beyond the role's) and its cost counts toward the monthly spend cap; with only `roleId`, no model is asked. The questions always come from the organisation's own bank, least used first within each difficulty; `notes` says where it is short, and `short` what would fill it: questions to take from the Parikshaa Library, then new ones to draft. Send `read` with the role to draft again after filling the bank, without asking the model twice. Nothing is saved.",
         security: SECURED,
-        body: z.object({ roleId: z.string().optional(), description: z.string().max(20_000).optional(), seniority: seniority.optional() }),
+        body: z.object({
+          roleId: z.string().optional(), description: z.string().max(20_000).optional(), seniority: seniority.optional(),
+          read: z.object({ title: z.string().min(1).max(200), skills: z.array(z.string().max(120)).max(8), keywords: z.array(z.string().max(80)).max(60) }).optional().describe("What an earlier draft read from the job description: its title and skills, and the keywords of its section `job`."),
+        }),
         response: {
           200: z.object({
             title: z.string(),
@@ -94,6 +97,10 @@ export function registerJobTestRoutes(routes: Routes, deps: JobTestRouteDeps): v
                   kinds: z.array(kind).readonly(),
                   wanted: z.number(),
                   pick: z.number(),
+                  short: z
+                    .object({ missing: z.number().int(), library: z.array(z.string()).readonly(), marks: z.number().nullable() })
+                    .nullable()
+                    .describe("When the bank has too few: how many are missing, the Library questions that fit, and the marks a new one must carry."),
                   pool: z.array(z.object({ id: z.string(), stem: z.string(), kind: z.string(), topic: z.string(), difficulty: z.string(), maxScore: z.number() })).readonly(),
                 }),
               )

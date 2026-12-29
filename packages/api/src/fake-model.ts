@@ -22,6 +22,9 @@ export interface FakeModelScript {
   /** What reading a resume for a job finds; `null`: the model declines. Each prompt is kept, for tests to see what it was told. */
   screen: { skills: { skill: string; level: "strong" | "some" | "none"; evidence: string[] }[]; experienceYears: number | null; flags: { kind: "inconsistency" | "vague" | "other"; detail: string }[]; summary: string } | null;
   screenPrompts: string[];
+  /** What drafting questions for a bank writes (`questions`, as the model would send them), or the raw text of an answer; `null`: the model declines. */
+  drafts: readonly unknown[] | string | null;
+  draftPrompts: string[];
   /** What the AI assistant on an AI-fluency question answers. */
   assist: string;
   /** Each conversation sent to the AI assistant, its messages joined: tests read it to see what the model was told. */
@@ -70,6 +73,10 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
     interviewPrompts: [],
     screen: { skills: [], experienceYears: 2, flags: [], summary: "Has built and run a small service." },
     screenPrompts: [],
+    drafts: [
+      { stem: "A payment service gets the same request twice within a second. Which one change makes sure the shop is paid once?", answer: "A unique key on the request's id, checked by the database", wrong: ["A longer timeout on the client", "A second payment service behind a load balancer", "A log line for every request"], explanation: "Only a rule in the database holds when both requests arrive together." },
+    ],
+    draftPrompts: [],
     tutor: {
       text: "Look at what the sum can reach. **Which type** holds it?\n\n```python\nprint(a + b)\n```",
       review: {
@@ -109,9 +116,14 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
     },
     messages: {
       // The practice tutor: one answer per call, in its fixed shape when one is asked for.
-      async create(params: { messages?: { content: unknown }[]; output_config?: { format?: unknown } }) {
+      async create(params: { system?: unknown; messages?: { content: unknown }[]; output_config?: { format?: unknown } }) {
         await pause(script.latencyMs);
         const asked = String(params.messages?.[0]?.content ?? "");
+        if (JSON.stringify(params.system).includes("You draft questions for a company's hiring test")) {
+          script.draftPrompts.push(asked);
+          const text = typeof script.drafts === "string" ? script.drafts : JSON.stringify({ questions: script.drafts ?? [] });
+          return { content: [{ type: "text", text }], stop_reason: script.drafts === null ? "refusal" : "end_turn", stop_details: null, usage: USAGE };
+        }
         script.tutorPrompts.push(asked);
         const shaped = params.output_config?.format === undefined ? null : asked.startsWith("Review") ? script.tutor.review : asked.startsWith("Ask the two") ? script.tutor.followups : script.tutor.reply;
         return { content: [{ type: "text", text: shaped === null ? script.tutor.text : JSON.stringify(shaped) }], stop_reason: "end_turn", stop_details: null, usage: USAGE };
