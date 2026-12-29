@@ -32,7 +32,7 @@ export function FinalCheckPanel({ applicationId }: { applicationId: string }) {
                       <UserRound aria-hidden="true" />
                     </span>
                     <b>Now</b>
-                    <span className="hr-mut hr-sm">In your video call</span>
+                    <span className="hr-mut hr-sm">In the call above</span>
                   </li>
                 </ul>
                 <p className="hr-mut hr-sm">Light, a beard or glasses change a face. If you are not sure, say so on the scorecard.</p>
