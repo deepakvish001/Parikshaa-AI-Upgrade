@@ -1,0 +1,555 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-payment-page-gives-up-on-us",
+  "version": 1,
+  "title": "The payment page is about to give up on us",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis",
+      "webhooks",
+      "debugging"
+    ],
+    "patterns": [
+      "answer-first-work-later",
+      "unfinished-work-at-start"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common practice of answering a webhook first and doing the work afterwards is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Pay for one order through `/page/pay`, then look at the courier's list. One payment, how many events, how many parcels? Put the times of both sides on one line.",
+    "The page waits for one thing only: to hear that we have got its news. What must be done before we may say so, and what can be done afterwards?",
+    "Once we have answered, nobody will remind us any more. So three things are ours now: the same event while the parcel is being booked, a courier who says no three times, and a server that stops with paid orders and no parcel."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "parcels.js",
+        "content": {
+          "$file": "start/parcels.js"
+        }
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "outside.js",
+        "content": {
+          "$file": "start/outside.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "orders.json",
+        "content": {
+          "$file": "start/orders.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "parcels.js",
+      "content": {
+        "$file": "reference/parcels.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "forgets-at-the-restart",
+      "why": "Answers first and books afterwards, but only in memory. A server that stops in between leaves a paid order without a parcel for ever.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/forgets-at-the-restart/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-hears-the-error",
+      "why": "Lets the work run on after the answer without catching its error. When the courier refuses three times, the whole server stops.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/nobody-hears-the-error/parcels.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-event-one-parcel",
+      "why": "Answers in time and starts a booking for every event. An event that comes twice in a moment books two parcels.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/one-event-one-parcel/parcels.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shorter-patience",
+      "why": "Stops waiting for the courier after 60 ms to be in time for the page. The courier books all the same, and we never hear the parcel's number.",
+      "files": [
+        {
+          "path": "parcels.js",
+          "content": {
+            "$file": "wrong/shorter-patience/parcels.js"
+          }
+        },
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/shorter-patience/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-payment-one-parcel",
+      "hidden": false,
+      "title": {
+        "en": "One payment, one event, one parcel",
+        "hg": "Ek payment, ek event, ek parcel"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/pay",
+          "json": {
+            "order": "G-71"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "delivered": true,
+            "tries": 1
+          },
+          "say": {
+            "en": "The payment page did not hear 200 from us in time, so it sent the event again.",
+            "hg": "Payment page ko waqt par hamara 200 nahi mila, isliye usne event phir bheja."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "parcel": "P-1",
+              "order": "G-71"
+            }
+          ],
+          "say": {
+            "en": "G-71 needs one parcel in the courier's book.",
+            "hg": "Courier ki book me G-71 ka ek parcel hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/G-71"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "G-71",
+            "gift": "Brass lamp",
+            "town": "Kochi",
+            "paid": true,
+            "parcel": "P-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "event-comes-again",
+      "hidden": false,
+      "title": {
+        "en": "The same event later, and one for nobody",
+        "hg": "Wahi event baad me, aur ek kisi ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "order": "G-73"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "received": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "order": "G-73"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/payments/events",
+          "json": {
+            "type": "paid",
+            "order": "G-99"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/G-72"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": false
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": null
+        }
+      ]
+    },
+    {
+      "id": "stopped-in-between",
+      "hidden": false,
+      "title": {
+        "en": "The server is stopped just after the answer",
+        "hg": "Jawab ke turant baad server band hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/pay",
+          "json": {
+            "order": "G-72"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.delivered",
+          "is": true
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].order",
+          "is": [
+            "G-72"
+          ],
+          "say": {
+            "en": "G-72 was paid before the restart and has no parcel, or more than one.",
+            "hg": "G-72 restart se pehle paid tha, aur uska parcel nahi hai, ya ek se zyada hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders/G-72"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": "P-1"
+        }
+      ]
+    },
+    {
+      "id": "twice-in-a-moment",
+      "hidden": true,
+      "title": {
+        "en": "The same event three times in one moment",
+        "hg": "Ek hi pal me wahi event teen baar"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "order": "G-74"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "order": "G-74"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "order": "G-71"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/payments/events",
+              "json": {
+                "type": "paid",
+                "order": "G-74"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].order",
+          "is": [
+            "G-71",
+            "G-74"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/orders/G-74"
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "all-lines-busy",
+      "hidden": true,
+      "title": {
+        "en": "The courier refuses four times",
+        "hg": "Courier chaar baar mana karta hai"
+      },
+      "env": {
+        "BUSY": "G-73:4"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/pay",
+          "json": {
+            "order": "G-73"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "delivered": true,
+            "tries": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/orders/G-73"
+        },
+        {
+          "expect": "json",
+          "at": "$.paid",
+          "is": true
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": null
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/page/pay",
+          "json": {
+            "order": "G-71"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.delivered",
+          "is": true
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/courier/parcels"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].order",
+          "is": [
+            "G-71",
+            "G-73"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/orders/G-73"
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-gifts-packed-but-no-label",
+    "fde-two-lamps-for-one-wedding",
+    "fde-forty-megabytes-to-our-webhook"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Payment page hamse haar maanne wala hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`/page/pay` se ek order pay karo, phir courier ki list dekho. Ek payment, kitne events, kitne parcels? Dono taraf ke samay ek line par rakho.",
+        "Page bas ek baat ka intezaar karta hai: ki hume uski khabar mil gayi. Ye kehne se pehle kya ho jaana chahiye, aur kya baad me ho sakta hai?",
+        "Jawab de diya to ab koi hume yaad nahi dilayega. Isliye teen baatein ab hamari hain: parcel book hote waqt wahi event phir aana, courier ka teen baar mana karna, aur server ka band hona jab paid orders bina parcel ke hon."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

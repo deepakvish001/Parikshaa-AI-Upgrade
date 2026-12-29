@@ -1,0 +1,499 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-jaipur-parcels-on-surats-bill",
+  "version": 1,
+  "title": "Jaipur's parcels are on Surat's bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "debugging"
+    ],
+    "patterns": [
+      "header-names-in-small-letters",
+      "headers-through-a-relay"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common rule that Node gives header names in small letters is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The courier reads three words that a counter sends. Look at the last call at `/courier/last-call` after one parcel from Jaipur: which of them arrived there?",
+    "The words leave the tablet and do not reach the courier, so they are lost in between. For one of them, write out the name that our code asks for, and beside it all the names it could have found.",
+    "Header names have no fixed capital letters, so Node writes them all in small letters. Ask in a way that does not care. Then try a parcel for which a counter sends only one of the three."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "COURIER_KEY": "kept-in-the-drawer"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "passing.js",
+        "content": {
+          "$file": "start/passing.js"
+        }
+      },
+      {
+        "path": "courier.js",
+        "content": {
+          "$file": "start/courier.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "passing.js",
+      "content": {
+        "$file": "reference/passing.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "passes-everything",
+      "why": "Hands on every header of the counter, so our staff's cookie goes to the courier.",
+      "files": [
+        {
+          "path": "passing.js",
+          "content": {
+            "$file": "wrong/passes-everything/passing.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-branch",
+      "why": "Repairs the one word that the report names. `Idempotency-Key` and `X-Fragile` are still lost.",
+      "files": [
+        {
+          "path": "passing.js",
+          "content": {
+            "$file": "wrong/only-the-branch/passing.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-word-undefined",
+      "why": "Sends all three names always. A counter without a branch then puts its parcel on the bill of a branch called `undefined`.",
+      "files": [
+        {
+          "path": "passing.js",
+          "content": {
+            "$file": "wrong/the-word-undefined/passing.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "on-jaipurs-bill",
+      "hidden": false,
+      "title": {
+        "en": "A parcel from Jaipur is on Jaipur's bill",
+        "hg": "Jaipur ka parcel Jaipur ke bill par"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Meenal",
+            "pin": "411004"
+          },
+          "headers": {
+            "X-Branch": "jaipur"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.branch",
+          "is": "jaipur",
+          "say": {
+            "en": "The courier wrote this parcel for another branch than Jaipur.",
+            "hg": "Courier ne ye parcel Jaipur ke bajay kisi aur branch ke naam likha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.to",
+          "is": "Meenal"
+        },
+        {
+          "expect": "header",
+          "name": "x-parcels-left",
+          "is": "99"
+        },
+        {
+          "do": "request",
+          "path": "/api/bill"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "surat": 0,
+            "jaipur": 1,
+            "kochi": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "tablet-tries-again",
+      "hidden": false,
+      "title": {
+        "en": "The tablet tries again: one parcel",
+        "hg": "Tablet phir try karta hai: ek hi parcel"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Meenal",
+            "pin": "411004"
+          },
+          "headers": {
+            "X-Branch": "jaipur",
+            "Idempotency-Key": "tablet-2-081"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": "SP-1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Meenal",
+            "pin": "411004"
+          },
+          "headers": {
+            "X-Branch": "jaipur",
+            "Idempotency-Key": "tablet-2-081"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": "SP-1",
+          "say": {
+            "en": "The same Idempotency-Key came twice and the courier made two parcels.",
+            "hg": "Wahi Idempotency-Key do baar aayi aur courier ne do parcel bana diye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-parcels-left",
+          "is": "99"
+        }
+      ]
+    },
+    {
+      "id": "without-a-branch",
+      "hidden": false,
+      "title": {
+        "en": "A counter that names no branch: Surat pays",
+        "hg": "Counter branch na bataye: Surat bharta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Harjot",
+            "pin": "141001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.branch",
+          "is": "surat"
+        },
+        {
+          "expect": "json",
+          "at": "$.fragile",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Harjot"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A parcel needs a pin code"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bill"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "surat": 1,
+            "jaipur": 0,
+            "kochi": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-counters",
+      "hidden": true,
+      "title": {
+        "en": "A morning at three counters, one of them with glass",
+        "hg": "Teen counters ki subah, ek par kaanch ka saamaan"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Anju",
+            "pin": "682011"
+          },
+          "headers": {
+            "x-branch": "kochi",
+            "x-fragile": "yes",
+            "idempotency-key": "k-1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "parcel": "SP-1",
+            "branch": "kochi",
+            "fragile": true,
+            "to": "Anju",
+            "pin": "682011"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Dev",
+            "pin": "302001"
+          },
+          "headers": {
+            "X-BRANCH": "jaipur",
+            "Idempotency-Key": "j-1"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.branch",
+          "is": "jaipur"
+        },
+        {
+          "expect": "json",
+          "at": "$.fragile",
+          "is": false
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Dev",
+            "pin": "302001"
+          },
+          "headers": {
+            "X-Branch": "jaipur",
+            "Idempotency-Key": "j-2"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.parcel",
+          "is": "SP-3"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Rekha",
+            "pin": "395003"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/bill"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "surat": 1,
+            "jaipur": 2,
+            "kochi": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-else-goes-out",
+      "hidden": true,
+      "title": {
+        "en": "The staff's cookie stays with us",
+        "hg": "Staff ki cookie hamare paas hi rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/parcels",
+          "json": {
+            "to": "Anju",
+            "pin": "682011"
+          },
+          "headers": {
+            "X-Branch": "kochi",
+            "Cookie": "counter=kochi-2",
+            "Authorization": "Basic counter",
+            "X-Api-Key": "somebody-else"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "The counter's own X-Api-Key must not take the place of ours.",
+            "hg": "Counter ki apni X-Api-Key hamari ki jagah nahi leni chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.branch",
+          "is": "kochi"
+        },
+        {
+          "do": "request",
+          "path": "/courier/last-call"
+        },
+        {
+          "expect": "json",
+          "lacks": "cookie",
+          "say": {
+            "en": "The courier received our staff's cookie.",
+            "hg": "Hamare staff ki cookie courier tak pahunch gayi."
+          }
+        },
+        {
+          "expect": "json",
+          "lacks": "authorization"
+        },
+        {
+          "expect": "json",
+          "at": "$[\"x-branch\"]",
+          "is": "kochi"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-three-gifts-nobody-fetched",
+    "fde-parcels-meera-never-sent",
+    "fde-headers-from-two-gateways"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jaipur ke parcels Surat ke bill par",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Counter teen baatein bhejta hai jo courier padhta hai. Jaipur se ek parcel ke baad `/courier/last-call` par aakhri call dekho: unme se kaunsi wahan pahunchi?",
+        "Baatein tablet se nikalti hain aur courier tak nahi pahunchtin, to beech me kho jaati hain. Kisi ek ke liye likho ki hamara code kaunsa naam maangta hai, aur saath me wo saare naam jo use mil sakte the.",
+        "Header ke naam me bade ya chhote akshar tay nahi hote, isliye Node sabko chhote aksharon me likhta hai. Aise maango jisme isse fark na pade. Phir ek aisa parcel aazmao jiske saath counter teen me se ek hi baat bhejta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

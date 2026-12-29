@@ -1,0 +1,541 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-press-again-and-more-go",
+  "version": 1,
+  "title": "Press again, and more parcels go",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "debugging",
+      "pagination"
+    ],
+    "patterns": [
+      "list-changes-while-paging",
+      "collect-then-change"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common idea that page numbers slip when rows leave a list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Devika's twelve orders: write down which numbers went at the first press and which stayed. They are not mixed. Something happened to one whole block.",
+    "Our loop asks for page 1, works, and asks for page 2. What does the shop's list look like at that second moment? Count from its top.",
+    "Either the list must not change while we turn its pages, or we must not turn pages. If you always read the first page, think of an evening on which the courier refuses all five orders of it."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "evening.js",
+        "content": {
+          "$file": "start/evening.js"
+        }
+      },
+      {
+        "path": "calls.js",
+        "content": {
+          "$file": "start/calls.js"
+        }
+      },
+      {
+        "path": "outside.js",
+        "content": {
+          "$file": "start/outside.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "orders.json",
+        "content": {
+          "$file": "start/orders.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "evening.js",
+      "content": {
+        "$file": "reference/evening.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "bigger-pages",
+      "why": "Asks for ten orders on a page. A small evening works; with more than ten the same gap is back.",
+      "files": [
+        {
+          "path": "calls.js",
+          "content": {
+            "$file": "wrong/bigger-pages/calls.js"
+          }
+        },
+        {
+          "path": "evening.js",
+          "content": {
+            "$file": "wrong/bigger-pages/evening.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-page-till-empty",
+      "why": "Reads the first page again and again. When the courier refuses all five of it, everything behind them waits for ever.",
+      "files": [
+        {
+          "path": "evening.js",
+          "content": {
+            "$file": "wrong/first-page-till-empty/evening.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "marked-at-the-end",
+      "why": "Marks the orders only after the last parcel. If the courier's line breaks in the middle, the next press hands over the same parcels again.",
+      "files": [
+        {
+          "path": "evening.js",
+          "content": {
+            "$file": "wrong/marked-at-the-end/evening.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "presses-by-itself",
+      "why": "Runs the old loop until nothing goes any more. All parcels go in the end, and the courier is offered every refused one several times.",
+      "files": [
+        {
+          "path": "evening.js",
+          "content": {
+            "$file": "wrong/presses-by-itself/evening.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "twelve-at-once",
+      "hidden": false,
+      "title": {
+        "en": "Twelve packed, twelve handed over",
+        "hg": "Baarah packed, baarah saunpe gaye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handed": 12,
+            "left": []
+          },
+          "say": {
+            "en": "Twelve orders were packed, and not all of them were handed over.",
+            "hg": "Baarah orders packed the, aur sab saunpe nahi gaye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/courier/day"
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": [
+            501,
+            502,
+            503,
+            504,
+            505,
+            506,
+            507,
+            508,
+            509,
+            510,
+            511,
+            512
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handed": 0,
+            "left": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-for-the-hills",
+      "hidden": false,
+      "title": {
+        "en": "The courier refuses two",
+        "hg": "Courier do ko mana karta hai"
+      },
+      "files": {
+        "orders.json": "[{\"no\": 601, \"pin\": \"302001\"}, {\"no\": 602, \"pin\": \"194101\"}, {\"no\": 603, \"pin\": \"751001\"}, {\"no\": 604, \"pin\": \"682011\"}, {\"no\": 605, \"pin\": \"194101\"}, {\"no\": 606, \"pin\": \"700019\"}, {\"no\": 607, \"pin\": \"302001\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "json",
+          "at": "$.handed",
+          "is": 5
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": [
+            602,
+            605
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/courier/day"
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": [
+            601,
+            603,
+            604,
+            606,
+            607
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            602,
+            605
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "In one evening the courier is offered each order once.",
+            "hg": "Ek shaam me courier ko har order ek hi baar diya jaata hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "json",
+          "at": "$.handed",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": [
+            602,
+            605
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "a-small-evening",
+      "hidden": false,
+      "title": {
+        "en": "Three packed, and none at all",
+        "hg": "Teen packed, aur ek bhi nahi"
+      },
+      "files": {
+        "orders.json": "[{\"no\": 801, \"pin\": \"302001\"}, {\"no\": 802, \"pin\": \"560034\"}, {\"no\": 803, \"pin\": \"751001\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handed": 3,
+            "left": []
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handed": 0,
+            "left": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "before-the-festival",
+      "hidden": true,
+      "title": {
+        "en": "The evening before the festival: 34 orders",
+        "hg": "Tyohaar se pehle ki shaam: 34 orders"
+      },
+      "files": {
+        "orders.json": "[{\"no\": 901, \"pin\": \"302001\"}, {\"no\": 902, \"pin\": \"560034\"}, {\"no\": 903, \"pin\": \"751001\"}, {\"no\": 904, \"pin\": \"682011\"}, {\"no\": 905, \"pin\": \"400050\"}, {\"no\": 906, \"pin\": \"700019\"}, {\"no\": 907, \"pin\": \"302001\"}, {\"no\": 908, \"pin\": \"560034\"}, {\"no\": 909, \"pin\": \"751001\"}, {\"no\": 910, \"pin\": \"682011\"}, {\"no\": 911, \"pin\": \"400050\"}, {\"no\": 912, \"pin\": \"700019\"}, {\"no\": 913, \"pin\": \"302001\"}, {\"no\": 914, \"pin\": \"560034\"}, {\"no\": 915, \"pin\": \"751001\"}, {\"no\": 916, \"pin\": \"682011\"}, {\"no\": 917, \"pin\": \"400050\"}, {\"no\": 918, \"pin\": \"700019\"}, {\"no\": 919, \"pin\": \"302001\"}, {\"no\": 920, \"pin\": \"560034\"}, {\"no\": 921, \"pin\": \"751001\"}, {\"no\": 922, \"pin\": \"682011\"}, {\"no\": 923, \"pin\": \"400050\"}, {\"no\": 924, \"pin\": \"700019\"}, {\"no\": 925, \"pin\": \"302001\"}, {\"no\": 926, \"pin\": \"560034\"}, {\"no\": 927, \"pin\": \"751001\"}, {\"no\": 928, \"pin\": \"682011\"}, {\"no\": 929, \"pin\": \"400050\"}, {\"no\": 930, \"pin\": \"700019\"}, {\"no\": 931, \"pin\": \"302001\"}, {\"no\": 932, \"pin\": \"560034\"}, {\"no\": 933, \"pin\": \"751001\"}, {\"no\": 934, \"pin\": \"194101\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "handed": 33,
+            "left": [
+              934
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/courier/day"
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "count": 33
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            934
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-hills-in-front",
+      "hidden": true,
+      "title": {
+        "en": "The six oldest are all refused",
+        "hg": "Sabse purane chheh sab mana ho jaate hain"
+      },
+      "files": {
+        "orders.json": "[{\"no\": 101, \"pin\": \"194101\"}, {\"no\": 102, \"pin\": \"194101\"}, {\"no\": 103, \"pin\": \"194101\"}, {\"no\": 104, \"pin\": \"194101\"}, {\"no\": 105, \"pin\": \"194101\"}, {\"no\": 106, \"pin\": \"194101\"}, {\"no\": 107, \"pin\": \"302001\"}, {\"no\": 108, \"pin\": \"560034\"}, {\"no\": 109, \"pin\": \"751001\"}, {\"no\": 110, \"pin\": \"682011\"}, {\"no\": 111, \"pin\": \"400050\"}, {\"no\": 112, \"pin\": \"700019\"}, {\"no\": 113, \"pin\": \"302001\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "json",
+          "at": "$.handed",
+          "is": 7
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/courier/day"
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": [
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            101,
+            102,
+            103,
+            104,
+            105,
+            106
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "the-line-breaks",
+      "hidden": true,
+      "title": {
+        "en": "The courier's line breaks at the eighth",
+        "hg": "Aathve par courier ki line toot-ti hai"
+      },
+      "files": {
+        "orders.json": "[{\"no\": 301, \"pin\": \"302001\"}, {\"no\": 302, \"pin\": \"560034\"}, {\"no\": 303, \"pin\": \"751001\"}, {\"no\": 304, \"pin\": \"682011\"}, {\"no\": 305, \"pin\": \"400050\"}, {\"no\": 306, \"pin\": \"700019\"}, {\"no\": 307, \"pin\": \"302001\"}, {\"no\": 308, \"pin\": \"560034\", \"breaks\": true}, {\"no\": 309, \"pin\": \"751001\"}, {\"no\": 310, \"pin\": \"682011\"}, {\"no\": 311, \"pin\": \"400050\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/evening"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.left",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/courier/day"
+        },
+        {
+          "expect": "json",
+          "at": "$.taken",
+          "is": [
+            301,
+            302,
+            303,
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Some parcels went before the line broke. Those must not go again, and all the others must go.",
+            "hg": "Line tootne se pehle kuch parcel ja chuke the. Wo phir nahi jaane chahiye, aur baaki sab jaane chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-two-lamps-for-one-wedding",
+    "fde-harvest-week-list-keeps-moving",
+    "fde-two-records-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phir dabao, aur parcel nikalte hain",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Devika ke baarah orders: likho ki pehli baar dabane par kaunse number gaye aur kaunse ruke. Wo mile-jule nahi hain. Ek poore block ke saath kuch hua.",
+        "Hamara loop page 1 maangta hai, kaam karta hai, phir page 2 maangta hai. Us doosre pal shop ki list kaisi dikhti hai? Upar se gino.",
+        "Ya to page palat-te waqt list na badle, ya hum page palten hi nahi. Agar hamesha pehla page padhte ho, to aisi shaam socho jab courier uske paancho orders mana kar de."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-three-gifts-nobody-fetched",
+  "version": 1,
+  "title": "Booked, says the screen, and no van came",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis",
+      "debugging",
+      "logs"
+    ],
+    "patterns": [
+      "swallowed-error",
+      "status-not-looked-at"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own report, app, files, checks and editorial; the common rule that `fetch` does not fail on a 4xx or 5xx answer is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "The integration is broken",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Book the three orders one after another and look at `GET /orders`. Two of them carry `booked` and yet miss something that every booked order should have.",
+    "There are two quite different ways in which a booking fails: the courier answers and says no, or there is no answer. What does our code do in each of them, and who hears of it?",
+    "Three ends need three paths: a slip, the courier's no with its reason, and everything else. Only the first may change the order; the other two go to the screen and into the log."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "booking.js",
+        "content": {
+          "$file": "start/booking.js"
+        }
+      },
+      {
+        "path": "orders.js",
+        "content": {
+          "$file": "start/orders.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "courier.js",
+        "content": {
+          "$file": "start/courier.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "orders.json",
+        "content": {
+          "$file": "start/orders.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "courier-day.json",
+        "content": {
+          "$file": "start/courier-day.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "booking.js",
+      "content": {
+        "$file": "reference/booking.js"
+      }
+    },
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "looks-only-at-the-line",
+      "why": "Hears a broken line, but never looks at the courier's status. A `422` still becomes `booked`, with no slip.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/looks-only-at-the-line/booking.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-answer-for-all",
+      "why": "Says `The courier did not answer` for every failure, so Rafiq never learns that no van goes to this pin code.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/one-answer-for-all/booking.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "booked-before-asking",
+      "why": "Writes `booked` first and does not take it back when the courier fails. The next press does not ask any more.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/booked-before-asking/booking.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quiet-in-the-log",
+      "why": "Tells the screen the truth and writes nothing down. Tomorrow nobody can say which orders failed, and why.",
+      "files": [
+        {
+          "path": "booking.js",
+          "content": {
+            "$file": "wrong/quiet-in-the-log/booking.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-van-comes",
+      "hidden": false,
+      "title": {
+        "en": "A booking that works",
+        "hg": "Booking jo ho jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-1041/book"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "G-1041",
+            "gift": "Silver bowl",
+            "pin": "560034",
+            "grams": 420,
+            "state": "booked",
+            "slip": "VAN-1"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-1041/book"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.slip",
+          "is": "VAN-1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-1099/book"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such order"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-van-goes-there",
+      "hidden": false,
+      "title": {
+        "en": "The courier says no: the screen says why",
+        "hg": "Courier mana karta hai: screen wajah batati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-1042/book"
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No van goes to 194101"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[1]",
+          "is": {
+            "no": "G-1042",
+            "gift": "Rakhi and sweets",
+            "pin": "194101",
+            "grams": 650,
+            "state": "packed",
+            "slip": null
+          },
+          "say": {
+            "en": "The courier refused G-1042, so it must still be packed, without a slip.",
+            "hg": "Courier ne G-1042 ko mana kiya, to wo ab bhi packed hona chahiye, bina slip ke."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "G-1042"
+        }
+      ]
+    },
+    {
+      "id": "the-line-breaks",
+      "hidden": false,
+      "title": {
+        "en": "The line breaks: still packed, and the next press books it",
+        "hg": "Line toot-ti hai: abhi packed, agli baar booked"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-1043/book"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The courier did not answer"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "G-1043"
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[2].state",
+          "is": "packed"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-1043/book"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.state",
+          "is": "booked"
+        },
+        {
+          "expect": "json",
+          "at": "$.slip",
+          "is": "VAN-1"
+        }
+      ]
+    },
+    {
+      "id": "another-morning",
+      "hidden": true,
+      "title": {
+        "en": "Another morning: too heavy, a web page, an error inside",
+        "hg": "Doosri subah: zyada bhaari, ek web page, andar ki error"
+      },
+      "files": {
+        "orders.json": "[{\"no\": \"G-7\", \"gift\": \"Marble table\", \"pin\": \"110024\", \"grams\": 7200, \"state\": \"packed\", \"slip\": null}, {\"no\": \"G-8\", \"gift\": \"Wall clock\", \"pin\": \"600004\", \"grams\": 1100, \"state\": \"packed\", \"slip\": null}, {\"no\": \"G-9\", \"gift\": \"Photo frame\", \"pin\": \"700019\", \"grams\": 800, \"state\": \"packed\", \"slip\": null}]",
+        "courier-day.json": "{\"G-8\": [\"shows a page\"], \"G-9\": [\"is confused\"]}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-7/book"
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Heavier than 5 kg"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-8/book"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The courier did not answer"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-9/book"
+        },
+        {
+          "expect": "status",
+          "is": 502,
+          "say": {
+            "en": "The courier answered 500. That is no slip and no refusal, so it is 502 with us.",
+            "hg": "Courier ne 500 diya. Ye na slip hai na mana karna, isliye hamare yahan 502."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The courier did not answer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].state",
+          "is": [
+            "packed",
+            "packed",
+            "packed"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].slip",
+          "is": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "expect": "log",
+          "has": "G-7"
+        },
+        {
+          "expect": "log",
+          "has": "G-8"
+        },
+        {
+          "expect": "log",
+          "has": "G-9"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/G-9/book"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.slip",
+          "is": "VAN-1"
+        }
+      ]
+    },
+    {
+      "id": "refused-then-the-rest",
+      "hidden": true,
+      "title": {
+        "en": "One refusal does not disturb the others",
+        "hg": "Ek ka mana hona baaki ko nahi rokta"
+      },
+      "files": {
+        "orders.json": "[{\"no\": \"B-1\", \"gift\": \"Pashmina\", \"pin\": \"190001\", \"grams\": 300, \"state\": \"packed\", \"slip\": null}, {\"no\": \"B-2\", \"gift\": \"Tea set\", \"pin\": \"226001\", \"grams\": 2400, \"state\": \"packed\", \"slip\": null}]",
+        "courier-day.json": "{}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/B-1/book"
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No van goes to 190001"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/B-1/book"
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders/B-2/book"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.slip",
+          "is": "VAN-1"
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].state",
+          "is": [
+            "packed",
+            "booked"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-jaipur-parcels-on-surats-bill",
+    "fde-gifts-packed-but-no-label",
+    "fde-bill-that-never-came-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Screen kehti hai booked, aur van aayi nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teeno orders ek ke baad ek book karo aur `GET /orders` dekho. Do par `booked` likha hai, phir bhi unme wo cheez nahi hai jo har booked order me honi chahiye.",
+        "Booking do bilkul alag tareekon se fail hoti hai: courier jawab deta hai aur mana karta hai, ya jawab aata hi nahi. Dono me hamara code kya karta hai, aur kise pata chalta hai?",
+        "Teen ant ke liye teen raaste chahiye: slip, courier ka mana aur uski wajah, aur baaki sab kuch. Order sirf pehla badal sakta hai; baaki do screen par aur log me jaate hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
