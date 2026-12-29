@@ -146,9 +146,12 @@ const EVENTS: Readonly<Record<string, readonly [string, LucideIcon]>> = {
   interview_done: ["Interview held", Video],
   interview_no_show: ["Did not come to the interview", CircleX],
   integrity_reviewed: ["Signs looked at by a person", ShieldCheck],
+  question_asked: ["Asked them a question", MessageSquare],
+  question_answered: ["Answered the question", MessageSquare],
   override: ["Moved on before the signs were looked at", Eye],
   note: ["Note for the team", NotebookPen],
   message: ["Message to the candidate", MessageSquare],
+  candidate_message: ["Wrote to you", MessageSquare],
   mail_sent: ["Mail sent", Mail],
   offer_sent: ["Offer sent", FileSignature],
   offer_accepted: ["Accepted the offer", FileSignature],
@@ -182,7 +185,7 @@ export const CHECKS: Readonly<Record<string, string>> = {
   duplicates: "One person, one address",
   resume: "Resume written for people, not for an AI",
 };
-export const CHECK_STATE = { passed: "Checked", flagged: "Look", not_run: "Not yet" } as const;
+export const CHECK_STATE = { passed: "Checked", flagged: "Look", not_run: "Not run" } as const;
 export const SKILL_LEVEL: Readonly<Record<"strong" | "some" | "none", readonly [string, TagTone]>> = { strong: ["Strong", "ok"], some: ["Some", "warn"], none: ["Not shown", "plain"] };
 /** Why the AI has no reading of an application. */
 export const NOT_READ: Readonly<Record<string, string>> = {

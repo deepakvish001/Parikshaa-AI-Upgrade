@@ -3,7 +3,7 @@ import type { PanelProps } from "./applicant-tabs.ts";
 import { Area, Box, Btn, dayTime, None, Note, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 
 /** What was written to the candidate, and what they asked (another time, something before joining). */
-const TALK = ["message", "interview_asked", "joining_question"];
+const TALK = ["message", "candidate_message", "interview_asked", "joining_question"];
 export default function ApplicantMessages({ a, job }: PanelProps) {
   const { api, can } = useHire();
   const [text, setText] = useState("");

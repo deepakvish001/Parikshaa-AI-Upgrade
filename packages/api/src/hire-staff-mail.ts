@@ -1,5 +1,5 @@
 import { orgId as toOrgId, type OrgId } from "@parikshaa/core";
-import type { HireOfferStore, IdentityStore, JobMorning, Organisation, OutboxItem, PanelMorning } from "@parikshaa/store";
+import type { HireApplicationStore, HireOfferStore, IdentityStore, JobMorning, Organisation, OutboxItem, PanelMorning } from "@parikshaa/store";
 import type { ItemOutcome, Mailer } from "./delivery.js";
 import { dayInIndia } from "./hire-offers.js";
 import { Forbidden } from "./service.js";
@@ -36,6 +36,8 @@ function jobLine(j: JobMorning): string {
 export interface HireStaffMailOptions {
   readonly store: HireOfferStore;
   readonly identity: IdentityStore;
+  /** Whose application a candidate wrote about. */
+  readonly applications: Pick<HireApplicationStore, "mailFacts">;
   readonly mailer: Mailer | null;
   /** Where the console is. */
   readonly consoleUrl: string;
@@ -108,7 +110,7 @@ export class HireStaffMail {
     const to = (await this.#o.identity.listUsers(org.id)).find((u) => u.id === item.subject["to"] && !u.disabled);
     if (to === undefined) return { skip: "They are not on the staff any more" };
     if (this.#o.mailer === null) return { skip: "This server does not send email" };
-    const written = item.purpose === "staff_morning" ? await this.#morning(org, to.id, String(item.subject["day"])) : await this.#offer(org, item);
+    const written = item.purpose === "staff_morning" ? await this.#morning(org, to.id, String(item.subject["day"])) : item.purpose === "staff_candidate_wrote" ? await this.#wrote(org, item) : await this.#offer(org, item);
     if ("skip" in written) return written;
     const lines = [`Hello ${to.name},`, "", ...written.lines, "", `Open it in the console: ${this.#o.consoleUrl}`];
     await this.#o.mailer.send({ to: to.email, subject: written.subject, text: lines.join("\n"), html: lines.map((l) => (l === "" ? "" : `<p>${escape(l)}</p>`)).join("") });
@@ -132,6 +134,13 @@ export class HireStaffMail {
         "To stop this mail, turn it off in the console under Hiring, Settings.",
       ],
     };
+  }
+
+  /** Without the words: they are the candidate's, and are read signed in. */
+  async #wrote(org: Organisation, item: OutboxItem): Promise<{ readonly subject: string; readonly lines: readonly string[] } | { readonly skip: string }> {
+    const facts = await this.#o.applications.mailFacts(org.id, String(item.subject["applicationId"] ?? ""));
+    if (facts === null || facts.status === "withdrawn") return { skip: "The application is gone" };
+    return { subject: `${facts.name} wrote to you: ${facts.job.title}`, lines: [`${facts.name}, who applied for ${facts.job.title}, wrote to you. Read it, and answer, under Messages on their application.`] };
   }
 
   async #offer(org: Organisation, item: OutboxItem): Promise<{ readonly subject: string; readonly lines: readonly string[] } | { readonly skip: string }> {

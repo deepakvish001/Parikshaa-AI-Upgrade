@@ -237,9 +237,10 @@ export class InterviewStore {
     });
   }
 
-  async list(orgId: OrgId): Promise<readonly Interview[]> {
+  /** Latest first, five hundred at most; `applications`: only the interviews of these. */
+  async list(orgId: OrgId, applications: readonly string[] | null = null): Promise<readonly Interview[]> {
     return withScope(this.#sql, staffScope(orgId), async (tx) =>
-      (await tx.query<Row>(`SELECT ${COLUMNS} FROM interviews WHERE org_id = $1 ORDER BY scheduled_at DESC LIMIT 500`, [orgId])).map((r) => this.#open(orgId, r)),
+      (await tx.query<Row>(`SELECT ${COLUMNS} FROM interviews WHERE org_id = $1 AND ($2::text[] IS NULL OR hire_application = ANY($2)) ORDER BY scheduled_at DESC LIMIT 500`, [orgId, applications === null ? null : [...applications]])).map((r) => this.#open(orgId, r)),
     );
   }
 

@@ -79,6 +79,20 @@ export interface Careers {
   readonly noindex: boolean;
   readonly jobs: readonly CareersJob[];
 }
+/** A job in "Find a job": nothing its own page does not say. */
+export interface FoundJob extends CareersJob {
+  readonly company: { readonly name: string; readonly publicId: string };
+  readonly ctc: PublicJob["ctc"];
+  readonly openings: number;
+  readonly skills: readonly string[];
+  readonly applyBy: string | null;
+  readonly publishedAt: string;
+}
+export interface Found {
+  readonly jobs: readonly FoundJob[];
+  /** Whether another page follows. */
+  readonly more: boolean;
+}
 export type ReportReason = "asks_for_money" | "not_real" | "not_as_said" | "offensive" | "other";
 
 export interface Account {
@@ -181,7 +195,11 @@ export interface MyApplication {
   readonly offer: { readonly state: "open" | "accepted"; readonly expiresOn: string; readonly joiningDate: string | null } | null;
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   readonly noteToCandidates: string;
-  readonly messages: readonly { readonly at: string; readonly text: string }[];
+  /** What the company and they wrote to each other, oldest first. */
+  readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
+  readonly canWrite: boolean;
+  /** What the company asked them. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 export interface Invitation {
@@ -277,6 +295,8 @@ export class HireClient {
 
   // --- anyone ---------------------------------------------------------------------------------
   job = (company: string, code: string) => this.call<PublicJob>("GET", `/hire/public/jobs/${encodeURIComponent(company)}/${encodeURIComponent(code)}`);
+  /** `query`: q, place, mode, years, skill (again for each), page. */
+  find = (query: string) => this.call<Found>("GET", `/hire/public/jobs${query === "" ? "" : `?${query}`}`);
   careers = (company: string) => this.call<Careers>("GET", `/hire/public/careers/${encodeURIComponent(company)}`);
   report = (company: string, code: string, reason: ReportReason, note: string) =>
     this.call<{ ok: boolean }>("POST", `/hire/public/jobs/${encodeURIComponent(company)}/${encodeURIComponent(code)}/report`, { reason, note });
@@ -304,6 +324,7 @@ export class HireClient {
   applications = async () => (await this.call<{ applications: readonly MyApplication[] }>("GET", "/candidate/applications")).applications;
   application = (id: string) => this.call<MyApplication>("GET", `/candidate/applications/${encodeURIComponent(id)}`);
   apply = (body: ApplyBody) => this.call<{ id: string; status: "active" | "rejected" }>("POST", "/candidate/applications", body);
+  write = (id: string, text: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/messages`, { text });
   withdraw = (id: string) => this.call<MyApplication>("POST", `/candidate/applications/${encodeURIComponent(id)}/withdraw`);
   // --- Learn (M1) ------------------------------------------------------------------------------
   joinedLearn = async () => (await this.call<{ site: LearnSite | null }>("GET", "/hire/public/learn")).site;

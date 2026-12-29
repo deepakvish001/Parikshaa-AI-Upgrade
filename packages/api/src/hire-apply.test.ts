@@ -5,6 +5,7 @@ import {
   CandidateStore,
   DataKeys,
   HireApplicationStore,
+  HirePipelineStore,
   HirePrivacyStore,
   HireStore,
   IdentityStore,
@@ -70,7 +71,7 @@ const FIELDS: JobFields = {
   screenDailyMax: 200,
   maxApplicants: null,
   reapplyAfterDays: 90,
-  reviewSlaDays: 2,
+  reviewSlaDays: 2, listed: true,
   managers: [],
 };
 
@@ -374,6 +375,72 @@ describe("the portal", () => {
     expect(done).toMatchObject({ status: "withdrawn", canWithdraw: false });
     expect(done.timeline.map((t) => t.kind)).toEqual(["applied", "withdrawn"]);
     expect(await refusal(service.withdraw(asha, made.id))).toBe("conflict:not_active");
+  });
+});
+
+describe("writing to the company (P14)", () => {
+  const staff = () => ({ "parikshaa.org_id": A, "parikshaa.actor": "staff" });
+  const queued = async () =>
+    (await sql.transaction((tx) => tx.query<{ id: string; subject: Record<string, unknown> }>(`SELECT id, subject FROM outbox WHERE purpose = 'staff_candidate_wrote' ORDER BY id`), staff()));
+  const setStatus = (id: string, status: string, reason: string | null, at: number) =>
+    sql.transaction((tx) => tx.query(`UPDATE hire_applications SET status = $2, status_reason = $3, decided_at = $4 WHERE id = $1`, [id, status, reason, new Date(at)]), staff());
+
+  it("keeps both sides in order, sealed, and tells the job's people once a day without the words", async () => {
+    await jobs.updateJob(A, "job-1", { ...FIELDS, managers: ["u-ravi", "u-nisha"] }, (await jobs.job(A, "job-1"))!.rounds, new Date(T0));
+    const asha = await candidate("asha@example.com");
+    const { id } = await service.apply(asha, await input());
+    clock += 60_000;
+    await new HirePipelineStore(sql, KEYS.records("hire")).message(A, id, "Can you join in March?", "u-ravi", new Date(clock));
+    clock += 60_000;
+    await service.write(asha, id, "  Yes, from the 2nd.\nIs it in Pune?  ");
+    clock += 60_000;
+    const mine = await service.write(asha, id, "One more thing.");
+    expect(mine.messages.map((m) => [m.by, m.text])).toEqual([["company", "Can you join in March?"], ["me", "Yes, from the 2nd.\nIs it in Pune?"], ["me", "One more thing."]]);
+    expect(mine.canWrite).toBe(true);
+    const raw = await sql.transaction((tx) => tx.query<{ detail: unknown }>(`SELECT detail FROM hire_events WHERE kind = 'candidate_message'`), staff());
+    expect(raw).toHaveLength(2);
+    expect(JSON.stringify(raw)).not.toContain("Pune");
+    expect((await queued()).map((q) => q.subject)).toEqual([{ applicationId: id, to: "u-nisha" }, { applicationId: id, to: "u-ravi" }]);
+    clock += 86_400_000;
+    await service.write(asha, id, "Hello again.");
+    expect(await queued()).toHaveLength(4);
+  });
+
+  it("is the candidate's alone, for something written, and ten times a day at most", async () => {
+    const asha = await candidate("asha@example.com");
+    const ravi = await candidate("ravi@example.com", "Ravi");
+    const { id } = await service.apply(asha, await input());
+    expect(await refusal(service.write(ravi, id, "Hello"))).toBe("not_found");
+    expect(await refusal(service.write(asha, id, "  \n "))).toBe("invalid:message");
+    expect(await refusal(service.write(asha, id, "x".repeat(2001)))).toBe("invalid:message");
+    for (let i = 0; i < 10; i++) await service.write(asha, id, `Message ${i}`);
+    expect(await refusal(service.write(asha, id, "Eleven"))).toBe("conflict:limit");
+    clock += 86_400_000;
+    expect(await refusal(service.write(asha, id, "The next day"))).toBe("none");
+  });
+
+  it("takes a message until the candidate has been told it is over, so a refusal never tells them first (B12)", async () => {
+    const asha = await candidate("asha@example.com");
+    const { id } = await service.apply(asha, await input());
+    await setStatus(id, "rejected", "company", clock);
+    expect(await service.one(asha, id)).toMatchObject({ status: "in_progress", canWrite: true });
+    expect(await refusal(service.write(asha, id, "When will I hear?"))).toBe("none");
+    clock += 86_400_000;
+    expect(await service.one(asha, id)).toMatchObject({ status: "not_moving_forward", canWrite: false });
+    expect(await refusal(service.write(asha, id, "Why?"))).toBe("conflict:over");
+    for (const [status, reason, ok] of [["rejected", "knockout", false], ["withdrawn", "candidate", false], ["joined", null, false], ["hired", null, true], ["active", null, true]] as const) {
+      await setStatus(id, status, reason, clock);
+      expect((await service.one(asha, id)).canWrite, status).toBe(ok);
+      expect(await refusal(service.write(asha, id, "Hello")), status).toBe(ok ? "none" : "conflict:over");
+    }
+  });
+
+  it("waits while the company's account is paused", async () => {
+    const asha = await candidate("asha@example.com");
+    const { id } = await service.apply(asha, await input());
+    await asOwner(`UPDATE organisations SET suspended_at = now() WHERE id = $1`, [A]);
+    expect((await service.one(asha, id)).canWrite).toBe(false);
+    expect(await refusal(service.write(asha, id, "Hello"))).toBe("conflict:paused");
   });
 });
 

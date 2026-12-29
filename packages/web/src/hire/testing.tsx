@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configure, render } from "@testing-library/react";
 import axe from "axe-core";
 import { vi } from "vitest";
-import type { Account, Careers, Invitation, MyApplication, MyLearn, Profile, PublicJob, SignedIn } from "./client.ts";
+import type { Account, Careers, FoundJob, Invitation, MyApplication, MyLearn, Profile, PublicJob, SignedIn } from "./client.ts";
 import HireApp from "./HireApp.tsx";
 
 /**
@@ -154,6 +154,23 @@ export const careers = (over: Partial<Careers> = {}): Careers => ({
   ],
   ...over,
 });
+/** A line of "Find a job". */
+export const found = (over: Partial<FoundJob> = {}): FoundJob => ({
+  company: { name: "Tarang Systems", publicId: COMPANY },
+  code: CODE,
+  title: "Backend engineer",
+  location: "Bengaluru",
+  workMode: "hybrid",
+  employment: "full_time",
+  expMin: 1,
+  expMax: 3,
+  ctc: { minLpa: 14, maxLpa: 20 },
+  openings: 3,
+  skills: ["Node.js", "PostgreSQL"],
+  applyBy: "2027-01-16",
+  publishedAt: "2026-12-17T06:00:00.000Z",
+  ...over,
+});
 /** The steps of `job()`, with the one at `at` as it stands now and those before it done. */
 export function stepsAt(index: number, state: MyApplication["steps"][number]["state"] = "waiting"): MyApplication["steps"] {
   return job().steps.map((s, i) => ({ ...s, state: i < index ? "done" : i === index ? state : "waiting", current: i === index && state !== "not_moving_forward" }));
@@ -173,6 +190,8 @@ export const application = (over: Partial<MyApplication> = {}): MyApplication =>
   timeline: [{ at: "2026-12-23T06:00:00.000Z", kind: "applied" }],
   noteToCandidates: "",
   messages: [],
+  questions: [],
+  canWrite: true,
   canWithdraw: true,
   ...over,
 });

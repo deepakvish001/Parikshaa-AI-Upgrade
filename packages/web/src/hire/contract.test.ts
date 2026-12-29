@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { HireClient } from "./client.ts";
-import { account, application, careers, fakeApi, invitation, job, learn, profile, session } from "./testing.tsx";
+import { account, application, careers, fakeApi, found, invitation, job, learn, profile, session } from "./testing.tsx";
 
 /**
  * The client's shapes against the server's own (docs/openapi.json, made from its routes): each route the client calls
@@ -60,6 +60,7 @@ describe("the client and docs/openapi.json", () => {
   it("answers as the server does", () => {
     const pairs: readonly (readonly [Schema, unknown])[] = [
       [answerOf("GET", "/hire/public/jobs/{company}/{code}"), job()],
+      [answerOf("GET", "/hire/public/jobs"), { jobs: [found(), found({ ctc: null, applyBy: null })], more: true }],
       [answerOf("GET", "/hire/public/careers/{company}"), careers()],
       [answerOf("GET", "/candidate/me"), account()],
       [answerOf("POST", "/candidate/verify"), session()],
@@ -76,7 +77,7 @@ describe("the client and docs/openapi.json", () => {
               aiInterview: { closesAt: "x", minutes: 30, questions: 5, started: false },
               interview: { state: "choose", scheduledAt: null, minutes: 45 },
               offer: { state: "open", expiresOn: "2027-01-05", joiningDate: null },
-              messages: [{ at: "x", text: "Hello" }],
+              messages: [{ at: "x", by: "company", text: "Hello" }, { at: "x", by: "me", text: "Hi" }],
             }),
           ],
         },
@@ -101,6 +102,7 @@ describe("the client and docs/openapi.json", () => {
     await Promise.all([
       c.job("CO", "JOB"),
       c.careers("CO"),
+      c.find(""),
       c.report("CO", "JOB", "other", "note"),
       c.sendCode("a@b.co"),
       c.verify("a@b.co", "123456", true),
@@ -119,6 +121,7 @@ describe("the client and docs/openapi.json", () => {
       c.application("APP"),
       c.apply({ company: "CO", code: "JOB", answers: { a: "yes", b: 2 }, noticeHash: "h", adult: true, aiOptOut: false, shareLearn: true, deviceReady: null, source: "link", sourceTag: null, referrer: null }),
       c.withdraw("APP"),
+      c.write("APP", "Hello"),
       c.invitations(),
       c.joinedLearn(),
       c.fromLearn(false),
@@ -127,7 +130,7 @@ describe("the client and docs/openapi.json", () => {
       c.shareLearn("APP", true),
       c.stopSharingLearn(),
     ]);
-    expect(api.calls).toHaveLength(27);
+    expect(api.calls).toHaveLength(29);
     const wrong = api.calls.flatMap(({ route, body }) => {
       const [method, url] = route.split(" ") as [string, string];
       const path = url.replace("/CO", "/{company}").replace("/JOB", "/{code}").replace("/APP", "/{applicationId}");

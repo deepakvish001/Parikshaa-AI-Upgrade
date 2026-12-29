@@ -25,6 +25,14 @@ export interface HireCompany {
   readonly openJobs: number;
   readonly heldJobs: number;
   readonly applications30d: number;
+  readonly tests30d: number;
+  /** In a test, and in an AI interview, right now. */
+  readonly inTests: number;
+  readonly inAiInterviews: number;
+  /** Null: not billed. `testsLeft`: of a prepaid plan. */
+  readonly plan: { readonly mode: "prepaid" | "invoiced"; readonly pricePaise: number; readonly testsLeft: number | null } | null;
+  /** The company's own limit on the AI in a month. */
+  readonly aiCapMicroUsd: number | null;
   readonly hired: number;
   /** This month, in millionths of a dollar. */
   readonly modelCostMicroUsd: number;

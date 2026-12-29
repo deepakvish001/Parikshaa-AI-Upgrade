@@ -22,6 +22,7 @@ import "./hire.css";
 
 const JobPage = lazy(() => import("./HireJob.tsx"));
 const CareersPage = lazy(() => import("./HireCareers.tsx"));
+const FindJob = lazy(() => import("./HireFind.tsx"));
 const Apply = lazy(() => import("./HireApply.tsx"));
 const Applications = lazy(() => import("./HireApplications.tsx"));
 const Application = lazy(() => import("./HireApplication.tsx"));
@@ -86,6 +87,8 @@ function draw(route: HireRoute): ReactNode {
       return <JobPage key={`${route.company}.${route.code}`} company={route.company} code={route.code} />;
     case "apply":
       return <Apply key={`${route.company}.${route.code}`} company={route.company} code={route.code} />;
+    case "find":
+      return <FindJob />;
     case "careers":
       return <CareersPage company={route.company} />;
     case "applications":

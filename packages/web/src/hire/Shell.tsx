@@ -18,9 +18,9 @@ export function lettersOf(name: string): string {
   return letters.toUpperCase();
 }
 
-const HERE: Partial<Record<HireRoute["page"], "applications" | "profile">> = { applications: "applications", application: "applications", room: "applications", check: "applications", profile: "profile" };
+const HERE: Partial<Record<HireRoute["page"], "find" | "applications" | "profile">> = { find: "find", job: "find", apply: "find", careers: "find", applications: "applications", application: "applications", room: "applications", check: "applications", profile: "profile" };
 
-/** The mock's frame: the side bar with the candidate's two pages, the top bar, the page, and the foot. */
+/** The mock's frame: the side bar with the candidate's pages, the top bar, the page, and the foot. */
 export function Shell({ route, main, children }: { readonly route: HireRoute; readonly main: Ref<HTMLElement>; readonly children: ReactNode }) {
   const { signedIn, client, forget } = useHire();
   const { dark, choose } = useTheme();
@@ -75,7 +75,7 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
         <div className="hj-shade" onClick={shut} />
         <aside className="hj-side" aria-label="Menu">
           <div className="hj-side-h">
-            <Link to={hrefs.applications} aria-label="Parikshaa Jobs" onClick={shut}>
+            <Link to={hrefs.find} aria-label="Parikshaa Jobs" onClick={shut}>
               <Name />
             </Link>
             <button type="button" ref={closer} className="hj-ib hj-only-phone" aria-label="Close the menu" onClick={shut}>
@@ -83,6 +83,10 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
             </button>
           </div>
           <nav aria-label="Pages" onClick={shut}>
+            <Link className="hj-nav hj-t0" to={hrefs.find} aria-current={here === "find" ? "page" : undefined}>
+              <Icon name="search" />
+              <span>Find a job</span>
+            </Link>
             <Link className="hj-nav hj-t3" to={hrefs.applications} aria-current={here === "applications" ? "page" : undefined}>
               <Icon name="route" />
               <span>My applications</span>{" "}
@@ -126,7 +130,7 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
             <button type="button" ref={opener} className="hj-ib hj-only-phone" aria-label="Open the menu" aria-expanded={menu} onClick={() => setMenu(true)}>
               <Icon name="menu" />
             </button>
-            <Link className="hj-top-name" to={hrefs.applications} aria-label="Parikshaa Jobs">
+            <Link className="hj-top-name" to={hrefs.find} aria-label="Parikshaa Jobs">
               <Name />
             </Link>
             <span className="hj-grow" />
@@ -136,7 +140,7 @@ export function Shell({ route, main, children }: { readonly route: HireRoute; re
                 {who === "" ? <Icon name="user-round" /> : <span aria-hidden="true">{lettersOf(who)}</span>}
                 <span className="hj-vh">{who === "" ? "Your profile" : `Your profile: ${who}`}</span>
               </Link>
-            ) : here === undefined ? (
+            ) : here === undefined || here === "find" ? (
               <ButtonLink to={hrefs.applications} size="s">
                 Sign in
               </ButtonLink>

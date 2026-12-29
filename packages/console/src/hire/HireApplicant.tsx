@@ -4,7 +4,7 @@ import { ArrowRight, FileSignature, Undo2 } from "lucide-react";
 import { Menu } from "@parikshaa/brand/ui";
 import { hasTab, TABS } from "./applicant-tabs.ts";
 import type { Application, Job } from "./hire-api.ts";
-import { Btn, BtnTo, day, Face, Loading, plural, Read, Tag, To, useAct, useHire } from "./hire-kit.tsx";
+import { Btn, BtnTo, day, Face, Loading, plural, Read, Tag, To, useAct, useHire, useShown } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { integrityTag, REJECT_REASON, sourceName, standing, waitsForTeam, within } from "./hire-words.ts";
 import { waitsForPerson } from "./mark-tests.tsx";
@@ -37,6 +37,7 @@ function Applicant({ a, job, at }: { a: Application; job: Job; at: Extract<HireR
   const shown = TABS.filter((t) => t.panel !== undefined);
   const tab = shown.find((t) => t.id === at.tab) ?? shown[0]!;
   const Panel = tab.panel!;
+  const row = useShown<HTMLDivElement>(tab.id);
   const [level, tone, icon] = integrityTag(a.integrity);
   const years = a.contact?.profile?.experienceYears;
   const about = [a.contact?.profile?.location, years === undefined ? undefined : plural(years, "year")].filter((x) => x !== undefined && x !== "").join(", ");
@@ -63,14 +64,14 @@ function Applicant({ a, job, at }: { a: Application; job: Job; at: Extract<HireR
         </Tag>
         <Next a={a} job={job} />
       </header>
-      <div className="hr-tabs" role="group" aria-label={`About ${a.name}`}>
+      <div className="hr-tabs" ref={row} role="group" aria-label={`About ${a.name}`}>
         {shown.map((t) => (
           <button key={t.id} type="button" aria-pressed={t.id === tab.id} onClick={() => go({ page: "applicant", jobId: job.id, applicationId: a.id, tab: t.id }, { replace: true })}>
             {t.name}
           </button>
         ))}
       </div>
-      <Suspense fallback={<Loading what={`Opening ${tab.name.toLowerCase()}`} />}>
+      <Suspense fallback={<Loading what={`Opening ${within(tab.name)}`} />}>
         <Panel a={a} job={job} />
       </Suspense>
     </>

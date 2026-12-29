@@ -60,12 +60,13 @@ export class HireReportStore {
            SELECT e.application_id, e.kind, e.round_id, extract(epoch FROM lead(e.at) OVER (PARTITION BY e.application_id ORDER BY e.at, e.seq) - e.at)::float8 AS took
              FROM hire_events e JOIN hire_applications a ON a.org_id = e.org_id AND a.id = e.application_id
             WHERE e.org_id = $1 AND a.job_id = $2 AND e.kind IN ('applied', 'moved', 'restored', 'rejected', 'withdrawn', 'hired')
-         ), spent AS (
+         ), spent AS MATERIALIZED (
+           -- Once, not again for each result below.
            SELECT round_id, percentile_cont(0.5) WITHIN GROUP (ORDER BY took) AS median FROM steps WHERE kind IN ('applied', 'moved', 'restored') AND took IS NOT NULL GROUP BY round_id
          )
          SELECT r.id, r.title, r.kind, s.median,
-                count(x.*) FILTER (WHERE x.status <> 'skipped')::int AS reached, count(x.*) FILTER (WHERE x.status = 'passed')::int AS passed,
-                count(a.*) FILTER (WHERE a.status = 'active' AND a.round_id = r.id)::int AS waiting, count(a.*) FILTER (WHERE a.status = 'rejected' AND a.round_id = r.id)::int AS rejected
+                count(*) FILTER (WHERE x.status <> 'skipped')::int AS reached, count(*) FILTER (WHERE x.status = 'passed')::int AS passed,
+                count(*) FILTER (WHERE a.status = 'active' AND a.round_id = r.id)::int AS waiting, count(*) FILTER (WHERE a.status = 'rejected' AND a.round_id = r.id)::int AS rejected
            FROM hire_rounds r LEFT JOIN hire_round_results x ON x.org_id = r.org_id AND x.round_id = r.id
            LEFT JOIN hire_applications a ON a.org_id = x.org_id AND a.id = x.application_id LEFT JOIN spent s ON s.round_id = r.id
           WHERE r.org_id = $1 AND r.job_id = $2 GROUP BY r.id, r.title, r.kind, r.position, s.median ORDER BY r.position`,

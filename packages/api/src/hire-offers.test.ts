@@ -227,6 +227,28 @@ describe("an offer", () => {
     expect((await mine(asha, id)).status).toBe("joined");
   });
 
+  it("carries what a candidate writes to the team, told by mail without the words, and the team's answer back (P14)", async () => {
+    const open = await job([{ kind: "review", title: "Review", config: {} }], { managers: [ids["manager"]] });
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, open.publicCode);
+    expect((await call(null, "POST", `/candidate/applications/${id}/messages`, { text: "Hello" })).statusCode).toBe(401);
+    expect((await theirs(asha, id, "messages", { text: "" })).statusCode).toBe(400);
+    const wrote = await theirs(asha, id, "messages", { text: "Is the office near the metro?" });
+    expect(wrote.json()).toMatchObject({ canWrite: true, messages: [{ by: "me", text: "Is the office near the metro?" }] });
+    await theirs(asha, id, "messages", { text: "And is lunch served?" });
+    await deliver();
+    for (const who of ["owner@acme.test", "manager@acme.test"]) {
+      expect(mailed(who, "Asha Rao wrote to you").text).not.toMatch(/metro|lunch/);
+      expect(to(who).filter((m) => m.subject.startsWith("Asha Rao wrote to you"))).toHaveLength(1);
+    }
+    expect(to("reviewer@acme.test")).toEqual([]);
+    expect((await drawer(id)).timeline.at(-1)).toMatchObject({ kind: "candidate_message", by: "candidate", text: "And is lunch served?" });
+    expect((await call(staff["beta"]!, "GET", `/hire/applications/${id}`)).statusCode).toBe(404);
+    clock += 60_000;
+    await call(staff["owner"]!, "POST", `/hire/applications/${id}/messages`, { text: "Two minutes away." });
+    expect((await mine(asha, id)).messages.map((m: { by: string }) => m.by)).toEqual(["me", "me", "company"]);
+  });
+
   it("is refused from an unverified company, before the final check, outside its round, and with wrong terms", async () => {
     const plain = await job([{ kind: "review", title: "Review", config: {} }]);
     const checked = await job([{ kind: "final_check", title: "Final check", config: {} }], { title: "Platform engineer" });
