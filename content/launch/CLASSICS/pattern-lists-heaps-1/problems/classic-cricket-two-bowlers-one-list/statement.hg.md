@@ -1,6 +1,7 @@
-Nets par do bowlers baari-baari ek-ek ball daalte hain, aur har ball ki speed ek linked list ke end me jud jaati hai. Spinner shuru karta hai, isliye uski balls odd places `1, 3, 5, ...` par hain. Pacer ki balls even places `2, 4, 6, ...` par hain.
+Ball speeds ki aisi linked list sort karo jisme odd places aur even places apne aap me pehle se ordered hain.
 
-Spinner warm up ho raha hai: uski speed **kabhi kam nahi hoti**. Pacer thak raha hai: uski speed **kabhi badhti nahi**.
+- Odd places `1, 3, 5, ...` wali speeds **kabhi kam nahi hoti**.
+- Even places `2, 4, 6, ...` wali speeds **kabhi badhti nahi**.
 
 **Poori list ko sabse slow ball se sabse tez ball tak sort karo aur uska naya pehla node return karo.** Ye `O(n)` time aur bas kuch extra variables me karo: `next` links badlo, function ke andar speeds ko array me copy mat karo.
 

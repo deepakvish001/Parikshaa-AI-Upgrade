@@ -1,6 +1,6 @@
-Ek chhote bus stand par teen routes hain, `a`, `b` aur `c`. Aaj route `a` ke liye `a` buses, route `b` ke liye `b` buses aur route `c` ke liye `c` buses khadi hain. Departure board par buses jaane ke kram me likhi jaati hain, har bus ke liye uske route ka ek letter.
+Letters `a`, `b` aur `c` se sabse lambi string banao jisme koi letter lagataar teen baar na aaye. Tumhare paas `a` baar `a`, `b` baar `b` aur `c` baar `c` hai: teen routes par khadi buses.
 
-Agar ek route **lagataar teen baar** nikle to passengers shikayat karte hain, isliye board me `aaa`, `bbb` ya `ccc` kabhi nahi aana chahiye. Kuch buses ruki reh sakti hain.
+Board par buses jaane ke kram me likhi jaati hain, har bus ka ek route letter. Isme `aaa`, `bbb` ya `ccc` kabhi nahi aana chahiye. Kuch buses ruki reh sakti hain.
 
 **Zyada se zyada buses wala board banao.** Agar us sabse badi length ke kai boards hon, to koi bhi chalega.
 
