@@ -180,7 +180,7 @@ export const RULES: ContestRules = {
 };
 
 export type ContestTab = "overview" | "registrations" | "live" | "review" | "results" | "downloads";
-export type ReviewTab = "similarity" | "integrity" | "identities" | "appeals";
+export type ReviewTab = "similarity" | "integrity" | "identities" | "appeals" | "checks";
 
 // --- who may do what (CONTEST.md §5.1) -------------------------------------------------------------------------------
 

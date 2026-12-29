@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import {
   PROCTORING_PRESETS,
+  anyContestCheck,
   attemptId as toAttemptId,
   canonicalize,
   candidateView,
@@ -20,6 +21,9 @@ import {
   CONTEST_QUESTION_ID,
   type CodeAnswer,
   type CodeQuestion,
+  CONTEST_CHECK_IDS,
+  contestChecksOf,
+  type ContestChecks,
   type ContestGroup,
   type ContestState,
   type EligibilityRule,
@@ -44,6 +48,7 @@ import {
   practiceLearner,
   practiceStaff,
   staffScope,
+  type ContestPaper,
   type ContestPatch,
   type ContestProblemRecord,
   type ContestRecord,
@@ -62,6 +67,7 @@ import { RunnerUnavailable, type StopRule, type TestResult } from "@parikshaa/ru
 import type { AttemptClaims } from "./auth.js";
 import { BoardCache, ioiPoints, liveRow, groupsPassed, standings, withLiveRow, type BoardProblem, type BoardSettings, type BoardSubmission, type Standing } from "./contest-board.js";
 import { ContestError } from "./contest-errors.js";
+import { ContestPapers, inOwnOrder, ownNumber, problemsInOrder, questionInOrder, withTests } from "./contest-papers.js";
 import type { ContestStores } from "./contest-wiring.js";
 import type { Mailer } from "./delivery.js";
 import { CameraRequired, InvalidInvitation, OutsideWindow, type InvitationService } from "./invitation-service.js";
@@ -227,6 +233,11 @@ export interface ContestServiceOptions {
   /** The contests' clocks, shared with the exam service's contestClock (contest-wiring.ts): one cache, one forget. */
   readonly clocks?: ContestClocks;
   readonly warn?: (line: string) => void;
+  /**
+   * Whether the contest's own checks may be turned on for an organisation (Learn settings, `contestChecks`), and whether
+   * this server can ask questions about code. Absent: none may.
+   */
+  readonly checksOn?: (orgId: OrgId) => Promise<{ readonly on: boolean; readonly codeQuestions: boolean }>;
 }
 
 /** A contest's board as {@link BoardCache} keeps it: the standings, and what its pages read beside them. */
@@ -297,6 +308,7 @@ export class ContestService {
   /** When each contest's invitations were last sent again by hand (`orgId:contestId`), for INVITE_GAP_MS. */
   readonly #invitedAt = new Map<string, number>();
   readonly #budget: number;
+  readonly #papers: ContestPapers;
   /**
    * Runs' runner time per attempt, in this process (§5.3): a Run leaves no row (attempt_code_counters keeps counts, not
    * time), so its time is kept here and added to the submissions' (contest_submissions.runner_ms). Across processes each
@@ -312,6 +324,7 @@ export class ContestService {
     this.#now = options.now ?? (() => Date.now());
     this.#newId = options.newId ?? (() => crypto.randomUUID());
     this.#codes = new InviteCodes(options.secret);
+    this.#papers = new ContestPapers({ store: options.stores.checks });
     this.#budget = options.runnerBudgetMs ?? CONTEST_RUNNER_BUDGET_MS;
     this.#clocks = options.clocks ?? new ContestClocks(options.stores.contests, this.#now);
     this.#boards = new BoardCache<BoardView>(options.boardChangedMs === undefined ? {} : { changedMs: options.boardChangedMs });
@@ -394,6 +407,7 @@ export class ContestService {
     const settings = withDefaults(draft);
     const policy = draft.proctoring ?? PROCTORING_PRESETS[draft.preset === "custom" ? "strict" : draft.preset];
     refuseSettings(settings, policy);
+    await this.#refuseChecks(actor.orgId, undefined, settings.checks);
     // Asked before the exam is made, so a taken address leaves no exam behind (the store's unique index still decides).
     if ((await this.#contests.bySlugForStaff(this.#scope(actor), draft.slug)) !== null) throw new ContestError(409, "slug_taken", "Another contest already has that address");
     const id = this.#newId();
@@ -422,7 +436,7 @@ export class ContestService {
     const sensitive =
       labNetworks !== undefined ||
       startTogether !== undefined ||
-      (["startsAt", "endsAt", "lobbyMinutes", "lateEntryMinutes", "registrationOpensAt", "registrationClosesAt", "scoring", "penaltyMinutes", "wrongPenaltyPoints", "freezeMinutes", "rated", "feedback", "maxSubmitsPerProblem", "languages", "eligibility", "visibility"] as const).some(
+      (["startsAt", "endsAt", "lobbyMinutes", "lateEntryMinutes", "registrationOpensAt", "registrationClosesAt", "scoring", "penaltyMinutes", "wrongPenaltyPoints", "freezeMinutes", "rated", "feedback", "maxSubmitsPerProblem", "languages", "eligibility", "visibility", "checks"] as const).some(
         (k) => rest[k] !== undefined,
       ) ||
       proctoring !== undefined;
@@ -431,6 +445,10 @@ export class ContestService {
     const policy = proctoring ?? exam.policy.proctoring ?? PROCTORING_PRESETS.strict;
     const merged: ContestSettings = { ...before, ...definedOf(rest), ...(proctoring === undefined ? {} : { preset: presetOf(proctoring) }) };
     refuseSettings(merged, policy);
+    if (rest.checks !== undefined && !sameChecks(rest.checks, before.checks)) {
+      await this.#refuseChecks(actor.orgId, before.checks, rest.checks);
+      if (before.state === "scheduled" && this.#now() >= lobbyOpensAt(before)) throw new ContestError(409, "problems_locked", "The lobby has opened: what each candidate is given no longer changes");
+    }
     // Made rated: its problems are asked again what addProblems asks of a rated contest's (§5.2 #5).
     if (merged.rated && !before.rated) {
       const letters = await this.#publicLetters(actor.orgId, await this.#contests.problems(this.#scope(actor), id));
@@ -473,6 +491,24 @@ export class ContestService {
       }
     }
     return this.#view(actor.orgId, after);
+  }
+
+  /** A check is turned on only where Learn's settings allow them, and questions about code only where this server can ask them. */
+  async #refuseChecks(orgId: OrgId, before: ContestChecks | undefined, next: ContestChecks | undefined): Promise<void> {
+    if (next === undefined || !CONTEST_CHECK_IDS.some((id) => next[id] && before?.[id] !== true)) return;
+    const may = await this.checksAllowed(orgId);
+    if (!may.on) throw new ContestError(409, "checks_off", "Contest checks are off for this site: turn them on in Learn settings, Features");
+    if (next.codeQuestions && before?.codeQuestions !== true && !may.codeQuestions) throw new ContestError(409, "code_questions_off", "This server cannot ask questions about code yet");
+  }
+
+  /** Which of the checks the wizard may offer an organisation. */
+  async checksAllowed(orgId: OrgId): Promise<{ readonly on: boolean; readonly codeQuestions: boolean }> {
+    return (await this.#o.checksOn?.(orgId)) ?? { on: false, codeQuestions: false };
+  }
+
+  /** What an attempt was given (contest-papers.ts); null for a contest with none of its checks on. */
+  #paper(orgId: OrgId, contest: ContestRecord, attemptId: string, problems: readonly ContestProblemRecord[]): Promise<ContestPaper | null> {
+    return this.#papers.of(orgId, contest, attemptId, { problems, exam: () => this.#exam(orgId, contest) });
   }
 
   // --- staff: problems ------------------------------------------------------------------------------------------------------------
@@ -1193,7 +1229,8 @@ export class ContestService {
     const question = exam.questions.find((q) => q.id === s.questionId) as CodeQuestion | undefined;
     if (question === undefined) return false;
     try {
-      const judged = await this.#o.exams.judgeContest(orgId, toExamId(contest.examId), toQuestionId(s.questionId), code, {
+      const paper = await this.#paper(orgId, contest, s.attemptId, await this.#contests.problems(scope, contest.id));
+      const judged = await this.#o.exams.judgeQuestion(orgId, withTests(question, await this.#papers.testsFor(orgId, contest, problem, paper)), code, {
         key: s.attemptId,
         stop: options.full === true ? { wallMs: SUBMIT_WALL_MS } : stopRuleOf(contest, problem, question, code.language, testCount(question)),
       });
@@ -1266,10 +1303,12 @@ export class ContestService {
       this.#o.lab.settingsOf(orgId, contest.examId),
       this.#contests.reviewers(scope),
     ]);
+    const own = contest.checks?.hiddenNumbers === true ? await this.#o.stores.checks.ownTests(scope, contest.id) : null;
     const checklist = contest.state === "draft" ? await this.#checklist(orgId, contest, problems, exam) : [];
     const questions = new Map(exam.questions.map((q) => [q.id as string, q]));
     return {
       ...settingsOf(contest),
+      checks: contestChecksOf(contest.checks),
       proctoring: exam.policy.proctoring ?? PROCTORING_PRESETS.strict,
       id: contest.id,
       examId: contest.examId,
@@ -1293,6 +1332,7 @@ export class ContestService {
           testCount: q?.kind === "code" ? testCount(q) : 0,
           hinglish: texts.hiLatn !== null,
           position: p.position,
+          ...(own === null ? {} : { ownTests: { state: own.get(p.questionId)?.state ?? ("waiting" as const), sets: own.get(p.questionId)?.sets.length ?? 0, reason: own.get(p.questionId)?.reason ?? null } }),
         };
       }),
       registrations: counts,
@@ -1593,6 +1633,12 @@ export class ContestService {
       throw error;
     }
     if (registration.attemptId === null) await this.#contests.linkAttempt(scope, registration.id, invitationId, redeemed.attemptId);
+    // What they are given, dealt as they come in, so the start has nothing left to make. Failing, the page deals it.
+    if (anyContestCheck(contest.checks)) {
+      await this.#paper(orgId, contest, redeemed.attemptId, await this.#contests.problems(scope, contest.id)).catch((error: unknown) => {
+        this.#o.warn?.(`What attempt ${redeemed.attemptId} of ${contest.slug} is given was not dealt on entering: ${error instanceof Error ? error.message : String(error)}`);
+      });
+    }
     if (!registration.adultDeclared) {
       // The guardian's consent on the attempt's own chain, as the candidate's is (§12.2): once, before anything they do.
       const guardian = await this.#contests.guardian(scope, registration.id);
@@ -1795,8 +1841,10 @@ export class ContestService {
     const questions = new Map(view.questions.map((q) => [q.id as string, q]));
     const board = await this.#publicStandings(claims.orgId, contest, claims.attemptId);
     const own = board.rows.find((s) => s.attemptId === claims.attemptId) ?? null;
+    const paper = await this.#paper(claims.orgId, contest, claims.attemptId, problems);
     return {
       attemptId: claims.attemptId,
+      ...(paper?.mark == null ? {} : { mark: paper.mark }),
       state: attempt.state,
       contest: {
         slug: contest.slug,
@@ -1816,14 +1864,16 @@ export class ContestService {
       started: attempt.started,
       paused: contest.pausedAt !== null,
       frozen: board.frozen,
-      problems: problems.map((p) => {
+      problems: problemsInOrder(paper, problems).map((p) => {
         const texts = textsOf(p);
+        const order = paper?.examples?.[p.letter];
+        const question = questions.get(p.questionId);
         return {
           letter: p.letter,
           points: p.points,
           groups: p.groups.map((g) => ({ label: g.label, points: g.points })),
-          question: attempt.started ? (questions.get(p.questionId) ?? null) : null,
-          hinglish: attempt.started && texts.hiLatn !== null ? { stem: texts.hiLatn.stem, inputFormat: texts.hiLatn.inputFormat, outputFormat: texts.hiLatn.outputFormat, constraints: texts.hiLatn.constraints, sampleExplanations: texts.hiLatn.sampleExplanations } : null,
+          question: attempt.started && question !== undefined ? questionInOrder(question, order) : null,
+          hinglish: attempt.started && texts.hiLatn !== null ? { stem: texts.hiLatn.stem, inputFormat: texts.hiLatn.inputFormat, outputFormat: texts.hiLatn.outputFormat, constraints: texts.hiLatn.constraints, sampleExplanations: inOwnOrder(order, texts.hiLatn.sampleExplanations) } : null,
           submitsLeft: Math.max(0, contest.maxSubmitsPerProblem - (counts.get(p.questionId)?.submits ?? 0)),
         };
       }),
@@ -1844,7 +1894,9 @@ export class ContestService {
     await this.#refuseBudget(claims);
     const run = await this.#o.exams.contestRun(access, toQuestionId(problem.questionId), { language: body.language, source: body.source }, body.input);
     if (run.compiled) this.#spent(claims.attemptId, run.results.reduce((ms, r) => ms + Math.max(0, r.timeMs), 0));
-    return run;
+    if (!run.compiled || body.input !== undefined) return run;
+    const paper = await this.#paper(claims.orgId, contest, claims.attemptId, problems);
+    return { ...run, results: inOwnOrder(paper?.examples?.[problem.letter], run.results) };
   }
 
   /** Count a Run's runner time against its attempt (this process's share; the oldest attempt forgotten past RUN_MS_KEPT). */
@@ -1882,6 +1934,8 @@ export class ContestService {
     if ((await this.#contests.attemptSubmissions(scope, claims.attemptId)).some((s) => s.verdict === "pending")) {
       throw new AttemptError("judging", "Your previous submission is still being judged");
     }
+    // Read before anything is recorded: a submission is never left waiting because this could not be.
+    const paper = await this.#paper(claims.orgId, contest, claims.attemptId, problems);
     const answer: CodeAnswer = { language: body.language, source: body.source };
     const at = new Date(this.#now());
     const id = this.#newId();
@@ -1916,7 +1970,7 @@ export class ContestService {
     let row: ReturnType<typeof verdictRow>;
     let judged: Awaited<ReturnType<ExamService["judgeContest"]>>;
     try {
-      judged = await this.#o.exams.judgeContest(claims.orgId, toExamId(contest.examId), toQuestionId(problem.questionId), answer, {
+      judged = await this.#o.exams.judgeQuestion(claims.orgId, withTests(question, await this.#papers.testsFor(claims.orgId, contest, problem, paper)), answer, {
         key: claims.attemptId,
         stop: stopRuleOf(contest, problem, question, body.language, testCount(question)),
       });
@@ -1937,19 +1991,20 @@ export class ContestService {
     }
     await this.#contests.setVerdict(scope, id, row);
     this.#boards.changed(`${contest.id}:`);
-    return { ...base, verdict: row.verdict, ...told(contest, problem, row, judged), queued: false };
+    return { ...base, verdict: row.verdict, ...told(contest, problem, row, judged, paper?.examples?.[problem.letter]), queued: false };
   }
 
   async ownSubmissions(claims: AttemptClaims, letter?: string) {
     const { contest, problems } = await this.#ofAttempt(claims);
     const rows = await this.#contests.attemptSubmissions(staffScope(claims.orgId), claims.attemptId, letter);
     const byLetter = new Map(problems.map((p) => [p.letter, p]));
+    const paper = await this.#paper(claims.orgId, contest, claims.attemptId, problems);
     return {
       submissions: rows
         .filter((s) => !(s.voidedBy === "system" && s.verdict === "judge_error"))
         .map((s) => {
           const problem = byLetter.get(s.letter);
-          const view = problem === undefined ? {} : toldOfRow(contest, problem, s);
+          const view = problem === undefined ? {} : toldOfRow(contest, problem, s, paper?.examples?.[s.letter]);
           return { submissionId: s.id, letter: s.letter, at: s.at, verdict: s.verdict, ...view, language: s.language, afterEnd: s.afterEnd, voided: s.voidedAt !== null };
         }),
     };
@@ -2106,6 +2161,7 @@ export function withDefaults(draft: ContestDraftInput): ContestSettings {
     appealDays: draft.appealDays ?? 7,
     mediaKeepDays: draft.mediaKeepDays ?? 90,
     identityReviewTop: draft.identityReviewTop ?? 100,
+    ...(draft.checks === undefined ? {} : { checks: draft.checks }),
   };
 }
 
@@ -2166,7 +2222,10 @@ const settingsOf = (c: ContestSettings): ContestSettings => ({
   appealDays: c.appealDays,
   mediaKeepDays: c.mediaKeepDays,
   identityReviewTop: c.identityReviewTop,
+  ...(c.checks === undefined ? {} : { checks: c.checks }),
 });
+
+const sameChecks = (a: ContestChecks | undefined, b: ContestChecks | undefined): boolean => CONTEST_CHECK_IDS.every((id) => (a?.[id] ?? false) === (b?.[id] ?? false));
 
 /** A letter's place by default: A first. */
 const letterPosition = (letter: string): number => letter.charCodeAt(0) - 65;
@@ -2198,6 +2257,9 @@ export function rulesOf(c: ContestRecord, policy: ProctoringPolicy): readonly st
     ...(policy.fullscreen?.enforce === true ? [`The contest is taken in full screen${policy.fullscreen.autoSubmitAfter !== null ? `; leaving it ${policy.fullscreen.autoSubmitAfter} times submits your contest` : ""}.`] : []),
     "What the proctoring records is looked at by people; nothing is decided about you without a person, a second person's agreement, and your chance to appeal.",
     ...(c.rated ? [] : ["This contest is unrated: it changes nobody's contest rating."]),
+    ...(c.checks?.order === true ? ["Each candidate sees the problems, and their examples, in an order of their own. Every problem has the same letter and points for everyone, and the order says nothing of which is easier."] : []),
+    ...(c.checks?.hiddenNumbers === true ? ["On some problems, candidates are judged on different hidden tests. They are of the same number, kind and size for everyone, and were made and checked before the contest."] : []),
+    ...(c.checks?.codeQuestions === true ? ["Once you finish, you are asked two short questions about your own accepted code. They change no score and no rank: a reviewer may read your answers."] : []),
   ];
   return rules;
 }
@@ -2404,27 +2466,27 @@ export function weightedPoints(points: number, tests: readonly { readonly id: st
  * (first_failure); each test's letter (all_verdicts, unrated contests only); IOI groups; the samples' own run (their
  * input, output, time and memory, nothing of a hidden test); the slowest time and the most memory in coarse buckets.
  */
-function told(contest: ContestRecord, problem: ContestProblemRecord, row: VerdictRow, judged: Awaited<ReturnType<ExamService["judgeContest"]>>) {
+function told(contest: ContestRecord, problem: ContestProblemRecord, row: VerdictRow, judged: Awaited<ReturnType<ExamService["judgeContest"]>>, order?: readonly number[]) {
   const samples = judged.tests.flatMap((t, i) => (t.hidden ? [] : [{ test: t, number: i + 1 }]));
   const byId = new Map(judged.result.compiled ? judged.result.tests.map((t) => [t.id, t] as const) : []);
   return {
-    ...toldOfRow(contest, problem, row),
-    samples: samples.flatMap(({ test, number }) => {
+    ...toldOfRow(contest, problem, row, order),
+    samples: inOwnOrder(order, samples).flatMap(({ test, number }) => {
       const r = byId.get(test.id) as TestResult | undefined;
-      return r === undefined ? [] : [{ number, status: r.status, timeMs: r.timeMs, memoryKb: r.memoryKb, input: test.input, expectedOutput: test.expected, stdout: r.stdout }];
+      return r === undefined ? [] : [{ number: ownNumber(order, number)!, status: r.status, timeMs: r.timeMs, memoryKb: r.memoryKb, input: test.input, expectedOutput: test.expected, stdout: r.stdout }];
     }),
     compileOutput: judged.result.compiled ? null : judged.result.compileOutput,
   };
 }
 
 /** The same, from a stored row (own submissions): nothing of a sample's output, which a row does not keep. */
-function toldOfRow(contest: ContestRecord, problem: ContestProblemRecord, row: Pick<VerdictRow, "verdict" | "passed" | "total" | "score" | "verdicts" | "firstFailed" | "maxTimeMs" | "maxMemoryKb"> | ContestSubmissionRecord) {
+function toldOfRow(contest: ContestRecord, problem: ContestProblemRecord, row: Pick<VerdictRow, "verdict" | "passed" | "total" | "score" | "verdicts" | "firstFailed" | "maxTimeMs" | "maxMemoryKb"> | ContestSubmissionRecord, order?: readonly number[]) {
   const showCounts = contest.feedback !== "samples_only";
   const letters = row.verdicts ?? "";
   return {
     passed: showCounts ? row.passed : null,
     total: showCounts ? row.total : null,
-    firstFailed: contest.feedback === "first_failure" ? row.firstFailed : null,
+    firstFailed: contest.feedback === "first_failure" ? ownNumber(order, row.firstFailed) : null,
     score: row.score,
     ...(problem.groups.length > 0 && letters !== "" ? { groups: groupView(problem, letters) } : {}),
     ...(contest.feedback === "all_verdicts" && !contest.rated ? { statuses: letters } : {}),

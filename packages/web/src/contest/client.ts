@@ -381,6 +381,8 @@ export interface Standing {
 
 export interface ContestAttempt {
   readonly attemptId: string;
+  /** This candidate's own code, shown faint across the page; absent: the contest has none. */
+  readonly mark?: string;
   readonly state: AttemptState;
   readonly contest: {
     readonly slug: string;
