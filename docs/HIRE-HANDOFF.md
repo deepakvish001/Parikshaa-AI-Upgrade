@@ -90,11 +90,11 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 `main` par jaata hai:
 
 1. [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222): backend. Merge ho gaya, staging par hai.
-2. [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225): teeno taraf ke screens, strict test, video room. Khuli hai. Merge tab: CI
-   hari, CodeQL ke bache alert par owner ki haan, aur `main` par koi Content import, Staging ya Deploy na chal raha ho (import wale session se jagah
-   maango, uska import kabhi mat roko).
-3. Teesri PR: `claude/hire-base` me #225 ke baad jo hai (company settings, careers pata, company ko likhna, company ka sawaal, AI interview ke marks
-   insaan ki haan se, pahunch aur mitaane ke tests). #225 ke merge ke baad kholni hai.
+2. [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225): teeno taraf ke screens, strict test, video room. 29 Dec ko merge hui, staging par hai.
+   Job pages aur apply tab tak 503 jab tak officer ke do secrets `staging` environment me na hon (tracker, "Ruka hua kaam").
+3. [#230](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/230), branch `claude/hire-base`: company settings, careers pata, company ko likhna, company ka
+   sawaal, AI interview ke marks insaan ki haan se, pahunch aur mitaane ke tests. Khuli hai; merge owner ki haan par, jab CI hari ho aur `main` par
+   koi Content import, Staging ya Deploy na chal raha ho.
 
 **Uske baad jo bacha hai wo code nahi, jaanch hai:** staging par ek poori bharti asli mail, asli AI aur asli LiveKit ke saath; asli phone; asli Safe Exam
 Browser; ~30 resume par AI ka naap; owner ka 144 sawaal padhna. Owner ke hisse [PREP-TRACKER.md](PREP-TRACKER.md) ke "Ruka hua kaam" me. Production
