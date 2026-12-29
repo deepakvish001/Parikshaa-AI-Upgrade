@@ -21,6 +21,7 @@ describe("compare", () => {
       rounds: [{ id: "r2", title: "Online test", kind: "assessment", status: "passed", score: 84, rating: null, recommendation: null }],
       overall: null,
       sections: [],
+      experienceYears: null,
       skills: [{ skill: "Node.js", level: "none", quotes: [], unverified: true }],
       integrity: { level: "review", verdict: null, signs: ["Pasted 5 times"], passed: [] },
     }),
@@ -35,6 +36,7 @@ describe("compare", () => {
     expect(within(table).queryByRole("row", { name: /^Offer/ })).toBeNull();
     expect(cells(within(table).getByRole("row", { name: /^Integrity/ }))).toEqual(["Clear", "Look at itPasted 5 times"]);
     expect(within(table).getByRole("row", { name: /^Node.js/ })).toHaveTextContent("Strong\"Built the hostel mess API in Node\"Not shownThe AI said so, but its quote is not in the resume.");
+    expect(cells(within(table).getByRole("row", { name: /^Experience/ }))).toEqual(["2 years", "Not given"]);
     expect(screen.getByText("A sign is a reason to look, never a finding.")).toBeInTheDocument();
     expect(await violations()).toEqual([]);
   });
@@ -54,12 +56,15 @@ describe("reports", () => {
 
   it("opens on the open job, and goes to another", async () => {
     const { calls } = openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT, "GET /hire/jobs/old/report": { ...REPORT, applied: 0 } });
-    expect(await screen.findByText("from applying to hired, usually")).toBeInTheDocument();
+    expect(await screen.findByText("from applying to live, usually")).toBeInTheDocument();
     const stop = screen.getByRole("region", { name: "Where people stop" });
     expect(within(stop).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Applied65", "Resume screening65100%", "Online test3554%", "Live interview1440%", "Offer321%"]);
-    expect(within(screen.getByRole("region", { name: "Where people come from" })).getAllByRole("listitem")[0]).toHaveTextContent("LinkedIn401 hired");
+    expect(within(screen.getByRole("region", { name: "Where good people come from" })).getAllByRole("listitem")[0]).toHaveTextContent("LinkedIn409 far");
     expect(within(screen.getByRole("region", { name: "Why people were stopped" })).getAllByRole("listitem")[0]).toHaveTextContent("Skills40");
     expect(screen.getByText("Declined for: pay 1.")).toBeInTheDocument();
+    expect(screen.getByText("From applying to hired, usually 9 days.")).toBeInTheDocument();
+    expect(screen.getByText("with a sign, 2 decided").parentElement).toHaveTextContent("6 cases");
+    expect(within(screen.getByRole("region", { name: /^Skills/ })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Hash maps76, you asked for 60", "Safe retries54, you asked for 65"]);
     expect(cells(screen.getByRole("row", { name: /^Resume screening/ }))).toEqual(["Resume screening", "65", "35", "5", "25", "Under a day"]);
     expect(await violations()).toEqual([]);
     await userEvent.selectOptions(screen.getByLabelText("Job"), "Designer (closed)");
@@ -78,7 +83,7 @@ describe("reports", () => {
     expect(saved).toHaveLength(1);
     click.mockRestore();
     vi.unstubAllGlobals();
-    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0 }] }).split("\r\n");
+    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0, far: 0 }] }).split("\r\n");
     expect(lines[0]).toBe('\uFEFFJob,"Engineer, ""backend"""');
     expect(lines).toContain("Online test,35,14,6,15,3");
     expect(lines).toContain("Skills,40");

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Applicant, NotYours } from "./decide-kit.tsx";
 import type { Compared } from "./hire-api.ts";
-import { BtnTo, Head, Marks, Read, Tag, useHire } from "./hire-kit.tsx";
+import { BtnTo, Head, Marks, Read, Tag, useHire, plural } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
 import { integrityTag, ROUND_STATUS, SKILL_LEVEL } from "./hire-words.ts";
 
@@ -116,6 +116,12 @@ function Side({ jobId, people }: { jobId: string; people: readonly Compared[] })
                   </td>
                 );
               })}
+            </tr>
+            <tr>
+              <th scope="row">Experience</th>
+              {people.map((p) => (
+                <td key={p.id}>{p.experienceYears === null ? <span className="hr-mut">Not given</span> : p.experienceYears === 0 ? "Fresher" : plural(p.experienceYears, "year")}</td>
+              ))}
             </tr>
           </tbody>
           {titles.length === 0 ? null : (
