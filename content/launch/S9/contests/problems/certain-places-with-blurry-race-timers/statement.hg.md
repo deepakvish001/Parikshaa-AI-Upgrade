@@ -1,4 +1,4 @@
-School ke sports day par `n` sprinters ek hi race daude, aur har ek ka time alag volunteer ne liya. Saare volunteers barabar achhe nahi hain: sprinter `i` ke liye hume bas itna pata hai ki asli time **`t - e` se `t + e` milliseconds ke beech kahin** hai, dono ends shaamil.
+`n` sprinters ek race daude. Sprinter `i` ke liye bas itna pata hai ki asli time **`t - e` se `t + e` milliseconds ke beech kahin** hai, dono ends shaamil.
 
 Sprinter ki jagah hai ek plus un sprinters ki ginti jinka asli time strictly kam hai. Jagah **pakki** hai agar saare asli times kisi bhi tarah chunne par wo same rahe.
 

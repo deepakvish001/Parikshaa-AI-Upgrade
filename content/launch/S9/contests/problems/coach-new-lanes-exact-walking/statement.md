@@ -1,6 +1,6 @@
-Coach Meena has `n` athletes standing in lanes `1, 2, ..., n`, one in each lane. For the warm-up she gives everyone a new lane. Again each lane gets exactly one athlete, and an athlete may keep the old lane.
+`n` athletes stand in lanes `1, 2, ..., n`, one in each lane. Give everyone a new lane: again each lane gets exactly one athlete, and an athlete may keep the old lane.
 
-An athlete who moves from lane `i` to lane `p[i]` walks `|p[i] - i|` lane widths. The coach wants the walking of all athletes together to be **exactly** `s`.
+An athlete who moves from lane `i` to lane `p[i]` walks `|p[i] - i|` lane widths. The walking of all athletes together must be **exactly** `s`.
 
 **Find any such choice of new lanes, or say that there is none.**
 
