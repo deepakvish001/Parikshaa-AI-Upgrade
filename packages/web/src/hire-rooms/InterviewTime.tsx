@@ -118,7 +118,7 @@ function Booked({ application, rooms, mine, at, final }: PageProps & { readonly 
           {left > 86_400_000 ? "The room opens 15 minutes before." : left > EARLY_MS ? `The room opens in ${clockWords(left - EARLY_MS)}` : left > 0 ? `Begins in ${clockWords(left)}` : "It has begun."}
         </span>
         {left <= EARLY_MS ? (
-          <ButtonLink to={hrefs.room(application.id, "interview")} look="primary" icon={final ? "shield-check" : "video"}>
+          <ButtonLink to={hrefs.room(application.id, "interview")} look="primary" icon="video">
             Open the room
           </ButtonLink>
         ) : (
