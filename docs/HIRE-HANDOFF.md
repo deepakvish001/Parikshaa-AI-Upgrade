@@ -85,6 +85,12 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 
 ## 5. Abhi chal raha (adhoora kaam)
 
+**29 Dec 2026, sabse pehle ye padho:** Hire ka baaki sab kaam **saat lanes** me ek saath chal raha hai:
+[hire/lanes/README.md](hire/lanes/README.md) (kaun kya, kaunsi branch, kaunsa session), har lane ka haal
+`hire/lanes/L1.md` se `L7.md`. Saari lanes `claude/hire-base` par judti hain; wahin se PR banti hai. Backend (H2d–H7), company, super admin aur
+candidate ke screens, strict proctoring, apna video, Safe Exam Browser, AI ke sawaal, ek login ban gaye. Baaki har lane ki "Left"/"Baaki" me aur
+tracker rows 106, 108, 113–120, 192–194 me. Neeche ka text purana hai, sandarbh ke liye.
+
 **AGLA KADAM (isi kram me, sirf ye):**
 0. ✅ **(session 2, ho gaya)** **`main` merge karo** (`git merge origin/main`, merge commit; rebase/force nahi). 12 Oct ko `main` par G0–G9 aa gaye
    (PR #47): migrations **0066–0069** aur tracker rows **100–109** le liye, G1 operator panel aur G2 Library bhi bane. Isliye
@@ -435,9 +441,11 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 | 3 | 13 Oct 2026 | account 1 (session 1 dobara, hafte ki limit reset ke baad), `session_01B56n3byNkp5ns8fAHpGtC6` | Shuru 04:21 UTC. Purane container ke HEAD (`63f9919`) se autosave hook ne session 2 ka snapshot overwrite kiya (reflog se `d58667d` mila; usme kuch adhoora nahi tha). W5 shuru: autosave fix, phir H2c | Khatam: 5 ghante ki limit 92% (owner ne bataya). Autosave fix ✅, H2c kadam 1–5 + review ✅. Agla: H2c kadam 6 (`npm run check`, `npm run openapi`, `build:clients` + `budget`, §6/§10, AB AGLA H2d), phir H2d |
 | 4 | 13 Oct 2026 | account 2 (session 2 dobara), `session_018vRviyFgDfdAVh2GzLcBn3` | Shuru 12:35 UTC: branch `b295801` par fast-forward; autosave ke dono snapshots (`--4a0a2180`, `--9ae3c313`) me koi adhoora code nahi. Limit: 7 din ki window `allowed_warning` (utilization ka number nahi milta), isliye sirf H2c kadam 6 | Khatam: H2c ✅ (check EXIT 0, API 843). H2d shuru nahi kiya (7 din ki limit chetavni par). Agla: H2d (§5 kadam 7) |
 | 5 | 18 Oct 2026 | account 2 (wahi `session_018vRviyFgDfdAVh2GzLcBn3`, naya container) | Owner ke kehne par Learn vs takeUforward ka plan (`docs/LEARN-TUF-GAP.md`, tracker row 121; build baad me). REA setup auto mode ne roka (self-modification); TUF par REA nahi chalega (copyright). Phir H2d shuru | Khatam (owner ne doosre account par jaane ko kaha): H2d checklist likhi, kadam 1 (0074) ✅. Baad me sirf docs: Learn ke aur plan (`LEARN-TUF-GAP.md` §3–§6, `LEARN-BUILD-LABS.md`, rows 121–122) aur poore platform ka roadmap + kharch (`ROADMAP-END-TO-END.md`, row 123). Hire code nahi badla. Agla: H2d kadam 2 (§5), pehle store ke hire tests |
+| 6 | 29 Dec 2026 | `session_01MiRzQ99yWQ479zZLV4F8bQ` (coordinator) + saat lane sessions ([hire/lanes/README.md](hire/lanes/README.md)) | Mock, backend H2d–H7, phir lanes ko jodna | chal raha |
 
 ## 10. Log (naya upar)
 
+- 29 Dec 2026 (session 6): owner: "sabki haa hai, complete karo end to end, multiple session aur lanes me". Saat lanes khuli (L1–L7), sab `claude/hire-base` par judi. `/hire/home`, application ke har round me `attemptId`, interview ka sawaal room khulne tak server ke paas.
 - 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4, H5 aur H7 (backend) bane. Agla: H8a.
 - 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 191), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.
 
