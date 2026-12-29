@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AiInterviewDetail, Interview } from "../api.ts";
+import type { AiInterviewDetail, CandidateReport, Interview, ProctoringView } from "../api.ts";
 import { INTEGRITY } from "./decide-fixtures.ts";
 import type { Application, Offer, PipelineRow, RoundResult } from "./hire-api.ts";
 import { application, JOB, openHiring, pipelineOf, refusal, row, summary, violations, type Routes } from "./hire-fixtures.tsx";
@@ -441,5 +441,90 @@ describe("the AI interview", () => {
     const { calls } = show(ai(), {}, { permissions: ["hire:review", "hire:decide"] });
     expect(await screen.findByText("Your account may not read interviews. Ask an owner.")).toBeInTheDocument();
     expect(calls.some((c) => c.key.startsWith("GET /ai-interviews"))).toBe(false);
+  });
+});
+
+describe("the test", () => {
+  const REPORT: CandidateReport = {
+    exam: { id: "exam-1", title: "Backend test" },
+    candidate: { ref: "ADEV", name: "Dev Sharma", email: null },
+    result: { attemptId: "att-1", candidateId: "c", state: "graded", total: 41, maxTotal: 45, percent: 91, startedAt: Date.parse("2026-12-28T05:00:00Z"), submittedAt: Date.parse("2026-12-28T06:00:00Z"), durationMs: 3_600_000, scores: {}, probes: { asked: 1, replied: 1, verdicts: { inconsistent: 1 } }, voidReason: null },
+    questions: [
+      { id: "q1", stem: "One slow query", kind: "mcq", maxScore: 10, score: 10, answer: "An index", language: null, tests: null },
+      { id: "q2", stem: "Settle the shops in turn\n\nReturn -1 when none is refused.", kind: "code", maxScore: 35, score: 31, answer: "return -1;", language: "javascript", tests: { passed: 5, total: 6 } },
+      { id: "q3", stem: "In your words", kind: "text", maxScore: 5, score: null, answer: null, language: null, tests: null },
+    ],
+    vivas: [{ questionId: "q2", prompt: "Why the last position?", reply: "It is nearest", latencyMs: 1, verdict: "inconsistent", confidence: 0.5, reasoning: "" }],
+    aiUse: [{ questionId: "q2", prompts: 2 }],
+    voidReason: null,
+    voidedBy: null,
+    standing: { percentile: 90, rank: 2, graded: 25, meanPercent: 60 },
+    ledger: { head: "", length: 1 },
+  };
+  const shot = (n: number) => ({ id: `s${n}`, kind: "snapshot" as const, takenAt: "2026-12-28T05:10:00.000Z", sha256: "" });
+  const WATCH: ProctoringView = {
+    policy: { identity: true, snapshotEverySeconds: 60, browserEvents: true },
+    identity: { selfie: { id: "p1", kind: "selfie", takenAt: "", sha256: "" }, id: null, capturedAt: null, review: { outcome: "rejected", reason: "Another face", decidedBy: "Ravi", at: 1 }, matchesLedger: true },
+    snapshots: Array.from({ length: 10 }, (_, i) => shot(i)),
+    events: [{ kind: "paste", at: "2026-12-28T05:20:00.000Z" }, { kind: "tab_hidden", at: "2026-12-28T05:21:00.000Z" }, { kind: "paste", at: "2026-12-28T05:22:00.000Z" }, { kind: "something_new", at: "2026-12-28T05:23:00.000Z" }],
+  };
+  const show = (r: Partial<RoundResult> | null, more: Routes = {}, me = {}) =>
+    openHiring("?hire=job-be&application=dev&tab=test", {
+      "GET /hire/jobs/job-be": JOB,
+      "GET /hire/applications/dev": application({ roundId: "r2", results: r === null ? [] : [result("r2", r)] }),
+      "GET /attempts/att-1/report": REPORT,
+      "GET /attempts/att-1/proctoring": WATCH,
+      "GET /attempts/att-1/playback": [{ questionId: "q2", ops: [{ t: 0, at: 0, del: 0, ins: "return -1;", paste: true }], pastes: [{ t: 0, chars: 10 }], largePastes: 0 }],
+      photoUrl: (_: string, id: string) => Promise.resolve(`blob:${id}`),
+      ...more,
+    }, me);
+
+  it("shows the marks, each answer, how code was written, and what was seen, as things to look at", async () => {
+    const { container } = show({ status: "done", score: 91, attemptId: "att-1" });
+    const user = userEvent.setup();
+    const answers = await screen.findByRole("region", { name: "Answers" });
+    expect(screen.getByText("41 of 45 marks").parentElement).toHaveTextContent("91%");
+    expect(screen.getByText("place among those marked").parentElement).toHaveTextContent("2 of 25");
+    expect(within(answers).getAllByRole("group").map((g) => g.querySelector("summary")?.textContent).filter(Boolean)).toEqual(["1. One slow query10 of 10", "2. Settle the shops in turn31 of 35", "3. In your wordsNot answered"]);
+    expect(within(answers).getByText("5 of 6 tests passed.")).toBeInTheDocument();
+    expect(within(answers).getByText("Asked the AI assistant 2 times.")).toBeInTheDocument();
+    expect(within(answers).getByRole("link", { name: "Full report" })).toHaveAttribute("href", "/console/?report=att-1");
+    expect(screen.getByRole("region", { name: "Asked about their own work" })).toHaveTextContent("only a reason to look");
+    const photos = screen.getByRole("region", { name: "Photos from the test" });
+    expect(photos).toHaveTextContent('Ravi: "Another face"A person turned them down');
+    expect(await within(photos).findByRole("img", { name: "Dev Sharma: their photo, before it began" })).toHaveAttribute("src", "blob:p1");
+    expect(within(photos).getByText("Photo ID").closest("li")).toHaveTextContent("Not taken");
+    await user.click(within(photos).getByRole("button", { name: "Show all 10" }));
+    expect(within(photos).getAllByText("While answering")).toHaveLength(10);
+    const noted = screen.getByRole("region", { name: "What the browser noted" });
+    expect(within(noted).getAllByRole("listitem").slice(0, 3).map((li) => li.textContent)).toEqual(["Pasted2", "Left the test's tab1", "Something new1"]);
+    expect(await violations(container)).toEqual([]);
+    await user.click(await screen.findByRole("button", { name: "See how answer 2 was written" }));
+    expect(await screen.findByRole("dialog", { name: "Playback" })).toHaveTextContent("return -1;");
+  });
+
+  it("offers to mark one that is not, and only to who may", async () => {
+    const waiting = { ...REPORT, result: { ...REPORT.result, state: "submitted", total: null, percent: null } };
+    const first = show({ status: "done", attemptId: "att-1" }, { "GET /attempts/att-1/report": waiting, "POST /attempts/att-1/grade": refusal(409, "invalid_state", "Follow-up questions are still open") }, { permissions: ["hire:review", "attempt:review", "attempt:grade"] });
+    await userEvent.click(await screen.findByRole("button", { name: "Mark it now" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Follow-up questions are still open");
+    first.unmount();
+    show({ status: "done", attemptId: "att-1" }, { "GET /attempts/att-1/report": waiting });
+    expect(await screen.findByText(/Ask someone who marks tests\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark it now" })).toBeNull();
+  });
+
+  it("asks for nothing until there is a test to read, or for someone who may not", async () => {
+    const first = show({ status: "invited" });
+    expect(await screen.findByText("Dev has not taken the test yet. Sent.")).toBeInTheDocument();
+    expect(first.calls.some((c) => c.key.startsWith("GET /attempts"))).toBe(false);
+    first.unmount();
+    const second = show({ status: "done", attemptId: "att-1" }, {}, { permissions: ["hire:review", "hire:decide"] });
+    expect(await screen.findByText("Your account may not read answers. Ask an owner.")).toBeInTheDocument();
+    expect(second.calls.some((c) => c.key.startsWith("GET /attempts"))).toBe(false);
+    second.unmount();
+    show({ status: "done", attemptId: "att-1" }, { "GET /attempts/att-1/proctoring": refusal(500, "internal", "The photos are away") });
+    expect(await screen.findByRole("alert")).toHaveTextContent("The photos are away");
+    expect(screen.getByRole("region", { name: "Answers" })).toBeInTheDocument();
   });
 });

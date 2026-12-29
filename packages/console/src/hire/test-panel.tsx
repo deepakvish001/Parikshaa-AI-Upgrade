@@ -1,0 +1,256 @@
+import { lazy, Suspense, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ExternalLink, Play } from "lucide-react";
+import type { CandidateReport, CodePlayback, ProctoringView } from "../api.ts";
+import type { PanelProps } from "./applicant-tabs.ts";
+import { NotYours, Nums } from "./decide-kit.tsx";
+import { Box, Btn, count, dayTime, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
+import { ROUND_STATUS } from "./hire-words.ts";
+import { TestPhoto } from "./test-photo.tsx";
+import { time } from "./when.ts";
+
+/**
+ * The applicant's test (the mock's `te` tab): the marks, each answer and its code, how the code was written, and what the
+ * camera and the browser saw. What was seen is there to be looked at: it changes no mark, and is no finding.
+ */
+
+const PlaybackDrawer = lazy(() => import("../components/Playback.tsx").then((m) => ({ default: m.PlaybackDrawer })));
+
+const EVENTS: Readonly<Record<string, string>> = {
+  tab_hidden: "Left the test's tab",
+  tab_visible: "Came back to the test",
+  fullscreen_exit: "Left full screen",
+  fullscreen_enter: "Back in full screen",
+  copy: "Copied",
+  paste: "Pasted",
+  camera_off: "The camera stopped",
+  camera_on: "The camera came back",
+  screen_share_off: "Stopped sharing the screen",
+  screen_share_on: "Shared the screen again",
+  second_screen: "A second screen was connected",
+  voice: "Talking or noise was heard",
+  no_face: "Nobody was in view",
+  many_faces: "More than one face was in view",
+  virtual_camera: "The camera is one made by software",
+  devtools: "The browser's developer tools were opened",
+  device_changed: "Went on with the test on another device",
+  third_eye_lost: "The phone camera dropped",
+  typing_burst: "Code appeared faster than anyone types",
+};
+const eventName = (kind: string): string => EVENTS[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1).replace(/_/g, " ");
+const VERDICT = { consistent: ["Fits their work", "ok"], shallow: ["Thin", "warn"], inconsistent: ["Does not fit their work", "warn"], inconclusive: ["Hard to say", "plain"] } as const satisfies Record<string, readonly [string, TagTone]>;
+const mins = (ms: number): string => (ms < 60_000 ? "Under a minute" : plural(Math.round(ms / 60_000), "minute"));
+const marks = (n: number): number => Math.round(n * 10) / 10;
+/** Of the photos taken while they answered, so many until all are asked for. */
+const SOME = 8;
+
+export default function TestTab({ a, job }: PanelProps) {
+  const { client, can } = useHire();
+  const allowed = can("attempt:review");
+  const tests = job.rounds.filter((r) => r.kind === "assessment");
+  // With more than one test, the latest they began.
+  const result = tests.map((r) => a.results.find((x) => x.roundId === r.id)).filter((r) => r !== undefined).reverse().find((r) => r.attemptId !== null);
+  const attemptId = result?.attemptId ?? null;
+  const report = useQuery({ queryKey: ["hire", "test", attemptId], queryFn: () => client.report(attemptId!), enabled: allowed && attemptId !== null });
+  const watch = useQuery({ queryKey: ["hire", "proctoring", attemptId], queryFn: () => client.proctoring(attemptId!), enabled: allowed && attemptId !== null });
+  if (tests.length === 0) return <NotYours>This job has no test.</NotYours>;
+  if (attemptId === null) {
+    const sent = a.results.find((r) => tests.some((t) => t.id === r.roundId))?.status;
+    return <NotYours>{a.name.split(" ")[0]} has not taken the test yet.{sent === undefined || sent === "pending" ? "" : ` ${ROUND_STATUS[sent]}.`}</NotYours>;
+  }
+  if (!allowed) return <NotYours>Your account may not read answers. Ask an owner.</NotYours>;
+  return (
+    <div className="hr-stack hr-stack-l">
+      <Read query={report} what="Loading the test">
+        {(r) => <Answers r={r} attemptId={attemptId} />}
+      </Read>
+      {watch.data !== undefined ? <Watched v={watch.data} attemptId={attemptId} name={a.name} /> : watch.error == null ? null : <Note tone="bad">What the camera and the browser saw could not be read. {wordsOf(watch.error)}</Note>}
+    </div>
+  );
+}
+
+function Answers({ r, attemptId }: { r: CandidateReport; attemptId: string }) {
+  const { client } = useHire();
+  const coded = r.questions.some((q) => q.kind === "code" && q.answer !== null);
+  const playback = useQuery({ queryKey: ["hire", "playback", attemptId], queryFn: () => client.playback(attemptId), enabled: coded });
+  const [playing, setPlaying] = useState<{ readonly playback: CodePlayback; readonly title: string } | null>(null);
+  const { can } = useHire();
+  const mark = useAct(() => client.request<{ total: number }>(`/attempts/${encodeURIComponent(attemptId)}/grade`, { method: "POST" }), { said: "Marked", quiet: true });
+  const going = r.result.state === "in_progress";
+  const asked = (id: string) => r.aiUse?.find((u) => u.questionId === id)?.prompts ?? 0;
+  return (
+    <>
+      {r.result.state === "void" ? (
+        <Note tone="bad">
+          <b>This result was set aside.</b> {r.voidReason}
+        </Note>
+      ) : null}
+      {/* No test marks itself: until someone asks, it has no score anywhere in Hiring. */}
+      {r.result.state !== "submitted" ? null : (
+        <Note
+          tone="warn"
+          {...(can("attempt:grade")
+            ? {
+                action: (
+                  <Btn small kind="main" busy={mark.isPending} onClick={() => mark.mutate(undefined)}>
+                    Mark it now
+                  </Btn>
+                ),
+              }
+            : {})}
+        >
+          <b>Handed in, and not marked yet.</b> {can("attempt:grade") ? "It has no score in the list or the comparison until it is." : "Ask someone who marks tests."}
+        </Note>
+      )}
+      {mark.error === null ? null : <Note tone="bad">{wordsOf(mark.error)}</Note>}
+      <Nums
+        of={[
+          [r.result.percent === null ? "Not yet" : `${Math.round(r.result.percent)}%`, r.result.total === null ? "marks" : `${marks(r.result.total)} of ${r.result.maxTotal} marks`],
+          [r.result.durationMs === null ? "Not yet" : mins(r.result.durationMs), "taken"],
+          r.standing?.rank != null && [`${count(r.standing.rank)} of ${count(r.standing.graded)}`, "place among those marked"],
+          [going ? "In progress" : r.result.submittedAt === null ? "Not yet" : dayTime(new Date(r.result.submittedAt).toISOString()), "handed in"],
+        ]}
+      />
+      <Box
+        title="Answers"
+        sub={r.exam.title}
+        right={
+          <a className="hr-btn hr-btn-s" href={`/console/?report=${encodeURIComponent(attemptId)}`} target="_blank" rel="noreferrer">
+            <ExternalLink aria-hidden="true" />
+            Full report
+          </a>
+        }
+      >
+        {r.questions.length === 0 ? <None>Nothing answered yet.</None> : null}
+        {r.questions.map((q, i) => {
+          const tape = playback.data?.find((p) => p.questionId === q.id && p.ops.length > 0);
+          const first = q.stem.split("\n").find((l) => l.trim() !== "") ?? `Question ${i + 1}`;
+          return (
+            <details key={q.id} className="hd-code">
+              <summary>
+                <span className="hr-grow">
+                  {i + 1}. {first.length > 140 ? `${first.slice(0, 140)}…` : first}
+                </span>
+                <span className="hr-mut hr-sm num">{q.answer === null ? "Not answered" : q.score === null ? "Not marked yet" : `${marks(q.score)} of ${q.maxScore}`}</span>
+              </summary>
+              {q.stem === first ? null : <p className="hr-pad hr-sub hd-said">{q.stem}</p>}
+              {q.answer === null ? null : q.kind === "code" ? (
+                <pre tabIndex={0} role="group" aria-label={`Answer to question ${i + 1}, ${q.language ?? "code"}`}>
+                  {q.answer}
+                </pre>
+              ) : (
+                <p className="hr-pad hd-said">{q.answer}</p>
+              )}
+              {q.answer === null ? null : (
+                <div className="hr-pad hr-row hr-wrap hr-mut hr-sm">
+                  {q.tests === null ? null : <span>{`${q.tests.passed} of ${plural(q.tests.total, "test")} passed.`}</span>}
+                  {asked(q.id) === 0 ? null : <span>{`Asked the AI assistant ${plural(asked(q.id), "time")}.`}</span>}
+                  {tape === undefined ? null : (
+                    <>
+                      <span>{tape.pastes.length === 0 ? "Nothing pasted." : `Pasted ${plural(tape.pastes.length, "time")}.`}</span>
+                      <Btn small icon={Play} aria-label={`See how answer ${i + 1} was written`} onClick={() => setPlaying({ playback: tape, title: first })}>
+                        See how it was written
+                      </Btn>
+                    </>
+                  )}
+                </div>
+              )}
+            </details>
+          );
+        })}
+      </Box>
+      {r.vivas.length === 0 ? null : (
+        <Box title="Asked about their own work" sub="The AI's word on each answer is only a reason to look. It changes no mark">
+          <ul className="hr-lines">
+            {r.vivas.map((v, i) => (
+              <li key={i}>
+                <div className="hr-grow">
+                  <b>{v.prompt}</b>
+                  <p>{v.reply === null || v.reply === "" ? "Not answered." : `"${v.reply}"`}</p>
+                </div>
+                {v.verdict === null ? null : <Tag tone={VERDICT[v.verdict][1]}>{VERDICT[v.verdict][0]}</Tag>}
+              </li>
+            ))}
+          </ul>
+        </Box>
+      )}
+      {playing === null ? null : (
+        <Suspense fallback={null}>
+          <PlaybackDrawer playback={playing.playback} title={playing.title} onClose={() => setPlaying(null)} />
+        </Suspense>
+      )}
+    </>
+  );
+}
+
+const ID_STATE = { verified: ["A person matched them", "ok"], rejected: ["A person turned them down", "bad"] } as const;
+
+function Watched({ v, attemptId, name }: { v: ProctoringView; attemptId: string; name: string }) {
+  const [all, setAll] = useState(false);
+  if (v.policy === null) {
+    return (
+      <Box title="Watching">
+        <None>This test was not watched: no camera, and nothing noted from the browser.</None>
+      </Box>
+    );
+  }
+  const shots = all ? v.snapshots : v.snapshots.slice(0, SOME);
+  const review = v.identity.review;
+  const tally = [...new Set(v.events.map((e) => e.kind))].map((kind) => [kind, v.events.filter((e) => e.kind === kind).length] as const).sort((x, y) => y[1] - x[1]);
+  return (
+    <>
+      {v.policy.identity || v.policy.snapshotEverySeconds !== null ? (
+        <Box title="Photos from the test" right={review === null ? undefined : <Tag tone={ID_STATE[review.outcome][1]}>{ID_STATE[review.outcome][0]}</Tag>} {...(review === null ? {} : { sub: `${review.decidedBy}${review.reason === "" ? "" : `: "${review.reason}"`}` })}>
+          <div className="hr-pad hr-stack">
+            <ul className="hd-photos">
+              {v.policy.identity ? (
+                <>
+                  <TestPhoto attemptId={attemptId} id={v.identity.id?.id ?? null} name="Photo ID" when="At the test" of={name} />
+                  <TestPhoto attemptId={attemptId} id={v.identity.selfie?.id ?? null} name="Their photo" when="Before it began" of={name} />
+                </>
+              ) : null}
+              {shots.map((s) => (
+                <TestPhoto key={s.id} attemptId={attemptId} id={s.id} name="While answering" when={time(s.takenAt)} of={name} />
+              ))}
+            </ul>
+            {v.snapshots.length <= SOME ? null : (
+              <div>
+                <Btn small onClick={() => setAll(!all)}>
+                  {all ? "Show fewer" : `Show all ${v.snapshots.length}`}
+                </Btn>
+              </div>
+            )}
+          </div>
+        </Box>
+      ) : null}
+      {v.policy.browserEvents || v.events.length > 0 ? (
+        <Box title="What the browser noted" sub="There to be looked at. None of it changes a mark, or is a finding">
+          {v.events.length === 0 ? (
+            <None>Nothing out of the ordinary.</None>
+          ) : (
+            <>
+              <ul className="hr-lines">
+                {tally.map(([kind, n]) => (
+                  <li key={kind}>
+                    <span className="hr-grow">{eventName(kind)}</span>
+                    <b className="num">{count(n)}</b>
+                  </li>
+                ))}
+              </ul>
+              <details className="hd-code hd-when">
+                <summary>When each happened</summary>
+                <ol className="hr-pad">
+                  {v.events.map((e, i) => (
+                    <li key={i}>
+                      <span className="num hr-mut">{time(e.at)}</span> {eventName(e.kind)}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </>
+          )}
+        </Box>
+      ) : null}
+    </>
+  );
+}
