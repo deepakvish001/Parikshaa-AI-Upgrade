@@ -1,7 +1,9 @@
-Jaspal city `1` se city `n` tak truck le jaata hai. Uske tank me `cap` litre aata hai, aur wo **khali tank se shuru karta hai**. `m` two-way roads hain, aur ek road par `len` litre lagta hai. Road tabhi le sakta hai jab kam se kam `len` litre ho.
+**City `1` se city `n` tak pahunchne ke liye kam se kam kitne paise chahiye?** Pahunch na sake to jawab `-1` hai.
 
-Har city me ek pump hai jiska apna price per litre hai. Ek ajeeb naye rule se pump **sirf ek kaam karta hai: tank poora bharta hai**. Yaani `f` litre bacha ho to wo `price × (cap − f)` deta hai aur `cap` litre lekar nikalta hai. Wo kuch na khareede, ye bhi chalega. Kisi bhi city me wo jitni baar chahe aa sakta hai.
+- Tank me `cap` litre aata hai aur **shuru me khali hai**.
+- `m` two-way roads hain. Road par `len` litre lagta hai, aur kam se kam `len` litre ho tabhi le sakte ho.
+- Har city me apne price per litre wala pump hai. Pump **sirf ek kaam karta hai: tank poora bharta hai**. `f` litre bacha ho to `price × (cap − f)` dete ho aur `cap` litre lekar nikalte ho.
+- Kuch na khareedna bhi chalega, aur city me jitni baar chahe aa sakte ho.
+- Aakhir me bacha fuel bekaar hai.
 
-**City `n` tak pahunchne ke liye kam se kam kitne paise chahiye?** Aakhir me bacha fuel bekaar hai. Pahunch na sake to jawab `-1` hai.
-
-Function `fullTankTrip(n, cap, price, roads)` likho (Python aur C me: `full_tank_trip`). `price[i]` city `i` ka price hai, aur har road `(u, v, len)` hai.
+`fullTankTrip(n, cap, price, roads)` likho (Python aur C me: `full_tank_trip`). `price[i]` city `i` ka price hai, aur har road `(u, v, len)` hai.
