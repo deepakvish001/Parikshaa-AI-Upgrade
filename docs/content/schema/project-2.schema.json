@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-2.schema.json",
+  "title": "Parikshaa content: project (a small real system, built or mended in a timed run)",
+  "description": "One set of checks, which see the program from outside, and the program's files in each language it can be written in. See docs/content/PROJECT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "slug",
+    "version",
+    "title",
+    "tier",
+    "text_language",
+    "difficulty",
+    "level",
+    "tags",
+    "authoring",
+    "kind",
+    "minutes",
+    "ai",
+    "summary",
+    "brief",
+    "readme",
+    "runs",
+    "allow_new",
+    "languages",
+    "groups",
+    "wrong",
+    "hints",
+    "explain",
+    "editorial"
+  ],
+  "properties": {
+    "schema": {
+      "const": "parikshaa.content/project@2"
+    },
+    "slug": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "title": {
+      "$ref": "common.schema.json#/$defs/title"
+    },
+    "tier": {
+      "$ref": "common.schema.json#/$defs/tier"
+    },
+    "text_language": {
+      "$ref": "common.schema.json#/$defs/text_language"
+    },
+    "difficulty": {
+      "$ref": "common.schema.json#/$defs/difficulty"
+    },
+    "level": {
+      "$ref": "common.schema.json#/$defs/level"
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/tags"
+    },
+    "authoring": {
+      "$ref": "common.schema.json#/$defs/authoring"
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "build",
+        "fix",
+        "design",
+        "ai"
+      ],
+      "description": "build: write the missing part. fix: find what is wrong. design: choose the schema and the API's inside too. ai: a program around a model (a made-up one, whose answers are fixed)."
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 120,
+      "multipleOf": 15
+    },
+    "ai": {
+      "enum": [
+        "allowed",
+        "hints",
+        "off"
+      ],
+      "description": "What the helper may do in a run: suggest changes, explain only, or nothing."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 120,
+      "description": "One line, for the card."
+    },
+    "brief": {
+      "$ref": "common.schema.json#/$defs/markdown",
+      "description": "The project's page, before a run: background, task, what it tests."
+    },
+    "readme": {
+      "$ref": "common.schema.json#/$defs/markdown",
+      "description": "README.md: the whole spec. {{name}} is each language's words.name."
+    },
+    "runs": {
+      "enum": [
+        "server",
+        "program"
+      ]
+    },
+    "allow_new": {
+      "type": "boolean"
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/side"
+        },
+        "python": {
+          "$ref": "#/$defs/side"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "weight",
+          "checks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "hg"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 160
+              },
+              "hg": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 160
+              }
+            }
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 60,
+            "multipleOf": 5
+          },
+          "checks": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "hidden",
+                "title",
+                "steps"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,40}$"
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "title": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "en",
+                    "hg"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 160
+                    },
+                    "hg": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 160
+                    }
+                  }
+                },
+                "cookies": {
+                  "type": "boolean"
+                },
+                "env": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "files": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 40,
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "A group's weight counts when all its checks pass; the weights make 100. Each has a shown check and a hidden one. Steps: docs/content/SERVER-PROBLEM.md."
+    },
+    "wrong": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "why",
+          "fails"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 10
+          },
+          "fails": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,40}$"
+            }
+          }
+        }
+      },
+      "description": "Mistakes learners really make; fails names every group one loses, and no other."
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "steps"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      "description": "By part: from a nudge to almost the answer. No code."
+    },
+    "explain": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "q",
+          "a"
+        ],
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 15
+          },
+          "a": {
+            "type": "string",
+            "minLength": 40
+          }
+        }
+      },
+      "description": "Asked once the run is over; a is shown when they have written their own."
+    },
+    "editorial": {
+      "$ref": "common.schema.json#/$defs/markdown"
+    },
+    "related": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "common.schema.json#/$defs/slug"
+      }
+    },
+    "seo": {
+      "$ref": "common.schema.json#/$defs/seo"
+    },
+    "translations": {
+      "$ref": "common.schema.json#/$defs/translations",
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  },
+  "$defs": {
+    "side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "entry",
+        "words",
+        "files",
+        "reference",
+        "wrong"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "node server.js, or python3 server.py"
+        },
+        "entry": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "The file that is started."
+        },
+        "packages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "express",
+              "zod",
+              "jsonwebtoken",
+              "cookie-parser",
+              "mongodb"
+            ]
+          },
+          "description": "Node alone, and best left out: an answer in Python has none."
+        },
+        "words": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 20,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,30}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": "What the shared texts call things in this language: {{main}} in the readme is words.main. The same names in every language."
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 23,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "content"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 80
+              },
+              "content": {
+                "type": "string"
+              },
+              "read_only": {
+                "type": "boolean",
+                "description": "Shown, never changed: the judge puts this copy back whatever was sent."
+              }
+            }
+          },
+          "description": "What the learner starts from. README.md is made of readme."
+        },
+        "reference": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 23,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "content"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 80
+              },
+              "content": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Laid over files: all the points."
+        },
+        "wrong": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 23,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 4,
+                  "maxLength": 80
+                },
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "description": "For each of the project's wrong answers, by id, the files laid over the reference."
+        }
+      }
+    },
+    "text": {
+      "description": "The learner-visible text of a project in another language. Files, checks and words are never translated (a check's title and messages hold both languages).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "title": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "summary": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "brief": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "readme": {
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "steps"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "explain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "q",
+              "a"
+            ],
+            "properties": {
+              "q": {
+                "$ref": "common.schema.json#/$defs/text"
+              },
+              "a": {
+                "$ref": "common.schema.json#/$defs/text"
+              }
+            }
+          }
+        },
+        "editorial": {
+          "$ref": "common.schema.json#/$defs/text"
+        }
+      }
+    }
+  }
+}

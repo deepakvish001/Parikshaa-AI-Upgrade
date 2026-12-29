@@ -1,7 +1,7 @@
 # Projects: asli chhota system banao, browser me (plan, 29 Dec 2026)
 
 **Owner ne kya maanga (29 Dec 2026):** LeetCode ke "Project" page ke 8 screenshot dekar: "kuch aisa projects build kar sakte kya? pura
-detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); product ka code nahi bana.
+detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); **P1 (judge aur content ka roop) bhi bana**; learner ko abhi kuch nahi dikhta.
 
 **Seedha jawab: haan.** Iska sabse mushkil hissa (learner ka server band sandbox me chalana aur chhupe checks se jaanchna) hamare paas
 pehle se chal raha hai. Naya kaam: project ka roop, timer wala run, score, Python, content, aur aakhir me AI agent.
@@ -100,28 +100,11 @@ Aaj `content_items.type` me `project` hai aur `project.schema.json` bhi, par wo 
 "Learn has no project page yet" kehkar rok deta hai. Naya roop **`parikshaa.content/project@2`**, jo server wale web problem
 ([SERVER-PROBLEM.md](../content/SERVER-PROBLEM.md)) ke check ki bhasha hi bolta hai.
 
-```
-content/launch/PRJ1/seat-hold/
-  item.json                 title, kind, level, minutes, topics, ai, groups, files ki list
-  brief.en.md  brief.hi-Latn.md          background, task, what it tests
-  readme.en.md readme.hi-Latn.md         poora spec: API, errors, kaunsi file badalni hai
-  node/start/…   node/reference/…   node/wrong/<naam>/…
-  python/start/… python/reference/… python/wrong/<naam>/…
-  explain.en.md  explain.hi-Latn.md      3 sawaal aur achhe jawab
-  editorial.en.md editorial.hi-Latn.md
-```
+**Jaisa bana (P1, 29 Dec): [../content/PROJECT.md](../content/PROJECT.md)**, namoona [content/projects/seat-hold](../../content/projects/seat-hold). Plan se teen farak:
 
-```json
-{ "schema": "parikshaa.content/project@2", "slug": "prj-seat-hold", "kind": "build", "level": "medium", "minutes": 45,
-  "ai": "allowed", "topics": ["concurrency", "api-design", "state"],
-  "variants": { "node":   {"start": "node server.js",   "entry": "server.js", "editable": ["seats.js"]},
-                "python": {"start": "python3 server.py", "entry": "server.py", "editable": ["seats.py"]} },
-  "groups": [
-    {"id": "basics", "weight": 30, "checks": [ … ]},
-    {"id": "expiry", "weight": 25, "checks": [ … ]},
-    {"id": "together", "weight": 30, "checks": [ {"steps": [{"do": "together", "requests": ["…"]}, {"expect": "status", "is": 201, "times": 1}]} ]},
-    {"id": "after-restart", "weight": 15, "checks": [ … ]} ] }
-```
+- Folder `content/projects/<naam>/`, kyunki project kisi course ke track me nahi baithta.
+- README ek hi hai; bhasha ka farak sirf naam ka: `{{main}}` Node me `seats.js`, Python me `seats.py`. English aur Hinglish dono, wahi language gate.
+- Galat hal batata hai ki wo **kaun-kaun se** hisse khota hai (`fails`); ek bhi kam ya zyada ho to project ruk jaata hai.
 
 **Sabse zaroori faisla: checks bahar se.** Check HTTP request, command ya file se poochta hai, learner ke function se nahi. Isliye **ek hi check set har bhasha par
 chalta hai**, nayi bhasha ka matlab sirf starter aur hal. Bhasha badalne se score ka matlab nahi badalta. Locked `server.js` / `server.py` patla sa darwaza hai jo
@@ -141,18 +124,18 @@ Naya sandbox nahi. `packages/webjudge/src/server` wahi, teen jod:
 
 | Jod | Kya | Kitna |
 |---|---|---|
-| Score | Har check ka nateeja hisse (`group`) ke saath; score API me ginta hai, judge me nahi | Chhota |
-| Python 3 | `start` abhi sirf `node …` maanta hai (`server-project.ts` `START`); `python3 <entry>` jodna. Python image me pehle se hai. Sirf standard library, `pip` nahi. Memory ki ginti Node ke hisaab se bani hai, Python ke liye alag naapni hogi | Madhyam |
-| SQLite | Naya package nahi: Node me `node:sqlite`, Python me `sqlite3`. Dono yahan chalakar dekhe. Check `{"expect": "sql", …}` naya, ya sirf request se | Chhota |
+| Score | ✅ Bana: `core/project-kit.ts` `projectScore`. Score API ginti hai, judge nahi | Chhota |
+| Python 3 | `start` abhi sirf `node …` maanta hai (`server-project.ts` `START`); `python3 <entry>` jodna. ✅ Bana. Python 3.11 image me pehle se. Sirf standard library, `pip` nahi. Memory ki wahi had (192 MB), wahi ginti: 8 hamla-tests gVisor me hare | Madhyam |
+| SQLite | Naya package nahi: Node me `node:sqlite`, Python me `sqlite3`. ✅ gVisor me dono: ek saath 10 request me ek hi row, restart ke baad bhi. Alag `sql` check **nahi** banaya: request se jaancho, taaki table ka naam learner ka apna rahe | Chhota |
 
-Naapa (is machine par, bina gVisor): Python ka server 59 ms me khada, 18 MB. gVisor me P1 me naapna hai.
-`node:sqlite` par is Node (22) me "experimental" ki chetavni aati hai; judge Node 26 par hai, wahan P1 me dekhna hai.
+**Naapa (29 Dec, gVisor, ek CPU, Seat Hold ke 13 check):** ek Submit Node me 5.0–5.4 s, Python me 5.2–6.7 s. Reference 3 me se 3 baar 100, shuru ka code 0, chhe galat hal 70, 75, 75, 85, 85, 0.
+Samay wale niyam me intezaar nahi: band `server` file ki ghadi ko checks `POST /clock` se badhate hain, isliye dheemi machine par bhi sahi jawab fail nahi hota.
 
 ### 5b. Load, seedhi baat
 
-- WEB-STUDIO.md ka naap: 9 check ka ek Submit ek CPU par kareeb 7 s; Run 2–3 s. Project ke 15–20 check to **andaaza 12–20 s**.
-- Staging par web judge ek baar me ek hi kaam karta hai, matlab **3–5 Submit prati minute**. 60 students ek saath Submit karein to
-  aakhri ka nateeja 12–20 minute baad aayega. Queue 45 s baad "judge busy" keh deti hai, isliye project ka Submit rakha jaata hai aur apne aap dobara bheja jaata hai (stage tests jaisa).
+- WEB-STUDIO.md ka naap: 9 check ka ek Submit ek CPU par kareeb 7 s; Run 2–3 s. Project ka Submit **naapa: 13 check 5–7 s** (andaaza 12–20 tha); 20 check ko 10 s maano.
+- Staging par web judge ek baar me ek hi kaam karta hai, matlab **6–10 Submit prati minute**. 60 students ek saath Submit karein to
+  aakhri ka nateeja 6–10 minute baad aayega. Queue 45 s baad "judge busy" keh deti hai, isliye project ka Submit rakha jaata hai aur apne aap dobara bheja jaata hai (stage tests jaisa).
 - Ilaaj, isi kram me: (1) check fail hone par us hisse ke baaki na chalana, (2) Run me sirf dikhne wale checks, (3) queue me number dikhana (pehle se hai),
   (4) roz ki seema, (5) launch se pehle alag 4 CPU machine (Next.js wali machine hi, tracker "Ruka hua kaam"; dono kaam ek par).
 
@@ -203,7 +186,7 @@ Stage tests aur Work with AI ne bhi yahi kiya.
 | Kahan | Naya | Badlega |
 |---|---|---|
 | `packages/core/src` | `project-kit.ts` (roop, score, ghadi ke niyam; pure) | `server-project.ts` (python3), `learn-config.ts` |
-| `packages/webjudge/src/server` | | `judge.ts`, `sandbox.ts` (Python ki memory) |
+| `packages/webjudge/src` | `project.ts` (har version chalakar faisla; `check-cli` aur test dono) | `server/judge.ts`, `server/sandbox.ts` (Python) |
 | `packages/store` | `learn-projects-store.ts`, migration | `learner-data.ts` |
 | `packages/api/src` | `learn-projects.ts`, `learn-projects-routes.ts`, P5 `project-agent.ts` | `content-rules.ts`, `content-gates.ts`, `content-publish.ts`, `learn-lanes.ts`, `practice.ts` (judge ka raasta) |
 | `packages/web/src/learn` | `projects/` (list, page, start, work, result), `api-projects.ts` | `LearnProjects.tsx`; Studio se `FileList`, `draft`, `Requests` saanjha |
@@ -288,7 +271,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 | Kadam | Kya | Done kab | Ruka kispar |
 |---|---|---|---|
 | **P0 Mock** (bana, owner ki haan baaki) | mock-v7 me 7 screen: list, page, start dialog, tour, workspace, result, Sahayak panel; ek project (Seat Hold) sach me click hota hua | Light, dark, phone; **owner ki haan** | Owner dekhe |
-| **P1 Neev** | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
+| **P1 Neev** ✅ 29 Dec | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
 | **P2 Product** | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
 | **P3 Pilot** | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
 | **P4 Content** | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |

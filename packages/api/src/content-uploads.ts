@@ -82,6 +82,7 @@ import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules
 import { saveStageTests, type StageTestsWritten } from "./content-stage-tests.js";
 import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
 import { CURRICULA } from "./content/curricula.js";
+import { isProject2 } from "./content/schema-file.js";
 import { ruleGates, shingles, TextIndex, webCheck } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
 import type { DsaItem, HandsOn, ManifestTrack, Placement, SqlItem, WebItem } from "./content/types.js";
@@ -459,6 +460,9 @@ const WORDS: readonly string[] = [
  */
 const STANDING: readonly string[] = ["tags", "authoring", "origin", "placement", "related", "difficulty", "level", "rating", "tier", "reserved", "media", "visuals"];
 
+/** A project's own words, beside `WORDS` and `STANDING`. */
+const PROJECT_WORDS: readonly string[] = ["summary", "brief", "readme", "explain", "kind", "minutes", "ai"];
+
 const PROBLEM_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem"];
 
 /**
@@ -491,6 +495,8 @@ export function gateInputs(type: ContentType, item: unknown): unknown {
   const it = isObject(item) ? item : {};
   const pick = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, it[k] ?? null]));
   if (PROBLEM_TYPES.includes(type)) return withoutWords(it);
+  // All of a project but its words: the files, the checks and what its wrong answers lose.
+  if (isProject2(it)) return Object.fromEntries(Object.entries(withoutWords(it)).filter(([k]) => !PROJECT_WORDS.includes(k)));
   if (type === "mcq") return pick(["kind", "solver", "variants", "stem", "explanation", "options", "correct", "answer", "tolerance"]);
   if (type === "system-design") return pick(["mode", "estimates"]);
   if (type === "lesson") {
