@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-food-court-hourly-scaling",
+  "version": 1,
+  "title": "Money saved by scaling with the hour",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-cost-sums",
+  "tags": {
+    "topics": [
+      "system-design",
+      "cost",
+      "scaling"
+    ],
+    "patterns": [
+      "autoscaling",
+      "capacity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "What it costs",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "How many rupees a day does a food-court ordering app save if its servers follow the load, instead of keeping the busiest band's number for all 24 hours?\n\n| Hours | Requests per second |\n|---|---|\n| 00 to 08 | 30 |\n| 08 to 12 | 250 |\n| 12 to 15 | 900 |\n| 15 to 19 | 310 |\n| 19 to 22 | 1,140 |\n| 22 to 24 | 130 |\n\nA server can do 200 requests per second but is filled only to 60%. Each band gets whole servers, never fewer than 2. A server costs ₹15 per hour.",
+  "answer": 2130,
+  "tolerance": 0,
+  "unit": "rupees a day",
+  "explanation": "One server carries 200 × 60% = 120 requests per second. Round up in each band:\n\n| Hours | Load / 120 | Servers | Server-hours |\n|---|---|---|---|\n| 8 | 0.25 | 2 (the least) | 16 |\n| 4 | 2.08 | 3 | 12 |\n| 3 | 7.5 | 8 | 24 |\n| 4 | 2.58 | 3 | 12 |\n| 3 | 9.5 | 10 | 30 |\n| 2 | 1.08 | 2 | 4 |\n\nScaled: 98 server-hours. Fixed: 10 × 24 = 240. Saved: 142 server-hours, 142 × 15 = **₹2,130** a day.\n\nRounding must happen inside each band, because half a server cannot be rented in the evening and made up for at night. The fixed fleet pays for 10 servers all day to serve 3 busy hours. That gap between peak and quiet hours is where the saving comes from; a flat load would save nothing.\n\n**If you got another number**\n\n- 1,125: filled every server to its full 200 requests per second\n- 2,250: let the night run on 1 server, though 2 is the least allowed\n- 1,470: gave the cost of the scaled day, not the money saved",
+  "time_target_sec": 270,
+  "solver": "import json\nbands = [(0, 8, 30), (8, 12, 250), (12, 15, 900), (15, 19, 310), (19, 22, 1140), (22, 24, 130)]\ndef fleet(load):\n    n = 2\n    while n * 200 * 60 < load * 100:\n        n += 1\n    return n\nhourly = [next(fleet(q) for a, b, q in bands if a <= h < b) for h in range(24)]\nsaved = sum(max(hourly) - n for n in hourly) * 15\nprint(json.dumps({\"answer\": saved}))\n",
+  "revision_card": {
+    "front": "How do you price a fleet that scales by the hour?",
+    "back": "Round servers up in each band, multiply by the band's hours, add, then compare with peak servers × 24."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghante ke hisaab se scaling ki bachat",
+      "stem": "Food court ka ek ordering app roz kitne rupees bachayega, agar servers load ke saath ghatein badhein, bajaye iske ki sabse busy band wali ginti poore 24 ghante chale?\n\n| Ghante | Requests per second |\n|---|---|\n| 00 se 08 | 30 |\n| 08 se 12 | 250 |\n| 12 se 15 | 900 |\n| 15 se 19 | 310 |\n| 19 se 22 | 1,140 |\n| 22 se 24 | 130 |\n\nEk server 200 requests per second kar sakta hai, par use sirf 60% tak bharte hain. Har band ko poore servers milte hain, 2 se kam kabhi nahi. Ek server ₹15 per hour ka hai.",
+      "unit": "rupees roz",
+      "explanation": "Ek server 200 × 60% = 120 requests per second uthata hai. Har band me upar round karo:\n\n| Ghante | Load / 120 | Servers | Server-hours |\n|---|---|---|---|\n| 8 | 0.25 | 2 (kam se kam) | 16 |\n| 4 | 2.08 | 3 | 12 |\n| 3 | 7.5 | 8 | 24 |\n| 4 | 2.58 | 3 | 12 |\n| 3 | 9.5 | 10 | 30 |\n| 2 | 1.08 | 2 | 4 |\n\nScaling ke saath: 98 server-hours. Fixed: 10 × 24 = 240. Bachat: 142 server-hours, 142 × 15 = **₹2,130** roz.\n\nRound har band ke andar hi karna hai, kyunki shaam ka aadha server raat me poora nahi kiya ja sakta. Fixed fleet 3 busy ghanton ke liye poore din 10 servers ka paisa deta hai. Peak aur khaali ghanton ka yahi antar bachat deta hai; load hamesha ek jaisa ho to kuch nahi bachega.\n\n**Agar tumhara number alag aaya**\n\n- 1,125: har server ko poore 200 requests per second tak bhar diya\n- 2,250: raat ko 1 server par chalaya, jabki kam se kam 2 chahiye\n- 1,470: scaling wale din ka kharcha bataya, bachat nahi",
+      "revision_card": {
+        "front": "Ghante ke hisaab se badalte fleet ka kharcha kaise nikalein?",
+        "back": "Har band me servers upar round karo, band ke ghanton se guna karo, jodo, phir peak servers × 24 se milao."
+      }
+    }
+  }
+}

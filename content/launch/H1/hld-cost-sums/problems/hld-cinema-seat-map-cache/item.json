@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-cinema-seat-map-cache",
+  "version": 1,
+  "title": "The hit rate that pays for a cache",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-cost-sums",
+  "tags": {
+    "topics": [
+      "system-design",
+      "cost",
+      "caching"
+    ],
+    "patterns": [
+      "cache",
+      "break-even"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "What it costs",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "From what hit rate, in percent of the **seat-map** reads, is the monthly total with a cache not more than without it?\n\nA cinema app sends its database 12,000 reads per second at the peak: 10,000 for seat maps and 2,000 for payment checks. Only seat-map reads can use the cache; a miss goes to the database as 1 read.\n\n- Database: one replica for every 1,500 reads per second, rounded up to whole replicas. Each costs ₹18,000 a month.\n- Cache: ₹50,000 a month.\n\nGive the lowest such rate.",
+  "answer": 45,
+  "tolerance": 0,
+  "unit": "percent",
+  "explanation": "**Without a cache:** 12,000 / 1,500 = 8 replicas, 8 × 18,000 = ₹144,000.\n\n**Money left for the database with a cache:** 144,000 − 50,000 = ₹94,000. That buys 94,000 / 18,000 = 5.22, so 5 whole replicas.\n\n**What 5 replicas carry:** 5 × 1,500 = 7,500 reads per second. Payment checks always take 2,000 of these. So at most 5,500 seat-map reads may miss.\n\n**Hit rate:** at least 10,000 − 5,500 = 4,500 of 10,000 must hit, which is **45%**.\n\nCheck: at 45% the total is 90,000 + 50,000 = ₹140,000. Just below 45% a sixth replica is needed, and the total jumps to ₹158,000. The database's cost falls in steps, so a cache pays only when it takes away whole replicas: here 3 of the 8.\n\n**If you got another number**\n\n- 37.5: took the 4,500 saved reads as a part of all 12,000, though only 10,000 can use the cache\n- 41.67: allowed 5.22 replicas; at this rate 6 whole ones are needed and the total is ₹158,000\n- 34.72: divided the cache's price by the database's price, 50,000 by 144,000\n- 55: gave the share of seat-map reads that may miss, not the share that must hit",
+  "time_target_sec": 300,
+  "solver": "import json\ndef total(misses, cache):\n    replicas = -(-(2000 + misses) // 1500)\n    return replicas * 18000 + cache\nbase = total(10000, 0)\nhits = next(h for h in range(10001) if total(10000 - h, 50000) <= base)\nassert all(total(10000 - h, 50000) <= base for h in range(hits, 10001))\nprint(json.dumps({\"answer\": hits / 100}))\n",
+  "revision_card": {
+    "front": "When does a cache pay for itself beside a replicated database?",
+    "back": "When its hits remove enough whole replicas to cover its own price; reads that skip the cache still count."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne hit rate par cache apna kharcha nikale",
+      "stem": "**Seat-map** reads ke kitne percent hit rate se cache ke saath mahine ka kul kharcha, bina cache wale se zyada nahi rehta?\n\nEk cinema app peak par database ko 12,000 reads per second bhejta hai: 10,000 seat maps ke aur 2,000 payment checks ke. Cache sirf seat-map reads ke kaam aata hai; har miss database par 1 read banta hai.\n\n- Database: har 1,500 reads per second par ek replica, upar round karke poore replicas. Har ek ₹18,000 mahina.\n- Cache: ₹50,000 mahina.\n\nAisa sabse kam rate batao.",
+      "unit": "percent",
+      "explanation": "**Bina cache:** 12,000 / 1,500 = 8 replicas, 8 × 18,000 = ₹144,000.\n\n**Cache ke saath database ke liye bacha paisa:** 144,000 − 50,000 = ₹94,000. Isme 94,000 / 18,000 = 5.22, yaani poore 5 replicas aate hain.\n\n**5 replicas kitna uthate hain:** 5 × 1,500 = 7,500 reads per second. Isme se 2,000 hamesha payment checks lete hain. To zyada se zyada 5,500 seat-map reads miss ho sakte hain.\n\n**Hit rate:** 10,000 − 5,500 = 4,500 reads, 10,000 me se, kam se kam hit hone chahiye, yaani **45%**.\n\nJaanch: 45% par kul 90,000 + 50,000 = ₹140,000. 45% se zara neeche chhatha replica chahiye, aur kul seedha ₹158,000 ho jaata hai. Database ka kharcha seedhiyon me girta hai, isliye cache tabhi faayda deta hai jab poore replicas hatein: yahan 8 me se 3.\n\n**Agar tumhara number alag aaya**\n\n- 37.5: 4,500 bache reads ko saare 12,000 ka hissa maana, jabki cache sirf 10,000 ke kaam ka hai\n- 41.67: 5.22 replicas maan liye; is rate par poore 6 chahiye aur kul ₹158,000 ho jaata hai\n- 34.72: cache ke daam ko database ke daam se bhaag diya, 50,000 ko 144,000 se\n- 55: seat-map reads ka wo hissa bataya jo miss ho sakta hai, wo nahi jo hit hona chahiye",
+      "revision_card": {
+        "front": "Replicas wale database ke saath cache apna kharcha kab nikalta hai?",
+        "back": "Jab uske hits itne poore replicas hata dein ki uska daam nikal aaye; jo reads cache se nahi jaate wo bhi gino."
+      }
+    }
+  }
+}

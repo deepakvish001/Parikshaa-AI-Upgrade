@@ -1,0 +1,72 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-voice-notes-upload-servers",
+  "version": 1,
+  "title": "Upload servers held back by the card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-whole-estimates",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "networking",
+      "capacity"
+    ],
+    "patterns": [
+      "estimation",
+      "bottleneck"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "A whole estimate from one brief",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-bazaar-voice-notes",
+    "title": "Voice notes for the bazaar",
+    "text": "In the BolBazaar app, shopkeepers and suppliers send each other voice notes. It has not opened yet.\n\n- **Users:** 20,000,000, all active every day; the number stays the same.\n- **Notes:** a user sends 3 a day on average. A note is 40 seconds long, recorded at 24 kbps.\n- **Plays:** each note is played 8 times on average. Every play downloads the whole file.\n- **Peak:** the busiest second has 4 times the average, for uploads and plays alike.\n- **Tiers:** 75% of users are free, 25% paid; both send alike. A free user's note is deleted 30 days after sending; a paid user's is kept.\n- **Storage:** 3 full copies of every note. The upload server receives a note once and itself sends it to all 3.\n- **Network card of a server:** 1 Gbps in and, separately, 1 Gbps out. Fill at most 60% of either.\n- **Shards:** note records sit on 10 shards, 2,000,000 users on each. A play asks the shard of the note's sender.\n\nUnits: 1 byte = 8 bits, 1 kbps = 1,000 bits/s, 1 Gbps = 1,000,000,000 bits/s, 1 PB = 1,000,000,000,000,000 bytes, 1 day = 86,400 s."
+  },
+  "stem": "Uploads get their own servers; plays run on other machines. Each upload server has the brief's network card, and its CPU can handle 500 uploads per second. Uploads spread evenly over the servers. Count the audio only. How many upload servers are needed, at least, in the busiest second? Do not round on the way; round up at the end.",
+  "answer": 14,
+  "tolerance": 0,
+  "unit": "servers",
+  "explanation": "**Uploads at peak:** 60,000,000 a day ÷ 86,400 × 4 is about 2,778 per second.\n\n**Coming in:** each note is 40 × 24,000 = 960,000 bits, so 2.67 Gbps.\n\n**Going out:** every note leaves 3 times, once to each copy: 8 Gbps.\n\n**One card:** 60% of 1 Gbps is 0.6 Gbps each way. In needs 2.67 ÷ 0.6 = 4.4 servers. Out needs 8 ÷ 0.6 = 13.3 servers.\n\n**CPU:** 2,778 ÷ 500 = 5.6 servers.\n\nThe largest need decides: 13.3, so **14** servers. In and out are not added, because the card gives each direction its own 1 Gbps. With 14 servers each CPU sees about 200 uploads a second, far below 500. A faster CPU would not save a single server; a faster card would.\n\n**If you got another number**\n\n- 6: sized by the CPU, which has room left when the card is already full\n- 5: counted only the traffic coming in and forgot the 3 copies going out\n- 18: added in and out together, though the card has 1 Gbps for each direction\n- 8: filled the card to 100%, not to 60%",
+  "time_target_sec": 240,
+  "solver": "import json\nbits_day = 20_000_000 * 3 * 40 * 24_000\ndef fits(n):\n    # whole numbers only: traffic of a day at peak rate against what n servers may carry\n    carry = n * 600_000_000 * 86_400\n    cpu = n * 500 * 86_400\n    return bits_day * 4 <= carry and bits_day * 4 * 3 <= carry and 60_000_000 * 4 <= cpu\nn = 1\nwhile not fits(n):\n    n += 1\nprint(json.dumps({\"answer\": n}))\n",
+  "revision_card": {
+    "front": "A server has a CPU limit and a card limit in each direction. How many servers?",
+    "back": "Work out the count for each limit alone; the largest count wins. Do not add in and out on a two-way card."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Network card se bandhe upload servers",
+      "stem": "Uploads ke liye alag servers hain; plays doosri machines par chalte hain. Har upload server me brief wala network card hai, aur uska CPU 500 uploads per second sambhal sakta hai. Uploads saare servers par barabar bant-te hain. Sirf audio gino. Sabse vyast second ke liye kam se kam kitne upload servers chahiye? Beech me round mat karo; aakhir me upar round karo.",
+      "passage": {
+        "id": "hld-bazaar-voice-notes",
+        "title": "Bazaar ke voice notes",
+        "text": "BolBazaar app me dukaandaar aur supplier ek doosre ko voice notes bhejte hain. App abhi khula nahi hai.\n\n- **Users:** 20,000,000, sab roz active; ginti wahi rehti hai.\n- **Notes:** ek user din me ausatan 3 bhejta hai. Ek note 40 second ka hota hai, 24 kbps par record hua.\n- **Plays:** har note ausatan 8 baar suna jaata hai. Har play poori file download karta hai.\n- **Peak:** sabse vyast second me average ka 4 guna hota hai, uploads aur plays dono me.\n- **Tiers:** 75% users free hain, 25% paid; dono barabar notes bhejte hain. Free user ka note bhejne ke 30 din baad delete hota hai. Paid user ka note rakha jaata hai.\n- **Storage:** har note ki 3 poori copies. Upload server note ko ek baar leta hai aur khud sab 3 copies ko bhejta hai.\n- **Server ka network card:** 1 Gbps andar aur, alag se, 1 Gbps bahar. Dono me se kisi ko 60% se zyada nahi bharna.\n- **Shards:** notes ke records 10 shards par hain, har ek par 2,000,000 users. Play us shard se poochta hai jahan note bhejne wala hai.\n\nUnits: 1 byte = 8 bits, 1 kbps = 1,000 bits/s, 1 Gbps = 1,000,000,000 bits/s, 1 PB = 1,000,000,000,000,000 bytes, 1 din = 86,400 s."
+      },
+      "unit": "servers",
+      "explanation": "**Peak ke uploads:** din ke 60,000,000 ÷ 86,400 × 4 lagbhag 2,778 per second.\n\n**Andar aane wala:** har note 40 × 24,000 = 960,000 bits ka hai, yaani 2.67 Gbps.\n\n**Bahar jaane wala:** har note 3 baar nikalta hai, har copy ke liye ek baar: 8 Gbps.\n\n**Ek card:** 1 Gbps ka 60% matlab har direction me 0.6 Gbps. Andar ke liye 2.67 ÷ 0.6 = 4.4 servers. Bahar ke liye 8 ÷ 0.6 = 13.3 servers.\n\n**CPU:** 2,778 ÷ 500 = 5.6 servers.\n\nSabse badi zaroorat faisla karti hai: 13.3, yaani **14** servers. Andar aur bahar ko jodte nahi, kyunki card har direction ko apna 1 Gbps deta hai. 14 servers par har CPU ko lagbhag 200 uploads per second milte hain, 500 se bahut kam. Tez CPU se ek bhi server nahi bachega; tez card se bachega.\n\n**Agar tumhara number alag aaya**\n\n- 6: CPU se hisaab lagaya, jabki card pehle bharta hai aur CPU me jagah bachi rehti hai\n- 5: sirf andar aane wala traffic gina, bahar jaane wali 3 copies bhool gaya\n- 18: andar aur bahar jod diye, jabki card me har direction ka apna 1 Gbps hai\n- 8: card ko 60% ki jagah 100% bhar diya",
+      "revision_card": {
+        "front": "Server me CPU ki seema hai aur card ki har direction me seema. Kitne servers?",
+        "back": "Har seema ka number alag nikalo; sabse bada number chalega. Two-way card me andar aur bahar mat jodo."
+      }
+    }
+  }
+}
