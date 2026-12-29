@@ -5,7 +5,7 @@
   "title": "An edited recipe on eight servers",
   "tier": "public",
   "text_language": "en",
-  "difficulty": "hard",
+  "difficulty": "medium",
   "section": "sd-hld",
   "topic": "hld-cache-patterns",
   "tags": {
@@ -63,7 +63,7 @@
       "mistake": "all servers agree, but all of them can show the old text for up to an hour instead of 5 seconds"
     }
   ],
-  "time_target_sec": 180,
+  "time_target_sec": 150,
   "solver": "import json\nopens, servers, favourites = 2000 * 9 / 10, 8, 5000\nFOREVER = 10 ** 9\n\ndef setup(copies, expiry, deleted):\n    rate = opens / copies / favourites\n    hit = 1.0 if expiry == FOREVER else rate * expiry / (1 + rate * expiry)\n    oldest = 0 if deleted == copies else expiry\n    return oldest <= 5 and hit > 0.5\n\nsetups = {\n    \"One shared cache; saving an edit deletes the recipe's entry there\": (1, FOREVER, 1),\n    \"A cache in each server; the server that saves an edit deletes the entry in its memory\": (servers, FOREVER, 1),\n    \"A cache in each server; every entry expires 5 seconds after it is stored\": (servers, 5, 0),\n    \"One shared cache; every entry expires one hour after it is stored\": (1, 3600, 0),\n}\ngood = [name for name, s in setups.items() if setup(*s)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
   "revision_card": {
     "front": "Why is an edit easier with one shared cache than with a cache in each server?",

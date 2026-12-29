@@ -5,7 +5,7 @@
   "title": "One-time visitors push out the favourites",
   "tier": "public",
   "text_language": "en",
-  "difficulty": "medium",
+  "difficulty": "easy",
   "section": "sd-hld",
   "topic": "hld-cache-patterns",
   "tags": {
@@ -62,7 +62,7 @@
       "mistake": "a favourite is as likely to be picked as any other, and 30,000 picks among 10,000 entries reach most of them"
     }
   ],
-  "time_target_sec": 120,
+  "time_target_sec": 90,
   "solver": "import json\nimport random\nfrom collections import deque\nsize, fav, once = 1000, 500, 3000\nrng = random.Random(7)\n\ndef kept(rule):\n    ids = list(range(size))\n    if rule == \"lfu\":\n        opens = {i: 30 if i < fav else 1 for i in ids}\n        for n in range(once):\n            del opens[min(opens, key=opens.get)]\n            opens[size + n] = 1\n        return sum(i < fav for i in opens)\n    if rule == \"random\":\n        for n in range(once):\n            ids[rng.randrange(size)] = size + n\n        return sum(i < fav for i in ids)\n    q = deque(ids)\n    for n in range(once):\n        q.popleft()\n        q.append(size + n)\n    return sum(i < fav for i in q)\n\nrules = {\n    \"Drop the recipe that was opened longest ago\": \"lru\",\n    \"Drop the recipe that was stored longest ago\": \"fifo\",\n    \"Drop the recipe that was opened the fewest times\": \"lfu\",\n    \"Drop any recipe, picked at random each time\": \"random\",\n}\ngood = [name for name, r in rules.items() if kept(r) == fav]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
   "revision_card": {
     "front": "Many entries are asked for only once. Which eviction rule protects the popular ones?",

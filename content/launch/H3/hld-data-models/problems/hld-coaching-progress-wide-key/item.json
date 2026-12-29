@@ -5,7 +5,7 @@
   "title": "One key for two progress screens",
   "tier": "public",
   "text_language": "en",
-  "difficulty": "hard",
+  "difficulty": "medium",
   "section": "sd-hld",
   "topic": "hld-data-models",
   "tags": {
@@ -63,7 +63,7 @@
       "mistake": "query 2 works, but inside a course the rows follow `lesson_id`, so the last 10 finished are not neighbours"
     }
   ],
-  "time_target_sec": 200,
+  "time_target_sec": 150,
   "solver": "import json\n# rows of one learner: (course, lesson, done_at); 3 courses of 15 lessons, finished in a mixed order\nrows = [(c, l, (7 * (15 * c + l)) % 45) for c in range(3) for l in range(15)]\nkeys = {\n    \"Partition `learner_id`; sort `course_id`, `done_at` newest first, `lesson_id`\": (lambda r: 0, lambda r: (r[0], -r[2], r[1])),\n    \"Partition `learner_id`, `course_id`; sort `done_at` newest first, `lesson_id`\": (lambda r: r[0], lambda r: (-r[2], r[1])),\n    \"Partition `learner_id`; sort `done_at` newest first, `course_id`, `lesson_id`\": (lambda r: 0, lambda r: (-r[2], r[0], r[1])),\n    \"Partition `learner_id`; sort `course_id`, `lesson_id`, `done_at` newest first\": (lambda r: 0, lambda r: (r[0], r[1], -r[2])),\n}\ndef serves(part, sort):\n    parts = {}\n    for r in rows:\n        parts.setdefault(part(r), []).append(r)\n    for p in parts.values():\n        p.sort(key=sort)\n    for c in range(3):\n        want = sorted((r for r in rows if r[0] == c), key=lambda r: -r[2])[:10]\n        if not any(p[i:i + 10] == want for p in parts.values() for i in range(len(p))):\n            return False\n    if len(parts) != 1:\n        return False\n    order = [r[0] for r in parts[0]]\n    return sum(a != b for a, b in zip(order, order[1:])) == 2\ngood = [name for name, (p, s) in keys.items() if serves(p, s)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
   "revision_card": {
     "front": "How do you build a wide-column key from queries?",
