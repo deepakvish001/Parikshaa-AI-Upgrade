@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-words-in-quote-marks",
+  "version": 1,
+  "title": "Words in quote marks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "quote-verification",
+      "token-offsets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the common practice of checking a model's quotation word by word against its source.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `source`, `quote` and `least`. Inside a text, `\\n` is a line break and `\\u0020` is a space.",
+  "output_format": "For every case one line of JSON: `place`, what you returned, and `shown`, the piece of the source that it marks. Both are `null` when you returned `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of source ≤ 20000`\n- `0 ≤ length of quote ≤ 1000`\n- `1 ≤ least ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty quote, or one of dots alone, has 0 words, so the answer is `None`.",
+    "ties": "When a part stands in the source several times, the first allowed place counts, even if a later one were closer to the next part.",
+    "case": "Capital and small letters are equal."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-a-word-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Compares the letters in a row, so \"Rs 50\" is found inside \"Rs 500\" and the wrong fine gets a yellow mark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parts-in-any-order.py"
+      },
+      "expect": "WA",
+      "why": "Looks for every part from the beginning of the source, so a sentence put together in another order passes as a quote."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-places-in-a-cleaned-copy.py"
+      },
+      "expect": "WA",
+      "why": "Counts the places in a copy with single spaces, so after a line break with more spaces the yellow mark sits on the wrong letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-length-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the least number of words, so \"the student\" counts as a quotation and proves whatever the answer claims."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"source\": \"Late students pay a fine of Rs 500 at the counter.\", \"quote\": \"a fine of Rs 500\", \"least\": 3}\n",
+          "expected": "{\"place\": [18, 34], \"shown\": \"a fine of Rs 500\"}\n",
+          "explanation": "The five words stand in the source one after the other. The first begins at place 18, and the last ends before place 34."
+        },
+        {
+          "input": "3\n{\"source\": \"Late students pay a fine of Rs 500 at the counter.\", \"quote\": \"A fine of Rs 50.\", \"least\": 3}\n{\"source\": \"Guests (day only)\\nleave by 7 pm. Guests sign the book.\", \"quote\": \"“guests ... leave by 7 PM … the book”\", \"least\": 3}\n{\"source\": \"Guests sign the book. Guests leave by 7 pm.\", \"quote\": \"leave by 7 pm ... sign the book\", \"least\": 3}\n",
+          "expected": "{\"place\": null, \"shown\": null}\n{\"place\": [0, 53], \"shown\": \"Guests (day only)\\nleave by 7 pm. Guests sign the book\"}\n{\"place\": null, \"shown\": null}\n",
+          "explanation": "Case 1: `50` and `500` are different words. Case 2: three parts, found in their order; the full stop at the end stays outside. Case 3: both parts are in the source, but the second one only before the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"source\": \"Gates close at 9 pm.\", \"quote\": \"\", \"least\": 1}\n{\"source\": \"Gates close at 9 pm.\", \"quote\": \" ... … .\", \"least\": 1}\n",
+          "note": "nothing to quote"
+        },
+        {
+          "input": "1\n{\"source\": \"Gates.\", \"quote\": \"gates\", \"least\": 1}\n",
+          "note": "one word, one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"source\": \"Gates close at 9 pm.\", \"quote\": \"gates ... 9 pm\", \"least\": 3}\n{\"source\": \"Gates close at 9 pm.\", \"quote\": \"gates ... 9 pm\", \"least\": 4}\n",
+          "note": "exactly the least number of words, over two parts, and one less"
+        },
+        {
+          "input": "2\n{\"source\": \"(Gates close at 9 pm.)\", \"quote\": \"Gates close at 9 pm\", \"least\": 1}\n{\"source\": \"(Gates close at 9 pm.)\", \"quote\": \"Gates close at 9 pm sharp\", \"least\": 1}\n",
+          "note": "the quote is the whole source, and one word longer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"source\": \"\", \"quote\": \"gates close\", \"least\": 1}\n",
+          "note": "nothing in the source"
+        },
+        {
+          "input": "2\n{\"source\": \"No heater. No oven.\", \"quote\": \"no ... no\", \"least\": 1}\n{\"source\": \"No heater.\", \"quote\": \"no ... no\", \"least\": 1}\n",
+          "note": "the same part twice needs two places"
+        },
+        {
+          "input": "1\n{\"source\": \"the hall the hall ticket\", \"quote\": \"the hall ticket\", \"least\": 2}\n",
+          "note": "a false start before the real place"
+        },
+        {
+          "input": "1\n{\"source\": \"The \\u0020 fee\\n\\n is \\u0020“Rs 750”, \\u0020 paid \\n once.\", \"quote\": \"fee is 'Rs 750' paid\", \"least\": 4}\n",
+          "note": "line breaks and several spaces in the source; quote marks inside"
+        },
+        {
+          "input": "2\n{\"source\": \"Re-evaluation is free.\", \"quote\": \"evaluation is free\", \"least\": 1}\n{\"source\": \"Fee: Rs.500, not Rs 50.\", \"quote\": \"rs.500 not\", \"least\": 1}\n",
+          "note": "a hyphen inside a word belongs to it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          100,
+          1,
+          "plain"
+        ],
+        [
+          2,
+          100,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          100,
+          3,
+          "half"
+        ],
+        [
+          4,
+          100,
+          3,
+          "dots"
+        ],
+        [
+          5,
+          150,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          150,
+          5,
+          "dots"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          180,
+          "big"
+        ],
+        [
+          12,
+          30,
+          180,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "half"
+        ],
+        [
+          22,
+          200,
+          8,
+          "dots"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Is `Rs 50` in `Rs 500`? Python's `in` says yes. What must you compare instead of letters?",
+    "Turn the source into a list of words and remember for each one where it begins and ends in the real text.",
+    "`re.finditer(r\"\\S+\", text)` gives each piece with its place. For the parts keep one index into the list of words that only goes forward."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · q) per case",
+      "space": "O(s)",
+      "summary": "Write all words of the source into one text with a bar between them, search each part there, and count the bars to come back to the words."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · q) per case, close to O(s) in real texts",
+      "space": "O(s)",
+      "summary": "Keep the source as a list of words with their places. For each part slide along that list until its words are equal, and go on behind it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check that a model's quotation really stands in the source?",
+    "back": "Compare whole words in a row, without case and the punctuation at their ends. Parts around dots must come in the same order. Keep each word's place in the real text."
+  },
+  "related": [
+    "fde-link-opens-the-cover",
+    "fde-sentence-with-no-rule",
+    "fde-booking-hidden-in-the-reply"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Quote marks ke andar ke shabd",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `source`, `quote` aur `least`. Text ke andar `\\n` line break hai aur `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `place`, jo tumne return kiya, aur `shown`, source ka wo tukda jise wo dikhata hai. `None` return karne par dono `null` hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of source ≤ 20000`\n- `0 ≤ length of quote ≤ 1000`\n- `1 ≤ least ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Khaali quote, ya sirf dots wala quote, 0 words ka hai, isliye jawab `None` hai.",
+        "ties": "Koi part source mein kai baar ho to pehli allowed jagah ginti hai, chahe baad wali agle part ke zyada paas ho.",
+        "case": "Chhote aur bade akshar barabar hain."
+      },
+      "hints": [
+        "Kya `Rs 50`, `Rs 500` ke andar hai? Python ka `in` haan kehta hai. Akshar ki jagah kya milana chahiye?",
+        "Source ko words ki list banao aur har word ke liye yaad rakho ki asli text mein wo kahan shuru aur kahan khatam hota hai.",
+        "`re.finditer(r\"\\S+\", text)` har tukda uski jagah ke saath deta hai. Parts ke liye words ki list mein ek index rakho jo sirf aage badhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Source ke saare words ek text mein likho, beech mein ek bar ke saath, har part wahan dhoondho, aur words tak wapas aane ke liye bars gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Source ko words ki list ki tarah rakho, har ek apni jagah ke saath. Har part ke liye list par aage khisko jab tak words barabar na hon, phir uske aage se chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanchon words source mein ek ke baad ek hain. Pehla jagah 18 se shuru hota hai, aur aakhri jagah 34 se pehle khatam."
+            },
+            {
+              "explanation": "Case 1: `50` aur `500` alag words hain. Case 2: teen parts, apne kram mein mile; ant ka full stop bahar rehta hai. Case 3: dono parts source mein hain, par doosra sirf pehle wale se pehle."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise jaanchoge ki model ka quote sach mein source mein hai?",
+        "back": "Ek ke baad ek poore words milao, case aur siron ke punctuation ke bina. Dots ke aas paas ke parts usi kram mein hone chahiye. Har word ki asli text wali jagah rakho."
+      }
+    }
+  }
+}

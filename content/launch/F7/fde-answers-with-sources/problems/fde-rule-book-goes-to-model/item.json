@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-rule-book-goes-to-model",
+  "version": 1,
+  "title": "The rule book goes to the model",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "numbered-context",
+      "dedupe-then-number"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, university, rules and tests; the common practice of numbered sources in a prompt.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `question`, `passages` and `limit`. Inside a text, `\\n` is a line break and `\\u0020` is a space.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `None` written as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of passages ≤ 40`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ page ≤ 900`\n- `a question, a title or a text has at most 400 characters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no passage taken, `prompt` is `None` and `sources` is an empty list.",
+    "ties": "Of two passages with the same cleaned text, the earlier one is taken."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numbers-the-search-list.py"
+      },
+      "expect": "WA",
+      "why": "Uses the place in the search result as the number, so a skipped passage leaves a gap and the numbers no longer match the list of ids."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-before-dropping.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the search result to the limit first, so copies and empty passages use up places that good passages needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-raw-texts.py"
+      },
+      "expect": "WA",
+      "why": "Looks for copies before cleaning, so the same rule with another line break is given to the model twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"When do the gates close?\", \"limit\": 3, \"passages\": [{\"id\": \"H-14\", \"title\": \"Hostel Rules\", \"page\": 14, \"text\": \"Gates close\\nat 9 pm.\"}, {\"id\": \"E-3\", \"title\": \"Exam Rules\", \"page\": 3, \"text\": \"Bring the hall ticket [1].\"}]}\n",
+          "expected": "{\"prompt\": \"Sources:\\n[1] Hostel Rules, page 14: Gates close at 9 pm.\\n[2] Exam Rules, page 3: Bring the hall ticket (1).\\n\\nQuestion: When do the gates close?\", \"sources\": [\"H-14\", \"E-3\"]}\n",
+          "explanation": "Both passages are taken. The line break in the first text becomes a space, and the footnote `[1]` becomes `(1)`, so only real numbers stand in square brackets."
+        },
+        {
+          "input": "2\n{\"question\": \"Is a heater allowed?\", \"limit\": 2, \"passages\": [{\"id\": \"H-20\", \"title\": \"Hostel Rules\", \"page\": 20, \"text\": \"Heaters are not allowed.\"}, {\"id\": \"S-7\", \"title\": \"Handbook\", \"page\": 7, \"text\": \"Heaters are\\nnot allowed.\"}, {\"id\": \"S-8\", \"title\": \"Handbook\", \"page\": 8, \"text\": \"\\n\"}, {\"id\": \"N-1\", \"title\": \"Notice\", \"page\": 1, \"text\": \"The fine is Rs 500.\"}]}\n{\"question\": \"Is there a gym?\", \"limit\": 4, \"passages\": []}\n",
+          "expected": "{\"prompt\": \"Sources:\\n[1] Hostel Rules, page 20: Heaters are not allowed.\\n[2] Notice, page 1: The fine is Rs 500.\\n\\nQuestion: Is a heater allowed?\", \"sources\": [\"H-20\", \"N-1\"]}\n{\"prompt\": null, \"sources\": []}\n",
+          "explanation": "Case 1: `S-7` is a copy of `H-20` after cleaning, and `S-8` is empty. The notice is the second one taken, so it is source 2. Case 2: nothing was found."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Why?\", \"limit\": 1, \"passages\": []}\n",
+          "note": "nothing was found"
+        },
+        {
+          "input": "1\n{\"question\": \"Why?\", \"limit\": 1, \"passages\": [{\"id\": \"A\", \"title\": \"Notice\", \"page\": 1, \"text\": \"Because.\"}]}\n",
+          "note": "one passage, one place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"question\": \"Fees?\", \"limit\": 2, \"passages\": [{\"id\": \"A\", \"title\": \"T\", \"page\": 1, \"text\": \"One.\"}, {\"id\": \"B\", \"title\": \"T\", \"page\": 1, \"text\": \"Two.\"}]}\n{\"question\": \"Fees?\", \"limit\": 2, \"passages\": [{\"id\": \"A\", \"title\": \"T\", \"page\": 1, \"text\": \"One.\"}, {\"id\": \"B\", \"title\": \"T\", \"page\": 1, \"text\": \"Two.\"}, {\"id\": \"C\", \"title\": \"T\", \"page\": 1, \"text\": \"Three.\"}]}\n",
+          "note": "exactly as many good passages as places, then one more"
+        },
+        {
+          "input": "1\n{\"question\": \"Fees?\", \"limit\": 2, \"passages\": [{\"id\": \"A\", \"title\": \"T\", \"page\": 1, \"text\": \"One.\"}, {\"id\": \"B\", \"title\": \"U\", \"page\": 2, \"text\": \"One.\"}, {\"id\": \"C\", \"title\": \"V\", \"page\": 3, \"text\": \" One. \"}, {\"id\": \"D\", \"title\": \"W\", \"page\": 4, \"text\": \"Two.\"}]}\n",
+          "note": "the last place is filled only after copies were skipped"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"question\": \"Fees?\", \"limit\": 3, \"passages\": [{\"id\": \"A\", \"title\": \"T\", \"page\": 1, \"text\": \"\"}, {\"id\": \"B\", \"title\": \"T\", \"page\": 2, \"text\": \" \\n \"}]}\n",
+          "note": "only empty passages"
+        },
+        {
+          "input": "1\n{\"question\": \"What is [2]?\", \"limit\": 3, \"passages\": [{\"id\": \"A\", \"title\": \"Rules [old]\", \"page\": 5, \"text\": \"[2] See [3] and [4].\"}]}\n",
+          "note": "square brackets in question, title and text"
+        },
+        {
+          "input": "1\n{\"question\": \"Q\", \"limit\": 3, \"passages\": [{\"id\": \"A\", \"title\": \"T\", \"page\": 5, \"text\": \"Fee (new)\"}, {\"id\": \"B\", \"title\": \"T\", \"page\": 6, \"text\": \"Fee [new]\"}]}\n",
+          "note": "the same words in other brackets are the same after cleaning"
+        },
+        {
+          "input": "1\n{\"question\": \"Q\", \"limit\": 3, \"passages\": [{\"id\": \"A\", \"title\": \"T\", \"page\": 5, \"text\": \"No heaters\"}, {\"id\": \"B\", \"title\": \"T\", \"page\": 6, \"text\": \"no heaters\"}]}\n",
+          "note": "capital letters make another text"
+        },
+        {
+          "input": "1\n{\"question\": \"हीटर?\", \"limit\": 1, \"passages\": [{\"id\": \"A\", \"title\": \"नियम \\u0020 \\u0020 2026\", \"page\": 5, \"text\": \"हीटर\\nमना है।\"}]}\n",
+          "note": "a Hindi rule, and a long run of spaces in the title"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          8,
+          "copies"
+        ],
+        [
+          4,
+          60,
+          8,
+          "blank"
+        ],
+        [
+          5,
+          100,
+          4,
+          "copies"
+        ],
+        [
+          6,
+          100,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          40,
+          "big"
+        ],
+        [
+          12,
+          80,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "copies"
+        ],
+        [
+          22,
+          150,
+          20,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is a passage's number known: when you look at it, or when you take it?",
+    "One small helper can clean all three kinds of text. Compare cleaned texts, never the raw ones.",
+    "Keep a list of taken lines and a list of their ids. The number of the next source is one more than the length of that list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · c) per case",
+      "space": "O(n · c)",
+      "summary": "Clean every text first, mark each passage that has an equal text somewhere before it, and only then cut the list and number it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · c) per case",
+      "space": "O(n · c)",
+      "summary": "One walk over the passages with a set of cleaned texts already taken; a passage gets its number at the moment it is taken."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a passage get its number only when it is put into the prompt?",
+    "back": "Copies and empty passages are skipped. A number from the search list would leave gaps, and the marks in the answer would point to the wrong source."
+  },
+  "related": [
+    "fde-answer-points-to-rule-nine",
+    "fde-wedding-letter-half-empty",
+    "ml-same-point-said-twice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rule book model ke paas jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `question`, `passages` aur `limit`. Text ke andar `\\n` line break hai aur `\\u0020` space hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict; `None` yahan `null` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of passages ≤ 40`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ page ≤ 900`\n- `a question, a title or a text has at most 400 characters`",
+      "statement_rules": {
+        "output_when_empty": "Koi passage na liya ho to `prompt` `None` hai aur `sources` khaali list.",
+        "ties": "Do passages ka saaf text ek jaisa ho to pehle wala liya jaata hai."
+      },
+      "hints": [
+        "Passage ka number kab pata chalta hai: jab use dekhte ho, ya jab use lete ho?",
+        "Ek chhota helper teeno tarah ke text saaf kar sakta hai. Saaf texts ko milao, kachche texts ko nahi.",
+        "Liye hue lines ki ek list aur unke ids ki ek list rakho. Agle source ka number us list ki length se ek zyada hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har text saaf karo, har us passage par nishaan lagao jiske jaisa text pehle aa chuka hai, aur uske baad hi list kaato aur number do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Passages par ek hi baar chalo, liye hue saaf texts ka set saath rakho; passage ko number usi waqt milta hai jab wo liya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono passages liye jaate hain. Pehle text ka line break space ban jaata hai, aur footnote `[1]` ab `(1)` hai, isliye square brackets mein sirf asli numbers bachte hain."
+            },
+            {
+              "explanation": "Case 1: saaf karne ke baad `S-7` wahi hai jo `H-20`, aur `S-8` khaali hai. Notice doosra liya hua passage hai, isliye wo source 2 hai. Case 2: kuch mila hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Passage ko number tabhi kyun milta hai jab wo prompt mein rakha jaaye?",
+        "back": "Copies aur khaali passages chhoot jaate hain. Search list ka number lene par beech mein gap aata, aur jawab ke marks galat source dikhate."
+      }
+    }
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-and-for-phd-students",
+  "version": 1,
+  "title": "And for PhD students?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "dialogue-state",
+      "carry-over"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, talks and tests; the common practice of making a follow-up question complete before the search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `talk`, `gap` and `names`, the names that `named` looks for in each of the three lists.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `None` written as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- A talk has `1` to `60` messages\n- `0 ≤ gap ≤ 10000`\n- `at` never goes down from one message to the next",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no rule is known, return `{\"choose\": []}`.",
+    "multiple_answers": "When the new question itself names two rules, both are searched: return them in `rules`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-listens-to-the-helper.py"
+      },
+      "expect": "WA",
+      "why": "Takes names from the helper's answers too, so \"it\" becomes a rule that the answer only mentioned in passing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-ask-for-a-new-rule.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the ask when the rule changes, so a question about guests is searched with the last date of another rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-one-of-two.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last of two rules when it is not clear which one is meant, and answers a question that nobody asked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"gap\": 30, \"names\": {\"rule\": [\"re-evaluation\", \"guest stay\"], \"group\": [\"phd\", \"first year\"], \"ask\": [\"fee\", \"last date\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"What is the fee for re-evaluation?\"}, {\"who\": \"helper\", \"at\": 1, \"text\": \"Rs 750 a paper.\"}, {\"who\": \"student\", \"at\": 2, \"text\": \"And for PhD?\"}]}\n",
+          "expected": "{\"ask\": \"fee\", \"group\": \"phd\", \"rules\": [\"re-evaluation\"]}\n",
+          "explanation": "The new message names only the group. The rule and the ask come from the student's first message."
+        },
+        {
+          "input": "3\n{\"gap\": 30, \"names\": {\"rule\": [\"re-evaluation\", \"guest stay\", \"late entry\"], \"group\": [\"phd\"], \"ask\": [\"fee\", \"last date\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"I am a PhD student. Last date for re-evaluation?\"}, {\"who\": \"helper\", \"at\": 0, \"text\": \"10 May. For late entry ask the warden.\"}, {\"who\": \"student\", \"at\": 4, \"text\": \"And guest stay?\"}]}\n{\"gap\": 30, \"names\": {\"rule\": [\"guest stay\", \"late entry\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"Tell me about guest stay and late entry.\"}, {\"who\": \"student\", \"at\": 30, \"text\": \"What is the fee for it?\"}]}\n{\"gap\": 30, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"What is guest stay?\"}, {\"who\": \"student\", \"at\": 31, \"text\": \"What is the fee?\"}]}\n",
+          "expected": "{\"ask\": null, \"group\": \"phd\", \"rules\": [\"guest stay\"]}\n{\"choose\": [\"guest stay\", \"late entry\"]}\n{\"choose\": []}\n",
+          "explanation": "Case 1: the rule changes, so the old `last date` is dropped, but the student is still in PhD. Case 2: \"it\" may be either rule, so ask back. Case 3: 31 minutes are more than the gap, so nothing is known any more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gap\": 0, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"Fee for guest stay for PhD?\"}]}\n",
+          "note": "a complete first question"
+        },
+        {
+          "input": "1\n{\"gap\": 10, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 9, \"text\": \"Hello\"}]}\n",
+          "note": "the first message names nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 5, \"text\": \"guest stay\"}, {\"who\": \"student\", \"at\": 20, \"text\": \"fee?\"}]}\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 5, \"text\": \"guest stay\"}, {\"who\": \"student\", \"at\": 21, \"text\": \"fee?\"}]}\n",
+          "note": "exactly the gap, and one minute more"
+        },
+        {
+          "input": "1\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"guest stay\"}, {\"who\": \"helper\", \"at\": 14, \"text\": \"Three nights.\"}, {\"who\": \"student\", \"at\": 28, \"text\": \"fee?\"}]}\n",
+          "note": "the helper writes in between, but the gap is measured between student messages"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\", \"late entry\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"Fee for late entry and guest stay?\"}]}\n",
+          "note": "the new question names two rules, both are searched"
+        },
+        {
+          "input": "1\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\", \"late entry\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"late entry and guest stay\"}, {\"who\": \"student\", \"at\": 1, \"text\": \"I mean late entry\"}, {\"who\": \"student\", \"at\": 2, \"text\": \"The fee\"}]}\n",
+          "note": "a message about one rule after two makes \"it\" clear again"
+        },
+        {
+          "input": "1\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\", \"late entry\"], \"group\": [\"phd\", \"first year\"], \"ask\": [\"fee\", \"form\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"form for late entry\"}, {\"who\": \"student\", \"at\": 1, \"text\": \"fee for guest stay, first year\"}, {\"who\": \"student\", \"at\": 2, \"text\": \"and phd\"}]}\n",
+          "note": "the ask stands before the rule in the same message"
+        },
+        {
+          "input": "1\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\", \"first year\"], \"ask\": [\"fee\", \"form\"]}, \"talk\": [{\"who\": \"student\", \"at\": 0, \"text\": \"Fee for guest stay?\"}, {\"who\": \"student\", \"at\": 1, \"text\": \"Thank you!\"}, {\"who\": \"student\", \"at\": 2, \"text\": \"First year or PhD, both\"}]}\n",
+          "note": "a thank-you in between changes nothing"
+        },
+        {
+          "input": "1\n{\"gap\": 15, \"names\": {\"rule\": [\"guest stay\"], \"group\": [\"phd\"], \"ask\": [\"fee\"]}, \"talk\": [{\"who\": \"helper\", \"at\": 0, \"text\": \"Ask me about guest stay.\"}, {\"who\": \"student\", \"at\": 1, \"text\": \"What is the fee?\"}]}\n",
+          "note": "only the helper has named a rule"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          5,
+          "two"
+        ],
+        [
+          4,
+          60,
+          6,
+          "gap"
+        ],
+        [
+          5,
+          60,
+          6,
+          "bare"
+        ],
+        [
+          6,
+          100,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          60,
+          "big"
+        ],
+        [
+          12,
+          60,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          10,
+          "two"
+        ],
+        [
+          22,
+          100,
+          10,
+          "gap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you still know after each message of the student? Three things are enough, and the time.",
+    "Go forward through the talk and keep the state up to date. What happens to the ask when a message names a new rule?",
+    "In one message look at the rules first (they clear the ask), then at the ask. At the end look once more at whether the last message named a rule itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m²) per case",
+      "space": "O(m)",
+      "summary": "Cut out the student's messages of the present talk, then search backwards three times: for the rules, for the group and for the ask."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per case",
+      "space": "O(1)",
+      "summary": "Walk forward once with a small state of rules, group and ask; a new rule clears the ask, and a long silence clears everything."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A student first asks for a last date, then says \"And guest stay?\" What do you carry over?",
+    "back": "Who the student is, but not the last date: that was asked about another rule. A new rule clears the ask, never the group."
+  },
+  "related": [
+    "fde-rule-book-goes-to-model",
+    "fde-long-handbook-short-prompt",
+    "fde-empty-bubble-in-the-chat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aur PhD walon ke liye?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `talk`, `gap` aur `names`, yaani wo naam jo `named` teeno lists ke liye dhoondhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict; `None` yahan `null` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Talk mein `1` se `60` messages hain\n- `0 ≤ gap ≤ 10000`\n- `at` ek message se agle tak kabhi kam nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Koi rule pata na ho to `{\"choose\": []}` return karo.",
+        "multiple_answers": "Naya question khud do rules bole to dono search hote hain: unhe `rules` mein return karo."
+      },
+      "hints": [
+        "Student ke har message ke baad kya yaad rehna chahiye? Teen cheezein kaafi hain, aur time.",
+        "Baat-cheet mein aage badho aur state ko taaza rakho. Jab message naya rule bolta hai to ask ka kya hota hai?",
+        "Ek message mein pehle rules dekho (wo ask ko mita dete hain), phir ask. Ant mein ek baar aur dekho ki aakhri message ne khud rule bola tha ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Student ke is baat-cheet wale messages alag karo, phir teen baar peeche ki taraf dhoondho: rules ke liye, group ke liye aur ask ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules, group aur ask ki chhoti state ke saath ek baar aage chalo; naya rule ask ko mita deta hai, aur lambi khamoshi sab kuch."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naya message sirf group bolta hai. Rule aur ask student ke pehle message se aate hain."
+            },
+            {
+              "explanation": "Case 1: rule badla, isliye purana `last date` hat gaya, par student ab bhi PhD mein hai. Case 2: \"it\" dono mein se koi bhi rule ho sakta hai, isliye wapas poochho. Case 3: 31 minute gap se zyada hain, isliye ab kuch pata nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Student pehle last date poochhta hai, phir kehta hai \"And guest stay?\" Kya saath le jaaoge?",
+        "back": "Student kaun hai, ye; par last date nahi: wo doosre rule ke liye poochhi thi. Naya rule ask ko mita deta hai, group ko kabhi nahi."
+      }
+    }
+  }
+}

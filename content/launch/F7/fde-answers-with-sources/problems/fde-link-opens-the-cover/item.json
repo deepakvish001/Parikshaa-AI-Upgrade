@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-link-opens-the-cover",
+  "version": 1,
+  "title": "The link opens the cover page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "offset-to-page",
+      "percent-encoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files and tests; the common practice of opening a PDF at the page a passage came from.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `book` and `start`.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `None` written as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- The file has `0` to `900` pages, and `0 ≤ front ≤ pages`\n- `0 ≤ start < 10^7`, and the character at `start` is on some page\n- The first page begins at `0`; no page begins before the one in front of it\n- The file's name has `1` to `100` characters and no `/`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "front",
+      "type": "int",
+      "min": 0,
+      "max": 900
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty `pages` list the link has no `#page=` part and `label` is `None`.",
+    "ties": "When several pages begin at the same place, all but the last of them are empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-printed-number-in-the-link.py"
+      },
+      "expect": "WA",
+      "why": "Puts the printed number into the link, so in a book with front pages the viewer opens some pages too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-page-that-begins-there.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first page that begins at the passage's place, which is an empty scanned page or the page before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-spaces-are-changed.py"
+      },
+      "expect": "WA",
+      "why": "Changes only the spaces, so a # in the file's name ends the address early and a % is read as a code."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://rules.sarvodaya.example/\", \"file\": \"Hostel Rules.pdf\", \"front\": 0, \"pages\": [0, 900, 2100, 3300]}, \"start\": 2500}\n",
+          "expected": "{\"label\": \"page 3\", \"link\": \"https://rules.sarvodaya.example/Hostel%20Rules.pdf#page=3\"}\n",
+          "explanation": "The third page begins at 2100 and the fourth at 3300, so place 2500 is on the third. No front pages, so the printed number is 3 too."
+        },
+        {
+          "input": "3\n{\"book\": {\"folder\": \"https://rules.sarvodaya.example/2026/\", \"file\": \"Circular #14.pdf\", \"front\": 3, \"pages\": [0, 0, 400, 1000, 1000, 2200]}, \"start\": 1000}\n{\"book\": {\"folder\": \"https://rules.sarvodaya.example/2026/\", \"file\": \"Circular #14.pdf\", \"front\": 3, \"pages\": [0, 0, 400, 1000, 1000, 2200]}, \"start\": 399}\n{\"book\": {\"folder\": \"https://rules.sarvodaya.example/\", \"file\": \"mess-notice.html\", \"front\": 0, \"pages\": []}, \"start\": 12}\n",
+          "expected": "{\"label\": \"page 2\", \"link\": \"https://rules.sarvodaya.example/2026/Circular%20%2314.pdf#page=5\"}\n{\"label\": \"front page 2\", \"link\": \"https://rules.sarvodaya.example/2026/Circular%20%2314.pdf#page=2\"}\n{\"label\": null, \"link\": \"https://rules.sarvodaya.example/mess-notice.html\"}\n",
+          "explanation": "Case 1: pages 4 and 5 begin at 1000. Page 4 is a scan without text, so the passage is on page 5, printed 2. Case 2: the cover is empty; place 399 is the last one of page 2, in the front part. Case 3: a web page."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 0, \"pages\": [0]}, \"start\": 0}\n",
+          "note": "one page, first character"
+        },
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 1, \"pages\": [0]}, \"start\": 5}\n",
+          "note": "one page, and it has no printed number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 1, \"pages\": [0, 10, 20]}, \"start\": 19}\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 1, \"pages\": [0, 10, 20]}, \"start\": 20}\n",
+          "note": "the last character of a page and the first of the next"
+        },
+        {
+          "input": "2\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 2, \"pages\": [0, 10, 20, 30]}, \"start\": 10}\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 2, \"pages\": [0, 10, 20, 30]}, \"start\": 29}\n",
+          "note": "the last front page and the first printed one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 0, \"pages\": [0, 0, 0, 50]}, \"start\": 0}\n",
+          "note": "scanned pages at the beginning"
+        },
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a.pdf\", \"front\": 4, \"pages\": [0, 5, 6, 7, 8, 9]}, \"start\": 9999999}\n",
+          "note": "the last page, far from its beginning"
+        },
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/x/\", \"file\": \"75% rule #2 & more?.pdf\", \"front\": 0, \"pages\": [0, 9]}, \"start\": 3}\n",
+          "note": "a name with %, #, ? and &"
+        },
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"नियम_2026.pdf\", \"front\": 1, \"pages\": [0, 9]}, \"start\": 30}\n",
+          "note": "a Hindi name"
+        },
+        {
+          "input": "1\n{\"book\": {\"folder\": \"https://r.example/\", \"file\": \"a-b_c.d~e.pdf\", \"front\": 3, \"pages\": [0, 9, 18]}, \"start\": 18}\n",
+          "note": "every page is a front page"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          100,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          100,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          100,
+          8,
+          "scan"
+        ],
+        [
+          4,
+          100,
+          12,
+          "scan"
+        ],
+        [
+          5,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          200,
+          20,
+          "scan"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          900,
+          "big"
+        ],
+        [
+          12,
+          120,
+          900,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          60,
+          "scan"
+        ],
+        [
+          22,
+          200,
+          60,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two numbers belong to one page: its place in the file and the printed one. Which goes into the link, and which does the student see?",
+    "The page is the last one that begins at `start` or before it. That takes care of scanned pages too.",
+    "`urllib.parse.quote` writes the UTF-8 bytes for you. The printed number is the place in the file minus `front`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p) per case",
+      "space": "O(p)",
+      "summary": "Give every page its first and last place, keep only pages that hold text, and take the one page whose range holds the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log p) per case",
+      "space": "O(1)",
+      "summary": "The page is how many pages begin at the start or before it, which a binary search counts; the printed number is that minus the front pages."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A rule book has 4 unnumbered pages in front. The rule is printed on page 10. What goes into the link?",
+    "back": "`#page=14`: a viewer counts the pages of the file. The label shows 10, because that is what the student sees on the page."
+  },
+  "related": [
+    "fde-answer-points-to-rule-nine",
+    "fde-words-in-quote-marks",
+    "fde-search-link-for-flats"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Link cover page kholta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `book` aur `start`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict; `None` yahan `null` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- File mein `0` se `900` pages hain, aur `0 ≤ front ≤ pages`\n- `0 ≤ start < 10^7`, aur `start` wala character kisi page par hai\n- Pehla page `0` se shuru hota hai; koi page apne pehle wale page se pehle shuru nahi hota\n- File ke naam mein `1` se `100` characters hain aur koi `/` nahi",
+      "statement_rules": {
+        "output_when_empty": "`pages` khaali ho to link mein `#page=` nahi hota aur `label` `None` hai.",
+        "ties": "Kai pages ek hi jagah se shuru hon to aakhri ko chhod kar baaki sab khaali hain."
+      },
+      "hints": [
+        "Ek page ke do numbers hain: file mein uski jagah aur chhapa hua number. Link mein kaunsa jaata hai, aur student kaunsa dekhta hai?",
+        "Page wo aakhri page hai jo `start` par ya usse pehle shuru hota hai. Isse scan kiye hue pages bhi sambhal jaate hain.",
+        "`urllib.parse.quote` UTF-8 bytes tumhare liye likh deta hai. Chhapa number file ki jagah minus `front` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har page ko uski pehli aur aakhri jagah do, sirf text wale pages rakho, aur wo ek page lo jiske andar start aata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Page utna hi hai jitne pages start par ya usse pehle shuru hote hain, jo binary search gin leti hai; chhapa number usme se front pages ghata kar milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra page 2100 se aur chautha 3300 se shuru hota hai, isliye jagah 2500 teesre page par hai. Front pages nahi hain, isliye chhapa number bhi 3 hai."
+            },
+            {
+              "explanation": "Case 1: page 4 aur 5 dono 1000 se shuru hote hain. Page 4 bina text ka scan hai, isliye passage page 5 par hai, jis par 2 chhapa hai. Case 2: cover khaali hai; jagah 399 page 2 ki aakhri jagah hai, aage ke hisse mein. Case 3: web page."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rule book mein aage 4 pages bina number ke hain. Rule chhape hue page 10 par hai. Link mein kya jaata hai?",
+        "back": "`#page=14`: viewer file ke pages ginta hai. Label mein 10 dikhta hai, kyunki student ko page par wahi dikhta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-hostel-gate-closes-when",
+  "version": 1,
+  "title": "When does the hostel gate close?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "effective-dates",
+      "latest-per-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, circulars and tests; the common practice of using only the version of a rule that is in force on the day.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `passages` and `day`. Dates are written year-month-day with leading zeros.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- A case has `0` to `300` passages, all with different ids\n- `starts ≤ ends` when `ends` is given",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without passages, `use` is an empty list and `aside` an empty dict.",
+    "ties": "Same `starts` and same `issued` on one topic: the passage later in the list is the newer one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-of-all-first.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the newest circular before looking at the dates, so a rule for next term, or one that is over, pushes out the rule of today."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-signature-wins.py"
+      },
+      "expect": "WA",
+      "why": "Compares the day of signing first, so a rule signed late but starting early beats the one that started last."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-text-as-one-topic.py"
+      },
+      "expect": "WA",
+      "why": "Treats all passages without a topic as one topic, so ordinary pages of the handbook push each other out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"C-1\", \"topic\": \"hostel/gate\", \"issued\": \"2025-06-20\", \"starts\": \"2025-07-01\", \"ends\": null, \"text\": \"Gates close at 9 pm.\"}, {\"id\": \"C-2\", \"topic\": \"hostel/gate\", \"issued\": \"2026-01-05\", \"starts\": \"2026-01-10\", \"ends\": null, \"text\": \"Gates close at 10 pm.\"}]}\n",
+          "expected": "{\"aside\": {\"C-1\": \"older\"}, \"use\": [\"C-2\"]}\n",
+          "explanation": "Both are in force on 14 March. `C-2` started later, so 10 pm goes to the model, and 9 pm stays out."
+        },
+        {
+          "input": "2\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"C-1\", \"topic\": \"hostel/gate\", \"issued\": \"2025-06-20\", \"starts\": \"2025-07-01\", \"ends\": null, \"text\": \"Gates close at 9 pm.\"}, {\"id\": \"C-3\", \"topic\": \"hostel/gate\", \"issued\": \"2026-02-25\", \"starts\": \"2026-03-01\", \"ends\": \"2026-03-13\", \"text\": \"Festival: gates close at 11 pm.\"}, {\"id\": \"C-4\", \"topic\": \"hostel/gate\", \"issued\": \"2026-03-02\", \"starts\": \"2026-07-01\", \"ends\": null, \"text\": \"Gates close at 10 pm.\"}, {\"id\": \"P-1\", \"topic\": null, \"issued\": \"2025-06-01\", \"starts\": \"2025-06-01\", \"ends\": null, \"text\": \"The hostel office is in Block B.\"}]}\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"C-5\", \"topic\": \"exam/late-fee\", \"issued\": \"2026-03-10\", \"starts\": \"2026-03-14\", \"ends\": null, \"text\": null}, {\"id\": \"C-6\", \"topic\": \"exam/late-fee\", \"issued\": \"2026-03-12\", \"starts\": \"2026-03-01\", \"ends\": null, \"text\": \"The late fee is Rs 200.\"}]}\n",
+          "expected": "{\"aside\": {\"C-3\": \"over\", \"C-4\": \"not yet\"}, \"use\": [\"C-1\", \"P-1\"]}\n{\"aside\": {\"C-5\": \"taken back\", \"C-6\": \"older\"}, \"use\": []}\n",
+          "explanation": "Case 1: the festival rule ended yesterday and the next one starts in July, so the old rule holds again. `P-1` has no topic and stays. Case 2: `C-5` starts later than `C-6`, although it was signed earlier. It takes the late fee back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": []}\n",
+          "note": "nothing was found"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-03-14\", \"starts\": \"2026-03-14\", \"ends\": null, \"text\": \"a\"}]}\n",
+          "note": "one rule, starting today"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-01-01\", \"starts\": \"2026-01-01\", \"ends\": \"2026-03-14\", \"text\": \"a\"}]}\n{\"day\": \"2026-03-15\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-01-01\", \"starts\": \"2026-01-01\", \"ends\": \"2026-03-14\", \"text\": \"a\"}]}\n",
+          "note": "the last day still counts, the day after does not"
+        },
+        {
+          "input": "3\n{\"day\": \"2026-02-28\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-01-01\", \"starts\": \"2026-03-01\", \"ends\": \"2026-03-01\", \"text\": \"a\"}]}\n{\"day\": \"2026-03-01\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-01-01\", \"starts\": \"2026-03-01\", \"ends\": \"2026-03-01\", \"text\": \"a\"}]}\n{\"day\": \"2026-03-02\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-01-01\", \"starts\": \"2026-03-01\", \"ends\": \"2026-03-01\", \"text\": \"a\"}]}\n",
+          "note": "a rule for one single day, seen the day before, on the day and after"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"B\", \"topic\": \"x\", \"issued\": \"2026-02-02\", \"starts\": \"2026-03-01\", \"ends\": null, \"text\": \"b\"}, {\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-02-01\", \"starts\": \"2026-03-01\", \"ends\": null, \"text\": \"a\"}]}\n",
+          "note": "same start: the later signature wins, wherever it stands"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"B\", \"topic\": \"x\", \"issued\": \"2026-02-01\", \"starts\": \"2026-03-01\", \"ends\": null, \"text\": \"b\"}, {\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2026-02-01\", \"starts\": \"2026-03-01\", \"ends\": null, \"text\": \"a\"}]}\n",
+          "note": "all equal: the later one in the list"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2025-02-01\", \"starts\": \"2025-03-01\", \"ends\": null, \"text\": \"a\"}, {\"id\": \"B\", \"topic\": \"x\", \"issued\": \"2026-02-01\", \"starts\": \"2026-02-01\", \"ends\": \"2026-02-10\", \"text\": null}]}\n",
+          "note": "a take-back that is itself over gives the old rule back"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"C\", \"topic\": \"x\", \"issued\": \"2026-03-01\", \"starts\": \"2026-03-10\", \"ends\": null, \"text\": \"c\"}, {\"id\": \"B\", \"topic\": \"x\", \"issued\": \"2026-02-01\", \"starts\": \"2026-02-01\", \"ends\": null, \"text\": null}, {\"id\": \"A\", \"topic\": \"x\", \"issued\": \"2025-02-01\", \"starts\": \"2025-03-01\", \"ends\": null, \"text\": \"a\"}]}\n",
+          "note": "a new rule after a take-back"
+        },
+        {
+          "input": "1\n{\"day\": \"2026-03-14\", \"passages\": [{\"id\": \"A\", \"topic\": null, \"issued\": \"2025-02-01\", \"starts\": \"2025-03-01\", \"ends\": null, \"text\": \"a\"}, {\"id\": \"B\", \"topic\": null, \"issued\": \"2026-02-01\", \"starts\": \"2026-02-01\", \"ends\": null, \"text\": \"b\"}, {\"id\": \"C\", \"topic\": null, \"issued\": \"2026-02-01\", \"starts\": \"2026-02-01\", \"ends\": \"2026-02-02\", \"text\": \"c\"}]}\n",
+          "note": "ordinary texts never push each other out, but they too can be over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "tie"
+        ],
+        [
+          3,
+          60,
+          6,
+          "edge"
+        ],
+        [
+          4,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          100,
+          8,
+          "tie"
+        ],
+        [
+          6,
+          100,
+          10,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          300,
+          "big"
+        ],
+        [
+          12,
+          20,
+          250,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "edge"
+        ],
+        [
+          22,
+          100,
+          30,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which passages may take part when you look for the newest? Think of a circular for next term, and of one for the festival week.",
+    "Dates written like `2026-03-14` can be compared as text. A tuple compares several things in order.",
+    "First sort out \"not yet\" and \"over\". Then keep for each topic the passage with the largest `(starts, issued, place)`. Passages without a topic never compete."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Give each passage its reason on its own: check the dates, then look through the whole list for one on the same topic that is in force and newer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Set aside what is not in force, keep the newest passage of each topic in a dict, and then give every remaining passage its place in one more walk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four circulars about the hostel gate as bars on a calendar; a line for today moves through the months, and the bar that counts on that day is coloured while older, finished and future ones stay grey.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"rects","boxes":[[0,3.15,12,3.85]],"tone":"good","labels":["9 pm"]},{"type":"rects","boxes":[[2,2.15,12,2.85]],"tone":"mute","labels":["10 pm"]},{"type":"rects","boxes":[[5,1.15,6,1.85]],"tone":"mute","labels":["11 pm, festival"]},{"type":"rects","boxes":[[9,0.15,12,0.85]],"tone":"mute","labels":["taken back"]},{"type":"line","points":[[0.5,0],[0.5,4]],"tone":"main"},{"type":"line","points":[[1.5,0],[1.5,4]],"tone":"main"},{"type":"rects","boxes":[[0,3.15,12,3.85]],"tone":"mute","labels":["9 pm"]},{"type":"rects","boxes":[[2,2.15,12,2.85]],"tone":"good","labels":["10 pm"]},{"type":"line","points":[[2.5,0],[2.5,4]],"tone":"main"},{"type":"line","points":[[3.5,0],[3.5,4]],"tone":"main"},{"type":"line","points":[[4.5,0],[4.5,4]],"tone":"main"},{"type":"rects","boxes":[[5,1.15,6,1.85]],"tone":"good","labels":["11 pm, festival"]},{"type":"line","points":[[5.5,0],[5.5,4]],"tone":"main"},{"type":"line","points":[[6.5,0],[6.5,4]],"tone":"main"},{"type":"line","points":[[7.5,0],[7.5,4]],"tone":"main"},{"type":"line","points":[[8.5,0],[8.5,4]],"tone":"main"},{"type":"rects","boxes":[[9,0.15,12,0.85]],"tone":"bad","labels":["taken back"]},{"type":"line","points":[[9.5,0],[9.5,4]],"tone":"main"},{"type":"line","points":[[10.5,0],[10.5,4]],"tone":"main"},{"type":"line","points":[[11.5,0],[11.5,4]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Middle of January: 1 in force. The one that started last says 9 pm.","hi-Latn":"January ke beech: 1 laagu. Jo sabse baad mein shuru hua wo kehta hai 9 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[0,1,2,3,4],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"0"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"0"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"3"}]},{"caption":{"en":"Middle of February: 1 in force. The one that started last says 9 pm.","hi-Latn":"February ke beech: 1 laagu. Jo sabse baad mein shuru hua wo kehta hai 9 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[0,1,2,3,5],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"0"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"0"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"3"}]},{"caption":{"en":"Middle of March: 2 in force. The one that started last says 10 pm.","hi-Latn":"March ke beech: 2 laagu. Jo sabse baad mein shuru hua wo kehta hai 10 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,7,2,3,8],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"1"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"0"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"2"}]},{"caption":{"en":"Middle of April: 2 in force. The one that started last says 10 pm.","hi-Latn":"April ke beech: 2 laagu. Jo sabse baad mein shuru hua wo kehta hai 10 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,7,2,3,9],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"1"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"0"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"2"}]},{"caption":{"en":"Middle of May: 2 in force. The one that started last says 10 pm.","hi-Latn":"May ke beech: 2 laagu. Jo sabse baad mein shuru hua wo kehta hai 10 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,7,2,3,10],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"1"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"0"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"2"}]},{"caption":{"en":"Middle of June: 3 in force. The one that started last says 11 pm, festival.","hi-Latn":"June ke beech: 3 laagu. Jo sabse baad mein shuru hua wo kehta hai 11 pm, tyohaar."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,1,11,3,12],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"2"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"0"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"1"}]},{"caption":{"en":"Middle of July: 2 in force. The one that started last says 10 pm.","hi-Latn":"July ke beech: 2 laagu. Jo sabse baad mein shuru hua wo kehta hai 10 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,7,2,3,13],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"1"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"1"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"1"}]},{"caption":{"en":"Middle of August: 2 in force. The one that started last says 10 pm.","hi-Latn":"August ke beech: 2 laagu. Jo sabse baad mein shuru hua wo kehta hai 10 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,7,2,3,14],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"1"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"1"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"1"}]},{"caption":{"en":"Middle of September: 2 in force. The one that started last says 10 pm.","hi-Latn":"September ke beech: 2 laagu. Jo sabse baad mein shuru hua wo kehta hai 10 pm."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,7,2,3,15],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"1"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"1"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"1"}]},{"caption":{"en":"Middle of October: the newest circular takes the rule back. There is no closing time to tell.","hi-Latn":"October ke beech: sabse naya circular rule wapas leta hai. Batane ko koi time nahi hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,1,2,16,17],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"2"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"1"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"0"}]},{"caption":{"en":"Middle of November: the newest circular takes the rule back. There is no closing time to tell.","hi-Latn":"November ke beech: sabse naya circular rule wapas leta hai. Batane ko koi time nahi hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,1,2,16,18],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"2"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"1"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"0"}]},{"caption":{"en":"Middle of December: the newest circular takes the rule back. There is no closing time to tell.","hi-Latn":"December ke beech: sabse naya circular rule wapas leta hai. Batane ko koi time nahi hai."},"panels":[{"type":"plot","x":[0,12],"y":[0,4],"marks":[6,1,2,16,19],"xLabel":{"en":"months since 1 January","hi-Latn":"1 January se mahine"},"hideNumbers":"y","title":{"en":"Circulars on the hostel gate","hi-Latn":"Hostel gate ke circulars"}}],"readouts":[{"label":{"en":"older","hi-Latn":"purane"},"value":"2"},{"label":{"en":"over","hi-Latn":"khatam"},"value":"1"},{"label":{"en":"not yet","hi-Latn":"abhi nahi"},"value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Three circulars settle one rule. Which one goes into the prompt?",
+    "back": "First drop those that have not started or are over on the day asked about. Of the rest, the one that started last. If it takes the rule back, none."
+  },
+  "related": [
+    "fde-late-fee-two-offices",
+    "ml-old-notice-still-found",
+    "fde-notice-of-version-five"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka gate kab band hota hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `passages` aur `day`. Dates year-month-day hain, aage zero ke saath.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Ek case mein `0` se `300` passages hain, sabke ids alag\n- `starts ≤ ends`, jab `ends` diya ho",
+      "statement_rules": {
+        "output_when_empty": "Passages na hon to `use` khaali list hai aur `aside` khaali dict.",
+        "ties": "Ek topic par `starts` aur `issued` dono barabar: list mein baad wala passage naya hai."
+      },
+      "hints": [
+        "Sabse naya dhoondhte waqt kaunse passages gine jaayenge? Agle term ka circular aur tyohaar ke hafte ka circular socho.",
+        "`2026-03-14` jaisi dates text ki tarah compare ho jaati hain. Tuple kai cheezein kram se compare karta hai.",
+        "Pehle \"not yet\" aur \"over\" alag karo. Phir har topic ke liye sabse bade `(starts, issued, place)` wala passage rakho. Bina topic wale kabhi muqabla nahi karte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har passage ko alag se uska kaaran do: dates dekho, phir poori list mein usi topic ka laagu aur naya passage dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo laagu nahi use alag rakho, dict mein har topic ka sabse naya passage rakho, aur phir ek aur chakkar mein har bache hue passage ko uski jagah do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "14 March ko dono laagu hain. `C-2` baad mein shuru hua, isliye model ko 10 pm jaata hai, aur 9 pm bahar rehta hai."
+            },
+            {
+              "explanation": "Case 1: tyohaar wala rule kal khatam hua aur agla July mein shuru hoga, isliye purana rule phir laagu hai. `P-1` ka topic nahi hai, wo rehta hai. Case 2: `C-5` `C-6` ke baad shuru hota hai, chahe sign pehle hua. Wo late fee wapas leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Hostel gate ke chaar circulars calendar par bars hain; aaj ki line mahinon mein aage badhti hai, aur us din jo bar ginta hai wo rangeen hai, jabki purane, khatam aur aane wale grey hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Teen circulars ek hi rule tay karte hain. Prompt mein kaunsa jaata hai?",
+        "back": "Pehle wo hatao jo us din tak shuru nahi hue ya khatam ho gaye. Bache hue mein se jo sabse baad mein shuru hua. Agar wo rule wapas leta hai, to koi nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-long-handbook-short-prompt",
+  "version": 1,
+  "title": "A long handbook in a short prompt",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "budget-sharing",
+      "two-round-allocation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, shares, numbers and tests; the common practice of sharing a prompt's budget between its parts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `budget`, `fixed` and `parts`.",
+  "output_format": "For every case one line of JSON: what you returned, with `None` written as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ budget, fixed ≤ 100000`\n- `1 ≤ number of parts ≤ 6, names differ`\n- `0 ≤ percent, and all percents together ≤ 100`\n- `0 ≤ passages of a part ≤ 60, 1 ≤ words ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "fixed",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A part that takes nothing has an empty list in `take`.",
+    "no_answer": "Return `None` only when `fixed` is larger than `budget`; when they are equal, nothing is taken and `free` is 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-round-only.py"
+      },
+      "expect": "WA",
+      "why": "Stops after the own rooms, so words that a small part did not need are paid for and never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-number.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the words of the passage and not the one for its number, so a full prompt goes over the budget."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jumps-over-long-passages.py"
+      },
+      "expect": "WA",
+      "why": "Skips a passage that does not fit and takes a shorter one behind it, so a weaker rule goes in without the better one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 500, \"fixed\": 300, \"parts\": [{\"name\": \"exam\", \"percent\": 50, \"passages\": [{\"rule\": \"E-7\", \"words\": 59}, {\"rule\": \"E-9\", \"words\": 79}, {\"rule\": \"E-2\", \"words\": 60}]}, {\"name\": \"hostel\", \"percent\": 50, \"passages\": [{\"rule\": \"H-4\", \"words\": 39}]}]}\n",
+          "expected": "{\"free\": 20, \"take\": {\"exam\": [\"E-7\", \"E-9\"], \"hostel\": [\"H-4\"]}}\n",
+          "explanation": "200 words are to be shared, 100 for each part. `E-7` costs 60, and `E-9` costs 80 and does not fit into the other 40. `H-4` costs 40. The pot is 200 - 100 = 100: `E-9` fits now, and 20 are left."
+        },
+        {
+          "input": "2\n{\"budget\": 101, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 40, \"passages\": [{\"rule\": \"E-1\", \"words\": 50}, {\"rule\": \"E-2\", \"words\": 5}]}, {\"name\": \"notices\", \"percent\": 40, \"passages\": [{\"rule\": \"N-1\", \"words\": 39}, {\"rule\": \"N-2\", \"words\": 9}]}]}\n{\"budget\": 200, \"fixed\": 201, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": [{\"rule\": \"E-1\", \"words\": 5}]}]}\n",
+          "expected": "{\"free\": 4, \"take\": {\"exam\": [\"E-1\", \"E-2\"], \"notices\": [\"N-1\"]}}\nnull\n",
+          "explanation": "Case 1: each part has room for 40. `E-1` costs 51, and `E-2` may not jump ahead of it. `N-1` costs exactly 40. The pot is 61: `E-1` leaves 10, `E-2` leaves 4, and `N-2` does not fit. Case 2: the instructions and the question alone are too long."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 10, \"fixed\": 4, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": []}]}\n",
+          "note": "one part without passages"
+        },
+        {
+          "input": "1\n{\"budget\": 50, \"fixed\": 50, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": [{\"rule\": \"E-1\", \"words\": 1}]}]}\n",
+          "note": "nothing is left for the sources"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"budget\": 10, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": [{\"rule\": \"E-1\", \"words\": 9}]}]}\n{\"budget\": 10, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": [{\"rule\": \"E-1\", \"words\": 10}]}]}\n",
+          "note": "the last word is the passage's number"
+        },
+        {
+          "input": "1\n{\"budget\": 99, \"fixed\": 100, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": []}]}\n",
+          "note": "one word too many before the sources begin"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 100, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 60, \"passages\": [{\"rule\": \"E-1\", \"words\": 9}]}, {\"name\": \"mess\", \"percent\": 0, \"passages\": [{\"rule\": \"M-1\", \"words\": 49}, {\"rule\": \"M-2\", \"words\": 39}]}]}\n",
+          "note": "a part with 0 percent lives from the pot"
+        },
+        {
+          "input": "1\n{\"budget\": 5, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 50, \"passages\": [{\"rule\": \"E-1\", \"words\": 1}, {\"rule\": \"E-2\", \"words\": 1}]}, {\"name\": \"hostel\", \"percent\": 50, \"passages\": [{\"rule\": \"H-1\", \"words\": 2}]}]}\n",
+          "note": "rounding gives a word to nobody, and the pot gives it back"
+        },
+        {
+          "input": "1\n{\"budget\": 100, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 50, \"passages\": [{\"rule\": \"E-1\", \"words\": 60}, {\"rule\": \"E-2\", \"words\": 30}]}, {\"name\": \"hostel\", \"percent\": 50, \"passages\": [{\"rule\": \"H-1\", \"words\": 51}]}]}\n",
+          "note": "the first part empties the pot before the second has its turn"
+        },
+        {
+          "input": "1\n{\"budget\": 60, \"fixed\": 0, \"parts\": [{\"name\": \"exam\", \"percent\": 100, \"passages\": [{\"rule\": \"E-1\", \"words\": 9}, {\"rule\": \"E-2\", \"words\": 200}, {\"rule\": \"E-3\", \"words\": 1}]}]}\n",
+          "note": "a short passage behind a long one stays outside in both rounds"
+        },
+        {
+          "input": "1\n{\"budget\": 1000, \"fixed\": 100, \"parts\": [{\"name\": \"exam\", \"percent\": 10, \"passages\": [{\"rule\": \"E-1\", \"words\": 200}, {\"rule\": \"E-2\", \"words\": 200}]}, {\"name\": \"hostel\", \"percent\": 90, \"passages\": [{\"rule\": \"H-1\", \"words\": 400}]}]}\n",
+          "note": "everything fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          100,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          100,
+          4,
+          "tight"
+        ],
+        [
+          3,
+          150,
+          3,
+          "tight"
+        ],
+        [
+          4,
+          150,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          6,
+          "tight"
+        ],
+        [
+          6,
+          200,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "big"
+        ],
+        [
+          12,
+          60,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          20,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out sample 1 on paper: own rooms first, then write down every word that was not used, whoever left it.",
+    "You need one number per part from round 1 to round 2: how many of its passages are already taken.",
+    "The pot is `rest` minus the cost of everything taken in round 1. That also holds the words that rounding, or percents below 100 together, gave to nobody."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For every part try all the lengths of its beginning and keep the longest one that fits the room; do the same again with the pot."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Remember for every part how far it came. One helper takes passages while they fit into a given room, first with the own room and then with the pot."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three parts of a prompt as bars with their own room; after the first round the unused words of all parts lie in one pot, and the parts take more passages from it in turn until nothing fits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rest","kind":"slider","label":{"en":"Words for sources","hi-Latn":"Sources ke liye words"},"values":["200","300","400"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"200 words are free for sources. Own rooms: 100, 60 and 40 words.","hi-Latn":"Sources ke liye 200 words hain. Apni jagah: 100, 60 aur 40 words."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[0,0,0,200],"range":[0,320],"tones":["second","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"200"}]},{"caption":{"en":"Exam rules: a passage of 90 words fits. 10 words are left in its own room.","hi-Latn":"Exam rules: 90 words ka passage aa gaya, ab apni jagah mein 10 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,0,0,110],"range":[0,320],"tones":["main","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"110"}]},{"caption":{"en":"Exam rules: the next passage costs 80, but only 10 are left. Stop here.","hi-Latn":"Exam rules: agla passage 80 ka hai, par sirf 10 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,0,0,110],"range":[0,320],"tones":["bad","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","bad",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"110"}]},{"caption":{"en":"Hostel rules: a passage of 40 words fits. 20 words are left in its own room.","hi-Latn":"Hostel rules: 40 words ka passage aa gaya, ab apni jagah mein 20 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,0,70],"range":[0,320],"tones":["second","main","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"70"}]},{"caption":{"en":"Hostel rules: the next passage costs 60, but only 20 are left. Stop here.","hi-Latn":"Hostel rules: agla passage 60 ka hai, par sirf 20 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,0,70],"range":[0,320],"tones":["second","bad","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good","bad",null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"70"}]},{"caption":{"en":"Notices: a passage of 30 words fits. 10 words are left in its own room.","hi-Latn":"Notices: 30 words ka passage aa gaya, ab apni jagah mein 10 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,40],"range":[0,320],"tones":["second","second","main","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"40"}]},{"caption":{"en":"Notices: no passage left. 10 words of its room stay free for the others.","hi-Latn":"Notices: aur koi passage nahi. Uski jagah ke 10 words doosron ke liye bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,40],"range":[0,320],"tones":["second","second","mute","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"40"}]},{"caption":{"en":"Exam rules: the next passage costs 80, but only 40 are left. Stop here.","hi-Latn":"Exam rules: agla passage 80 ka hai, par sirf 40 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,40],"range":[0,320],"tones":["bad","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","bad",null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"40"}]},{"caption":{"en":"Hostel rules: the next passage costs 60, but only 40 are left. Stop here.","hi-Latn":"Hostel rules: agla passage 60 ka hai, par sirf 40 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,40],"range":[0,320],"tones":["second","bad","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good","bad",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"40"}]},{"caption":{"en":"Done. 160 of 200 words are used, and 40 stay free.","hi-Latn":"Ho gaya. 200 mein se 160 words lage, aur 40 bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,40],"range":[0,320],"tones":["second","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"40"}]}]},{"frames":[{"caption":{"en":"300 words are free for sources. Own rooms: 150, 90 and 60 words.","hi-Latn":"Sources ke liye 300 words hain. Apni jagah: 150, 90 aur 60 words."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[0,0,0,300],"range":[0,320],"tones":["second","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"300"}]},{"caption":{"en":"Exam rules: a passage of 90 words fits. 60 words are left in its own room.","hi-Latn":"Exam rules: 90 words ka passage aa gaya, ab apni jagah mein 60 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,0,0,210],"range":[0,320],"tones":["main","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"210"}]},{"caption":{"en":"Exam rules: the next passage costs 80, but only 60 are left. Stop here.","hi-Latn":"Exam rules: agla passage 80 ka hai, par sirf 60 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,0,0,210],"range":[0,320],"tones":["bad","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","bad",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"210"}]},{"caption":{"en":"Hostel rules: a passage of 40 words fits. 50 words are left in its own room.","hi-Latn":"Hostel rules: 40 words ka passage aa gaya, ab apni jagah mein 50 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,0,170],"range":[0,320],"tones":["second","main","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"170"}]},{"caption":{"en":"Hostel rules: the next passage costs 60, but only 50 are left. Stop here.","hi-Latn":"Hostel rules: agla passage 60 ka hai, par sirf 50 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,0,170],"range":[0,320],"tones":["second","bad","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good","bad",null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"170"}]},{"caption":{"en":"Notices: a passage of 30 words fits. 30 words are left in its own room.","hi-Latn":"Notices: 30 words ka passage aa gaya, ab apni jagah mein 30 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,140],"range":[0,320],"tones":["second","second","main","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"140"}]},{"caption":{"en":"Notices: no passage left. 30 words of its room stay free for the others.","hi-Latn":"Notices: aur koi passage nahi. Uski jagah ke 30 words doosron ke liye bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,40,30,140],"range":[0,320],"tones":["second","second","mute","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"140"}]},{"caption":{"en":"Exam rules: a passage of 80 words fits. 60 words are left in the pot.","hi-Latn":"Exam rules: 80 words ka passage aa gaya, ab pot mein 60 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,40,30,60],"range":[0,320],"tones":["main","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"60"}]},{"caption":{"en":"Exam rules: the next passage costs 70, but only 60 are left. Stop here.","hi-Latn":"Exam rules: agla passage 70 ka hai, par sirf 60 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,40,30,60],"range":[0,320],"tones":["bad","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good","bad",null],["good",null,null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"60"}]},{"caption":{"en":"Hostel rules: a passage of 60 words fits. 0 words are left in the pot.","hi-Latn":"Hostel rules: 60 words ka passage aa gaya, ab pot mein 0 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,30,0],"range":[0,320],"tones":["second","main","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"0"}]},{"caption":{"en":"Hostel rules: the next passage costs 50, but only 0 are left. Stop here.","hi-Latn":"Hostel rules: agla passage 50 ka hai, par sirf 0 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,30,0],"range":[0,320],"tones":["second","bad","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good","bad",null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"0"}]},{"caption":{"en":"Done. 300 of 300 words are used, and 0 stay free.","hi-Latn":"Ho gaya. 300 mein se 300 words lage, aur 0 bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,30,0],"range":[0,320],"tones":["second","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"0"}]}]},{"frames":[{"caption":{"en":"400 words are free for sources. Own rooms: 200, 120 and 80 words.","hi-Latn":"Sources ke liye 400 words hain. Apni jagah: 200, 120 aur 80 words."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[0,0,0,400],"range":[0,400],"tones":["second","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"400"}]},{"caption":{"en":"Exam rules: a passage of 90 words fits. 110 words are left in its own room.","hi-Latn":"Exam rules: 90 words ka passage aa gaya, ab apni jagah mein 110 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[90,0,0,310],"range":[0,400],"tones":["main","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"310"}]},{"caption":{"en":"Exam rules: a passage of 80 words fits. 30 words are left in its own room.","hi-Latn":"Exam rules: 80 words ka passage aa gaya, ab apni jagah mein 30 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,0,0,230],"range":[0,400],"tones":["main","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"230"}]},{"caption":{"en":"Exam rules: the next passage costs 70, but only 30 are left. Stop here.","hi-Latn":"Exam rules: agla passage 70 ka hai, par sirf 30 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,0,0,230],"range":[0,400],"tones":["bad","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good","bad",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"230"}]},{"caption":{"en":"Hostel rules: a passage of 40 words fits. 80 words are left in its own room.","hi-Latn":"Hostel rules: 40 words ka passage aa gaya, ab apni jagah mein 80 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,40,0,190],"range":[0,400],"tones":["second","main","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good",null,null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"190"}]},{"caption":{"en":"Hostel rules: a passage of 60 words fits. 20 words are left in its own room.","hi-Latn":"Hostel rules: 60 words ka passage aa gaya, ab apni jagah mein 20 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,0,130],"range":[0,400],"tones":["second","main","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good",null,null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"130"}]},{"caption":{"en":"Hostel rules: the next passage costs 50, but only 20 are left. Stop here.","hi-Latn":"Hostel rules: agla passage 50 ka hai, par sirf 20 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,0,130],"range":[0,400],"tones":["second","bad","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good","bad",null],[null,null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"130"}]},{"caption":{"en":"Notices: a passage of 30 words fits. 50 words are left in its own room.","hi-Latn":"Notices: 30 words ka passage aa gaya, ab apni jagah mein 50 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,30,100],"range":[0,400],"tones":["second","second","main","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"100"}]},{"caption":{"en":"Notices: no passage left. 50 words of its room stay free for the others.","hi-Latn":"Notices: aur koi passage nahi. Uski jagah ke 50 words doosron ke liye bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[170,100,30,100],"range":[0,400],"tones":["second","second","mute","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good",null,null],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"1"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"100"}]},{"caption":{"en":"Exam rules: a passage of 70 words fits. 30 words are left in the pot.","hi-Latn":"Exam rules: 70 words ka passage aa gaya, ab pot mein 30 words bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[240,100,30,30],"range":[0,400],"tones":["main","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good","good",null],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"30"}]},{"caption":{"en":"Exam rules: the next passage costs 60, but only 30 are left. Stop here.","hi-Latn":"Exam rules: agla passage 60 ka hai, par sirf 30 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[240,100,30,30],"range":[0,400],"tones":["bad","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good","good","bad"],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"30"}]},{"caption":{"en":"Hostel rules: the next passage costs 50, but only 30 are left. Stop here.","hi-Latn":"Hostel rules: agla passage 50 ka hai, par sirf 30 bache hain. Yahin ruko."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[240,100,30,30],"range":[0,400],"tones":["second","bad","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good","good",null],["good","good","bad",null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"30"}]},{"caption":{"en":"Done. 370 of 400 words are used, and 30 stay free.","hi-Latn":"Ho gaya. 400 mein se 370 words lage, aur 30 bache."},"panels":[{"type":"bars","names":["Exam rules","Hostel rules","Notices","not used"],"values":[240,100,30,30],"range":[0,400],"tones":["second","second","second","third"],"title":{"en":"Words in the prompt","hi-Latn":"Prompt mein words"}},{"type":"cells","rows":[["90","80","70","60"],["40","60","50",""],["30","","",""]],"tones":[["good","good","good",null],["good","good",null,null],["good",null,null,null]],"rowNames":["Exam rules","Hostel rules","Notices"],"title":{"en":"Cost of each passage, best first","hi-Latn":"Har passage ka kharcha, achha pehle"}}],"readouts":[{"label":{"en":"round","hi-Latn":"round"},"value":"2"},{"label":{"en":"not used","hi-Latn":"bache hue words"},"value":"30"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do several parts share a prompt so that none is pushed out and no word is wasted?",
+    "back": "First each part fills its own share with whole passages. Then everything unused is one pot, and the parts go on from where they stopped."
+  },
+  "related": [
+    "fde-rule-book-goes-to-model",
+    "ml-pack-the-question-bag",
+    "ml-share-tokens-among-sources"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi handbook, chhota prompt",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `budget`, `fixed` aur `parts`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo tumne return kiya; `None` yahan `null` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ budget, fixed ≤ 100000`\n- `1 ≤ number of parts ≤ 6, names differ`\n- `0 ≤ percent, and all percents together ≤ 100`\n- `0 ≤ passages of a part ≤ 60, 1 ≤ words ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Jo part kuch nahi leta, uski list `take` mein khaali hai.",
+        "no_answer": "`None` sirf tab jab `fixed` `budget` se bada ho; barabar hon to kuch nahi liya jaata aur `free` 0 hai."
+      },
+      "hints": [
+        "Sample 1 ko kaagaz par karo: pehle apni jagah, phir har wo word likho jo kaam nahi aaya, chahe jisne chhoda ho.",
+        "Round 1 se round 2 tak har part ke liye ek number chahiye: uske kitne passages liye ja chuke hain.",
+        "Pot hai `rest` minus round 1 mein liye hue sab ka kharcha. Isme wo words bhi hain jo rounding ne, ya kul 100 se kam percents ne, kisi ko nahi diye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har part ke liye uske shuru ke har lambaai ke tukde ko aazmao aur jo sabse lamba jagah mein aaye use rakho; pot ke saath yahi dobara karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part ke liye yaad rakho ki wo kahan tak pahuncha. Ek helper di hui jagah mein passages leta hai, pehle apni jagah ke saath, phir pot ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "200 words baantne hain, har part ke liye 100. `E-7` 60 leta hai, aur `E-9` 80 leta hai, jo bache hue 40 mein nahi aata. `H-4` 40 leta hai. Pot 200 - 100 = 100 hai: ab `E-9` aa jaata hai, aur 20 bachte hain."
+            },
+            {
+              "explanation": "Case 1: har part ke paas 40 ki jagah hai. `E-1` 51 leta hai, aur `E-2` use laangh kar aage nahi ja sakta. `N-1` theek 40 leta hai. Pot 61 hai: `E-1` ke baad 10, `E-2` ke baad 4, aur `N-2` nahi aata. Case 2: instructions aur question hi bahut lambe hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Prompt ke teen parts apni apni jagah ke saath bars hain; pehle round ke baad sabke bache hue words ek pot mein aate hain, aur parts baari baari usme se aur passages lete hain jab tak kuch aur na aaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai parts ek prompt kaise baantein ki koi bahar na ho aur koi word bekaar na jaaye?",
+        "back": "Pehle har part apna hissa poore passages se bharta hai. Phir jo bacha wo ek pot hai, aur parts wahin se aage badhte hain jahan ruke the."
+      }
+    }
+  }
+}

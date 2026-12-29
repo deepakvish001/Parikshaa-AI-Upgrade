@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-late-fee-two-offices",
+  "version": 1,
+  "title": "One late fee, two offices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "llm"
+    ],
+    "patterns": [
+      "conflict-resolution",
+      "case-analysis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, claims and tests; the common practice of settling, showing or asking when sources disagree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Answers with sources",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `claims` and `student`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- A case has `0` to `12` claims\n- In one case the claims name at most `4` different values for a fact\n- `0 ≤ fee ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without claims, `fees` and `sources` are empty lists.",
+    "no_answer": "Some possible students may get no fee at all. That differs from every fee, so it can make the helper ask."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-whatever-is-unknown.py"
+      },
+      "expect": "WA",
+      "why": "Asks for every unknown fact that some claim mentions, even when the fee is the same either way, and students give up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-means-ordinary.py"
+      },
+      "expect": "WA",
+      "why": "Treats an unknown fact as one that no claim names, so a PhD student who did not say so gets the fee for everybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-before-office.py"
+      },
+      "expect": "WA",
+      "why": "Lets the most exact claim win over a stronger office, so a college page overrules the senate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-values-in-the-claims.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the student may be someone no claim names, so the fee of the PhD rule is told to all who did not give a level."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"student\": {\"campus\": \"city\", \"course\": \"law\", \"level\": \"pg\"}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}, {\"source\": 2, \"office\": \"exam office\", \"only\": {\"level\": \"phd\"}, \"fee\": 0}, {\"source\": 3, \"office\": \"college\", \"only\": {}, \"fee\": 500}]}\n",
+          "expected": "{\"fees\": [200], \"sources\": [1]}\n",
+          "explanation": "The student is not in PhD, so source 2 does not fit. The exam office is stronger than the college, so source 1 decides."
+        },
+        {
+          "input": "4\n{\"student\": {\"campus\": \"city\", \"course\": \"law\", \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}, {\"source\": 2, \"office\": \"exam office\", \"only\": {\"level\": \"phd\"}, \"fee\": 0}]}\n{\"student\": {\"campus\": null, \"course\": \"law\", \"level\": \"pg\"}, \"claims\": [{\"source\": 1, \"office\": \"senate\", \"only\": {}, \"fee\": 200}, {\"source\": 2, \"office\": \"college\", \"only\": {\"campus\": \"north\"}, \"fee\": 500}]}\n{\"student\": {\"campus\": null, \"course\": null, \"level\": \"pg\"}, \"claims\": [{\"source\": 4, \"office\": \"exam office\", \"only\": {}, \"fee\": 500}, {\"source\": 2, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}]}\n{\"student\": {\"campus\": \"city\", \"course\": null, \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}, {\"source\": 3, \"office\": \"exam office\", \"only\": {\"course\": \"arts\"}, \"fee\": 200}]}\n",
+          "expected": "{\"ask\": \"level\"}\n{\"fees\": [200], \"sources\": [1]}\n{\"fees\": [200, 500], \"sources\": [2, 4]}\n{\"fees\": [200], \"sources\": [1, 3]}\n",
+          "explanation": "Case 1: a PhD student pays 0 and any other 200, so ask. Case 2: the senate decides on every campus; no need to ask. Case 3: the same office says two things, so show both. Case 4: an arts student gets 200 from source 3, all others get 200 from source 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"student\": {\"campus\": null, \"course\": null, \"level\": null}, \"claims\": []}\n",
+          "note": "nothing was found"
+        },
+        {
+          "input": "1\n{\"student\": {\"campus\": null, \"course\": null, \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"college\", \"only\": {}, \"fee\": 0}]}\n",
+          "note": "one rule for everybody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"student\": {\"campus\": \"city\", \"course\": \"law\", \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"senate\", \"only\": {\"level\": \"phd\"}, \"fee\": 100}]}\n{\"student\": {\"campus\": \"city\", \"course\": \"law\", \"level\": \"phd\"}, \"claims\": [{\"source\": 1, \"office\": \"senate\", \"only\": {\"level\": \"phd\"}, \"fee\": 100}]}\n{\"student\": {\"campus\": \"city\", \"course\": \"law\", \"level\": \"ug\"}, \"claims\": [{\"source\": 1, \"office\": \"senate\", \"only\": {\"level\": \"phd\"}, \"fee\": 100}]}\n",
+          "note": "one claim, and the student may or may not be the one it names"
+        },
+        {
+          "input": "1\n{\"student\": {\"campus\": \"city\", \"course\": \"law\", \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"senate\", \"only\": {\"level\": \"phd\"}, \"fee\": 0}, {\"source\": 2, \"office\": \"senate\", \"only\": {\"level\": \"pg\"}, \"fee\": 0}, {\"source\": 3, \"office\": \"senate\", \"only\": {\"level\": \"ug\"}, \"fee\": 0}, {\"source\": 4, \"office\": \"senate\", \"only\": {\"level\": \"diploma\"}, \"fee\": 0}]}\n",
+          "note": "the four named levels are all free, but a fifth would find nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"student\": {\"campus\": \"north\", \"course\": \"law\", \"level\": \"phd\"}, \"claims\": [{\"source\": 1, \"office\": \"college\", \"only\": {\"campus\": \"north\", \"course\": \"law\", \"level\": \"phd\"}, \"fee\": 50}, {\"source\": 2, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}]}\n",
+          "note": "a strong general rule beats an exact one of a weaker office"
+        },
+        {
+          "input": "2\n{\"student\": {\"campus\": \"north\", \"course\": \"law\", \"level\": \"phd\"}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {\"campus\": \"north\"}, \"fee\": 50}, {\"source\": 2, \"office\": \"exam office\", \"only\": {\"level\": \"phd\"}, \"fee\": 0}, {\"source\": 3, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}]}\n{\"student\": {\"campus\": \"north\", \"course\": \"law\", \"level\": \"phd\"}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {\"campus\": \"north\"}, \"fee\": 50}, {\"source\": 2, \"office\": \"exam office\", \"only\": {\"level\": \"phd\"}, \"fee\": 50}, {\"source\": 3, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}]}\n",
+          "note": "two exact rules of one office meet in one student"
+        },
+        {
+          "input": "1\n{\"student\": {\"campus\": null, \"course\": null, \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {\"campus\": \"north\"}, \"fee\": 200}, {\"source\": 2, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}, {\"source\": 3, \"office\": \"senate\", \"only\": {\"level\": \"phd\"}, \"fee\": 0}]}\n",
+          "note": "the first unknown fact does not matter, the last one does"
+        },
+        {
+          "input": "1\n{\"student\": {\"campus\": null, \"course\": \"law\", \"level\": null}, \"claims\": [{\"source\": 1, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}, {\"source\": 2, \"office\": \"exam office\", \"only\": {\"campus\": \"north\", \"level\": \"phd\"}, \"fee\": 0}]}\n",
+          "note": "a fact that matters only together with another unknown one"
+        },
+        {
+          "input": "1\n{\"student\": {\"campus\": null, \"course\": \"law\", \"level\": \"ug\"}, \"claims\": [{\"source\": 9, \"office\": \"exam office\", \"only\": {}, \"fee\": 200}, {\"source\": 4, \"office\": \"exam office\", \"only\": {}, \"fee\": 500}, {\"source\": 6, \"office\": \"exam office\", \"only\": {\"campus\": \"lake\"}, \"fee\": 500}, {\"source\": 2, \"office\": \"exam office\", \"only\": {\"campus\": \"lake\"}, \"fee\": 200}, {\"source\": 1, \"office\": \"college\", \"only\": {\"campus\": \"lake\"}, \"fee\": 0}]}\n",
+          "note": "every possible student is shown the same two fees, from different sources"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          4,
+          "clash"
+        ],
+        [
+          3,
+          60,
+          4,
+          "same"
+        ],
+        [
+          4,
+          60,
+          5,
+          "known"
+        ],
+        [
+          5,
+          100,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          6,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          12,
+          "big"
+        ],
+        [
+          12,
+          60,
+          12,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          8,
+          "same"
+        ],
+        [
+          22,
+          150,
+          8,
+          "clash"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First write the four steps for a student whose facts are all known. Which list do you have before each step, and which after it?",
+    "How many different students can an unknown level stand for? List them, with one that no claim names, and settle each.",
+    "Keep the fees by the student's three facts. If they are not all equal, go through the unknown facts in order and compare students who differ in just that one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(5³ · 5³ · c) per case",
+      "space": "O(5³)",
+      "summary": "Write out every possible student, let each claim lose against any fitting claim that beats it, and compare all pairs of students to find the fact that matters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(v³ · c) per case, v the values of a fact, at most 5",
+      "space": "O(v³)",
+      "summary": "Settle the fee for every possible student with one small function, store it by the three facts, and look along one fact at a time for a difference."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two sources name different fees. What are the four ways this can end?",
+    "back": "One is for other students. One comes from a weaker office. It depends on a fact you do not know: ask for it. Or they really disagree: show both, with their sources."
+  },
+  "related": [
+    "fde-hostel-gate-closes-when",
+    "fde-and-for-phd-students",
+    "fde-ask-the-exam-office"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek late fee, do offices",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `claims` aur `student`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- Ek case mein `0` se `12` claims hain\n- Ek case ke claims mein ek baat ki zyada se zyada `4` alag values hain\n- `0 ≤ fee ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Claims na hon to `fees` aur `sources` khaali lists hain.",
+        "no_answer": "Ho sakta hai kuch mumkin students ko koi fee na mile. Ye har fee se alag hai, isliye iski wajah se bhi helper poochh sakta hai."
+      },
+      "hints": [
+        "Pehle chaar steps us student ke liye likho jiski saari baatein pata hain. Har step se pehle kaunsi list hai, aur baad mein kaunsi?",
+        "Anjaan level kitne alag students ho sakta hai? Unki list banao, ek aisa bhi jo kisi claim mein nahi, aur har ek ki fee tay karo.",
+        "Fees ko student ki teen baaton ke saath rakho. Sab barabar na hon to anjaan baaton ko kram se lo aur un students ko milao jo sirf usi mein alag hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mumkin student likho, har claim ko us fit claim se haarne do jo use harata hai, aur farak daalne wali baat ke liye students ke saare jode milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chhote function se har mumkin student ki fee tay karo, use teen baaton ke saath rakho, aur ek baar mein ek baat ke saath saath farak dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student PhD mein nahi hai, isliye source 2 fit nahi hota. Exam office college se mazboot hai, isliye source 1 tay karta hai."
+            },
+            {
+              "explanation": "Case 1: PhD student 0 deta hai aur baaki 200, isliye poochho. Case 2: senate har campus par tay karta hai; poochhna zaroori nahi. Case 3: ek hi office do baatein kehta hai, isliye dono dikhao. Case 4: arts student ko source 3 se 200 milta hai, baaki sabko source 1 se 200."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do sources alag fees bolte hain. Ye kin chaar tareekon se khatam ho sakta hai?",
+        "back": "Ek doosre students ke liye hai. Ek kamzor office ka hai. Baat kisi anjaan cheez par tiki hai: wo poochho. Ya wo sach mein sehmat nahi: dono dikhao, sources ke saath."
+      }
+    }
+  }
+}
