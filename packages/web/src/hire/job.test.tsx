@@ -22,6 +22,8 @@ describe("a job's page", () => {
     const { container } = renderHire(`${PAGE}?src=linkedin`);
     expect(await screen.findByRole("heading", { level: 1, name: "Backend engineer" })).toBeInTheDocument();
     expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Find a job" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "About the job" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Bengaluru", "Hybrid", "1 to 3 years", "14 to 20 lakh a year"]);
     expect(screen.getByRole("link", { name: "Apply" })).toHaveAttribute("href", `${PAGE}/apply?src=linkedin`);
     expect(screen.getByText("3 seats. Apply by 16 Jan 2027.")).toBeInTheDocument();
