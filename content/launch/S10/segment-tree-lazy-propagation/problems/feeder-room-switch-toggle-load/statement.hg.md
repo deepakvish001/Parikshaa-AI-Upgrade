@@ -1,7 +1,9 @@
-Ek substation me `n` feeders ek line me hain. Switch ON ho to feeder `i` `load[i]` kW leta hai, aur OFF ho to kuch nahi. Operator log book ki `q` entries ek ek karke karta hai:
+Range toggles ke saath, range me ON feeders ka total load batao.
 
-- `1 l r`: wo `l` se `r` tak har switch ek baar dabata hai. ON wala OFF ho jaata hai, aur OFF wala ON.
-- `2 l r`: wo poochta hai ki feeders `l` se `r` abhi kul kitna load le rahe hain.
+`n` feeders ek line me hain. Feeder `i` switch ON hone par `load[i]` kW leta hai aur OFF par kuch nahi. `q` entries hain:
+
+- `1 l r`: `l` se `r` ka har switch ek baar dabta hai. ON, OFF ho jaata hai aur OFF, ON.
+- `2 l r`: feeders `l` se `r` ka abhi ka total load nikaalo.
 
 **Type 2 ke har sawaal ka jawab do.**
 

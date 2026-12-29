@@ -1,8 +1,10 @@
-A feeder line has `n` boxes in a row. Box `i` has two settings: a shift `a[i]` and a floor `b[i]`. A signal of level `v` that enters the box first becomes `v + a[i]`. If that is below `b[i]`, the box raises it to `b[i]`. So the level that comes out is `max(v + a[i], b[i])`.
+Under updates, find the level that comes out after a signal passes boxes `l` to `r`.
 
-You get `q` events, in order:
+There are `n` boxes in a row. Box `i` has a shift `a[i]` and a floor `b[i]`. A level `v` entering it first becomes `v + a[i]`, and is raised to `b[i]` if below it. So the output is `max(v + a[i], b[i])`.
+
+There are `q` events, in order:
 
 - `1 i x y`: box `i` gets shift `x` and floor `y`.
-- `2 l r v`: a signal of level `v` enters box `l` and passes through boxes `l, l+1, ..., r` in this order. **Print the level that comes out of box `r`.**
+- `2 l r v`: a signal of level `v` passes boxes `l, l+1, ..., r` in this order. **Print the level that comes out of box `r`.**
 
-A question does not change any box. Write the function `outputLevels(shift, floor, events)` (in Python and C: `output_levels`; in code the floors are called `base`) that returns the answers of the type 2 events.
+A question changes no box. Write the function `outputLevels(shift, floor, events)` (in Python and C: `output_levels`; in code the floors are called `base`) that returns the answers of the type 2 events.
