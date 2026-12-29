@@ -1,18 +1,18 @@
-Ek map office gaon ko arrows se naapta hai, table $A$ ke har **column** mein ek arrow. Editor wala program unse saaf arrows ki table $Q$ banata hai, column by column, baayein se daayein:
+`square_corners(A)` ko theek karo taaki `A` ke columns lagbhag ek disha me hon tab bhi nateeje ke columns orthogonal rahein.
 
-- $A$ ke column $a_j$ se $Q$ ke saare pehle wale columns par uski parchhaiyan hatao; jo bacha wo $r$ hai
-- $Q$ ka column $q_j$ hai $r / \|r\|$, yaani uski lambai 1 hai aur disha $r$ wali
+Program $Q$ ko column dar column, left se right banata hai:
 
-Kaagaz par tab $Q$ ke saare columns right angle par hote hain. Zyadatar gaon mein yahi nikalta hai. Par ek seedhi nehar ke kinare saare arrows lagbhag ek hi taraf jaate hain, aur wahan office ko aise saaf arrows mile jo 90 ki jagah **60 degrees** par milte hain. Program ki koi line error nahi deti, aur kaagaz wala formula sahi hai.
+- $A$ ke column $a_j$ me se $Q$ ke saare pehle columns par uski shadows nikaalo; jo bacha wo $r$;
+- $q_j = r / \|r\|$.
 
-**Wajah dhoondho aur `square_corners(A)` ko theek karo.** `A` shape `(m, n)` ka float array hai, `m ≥ n`. Usi shape ka $Q$ return karo. `A` ko mat badalna.
+Kaagaz par $Q$ ke saare columns right angle par hain. Par jab $A$ ke columns lagbhag parallel hon to program aise columns deta hai jo 90 ki jagah **60 degrees** par milte hain, bina kisi error ke, jabki formula sahi hai.
 
-Ek checker tumhara $Q$ padhta hai aur teen baatein sach hone par use maanta hai:
+**Wajah dhundo aur `square_corners(A)` theek karo.** `A` shape `(m, n)` ka float array hai, `m ≥ n`. Usi shape ka $Q$ return karo. `A` ko mat badalna.
 
-- har column ki lambai 1 hai aur kinhi do columns ka dot product 0 hai, dono $10^{-12}$ tak
-- column $a_j$ ko $Q$ ke pehle $j$ columns se banaya ja sakta hai (1 se ginte hue); jo kami rahe wo zyada se zyada $10^{-11} \cdot \|a_j\|$ hai
-- $q_j \cdot a_j > 0$, yaani koi arrow ulta nahi hua
+Checker $Q$ ko tab maanta hai jab:
 
-Har test mein parchhaiyan hatne ke baad har column ki kam se kam $10^{-8}$ hisse ki lambai bachti hai, isliye koi column chhodna nahi padta.
+- har column ki lambai 1 ho aur koi bhi do columns ka dot product 0, dono $10^{-12}$ tak;
+- column $a_j$ $Q$ ke pehle $j$ columns se ban sake (1 se gino); jo kami rahe wo $10^{-11} \cdot \|a_j\|$ tak;
+- $q_j \cdot a_j > 0$, yaani koi column ulta nahi.
 
-Tum program ko theek kar sakte ho ya function naya likh sakte ho. `np.linalg.qr` jaisa taiyaar function bhi chalega, agar return ki hui table teeno rules maane.
+Har test me shadows hatne ke baad column ki lambai ka kam se kam $10^{-8}$ bachta hai, to koi column drop nahi hota. Teeno niyam poore hon to `np.linalg.qr` jaise ready functions allowed hain.
