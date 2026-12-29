@@ -1,7 +1,11 @@
-Baldev ke paas ek harvester hai. Agle `n` dino ke liye use pata hai ki din `i` par machine chale to `earn[i]` rupaye kamati hai.
+`n` dino me harvester ke jobs aise chuno ki profit sabse zyada ho.
 
-Kisaan use sirf **theek `L` lagataar din ke kaam** ke liye book karte hain. Har job apne dino ka jod kamati hai, par machine ko khet tak le jaane me har job par `c` rupaye lagte hain. Ek job khatam hone ke baad agli job shuru hone se pehle machine ko **kam se kam `g` khali din** chahiye. Har job din `1` se `n` ke andar honi chahiye. Wo jitni chahe job le, ya ek bhi nahi.
+- Din `i` par machine chale to `earn[i]` rupaye.
+- Booking sirf **theek `L` lagataar din ke job** ki hoti hai, kamaai un dino ka jod.
+- Har job par machine le jaane ke `c` rupaye.
+- Ek job ke baad agli se pehle **kam se kam `g` khali din**.
+- Har job din `1` se `n` ke andar. Jitne chaho lo, ya ek bhi nahi.
 
-**Baldev ka sabse bada profit batao.**
+**Sabse bada profit lautao.**
 
 Function `bestProfit(earn, L, g, c)` likho (Python aur C me: `best_profit`) jo ye profit lautaye.
