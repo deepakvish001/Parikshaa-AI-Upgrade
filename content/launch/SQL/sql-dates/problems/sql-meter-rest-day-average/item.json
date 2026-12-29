@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-meter-rest-day-average",
-  "version": 1,
-  "title": "Does the meter run faster on rest days?",
+  "version": 2,
+  "title": "Average Units on Working Days and Rest Days",
   "tier": "public",
   "text_language": "en",
   "difficulty": "medium",
@@ -38,7 +38,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "An electricity board wants to know whether homes use more power when people are off work.\n\n**Tables**\n\n`readings` (primary key `(meter_no, read_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_no` | TEXT, not null | Meter number |\n| `read_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units used that day; NULL if the meter was not read |\n\n`holidays` (primary key `(holiday_date, occasion)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `holiday_date` | TEXT, not null | ISO date |\n| `occasion` | TEXT, not null | Why it is a holiday. One date may have more than one. |\n\nA **rest day** is a Saturday, a Sunday, or a date found in `holidays`. Every other day is a **working day**.\n\n**Task:** for every meter in `readings`, return `meter_no`, `working_avg` (average `units` over its working days) and `rest_avg` (average over its rest days), both rounded to 2 decimals.\n\n- Days with NULL `units` are left out of both averages.\n- If a meter has no known reading for one kind of day, that column is NULL.\n\nSort by `meter_no`.",
+  "stem": "Compare each meter's average units on working days and rest days.\n\n**Tables**\n\n`readings` (primary key `(meter_no, read_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_no` | TEXT, not null | Meter number |\n| `read_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | NULL if not read |\n\n`holidays` (primary key `(holiday_date, occasion)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `holiday_date` | TEXT, not null | ISO date |\n| `occasion` | TEXT, not null | Reason; a date may have several |\n\n**Rest day:** Saturday, Sunday or a date in `holidays`. Else **working day**.\n\n**Task:** for every meter in `readings`, return `meter_no`, `working_avg` and `rest_avg` (average `units` on each kind of day), rounded to 2 decimals.\n\n- NULL `units` are left out.\n- No known reading for a kind of day: NULL.\n\nSort by `meter_no`.",
   "schema_sql": "CREATE TABLE readings (\n  meter_no TEXT NOT NULL,\n  read_date TEXT NOT NULL,\n  units INTEGER,\n  PRIMARY KEY (meter_no, read_date)\n);\nCREATE TABLE holidays (\n  holiday_date TEXT NOT NULL,\n  occasion TEXT NOT NULL,\n  PRIMARY KEY (holiday_date, occasion)\n);",
   "datasets": [
     {
@@ -172,8 +172,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Kya rest days par meter tez chalta hai?",
-      "stem": "Bijli board jaanna chahta hai ki jab log kaam par nahi jaate tab ghar zyada bijli use karte hain ya nahi.\n\n**Tables**\n\n`readings` (primary key `(meter_no, read_date)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `meter_no` | TEXT, not null | Meter number |\n| `read_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Us din use hue units; meter padha nahi gaya to NULL |\n\n`holidays` (primary key `(holiday_date, occasion)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `holiday_date` | TEXT, not null | ISO date |\n| `occasion` | TEXT, not null | Holiday ki wajah. Ek date ki ek se zyada ho sakti hain. |\n\n**Rest day** matlab Saturday, Sunday, ya `holidays` mein mili date. Baaki har din **working day** hai.\n\n**Task:** `readings` ke har meter ke liye `meter_no`, `working_avg` (uske working days par `units` ka average) aur `rest_avg` (rest days par average) lautao, dono 2 decimals tak round.\n\n- NULL `units` wale din dono averages se bahar rehte hain.\n- Kisi meter ki ek type ke din ki koi known reading na ho to woh column NULL hai.\n\n`meter_no` se sort karo.",
+      "title": "Working Days aur Rest Days ke Average Units",
+      "stem": "Har meter ke working days aur rest days ke average units compare karo.\n\n**Tables**\n\n`readings` (primary key `(meter_no, read_date)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `meter_no` | TEXT, not null | Meter number |\n| `read_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Us din use hue units; meter padha nahi gaya to NULL |\n\n`holidays` (primary key `(holiday_date, occasion)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `holiday_date` | TEXT, not null | ISO date |\n| `occasion` | TEXT, not null | Holiday ki wajah. Ek date ki ek se zyada ho sakti hain. |\n\n**Rest day** matlab Saturday, Sunday, ya `holidays` mein mili date. Baaki har din **working day** hai.\n\n**Task:** `readings` ke har meter ke liye `meter_no`, `working_avg` (uske working days par `units` ka average) aur `rest_avg` (rest days par average) lautao, dono 2 decimals tak round.\n\n- NULL `units` wale din dono averages se bahar rehte hain.\n- Kisi meter ki ek type ke din ki koi known reading na ho to woh column NULL hai.\n\n`meter_no` se sort karo.",
       "hints": [
         "Pehle har reading ke liye tay karo ki uski date rest day hai ya nahi. Date kin do tareekon se rest day banti hai?",
         "`strftime('%w', read_date)` Sunday ke liye `'0'` aur Saturday ke liye `'6'` deta hai. `holidays` ko `EXISTS` se check karo, taaki do occasions wali date do baar na gine.",
