@@ -186,6 +186,20 @@ export const levelPolicy = (level: unknown): { readonly level: TestLevel; readon
   return named === null ? null : { level: named, policy: TEST_LEVEL_POLICIES[named] };
 };
 
+/** A company reads this when it asks for both (safe-browser.ts, hire-tests.ts). */
+export const NOT_WITH_SAFE_BROWSER = "Strict and Maximum take pictures of the candidate's shared screen, and Safe Exam Browser does not let the screen be shared";
+
+/**
+ * A level as it is inside Safe Exam Browser (row 108; docs/hire/lanes/L6.md), where a page cannot count on being given
+ * the screen: not on Windows, and on a Mac only by a setting. Secure asks for the screen only to know that nothing
+ * else is on it, and keeps no picture: SEB sees to that itself, so nothing is asked. Null: the level cannot do without.
+ */
+export const inSafeBrowser = (asked: { readonly level: TestLevel; readonly policy: ProctoringPolicy }): { readonly level: TestLevel; readonly policy: ProctoringPolicy } | null => {
+  if (asked.level !== "secure") return null;
+  const { screenShare: _, ...policy } = asked.policy;
+  return { level: asked.level, policy };
+};
+
 // --- while the test runs ----------------------------------------------------------------------------------------------------
 
 /** No attempt lasts longer than this from its start, extensions and all: older ones are not looked at by the sweep. */

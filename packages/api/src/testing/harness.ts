@@ -309,7 +309,7 @@ export async function wire(
     departments: (actor) => departments!.scope(actor),
     store,
     identity,
-    locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
+    locked: async (org, exam, next) => (await examReviews?.locked(org, exam)) ?? (next === undefined ? null : safeBrowser.refuses(org, next)),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
     client: options.client,
     ...(options.now === undefined ? {} : { now: options.now }),
@@ -616,6 +616,7 @@ export async function wire(
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(sql), retention: hirePrivacyStore, grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance });
     },
     lock: () => contests.lock ?? null,
+    safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);
