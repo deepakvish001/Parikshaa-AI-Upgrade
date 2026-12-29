@@ -715,6 +715,7 @@ export function assemble(o: AssembleOptions): {
     hireInterviews,
     liveVideo,
     hireRooms,
+    jobTest: (orgId, attemptId) => invitationStore.ofJob(staffScope(orgId), attemptId),
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,

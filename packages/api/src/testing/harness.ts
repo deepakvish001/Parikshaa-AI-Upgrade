@@ -871,6 +871,7 @@ export async function wire(
     hireInterviews,
     liveVideo,
     hireRooms,
+    jobTest: (orgId, attemptId) => invitationStore.ofJob(staffScope(orgId), attemptId),
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,

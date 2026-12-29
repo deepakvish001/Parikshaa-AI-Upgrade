@@ -65,7 +65,7 @@ export function registerRecheckRoutes(routes: Routes, deps: RecheckRouteDeps): v
         security: [{ attemptToken: [] }],
         response: {
           200: z.union([
-            z.object({ released: z.literal(false) }),
+            z.object({ released: z.literal(false), note: z.string().optional().describe("In a job's test: marks are the company's, and are not given here.") }),
             z.object({
               released: z.literal(true),
               title: z.string(),
