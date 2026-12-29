@@ -1,4 +1,4 @@
-An auto is free, riding, waiting, or to be paid. **Write the types `Ride` and `Action` and the function `meter` in `meter.ts`.** The other files are fixed.
+**Write the types `Ride` and `Action` and the function `meter` in `meter.ts`.** An auto is free, riding, waiting, or to be paid. The other files are fixed.
 
 Now every fact of a `Ride` may be missing, and the page shows `NaN` km. Give each `kind` its own facts, all needed:
 

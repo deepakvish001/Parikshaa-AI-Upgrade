@@ -1,4 +1,4 @@
-Pahadi posts apni baarish inches me likhte hain. Head office ko millimetres chahiye, ek chhoti packed file me. Book lambi hai, isliye wo behti hui guzarti hai aur kabhi poori memory me nahi hoti. **`book.js` me `InMillimetres` aur `pack` poore karo.**
+**`book.js` me `InMillimetres` aur `pack` poore karo.** Ye inches me likhi lambi baarish book ko millimetres ki chhoti packed file banate hain. Book behti hui guzarti hai, kabhi poori memory me nahi hoti.
 
 **`InMillimetres`** ek Transform stream hai. Book ke bytes andar jaate hain, nayi lines bahar aati hain.
 

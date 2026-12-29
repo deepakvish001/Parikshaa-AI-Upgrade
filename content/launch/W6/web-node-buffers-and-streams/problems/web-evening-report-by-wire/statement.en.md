@@ -1,4 +1,4 @@
-Every evening the post at Dhauli sends its report to the dam over an old wire, with a sum that shows whether a byte was hurt on the way. **Write the async function `receive(wire, sentSum)` in `report.js`.**
+**Write the async function `receive(wire, sentSum)` in `report.js`.** It takes a report that comes over a wire and checks its sum, which shows whether a byte was hurt on the way.
 
 `wire` is a stream. It gives the report as Buffers of 7 bytes, the last perhaps shorter. `sentSum` is the sender's sum: the first 8 hex digits of the report's sha256. Some write it in capitals.
 

@@ -1,4 +1,4 @@
-This form asks for the community hall. The office answers with faults of single fields, with a clash (the day is taken), or with a receipt. Now a refused request is lost without a word. **Change `hall-form.tsx`.** Keep the ids and labels of the fields.
+**Change `hall-form.tsx`**, a form that asks for a community hall. The office answers with faults of single fields, with a clash (the day is taken), or with a receipt. Now a refused request is lost without a word. Keep the ids and labels of the fields.
 
 - **While it waits**, the button is disabled and says `Sending…`. Neither Enter nor another press sends a second request.
 - **Faults.** Each text from the server stands by its field in an element with the id `phone-fault` (field id, then `-fault`). The field has `aria-invalid="true"` and names that id in `aria-describedby`. The focus goes to the first field with a fault.

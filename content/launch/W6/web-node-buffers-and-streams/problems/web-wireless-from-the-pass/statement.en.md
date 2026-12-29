@@ -1,4 +1,4 @@
-In a storm the post on the high pass sends its report by wireless, a few bytes at a time. Nobody knows when the line will die, so the control room wants to read every letter as soon as it is there. **Write the async generator `toText(pieces)` in `stage.js`.** `main.js` puts it into a pipeline between the wireless and the screen.
+**Write the async generator `toText(pieces)` in `stage.js`.** It decodes a report that comes a few bytes at a time, so that every letter can be read as soon as it is there. `main.js` puts it into a pipeline between the wireless and the screen.
 
 `pieces` gives Buffers, one after another, cut anywhere. Together they are one UTF-8 text.
 

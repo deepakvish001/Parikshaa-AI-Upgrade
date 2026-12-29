@@ -1,4 +1,4 @@
-A gram panchayat puts its notices on a page. So far a card shows only its title. **Write `Notice` and the type of its props in `notice.tsx`.** The other files are fixed.
+**Write `Notice` and its props type in `notice.tsx`**, a notice card that now shows only its title. Other files are fixed.
 
 | Prop | What it is | On the card |
 |---|---|---|
