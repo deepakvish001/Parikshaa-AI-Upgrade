@@ -1,0 +1,814 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-seat-booked-but-no-meal",
+  "version": 1,
+  "title": "The seat is booked, but there is no meal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "undo-the-first-step",
+      "unknown-outcome"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of undoing the first step when the second one in another system fails is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Let all calls go through one helper that never throws, so that a broken line is a result like any other.",
+    "Before you undo anything, find out how the meal ended. There are more than two endings.",
+    "The way back needs its own care: a second try, one more status that means the seat is free, and the list when both tries fail."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "systems.js",
+        "content": {
+          "$file": "start/systems.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "mend-list.js",
+        "content": {
+          "$file": "start/mend-list.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tonight.json",
+        "content": {
+          "$file": "start/tonight.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lost-answer-is-a-no",
+      "why": "Takes every trouble at billing for a no and gives the seat back without looking, though the bill may be there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/lost-answer-is-a-no/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-known-is-a-no",
+      "why": "Gives the seat back when even looking for the bill fails, so a paid meal may be left without a seat.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/not-known-is-a-no/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "way-back-in-silence",
+      "why": "Tries to give the seat back and tells nobody when that fails: the seat stays sold.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/way-back-in-silence/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gone-counts-as-failed",
+      "why": "Takes the 404 of the second try for a failure, and sends the staff after a seat that is free.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/gone-counts-as-failed/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-or-neither",
+      "hidden": false,
+      "title": {
+        "en": "Both done, seat taken, meal finished",
+        "hg": "Dono hue, seat li hui, khaana khatam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-301",
+            "show": "19:00",
+            "seat": "F12",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "W-301",
+            "ticket": "T-1",
+            "bill": 8801
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-305",
+            "show": "19:00",
+            "seat": "F12",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Seat taken"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "a meal is ordered for W-305",
+          "times": 0,
+          "say": {
+            "en": "Meals ordered for W-305: this should be 0.",
+            "hg": "W-305 ke liye order hue khaane: ye 0 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-302",
+            "show": "19:00",
+            "seat": "F13",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Meal finished"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "F13 is free again",
+          "times": 1,
+          "say": {
+            "en": "The seat was not given back.",
+            "hg": "Seat wapas nahi di gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-306",
+            "show": "19:00",
+            "seat": "F13",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "W-306",
+            "ticket": "T-3",
+            "bill": 8802
+          }
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "no-bill-was-made",
+      "hidden": false,
+      "title": {
+        "en": "Billing falls over and no bill was made",
+        "hg": "Billing gira aur bill nahi bana"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-303",
+            "show": "19:00",
+            "seat": "F12",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Billing has a problem"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "a meal is ordered for W-303",
+          "times": 1,
+          "say": {
+            "en": "Meals ordered for W-303: this should be 1.",
+            "hg": "W-303 ke liye order hue khaane: ye 1 hona chahiye."
+          }
+        },
+        {
+          "expect": "log",
+          "has": "F12 is free again",
+          "times": 1,
+          "say": {
+            "en": "The seat was not given back.",
+            "hg": "Seat wapas nahi di gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-307",
+            "show": "19:00",
+            "seat": "F12",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "W-307",
+            "ticket": "T-2",
+            "bill": 8801
+          }
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "nobody-knows",
+      "hidden": false,
+      "title": {
+        "en": "Looking for the bill fails too",
+        "hg": "Bill dekhna bhi fail"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-304",
+            "show": "19:00",
+            "seat": "F12",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "W-304",
+            "ticket": "T-1",
+            "state": "being checked"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "W-308",
+            "show": "19:00",
+            "seat": "F12",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "say": {
+            "en": "The seat of a sale that is being checked was sold to somebody else.",
+            "hg": "Jis sale ki jaanch chal rahi hai uski seat kisi aur ko bik gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "ref": "W-304",
+              "ticket": "T-1",
+              "why": "bill not known"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-answer-was-lost",
+      "hidden": true,
+      "title": {
+        "en": "The bill was made, only the answer was lost",
+        "hg": "Bill ban gaya tha, sirf jawab kho gaya"
+      },
+      "files": {
+        "tonight.json": "{\"A-1\":{\"bill\":\"does it, then breaks the line\"}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "A-1",
+            "show": "19:00",
+            "seat": "C4",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "A-1",
+            "ticket": "T-1",
+            "bill": 8801
+          }
+        },
+        {
+          "expect": "log",
+          "has": "a meal is ordered for A-1",
+          "times": 1,
+          "say": {
+            "en": "Meals ordered for A-1: this should be 1.",
+            "hg": "A-1 ke liye order hue khaane: ye 1 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "A-2",
+            "show": "19:00",
+            "seat": "C5",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "A-2",
+            "ticket": "T-2",
+            "bill": 8802
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "A-3",
+            "show": "19:00",
+            "seat": "C4",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "the-way-back-is-blocked",
+      "hidden": true,
+      "title": {
+        "en": "Giving back fails once, twice, and only seems to fail",
+        "hg": "Wapas dena ek baar fail, do baar fail, aur sirf lagta hai fail"
+      },
+      "files": {
+        "tonight.json": "{\"B-1\":{\"bill\":\"is out of it\",\"give back\":[\"falls over\"]},\"B-2\":{\"bill\":\"falls over\",\"give back\":\"falls over\"},\"B-3\":{\"bill\":\"is out of it\",\"give back\":[\"does it, then breaks the line\"]}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "B-1",
+            "show": "19:00",
+            "seat": "D1",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Meal finished"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "D1 is free again",
+          "times": 1,
+          "say": {
+            "en": "The seat was not given back.",
+            "hg": "Seat wapas nahi di gayi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "B-2",
+            "show": "19:00",
+            "seat": "D2",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Billing has a problem"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "B-3",
+            "show": "19:00",
+            "seat": "D3",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Meal finished"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "ref": "B-2",
+              "ticket": "T-2",
+              "why": "seat not given back"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "B-4",
+            "show": "19:00",
+            "seat": "D3",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "B-4",
+            "ticket": "T-4",
+            "bill": 8801
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "B-5",
+            "show": "19:00",
+            "seat": "D2",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Seat taken"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "ref": "B-2",
+              "ticket": "T-2",
+              "why": "seat not given back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking-falls-over",
+      "hidden": true,
+      "title": {
+        "en": "Booking falls over",
+        "hg": "Booking gir jaata hai"
+      },
+      "files": {
+        "tonight.json": "{\"C-1\":{\"book\":\"falls over\"}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "C-1",
+            "show": "19:00",
+            "seat": "A1",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Booking has a problem"
+          }
+        },
+        {
+          "expect": "log",
+          "has": "a meal is ordered for C-1",
+          "times": 0,
+          "say": {
+            "en": "Meals ordered for C-1: this should be 0.",
+            "hg": "C-1 ke liye order hue khaane: ye 0 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "C-2",
+            "show": "22:00",
+            "seat": "A1",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C-2",
+            "ticket": "T-1",
+            "bill": 8801
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/combos",
+          "json": {
+            "ref": "C-3",
+            "show": "19:00",
+            "seat": "A1",
+            "meal": "MC04"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ref": "C-3",
+            "ticket": "T-2",
+            "bill": 8802
+          }
+        },
+        {
+          "do": "request",
+          "path": "/mend-list"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-bill-that-never-came-back",
+    "fde-menu-boards-at-the-interval",
+    "web-pass-paid-message"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seat book ho gayi, par khaana nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Saari calls ek helper se jaayein jo kabhi throw na kare, taaki tooti line bhi baaki jaisa ek result ho.",
+        "Kuch bhi wapas lene se pehle pata karo ki khaane ka kya hua. Ant do se zyada hain.",
+        "Wapsi ke raaste ka apna dhyaan rakhna hai: doosri koshish, ek aur status jiska matlab seat khaali hai, aur dono koshishein fail hon to list."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

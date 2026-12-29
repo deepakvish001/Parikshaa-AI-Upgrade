@@ -1,0 +1,530 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-food-sales-of-each-cinema",
+  "version": 1,
+  "title": "The food sales of each cinema",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "id-map",
+      "adapter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a table that joins the ids of two systems is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The map must be read in both directions: from a cinema to its outlets, and from an outlet to its cinema.",
+    "How many lines of the map can one cinema have? Look at Indore.",
+    "When all rows are given to their cinemas, look at what is left over on both sides. Each side has a list of its own in the answer."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "id-map.json",
+        "content": {
+          "$file": "start/id-map.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cinemas.json",
+        "content": {
+          "$file": "start/cinemas.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "day.json",
+        "content": {
+          "$file": "start/day.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "first-outlet-only",
+      "why": "Takes the first line of the map for a cinema, so its second outlet is lost.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-outlet-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outlets-as-numbers",
+      "why": "Compares outlets as numbers, so 0417 and 417 become one.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/outlets-as-numbers/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero-for-not-joined",
+      "why": "Answers a cinema that is not in the map with sales of 0, as if it had been a bad day.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/zero-for-not-joined/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "silent-zero-day",
+      "why": "Leaves out a joined cinema whose outlets sold nothing today.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/silent-zero-day/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "indore-has-two",
+      "hidden": false,
+      "title": {
+        "en": "A cinema with two outlets",
+        "hg": "Do outlets wala cinema"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/IND-1/food"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinema": "IND-1",
+            "outlets": [
+              "0417",
+              "0418"
+            ],
+            "bills": 81,
+            "paise": 1680000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/BPL-1/food"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinema": "BPL-1",
+            "outlets": [
+              "0033"
+            ],
+            "bills": 45,
+            "paise": 910500
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-kinds-of-nothing",
+      "hidden": false,
+      "title": {
+        "en": "Sold nothing, not joined, not ours",
+        "hg": "Kuch nahi becha, juda nahi, hamara nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/RTM-1/food"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinema": "RTM-1",
+            "outlets": [
+              "0290"
+            ],
+            "bills": 0,
+            "paise": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/UJN-1/food"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "UJN-1 is not joined to an outlet yet"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/0417/food"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such cinema"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-whole-chain",
+      "hidden": false,
+      "title": {
+        "en": "The whole chain, and what fits nowhere",
+        "hg": "Poori chain, aur jo kahin fit nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/food"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.cinemas",
+          "is": [
+            {
+              "cinema": "BPL-1",
+              "bills": 45,
+              "paise": 910500
+            },
+            {
+              "cinema": "IND-1",
+              "bills": 81,
+              "paise": 1680000
+            },
+            {
+              "cinema": "RTM-1",
+              "bills": 0,
+              "paise": 0
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.notJoined",
+          "is": [
+            "UJN-1"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.unknownOutlets",
+          "is": [
+            {
+              "outlet": "0502",
+              "bills": 3,
+              "paise": 42000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "almost-the-same-number",
+      "hidden": true,
+      "title": {
+        "en": "Two outlets whose numbers look alike",
+        "hg": "Do outlets jinke numbers ek jaise dikhte hain"
+      },
+      "files": {
+        "cinemas.json": "[\"IND-1\", \"DWS-3\"]",
+        "id-map.json": "[{\"cinema\": \"DWS-3\", \"outlet\": \"00417\"}, {\"cinema\": \"IND-1\", \"outlet\": \"0417\"}]",
+        "day.json": "[{\"outlet\":\"417\",\"bills\":5,\"paise\":500},{\"outlet\":\"0417\",\"bills\":7,\"paise\":700},{\"outlet\":\"00417\",\"bills\":9,\"paise\":900}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/IND-1/food"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.paise",
+          "is": 700,
+          "say": {
+            "en": "The sales of another outlet with a similar number were counted for Indore.",
+            "hg": "Milte-julte number wale doosre outlet ki sales Indore me gin li gayi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/food"
+        },
+        {
+          "expect": "json",
+          "at": "$.cinemas",
+          "is": [
+            {
+              "cinema": "IND-1",
+              "bills": 7,
+              "paise": 700
+            },
+            {
+              "cinema": "DWS-3",
+              "bills": 9,
+              "paise": 900
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.unknownOutlets",
+          "is": [
+            {
+              "outlet": "417",
+              "bills": 5,
+              "paise": 500
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.notJoined",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "morning",
+      "hidden": true,
+      "title": {
+        "en": "The morning: nobody has sold anything",
+        "hg": "Subah: abhi kisi ne kuch nahi becha"
+      },
+      "files": {
+        "day.json": "[]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/food"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinemas": [
+              {
+                "cinema": "BPL-1",
+                "bills": 0,
+                "paise": 0
+              },
+              {
+                "cinema": "IND-1",
+                "bills": 0,
+                "paise": 0
+              },
+              {
+                "cinema": "RTM-1",
+                "bills": 0,
+                "paise": 0
+              }
+            ],
+            "notJoined": [
+              "UJN-1"
+            ],
+            "unknownOutlets": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/IND-1/food"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinema": "IND-1",
+            "outlets": [
+              "0417",
+              "0418"
+            ],
+            "bills": 0,
+            "paise": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-map",
+      "hidden": true,
+      "title": {
+        "en": "Another chain with three outlets in one cinema",
+        "hg": "Doosri chain, ek cinema me teen outlets"
+      },
+      "files": {
+        "cinemas.json": "[\"SGR-1\", \"GWL-2\", \"GWL-1\"]",
+        "id-map.json": "[{\"cinema\": \"GWL-2\", \"outlet\": \"0901\"}, {\"cinema\": \"GWL-2\", \"outlet\": \"0117\"}, {\"cinema\": \"GWL-2\", \"outlet\": \"0902\"}]",
+        "day.json": "[{\"outlet\":\"0118\",\"bills\":4,\"paise\":40},{\"outlet\":\"0902\",\"bills\":3,\"paise\":30},{\"outlet\":\"0901\",\"bills\":1,\"paise\":10},{\"outlet\":\"0033\",\"bills\":8,\"paise\":80},{\"outlet\":\"0117\",\"bills\":2,\"paise\":20}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/GWL-2/food"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinema": "GWL-2",
+            "outlets": [
+              "0901",
+              "0117",
+              "0902"
+            ],
+            "bills": 6,
+            "paise": 60
+          }
+        },
+        {
+          "do": "request",
+          "path": "/food"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "cinemas": [
+              {
+                "cinema": "GWL-2",
+                "bills": 6,
+                "paise": 60
+              }
+            ],
+            "notJoined": [
+              "SGR-1",
+              "GWL-1"
+            ],
+            "unknownOutlets": [
+              {
+                "outlet": "0118",
+                "bills": 4,
+                "paise": 40
+              },
+              {
+                "outlet": "0033",
+                "bills": 8,
+                "paise": 80
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-snack-order-at-the-counter",
+    "fde-bills-before-and-after-upgrade",
+    "fde-one-lab-many-blood-banks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har cinema ki food sales",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Map ko dono taraf se padhna hai: cinema se uske outlets tak, aur outlet se uske cinema tak.",
+        "Ek cinema ki map me kitni lines ho sakti hain? Indore ko dekho.",
+        "Saari rows apne cinemas ko mil jaayein to dekho dono taraf kya bacha. Jawab me har taraf ki apni list hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

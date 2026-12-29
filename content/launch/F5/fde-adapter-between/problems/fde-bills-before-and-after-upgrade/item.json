@@ -1,0 +1,574 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-bills-before-and-after-upgrade",
+  "version": 1,
+  "title": "Bills before and after the upgrade",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "versioning",
+      "adapter"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of one inner shape over two versions of an API is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write one small reader for each version, both with the same shape as their result.",
+    "What in the answer tells you which reader to take? And what happens when it fits neither?",
+    "The old time has no zone. Take it apart, put it together in ISO form with India's offset, and let `Date` turn it into UTC."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cinemas.json",
+        "content": {
+          "$file": "start/cinemas.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "answers.json",
+        "content": {
+          "$file": "start/answers.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "knows-who-is-new",
+      "why": "Keeps a list of the cinemas with the new version, so the next upgrade breaks the page.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/knows-who-is-new/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "indian-time-as-utc",
+      "why": "Reads the old time as UTC, so those bills are five and a half hours late.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/indian-time-as-utc/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-piece-is-lost",
+      "why": "Reads the count after `*` and gets nothing where a single piece has none.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-piece-is-lost/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-read-as-two",
+      "why": "Takes everything that is not a list for version 2, and reads version 3 wrongly without a word.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/three-read-as-two/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-old-one",
+      "hidden": false,
+      "title": {
+        "en": "A cinema with the old billing",
+        "hg": "Purane billing wala cinema"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/IND-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cinema": "IND-1",
+              "no": 813,
+              "at": "2026-12-28T14:22:00.000Z",
+              "paise": 6000,
+              "lines": [
+                {
+                  "code": "CK01",
+                  "count": 1
+                }
+              ],
+              "cancelled": true
+            },
+            {
+              "cinema": "IND-1",
+              "no": 812,
+              "at": "2026-12-28T14:10:00.000Z",
+              "paise": 35650,
+              "lines": [
+                {
+                  "code": "PC03",
+                  "count": 2
+                },
+                {
+                  "code": "CK01",
+                  "count": 1
+                }
+              ],
+              "cancelled": false
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/DWS-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such cinema"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-new-one",
+      "hidden": false,
+      "title": {
+        "en": "A cinema with the new billing",
+        "hg": "Naye billing wala cinema"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/BPL-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cinema": "BPL-1",
+              "no": 5121,
+              "at": "2026-12-28T14:30:00.000Z",
+              "paise": 18000,
+              "lines": [
+                {
+                  "code": "NC02",
+                  "count": 1
+                }
+              ],
+              "cancelled": true
+            },
+            {
+              "cinema": "BPL-1",
+              "no": 5120,
+              "at": "2026-12-28T14:15:00.000Z",
+              "paise": 24000,
+              "lines": [
+                {
+                  "code": "PC03",
+                  "count": 1
+                }
+              ],
+              "cancelled": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-in-one-list",
+      "hidden": false,
+      "title": {
+        "en": "All cinemas in one list, newest first",
+        "hg": "Saare cinemas ek list me, naya pehle"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bills": [
+              {
+                "cinema": "BPL-1",
+                "no": 5121,
+                "at": "2026-12-28T14:30:00.000Z",
+                "paise": 18000,
+                "lines": [
+                  {
+                    "code": "NC02",
+                    "count": 1
+                  }
+                ],
+                "cancelled": true
+              },
+              {
+                "cinema": "IND-1",
+                "no": 813,
+                "at": "2026-12-28T14:22:00.000Z",
+                "paise": 6000,
+                "lines": [
+                  {
+                    "code": "CK01",
+                    "count": 1
+                  }
+                ],
+                "cancelled": true
+              },
+              {
+                "cinema": "BPL-1",
+                "no": 5120,
+                "at": "2026-12-28T14:15:00.000Z",
+                "paise": 24000,
+                "lines": [
+                  {
+                    "code": "PC03",
+                    "count": 1
+                  }
+                ],
+                "cancelled": false
+              },
+              {
+                "cinema": "IND-1",
+                "no": 812,
+                "at": "2026-12-28T14:10:00.000Z",
+                "paise": 35650,
+                "lines": [
+                  {
+                    "code": "PC03",
+                    "count": 2
+                  },
+                  {
+                    "code": "CK01",
+                    "count": 1
+                  }
+                ],
+                "cancelled": false
+              }
+            ],
+            "notRead": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-tuesday-night",
+      "hidden": true,
+      "title": {
+        "en": "Indore has the new one now, Ratlam still the old one",
+        "hg": "Indore me ab naya hai, Ratlam me abhi purana"
+      },
+      "files": {
+        "answers.json": "{\"RTM-1\":[{\"BILLNO\":\"000039\",\"DT\":\"04/12/2026 23:55\",\"AMT\":\"29.05\",\"ITEMS\":\"CK01;NC02\",\"CANC\":\"N\"},{\"BILLNO\":\"000040\",\"DT\":\"05/12/2026 01:05\",\"AMT\":\"1136.10\",\"ITEMS\":\"PC03*12\",\"CANC\":\"N\"}],\"IND-1\":{\"v\":2,\"bills\":[{\"no\":7,\"at\":\"2026-12-05T03:30:00Z\",\"paise\":100,\"lines\":[{\"code\":\"CK01\",\"n\":4}],\"state\":\"paid\"}]}}",
+        "cinemas.json": "[\"RTM-1\",\"IND-1\"]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/IND-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cinema": "IND-1",
+              "no": 7,
+              "at": "2026-12-05T03:30:00.000Z",
+              "paise": 100,
+              "lines": [
+                {
+                  "code": "CK01",
+                  "count": 4
+                }
+              ],
+              "cancelled": false
+            }
+          ],
+          "say": {
+            "en": "Indore has the new billing now. Its answer says so.",
+            "hg": "Indore me ab naya billing hai. Ye uske jawab me likha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/RTM-1/bills"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "cinema": "RTM-1",
+              "no": 40,
+              "at": "2026-12-04T19:35:00.000Z",
+              "paise": 113610,
+              "lines": [
+                {
+                  "code": "PC03",
+                  "count": 12
+                }
+              ],
+              "cancelled": false
+            },
+            {
+              "cinema": "RTM-1",
+              "no": 39,
+              "at": "2026-12-04T18:25:00.000Z",
+              "paise": 2905,
+              "lines": [
+                {
+                  "code": "CK01",
+                  "count": 1
+                },
+                {
+                  "code": "NC02",
+                  "count": 1
+                }
+              ],
+              "cancelled": false
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/bills"
+        },
+        {
+          "expect": "json",
+          "at": "$.bills[*].no",
+          "is": [
+            7,
+            40,
+            39
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.notRead",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "version-three",
+      "hidden": true,
+      "title": {
+        "en": "One cinema answers in version 3",
+        "hg": "Ek cinema version 3 me jawab deta hai"
+      },
+      "files": {
+        "answers.json": "{\"RTM-1\":{\"v\":3,\"bills\":[{\"no\":9,\"at\":\"2026-12-28T14:15:00Z\",\"rupees\":240,\"lines\":[{\"code\":\"PC03\",\"n\":1}],\"state\":\"paid\"}]},\"IND-1\":[{\"BILLNO\":\"1\",\"DT\":\"28/12/2026 12:00\",\"AMT\":\"60.00\",\"ITEMS\":\"CK01\",\"CANC\":\"N\"}],\"GWL-1\":{\"version\":4,\"list\":[]}}",
+        "cinemas.json": "[\"RTM-1\",\"IND-1\",\"GWL-1\"]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/RTM-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The billing of RTM-1 has a version we cannot read"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bills": [
+              {
+                "cinema": "IND-1",
+                "no": 1,
+                "at": "2026-12-28T06:30:00.000Z",
+                "paise": 6000,
+                "lines": [
+                  {
+                    "code": "CK01",
+                    "count": 1
+                  }
+                ],
+                "cancelled": false
+              }
+            ],
+            "notRead": [
+              "RTM-1",
+              "GWL-1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-bills-yet",
+      "hidden": true,
+      "title": {
+        "en": "A morning without bills, in both versions",
+        "hg": "Bina bills ki subah, dono versions me"
+      },
+      "files": {
+        "answers.json": "{\"IND-1\":[],\"BPL-1\":{\"v\":2,\"bills\":[]}}",
+        "cinemas.json": "[\"IND-1\",\"BPL-1\"]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/cinemas/IND-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/cinemas/BPL-1/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/bills"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bills": [],
+            "notRead": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-food-sales-of-each-cinema",
+    "fde-snack-order-at-the-counter",
+    "fde-lab-sends-new-kinds-of-news"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Upgrade se pehle aur baad ke bills",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har version ke liye ek chhota reader likho, dono ka result ek hi shape me.",
+        "Jawab me kya batata hai ki kaun sa reader lena hai? Aur jab dono me se koi fit na ho to?",
+        "Purane time me zone nahi hai. Use todo, India ke offset ke saath ISO form me jodo, aur UTC `Date` se banwaao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

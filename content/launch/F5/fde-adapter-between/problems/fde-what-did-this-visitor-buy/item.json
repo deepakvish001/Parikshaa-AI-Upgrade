@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-what-did-this-visitor-buy",
+  "version": 1,
+  "title": "What did this visitor buy?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "partial-answer",
+      "merge-sources"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of joining the answers of two systems and naming the missing one is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Ask each system through one function that never throws and tells you which of the three cases it was.",
+    "Only when you hold both states, decide the status. Go through the pair never seen and failed with a real person in mind.",
+    "Two texts with different time zones cannot be compared letter by letter. Turn each into a moment first."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "SIDE_MS": "200"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "systems.js",
+        "content": {
+          "$file": "start/systems.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "visitors.json",
+        "content": {
+          "$file": "start/visitors.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "failed-is-empty",
+      "why": "Counts a system that fails as one with no rows, so the page says that nothing was bought there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/failed-is-empty/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-found-too-soon",
+      "why": "Says 404 as soon as one system has never seen the number and no rows are there, though the other one failed.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/not-found-too-soon/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorts-the-text",
+      "why": "Compares the times as text, though they are in two time zones.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sorts-the-text/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sum-of-one-half",
+      "why": "Gives the sum of the rows it has, although one system is missing.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/sum-of-one-half/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "both-answer",
+      "hidden": false,
+      "title": {
+        "en": "Both systems answer",
+        "hg": "Dono systems jawab dete hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visitors/9826041107/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "mobile": "9826041107",
+            "bought": [
+              {
+                "at": "2026-12-28T12:10:00Z",
+                "kind": "food",
+                "what": "Two teas",
+                "paise": 6000
+              },
+              {
+                "at": "2026-12-28T18:05:00+05:30",
+                "kind": "ticket",
+                "what": "Screen 2, 19:00",
+                "paise": 48000
+              },
+              {
+                "at": "2026-12-28T13:40:00Z",
+                "kind": "food",
+                "what": "Family tray",
+                "paise": 36000
+              }
+            ],
+            "total": 90000,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-food",
+      "hidden": false,
+      "title": {
+        "en": "A visitor who only eats, and one whom nobody knows",
+        "hg": "Sirf khaane wala visitor, aur ek jise koi nahi jaanta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visitors/9826000002/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "mobile": "9826000002",
+            "bought": [
+              {
+                "at": "2026-12-28T09:00:00Z",
+                "kind": "food",
+                "what": "Nachos",
+                "paise": 18000
+              }
+            ],
+            "total": 18000,
+            "missing": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors/9000000000/bought"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Nobody bought with this number"
+          }
+        }
+      ]
+    },
+    {
+      "id": "billing-is-down",
+      "hidden": false,
+      "title": {
+        "en": "Billing is down",
+        "hg": "Billing down hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visitors/9826000003/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "mobile": "9826000003",
+            "bought": [
+              {
+                "at": "2026-12-28T20:00:00+05:30",
+                "kind": "ticket",
+                "what": "Screen 1, 21:30",
+                "paise": 24000
+              }
+            ],
+            "total": null,
+            "missing": [
+              "food"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors/9826000004/bought"
+        },
+        {
+          "expect": "status",
+          "is": 502,
+          "say": {
+            "en": "Booking has never seen this number, but billing was not able to look. We do not know, so 404 is not true.",
+            "hg": "Booking ne ye number kabhi nahi dekha, par billing dekh hi nahi paaya. Humein pata nahi, isliye 404 sach nahi hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "We cannot say just now",
+            "missing": [
+              "food"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "booking-is-down",
+      "hidden": true,
+      "title": {
+        "en": "Now it is booking that fails, in three ways",
+        "hg": "Ab booking fail hota hai, teen tareekon se"
+      },
+      "files": {
+        "visitors.json": "{\"1\":{\"booking\":{\"does\":\"answers late\"},\"billing\":{\"says\":[{\"at\":\"2026-12-28T09:00:00Z\",\"tray\":\"Tea\",\"paise\":3000}]}},\"2\":{\"booking\":{\"does\":\"breaks the line\"},\"billing\":{\"says\":[]}},\"3\":{\"booking\":{\"does\":\"shows a notice\"}},\"4\":{\"booking\":{\"does\":\"falls over\"},\"billing\":{\"does\":\"answers late\"}}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visitors/1/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.missing",
+          "is": [
+            "tickets"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": null
+        },
+        {
+          "expect": "json",
+          "at": "$.bought",
+          "is": [
+            {
+              "at": "2026-12-28T09:00:00Z",
+              "kind": "food",
+              "what": "Tea",
+              "paise": 3000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/visitors/2/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "mobile": "2",
+            "bought": [],
+            "total": null,
+            "missing": [
+              "tickets"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors/3/bought"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "We cannot say just now",
+            "missing": [
+              "tickets"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/visitors/4/bought"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "We cannot say just now",
+            "missing": [
+              "tickets",
+              "food"
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "around-midnight",
+      "hidden": true,
+      "title": {
+        "en": "A late show and an early tea",
+        "hg": "Raat ka show aur subah ki chai"
+      },
+      "files": {
+        "visitors.json": "{\"77\":{\"booking\":{\"says\":[{\"at\":\"2026-12-29T08:40:00+05:30\",\"show\":\"Screen 1, 09:00\",\"paise\":400},{\"at\":\"2026-12-29T00:10:00+05:30\",\"show\":\"Screen 4, 00:30\",\"paise\":300}]},\"billing\":{\"says\":[{\"at\":\"2026-12-28T18:35:00Z\",\"tray\":\"Tea\",\"paise\":100},{\"at\":\"2026-12-28T19:20:00Z\",\"tray\":\"Cola\",\"paise\":200}]}},\"78\":{\"booking\":{\"says\":[]}}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/visitors/77/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.bought[*].what",
+          "is": [
+            "Tea",
+            "Screen 4, 00:30",
+            "Cola",
+            "Screen 1, 09:00"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 1000
+        },
+        {
+          "do": "request",
+          "path": "/visitors/78/bought"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "mobile": "78",
+            "bought": [],
+            "total": 0,
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-status-page-for-the-help-desk",
+    "fde-voucher-refused-at-food-court",
+    "web-trip-page-two-offices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is visitor ne kya kharida?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har system se ek aise function se poochho jo kabhi throw na kare aur bataaye ki teen me se kaun sa case tha.",
+        "Status tabhi tay karo jab dono states haath me hon. Never seen aur failed wali jodi ko kisi asli insaan ko soch kar dekho.",
+        "Alag time zone wale do texts letter-letter se compare nahi hote. Pehle har ek ko ek pal me badlo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

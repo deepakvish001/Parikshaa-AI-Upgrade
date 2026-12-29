@@ -1,0 +1,568 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "fde-snack-order-at-the-counter",
+  "version": 1,
+  "title": "A snack order at the ticket counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "apis"
+    ],
+    "patterns": [
+      "adapter",
+      "code-mapping"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of translating fields and codes between two systems is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f5",
+      "module": "An adapter between two systems",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write two functions, one from our order to their bill and one back. The routes only call them.",
+    "The file gives our word for each code. Turn it round once at the start instead of writing a second table.",
+    "The screen is all the digits after the S. And ask yourself what your lookup returns for a code that is not in the table."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "billing.js",
+        "content": {
+          "$file": "start/billing.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "codes.json",
+        "content": {
+          "$file": "start/codes.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bills.json",
+        "content": {
+          "$file": "start/bills.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-digit-screens",
+      "why": "Takes one character for the screen, so screen 11 becomes screen 1.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-digit-screens/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuts-the-paise",
+      "why": "Cuts the product instead of rounding it, and loses a paisa on some bills.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/cuts-the-paise/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-is-waiting",
+      "why": "Shows a code it does not know as the first status, `waiting`.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/unknown-is-waiting/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "filter-not-translated",
+      "why": "Sends the counter's own word to billing as the filter, and gets an empty list.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/filter-not-translated/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order-goes-out",
+      "hidden": false,
+      "title": {
+        "en": "An order becomes a bill and comes back",
+        "hg": "Order bill banta hai aur wapas aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "screen": 2,
+            "seat": "F12",
+            "snacks": [
+              {
+                "snack": "popcorn-large",
+                "count": 2
+              }
+            ],
+            "paidBy": "upi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": 8844,
+            "screen": 2,
+            "seat": "F12",
+            "snacks": [
+              {
+                "snack": "popcorn-large",
+                "count": 2
+              }
+            ],
+            "paidBy": "upi",
+            "status": "waiting",
+            "total": 48000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "screen": 3,
+            "seat": "AA7",
+            "snacks": [
+              {
+                "snack": "cola",
+                "count": 1
+              },
+              {
+                "snack": "nachos",
+                "count": 1
+              }
+            ],
+            "paidBy": "cash"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 24000
+        },
+        {
+          "expect": "json",
+          "at": "$.paidBy",
+          "is": "cash"
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].order",
+          "is": [
+            8790,
+            8791,
+            8792,
+            8844,
+            8845
+          ]
+        }
+      ]
+    },
+    {
+      "id": "only-the-ready-ones",
+      "hidden": false,
+      "title": {
+        "en": "Only the orders that are ready",
+        "hg": "Sirf ready orders"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders?status=ready"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "order": 8791,
+              "screen": 2,
+              "seat": "F12",
+              "snacks": [
+                {
+                  "snack": "popcorn-large",
+                  "count": 1
+                },
+                {
+                  "snack": "cola",
+                  "count": 2
+                }
+              ],
+              "paidBy": "upi",
+              "status": "ready",
+              "total": 36000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/orders?status=cancelled"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].status",
+          "is": [
+            "handed-over",
+            "ready",
+            "waiting"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "words-we-do-not-have",
+      "hidden": false,
+      "title": {
+        "en": "A snack that is not on the list",
+        "hg": "Aisa snack jo list me nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "screen": 2,
+            "seat": "F12",
+            "snacks": [
+              {
+                "snack": "cola",
+                "count": 1
+              },
+              {
+                "snack": "samosa",
+                "count": 2
+              }
+            ],
+            "paidBy": "upi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "screen": 2,
+            "seat": "F12",
+            "snacks": [
+              {
+                "snack": "cola",
+                "count": 1
+              }
+            ],
+            "paidBy": "cheque"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/orders?status=burnt"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "log",
+          "lacks": "billing: ",
+          "say": {
+            "en": "Billing was asked although the counter's word was unknown.",
+            "hg": "Counter ka word anjaan tha, phir bhi billing se poochha gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "the-big-cinema",
+      "hidden": true,
+      "title": {
+        "en": "Eleven screens, and bills with paise",
+        "hg": "Gyarah screens, aur paise wale bills"
+      },
+      "files": {
+        "bills.json": "[{\"BILL_NO\":12,\"TBL\":\"S11F12\",\"LINES\":[{\"CD\":\"PC03\",\"NOS\":4}],\"PM\":1,\"ST\":\"Q\",\"AMT\":\"1136.10\"},{\"BILL_NO\":13,\"TBL\":\"S10B3\",\"LINES\":[{\"CD\":\"CK01\",\"NOS\":1}],\"PM\":2,\"ST\":\"R\",\"AMT\":\"29.05\"},{\"BILL_NO\":14,\"TBL\":\"S1A1\",\"LINES\":[{\"CD\":\"CK01\",\"NOS\":1}],\"PM\":3,\"ST\":\"C\",\"AMT\":\"57.00\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].screen",
+          "is": [
+            11,
+            10,
+            1
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].seat",
+          "is": [
+            "F12",
+            "B3",
+            "A1"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[*].total",
+          "is": [
+            113610,
+            2905,
+            5700
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/orders",
+          "json": {
+            "screen": 11,
+            "seat": "K20",
+            "snacks": [
+              {
+                "snack": "popcorn-small",
+                "count": 3
+              }
+            ],
+            "paidBy": "card"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "order": 8844,
+            "screen": 11,
+            "seat": "K20",
+            "snacks": [
+              {
+                "snack": "popcorn-small",
+                "count": 3
+              }
+            ],
+            "paidBy": "card",
+            "status": "waiting",
+            "total": 42000
+          }
+        }
+      ]
+    },
+    {
+      "id": "codes-we-do-not-have",
+      "hidden": true,
+      "title": {
+        "en": "Billing sends codes that nobody told us of",
+        "hg": "Billing aise codes bhejta hai jo kisi ne nahi bataye"
+      },
+      "files": {
+        "bills.json": "[{\"BILL_NO\":70,\"TBL\":\"S4D9\",\"LINES\":[{\"CD\":\"MO07\",\"NOS\":1},{\"CD\":\"NC02\",\"NOS\":2}],\"PM\":5,\"ST\":\"K\",\"AMT\":\"410.00\"},{\"BILL_NO\":71,\"TBL\":\"S4D10\",\"LINES\":[{\"CD\":\"NC02\",\"NOS\":1}],\"PM\":2,\"ST\":\"C\",\"AMT\":\"180.00\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/orders"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "order": 70,
+              "screen": 4,
+              "seat": "D9",
+              "snacks": [
+                {
+                  "snack": "unknown",
+                  "count": 1
+                },
+                {
+                  "snack": "nachos",
+                  "count": 2
+                }
+              ],
+              "paidBy": "unknown",
+              "status": "unknown",
+              "total": 41000
+            },
+            {
+              "order": 71,
+              "screen": 4,
+              "seat": "D10",
+              "snacks": [
+                {
+                  "snack": "nachos",
+                  "count": 1
+                }
+              ],
+              "paidBy": "card",
+              "status": "cancelled",
+              "total": 18000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/orders?status=cancelled"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].order",
+          "is": [
+            71
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "fde-food-sales-of-each-cinema",
+    "fde-voucher-refused-at-food-court",
+    "web-trip-page-two-offices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket counter par snack ka order",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do functions likho: ek hamare order se unke bill tak, ek wapas. Routes bas unhe call karein.",
+        "File hamare word se code deti hai. Doosri table likhne ke bajaay ise shuru me ek baar ulta kar lo.",
+        "S ke baad ke saare digits screen hain. Aur socho ki jo code table me nahi hai uske liye tumhara lookup kya lautata hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
