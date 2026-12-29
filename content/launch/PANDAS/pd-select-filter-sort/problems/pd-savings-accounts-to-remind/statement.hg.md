@@ -1,9 +1,11 @@
-Ek post office apne savings accounts `accounts` table mein rakhta hai, columns `acc` (account number), `scheme` (ek word), `balance` aur `days idle` (aakhri deposit ke baad kitne din). `days idle` ke naam mein **space** hai, dhyaan do.
+Wo savings accounts chuno jinhe chitthi jaani chahiye.
 
-Account ko chitthi tab jaati hai jab uska `scheme` `closed_scheme` ke barabar **na** ho, aur inme se kam se kam ek baat sahi ho:
-- `balance` `min_balance` se kam ho **aur** `days idle` `idle_limit` se zyada ho,
-- `balance` theek `0` ho.
+`accounts` me columns `acc` (account number), `scheme` (ek word), `balance` aur `days idle` (aakhri deposit ke baad ke din; naam me **space** hai) hain.
 
-**Function `accounts_to_remind(accounts, closed_scheme, min_balance, idle_limit)` likho.** Chitthi wale accounts ki rows table ke order mein return karo.
+Account ko chitthi tab jaati hai jab `scheme` `closed_scheme` **na** ho, aur inme se koi ek baat sahi ho:
+- `balance` `min_balance` se kam **aur** `days idle` `idle_limit` se zyada,
+- `balance` theek `0`.
 
-Program kai test cases padhta hai, har ek ke liye tumhara function ek baar call karta hai aur account numbers print karta hai. Aisa rule chhote mein likhne ke liye table ka `query` method hai.
+**`accounts_to_remind(accounts, closed_scheme, min_balance, idle_limit)` likho.** **Wo rows return karo**, table ke order me.
+
+Program kai test cases ke liye function call karke account numbers print karta hai. Aisa rule chhote me likhne ke liye table ka `query` method hai.

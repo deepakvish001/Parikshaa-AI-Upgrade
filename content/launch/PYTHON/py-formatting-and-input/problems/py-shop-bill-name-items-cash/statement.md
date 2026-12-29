@@ -1,6 +1,6 @@
-A shop near the hostel writes each sale on one line: the **customer's name first**, then the price of every item bought, and the **cash paid last**. The number of items changes from line to line, and it can be **zero** (a customer who only pays off an old amount).
+Read a shop's sale line: the **customer's name first**, then the price of every item bought, and the **cash paid last**. There can be **zero** items.
 
-**Write the function `settle(text)`** that takes one such line and returns four values:
+**Write the function `settle(text)`** that takes one such line and **returns four values**:
 
 1. the name
 2. the number of items

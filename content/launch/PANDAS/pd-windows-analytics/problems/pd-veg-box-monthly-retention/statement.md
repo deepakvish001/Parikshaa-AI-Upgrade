@@ -1,8 +1,10 @@
-A farm sells vegetable boxes through an app. A row says that customer `user` placed an order on `date`. The rows are in **no order**, and a customer can order many times, also twice on one day.
+Build a monthly retention table from customer orders.
+
+`df` has the columns `user` and `date` (text like `2024-03-09`). The rows are in **no order**, and a customer can order many times, also twice on one day.
 
 A customer's **joining month** is the calendar month of their earliest order. All customers with the same joining month form one group. For a group, the month `i` is the calendar month `i` months after the joining month.
 
-**Write `retention(df, k)`.** `df` has the columns `user` and `date` (text like `2024-03-09`). Return a DataFrame with one row per group, **oldest joining month first**, with the columns:
+**Write `retention(df, k)`.** **Return a DataFrame** with one row per group, **oldest joining month first**, with the columns:
 
 - `month`: the joining month as text, like `2024-03`.
 - `size`: the number of customers in the group.

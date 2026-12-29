@@ -1,6 +1,6 @@
-A small railway station has a ticket machine. It gets one typed request per line, like `agra 3`: a station name and a number of seats. Requests are often badly typed, and the clerk wants **one kind of error** for all of them, without losing the real Python error behind it.
+Turn every problem in a typed ticket request, such as `agra 3` (station and seats), into **one kind of error**, keeping the real Python error behind it.
 
-**Write the exception class `BookingError` (a subclass of `Exception`) and the function `fare_for(fares, request)`.** `fares` is a dict from station name to the fare of one seat. Split the request at spaces. Return the fare multiplied by the number of seats, or raise `BookingError` with the message of the **first** matching problem:
+**Write the exception class `BookingError` (a subclass of `Exception`) and the function `fare_for(fares, request)`.** `fares` is a dict from station name to the fare of one seat. Split the request at spaces. **Return** the fare multiplied by the number of seats, or raise `BookingError` with the message of the **first** matching problem:
 
 1. fewer than 2 words: `short request`, caused by the `IndexError`;
 2. more than 2 words: `long request`, no cause;

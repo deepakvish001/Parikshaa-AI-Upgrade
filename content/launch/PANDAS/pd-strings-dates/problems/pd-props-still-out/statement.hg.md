@@ -1,7 +1,9 @@
-Film set par har prop kisi department ka hota hai aur uska ek number hota hai. Uska **standard code** hai department capital letters mein, `-`, aur number **4 digits** mein: `CAM-0007`. Store wale laaparwahi se type karte hain: small letters, aage ke zeros gayab, aur code ke aage-peeche aur `-` ke aas paas spaces. To `  cam - 7 ` wahi prop code hai.
+Galat type kiye codes saaf karke film set ke wo props dhoondho jo abhi bahar hain.
 
-Do registers hain: subah **issued** codes aur raat ko **returned** codes, har piece ki ek line. Ek hi code ke kai pieces ho sakte hain. Code **abhi bahar** utni baar hai jitni baar issue hua minus jitni baar return hua. Ye zero ya kam ho to wo bahar nahi hai.
+Prop ka **standard code**: department capital letters me, `-`, aur number **4 digits** me: `CAM-0007`. Typed codes me small letters, gayab leading zeros, aur code ke aage-peeche aur `-` ke aas paas spaces ho sakte hain. To `  cam - 7 ` wahi code hai.
 
-**Function `still_out(issued, returned)` likho.** Usse typed codes ki do lists milti hain aur wo bahar pade codes ke pairs `(standard code, pieces out)` ki list return karta hai, standard code ke text order mein sorted.
+`issued` me diye gaye aur `returned` me wapas aaye codes hain, har piece ki ek entry. Ek code ke kai pieces ho sakte hain. Code **abhi bahar** utni baar hai jitni baar issue hua minus jitni baar return hua. Ye zero ya kam ho to wo bahar nahi.
+
+**`still_out(issued, returned)` likho.** Use typed codes ki do lists milti hain aur wo bahar pade codes ke **pairs ki list return karta hai**, `(standard code, pieces out)`, standard code ke text order me sorted.
 
 Function ke aas paas ka program cases padhta hai aur answer print karta hai.

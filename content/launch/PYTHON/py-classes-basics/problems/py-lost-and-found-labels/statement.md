@@ -1,6 +1,6 @@
-The school office keeps a box of lost things. Each thing has a `label`, the number of the `room` where it was found and a `count`. The office wants a friendly line for the notice board and an exact line for its own register.
+Give a lost-item class a friendly text form and an exact text form.
 
-**Write the class `LostItem`** with `LostItem(label, room, count)`, attributes of the same names, and two special methods:
+**Write the class `LostItem`** with `LostItem(label, room, count)`, attributes of the same names (`room` is where the thing was found), and two special methods:
 
 - `str(item)` gives `label x count (room R)`, written like `water bottle x2 (room 14)`.
 - `repr(item)` gives the Python call that would make the item: `LostItem('water bottle', 14, 2)`. The label is written the way `repr` writes a string, so a label with `'` in it gets double quotes: `LostItem("ravi's cap", 3, 1)`.

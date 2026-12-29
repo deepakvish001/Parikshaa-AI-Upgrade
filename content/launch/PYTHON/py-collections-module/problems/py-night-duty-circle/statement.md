@@ -1,4 +1,4 @@
-The nurses of a ward stand in a circle for night duty. The order is kept as a line, and the nurse at the **front** is on duty.
+Write a class for a night duty circle of nurses, kept as a line. The nurse at the **front** is on duty.
 
 **Write the class `DutyCircle`.** `DutyCircle(names)` starts with the given line, front first.
 - `turn(k)`: if `k > 0`, do this `k` times: the last nurse moves to the front. If `k < 0`, do this `-k` times: the front nurse moves to the back.

@@ -1,4 +1,4 @@
-A sweet shop keeps `k` bills, numbered from 1. A bill lists item names, each with a quantity. At the start every bill is empty.
+Write a bill class that can be added and compared with operators.
 
 **Write the class `Bill`:**
 
@@ -8,7 +8,7 @@ A sweet shop keeps `k` bills, numbered from 1. A bill lists item names, each wit
 - `a == b` is `True` when both bills have the same names with the same quantities, in any order of entry.
 - `str(a)` is `name x qty` for every item, names in alphabetical order, joined with `, `. An empty bill is `empty`.
 
-The program around the class is written for you. It runs `q` commands:
+The program keeps `k` bills, all empty at the start. They are numbered from 1. It runs `q` commands:
 
 - `put i name qty`: calls `bills[i].put(name, qty)` and prints `ok`.
 - `add i j t`: runs `bills[t] = bills[i] + bills[j]` and prints `bills[t]`. The three numbers may be equal.

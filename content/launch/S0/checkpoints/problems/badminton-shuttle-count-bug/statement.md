@@ -1,3 +1,3 @@
-A badminton club has some full tubes of shuttles. Every tube holds the same number. There are also a few loose shuttles. The program should print the total as `Shuttles: T`, but it gives a wrong answer.
+**Find and fix the bug**, so that the program prints the correct total of shuttles as `Shuttles: T`.
 
-**Find and fix the bug, so that it prints the correct total.**
+A club has some full tubes of shuttles, and every tube holds the same number. There are also a few loose shuttles.

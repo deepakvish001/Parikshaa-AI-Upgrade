@@ -1,6 +1,8 @@
-A cricket club keeps everyone on one list: batters, bowlers, fans, coaches, guests and kinds of members added later. These classes are **not** related to each other. Some of them can give points by a call `points()`.
+Count the people in a list who can give points, whatever their class is.
 
-**Write the function `tally(people)`.** A person counts if `person.points` exists **and can be called**. Return a tuple of three things:
+The list mixes batters, bowlers, fans, coaches, guests and kinds added later. These classes are **not** related to each other.
+
+**Write the function `tally(people)`.** A person counts if `person.points` exists **and can be called**. **Return a tuple** of three things:
 
 - how many people count,
 - the sum of their `points()`,

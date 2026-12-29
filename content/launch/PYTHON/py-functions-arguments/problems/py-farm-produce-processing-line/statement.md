@@ -1,4 +1,4 @@
-Each farm keeps its own registry of processing steps for a crate's weight. A step is an ordinary function `fn(value, *args, **kwargs)` with some arguments fixed in advance.
+Write a registry of processing steps and build pipelines from it. A step is an ordinary function `fn(value, *args, **kwargs)` with some arguments fixed in advance.
 
 **Write `make_registry()`.** It returns `(register, build)` for one farm; two farms share nothing.
 

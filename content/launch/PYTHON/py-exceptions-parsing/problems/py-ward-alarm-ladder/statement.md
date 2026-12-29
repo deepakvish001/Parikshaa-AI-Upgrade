@@ -1,4 +1,4 @@
-A hospital's software has a family of errors. Each one inherits from the one above it:
+Build a family of hospital errors and say who must be told for each. Each one inherits from the one above it:
 
 - `WardError` (a subclass of `Exception`)
   - `BedError`
@@ -8,7 +8,7 @@ A hospital's software has a family of errors. Each one inherits from the one abo
   - `MedicineError`
     - `StockOutError`
 
-**Write these seven classes and the function `triage(action)`.** `triage` calls `action()` and returns who must be told, for the **most exact** match:
+**Write these seven classes and the function `triage(action)`.** `triage` calls `action()` and **returns** who must be told, for the **most exact** match:
 
 - `action` returns normally: `ok`
 - `IsolationFullError`: `isolate`

@@ -1,4 +1,4 @@
-A film set has `n` cameras. Each camera **has** one battery and one memory card. A battery can be taken out and put into another camera, and it keeps its charge.
+Write a camera class that **has** a battery and a memory card. A battery can be taken out and put into another camera, and it keeps its charge.
 
 **Write the classes `Battery`, `Card` and `Camera`.**
 
@@ -9,4 +9,4 @@ A film set has `n` cameras. Each camera **has** one battery and one memory card.
 - `camera.charge(x)` charges the battery that is in the camera now. `camera.format()` empties the card.
 - `camera.status()` returns the tuple `(battery level, free minutes)`.
 
-The program around the classes is written for you. It also swaps the `battery` attributes of two cameras directly.
+The program makes `n` cameras and also swaps the `battery` attributes of two cameras directly.

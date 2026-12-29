@@ -1,4 +1,4 @@
-Ek hostel mess mein plain plates, special plates aur feast plates milti hain. Class `Plate` likhi hui hai: usme naam hai, ginti `served` hai, sab plates ka saanjha daam `Plate.base` hai, aur methods `cost()`, `label()` aur `serve()` hain.
+Di hui class ke upar do tarah ki plates jodo. `Plate` likhi hui hai: usme naam hai, ginti `served` hai, sab plates ka saanjha daam `Plate.base` hai, aur methods `cost()`, `label()` aur `serve()` hain.
 
 **Do classes likho.**
 

@@ -1,3 +1,3 @@
-When a player finishes a level, a game shows a screen of three lines: the player's name, the level just finished and the number of the next level. The program has **3 bugs**.
+**Fix all 3 bugs** in the program so that its screen matches the output format.
 
-**Fix all of them so the screen matches the output format.**
+The screen has three lines: the player's name, the level just finished and the number of the next level.

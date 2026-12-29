@@ -1,4 +1,4 @@
-Bus company ki desk wahi sawaal baar baar sunti hai. Wo chahti hai ki har jawab sirf ek baar nikala jaaye.
+Aisa decorator likho jo har jawab sirf ek baar nikaale.
 
 **Decorator `memo` likho.** Jo function wo return karta hai wo kitne bhi positional arguments leta hai (sab integers). Agar decorated function unhi arguments ke liye pehle value **return** kar chuka hai, to function dobara chalaye bina wahi value do. Warna use chalao aur value yaad rakho.
 

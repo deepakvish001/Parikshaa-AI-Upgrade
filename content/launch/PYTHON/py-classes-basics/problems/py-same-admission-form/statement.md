@@ -1,4 +1,4 @@
-At admission time some parents hand in the form twice, with another phone number or with the name typed in other capital letters.
+Write a form class where two forms for the same child compare equal.
 
 **Write the class `Form`** with `Form(name, cls, phone)` and attributes of the same names.
 
