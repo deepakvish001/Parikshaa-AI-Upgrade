@@ -6,17 +6,17 @@ The interface `Effect` is given:
 
 - `begin()`, `end()`, and `levelAt(second)`: its level at that second of the clip, `0` outside its seconds
 - `raise(by)`: adds `by` to its level
-- `piece(from, to)`: a **new** effect with what it does in the clip's seconds `from` to `to` (`to` not included), counted from `from` as the new `0`. Null when it does nothing there. The old effect does not change.
+- `piece(from, to)`: a **new** effect for the clip's seconds `from` to `to` (`to` not included), with `from` as its new `0`. Null when the effect has none of these seconds. The old effect does not change.
 
-`Steady(begin, end, level)` has the same level all the time. `Fade(begin, end, level, step)` starts with `level` and grows by `step` each second. A piece has at each second the level that the whole had there.
+`Steady(begin, end, level)` keeps its level. `Fade(begin, end, level, step)` starts with `level` and grows by `step` each second. A piece has the levels that the whole had there.
 
 `Timeline()` starts empty:
 
 - `addClip(name, length)`: a new last clip. False when the name is in use.
-- `addEffect(clip, effect)`: puts an effect on a clip. False when there is no such clip or `end()` is past its length. The clip keeps **an effect of its own**: the caller may put the same object on other clips and raise it later, and no clip notices.
+- `addEffect(clip, effect)`: puts an effect on a clip. False when there is no such clip or `end()` is past its length. The clip keeps **an effect of its own**: the caller may use the same object for other clips and raise it later.
 - `split(name, at, second)`: the clip keeps its first `at` seconds. The rest becomes the clip `second`, right behind it. False unless the clip exists, `0 < at < length` and the name `second` is free.
-- `boost(name, by)`: raises every effect on this clip and on no other. `remove(name)`: takes the clip out with its effects, and the later ones move up. Both return false when there is no such clip.
-- `levelAt(second)`: the sum of all levels at this second of the whole timeline, `0` past its end.
+- `boost(name, by)`: raises every effect on this clip only. `remove(name)`: takes the clip out with its effects. Both are false when there is no such clip.
+- `levelAt(second)`: the sum of all levels at this second of the timeline, `0` past its end.
 - `clips()`: a text `name:from-to` for each clip in order, in seconds of the timeline, `to` not included.
 - `effects(name)`: a text `begin-end` for each effect on the clip in the order of adding, also after a split. Empty when there is no such clip.
 
