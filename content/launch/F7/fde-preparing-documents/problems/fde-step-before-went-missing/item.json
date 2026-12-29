@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-step-before-went-missing",
+  "version": 1,
+  "title": "The step before it went missing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "sliding-window",
+      "chunk-overlap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, manual, numbers and tests; the common practice of cutting a text into parts that share an overlap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `jobs`, `size` and `overlap`.",
+  "output_format": "For every case one line of JSON: the list of parts that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ jobs ≤ 10`\n- `0 ≤ steps ≤ 60` in a job\n- `0 ≤ overlap < size ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "steps in a part"
+    },
+    {
+      "name": "overlap",
+      "type": "int",
+      "min": 0,
+      "max": 19,
+      "note": "steps shared with the part before"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A job without steps gives no part. A manual without jobs gives an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-part-only-repeats.py"
+      },
+      "expect": "WA",
+      "why": "Goes on until the beginning passes the last step, so a job can end with a small part that repeats steps of the one before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overlap-from-another-job.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the whole manual as one long list, so a part of the second job begins with steps of the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"Open the pump\", \"steps\": [\"Switch off\", \"Close the valve\", \"Open the cover\", \"Take out the ring\", \"Clean the seat\", \"Oil the seat\"]}], \"size\": 3, \"overlap\": 1}\n",
+          "expected": "[{\"from\": 1, \"job\": \"Open the pump\", \"steps\": [\"Switch off\", \"Close the valve\", \"Open the cover\"]}, {\"from\": 3, \"job\": \"Open the pump\", \"steps\": [\"Open the cover\", \"Take out the ring\", \"Clean the seat\"]}, {\"from\": 5, \"job\": \"Open the pump\", \"steps\": [\"Clean the seat\", \"Oil the seat\"]}]\n",
+          "explanation": "The second part begins again with step 3, the last step of the first part. The third begins with step 5 and has only 2 steps. It holds the last one, so the job is done."
+        },
+        {
+          "input": "2\n{\"jobs\": [{\"job\": \"Change the oil\", \"steps\": [\"Drain\", \"Fill\"]}, {\"job\": \"Test run\", \"steps\": [\"Open the valve\", \"Start\", \"Read the pressure\", \"Stop\"]}], \"size\": 3, \"overlap\": 2}\n{\"jobs\": [{\"job\": \"Spare\", \"steps\": []}], \"size\": 2, \"overlap\": 0}\n",
+          "expected": "[{\"from\": 1, \"job\": \"Change the oil\", \"steps\": [\"Drain\", \"Fill\"]}, {\"from\": 1, \"job\": \"Test run\", \"steps\": [\"Open the valve\", \"Start\", \"Read the pressure\"]}, {\"from\": 2, \"job\": \"Test run\", \"steps\": [\"Start\", \"Read the pressure\", \"Stop\"]}]\n[]\n",
+          "explanation": "\"Change the oil\" has only 2 steps, so its part is short, and nothing of it goes into \"Test run\". In \"Test run\" the second part has step 4, so nothing follows it, although steps 3 and 4 could make one more. The job of the second case has no steps and gives no part."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [], \"size\": 1, \"overlap\": 0}\n",
+          "note": "a manual without jobs"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"Stop\", \"steps\": [\"Press the red button\"]}], \"size\": 5, \"overlap\": 4}\n",
+          "note": "one job with one step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"jobs\": [{\"job\": \"A\", \"steps\": [\"1\", \"2\", \"3\", \"4\"]}], \"size\": 4, \"overlap\": 3}\n{\"jobs\": [{\"job\": \"A\", \"steps\": [\"1\", \"2\", \"3\", \"4\", \"5\"]}], \"size\": 4, \"overlap\": 3}\n",
+          "note": "exactly one full part, and one step more"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"A\", \"steps\": [\"1\", \"2\", \"3\"]}, {\"job\": \"B\", \"steps\": [\"1\"]}], \"size\": 1, \"overlap\": 0}\n",
+          "note": "parts of one step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"Change the bearing\", \"steps\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\"]}], \"size\": 4, \"overlap\": 2}\n",
+          "note": "the last part ends exactly at the last step"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"Change the bearing\", \"steps\": [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]}], \"size\": 3, \"overlap\": 0}\n",
+          "note": "no overlap, and a short end"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"A\", \"steps\": [\"1\", \"2\", \"3\"]}, {\"job\": \"B\", \"steps\": []}, {\"job\": \"C\", \"steps\": [\"1\", \"2\", \"3\"]}], \"size\": 2, \"overlap\": 1}\n",
+          "note": "a job without steps between two others"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"Test run\", \"steps\": [\"Start\", \"Stop\"]}, {\"job\": \"Test run\", \"steps\": [\"Start\", \"Listen\", \"Stop\"]}], \"size\": 3, \"overlap\": 1}\n",
+          "note": "two jobs with the same name stay two jobs"
+        },
+        {
+          "input": "1\n{\"jobs\": [{\"job\": \"तेल बदलें\", \"steps\": [\"Turn the shaft\", \"Heat to 80 °C\", \"Turn the shaft\", \"Heat to 80 °C\", \"Turn the shaft\"]}], \"size\": 3, \"overlap\": 2}\n",
+          "note": "the same step twice, and letters outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "exact"
+        ],
+        [
+          4,
+          40,
+          10,
+          "short"
+        ],
+        [
+          5,
+          40,
+          12,
+          "full"
+        ],
+        [
+          6,
+          60,
+          12,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          60,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          24,
+          "exact"
+        ],
+        [
+          22,
+          200,
+          20,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 7 steps, a size of 4 and an overlap of 2. Write down the first step number of each part.",
+    "From one part to the next the beginning moves by `size - overlap` steps. When do you stop?",
+    "Loop over the jobs, and inside over the beginning. Add the part, then leave the loop if `start + size` has reached the number of steps."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * size) for n steps",
+      "space": "O(n)",
+      "summary": "Fill a part step by step. When it is full and steps are left, begin a new one with a copy of its last steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * size) for n steps",
+      "space": "O(n * size)",
+      "summary": "For each job move the beginning by size minus overlap, and stop after the part that reaches the last step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A repair job of nine steps as a row of cells. A window of four steps moves along it. The control sets how many steps the next part shares with the one before, and the picture shows which steps are in two parts.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"overlap","kind":"slider","label":{"en":"overlap","hi-Latn":"overlap"},"values":["0","1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"One job has 9 steps. A part holds 4 of them, and the next part repeats 0.","hi-Latn":"Ek job mein 9 steps hain. Ek part mein 4 aate hain, aur agla part 0 dohraata hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null]],"rowNames":["job"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"0"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"0"}]},{"caption":{"en":"Part 1 takes steps 1 to 4. Steps it shares with the part before: 0.","hi-Latn":"Part 1 steps 1 se 4 leta hai. Pichhle part ke saath saajhe steps: 0."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null]],"tones":[["main","main","main","main",null,null,null,null,null],["good","good","good","good",null,null,null,null,null]],"rowNames":["job","part 1"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"1"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"4"}]},{"caption":{"en":"Part 2 takes steps 5 to 8. Steps it shares with the part before: 0.","hi-Latn":"Part 2 steps 5 se 8 leta hai. Pichhle part ke saath saajhe steps: 0."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,null,null,"5","6","7","8",null]],"tones":[[null,null,null,null,"main","main","main","main",null],["good","good","good","good",null,null,null,null,null],[null,null,null,null,"good","good","good","good",null]],"rowNames":["job","part 1","part 2"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"2"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"8"}]},{"caption":{"en":"Part 3 takes steps 9 to 9. Steps it shares with the part before: 0.","hi-Latn":"Part 3 steps 9 se 9 leta hai. Pichhle part ke saath saajhe steps: 0."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,null,null,"5","6","7","8",null],[null,null,null,null,null,null,null,null,"9"]],"tones":[[null,null,null,null,null,null,null,null,"main"],["good","good","good","good",null,null,null,null,null],[null,null,null,null,"good","good","good","good",null],[null,null,null,null,null,null,null,null,"good"]],"rowNames":["job","part 1","part 2","part 3"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"3"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"9"}]},{"caption":{"en":"The last step is in. These steps are in no part together with the step before them: 5, 9.","hi-Latn":"Aakhri step aa gaya. Ye steps kisi part mein apne pehle wale step ke saath nahi hain: 5, 9."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,null,null,"5","6","7","8",null],[null,null,null,null,null,null,null,null,"9"]],"tones":[[null,null,null,null,null,null,null,null,null],["good","good","good","good",null,null,null,null,null],[null,null,null,null,"good","good","good","good",null],[null,null,null,null,null,null,null,null,"good"]],"rowNames":["job","part 1","part 2","part 3"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"3"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"9"}]}]},{"frames":[{"caption":{"en":"One job has 9 steps. A part holds 4 of them, and the next part repeats 1.","hi-Latn":"Ek job mein 9 steps hain. Ek part mein 4 aate hain, aur agla part 1 dohraata hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null]],"rowNames":["job"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"0"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"0"}]},{"caption":{"en":"Part 1 takes steps 1 to 4. Steps it shares with the part before: 0.","hi-Latn":"Part 1 steps 1 se 4 leta hai. Pichhle part ke saath saajhe steps: 0."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null]],"tones":[["main","main","main","main",null,null,null,null,null],["good","good","good","good",null,null,null,null,null]],"rowNames":["job","part 1"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"1"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"4"}]},{"caption":{"en":"Part 2 takes steps 4 to 7. Steps it shares with the part before: 1.","hi-Latn":"Part 2 steps 4 se 7 leta hai. Pichhle part ke saath saajhe steps: 1."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,null,"4","5","6","7",null,null]],"tones":[[null,null,null,"main","main","main","main",null,null],["good","good","good","second",null,null,null,null,null],[null,null,null,"second","good","good","good",null,null]],"rowNames":["job","part 1","part 2"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"2"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"1","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"8"}]},{"caption":{"en":"Part 3 takes steps 7 to 9. Steps it shares with the part before: 1.","hi-Latn":"Part 3 steps 7 se 9 leta hai. Pichhle part ke saath saajhe steps: 1."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,null,"4","5","6","7",null,null],[null,null,null,null,null,null,"7","8","9"]],"tones":[[null,null,null,null,null,null,"main","main","main"],["good","good","good","second",null,null,null,null,null],[null,null,null,"second","good","good","second",null,null],[null,null,null,null,null,null,"second","good","good"]],"rowNames":["job","part 1","part 2","part 3"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"3"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"2","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"11"}]},{"caption":{"en":"The last step is in, so the job is done. Every step is in some part together with the step before it.","hi-Latn":"Aakhri step aa gaya, isliye job poora hai. Har step kisi na kisi part mein apne pehle wale step ke saath hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,null,"4","5","6","7",null,null],[null,null,null,null,null,null,"7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null],["good","good","good","second",null,null,null,null,null],[null,null,null,"second","good","good","second",null,null],[null,null,null,null,null,null,"second","good","good"]],"rowNames":["job","part 1","part 2","part 3"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"3"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"2","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"11"}]}]},{"frames":[{"caption":{"en":"One job has 9 steps. A part holds 4 of them, and the next part repeats 2.","hi-Latn":"Ek job mein 9 steps hain. Ek part mein 4 aate hain, aur agla part 2 dohraata hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null]],"rowNames":["job"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"0"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"0"}]},{"caption":{"en":"Part 1 takes steps 1 to 4. Steps it shares with the part before: 0.","hi-Latn":"Part 1 steps 1 se 4 leta hai. Pichhle part ke saath saajhe steps: 0."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null]],"tones":[["main","main","main","main",null,null,null,null,null],["good","good","good","good",null,null,null,null,null]],"rowNames":["job","part 1"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"1"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"4"}]},{"caption":{"en":"Part 2 takes steps 3 to 6. Steps it shares with the part before: 2.","hi-Latn":"Part 2 steps 3 se 6 leta hai. Pichhle part ke saath saajhe steps: 2."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,"3","4","5","6",null,null,null]],"tones":[[null,null,"main","main","main","main",null,null,null],["good","good","second","second",null,null,null,null,null],[null,null,"second","second","good","good",null,null,null]],"rowNames":["job","part 1","part 2"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"2"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"2","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"8"}]},{"caption":{"en":"Part 3 takes steps 5 to 8. Steps it shares with the part before: 2.","hi-Latn":"Part 3 steps 5 se 8 leta hai. Pichhle part ke saath saajhe steps: 2."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,null,"5","6","7","8",null]],"tones":[[null,null,null,null,"main","main","main","main",null],["good","good","second","second",null,null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,null,"second","second","good","good",null]],"rowNames":["job","part 1","part 2","part 3"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"3"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"4","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"12"}]},{"caption":{"en":"Part 4 takes steps 7 to 9. Steps it shares with the part before: 2.","hi-Latn":"Part 4 steps 7 se 9 leta hai. Pichhle part ke saath saajhe steps: 2."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,null,"5","6","7","8",null],[null,null,null,null,null,null,"7","8","9"]],"tones":[[null,null,null,null,null,null,"main","main","main"],["good","good","second","second",null,null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,null,"second","second","second","second",null],[null,null,null,null,null,null,"second","second","good"]],"rowNames":["job","part 1","part 2","part 3","part 4"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"4"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"6","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"15"}]},{"caption":{"en":"The last step is in, so the job is done. Every step is in some part together with the step before it.","hi-Latn":"Aakhri step aa gaya, isliye job poora hai. Har step kisi na kisi part mein apne pehle wale step ke saath hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,null,"5","6","7","8",null],[null,null,null,null,null,null,"7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null],["good","good","second","second",null,null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,null,"second","second","second","second",null],[null,null,null,null,null,null,"second","second","good"]],"rowNames":["job","part 1","part 2","part 3","part 4"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"4"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"6","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"15"}]}]},{"frames":[{"caption":{"en":"One job has 9 steps. A part holds 4 of them, and the next part repeats 3.","hi-Latn":"Ek job mein 9 steps hain. Ek part mein 4 aate hain, aur agla part 3 dohraata hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null]],"rowNames":["job"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"0"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"0"}]},{"caption":{"en":"Part 1 takes steps 1 to 4. Steps it shares with the part before: 0.","hi-Latn":"Part 1 steps 1 se 4 leta hai. Pichhle part ke saath saajhe steps: 0."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null]],"tones":[["main","main","main","main",null,null,null,null,null],["good","good","good","good",null,null,null,null,null]],"rowNames":["job","part 1"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"1"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"0","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"4"}]},{"caption":{"en":"Part 2 takes steps 2 to 5. Steps it shares with the part before: 3.","hi-Latn":"Part 2 steps 2 se 5 leta hai. Pichhle part ke saath saajhe steps: 3."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,"2","3","4","5",null,null,null,null]],"tones":[[null,"main","main","main","main",null,null,null,null],["good","second","second","second",null,null,null,null,null],[null,"second","second","second","good",null,null,null,null]],"rowNames":["job","part 1","part 2"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"2"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"3","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"8"}]},{"caption":{"en":"Part 3 takes steps 3 to 6. Steps it shares with the part before: 3.","hi-Latn":"Part 3 steps 3 se 6 leta hai. Pichhle part ke saath saajhe steps: 3."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,"2","3","4","5",null,null,null,null],[null,null,"3","4","5","6",null,null,null]],"tones":[[null,null,"main","main","main","main",null,null,null],["good","second","second","second",null,null,null,null,null],[null,"second","second","second","second",null,null,null,null],[null,null,"second","second","second","good",null,null,null]],"rowNames":["job","part 1","part 2","part 3"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"3"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"4","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"12"}]},{"caption":{"en":"Part 4 takes steps 4 to 7. Steps it shares with the part before: 3.","hi-Latn":"Part 4 steps 4 se 7 leta hai. Pichhle part ke saath saajhe steps: 3."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,"2","3","4","5",null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,"4","5","6","7",null,null]],"tones":[[null,null,null,"main","main","main","main",null,null],["good","second","second","second",null,null,null,null,null],[null,"second","second","second","second",null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,"second","second","second","good",null,null]],"rowNames":["job","part 1","part 2","part 3","part 4"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"4"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"5","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"16"}]},{"caption":{"en":"Part 5 takes steps 5 to 8. Steps it shares with the part before: 3.","hi-Latn":"Part 5 steps 5 se 8 leta hai. Pichhle part ke saath saajhe steps: 3."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,"2","3","4","5",null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,"4","5","6","7",null,null],[null,null,null,null,"5","6","7","8",null]],"tones":[[null,null,null,null,"main","main","main","main",null],["good","second","second","second",null,null,null,null,null],[null,"second","second","second","second",null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,"second","second","second","second",null,null],[null,null,null,null,"second","second","second","good",null]],"rowNames":["job","part 1","part 2","part 3","part 4","part 5"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"5"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"6","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"20"}]},{"caption":{"en":"Part 6 takes steps 6 to 9. Steps it shares with the part before: 3.","hi-Latn":"Part 6 steps 6 se 9 leta hai. Pichhle part ke saath saajhe steps: 3."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,"2","3","4","5",null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,"4","5","6","7",null,null],[null,null,null,null,"5","6","7","8",null],[null,null,null,null,null,"6","7","8","9"]],"tones":[[null,null,null,null,null,"main","main","main","main"],["good","second","second","second",null,null,null,null,null],[null,"second","second","second","second",null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,"second","second","second","second",null,null],[null,null,null,null,"second","second","second","second",null],[null,null,null,null,null,"second","second","second","good"]],"rowNames":["job","part 1","part 2","part 3","part 4","part 5","part 6"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"6"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"7","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"24"}]},{"caption":{"en":"The last step is in, so the job is done. Every step is in some part together with the step before it.","hi-Latn":"Aakhri step aa gaya, isliye job poora hai. Har step kisi na kisi part mein apne pehle wale step ke saath hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6","7","8","9"],["1","2","3","4",null,null,null,null,null],[null,"2","3","4","5",null,null,null,null],[null,null,"3","4","5","6",null,null,null],[null,null,null,"4","5","6","7",null,null],[null,null,null,null,"5","6","7","8",null],[null,null,null,null,null,"6","7","8","9"]],"tones":[[null,null,null,null,null,null,null,null,null],["good","second","second","second",null,null,null,null,null],[null,"second","second","second","second",null,null,null,null],[null,null,"second","second","second","second",null,null,null],[null,null,null,"second","second","second","second",null,null],[null,null,null,null,"second","second","second","second",null],[null,null,null,null,null,"second","second","second","good"]],"rowNames":["job","part 1","part 2","part 3","part 4","part 5","part 6"],"title":{"en":"Steps of one job","hi-Latn":"Ek job ke steps"}}],"readouts":[{"label":{"en":"parts","hi-Latn":"parts"},"value":"6"},{"label":{"en":"steps in two parts","hi-Latn":"do parts mein steps"},"value":"7","tone":"second"},{"label":{"en":"steps stored","hi-Latn":"store hue steps"},"value":"24"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Parts of `size` steps share `overlap` steps. How far does the beginning move, and when do you stop?",
+    "back": "By `size - overlap`. Stop as soon as a part holds the last step, or the job ends with a part that only repeats."
+  },
+  "related": [
+    "fde-which-pump-is-it-about",
+    "fde-which-column-was-the-torque",
+    "ml-library-page-windows",
+    "ml-overlapping-tiles-striker"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Usse pehle wala step gaayab tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `jobs`, `size` aur `overlap`.",
+      "output_format": "Har case ke liye JSON ki ek line: parts ki wo list jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ jobs ≤ 10`\n- `0 ≤ steps ≤ 60`, ek job mein\n- `0 ≤ overlap < size ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Bina steps wale job ka koi part nahi hota. Bina jobs wale manual ka jawab khaali list hai."
+      },
+      "hints": [
+        "7 steps lo, size 4 aur overlap 2. Har part ke pehle step ka number likho.",
+        "Ek part se agle part tak shuruaat `size - overlap` steps aage jaati hai. Ruko kab?",
+        "Jobs par loop chalao, aur andar shuruaat par. Part jodo, phir agar `start + size` steps ki ginti tak pahunch gaya to loop se nikal jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Part ko step by step bharo. Jab wo bhar jaaye aur steps bache hon, to uske aakhri steps ki copy se naya part shuru karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har job mein shuruaat ko size minus overlap se aage badhao, aur us part ke baad ruko jo aakhri step tak pahunchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra part phir step 3 se shuru hota hai, jo pehle part ka aakhri step hai. Teesra step 5 se shuru hota hai aur usme sirf 2 steps hain. Usme aakhri step hai, isliye job poora hai."
+            },
+            {
+              "explanation": "\"Change the oil\" mein sirf 2 steps hain, isliye uska part chhota hai, aur uska kuch bhi \"Test run\" mein nahi jaata. \"Test run\" ke doosre part mein step 4 hai, isliye uske baad kuch nahi aata, chahe steps 3 aur 4 se ek aur ban sakta tha. Doosre case ke job mein steps nahi hain, isliye koi part nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau steps ka ek repair job, cells ki line mein. Chaar steps ki window us par aage badhti hai. Control batata hai ki agla part pichhle part se kitne steps saajha karta hai, aur picture dikhati hai ki kaunse steps do parts mein hain."
+        }
+      ],
+      "revision_card": {
+        "front": "`size` steps ke parts `overlap` steps saajha karte hain. Shuruaat kitni aage jaati hai, aur ruko kab?",
+        "back": "`size - overlap` se. Jaise hi part mein aakhri step aa jaaye, ruko, warna job ke ant mein sirf dohraane wala part banta hai."
+      }
+    }
+  }
+}

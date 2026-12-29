@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-seal-number-nobody-finds",
+  "version": 1,
+  "title": "The seal number nobody finds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "retrieval"
+    ],
+    "patterns": [
+      "canonical-form",
+      "lookup-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, catalogue, numbers and tests; the common practice of checking scanned codes against a list of the codes that exist.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `text` and `codes`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ words ≤ 60` in the line\n- `0 ≤ codes ≤ 200`, all different\n- `4 ≤ characters ≤ 12` in a code",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "codes",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 4,
+      "max": 12,
+      "note": "of a code"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty line gives an empty text and an empty list.",
+    "case": "Small and capital letters differ. A code has capital letters A to Z, digits and hyphens. In a scan the small l can stand for 1 or I."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-letter-made-a-digit.py"
+      },
+      "expect": "WA",
+      "why": "Turns every O into 0 and every l into 1 in the whole line, so ordinary words and codes that really hold a letter are spoiled."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-code-that-fits.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first code that fits even when there are two, and the mechanic orders the wrong seal with full trust."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-code-is-doubted.py"
+      },
+      "expect": "WA",
+      "why": "Does not ask first whether the word is a code already, so a correct code is sent to a person because another one looks like it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-comma-belongs-to-the-word.py"
+      },
+      "expect": "WA",
+      "why": "Compares the word with its comma or bracket, so a code at the end of a sentence is never found."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"Fit the ring TR-2O51 for the pump and keep one TR-Z077 as a spare\", \"codes\": [\"TR-2051\", \"TR-2077\", \"TR-3051\"]}\n",
+          "expected": "{\"ask\": [], \"text\": \"Fit the ring TR-2051 for the pump and keep one TR-2077 as a spare\"}\n",
+          "explanation": "`TR-2O51` holds the letter O and fits only `TR-2051`. In `TR-Z077` a 2 was read as Z."
+        },
+        {
+          "input": "1\n{\"text\": \"Oil seal (SL-2lB), not SL-218; box SL-Z18. Old box SL-Z18 or KP-1O.\", \"codes\": [\"SL-218\", \"SL-21B\", \"BO-10\"]}\n",
+          "expected": "{\"ask\": [[\"SL-2lB\", [\"SL-218\", \"SL-21B\"]], [\"SL-Z18\", [\"SL-218\", \"SL-21B\"]]], \"text\": \"Oil seal (SL-2lB), not SL-218; box SL-Z18. Old box SL-Z18 or KP-1O.\"}\n",
+          "explanation": "8 and B look alike, so `SL-2lB` can be either code, although it ends in B. `SL-218` is on the list and is right. `SL-Z18` is asked once. `KP-1O` fits no code, and \"Oil\" stays \"Oil\"."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"\", \"codes\": [\"TR-2051\"]}\n",
+          "note": "an empty line"
+        },
+        {
+          "input": "1\n{\"text\": \"Seal TR-2O51.\", \"codes\": []}\n",
+          "note": "no codes known"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"TR-2O511 TR-2O5 TR-2O51\", \"codes\": [\"TR-2051\"]}\n",
+          "note": "one sign too many and one too few"
+        },
+        {
+          "input": "1\n{\"text\": \"OQ-O0Q IlI1l S5-S5 8B-8B Z2-2Z\", \"codes\": [\"00-000\", \"11111\", \"55-55\", \"88-88\", \"22-22\"]}\n",
+          "note": "every sign of every group"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"text\": \"((TR-2O51)), TR-2O51.; .,;: (TR-2O51\", \"codes\": [\"TR-2051\"]}\n",
+          "note": "signs at both ends stay"
+        },
+        {
+          "input": "1\n{\"text\": \"SL-20B SL-208 SL-2OB\", \"codes\": [\"SL-208\", \"SL-20B\"]}\n",
+          "note": "a right code with a twin on the list"
+        },
+        {
+          "input": "1\n{\"text\": \"Take B0-5OZ and 8O-S0Z\", \"codes\": [\"BO-SOZ\"]}\n",
+          "note": "codes that really hold a letter"
+        },
+        {
+          "input": "1\n{\"text\": \"SL-2O8, SL-2OB; (SL-2O8) SL-2OB\", \"codes\": [\"SL-20B\", \"SL-208\"]}\n",
+          "note": "the same doubtful word with other signs at its ends"
+        },
+        {
+          "input": "1\n{\"text\": \"tr-2051 तेल TR-2051Ω TR-2o51\", \"codes\": [\"TR-2051\"]}\n",
+          "note": "a small letter that looks like nothing here, and letters outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "twins"
+        ],
+        [
+          4,
+          40,
+          10,
+          "marks"
+        ],
+        [
+          5,
+          40,
+          10,
+          "right"
+        ],
+        [
+          6,
+          60,
+          12,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          60,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          14,
+          "twins"
+        ],
+        [
+          22,
+          200,
+          14,
+          "marks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which form can you give both `TR-2051` and `TR-2O51`, so that they become equal? What happens to the word \"Oil\" if you change the whole line in that way?",
+    "Replace every sign of a group by the first of the group, but only to compare. Two texts that can stand for each other then have the same form.",
+    "Make a dict from the form to all codes that have it. For each word: first ask whether it is a code itself, then look up its form."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w * c) for w words and c codes",
+      "space": "O(c)",
+      "summary": "Hold each word against every code of the list, sign by sign."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for n signs in the line and the list",
+      "space": "O(c) for c codes",
+      "summary": "Give words and codes one common form, look the form up in a dict, and change a word only when one code has this form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A scanner reads O for 0. When may a program put a code right by itself?",
+    "back": "When the word is not a code already and exactly one code of the customer's list could look like this. With two, a person looks at the paper."
+  },
+  "related": [
+    "fde-every-answer-says-rev-c",
+    "fde-notes-on-the-wrong-part",
+    "fde-card-typed-one-digit-off",
+    "fde-item-codes-cut-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seal ka number jo kisi ko nahi milta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `text` aur `codes`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ words ≤ 60`, line mein\n- `0 ≤ codes ≤ 200`, sab alag\n- `4 ≤ characters ≤ 12`, ek code mein",
+      "statement_rules": {
+        "output_when_empty": "Khaali line ka jawab khaali text aur khaali list hai.",
+        "case": "Chhote aur bade letters alag hain. Code mein bade letters A se Z, digits aur hyphen hote hain. Scan mein chhota l, 1 ya I ki jagah ho sakta hai."
+      },
+      "hints": [
+        "`TR-2051` aur `TR-2O51` dono ko kaunsa roop de sakte ho ki wo barabar ho jaayein? Agar poori line ko aise badlo to word \"Oil\" ka kya hoga?",
+        "Har nishaan ki jagah uske group ka pehla nishaan rakho, par sirf milane ke liye. Jo do texts ek doosre ki jagah ho sakte hain unka roop tab ek hota hai.",
+        "Roop se uske saare codes tak ka dict banao. Har word ke liye: pehle poocho ki wo khud code hai ya nahi, phir uska roop dhoondho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ko list ke har code se ek ek nishaan karke milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Words aur codes ko ek saajha roop do, roop ko dict mein dhoondho, aur word tabhi badlo jab ek hi code ka ye roop ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`TR-2O51` mein letter O hai aur wo sirf `TR-2051` mein baithta hai. `TR-Z077` mein 2 ko Z padha gaya."
+            },
+            {
+              "explanation": "8 aur B ek jaise dikhte hain, isliye `SL-2lB` dono mein se koi bhi code ho sakta hai, chahe uske ant mein B ho. `SL-218` list mein hai aur sahi hai. `SL-Z18` ek baar poocha jaata hai. `KP-1O` kisi code mein nahi baithta, aur \"Oil\" \"Oil\" hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Scanner 0 ko O padhta hai. Program kab khud code theek kar sakta hai?",
+        "back": "Jab word pehle se code nahi hai aur customer ki list ka theek ek code aisa dikh sakta hai. Do hon to insaan kaagaz dekhta hai."
+      }
+    }
+  }
+}

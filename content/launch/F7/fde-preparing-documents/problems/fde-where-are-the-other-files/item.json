@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-where-are-the-other-files",
+  "version": 1,
+  "title": "400 files sent, 310 in the search",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "retrieval"
+    ],
+    "patterns": [
+      "ordered-rules",
+      "manifest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, folder, numbers and tests; the common practice of a manifest that gives one reason for each document left out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `files` and `languages`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ files ≤ 200`\n- `1 ≤ rev ≤ 99`\n- `1 ≤ pages ≤ 900`\n- `0 ≤ letters ≤ 3000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "files",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "rev",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 900
+    },
+    {
+      "name": "letters",
+      "type": "int",
+      "min": 0,
+      "max": 3000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty folder gives two empty lists.",
+    "ties": "Files with the same model, language and biggest rev but another text are all taken. They can be two volumes.",
+    "case": "Compare all texts as they are."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-of-all-files.py"
+      },
+      "expect": "WA",
+      "why": "Takes the biggest rev over all files, so a draft or a scan pushes out the last manual that can be read, and the model has none."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-text-other-model.py"
+      },
+      "expect": "WA",
+      "why": "Calls two files copies because their text is equal, although they belong to two models, and one model disappears from the search."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-file-for-each-model.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a single file for each model and language, so the second volume of the newest edition is reported as old."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [{\"name\": \"tr20-c.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 3, \"status\": \"final\", \"pages\": 40, \"letters\": 52000, \"sum\": \"a1\"}, {\"name\": \"tr20-b.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 38, \"letters\": 50000, \"sum\": \"b7\"}, {\"name\": \"tr20-c (1).pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 3, \"status\": \"final\", \"pages\": 40, \"letters\": 52000, \"sum\": \"a1\"}, {\"name\": \"tr40-german.pdf\", \"model\": \"TR-40\", \"lang\": \"de\", \"rev\": 1, \"status\": \"final\", \"pages\": 30, \"letters\": 41000, \"sum\": \"c2\"}], \"languages\": [\"en\", \"hi\"]}\n",
+          "expected": "{\"left\": [[\"tr20-b.pdf\", \"old\", \"tr20-c.pdf\"], [\"tr20-c (1).pdf\", \"copy\", \"tr20-c.pdf\"], [\"tr40-german.pdf\", \"language\", null]], \"take\": [\"tr20-c.pdf\"]}\n",
+          "explanation": "Four files, one taken and three with a reason. A mechanic who looks for `tr20-b.pdf` is told to read `tr20-c.pdf`."
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"tr40-2.pdf\", \"model\": \"TR-40\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 10, \"letters\": 500, \"sum\": \"x\"}, {\"name\": \"tr40-3.pdf\", \"model\": \"TR-40\", \"lang\": \"en\", \"rev\": 3, \"status\": \"final\", \"pages\": 10, \"letters\": 499, \"sum\": \"y\"}, {\"name\": \"tr40-4.pdf\", \"model\": \"TR-40\", \"lang\": \"en\", \"rev\": 4, \"status\": \"draft\", \"pages\": 12, \"letters\": 9000, \"sum\": \"z\"}, {\"name\": \"tr45-2.pdf\", \"model\": \"TR-45\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 10, \"letters\": 500, \"sum\": \"x\"}, {\"name\": \"tr40-2-part2.pdf\", \"model\": \"TR-40\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 8, \"letters\": 7000, \"sum\": \"w\"}], \"languages\": [\"en\"]}\n",
+          "expected": "{\"left\": [[\"tr40-3.pdf\", \"scan\", null], [\"tr40-4.pdf\", \"draft\", null]], \"take\": [\"tr40-2.pdf\", \"tr45-2.pdf\", \"tr40-2-part2.pdf\"]}\n",
+          "explanation": "Rev 4 is a draft and rev 3 a scan with 499 letters on 10 pages, so rev 2 is the newest TR-40 manual that can be read. Its second part has another text and is taken too. TR-45 has the same text, but it is another model."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [], \"languages\": [\"en\"]}\n",
+          "note": "an empty folder"
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"a.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 1, \"letters\": 50, \"sum\": \"a\"}], \"languages\": [\"en\"]}\n",
+          "note": "one good file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [{\"name\": \"a.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 900, \"letters\": 45000, \"sum\": \"a\"}, {\"name\": \"b.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 99, \"status\": \"final\", \"pages\": 900, \"letters\": 44999, \"sum\": \"b\"}, {\"name\": \"c.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 1, \"letters\": 0, \"sum\": \"c\"}], \"languages\": [\"en\"]}\n",
+          "note": "50 letters for each page, and one fewer"
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"a.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 1, \"letters\": 50, \"sum\": \"a\"}, {\"name\": \"b.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"draft\", \"pages\": 1, \"letters\": 0, \"sum\": \"b\"}], \"languages\": []}\n",
+          "note": "a search that speaks no language yet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [{\"name\": \"a.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 5, \"status\": \"final\", \"pages\": 1, \"letters\": 900, \"sum\": \"a\"}, {\"name\": \"b.pdf\", \"model\": \"TR-20\", \"lang\": \"de\", \"rev\": 1, \"status\": \"draft\", \"pages\": 9, \"letters\": 3, \"sum\": \"a\"}, {\"name\": \"c.pdf\", \"model\": \"TR-20\", \"lang\": \"de\", \"rev\": 1, \"status\": \"final\", \"pages\": 9, \"letters\": 3, \"sum\": \"a\"}, {\"name\": \"d.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 9, \"letters\": 3, \"sum\": \"a\"}, {\"name\": \"e.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 1, \"letters\": 900, \"sum\": \"a\"}], \"languages\": [\"en\"]}\n",
+          "note": "all five reasons fit one file: the first counts"
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"c.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}, {\"name\": \"a.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}, {\"name\": \"b.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}], \"languages\": [\"en\"]}\n",
+          "note": "three copies: the first is taken"
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"a.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"review\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}, {\"name\": \"b.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}], \"languages\": [\"en\"]}\n",
+          "note": "the first copy is a draft, so the second is taken"
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"en.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 7, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}, {\"name\": \"hi.pdf\", \"model\": \"TR-20\", \"lang\": \"hi\", \"rev\": 2, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"b\"}, {\"name\": \"हिंदी.pdf\", \"model\": \"TR-20\", \"lang\": \"hi\", \"rev\": 1, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"c\"}], \"languages\": [\"en\", \"hi\"]}\n",
+          "note": "the Hindi manual is older than the English one"
+        },
+        {
+          "input": "1\n{\"files\": [{\"name\": \"r1.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 1, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}, {\"name\": \"r2.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 2, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"a\"}, {\"name\": \"r3-part1.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 3, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"b\"}, {\"name\": \"r3-part2.pdf\", \"model\": \"TR-20\", \"lang\": \"en\", \"rev\": 3, \"status\": \"final\", \"pages\": 1, \"letters\": 80, \"sum\": \"c\"}], \"languages\": [\"en\"]}\n",
+          "note": "two old files point to the newest, not to the next one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "drafts"
+        ],
+        [
+          4,
+          40,
+          10,
+          "scans"
+        ],
+        [
+          5,
+          40,
+          10,
+          "copies"
+        ],
+        [
+          6,
+          60,
+          12,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          200,
+          "drafts"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          16,
+          "copies"
+        ],
+        [
+          22,
+          100,
+          16,
+          "drafts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a model whose newest file is a draft. Which file should a mechanic read today?",
+    "Rule 4 needs the biggest `rev` of a group before you look at its first file. So go over the files twice.",
+    "First pass: rules 1 to 3, and for those left in remember the newest file for each `(model, lang)`. Second pass: rules 4 and 5, with a dict from `(model, lang, sum)` to the taken file."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) for n files",
+      "space": "O(n)",
+      "summary": "For each file go through the whole folder again and ask each rule in turn."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for n files",
+      "space": "O(n)",
+      "summary": "One pass gives the first three reasons and finds the newest readable file of each group, a second pass gives the other two."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a document \"old\" and may be left out of the index?",
+    "back": "Only when a newer one of the same model and language can really be used. A draft or an unreadable scan replaces nothing."
+  },
+  "related": [
+    "fde-notes-on-the-wrong-part",
+    "fde-every-answer-says-rev-c",
+    "fde-one-page-for-the-officer",
+    "ml-old-notice-still-found"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "400 files bheji, search mein 310",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `files` aur `languages`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ files ≤ 200`\n- `1 ≤ rev ≤ 99`\n- `1 ≤ pages ≤ 900`\n- `0 ≤ letters ≤ 3000000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali folder ka jawab do khaali lists hain.",
+        "ties": "Jin files ka model, language aur sabse bada rev ek hai par text alag, wo sab li jaati hain. Wo do volumes ho sakti hain.",
+        "case": "Saare texts ko waise hi milao jaise wo hain."
+      },
+      "hints": [
+        "Aisa model lo jiski sabse nayi file draft hai. Mechanic ko aaj kaunsi file padhni chahiye?",
+        "Niyam 4 ko group ka sabse bada `rev` chahiye, uski pehli file dekhne se pehle. Isliye files ko do baar dekho.",
+        "Pehla chakkar: niyam 1 se 3, aur jo bachein unke liye har `(model, lang)` ki sabse nayi file yaad rakho. Doosra chakkar: niyam 4 aur 5, `(model, lang, sum)` se li gayi file tak ke dict ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har file ke liye poora folder phir se dekho aur ek ek niyam baari baari se poocho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chakkar pehle teen reasons deta hai aur har group ki sabse nayi padhne laayak file dhoondhta hai, doosra chakkar baaki do reasons deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar files, ek li gayi aur teen ek reason ke saath. Jo mechanic `tr20-b.pdf` dhoondhta hai use `tr20-c.pdf` padhne ko kaha jaata hai."
+            },
+            {
+              "explanation": "Rev 4 draft hai aur rev 3 ek scan hai jisme 10 pages par 499 letters hain, isliye rev 2 TR-40 ka sabse naya manual hai jo padha ja sakta hai. Uske doosre hisse ka text alag hai aur wo bhi liya jaata hai. TR-45 ka text wahi hai, par wo doosra model hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Koi document \"old\" kab hai aur index se bahar reh sakta hai?",
+        "back": "Sirf tab jab usi model aur language ka naya document sach mein kaam aa sake. Draft ya na padha jaane wala scan kisi ki jagah nahi leta."
+      }
+    }
+  }
+}

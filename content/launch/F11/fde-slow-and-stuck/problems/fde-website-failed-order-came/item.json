@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-website-failed-order-came",
+  "version": 1,
+  "title": "The website said failed, the cards came",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1730,
+  "tags": {
+    "topics": [
+      "apis",
+      "performance"
+    ],
+    "patterns": [
+      "deadline-propagation",
+      "load-shedding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, card printer, numbers and tests; the common practice of passing on the caller's time limit, refusing work nobody waits for, and undoing a step whose answer was lost.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Slow and stuck",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one evening as JSON: `usual`, `most`, `save`, `back`, and `requests` in the order in which they come: `id`; `at`, the second at which it comes; `until`; and `paper` and `press`, each as `[takes, word]`: after how many seconds that system would answer, and what. A hold with the word `yes` is made even if you stopped waiting for the answer.",
+  "output_format": "For every case one line of JSON: `saved`, as `[id, second]` with the second at which the answer reaches the website; `refused`, as `[id, second]`; `late`, the saved orders whose website had given up; and `left`, the holds that belong to no order. If a rule of the desk is broken, the line is `stopped` with the reason.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ save, back ≤ 5`\n- `save + back + 2 ≤ usual ≤ 30, 1 ≤ most ≤ 30`\n- `0 ≤ number of requests ≤ 100`\n- `0 ≤ at < until ≤ 5000, 1 ≤ takes ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "usual",
+      "type": "int",
+      "min": 4,
+      "max": 30,
+      "note": "seconds"
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "seconds"
+    },
+    {
+      "name": "save",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "back",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "requests",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "how many requests come"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without requests all four lists are empty.",
+    "ties": "Exactly usual seconds left is enough to start, and an answer that arrives exactly at until is in time.",
+    "no_answer": "A request that cannot be saved in time is refused, with all its holds undone."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: it gives every system its own long limit and never asks how long the website still listens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Uses all the time until the website gives up for the two holds, and leaves nothing for saving and for the answer's way back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-timeout-means-not-done.py"
+      },
+      "expect": "WA",
+      "why": "Undoes only what was confirmed, so the paper whose yes came too late stays in the corner for nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-hopeless-work.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the limits, but starts every request that has any second left, so the line behind it grows old as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-limit-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Works out the limit once at the start, so the second hold may spend the seconds that the first has already used."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 6, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 100, \"at\": 0, \"until\": 10, \"paper\": [2, \"yes\"], \"press\": [3, \"yes\"]}]}\n",
+          "expected": "{\"late\": [], \"left\": [], \"refused\": [], \"saved\": [[100, 7]]}\n",
+          "explanation": "The holds end at 2 and at 5, saving ends at 6, and the answer is there at 7, before the website gives up at 10."
+        },
+        {
+          "input": "1\n{\"usual\": 6, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 100, \"at\": 0, \"until\": 10, \"paper\": [2, \"yes\"], \"press\": [25, \"yes\"]}, {\"id\": 101, \"at\": 1, \"until\": 11, \"paper\": [1, \"yes\"], \"press\": [1, \"yes\"]}, {\"id\": 102, \"at\": 3, \"until\": 14, \"paper\": [1, \"yes\"], \"press\": [3, \"yes\"]}]}\n",
+          "expected": "{\"late\": [], \"left\": [], \"refused\": [[100, 8], [101, 8]], \"saved\": [[102, 14]]}\n",
+          "explanation": "For 100 saving must begin at 8, so the press gets 6 seconds and times out; both holds are undone. At 8 the website of 101 listens for 3 more seconds, less than the usual 6, so it is refused at once. For 102 exactly 6 are left, and its answer arrives at 14, just in time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 4, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": []}\n",
+          "note": "an evening without requests"
+        },
+        {
+          "input": "1\n{\"usual\": 4, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 5, \"until\": 15, \"paper\": [2, \"no\"], \"press\": [1, \"yes\"]}]}\n",
+          "note": "the paper says no"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"usual\": 6, \"most\": 30, \"save\": 2, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 4, \"until\": 10, \"paper\": [1, \"yes\"], \"press\": [2, \"yes\"]}]}\n{\"usual\": 6, \"most\": 30, \"save\": 2, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 4, \"until\": 9, \"paper\": [1, \"yes\"], \"press\": [1, \"yes\"]}]}\n",
+          "note": "exactly the usual time is left, and one second less"
+        },
+        {
+          "input": "2\n{\"usual\": 5, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 8, \"paper\": [2, \"yes\"], \"press\": [4, \"yes\"]}]}\n{\"usual\": 5, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 8, \"paper\": [2, \"yes\"], \"press\": [5, \"yes\"]}]}\n",
+          "note": "the second answer comes in the last possible second, and one second later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 5, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 8, \"paper\": [6, \"yes\"], \"press\": [1, \"yes\"]}]}\n",
+          "note": "the paper uses all the time, so the press is not asked"
+        },
+        {
+          "input": "1\n{\"usual\": 5, \"most\": 3, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 60, \"paper\": [4, \"yes\"], \"press\": [1, \"yes\"]}, {\"id\": 2, \"at\": 0, \"until\": 60, \"paper\": [3, \"yes\"], \"press\": [3, \"yes\"]}]}\n",
+          "note": "the website would wait long, but no system gets more than most"
+        },
+        {
+          "input": "1\n{\"usual\": 5, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 20, \"paper\": [2, \"yes\"], \"press\": [2, \"no\"]}]}\n",
+          "note": "the press says no after the paper said yes"
+        },
+        {
+          "input": "1\n{\"usual\": 5, \"most\": 30, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 20, \"paper\": [9, \"yes\"], \"press\": [8, \"yes\"]}, {\"id\": 2, \"at\": 1, \"until\": 9, \"paper\": [1, \"yes\"], \"press\": [1, \"yes\"]}, {\"id\": 3, \"at\": 12, \"until\": 24, \"paper\": [1, \"yes\"], \"press\": [1, \"yes\"]}]}\n",
+          "note": "a website that gave up long ago is still in the line"
+        },
+        {
+          "input": "1\n{\"usual\": 5, \"most\": 4, \"save\": 1, \"back\": 1, \"requests\": [{\"id\": 1, \"at\": 0, \"until\": 30, \"paper\": [1, \"yes\"], \"press\": [9, \"no\"]}, {\"id\": 2, \"at\": 0, \"until\": 30, \"paper\": [1, \"yes\"], \"press\": [1, \"yes\"]}]}\n",
+          "note": "a slow no that comes after the limit is a timeout"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "line"
+        ],
+        [
+          4,
+          40,
+          8,
+          "slow"
+        ],
+        [
+          5,
+          40,
+          8,
+          "tight"
+        ],
+        [
+          6,
+          60,
+          12,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          100,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          60,
+          "tight"
+        ],
+        [
+          22,
+          80,
+          60,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one request, write down the last second at which `save` may begin. Everything before that is what you may spend on the two holds.",
+    "The first hold uses up some of that time. When do you have to work out the limit for the second one?",
+    "Keep a list of what may have to be undone. A `\"no\"` adds nothing to it; a `\"yes\"` and a `\"timeout\"` both do."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) per case",
+      "space": "O(r)",
+      "summary": "Without the desk: work out for each request, with sums alone, when it is begun, how long each answer takes and when all is over."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per case, at most two questions for each request",
+      "space": "O(1)",
+      "summary": "Turn the website's limit into the last second at which saving may begin, give each question what is left until then, and undo every hold that was or may have been made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Your caller waits 10 seconds and you give the systems behind you 30 each. What goes wrong, and what is the rule?",
+    "back": "You finish work for callers who have left: they come again, and the line fills with dead requests. Take the caller's limit, subtract what you still must do and the way back, give the rest to each call, refuse at once what cannot make it, and undo whatever may have been done."
+  },
+  "related": [
+    "fde-one-bad-minute-all-afternoon",
+    "fde-counter-cannot-note-advance",
+    "web-prasad-order-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Website ne failed kaha, cards aa gaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek shaam JSON mein hai: `usual`, `most`, `save`, `back`, aur `requests` aane ke kram mein: `id`; `at`, kis second par aayi; `until`; aur `paper` aur `press`, dono `[takes, word]` ki tarah: wo system kitne second baad jawab deta, aur kya. `yes` wala hold tab bhi ho jaata hai jab tumne jawab ka intezaar chhod diya ho.",
+      "output_format": "Har case ke liye JSON ki ek line: `saved`, `[id, second]` ki tarah, jahan second wo hai jab jawab website tak pahunchta hai; `refused`, `[id, second]` ki tarah; `late`, wo saved orders jinki website haar maan chuki thi; aur `left`, wo holds jo kisi order ke nahi. Desk ka koi niyam toote to line mein wajah ke saath `stopped` hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ save, back ≤ 5`\n- `save + back + 2 ≤ usual ≤ 30, 1 ≤ most ≤ 30`\n- `0 ≤ number of requests ≤ 100`\n- `0 ≤ at < until ≤ 5000, 1 ≤ takes ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Requests na hon to chaaron lists khaali hain.",
+        "ties": "Theek usual second bache hon to shuru karna chalega, aur theek until par pahuncha jawab time par hai.",
+        "no_answer": "Jo request time par save nahi ho sakti wo refuse hoti hai, aur uske saare holds undo hote hain."
+      },
+      "hints": [
+        "Ek request ke liye likho ki `save` zyada se zyada kis second par shuru ho sakta hai. Usse pehle ka time hi dono holds par kharch ho sakta hai.",
+        "Pehla hold us time ka kuch hissa kharch kar deta hai. To doosre hold ki limit tumhe kis waqt nikaalni chahiye?",
+        "Ek list rakho ki kya kya undo karna pad sakta hai. `\"no\"` usme kuch nahi jodta; `\"yes\"` aur `\"timeout\"` dono jodte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Desk ke bina: har request ke liye sirf jod se nikaalo ki wo kab shuru hui, har jawab ne kitna time liya aur sab kab khatam hua."
+        },
+        {
+          "name": "optimal",
+          "summary": "Website ki limit ko us aakhri second mein badlo jab save shuru ho sakta hai, har sawaal ko utna do jitna tab tak bacha hai, aur har wo hold undo karo jo hua ya ho sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Holds 2 aur 5 par poore hote hain, save 6 par, aur jawab 7 par pahunchta hai, website ke 10 par haar maanne se pehle."
+            },
+            {
+              "explanation": "100 ke liye save 8 par shuru hona chahiye, isliye press ko 6 second milte hain aur timeout hota hai; dono holds undo hote hain. 8 par 101 ki website sirf 3 second aur sunegi, usual 6 se kam, isliye turant refuse. 102 ke liye theek 6 bache hain, aur uska jawab 14 par pahunchta hai, bilkul time par."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhe bulane wala 10 second rukta hai aur tum peeche ke har system ko 30 dete ho. Kya bigadta hai, aur niyam kya hai?",
+        "back": "Tum unke liye kaam poora karte ho jo ja chuke: wo phir aate hain, aur line mari hui requests se bhar jaati hai. Bulane wale ki limit lo, jo abhi karna baaki hai aur wapsi ka time ghatao, baaki har call ko do, jo nahi ho sakta use turant refuse karo, aur jo bhi ho gaya ho sakta hai use undo karo."
+      }
+    }
+  }
+}

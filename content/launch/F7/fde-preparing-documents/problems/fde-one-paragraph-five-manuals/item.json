@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-paragraph-five-manuals",
+  "version": 1,
+  "title": "One paragraph from five manuals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "shingles",
+      "jaccard-similarity",
+      "grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, manuals, numbers and tests; the common practice of comparing texts by their runs of three words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `parts` and `share`.",
+  "output_format": "For every case one line of JSON: the list that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ parts ≤ 80`\n- `1 ≤ share ≤ 100`\n- `1 ≤ words ≤ 60` in a part",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 0,
+      "max": 80
+    },
+    {
+      "name": "share",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "percent"
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "of a part"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No parts give an empty list. A kept part that nobody joined has an empty `also`.",
+    "ties": "Exactly `share` percent is enough. If a part says the same as several kept parts, it joins the first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numbers-are-only-words.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the runs alone, so 12 Nm and 21 Nm in a long paragraph count as the same and one of the two values disappears."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-name-makes-it-different.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the model's name in the words, so the same sentence about TR-20 and TR-40 is never brought together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-friends-of-friends.py"
+      },
+      "expect": "WA",
+      "why": "Compares with the part that joined last, so from step to step a group moves away from what the kept part says."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-words-is-lost.py"
+      },
+      "expect": "WA",
+      "why": "Compares sets of single words, so \"open the valve, then start\" and \"start, then open the valve\" count as the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a1\", \"model\": \"TR-20\", \"text\": \"Drain the pump and store it in a dry room.\"}, {\"id\": \"b1\", \"model\": \"TR-40\", \"text\": \"Drain the pump and store it in a dry shed.\"}, {\"id\": \"b2\", \"model\": \"TR-40\", \"text\": \"Close the valve before you open the cover.\"}], \"share\": 70}\n",
+          "expected": "[{\"also\": [\"b1\"], \"id\": \"a1\", \"models\": [\"TR-20\", \"TR-40\"]}, {\"also\": [], \"id\": \"b2\", \"models\": [\"TR-40\"]}]\n",
+          "explanation": "Both store paragraphs have 10 words and 8 runs. 7 runs are in both and 9 are there in all, which is 77 percent. So `b1` joins `a1`, and `a1` now stands for both pumps."
+        },
+        {
+          "input": "2\n{\"parts\": [{\"id\": \"a\", \"model\": \"TR-20\", \"text\": \"Tighten the four screws of the TR-20 cover to 12 Nm.\"}, {\"id\": \"b\", \"model\": \"TR-40\", \"text\": \"Tighten the four screws of the TR-40 cover to 12 Nm.\"}, {\"id\": \"c\", \"model\": \"TR-65\", \"text\": \"Tighten the four screws of the TR-65 cover to 21 Nm.\"}, {\"id\": \"d\", \"model\": \"TR-20\", \"text\": \"Tighten the four screws of the TR-20 cover to 12 Nm!\"}], \"share\": 60}\n{\"parts\": [{\"id\": \"a\", \"model\": \"TR-20\", \"text\": \"drain it and store it dry\"}, {\"id\": \"b\", \"model\": \"TR-20\", \"text\": \"drain it and store it now\"}, {\"id\": \"c\", \"model\": \"TR-20\", \"text\": \"please drain it and store it now\"}], \"share\": 60}\n",
+          "expected": "[{\"also\": [\"b\", \"d\"], \"id\": \"a\", \"models\": [\"TR-20\", \"TR-40\"]}, {\"also\": [], \"id\": \"c\", \"models\": [\"TR-65\"]}]\n[{\"also\": [\"b\"], \"id\": \"a\", \"models\": [\"TR-20\"]}, {\"also\": [], \"id\": \"c\", \"models\": [\"TR-20\"]}]\n",
+          "explanation": "Case 1: `a` and `b` are equal once each has `*` for its own name. `c` has another number and is kept, however alike it is. `d` ends in `nm!`, which is another word, but 8 of 10 runs are shared. Case 2: `b` shares 3 of 5 runs with `a`, exactly 60 percent. `c` shares 3 of 6 with `a`, only 50. It is very much like `b`, but `b` is not kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [], \"share\": 80}\n",
+          "note": "no parts"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"TR-20\", \"text\": \"Stop!\"}], \"share\": 80}\n",
+          "note": "one part of one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"parts\": [{\"id\": \"a\", \"model\": \"X\", \"text\": \"a b c d\"}, {\"id\": \"b\", \"model\": \"X\", \"text\": \"a b c e\"}], \"share\": 33}\n{\"parts\": [{\"id\": \"a\", \"model\": \"X\", \"text\": \"a b c d\"}, {\"id\": \"b\", \"model\": \"X\", \"text\": \"a b c e\"}], \"share\": 34}\n",
+          "note": "exactly the share, and one percent more"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"X\", \"text\": \"oil the ring twice\"}, {\"id\": \"b\", \"model\": \"Y\", \"text\": \"Oil: the (ring) twice.\"}, {\"id\": \"c\", \"model\": \"Z\", \"text\": \"oil the ring twice now\"}], \"share\": 100}\n",
+          "note": "all runs must be shared"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"X\", \"text\": \"Stop.\"}, {\"id\": \"b\", \"model\": \"Y\", \"text\": \"stop\"}, {\"id\": \"c\", \"model\": \"Y\", \"text\": \"Stop now\"}, {\"id\": \"d\", \"model\": \"Z\", \"text\": \"stop, now\"}, {\"id\": \"e\", \"model\": \"Z\", \"text\": \"now stop\"}], \"share\": 50}\n",
+          "note": "parts of one and two words"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"TR-20\", \"text\": \"Oil the TR-20 every week in summer\"}, {\"id\": \"b\", \"model\": \"TR-40\", \"text\": \"Oil the TR-20 every week in summer\"}, {\"id\": \"c\", \"model\": \"tr-65\", \"text\": \"Oil the TR-65 every week in summer\"}], \"share\": 50}\n",
+          "note": "the name of another pump is a word like any other"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"X\", \"text\": \"Fill 2 litres at the top and drain 5 litres below the pump\"}, {\"id\": \"b\", \"model\": \"Y\", \"text\": \"Fill 5 litres at the top and drain 2 litres below the pump\"}, {\"id\": \"c\", \"model\": \"Y\", \"text\": \"Fill 2 litres at the top and drain 5 litres below a pump\"}], \"share\": 40}\n",
+          "note": "the same numbers in another order"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"X\", \"text\": \"a b c d e f\"}, {\"id\": \"b\", \"model\": \"Y\", \"text\": \"x b c d e y\"}, {\"id\": \"c\", \"model\": \"Z\", \"text\": \"x b c d e f\"}], \"share\": 50}\n",
+          "note": "it says the same as two kept parts: the first gets it"
+        },
+        {
+          "input": "1\n{\"parts\": [{\"id\": \"a\", \"model\": \"जलना\", \"text\": \"( तेल भरो , ) जलना में\"}, {\"id\": \"b\", \"model\": \"जलना\", \"text\": \"तेल भरो जलना में\"}, {\"id\": \"c\", \"model\": \"TR-20\", \"text\": \"तेल भरो TR-20 में\"}], \"share\": 100}\n",
+          "note": "the same model again, signs alone, and letters outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "chain"
+        ],
+        [
+          4,
+          40,
+          12,
+          "numbers"
+        ],
+        [
+          5,
+          40,
+          14,
+          "chain"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          80,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          14,
+          "chain"
+        ],
+        [
+          22,
+          150,
+          14,
+          "numbers"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the runs of both paragraphs of sample 1 one under the other. How many are in both, and how many different ones are there in all?",
+    "Work out words, numbers and runs once for each part and keep them beside it. Then comparing two parts is one comparison of lists and two set operations.",
+    "With sets `a` and `b` the test is `100 * len(a & b) >= share * len(a | b)`, without any division. Compare with the kept part itself, not with the parts that joined it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p^2 * w^2) for p parts of w words",
+      "space": "O(p * w)",
+      "summary": "Clean the words sign by sign and count the common runs by looking for each run of one list in the other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p * k * w) for p parts of w words and k kept ones",
+      "space": "O(k * w)",
+      "summary": "Turn each part once into its numbers and its set of runs, and compare it with the kept parts only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five short paragraphs from the manuals come one after the other. Bars show how alike the new one is to each kept paragraph, and a graph shows the groups that form. The control sets the share that is needed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"share","kind":"slider","label":{"en":"share needed, percent","hi-Latn":"zaroori share, percent"},"values":["30","60","90"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"A: \"wash the filter and hang it up in the sun\". Nothing is kept yet, so it is kept.","hi-Latn":"A: \"wash the filter and hang it up in the sun\". Abhi kuch rakha nahi hai, isliye ye rakha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.2,"text":"A","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"1","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"B: \"wash the filter and hang it up in the shade\". 7 of 9 runs are shared with A, at least 30 percent. It joins A.","hi-Latn":"B: \"wash the filter and hang it up in the shade\". A ke saath 7 runs saajhe hain, kul 9 mein, kam se kam 30 percent. A mein judta hai."},"panels":[{"type":"bars","names":["A"],"values":[77.78],"range":[0,100],"shown":["7 of 9"],"tones":["good"],"title":{"en":"Shared runs of B","hi-Latn":"B ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.5,"y":0.8,"text":"B","tone":"main"}],"edges":[{"from":"B","to":"A"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"1","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"1","tone":"second"}]},{"caption":{"en":"C: \"wash the filter and put it up in the sun\". 5 of 11 runs are shared with A, at least 30 percent. It joins A.","hi-Latn":"C: \"wash the filter and put it up in the sun\". A ke saath 5 runs saajhe hain, kul 11 mein, kam se kam 30 percent. A mein judta hai."},"panels":[{"type":"bars","names":["A"],"values":[45.45],"range":[0,100],"shown":["5 of 11"],"tones":["good"],"title":{"en":"Shared runs of C","hi-Latn":"C ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.42,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.58,"y":0.8,"text":"C","tone":"main"}],"edges":[{"from":"B","to":"A"},{"from":"C","to":"A"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"1","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"2","tone":"second"}]},{"caption":{"en":"D: \"lift the motor only with the long hook\". No kept part reaches 30 percent, so it is kept.","hi-Latn":"D: \"lift the motor only with the long hook\". Koi rakha gaya part 30 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A"],"values":[0],"range":[0,100],"shown":["0 of 14"],"tones":["mute"],"title":{"en":"Shared runs of D","hi-Latn":"D ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.25,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.17,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.33,"y":0.8,"text":"C","tone":"second"},{"id":"D","x":0.75,"y":0.2,"text":"D","tone":"main"}],"edges":[{"from":"B","to":"A"},{"from":"C","to":"A"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"2","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"2","tone":"second"}]},{"caption":{"en":"E: \"lift the motor only with the long rope\". 5 of 7 runs are shared with D, at least 30 percent. It joins D.","hi-Latn":"E: \"lift the motor only with the long rope\". D ke saath 5 runs saajhe hain, kul 7 mein, kam se kam 30 percent. D mein judta hai."},"panels":[{"type":"bars","names":["A","D"],"values":[0,71.43],"range":[0,100],"shown":["0 of 14","5 of 7"],"tones":["mute","good"],"title":{"en":"Shared runs of E","hi-Latn":"E ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.25,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.17,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.33,"y":0.8,"text":"C","tone":"second"},{"id":"D","x":0.75,"y":0.2,"text":"D","tone":"good"},{"id":"E","x":0.75,"y":0.8,"text":"E","tone":"main"}],"edges":[{"from":"B","to":"A"},{"from":"C","to":"A"},{"from":"E","to":"D"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"2","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"3","tone":"second"}]},{"caption":{"en":"2 of 5 parts go into the index. A kept part also stands for the models of those that joined it.","hi-Latn":"2 parts index mein jaate hain, kul 5 mein se. Rakha gaya part jude hue parts ke models ke liye bhi hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.25,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.17,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.33,"y":0.8,"text":"C","tone":"second"},{"id":"D","x":0.75,"y":0.2,"text":"D","tone":"good"},{"id":"E","x":0.75,"y":0.8,"text":"E","tone":"second"}],"edges":[{"from":"B","to":"A"},{"from":"C","to":"A"},{"from":"E","to":"D"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"2","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"3","tone":"second"}]}]},{"frames":[{"caption":{"en":"A: \"wash the filter and hang it up in the sun\". Nothing is kept yet, so it is kept.","hi-Latn":"A: \"wash the filter and hang it up in the sun\". Abhi kuch rakha nahi hai, isliye ye rakha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.2,"text":"A","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"1","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"B: \"wash the filter and hang it up in the shade\". 7 of 9 runs are shared with A, at least 60 percent. It joins A.","hi-Latn":"B: \"wash the filter and hang it up in the shade\". A ke saath 7 runs saajhe hain, kul 9 mein, kam se kam 60 percent. A mein judta hai."},"panels":[{"type":"bars","names":["A"],"values":[77.78],"range":[0,100],"shown":["7 of 9"],"tones":["good"],"title":{"en":"Shared runs of B","hi-Latn":"B ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.5,"y":0.8,"text":"B","tone":"main"}],"edges":[{"from":"B","to":"A"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"1","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"1","tone":"second"}]},{"caption":{"en":"C: \"wash the filter and put it up in the sun\". No kept part reaches 60 percent, so it is kept.","hi-Latn":"C: \"wash the filter and put it up in the sun\". Koi rakha gaya part 60 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A"],"values":[45.45],"range":[0,100],"shown":["5 of 11"],"tones":["mute"],"title":{"en":"Shared runs of C","hi-Latn":"C ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.25,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.25,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.75,"y":0.2,"text":"C","tone":"main"}],"edges":[{"from":"B","to":"A"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"2","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"1","tone":"second"}]},{"caption":{"en":"D: \"lift the motor only with the long hook\". No kept part reaches 60 percent, so it is kept.","hi-Latn":"D: \"lift the motor only with the long hook\". Koi rakha gaya part 60 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A","C"],"values":[0,0],"range":[0,100],"shown":["0 of 14","0 of 14"],"tones":["mute","mute"],"title":{"en":"Shared runs of D","hi-Latn":"D ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.1667,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.1667,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.5,"y":0.2,"text":"C","tone":"good"},{"id":"D","x":0.8333,"y":0.2,"text":"D","tone":"main"}],"edges":[{"from":"B","to":"A"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"3","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"1","tone":"second"}]},{"caption":{"en":"E: \"lift the motor only with the long rope\". 5 of 7 runs are shared with D, at least 60 percent. It joins D.","hi-Latn":"E: \"lift the motor only with the long rope\". D ke saath 5 runs saajhe hain, kul 7 mein, kam se kam 60 percent. D mein judta hai."},"panels":[{"type":"bars","names":["A","C","D"],"values":[0,0,71.43],"range":[0,100],"shown":["0 of 14","0 of 14","5 of 7"],"tones":["mute","mute","good"],"title":{"en":"Shared runs of E","hi-Latn":"E ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.1667,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.1667,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.5,"y":0.2,"text":"C","tone":"good"},{"id":"D","x":0.8333,"y":0.2,"text":"D","tone":"good"},{"id":"E","x":0.8333,"y":0.8,"text":"E","tone":"main"}],"edges":[{"from":"B","to":"A"},{"from":"E","to":"D"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"3","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"2","tone":"second"}]},{"caption":{"en":"3 of 5 parts go into the index. A kept part also stands for the models of those that joined it.","hi-Latn":"3 parts index mein jaate hain, kul 5 mein se. Rakha gaya part jude hue parts ke models ke liye bhi hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1667,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.1667,"y":0.8,"text":"B","tone":"second"},{"id":"C","x":0.5,"y":0.2,"text":"C","tone":"good"},{"id":"D","x":0.8333,"y":0.2,"text":"D","tone":"good"},{"id":"E","x":0.8333,"y":0.8,"text":"E","tone":"second"}],"edges":[{"from":"B","to":"A"},{"from":"E","to":"D"}],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"3","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"2","tone":"second"}]}]},{"frames":[{"caption":{"en":"A: \"wash the filter and hang it up in the sun\". Nothing is kept yet, so it is kept.","hi-Latn":"A: \"wash the filter and hang it up in the sun\". Abhi kuch rakha nahi hai, isliye ye rakha jaata hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.5,"y":0.2,"text":"A","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"1","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"B: \"wash the filter and hang it up in the shade\". No kept part reaches 90 percent, so it is kept.","hi-Latn":"B: \"wash the filter and hang it up in the shade\". Koi rakha gaya part 90 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A"],"values":[77.78],"range":[0,100],"shown":["7 of 9"],"tones":["mute"],"title":{"en":"Shared runs of B","hi-Latn":"B ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.25,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.75,"y":0.2,"text":"B","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"2","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"C: \"wash the filter and put it up in the sun\". No kept part reaches 90 percent, so it is kept.","hi-Latn":"C: \"wash the filter and put it up in the sun\". Koi rakha gaya part 90 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A","B"],"values":[45.45,33.33],"range":[0,100],"shown":["5 of 11","4 of 12"],"tones":["mute","mute"],"title":{"en":"Shared runs of C","hi-Latn":"C ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.1667,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.5,"y":0.2,"text":"B","tone":"good"},{"id":"C","x":0.8333,"y":0.2,"text":"C","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"3","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"D: \"lift the motor only with the long hook\". No kept part reaches 90 percent, so it is kept.","hi-Latn":"D: \"lift the motor only with the long hook\". Koi rakha gaya part 90 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A","B","C"],"values":[0,0,0],"range":[0,100],"shown":["0 of 14","0 of 14","0 of 14"],"tones":["mute","mute","mute"],"title":{"en":"Shared runs of D","hi-Latn":"D ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.125,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.375,"y":0.2,"text":"B","tone":"good"},{"id":"C","x":0.625,"y":0.2,"text":"C","tone":"good"},{"id":"D","x":0.875,"y":0.2,"text":"D","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"4","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"E: \"lift the motor only with the long rope\". No kept part reaches 90 percent, so it is kept.","hi-Latn":"E: \"lift the motor only with the long rope\". Koi rakha gaya part 90 percent tak nahi pahunchta, isliye ye rakha jaata hai."},"panels":[{"type":"bars","names":["A","B","C","D"],"values":[0,0,0,71.43],"range":[0,100],"shown":["0 of 14","0 of 14","0 of 14","5 of 7"],"tones":["mute","mute","mute","mute"],"title":{"en":"Shared runs of E","hi-Latn":"E ke saajhe runs"}},{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.3,"y":0.2,"text":"B","tone":"good"},{"id":"C","x":0.5,"y":0.2,"text":"C","tone":"good"},{"id":"D","x":0.7,"y":0.2,"text":"D","tone":"good"},{"id":"E","x":0.9,"y":0.2,"text":"E","tone":"main"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"5","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]},{"caption":{"en":"5 of 5 parts go into the index. A kept part also stands for the models of those that joined it.","hi-Latn":"5 parts index mein jaate hain, kul 5 mein se. Rakha gaya part jude hue parts ke models ke liye bhi hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.1,"y":0.2,"text":"A","tone":"good"},{"id":"B","x":0.3,"y":0.2,"text":"B","tone":"good"},{"id":"C","x":0.5,"y":0.2,"text":"C","tone":"good"},{"id":"D","x":0.7,"y":0.2,"text":"D","tone":"good"},{"id":"E","x":0.9,"y":0.2,"text":"E","tone":"good"}],"edges":[],"title":{"en":"Kept above, joined below","hi-Latn":"Upar rakhe gaye, neeche jude hue"}}],"readouts":[{"label":{"en":"kept","hi-Latn":"rakhe gaye"},"value":"5","tone":"good"},{"label":{"en":"joined","hi-Latn":"jude hue"},"value":"0","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two parts have nearly the same words. When may one of them go?",
+    "back": "When their numbers are equal too, and when the one that stays keeps the models of both. Compare with the kept part itself, or groups drift."
+  },
+  "related": [
+    "fde-which-column-was-the-torque",
+    "fde-notes-on-the-wrong-part",
+    "ml-same-point-said-twice",
+    "fde-two-cards-for-sunita"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch manuals ka ek hi paragraph",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `parts` aur `share`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne lautayi.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ parts ≤ 80`\n- `1 ≤ share ≤ 100`\n- `1 ≤ words ≤ 60`, ek part mein",
+      "statement_rules": {
+        "output_when_empty": "Bina parts ke jawab khaali list hai. Jis rakhe gaye part mein koi nahi juda uska `also` khaali hai.",
+        "ties": "Theek `share` percent kaafi hai. Agar part kai rakhe gaye parts ke saath ek hi baat kehta hai, to wo pehle mein judta hai."
+      },
+      "hints": [
+        "Sample 1 ke dono paragraphs ke runs ek ke neeche ek likho. Kitne dono mein hain, aur kul alag kitne hain?",
+        "Har part ke words, numbers aur runs ek baar nikaalo aur uske saath rakho. Tab do parts ko milana lists ki ek tulna aur do set operations hai.",
+        "Sets `a` aur `b` ke saath check hai `100 * len(a & b) >= share * len(a | b)`, bina kisi division ke. Rakhe gaye part se hi milao, usme jude hue parts se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Words ko ek ek nishaan karke saaf karo aur saajhe runs aise gino ki ek list ka har run doosri mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part ko ek baar uske numbers aur uske runs ke set mein badlo, aur use sirf rakhe gaye parts se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono store wale paragraphs mein 10 words aur 8 runs hain. 7 runs dono mein hain aur kul 9 hain, yaani 77 percent. Isliye `b1` `a1` mein judta hai, aur `a1` ab dono pumps ke liye hai."
+            },
+            {
+              "explanation": "Case 1: `a` aur `b` barabar hain jab dono mein apne naam ki jagah `*` ho. `c` mein doosra number hai aur wo rakha jaata hai, chahe kitna bhi milta ho. `d` ke ant mein `nm!` hai, jo doosra word hai, par 10 mein se 8 runs saajhe hain. Case 2: `b` ke `a` ke saath 5 mein se 3 runs saajhe hain, theek 60 percent. `c` ke `a` ke saath 6 mein se 3, sirf 50. Wo `b` jaisa bahut hai, par `b` rakha nahi gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Manuals ke paanch chhote paragraphs ek ke baad ek aate hain. Bars dikhate hain ki naya paragraph har rakhe gaye paragraph se kitna milta hai, aur graph dikhata hai ki groups kaise bante hain. Control batata hai ki kitna share chahiye."
+        }
+      ],
+      "revision_card": {
+        "front": "Do parts ke words lagbhag ek hain. Unme se ek kab ja sakta hai?",
+        "back": "Jab unke numbers bhi barabar hon, aur jab rehne wala part dono ke models rakhe. Rakhe gaye part se hi milao, warna groups khisakte jaate hain."
+      }
+    }
+  }
+}

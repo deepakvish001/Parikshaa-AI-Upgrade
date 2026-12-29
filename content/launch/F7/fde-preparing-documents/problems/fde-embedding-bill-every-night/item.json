@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-embedding-bill-every-night",
+  "version": 1,
+  "title": "The same bill every night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "apis"
+    ],
+    "patterns": [
+      "change-detection",
+      "batching",
+      "idempotency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, manuals, numbers and tests; the common practice of keeping a fingerprint with each indexed part and sending only changed texts to the embedding service.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Preparing the documents",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `batch`; `index`, the parts from last night, each with `id`, `manual`, `page` and `text`; and `tonight`. No ID is in two manuals.",
+  "output_format": "For every case one line of JSON: `calls` and `texts`, how many calls you made and how many texts you sent; `put`, `set_page` and `deleted`, the sorted IDs; and `index`, for each part at the end its manual, its page and its vector. The fake service makes a short text as the vector: the length of the text and its last six characters.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ batch ≤ 50`\n- `0 ≤ parts ≤ 150` in the index, and as many tonight",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "texts in one call"
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 0,
+      "max": 150
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no text needs a vector, make no call to embed. An open manual with an empty list has lost all its parts."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-opened-means-gone.py"
+      },
+      "expect": "WA",
+      "why": "Treats a manual that could not be opened like one that was taken away, and deletes all its parts for the sake of one bad night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-new-page-is-paid-for.py"
+      },
+      "expect": "WA",
+      "why": "Compares the page together with the text, so one page added at the front of a manual sends all its texts to the service again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-text-sent-twice.py"
+      },
+      "expect": "WA",
+      "why": "Sends one text for each part, so a warning that is in forty sections is paid for forty times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-known-id-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Embeds only parts with a new ID, so a corrected text keeps its old vector and the search goes on finding the old words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"batch\": 2, \"index\": [{\"id\": \"TR-20#1\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Switch off.\"}, {\"id\": \"TR-20#2\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Dry the seat.\"}, {\"id\": \"KH-8#1\", \"manual\": \"KH-8\", \"page\": 1, \"text\": \"Use oil.\"}], \"tonight\": {\"TR-20\": [{\"id\": \"TR-20#1\", \"page\": 1, \"text\": \"Switch off.\"}, {\"id\": \"TR-20#3\", \"page\": 2, \"text\": \"Start it.\"}]}}\n",
+          "expected": "{\"calls\": 1, \"deleted\": [\"KH-8#1\", \"TR-20#2\"], \"index\": {\"TR-20#1\": [\"TR-20\", 1, \"11:h off.\"], \"TR-20#3\": [\"TR-20\", 2, \"9:rt it.\"]}, \"put\": [\"TR-20#3\"], \"set_page\": [], \"texts\": 1}\n",
+          "explanation": "Only \"Start it.\" is new, so one text is sent. `TR-20#2` is not in its manual any more, and the manual KH-8 was taken away. Both are deleted."
+        },
+        {
+          "input": "1\n{\"batch\": 2, \"index\": [{\"id\": \"TR-20#1\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Switch off.\"}, {\"id\": \"TR-20#2\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Tighten to 12 Nm.\"}, {\"id\": \"TR-65#1\", \"manual\": \"TR-65\", \"page\": 1, \"text\": \"Use oil.\"}], \"tonight\": {\"TR-20\": [{\"id\": \"TR-20#9\", \"page\": 1, \"text\": \"Read this first.\"}, {\"id\": \"TR-20#1\", \"page\": 2, \"text\": \"Switch off.\"}, {\"id\": \"TR-20#2\", \"page\": 2, \"text\": \"Tighten to 21 Nm.\"}], \"TR-40\": [{\"id\": \"TR-40#1\", \"page\": 1, \"text\": \"Read this first.\"}, {\"id\": \"TR-40#2\", \"page\": 1, \"text\": \"Two men lift it.\"}], \"TR-65\": null}}\n",
+          "expected": "{\"calls\": 2, \"deleted\": [], \"index\": {\"TR-20#1\": [\"TR-20\", 2, \"11:h off.\"], \"TR-20#2\": [\"TR-20\", 2, \"17:21 Nm.\"], \"TR-20#9\": [\"TR-20\", 1, \"16:first.\"], \"TR-40#1\": [\"TR-40\", 1, \"16:first.\"], \"TR-40#2\": [\"TR-40\", 1, \"16:ft it.\"], \"TR-65#1\": [\"TR-65\", 1, \"8:e oil.\"]}, \"put\": [\"TR-20#2\", \"TR-20#9\", \"TR-40#1\", \"TR-40#2\"], \"set_page\": [\"TR-20#1\"], \"texts\": 3}\n",
+          "explanation": "\"Read this first.\" is needed twice and sent once, so 3 texts go out in 2 calls. `TR-20#1` only moved to page 2 and costs nothing. TR-65 could not be opened tonight (`null` is `None` in Python), so its part stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"batch\": 1, \"index\": [], \"tonight\": {}}\n",
+          "note": "an empty index and no manuals"
+        },
+        {
+          "input": "1\n{\"batch\": 1, \"index\": [{\"id\": \"a\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Stop.\"}], \"tonight\": {\"TR-20\": [{\"id\": \"a\", \"page\": 1, \"text\": \"Stop.\"}]}}\n",
+          "note": "nothing has changed: no call at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"batch\": 2, \"index\": [], \"tonight\": {\"TR-20\": [{\"id\": \"a\", \"page\": 1, \"text\": \"A\"}, {\"id\": \"b\", \"page\": 1, \"text\": \"B\"}, {\"id\": \"c\", \"page\": 1, \"text\": \"C\"}, {\"id\": \"d\", \"page\": 1, \"text\": \"D\"}]}}\n{\"batch\": 2, \"index\": [], \"tonight\": {\"TR-20\": [{\"id\": \"a\", \"page\": 1, \"text\": \"A\"}, {\"id\": \"b\", \"page\": 1, \"text\": \"B\"}, {\"id\": \"c\", \"page\": 1, \"text\": \"C\"}, {\"id\": \"d\", \"page\": 1, \"text\": \"D\"}, {\"id\": \"e\", \"page\": 1, \"text\": \"E\"}]}}\n",
+          "note": "exactly two full calls, and one text more"
+        },
+        {
+          "input": "1\n{\"batch\": 3, \"index\": [{\"id\": \"a\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Stop.\"}, {\"id\": \"b\", \"manual\": \"TR-40\", \"page\": 1, \"text\": \"Stop.\"}], \"tonight\": {\"TR-20\": [], \"TR-40\": null}}\n",
+          "note": "an open manual that is empty, and one that could not be opened"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"batch\": 3, \"index\": [{\"id\": \"a\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Stop.\"}, {\"id\": \"b\", \"manual\": \"TR-40\", \"page\": 1, \"text\": \"Go.\"}], \"tonight\": {\"TR-20\": null, \"TR-40\": null}}\n",
+          "note": "the whole drive is away: every manual is there and none can be opened"
+        },
+        {
+          "input": "1\n{\"batch\": 1, \"index\": [{\"id\": \"a\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"Stop.\"}, {\"id\": \"b\", \"manual\": \"TR-20\", \"page\": 2, \"text\": \"Go.\"}], \"tonight\": {\"TR-20\": [{\"id\": \"a\", \"page\": 1, \"text\": \"Go.\"}, {\"id\": \"b\", \"page\": 2, \"text\": \"Stop.\"}]}}\n",
+          "note": "two parts exchange their texts"
+        },
+        {
+          "input": "1\n{\"batch\": 4, \"index\": [{\"id\": \"a\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"80 °C\"}], \"tonight\": {\"TR-20\": [{\"id\": \"a\", \"page\": 3, \"text\": \"90 °C\"}]}}\n",
+          "note": "text and page change together"
+        },
+        {
+          "input": "1\n{\"batch\": 2, \"index\": [], \"tonight\": {\"TR-20\": [{\"id\": \"a\", \"page\": 1, \"text\": \"Use gloves.\"}, {\"id\": \"b\", \"page\": 2, \"text\": \"Use gloves.\"}], \"TR-40\": [{\"id\": \"c\", \"page\": 1, \"text\": \"Use gloves.\"}, {\"id\": \"d\", \"page\": 1, \"text\": \"Use oil.\"}], \"TR-65\": [{\"id\": \"e\", \"page\": 1, \"text\": \"Use gloves.\"}, {\"id\": \"f\", \"page\": 1, \"text\": \"Use gloves.\"}]}}\n",
+          "note": "one new text in five parts of three manuals"
+        },
+        {
+          "input": "1\n{\"batch\": 2, \"index\": [{\"id\": \"a\", \"manual\": \"TR-20\", \"page\": 1, \"text\": \"A\"}, {\"id\": \"b\", \"manual\": \"TR-20\", \"page\": 2, \"text\": \"B\"}, {\"id\": \"c\", \"manual\": \"TR-20\", \"page\": 3, \"text\": \"C\"}], \"tonight\": {\"KH-8\": null, \"TR-20\": [{\"id\": \"n\", \"page\": 1, \"text\": \"N\"}, {\"id\": \"a\", \"page\": 2, \"text\": \"A\"}, {\"id\": \"b\", \"page\": 3, \"text\": \"B\"}, {\"id\": \"c\", \"page\": 4, \"text\": \"C\"}]}}\n",
+          "note": "a manual that was never indexed cannot be opened, and one new page moves all others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          16,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          24,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          20,
+          "closed"
+        ],
+        [
+          4,
+          40,
+          20,
+          "twice"
+        ],
+        [
+          5,
+          40,
+          16,
+          "first"
+        ],
+        [
+          6,
+          60,
+          16,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          140,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          140,
+          "closed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          24,
+          "closed"
+        ],
+        [
+          22,
+          100,
+          24,
+          "twice"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make a table for one part: is it in the index, is its mark the same, is its page the same? What is to be done in each case?",
+    "Go through the parts first and only collect: which parts need a vector, and which different texts are these? Send the texts afterwards.",
+    "A dict from the mark to the text keeps each text once. For deleting ask two things of every old row: is its manual `None` tonight, and is its ID among tonight's IDs?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m) for n parts tonight and m in the index",
+      "space": "O(n + m)",
+      "summary": "Without any index calls: say for each ID, old or new, what must have happened to it, and count the different texts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m) for n parts tonight and m in the index",
+      "space": "O(n + m)",
+      "summary": "Compare the marks first and collect what needs a vector, send each different text once in full calls, then write and delete."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What decides whether a part of a document is embedded again tonight?",
+    "back": "Only the fingerprint of its text. A new page is a cheap change, equal texts are sent once, and a part is deleted only if its manual was really read or really taken away."
+  },
+  "related": [
+    "fde-notes-on-the-wrong-part",
+    "fde-where-are-the-other-files",
+    "fde-same-sheet-a-week-later",
+    "ml-old-notice-still-found"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har raat wahi bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `batch`; `index`, yaani pichhli raat ke parts, har ek mein `id`, `manual`, `page` aur `text`; aur `tonight`. Koi ID do manuals mein nahi hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `calls` aur `texts`, yaani tumne kitni calls ki aur kitne texts bheje; `put`, `set_page` aur `deleted`, sorted IDs; aur `index`, ant mein har part ke liye uska manual, page aur vector. Nakli service vector ki jagah ek chhota text banati hai: text ki lambai aur uske aakhri chhe characters.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ batch ≤ 50`\n- `0 ≤ parts ≤ 150`, index mein, aur utne hi aaj raat",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi text ko vector nahi chahiye, to embed ko call mat karo. Khule manual ki khaali list matlab uske saare parts chale gaye."
+      },
+      "hints": [
+        "Ek part ke liye table banao: kya wo index mein hai, kya mark wahi hai, kya page wahi hai? Har case mein kya karna hai?",
+        "Pehle parts par chalo aur sirf jama karo: kin parts ko vector chahiye, aur ye alag alag texts kaunse hain? Texts baad mein bhejo.",
+        "Mark se text tak ka dict har text ko ek baar rakhta hai. Delete karne ke liye har purani row se do baatein poocho: kya uska manual aaj `None` hai, aur kya uski ID aaj ki IDs mein hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina kisi index call ke: har ID ke liye, purani ya nayi, batao ki uske saath kya hona chahiye, aur alag texts gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle marks milao aur jama karo ki kise vector chahiye, har alag text ek baar bhari hui calls mein bhejo, phir likho aur delete karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf \"Start it.\" naya hai, isliye ek text bheja jaata hai. `TR-20#2` apne manual mein ab nahi hai, aur manual KH-8 hata liya gaya. Dono delete hote hain."
+            },
+            {
+              "explanation": "\"Read this first.\" do baar chahiye aur ek baar bheja jaata hai, isliye 3 texts 2 calls mein jaate hain. `TR-20#1` sirf page 2 par gaya aur uske paise nahi lagte. TR-65 aaj nahi khul paaya (`null` Python mein `None` hai), isliye uska part rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya tay karta hai ki document ka part aaj raat phir se embed hoga?",
+        "back": "Sirf uske text ka fingerprint. Naya page sasta badlaav hai, barabar texts ek baar bheje jaate hain, aur part tabhi delete hota hai jab uska manual sach mein padha gaya ya sach mein hata liya gaya."
+      }
+    }
+  }
+}
