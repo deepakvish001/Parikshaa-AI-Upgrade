@@ -8,4 +8,3 @@ For every village as the exchange, find the smallest total cable cost.
 **For every village `r`, find the smallest total cost if the exchange is in `r`.**
 
 Write the function `exchangeCosts(n, K, roads)` (in Python and C: `exchange_costs`) that returns the `n` costs for `r = 1, 2, ..., n`.
-drop: `r`
