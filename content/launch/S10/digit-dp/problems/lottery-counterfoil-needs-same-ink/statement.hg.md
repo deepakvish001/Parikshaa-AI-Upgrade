@@ -1,7 +1,9 @@
-Ek press lottery tickets chhaapti hai, number `1` se `n` tak. Har ticket ke do hisse hain. Main hisse par number `x` chhapta hai. Counterfoil par number `k * x` chhapta hai.
+`1` se `n` tak ke wo `x` gino jinke liye `x` aur `k * x` barabar ink lete hain.
 
-Ek digit `d` chhaapne me `w[d]` boond syahi lagti hai. Kisi hisse ki syahi uske saare digits ka sum hai. Numbers bina leading zeros ke chhapte hain.
+- Lottery ticket par `x` likha hai, aur uske counterfoil par `k * x`.
+- Digit `d` chhaapne me `w[d]` boond ink lagti hai.
+- Number ki ink uske saare digits ka sum hai. Leading zeros nahi hote.
 
-**Un tickets ki ginti batao jinke dono hisson me theek barabar boond syahi lagti hai.**
+**Wo tickets gino jinke dono hisson me theek barabar boondein lagti hain.**
 
 Function `countSameInk(n, k, w)` likho (Python aur C me: `count_same_ink`) jo ye ginti lautaye.
