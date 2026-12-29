@@ -11,6 +11,7 @@ import { PageHead } from "./page-head.tsx";
 import { Placeholder } from "./placeholder.tsx";
 import { CheckPage } from "./proof-check.tsx";
 import { date } from "./proof-parts.tsx";
+import "./learn-help.css";
 import "./learn-proof.css";
 
 /**
@@ -76,7 +77,7 @@ function Score({ proof }: { readonly proof: Proof | null }) {
       <p className="pf-n">
         <b>{score}</b> <span>{`out of ${PROOF_MAX}`}</span>
       </p>
-      {proof === null ? <p className="pf-quiet">{`Everyone starts at ${PROOF_MIN}. Make a solve Verified and it begins to move.`}</p> : <Graph proof={proof} />}
+      {proof === null ? <p className="pf-quiet">{`Everyone starts at ${PROOF_MIN}. Make a solve Verified and it begins to move.`}</p> : proof.graph.length < 2 ? null : <Graph proof={proof} />}
       <dl className="pf-parts">
         <div>
           <dt>Practice, Verified</dt>

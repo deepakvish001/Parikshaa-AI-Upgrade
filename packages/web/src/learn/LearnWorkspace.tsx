@@ -1618,8 +1618,8 @@ function VerdictView({ slug, question, verdict, onAskWhy, onEditorial }: { reado
               ))}
             </ol>
           )}
-          {ok && verdict.firstSolve ? <p className="ln-notice ln-notice-ok">{t(LW.firstSolve)}</p> : null}
           {ok && !inTest ? <AcceptedSlot slug={slug} /> : null}
+          {ok && verdict.firstSolve ? <p className="ln-notice ln-notice-ok">{t(LW.firstSolve)}</p> : null}
           {failing === undefined ? null : (
             <section className="lw-fail" aria-label={fill(t(LW.failingTest), { n: failing.number })}>
               <p className="ln-eyebrow">{fill(t(LW.failingTest), { n: failing.number })}</p>
