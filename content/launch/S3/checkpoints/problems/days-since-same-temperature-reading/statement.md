@@ -1,4 +1,6 @@
-A weather station writes down one temperature reading every day, for `n` days. A scientist wants to know, for every day, how long ago the **same** reading appeared last.
+For every day, find how many days ago the **same** temperature reading last appeared.
+
+`temp` holds one reading for each of `n` days.
 
 **For each day `i`, find `i - j`, where `j` is the latest earlier day with the same reading.** If the reading never appeared before, the answer for that day is `-1`.
 
