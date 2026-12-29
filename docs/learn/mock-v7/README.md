@@ -2,7 +2,19 @@
 
 Status: **saatvaan daur taiyaar; look Dots chuna gaya, owner ki haan ka intezaar.** Product (`packages/`) ka roop abhi nahi badla (tracker 167).
 
-Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 848 jaanch, kareeb 45 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+Chalana: `cd docs/learn && python3 -m http.server 8127`, phir `http://localhost:8127/mock-v7/index.html`. Jaanch: `node docs/learn/mock-v7/tools/test.mjs` (port 8127; 943 jaanch, kareeb 45 second). Data dobara: `python3 docs/learn/mock-v7/tools/build-data.py`. Naya icon likha ho to: `node docs/learn/mock-v7/tools/build-icons.mjs`.
+
+## Aathvaan daur: Projects (owner, 29 Dec: "Mock shuru karo"; tracker 196)
+Plan: [PROJECTS-PLAN.md](../PROJECTS-PLAN.md). Preview (owner ka, private): https://claude.ai/artifact/E3cgzecNXW2X9yAkQcceJL. Side bar me **Projects** ab Problems ke neeche.
+| Page | Kya |
+|---|---|
+| `#projects` | 30 project ke card (Build 12, Fix 9, Design 4, AI 5), kism, level, khoj, "Not solved yet"; chalta hua run upar; purane 9 "On your own laptop" me |
+| `#j-seat-hold` | About, Leaderboard (bina AI aur AI ke saath alag), mere runs, "interview me poocha?" |
+| Start | Samay, bhasha, "do not ask again"; phir pehli baar 4 kadam ka tour |
+| `#work-seat-hold` | Files (3 band, 1 khuli), README, code, Changes; Run (6 checks, har ek ki request aur jawab), Requests (apni kahani khud banao), Log, Points; ghadi, +15 teen baar; Sahayak: Ask aur Hints |
+| `#run-seat-hold` | Points hisson me, teen sawaal samjhane ke, hamara jawab, kaise kaam kiya, profile ki line |
+
+**Sach me chalta hai:** learner ka `seats.js` ek Worker me chalkar 13 checks se guzarta hai (6 dikhte, 7 chhupe), ek saath aayi requests aur restart samet; na rukne wala code 2 second me rukta hai. Khaali code 0, Sahayak ke chaar badlaav 30, 60, 85, 100: pehla lagbhag sahi hai aur chhupa check use pakadta hai. **Namoona:** Sahayak ke jawab likhe hue hain, board ke naam banaye hue, Python band, baaki 29 project ke sirf card aur page. `proj.js`, `proj-data.js`.
 
 ## Saatvaan daur: Work with AI (owner, 28 Dec; tracker 174)
 Owner: "'AI ke saath kaam' wala hissa ... start with new mock design". Side bar me **Work with AI**; mock-v3 ka purana hissa ab sirf itihaas.

@@ -1,7 +1,7 @@
 # Projects: asli chhota system banao, browser me (plan, 29 Dec 2026)
 
 **Owner ne kya maanga (29 Dec 2026):** LeetCode ke "Project" page ke 8 screenshot dekar: "kuch aisa projects build kar sakte kya? pura
-detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **Abhi sirf plan hai; code nahi bana.**
+detailed plan do, complete end to end, hamare existing ke hisab se". Tracker row 196. **P0 mock ban gaya** ([mock-v7](mock-v7/README.md) "Aathvaan daur", 29 Dec); product ka code nahi bana.
 
 **Seedha jawab: haan.** Iska sabse mushkil hissa (learner ka server band sandbox me chalana aur chhupe checks se jaanchna) hamare paas
 pehle se chal raha hai. Naya kaam: project ka roop, timer wala run, score, Python, content, aur aakhir me AI agent.
@@ -287,7 +287,7 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 
 | Kadam | Kya | Done kab | Ruka kispar |
 |---|---|---|---|
-| **P0 Mock** | mock-v7 me 7 screen: list, page, start dialog, tour, workspace, result, Sahayak panel; ek project (Seat Hold) sach me click hota hua | Light, dark, phone; **owner ki haan** | Owner ka "shuru karo" |
+| **P0 Mock** (bana, owner ki haan baaki) | mock-v7 me 7 screen: list, page, start dialog, tour, workspace, result, Sahayak panel; ek project (Seat Hold) sach me click hota hua | Light, dark, phone; **owner ki haan** | Owner dekhe |
 | **P1 Neev** | `project@2` schema, rules, gates; score; Python; SQLite; hostile tests Python ke liye bhi; Seat Hold dono bhasha me | gVisor me reference 3/3, galat hal pakde, naya Submit ka naap likha | P0 |
 | **P2 Product** | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
 | **P3 Pilot** | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
