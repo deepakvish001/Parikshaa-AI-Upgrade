@@ -1,9 +1,9 @@
-Ek terminal me `n` gates hain jo `m` walkways se jude hain. Har walkway dono directions me chalta hai, aur kisi bhi gate se har gate tak pahunch sakte ho.
+Sabse pehla minute `t ≤ E` batao jab Kabir usi gate par ho jahan us minute flight board ho rahi hai.
 
-Kabir ek lambi phone call par hai, aur wo khade hokar baat nahi kar sakta. Minute `0` par wo gate `s` par hai. **Har minute use theek ek walkway par chal kar** padosi gate par jaana hi padta hai. Wo jitni baar chahe wapas mud sakta hai aur walkway dobara le sakta hai.
+- `n` gates aur `m` two-way walkways; har gate reachable.
+- Minute `0` par Kabir gate `s` par. **Har minute theek ek walkway** chalna hi hai. Wapas mud sakta hai, walkway dobara le sakta hai.
+- `k` announcements: minute `from[i]` se flight `gate[i]` par, agle announcement tak. Aakhri tika rehta hai. Minute `E` ke baad boarding band.
 
-Uski flight ka gate badalta rehta hai. Display par `k` announcements hain: minute `from[i]` se flight gate `gate[i]` par board hoti hai, jab tak agla announcement use badal na de. Aakhri announcement tika rehta hai. Minute `E` ke baad boarding band ho jaati hai.
-
-**Sabse pehla minute `t ≤ E` batao jis par Kabir usi gate par khada ho jahan minute `t` par flight board ho rahi hai.** Wo saare announcements jaankar apna raasta chun sakta hai. Agar ye ho hi nahi sakta to `-1` print karo.
+**Aisa sabse pehla `t` batao.** Wo saare announcements jaanta hai aur raasta chun sakta hai. Namumkin ho to `-1`.
 
 Function `earliestBoarding(n, edges, s, E, from, gate)` likho (Python aur C me: `earliest_boarding`).

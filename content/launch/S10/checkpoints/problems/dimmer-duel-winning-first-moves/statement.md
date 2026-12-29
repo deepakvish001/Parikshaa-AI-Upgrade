@@ -1,9 +1,10 @@
-The night shift is slow, so two airfield electricians play a game on the `n` dimmers of the apron lamps. Dimmer `i` shows the level `a[i]`.
+Count the first moves that let Meera win, however her partner plays.
 
-They move in turns. In one move a player picks **one** dimmer showing level `x` and turns it down to a lower level `y`. The new level may not be less than half of the old one: `2·y ≥ x` and `y < x`. So a dimmer at level `1` can never be turned again. The player who cannot move **loses**.
+- There are `n` dimmers. Dimmer `i` shows level `a[i]`.
+- Two players move in turns. A move picks **one** dimmer at level `x` and turns it down to `y`, with `y < x` and `2·y ≥ x`. So level `1` can never be turned.
+- The player who cannot move **loses**.
+- Meera moves first. A move is **winning** if, after it, she wins however the partner plays.
 
-Meera moves first. A move of hers is **winning** if, after it, she wins the game however her partner plays.
-
-**Count Meera's winning first moves.** Two moves are different if they pick different dimmers or set a different new level.
+**Count Meera's winning first moves.** Two moves differ if they pick different dimmers or set a different new level.
 
 Write the function `winningMoves(a)` (in Python and C: `winning_moves`) that returns the count.
