@@ -1,16 +1,20 @@
-A clinic tests for a rare monsoon fever with a small card that turns red (**positive**) or stays white (**negative**). The card makes mistakes. For each village the clinic knows three numbers from 0 to 1:
+For each village, find the chance of illness after a red card and after a white card.
 
-- `ill`: the share of its people who have the fever;
-- `hit`: the chance that the card turns red for an ill person;
-- `alarm`: the chance that the card turns red for a **healthy** person.
+A card turns red (**positive**) or stays white. Per village:
 
-One person is picked at random from the village, and the card is used once. The clinic wants two chances:
+- `ill`: share of people with the fever;
+- `hit`: chance of red for an ill person;
+- `alarm`: chance of red for a **healthy** person.
 
-1. $P(\text{ill} \mid \text{red})$: the person is ill, given that the card turned red;
-2. $P(\text{ill} \mid \text{white})$: the person is ill, given that the card stayed white.
+One random person uses the card once. Find:
 
-**Write `after_card(ill, hit, alarm)`.** All three arguments are 1-D float arrays of length `n`, one place for each village. Return two 1-D float arrays of length `n`: the first chance for every village, then the second.
+1. $P(\text{ill} \mid \text{red})$
+2. $P(\text{ill} \mid \text{white})$
 
-In some villages one of the colours can never appear at all: for example, nobody is ill and `alarm` is 0, so no card turns red. A chance given a colour that cannot appear has no meaning. Put `-1.0` in that place. A colour cannot appear exactly when its total chance is 0.
+**Write `after_card(ill, hit, alarm)`.** All three are 1-D float arrays of length `n`, one entry per village.
 
-The program around your function reads the cases and prints the results.
+**Return two 1-D float arrays of length `n`:** the first chance for every village, then the second.
+
+A colour that cannot appear (its total chance is exactly 0, e.g. nobody ill and `alarm` 0 means no red) makes the chance meaningless: put `-1.0` there.
+
+The surrounding program reads the cases and prints the results.

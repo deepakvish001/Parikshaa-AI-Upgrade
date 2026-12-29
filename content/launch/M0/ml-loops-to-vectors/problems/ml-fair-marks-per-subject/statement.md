@@ -1,4 +1,4 @@
-The Maths paper was hard and the Drawing paper was easy, so 50 in Maths may be better work than 80 in Drawing. To compare fairly, the teacher changes every mark in two steps, **one subject at a time**:
+Rescale a marks table one subject at a time, using that subject's mean and range. This makes 50 on a hard paper comparable with 80 on an easy one.
 
 1. Take away the subject's average mark.
 2. Divide by the subject's **range**: its highest mark minus its lowest mark.
@@ -9,8 +9,8 @@ Here $x_{ij}$ is the mark of child $i$ in subject $j$, and $mean_j$, $max_j$ and
 
 If all children have the same mark in a subject, its range is 0. Then every fair mark of that subject is `0`.
 
-**New word: broadcasting.** The table has shape `(n, d)`, but the averages have shape `(d,)`: one number for each subject. NumPy can still work with both together. It compares the two shapes **from the right**: `d` meets `d`, so they fit, and the single row of `d` numbers is used again for each of the `n` rows. This reuse is called broadcasting.
+**New word: broadcasting.** The table has shape `(n, d)` but the averages have shape `(d,)`. NumPy compares shapes **from the right**: `d` meets `d`, so they fit, and the single row of `d` numbers is reused for each of the `n` rows.
 
-**Write `fair_marks(marks)`.** `marks` is an array of shape `(n, d)`: `n` children and `d` subjects. Return the fair marks as an array of the same shape.
+**Write `fair_marks(marks)`.** `marks` is an array of shape `(n, d)`: `n` children and `d` subjects.
 
-The program around your function reads the cases and prints the results.
+**Return the fair marks as an array of the same shape.** The surrounding program reads the cases and prints the results.

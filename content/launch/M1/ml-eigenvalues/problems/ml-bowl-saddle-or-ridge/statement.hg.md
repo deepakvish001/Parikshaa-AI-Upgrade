@@ -1,20 +1,24 @@
-Ek carpenter `n` joints wala frame banata hai. Ek chhota dhakka joint $i$ ko $x_i$ hilata hai; ye negative bhi ho sakta hai. Dhakke $x$ ko jitna work chahiye, wo hai
+Quadratic form ka aakaar chhe words me se ek me batao.
+
+Push `x` me `n` numbers $x_i$ hain, jo negative bhi ho sakte hain. Usme lagne wala work hai
 
 $$\text{work}(x) = \sum_{i=0}^{n-1} \sum_{j=0}^{n-1} x_i \cdot M_{ij} \cdot x_j$$
 
-jahan `M` ek `n × n` table hai. Negative work ka matlab hai ki frame khud hi jhuk jaata hai. Table uski notebook se aati hai, aur $M_{ij}$ aur $M_{ji}$ **hamesha barabar nahi** hote.
+`M` `n × n` table hai jisme $M_{ij}$ aur $M_{ji}$ **hamesha barabar nahi** hote.
 
-Length 1 ke saare dhakke dekho. Unme sabse zyada work ko `high` kaho aur sabse kam ko `low`. Yahi frame ki shape tay karte hain:
+Lambai 1 wale saare pushes me sabse bada work `high` aur sabse chhota `low` hai:
 
-- `bowl`: `low` positive hai, har dhakke ko work chahiye;
-- `valley`: `low` 0 hai aur `high` positive;
-- `flat`: dono 0 hain;
-- `ridge`: `high` 0 hai aur `low` negative;
-- `peak`: `high` negative hai;
-- `saddle`: `low` negative hai aur `high` positive.
+- `bowl`: `low` positive hai;
+- `valley`: `low` 0 aur `high` positive;
+- `flat`: dono 0;
+- `ridge`: `high` 0 aur `low` negative;
+- `peak`: `high` negative;
+- `saddle`: `low` negative aur `high` positive.
 
-**`shape_of(M)` likho.** `M` ek `n × n` float array hai. In chhe words mein se ek return karo.
+**`shape_of(M)` likho.** `M` `n × n` float array hai.
 
-Computer ko exact 0 kam hi milta hai. `low` ya `high` ka size `0.000001` tak ho to use 0 maano. Har test mein in dono mein se har ek ya to exactly 0 hai ya size mein kam se kam `0.001`.
+**Chhe words me se ek return karo.**
 
-Function ke aas paas ka program cases padhta hai aur words print karta hai.
+`low` ya `high` ka size `0.000001` tak ho to use 0 maano. Har test me dono ya to theek 0 hain ya size me kam se kam `0.001`.
+
+Aas paas ka program cases padhta hai aur words print karta hai.

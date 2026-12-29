@@ -1,16 +1,22 @@
-A map of an old town has `n` street corners and `m` one-way streets. `walkers` people move on it all day. Every minute each of them does one of two things:
+Return the steady crowd at every corner of a town with `n` corners and `m` one-way streets.
 
-- with probability `stay` they **walk on**: they take one of the streets that leave their corner, a street of width `w` being `w` times as likely as a street of width 1
-- otherwise they **take the bus**, which drops them at corner `i` with probability $b_i$, where $b_i$ is `bus[i]` divided by the sum of `bus`
+`walkers` people move all day. Every minute each one:
+
+- with probability `stay` **walks on** along a street leaving their corner; a street of width `w` is `w` times as likely as one of width 1;
+- otherwise **takes the bus**, which drops them at corner `i` with probability $b_i$ = `bus[i]` divided by the sum of `bus`.
 
 If no street leaves their corner, they always take the bus.
 
-After a long day the expected crowd at every corner no longer changes from one minute to the next. With $c_i$ as the crowd of corner $i$ and $p_{ji}$ as the probability that someone who walks on from corner $j$ goes to $i$, this steady crowd satisfies
+In the long run the expected crowd stops changing. With $c_i$ the crowd at corner $i$ and $p_{ji}$ the probability that a walker from corner $j$ goes to $i$:
 
 $$c_i = \text{stay} \cdot \sum_{j} p_{ji} \, c_j + \text{onbus} \cdot b_i$$
 
-Here $p_{ji}$ is 0 for every corner $j$ that no street leaves, and $\text{onbus}$ is the number of people who take the bus in a minute. The crowds sum to `walkers`.
+$p_{ji}$ is 0 for a corner $j$ that no street leaves, and $\text{onbus}$ is the number of people taking the bus in a minute. The crowds sum to `walkers`.
 
-**Write `crowd_at_corners(n, start, end, width, bus, stay, walkers)`.** Street `s` goes from corner `start[s]` to corner `end[s]` with width `width[s]`; these are integer arrays of length `m`. `bus` is a float array of length `n`. Return the `n` crowds as a float array.
+**Write `crowd_at_corners(n, start, end, width, bus, stay, walkers)`.** Street `s` goes from `start[s]` to `end[s]` with width `width[s]` (integer arrays of length `m`). `bus` is a float array of length `n`.
 
-Two streets may join the same two corners, and a street may come back to the corner it left. Both count like any other street. `m` may be 0. With `n = 10000` a table of `n` by `n` numbers takes 800 MB.
+**Return the `n` crowds as a float array.**
+
+- Two streets may join the same two corners, and a street may return to its own corner; both count like any other.
+- `m` may be 0.
+- With `n = 10000` an `n` by `n` table takes 800 MB.

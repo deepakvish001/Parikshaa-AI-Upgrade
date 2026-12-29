@@ -1,18 +1,18 @@
-Dengue ke mausam mein ek clinic patient ko har subah ek naya test card deta hai. Card perfect nahi hota, isliye ek result se zyada kuch saabit nahi hota. Clinic ko ab tak ke **saare** cards ke baad bimaari ka chance chahiye.
+Kai test cards ke baad beemari ka chance aur agle card ke positive hone ka chance lautao.
 
-Clinic ko teen numbers pata hain, teeno 0 aur 1 ke beech (kinaare shamil nahi):
+Saare numbers 0 aur 1 ke strictly beech hain:
 
-- `prior`: kisi bhi card se pehle patient ke bimaar hone ka chance;
-- `hit`: patient bimaar ho to card positive aane ka chance;
-- `wrong`: patient healthy ho to card positive aane ka chance.
+- `prior`: kisi card se pehle beemari ka chance;
+- `hit`: beemar hone par positive card ka chance;
+- `wrong`: swasth hone par positive card ka chance.
 
-Patient ya to saari subah bimaar hai ya saari subah healthy. Ye pata ho to cards ek doosre se independent hain.
+Patient saari subah beemar hai ya saari swasth. Ye pata ho to cards independent.
 
-**`after_cards(prior, hit, wrong, cards, positives)` likho.** `cards` aur `positives` barabar length ke 1-D whole number arrays hain: patient `i` ne `cards[i]` cards use kiye aur unmein se `positives[i]` positive aaye. Usi length ke do float arrays return karo:
+**`after_cards(prior, hit, wrong, cards, positives)` likho.** `cards`, `positives` same lambai ke 1-D poore numbers ke arrays: patient `i` ne `cards[i]` cards liye, `positives[i]` positive.
 
-1. in cards ko dekh kar patient ke bimaar hone ka chance;
-2. in cards ko dekh kar patient ka **agla** card positive aane ka chance.
+**Usi lambai ke do float arrays return karo:**
 
-Ho sakta hai patient ka ek bhi card na hua ho, ya das lakh ho chuke hon. Dono mein jawab sahi rehna chahiye. Inputs ko mat badalna.
+1. in cards ke baad patient ke beemar hone ka chance;
+2. in cards ke baad **agle** card ke positive hone ka chance.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Patient ka koi card na ho ya das lakh hon; jawab sahi rehne chahiye. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

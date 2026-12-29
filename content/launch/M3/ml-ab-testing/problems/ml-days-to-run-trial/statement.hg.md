@@ -1,12 +1,14 @@
-Ek food app naya menu page try karna chahti hai. Aaj visitors ka $p$ hissa order karta hai. Team ko relative badlaav `lift` ki ummeed hai, yaani naye page ka rate $q = p \cdot (1 + \text{lift})$ hoga. Negative `lift` matlab giravat, jiska unhe darr hai.
+Chahi gayi power ke liye sabse kam visitors aur usme lagne wale din nikaalo.
 
-Visitors ka sirf $w$ hissa naya page dekhta hai. Kul $N$ visitors mein se $wN$ naya page dekhte hain aur $(1-w)N$ purana. **Gap** matlab naye page ka naapa hua order rate minus purane page ka. Bahut saare trials mein ye bell curve (normal distribution) par chalta hai:
+Aaj $p$ share order karta hai. Ummeed wala relative badlav `lift` hai, to nayi rate $q = p \cdot (1 + \text{lift})$ (negative `lift` darr wali girawat). $N$ visitors me se $w$ share naya page dekhta hai, $(1-w)$ purana. **Gap** (nayi rate minus purani) normal hai:
 
-- agar page kuch nahi badalta: centre 0, standard deviation $s_0 = \sqrt{m(1-m)\left(\frac{1}{(1-w)N} + \frac{1}{wN}\right)}$, jahan $m = (1-w)p + wq$
-- agar badlaav asli hai: centre $q - p$, standard deviation $s_1 = \sqrt{\frac{p(1-p)}{(1-w)N} + \frac{q(1-q)}{wN}}$
+- kuch na badle to: centre 0, sd $s_0 = \sqrt{m(1-m)\left(\frac{1}{(1-w)N} + \frac{1}{wN}\right)}$, $m = (1-w)p + wq$;
+- badlav asli ho to: centre $q - p$, sd $s_1 = \sqrt{\frac{p(1-p)}{(1-w)N} + \frac{q(1-q)}{wN}}$.
 
-Team badlaav tab batati hai jab gap 0 se ek **limit** se zyada door ho. Limit aisi hai ki kuch na badalne wala page `alpha` chance se hi announce ho, dono taraf mila kar. Badlaav asli ho to gap ko **asli badlaav ki taraf** wali limit kam se kam `power` chance se paar karni hai.
+Badlav tab announce hota hai jab gap 0 se ek **limit** se zyada door ho; limit aisi ki bina badlav wala page `alpha` chance se announce ho, dono sides milakar. Badlav asli ho to gap ko kam se kam `power` chance se **asli wali side par** limit paar karni hai.
 
-**Aisa sabse chhota $N$ (real number) nikaalo aur `trial_days(p, lift, w, alpha, power, visitors)` likho.** $(1-w)N$ aur $wN$ ko alag alag upar ke poore visitors tak round karo. Purane page ke visitors, naye page ke visitors, aur kitne poore din lagenge ye return karo, jab roz `visitors` log aate hain.
+**Sabse chhota aisa $N$ (real) nikaalo aur `trial_days(p, lift, w, alpha, power, visitors)` likho.** $(1-w)N$ aur $wN$ ko alag alag poore visitors tak upar round karo.
 
-Python ka `statistics.NormalDist().inv_cdf(c)` wo point deta hai jiske neeche standard bell curve (centre 0, standard deviation 1) `c` chance se rehta hai.
+**Purane page ke visitors, naye ke, aur poore din return karo**, `visitors` log roz aate hain.
+
+`statistics.NormalDist().inv_cdf(c)` wo standard normal point deta hai jiske neeche chance `c` hai.

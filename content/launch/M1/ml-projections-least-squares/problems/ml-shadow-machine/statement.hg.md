@@ -1,13 +1,15 @@
-Ek photo printer mein `k` inks hain. Har ink `m` numbers ka ek **column** hai: wo picture ke `m` dots mein se har ek ko kitna badalti hai. Printer inks ko kisi bhi maatra $c$ mein milata hai (kaagaz par maatra negative bhi ho sakti hai) aur picture $A c$ banata hai, jahan $A$ inks ki table hai.
+Har picture ko ink table ke column space par project karo, aur projection matrix ka trace do.
 
-Customer ki picture $p$ aksar bilkul waisi nahi ban sakti. Printer wo picture $s = A c$ chhapta hai jo uske **sabse paas** ho, yaani jiska $\|p - s\|$ sabse chhota ho. $s$ ko $p$ ki parchhai samjho, un sab pictures par jo inks bana sakti hain.
+`A` (`inks`) me har ink ek **column** hai: wo `m` dots me se har ek ko kitna badalti hai. Kisi bhi matra $c$ (negative bhi) se printer $A c$ banata hai. Picture $p$ ke liye wo us $s = A c$ ko chhapta hai jo uske **sabse paas** ho, yaani $\|p - s\|$ sabse chhota.
 
-Sirf inks se bani shape `(m, m)` ki ek table $P$ hai jo har picture ko uski parchhai mein badal deti hai:
+Sirf inks se bani ek `(m, m)` table $P$ hai jiske liye
 
 $$s = P p$$
 
-**`closest_pictures(inks, wanted)` likho.** `inks` shape `(m, k)` ka float array hai aur `wanted` shape `(count, m)` ka, har **row** mein ek picture. Do cheezein return karo: parchhaiyan, shape `(count, m)`, usi kram mein, aur $P$ ke diagonal ka sum, ek number.
+**`closest_pictures(inks, wanted)` likho.** `inks` shape `(m, k)` ka float array hai aur `wanted` shape `(count, m)` ka, har **row** ek picture.
 
-Koi bhi ink baaki inks se nahi ban sakti. Par inks aapas mein right angle par nahi hain, aur `m` 12000 tak ho sakta hai: tab akeli table $P$ ko 1 GB se zyada chahiye.
+**Do cheezein return karo:** sabse paas wali pictures, shape `(count, m)`, usi order me, aur $P$ ki diagonal ka jod, ek number.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Koi ink baaki se mix nahi ho sakti, par inks right angle par nahi hain. `m` 12000 ho sakta hai: tab akela $P$ 1 GB se zyada lega.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

@@ -1,14 +1,12 @@
-Ek teacher ke paas `n` bachchon ke marks ek line mein hain: `[64, 71, 58]`. NumPy mein is array ka shape `(3,)` hai.
+Marks ke 1-D array se ek column table aur ek row table banao.
 
-`(3,)` ko dheere se padho. Isme sirf **ek** number hai, isliye array ki sirf **ek axis** hai (ginne ki ek disha). Ye table ki na row hai, na column, kyunki table ko do axis chahiye. Comma bas Python ka tareeka hai ek cheez wala tuple likhne ka.
+Shape `(3,)` wale array, jaise `[64, 71, 58]`, me sirf **ek axis** (ginne ki ek disha) hai. Ye na row hai na column, kyunki table ko do axes chahiye. `(3,)` ek item wala tuple likhne ka Python ka tareeka hai.
 
-Notice board ko do axis wali asli table chahiye. Wahi marks do tarah se rakhe ja sakte hain:
+- **Column** yaani `n` rows, har ek me 1 mark, shape `(n, 1)`.
+- **Row** yaani 1 row me `n` marks, shape `(1, n)`.
 
-- **column**: `n` rows, har ek mein 1 mark, shape `(n, 1)`
-- **row**: 1 row jisme `n` marks, shape `(1, n)`
+**`column_and_row(marks)` likho.** `marks` shape `(n,)` ka poore numbers wala 1-D array hai.
 
-Marks aur unka kram nahi badalta. Sirf unhe ginne ka tareeka badalta hai.
+**Do arrays return karo: pehle shape `(n, 1)` ka column, phir shape `(1, n)` ki row.** Dono me wahi marks usi order me hain. `marks` waisa hi rehna chahiye.
 
-**`column_and_row(marks)` likho.** `marks` poore numbers ka 1-D array hai, shape `(n,)`. Do arrays return karo: pehle `(n, 1)` shape wala column, phir `(1, n)` shape wali row. Dono mein wahi marks usi kram mein hon. `marks` khud waisa hi rehna chahiye.
-
-Function ke aas paas ka program cases padhta hai aur dono arrays ka shape aur marks print karta hai.
+Aas paas ka program cases padhta hai aur dono arrays ki shape aur marks print karta hai.

@@ -1,13 +1,15 @@
-Meera ke purane board game ka dice ajeeb hai: kuch faces baar baar aate hain, kuch mushkil se. Wo use kai baar phenkti hai aur har face ko ginti hai. $N$ throws mein jis face ki ginti $c_i$ hai, uska **share** $p_i = c_i / N$ hai.
+Die ke counts se har face ka surprise bits me aur average surprise (entropy) lautao.
 
-Aam face dekh kar kuch khaas pata nahi chalta. Kam aane wala face dikhe to wo khabar hai. Is **surprise** ko hum **bits** mein naapte hain, base 2 ke logarithm se:
+$N$ throws me $c_i$ count wale face ka share $p_i = c_i / N$. Uska surprise bits me:
 
 $$s_i = \log_2 \frac{1}{p_i}$$
 
-Share $1/2$ wale face ka surprise 1 bit hai, share $1/4$ wale ka 2 bits, aur jo face hamesha aata hai uska 0 bits. **Ek throw ka average surprise** har face ko uske share ke hisaab se ginta hai:
+(share $1/2$ par 1 bit, $1/4$ par 2, pakke face par 0). Har throw ka average surprise:
 
 $$H = \sum_{i:\ p_i > 0} p_i \cdot s_i$$
 
-**`face_surprise(counts)` likho.** `counts` poore numbers ka 1-D array hai. Do cheezein return karo: har face ke surprise ka float array, aur number $H$. Jo face kabhi nahi aaya uska koi surprise nahi: uski jagah `-1.0` rakho aur use $H$ mein mat jodo. Input ko mat badalna.
+**`face_surprise(counts)` likho.** `counts` poore numbers ka 1-D array hai.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Do cheezein return karo:** har face ke surprise ka float array, aur $H$. Jo face kabhi na aaya uski jagah `-1.0` rakho aur use $H$ me mat gino. Input ko mat badalna.
+
+Aas paas ka program cases padhta hai aur results print karta hai.

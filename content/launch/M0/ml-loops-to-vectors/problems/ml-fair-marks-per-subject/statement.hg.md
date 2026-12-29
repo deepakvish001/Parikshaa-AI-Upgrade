@@ -1,16 +1,16 @@
-Maths ka paper mushkil tha aur Drawing ka aasaan, isliye Maths ke 50 shayad Drawing ke 80 se behtar kaam hai. Sahi tulna ke liye teacher har mark ko do steps mein badalti hai, **ek baar mein ek subject**:
+Marks table ko ek ek subject karke scale karo, us subject ke mean aur range se. Isse mushkil paper ke 50 aur aasaan paper ke 80 ki tulna ho paati hai.
 
-1. Subject ka average mark ghatao.
-2. Subject ki **range** se divide karo: uska sabse bada mark minus sabse chhota mark.
+1. Subject ke average marks ghatao.
+2. Subject ki **range** se divide karo: sabse zyada marks minus sabse kam.
 
 $$f_{ij} = \frac{x_{ij} - mean_j}{max_j - min_j}$$
 
-Yahan $x_{ij}$ subject $j$ mein bachche $i$ ke marks hain, aur $mean_j$, $max_j$ aur $min_j$ subject $j$ ke average, sabse bade aur sabse chhote marks hain. Fair mark 0 se upar ho to matlab "class ke average se behtar".
+Yahan $x_{ij}$ bachche $i$ ke subject $j$ ke marks hain, aur $mean_j$, $max_j$, $min_j$ subject $j$ ke average, sabse zyada aur sabse kam marks. 0 se upar fair mark matlab "class average se behtar".
 
-Agar kisi subject mein sab bachchon ke marks same hain, to uski range 0 hai. Tab us subject ka har fair mark `0` hai.
+Kisi subject me sabke marks same hon to range 0 hai. Tab us subject ka har fair mark `0` hai.
 
-**Naya shabd: broadcasting.** Table ka shape `(n, d)` hai, par averages ka shape `(d,)` hai: har subject ka ek number. NumPy phir bhi dono ke saath kaam kar leta hai. Wo dono shapes ko **daayein se** milata hai: `d` ke saamne `d` hai, isliye dono fit hain, aur `d` numbers ki wahi ek row `n` rows mein se har ek ke liye dobara use hoti hai. Isi dobara use ko broadcasting kehte hain.
+**Naya word: broadcasting.** Table ki shape `(n, d)` hai par averages ki `(d,)`. NumPy shapes ko **daayein se** milata hai: `d` se `d` mil gaya, to `d` numbers ki wahi ek row saari `n` rows ke liye dobara use hoti hai.
 
-**`fair_marks(marks)` likho.** `marks` ek array hai jiska shape `(n, d)` hai: `n` bachche aur `d` subjects. Fair marks ka array return karo, usi shape mein.
+**`fair_marks(marks)` likho.** `marks` ki shape `(n, d)` hai: `n` bachche aur `d` subjects.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Same shape ka fair marks array return karo.** Aas paas ka program cases padhta hai aur results print karta hai.

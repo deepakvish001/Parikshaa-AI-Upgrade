@@ -1,21 +1,23 @@
-Ek map banane wala zameen mein ek khoonti gaadta hai. Khoonti ke paas zameen ki oonchai, khoonti se naapi hui, ye hai:
+Radius $R$ ke circle par sabse oonchi aur sabse neechi height, aur sabse oonchi jagah ki disha nikaalo.
+
+Beech wale point se zameen ki height hai
 
 $$h(x, y) = p \cdot x^2 + q \cdot x y + r \cdot y^2$$
 
-jahan $x$ east ki taraf ke metre hain aur $y$ north ki taraf ke. Negative oonchai khoonti se neeche hai. Wo $R$ length ki rassi khoonti se baandhta hai aur rassi ke sire par poora circle chalta hai:
+jahan $x$ east ki taraf metres hain aur $y$ north ki taraf. Negative height matlab beech wale point se neeche. Circle par
 
 $$x = R \cos\theta, \quad y = R \sin\theta$$
 
-Yahan $\theta$ (bolo "theta") uski direction hai, **degrees** mein, east se north ki taraf gini hui.
+jahan $\theta$ **degrees** me disha hai, east se north ki taraf gini hui.
 
-**`around_the_peg(p, q, r, R)` likho.** Charon inputs ek hi length `n` ke float arrays hain, har khoonti ki ek entry. Length `n` ke teen arrays return karo:
+**`around_the_peg(p, q, r, R)` likho.** Chaaron inputs same lambai `n` ke float arrays hain, har peg (beech wale point) ki ek entry.
 
-- circle par **sabse zyada** oonchai;
-- circle par **sabse kam** oonchai;
-- sabse oonchi jagah ki **direction**, `0` se shuru, `180` se kam.
+**Lambai `n` ke teen arrays return karo:**
 
-Circle ke aamne saamne ke points ki oonchai barabar hoti hai, isliye is range mein ek sabse oonchi jagah hamesha hai. Agar poore circle ki oonchai ek hi ho, to direction `0` hai; warna theek ek hi hai.
+- circle par **sabse oonchi** height;
+- circle par **sabse neechi** height;
+- sabse oonchi jagah ki **disha**, `0` se `180` se pehle tak.
 
-Ise formula se karo. Bahut saari directions aazmaana kaafi exact nahi hai.
+Aamne saamne ke points ki height same hoti hai, isliye is range me sabse oonchi jagah hamesha milti hai. Poore circle ki height ek ho to disha `0`; warna theek ek hi hoti hai.
 
-Function ke aas paas ka program khoontiyan padhta hai aur result print karta hai.
+Formula se karo: bahut saari dishayein try karna kaafi exact nahi. Aas paas ka program pegs padhta hai aur results print karta hai.

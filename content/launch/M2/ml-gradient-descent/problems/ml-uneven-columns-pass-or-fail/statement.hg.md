@@ -1,14 +1,14 @@
-Pahaadon ki ek lab jharnon ka paani test karti hai. Har sample naap ki ek row hai, aur har naap apni unit mein hai: ek column mein values 40000 ke paas ho sakti hain jo kuch sau se badalti hain, agle mein 0.02 ke paas jo 0.001 se badalti hain. Purane samples ka jawab lab ko pata hai: `1` yani surakshit, `0` yani surakshit nahi. Naye samples ke liye use prediction chahiye.
+Labelled paani ke samples par NumPy me koi bhi classifier train karo aur naye samples ke liye 0 ya 1 predict karo.
 
-Data ke baare mein ye pata hai:
+Har row ek sample hai. Har column ki apni unit hai: ek me values 40000 ke paas jo kuch sau se badalti hain, doosre me 0.02 ke paas jo 0.001 se badalti hain. Label `1` safe, `0` safe nahi.
 
-- Har column ki values kisi beech ki value ke aas paas phaili hain, aur chhoti values wala column utna hi maayne rakh sakta hai jitna badi values wala. Kisi column mein har row mein ek hi value bhi ho sakti hai.
-- Jawab columns ke ek weighted sum par chalta hai: sum ek chhupe hue cut se upar ho to sample surakshit hai. Cut ka beech mein hona zaroori nahi, isliye ek jawab doosre se bahut kam mil sakta hai.
-- 100 purane jawabon mein se 4 tak galat likhe gaye hain.
-- Naye samples unhi instruments se aate hain aur wahi rule maante hain, par unka mix bahut alag ho sakta hai: lagbhag sab ek hi taraf ho sakte hain.
+- Column ki values ek beech ke aas paas phaili hain, aur chhota column bade jitna hi zaroori ho sakta hai. Koi column har row me same bhi ho sakta hai.
+- Label columns ke ek weighted sum par chalta hai: sum ek chhupe cut se upar ho to safe. Cut beech me hona zaroori nahi, to ek label bahut kam ho sakta hai.
+- 100 me se 4 tak purane labels galat likhe gaye.
+- Naye samples usi rule par chalte hain, par mix bahut alag ho sakta hai: lagbhag saare ek taraf.
 
-**`predict_unseen(X, y, Z)` likho.** `X` ki shape `(n, d)` hai: purane samples. `y` ki shape `(n,)` hai aur usme 0 aur 1 hain, dono kam se kam ek baar. `Z` ki shape `(q, d)` hai: naye samples. `q` predictions ka array return karo, har ek 0 ya 1. NumPy se bana koi bhi tareeka use kar sakte ho. Inputs ko mat badalna.
+**`predict_unseen(X, y, Z)` likho.** `X` ki shape `(n, d)` (purane samples), `y` ki `(n,)` jisme 0 aur 1, dono kam se kam ek baar, aur `Z` ki `(q, d)` (naye samples).
 
-**Bar:** har case mein 100 mein se kam se kam 90 predictions sahi hone chahiye, yani `right · 10 ≥ q · 9`. Ginti judge karta hai; sahi jawab input mein nahi hain.
+**`q` predictions ka array return karo, har ek 0 ya 1.** Koi bhi NumPy tareeka chalega. Inputs ko mat badalna.
 
-Function ke aas paas ka program cases padhta hai aur predictions print karta hai.
+**Bar:** har case me 100 me se kam se kam 90 predictions sahi, yaani `right · 10 ≥ q · 9`. Sahi jawab input me nahi. Aas paas ka program tumhare predictions print karta hai.

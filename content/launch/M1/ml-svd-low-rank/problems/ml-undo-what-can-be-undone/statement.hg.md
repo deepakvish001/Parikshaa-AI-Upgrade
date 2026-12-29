@@ -1,17 +1,17 @@
-Ek hall mein `m` microphones hain aur ek sound desk jisme `n` faders hain. `A[i][j]` batata hai ki fader $j$ 1 upar jaaye to microphone $i$ kitna sunta hai. Har song microphones par apni alag loudness chahta hai, aur desk ko uske liye faders $x$ nikalne hain.
+`A` ki kamzor layers hata kar har gaane ke liye least squares solve karo.
 
-Faders ke kuch mix kisi microphone tak mushkil se pahunchte hain. Unhe use karein to wish ka chhota sa noise bhi faders ko 5000 tak bhej deta hai. Isliye kamzor mix chhod diye jaate hain. Unhe dekhne ke liye table ko **layers** ke sum mein likho:
+`A[i][j]` batata hai ki fader $j$ 1 badhe to microphone $i$ kitna sunta hai. Kamzor fader mixes chhoti si noise par faders ko bahut upar (5000 tak) bhej dete hain, isliye unhe chhod dete hain. Likho
 
 $$A = \sum_l s_l \, u_l v_l^\top, \qquad s_1 \ge s_2 \ge \dots > 0$$
 
-Saare $u_l$ ki length 1 hai aur wo aapas mein right angle par hain, aur saare $v_l$ bhi aise hi hain. Number $s_l$ layer $l$ ki strength hai.
+jahan $u_l$ lambai 1 ke aur aapas me right angle par hain, aur $v_l$ bhi. $s_l$ layer $l$ ki strength hai.
 
-Song $j$ ka apna `cuts[j]` hai:
+Har gaane ka apna `cuts[j]` hai. Gaane $j$ ke liye:
 
-1. sirf wo layers rakho jinme $s_l > \text{cuts}_j \cdot s_1$ ho; unke sum ko $A_j$ kaho
-2. un saare $x$ ko dekho jo $\|A_j x - b_j\|$ ko sabse chhota banate hain, jahan $b_j$ song ki wish hai, yaani `B` ka column $j$
-3. unmein se sabse chhoti length $\|x\|$ wala $x$ lo
+1. sirf $s_l > \text{cuts}_j \cdot s_1$ wali layers rakho; unka jod $A_j$ hai;
+2. wo saare $x$ lo jo $\|A_j x - b_j\|$ sabse chhota karein, jahan $b_j$ `B` ka column $j$ hai;
+3. unme sabse chhoti $\|x\|$ wala lo.
 
-**`set_faders(A, B, cuts)` likho.** `A` ek `(m, n)` float array hai, `B` `(m, songs)` hai aur `cuts` mein `songs` numbers hain. Do arrays return karo: faders `X`, shape `(n, songs)`, har song ka ek column, aur har song ke liye rakhi gayi layers ki ginti. Zeros ki table mein koi layer nahi hoti, tab saare faders 0 par rehte hain.
+**`set_faders(A, B, cuts)` likho.** `A` `(m, n)` float array hai, `B` `(m, songs)` aur `cuts` me `songs` numbers.
 
-`np.linalg` ka har ready call use kar sakte ho.
+**Do arrays return karo: faders `X`, shape `(n, songs)`, har gaane ka ek column, aur har gaane me rakhi layers ki ginti.** Zeros wali table me koi layer nahi; tab saare faders 0. Har ready `np.linalg` call allowed hai.

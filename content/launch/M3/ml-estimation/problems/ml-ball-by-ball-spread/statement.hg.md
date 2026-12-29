@@ -1,17 +1,17 @@
-Ek cricket board har ball ka time aisi clock se leta hai jo saalon pehle shuru hui thi, isliye reading das crore seconds ke paas ho sakti hai. Scorers notebooks rakhte hain, aur notebook mein readings ke liye jagah nahi hai. Wo sirf **kuch hi numbers** rakh sakti hai, chahe usne kitni bhi balls dekhi hon.
+Class `Spread` theek karo, jo thode numbers me running count, mean aur variance rakhti hai aur do records merge kar sakti hai.
 
-Starter ki class `Spread` ek notebook hai:
+Readings das crore seconds ke paas ho sakti hain. Record sirf **kuch numbers** rakh sakta hai, chahe kitni bhi readings dekhi hon.
 
 - `add(values)`: nayi readings ka 1-D float array note karo (kam se kam ek).
-- `absorb(other)`: doosri notebook ne jo kuch dekha hai wo sab le lo, jaise uski readings yahan bhi add hui hon. `other` khud nahi badalti.
-- `report()`: readings ki ginti $n$, unka mean $\bar{x}$ aur unka variance return karo, jo yahan $n$ se divide hota hai. Jis notebook ne kuch nahi dekha wo `0, 0.0, 0.0` batati hai.
+- `absorb(other)`: doosre record ne jo dekha sab le lo, jaise yahin joda ho; `other` nahi badalta.
+- `report()`: $n$, mean $\bar{x}$ aur variance ($n$ se divide) return karo. Khaali record `0, 0.0, 0.0` batata hai.
 
 $$\text{variance} = \frac{1}{n} \sum_{i=1}^{n} (x_i - \bar{x})^2$$
 
-**Class kharaab hai. Use theek karo**; notebook kya rakhti hai, ye tum badal sakte ho. Scorers ne ye dekha:
+Class **tooti** hai:
 
-- practice mein, jab clock 0 se shuru hui, sirf `add` wali notebook sahi thi, par asli clock par variance 0 aaya, ya 0 se neeche, ya kai guna zyada;
-- 200 balls wali notebook ne 2 balls wali ko absorb kiya to mean bhi galat ho gaya;
-- nayi notebook se report maangte hi program ruk gaya.
+- 0 se shuru clock par sirf `add` wala record sahi tha, par asli clock par variance 0, negative, ya kai guna bada aaya;
+- 200 balls wale record ne 2 wale ko absorb kiya to mean bhi galat;
+- naye record ka report program rok deta tha.
 
-Notebooks ek doosre ko baar baar absorb karti hain, isliye ginti $10^{15}$ tak ja sakti hai: readings ko store karna mumkin nahi. Class ke aas paas ka program sahi hai.
+**`Spread` theek karo**; wo kya rakhta hai badal sakte ho. Records baar baar ek doosre ko absorb karte hain, to count $10^{15}$ tak ja sakta hai: readings store nahi kar sakte. Aas paas ka program sahi hai.
