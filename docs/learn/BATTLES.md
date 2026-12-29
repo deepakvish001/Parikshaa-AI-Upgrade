@@ -34,7 +34,7 @@ Owner (29 Dec 2026): "ye game add karna hai hamare platform per hamare hisab se"
 |---|---|---|
 | B0 | Mock v7 | ✅ 29 Dec 2026 |
 | B1 | Dost wali battle, link se | ✅ 29 Dec 2026 |
-| B2 | Find a player, rating, computer, chaar sawaal, meri battles, nateeja, rematch | ✅ 29 Dec 2026. **Baaki:** 100 battles ek saath ka load test; battle ka leaderboard |
+| B2 | Find a player, rating, computer, chaar sawaal, meri battles, nateeja, rematch | ✅ 29 Dec 2026. Load (apni machine par, judge nakli): 200 learners ek saath "Find a player": 100 poori jodiyan, 2 second me, start p95 1.1 s, polling p95 37 ms. **Baaki:** staging ke asli judge par load; battle ka leaderboard |
 | B3 | Asli purani battle ki recording se race, "Bug dhoondo" battle, college vs college | ⬜ Har ek alag switch se |
 
 ## Code me kahan
@@ -43,4 +43,4 @@ Owner (29 Dec 2026): "ye game add karna hai hamare platform per hamare hisab se"
 - Web: `web/src/learn/battles/`; sawaal wahi workspace me khulta hai (`test-work.ts`). Haal har 2 second ki polling se (repo me WebSocket nahi hai).
 - Switch: Learn settings me screen `battles`, shuru me band. Kholna: console, ya Staging admin workflow ka `battles-on` (undo `battles-off`), yaani `learn-battles-cli.ts`.
 - Tests: `learn-battles.test.ts` (core, api), `battles.test.tsx` (web), `e2e/tests/learn-battles.spec.ts` (do browser, poori battle).
-- Staging ka judge ek saath 2 program chalata hai: production me sabke liye kholne se pehle load test zaroori.
+- Staging ka judge ek saath 2 program chalata hai: production me sabke liye kholne se pehle asli judge ke saath load test zaroori.
