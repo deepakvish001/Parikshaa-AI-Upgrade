@@ -5,9 +5,10 @@ import { HireError, type Profile, type PublicJob, type Question } from "./client
 import { DRAFTS, useHire } from "./context.tsx";
 import { useInvited } from "./invited.ts";
 import { Area, Box, Button, ButtonLink, Choices, Field, Head, Link, Loading, Nothing, NotLoaded, Note, Refused, Tick } from "./kit.tsx";
+import { Record as LearnFacts } from "./learn-record.tsx";
 import { JobMissing } from "./job-parts.tsx";
 import { formOf, LINKS, NUMBERS, numberOf, profileOf, type FormFaults, type ProfileForm } from "./profile-form.ts";
-import { mineKey, useApplications, useJob, useProfile } from "./queries.ts";
+import { mineKey, useApplications, useJob, useLearn, useProfile } from "./queries.ts";
 import { Resume } from "./Resume.tsx";
 import { cameFrom, hrefs, navigate } from "./routes.ts";
 import { SignIn } from "./SignIn.tsx";
@@ -52,8 +53,9 @@ interface Draft {
   readonly answers: Answers;
   readonly device: "yes" | "no" | null;
   readonly aiOptOut: boolean;
+  readonly shareLearn: boolean;
 }
-const EMPTY: Draft = { answers: {}, device: null, aiOptOut: false };
+const EMPTY: Draft = { answers: {}, device: null, aiOptOut: false, shareLearn: false };
 
 /** What was answered so far, kept for this tab until it is sent: a reload or a look at the job loses nothing. */
 function useDraft(key: string) {
@@ -94,6 +96,7 @@ function Steps({ job, profile, onNotice }: { readonly job: PublicJob; readonly p
   const toast = useToast();
   const mine = useApplications();
   const invited = useInvited(job);
+  const learnt = useLearn().data?.record ?? null;
   const [draft, change, drop] = useDraft(`${job.company.publicId}.${job.code}`);
   const [form, setForm] = useState<ProfileForm>(() => formOf(profile));
   const [faults, setFaults] = useState<FormFaults>({});
@@ -140,7 +143,7 @@ function Steps({ job, profile, onNotice }: { readonly job: PublicJob; readonly p
         const answer = (draft.answers[q.id] ?? "").trim();
         if (answer !== "") answers[q.id] = q.kind === "number" ? numberOf(answer)! : answer;
       }
-      return client.apply({ company: job.company.publicId, code: job.code, answers, noticeHash: job.notice.hash, adult, aiOptOut: draft.aiOptOut, deviceReady: asksDevice && draft.device !== null ? draft.device === "yes" : null, ...came });
+      return client.apply({ company: job.company.publicId, code: job.code, answers, noticeHash: job.notice.hash, adult, aiOptOut: draft.aiOptOut, deviceReady: asksDevice && draft.device !== null ? draft.device === "yes" : null, ...came, ...(learnt !== null && draft.shareLearn ? { shareLearn: true } : {}) });
     },
     onSuccess: async ({ id, status }) => {
       drop();
@@ -282,6 +285,14 @@ function Steps({ job, profile, onNotice }: { readonly job: PublicJob; readonly p
                 <Tick checked={draft.aiOptOut} onChecked={(next) => change({ aiOptOut: next })} hint="Otherwise an AI may read it to help the team, and a person still decides.">
                   Have a person read my application without AI
                 </Tick>
+                {learnt === null ? null : (
+                  <>
+                    <Tick checked={draft.shareLearn} onChecked={(next) => change({ shareLearn: next })} hint="Coding problems solved, contest rating and two projects. You can stop sharing any day.">
+                      Share my Learn record
+                    </Tick>
+                    {draft.shareLearn ? <LearnFacts record={learnt} /> : null}
+                  </>
+                )}
                 <Tick checked={adult} onChecked={setAdult}>
                   I am 18 or older, and I have read the notice above
                 </Tick>

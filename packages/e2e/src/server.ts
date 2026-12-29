@@ -104,6 +104,9 @@ const { app, contests, questionDrafts } = assemble({
   whatsapp: new OutboxLog(),
   // A stand-in Lever on this machine, for the screenshots: only then may outbound calls reach localhost.
   ...(process.env["E2E_LEVER_URL"] === undefined ? {} : { atsBases: { lever: process.env["E2E_LEVER_URL"] }, http: { allowPrivate: true, timeoutMs: 5_000 } }),
+  // Hire's pages open, and Jobs joined with the one Learn site hire-learn.spec.ts makes.
+  hireGrievance: { name: "Grievance Officer", email: "grievance@e2e.test" },
+  hireLearnSite: "jobs-learn",
   // Institutions may sign themselves up, as a pilot deployment lets them.
   signup: { trialCredits: 25, pricePaise: 4_900 },
   server: {

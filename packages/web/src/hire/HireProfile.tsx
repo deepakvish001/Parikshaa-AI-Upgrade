@@ -5,7 +5,8 @@ import type { Profile } from "./client.ts";
 import { useHire } from "./context.tsx";
 import { Ask, Box, Button, Field, Head, Lines, Loading, NotLoaded, Note, Refused } from "./kit.tsx";
 import { formOf, NUMBERS, profileOf, type FormFaults, type ProfileForm } from "./profile-form.ts";
-import { mineKey, useMe, useProfile } from "./queries.ts";
+import { LearnBox } from "./learn-record.tsx";
+import { mineKey, useLearn, useMe, useProfile } from "./queries.ts";
 import { Resume, save } from "./Resume.tsx";
 import { navigate, hrefs } from "./routes.ts";
 import { readSession } from "./session.ts";
@@ -39,6 +40,7 @@ export default function HireProfile() {
               ]}
             />
           </Box>
+          <LearnBox />
           <Devices />
           <Data />
         </div>
@@ -227,6 +229,7 @@ function Data() {
 function Leave({ onClose }: { readonly onClose: () => void }) {
   const { client, forget } = useHire();
   const toast = useToast();
+  const learn = useLearn();
   const [code, setCode] = useState("");
   const [short, setShort] = useState(false);
   const send = useMutation({ mutationFn: client.stepUp });
@@ -267,6 +270,7 @@ function Leave({ onClose }: { readonly onClose: () => void }) {
       }
     >
       <p className="hj-sub">This withdraws every open application and erases your profile and resume. A company that has hired you keeps your name and the offer. It cannot be undone.</p>
+      {learn.data?.ifDeleted ? <p className="hj-sub">{learn.data.ifDeleted.en}</p> : learn.isError ? <p className="hj-sub">If you use Learn too, your account there stays.</p> : null}
       {send.isSuccess ? (
         <form
           className="hj-form"

@@ -149,7 +149,8 @@ export class HireLearn {
     const name = given?.trim() || (await this.#o.accounts.profile(account.id))?.name?.trim() || null;
     const opened = await this.#o.identity.signInProven(site, { email: account.email, name }, { ...from, method: "jobs" }, {
       root: session.root ?? session.tokenHash,
-      ...(session.kept ? {} : { until: Date.parse(session.expiresAt) }),
+      // Jobs kept for its tab alone: Learn stays when the tab is closed, so it is no way back in.
+      ...(session.kept ? {} : { until: Date.parse(session.expiresAt), proved: false }),
     });
     return { ...opened, site: site.slug };
   }
@@ -189,10 +190,11 @@ export class HireLearn {
   // --- the learner -------------------------------------------------------------------------------------------------------
 
   /** What deleting a Learn account does to Jobs, if the learner has a Jobs account. Nothing is said of one to an unconfirmed address. */
-  async ofLearner(site: PracticeSite, learner: Learner): Promise<{ readonly jobs: boolean; readonly ifDeleted: Said | null }> {
+  async ofLearner(site: PracticeSite, learner: Learner): Promise<{ readonly joined: boolean; readonly jobs: boolean; readonly ifDeleted: Said | null }> {
     const email = normaliseEmail(learner.email);
-    const joined = this.#o.site === site.slug && learner.emailVerified && email !== null && (await this.#o.accounts.accountByEmail(email)) !== null;
-    return { jobs: joined, ifDeleted: joined ? JOBS_STAYS : null };
+    const joined = site.open && this.#o.site === site.slug;
+    const jobs = joined && learner.emailVerified && email !== null && (await this.#o.accounts.accountByEmail(email)) !== null;
+    return { joined, jobs, ifDeleted: jobs ? JOBS_STAYS : null };
   }
 
   // --- the company -------------------------------------------------------------------------------------------------------

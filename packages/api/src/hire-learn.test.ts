@@ -216,6 +216,17 @@ describe("from Jobs into Learn", () => {
   });
 });
 
+describe("whether a Learn is joined with Jobs", () => {
+  it("is told to its own learners, so that a page offers Jobs with that session and no other", async () => {
+    const learner = await google("asha@example.com");
+    expect(await ok(learner.token, "GET", `${LEARN}/me/jobs`)).toMatchObject({ joined: true, jobs: false });
+    expect(await ok((await google("asha@example.com", "college" as OrgId)).token, "GET", "/practice/college/me/jobs")).toMatchObject({ joined: false, jobs: false });
+    await app.close();
+    await serve(null);
+    expect((await call(learner.token, "GET", `${LEARN}/me/jobs`)).json()).not.toMatchObject({ joined: true });
+  });
+});
+
 describe("signing out", () => {
   it("of the side that was signed in to ends what was opened from it, however that session ended", async () => {
     const learner = await google("asha@example.com");
@@ -251,6 +262,12 @@ describe("signing out", () => {
     const candidate = await jobs("asha@example.com", false);
     const inLearn = await ok(candidate, "POST", "/candidate/learn/session", { name: "Asha" });
     expect(Date.parse(inLearn.expiresAt)).toBeLessThanOrEqual(T0 + 12 * 3_600_000);
+  });
+
+  it("does not open Jobs again from the Learn left behind there, once the tab of Jobs is closed", async () => {
+    const inLearn = await ok(await jobs("asha@example.com", false), "POST", "/candidate/learn/session", { name: "Asha" });
+    const back = await call(inLearn.token, "POST", "/candidate/from-learn", {});
+    expect([back.statusCode, back.json().error]).toEqual([403, "code_needed"]);
   });
 });
 
@@ -352,7 +369,7 @@ describe("deleting one side", () => {
   it("says nothing of Jobs to a Learn account whose address nobody confirmed", async () => {
     await jobs("asha@example.com");
     const stranger = await signUp("asha@example.com");
-    expect(await ok(stranger, "GET", `${LEARN}/me/jobs`)).toEqual({ jobs: false, ifDeleted: null });
+    expect(await ok(stranger, "GET", `${LEARN}/me/jobs`)).toEqual({ joined: true, jobs: false, ifDeleted: null });
   });
 });
 

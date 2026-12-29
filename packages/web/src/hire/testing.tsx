@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configure, render } from "@testing-library/react";
 import axe from "axe-core";
 import { vi } from "vitest";
-import type { Account, Careers, Invitation, MyApplication, Profile, PublicJob, SignedIn } from "./client.ts";
+import type { Account, Careers, Invitation, MyApplication, MyLearn, Profile, PublicJob, SignedIn } from "./client.ts";
 import HireApp from "./HireApp.tsx";
 
 /**
@@ -171,6 +171,19 @@ export const application = (over: Partial<MyApplication> = {}): MyApplication =>
   noteToCandidates: "",
   messages: [],
   canWithdraw: true,
+  ...over,
+});
+export const learn = (over: Partial<MyLearn> = {}): MyLearn => ({
+  site: { slug: "learn", title: "Parikshaa Learn" },
+  state: "same",
+  record: {
+    solved: { total: 112, easy: 70, medium: 36, hard: 6 },
+    contests: { rating: 1540, title: "Specialist", taken: 4 },
+    proof: { score: 610, verified: 22 },
+    projects: [{ title: "Mess menu", what: "340 students read it each week", url: null }],
+  },
+  sharedWith: [],
+  ifDeleted: { en: "Your Learn account stays.", hi: "आपका Learn खाता बना रहता है।" },
   ...over,
 });
 export const invitation = (over: Partial<Invitation> = {}): Invitation => ({ id: "i1", company: { name: "Peepal Health", publicId: "PKC-PEEPAL", verified: true }, job: { title: "QA engineer", code: "QA22XY" }, invitedAt: "2026-12-27T06:00:00.000Z", ...over });

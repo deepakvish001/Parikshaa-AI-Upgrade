@@ -17,6 +17,7 @@ export default function ApplicantOverview({ a, job }: PanelProps) {
         <Integrity a={a} />
       </div>
       {a.contact === null ? <Note>Your role sees names, rounds and marks. What the candidate wrote, and how to reach them, is for those who decide.</Note> : <About a={a} job={job} />}
+      <Learnt a={a} />
     </>
   );
 }
@@ -175,6 +176,52 @@ function Integrity({ a }: { a: Application }) {
           )}
         </div>
       )}
+    </Box>
+  );
+}
+
+/** What they have done in Learn, only while they share it. Not shared is not said: it is no sign of anything. */
+function Learnt({ a }: { a: Application }) {
+  const { api, can } = useHire();
+  // Asked again each time the page opens: they may have stopped sharing since.
+  const read = useQuery({ queryKey: ["hire", "learn-record", a.id], queryFn: () => api.learnRecord(a.id), enabled: can("hire:decide"), staleTime: 0, gcTime: 0 });
+  if (read.error !== null) return <Trouble error={read.error} again={() => void read.refetch()} />;
+  if (read.data === undefined || !read.data.shared) return null;
+  const { solved, contests, proof, projects } = read.data.record;
+  return (
+    <Box title="Learn record" sub="They share this with you, and can stop any day. It is not part of the score">
+      <dl className="hr-facts hr-facts-in">
+        <div>
+          <dt>Coding problems solved</dt>
+          <dd>{solved.total === 0 ? "None yet" : `${solved.total}: ${solved.easy} easy, ${solved.medium} medium, ${solved.hard} hard`}</dd>
+        </div>
+        {contests === null ? null : (
+          <div>
+            <dt>Contest rating</dt>
+            <dd>{`${contests.rating}, ${contests.title}. ${plural(contests.taken, "contest")}`}</dd>
+          </div>
+        )}
+        {proof === null ? null : (
+          <div>
+            <dt>Pramaan Score</dt>
+            <dd>{`${proof.score}, from ${plural(proof.verified, "checked problem")}`}</dd>
+          </div>
+        )}
+        {projects.map((p, i) => (
+          <div key={i}>
+            <dt>Project</dt>
+            <dd>
+              {p.url === null ? p.title : (
+                <a href={p.url} target="_blank" rel="noopener noreferrer nofollow ugc">
+                  {p.title}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              )}
+              {p.what === "" ? null : `: ${p.what}`}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Box>
   );
 }

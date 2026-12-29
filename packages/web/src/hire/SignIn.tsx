@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { HireError } from "./client.ts";
 import { useHire } from "./context.tsx";
+import { FromLearn } from "./learn-record.tsx";
 import { Box, Button, Field, Note, Refused, Tick } from "./kit.tsx";
 import { useTitle } from "./title.ts";
 
@@ -55,58 +56,61 @@ export function SignIn({ why, onIn }: { readonly why?: ReactNode; readonly onIn?
   };
 
   return (
-    <form ref={form} onSubmit={submit} noValidate>
-      <Box
-        title={sentTo === null ? "Sign in with your email" : "Enter the code"}
-        foot={
-          sentTo === null ? (
-            <Button type="submit" look="primary" icon="mail" busy={send.isPending}>
-              Email me a code
-            </Button>
+    <div className="hj-form">
+      {sentTo === null ? <FromLearn onIn={onIn} /> : null}
+      <form ref={form} onSubmit={submit} noValidate>
+        <Box
+          title={sentTo === null ? "Sign in with your email" : "Enter the code"}
+          foot={
+            sentTo === null ? (
+              <Button type="submit" look="primary" icon="mail" busy={send.isPending}>
+                Email me a code
+              </Button>
+            ) : (
+              <>
+                <Button type="submit" look="primary" busy={verify.isPending}>
+                  Sign in
+                </Button>
+                <Button busy={send.isPending} onClick={() => send.mutate(sentTo)}>
+                  Send a new code
+                </Button>
+                <Button
+                  onClick={() => {
+                    setSentTo(null);
+                    setProblem(null);
+                    send.reset();
+                    verify.reset();
+                  }}
+                >
+                  Use another email
+                </Button>
+              </>
+            )
+          }
+        >
+          {ended && sentTo === null ? <Note tone="wait">You were signed out. Sign in again to go on.</Note> : null}
+          {sentTo === null ? (
+            <>
+              {why === undefined ? null : <p className="hj-sub">{why}</p>}
+              <Field label="Email" type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={200} value={email} onValue={setEmail} error={problem} hint="No password: we send a code each time. New here? The first code makes your account." />
+              {send.isError ? <Refused error={send.error} /> : null}
+            </>
           ) : (
             <>
-              <Button type="submit" look="primary" busy={verify.isPending}>
-                Sign in
-              </Button>
-              <Button busy={send.isPending} onClick={() => send.mutate(sentTo)}>
-                Send a new code
-              </Button>
-              <Button
-                onClick={() => {
-                  setSentTo(null);
-                  setProblem(null);
-                  send.reset();
-                  verify.reset();
-                }}
-              >
-                Use another email
-              </Button>
+              <p className="hj-sub" role="status">
+                We have sent a code to <b>{sentTo}</b>. It works for 10 minutes. Look in spam too.
+              </p>
+              <Field label="Six-digit code" name="code" autoComplete="one-time-code" inputMode="numeric" autoFocus value={code} onValue={(typed) => setCode(digits(typed))} error={problem} />
+              <Tick checked={keep} onChecked={setKeep} hint="Leave it off on a shared or college computer: you are then signed out when you close the tab.">
+                Keep me signed in on this device
+              </Tick>
+              {verify.isError ? <Refused error={verify.error} /> : null}
+              {send.isError && !(verify.error instanceof HireError) ? <Refused error={send.error} /> : null}
             </>
-          )
-        }
-      >
-        {ended && sentTo === null ? <Note tone="wait">You were signed out. Sign in again to go on.</Note> : null}
-        {sentTo === null ? (
-          <>
-            {why === undefined ? null : <p className="hj-sub">{why}</p>}
-            <Field label="Email" type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={200} value={email} onValue={setEmail} error={problem} hint="No password: we send a code each time. New here? The first code makes your account." />
-            {send.isError ? <Refused error={send.error} /> : null}
-          </>
-        ) : (
-          <>
-            <p className="hj-sub" role="status">
-              We have sent a code to <b>{sentTo}</b>. It works for 10 minutes. Look in spam too.
-            </p>
-            <Field label="Six-digit code" name="code" autoComplete="one-time-code" inputMode="numeric" autoFocus value={code} onValue={(typed) => setCode(digits(typed))} error={problem} />
-            <Tick checked={keep} onChecked={setKeep} hint="Leave it off on a shared or college computer: you are then signed out when you close the tab.">
-              Keep me signed in on this device
-            </Tick>
-            {verify.isError ? <Refused error={verify.error} /> : null}
-            {send.isError && !(verify.error instanceof HireError) ? <Refused error={send.error} /> : null}
-          </>
-        )}
-      </Box>
-    </form>
+          )}
+        </Box>
+      </form>
+    </div>
   );
 }
 

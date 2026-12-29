@@ -313,6 +313,15 @@ export interface IntegrityReason {
   readonly confirmedAt?: string;
   readonly note?: string;
 }
+/** The applicant's Learn record, while they share it. Read as it stands, never kept (docs/hire/lanes/L5.md D12). */
+export interface LearnRecord {
+  readonly solved: { readonly total: number; readonly easy: number; readonly medium: number; readonly hard: number };
+  readonly contests: { readonly rating: number; readonly title: string; readonly taken: number } | null;
+  readonly proof: { readonly score: number; readonly verified: number } | null;
+  readonly projects: readonly { readonly title: string; readonly what: string; readonly url: string | null }[];
+}
+export type SharedLearn = { readonly shared: false } | { readonly shared: true; readonly record: LearnRecord };
+
 export interface Integrity {
   readonly computedAt: string;
   readonly level: IntegrityLevel;
@@ -513,6 +522,9 @@ export class HireApi {
   // --- integrity --------------------------------------------------------------
   integrity(id: string): Promise<Integrity> {
     return this.#get(`/applications/${at(id)}/integrity`);
+  }
+  learnRecord(id: string): Promise<SharedLearn> {
+    return this.#get(`/applications/${at(id)}/learn-record`);
   }
   refreshIntegrity(id: string): Promise<Integrity> {
     return this.#send("POST", `/applications/${at(id)}/integrity/refresh`);

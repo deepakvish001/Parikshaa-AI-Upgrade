@@ -7,6 +7,7 @@ import { Icon } from "./icons.tsx";
 import { JobText } from "./JobText.tsx";
 import { Ask, Box, Button, ButtonLink, Lines, Link, Loading, Mono, Nothing, NotLoaded, Note, Refused } from "./kit.tsx";
 import { HireError } from "./client.ts";
+import { LearnShare } from "./learn-record.tsx";
 import { mineKey, useApplication, useMe } from "./queries.ts";
 import { hrefs } from "./routes.ts";
 import { useTitle } from "./title.ts";
@@ -99,6 +100,7 @@ function Application({ a }: { readonly a: MyApplication }) {
                 ["trash-2", a.status === "withdrawn" ? "Erased within 30 days of withdrawing" : "Erased after the days its notice gave, or within 30 days if you withdraw"],
               ]}
             />
+            <LearnShare a={a} />
             {a.job.code === null || a.job.closed || a.company.paused ? null : (
               <Link to={hrefs.job(a.company.publicId, a.job.code)} className="hj-link">
                 Read the job again

@@ -180,7 +180,7 @@ export function registerHireLearnRoutes(
         summary: "Whether I have a Jobs account too, and what deleting this one does to it",
         security: LEARNER,
         params: z.object({ site: z.string().min(1).max(80) }),
-        response: { 200: z.object({ jobs: z.boolean(), ifDeleted: said }), 401: S.errorResponse, 404: S.errorResponse },
+        response: { 200: z.object({ joined: z.boolean().describe("This Learn is the one Jobs shares a sign-in with."), jobs: z.boolean().describe("There is a Jobs account of theirs."), ifDeleted: said }), 401: S.errorResponse, 404: S.errorResponse },
       },
     },
     async (request, reply) => {

@@ -31,6 +31,11 @@ export function useInvitations() {
   const { client, signedIn } = useHire();
   return useQuery({ queryKey: [...mineKey, "invitations"], queryFn: client.invitations, enabled: signedIn, staleTime: FRESH });
 }
+/** Their Learn account and who sees its record. Not to be had, or not joined here: the pages leave it out. */
+export function useLearn() {
+  const { client, signedIn } = useHire();
+  return useQuery({ queryKey: [...mineKey, "learn"], queryFn: client.learn, enabled: signedIn, staleTime: FRESH });
+}
 export function useProfile() {
   const { client, signedIn } = useHire();
   return useQuery({ queryKey: [...mineKey, "profile"], queryFn: client.profile, enabled: signedIn, staleTime: FRESH });
