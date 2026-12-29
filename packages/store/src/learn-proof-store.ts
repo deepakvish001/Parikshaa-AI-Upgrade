@@ -308,6 +308,12 @@ export class LearnProofStore {
     return rows.map((r) => ({ ...toRow(r), appeal: toAppeal(r) }));
   }
 
+  /** What a set of questions did to the score; null when it moved nothing. */
+  async changeOf(orgId: OrgId, learnerId: string, checkId: string): Promise<{ readonly change: number; readonly after: number } | null> {
+    const [row] = await this.#staff(orgId, (tx) => tx.query<{ change: number; after: number }>(`SELECT change, after FROM learn_proof_history WHERE org_id = $1 AND learner_id = $2 AND ref_kind = 'problem' AND source_id = $3`, [orgId, learnerId, checkId]));
+    return row === undefined ? null : { change: Number(row.change), after: Number(row.after) };
+  }
+
   /** The next row, from the last one and the state as it now stands in `tx`. */
   async #append(tx: SqlExecutor, orgId: OrgId, learnerId: string, cause: ProofCause, ref: ProofRef, at: Date): Promise<ProofChange> {
     const [last] = await tx.query<{ seq: number; after: number }>(`SELECT seq, after FROM learn_proof_history WHERE org_id = $1 AND learner_id = $2 ORDER BY seq DESC LIMIT 1`, [orgId, learnerId]);
