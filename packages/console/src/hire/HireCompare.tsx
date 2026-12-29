@@ -4,11 +4,9 @@ import { Applicant, NotYours } from "./decide-kit.tsx";
 import type { Compared } from "./hire-api.ts";
 import { BtnTo, Head, Marks, Read, Tag, useHire } from "./hire-kit.tsx";
 import type { HireRoute } from "./hire-nav.ts";
-import { integrityTag, ROUND_STATUS } from "./hire-words.ts";
+import { integrityTag, ROUND_STATUS, SKILL_LEVEL } from "./hire-words.ts";
 
 /** Two to four applicants side by side (docs/HIRE-V2.md §3, §10 B39): their marks, what the resume shows, their signs. */
-
-const SKILL = { strong: ["Strong", "ok"], some: ["Some", "warn"], none: ["Not shown", "plain"] } as const;
 
 /** The best mark of a line, when there is more than one to compare and they differ. */
 function best(scores: readonly (number | null | undefined)[]): number | null {
@@ -135,7 +133,7 @@ function Side({ jobId, people }: { jobId: string; people: readonly Compared[] })
                   {people.map((p) => {
                     const found = p.skills.find((x) => x.skill === s);
                     if (found === undefined) return <td key={p.id} className="hr-mut">Not read</td>;
-                    const [words, tone] = SKILL[found.level];
+                    const [words, tone] = SKILL_LEVEL[found.level];
                     return (
                       <td key={p.id}>
                         <Tag tone={tone}>{words}</Tag>

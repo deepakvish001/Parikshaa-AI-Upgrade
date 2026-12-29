@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Interview } from "../api.ts";
+import { INTEGRITY } from "./decide-fixtures.ts";
 import type { Application, Offer, PipelineRow, RoundResult } from "./hire-api.ts";
 import { application, JOB, openHiring, pipelineOf, refusal, row, summary, violations, type Routes } from "./hire-fixtures.tsx";
 import { rupees } from "./offer-panel.tsx";
@@ -303,5 +304,27 @@ describe("offers", () => {
     await user.click(await screen.findByRole("button", { name: "Open: Dev Sharma" }));
     expect(await screen.findByText("Only those who decide on applicants see their offer.")).toBeInTheDocument();
     expect(calls.some((c) => c.key.endsWith("/offer"))).toBe(false);
+  });
+});
+
+describe("on the applicant's own page", () => {
+  it("has the interview, the signs and the offer as tabs, each with its own address", async () => {
+    const a = at("r6", {}, { integrity: { level: "review", verdict: null } });
+    const { container } = openHiring("?hire=job-be&application=dev&tab=live", {
+      "GET /hire/jobs": { jobs: [summary()] },
+      "GET /hire/jobs/job-be": JOB,
+      "GET /hire/applications/dev": a,
+      "GET /hire/applications/dev/integrity": INTEGRITY,
+      "GET /hire/applications/dev/offer": refusal(404, "not_found", "No offer has been made to them"),
+      "GET /interviews": [],
+    });
+    const user = userEvent.setup();
+    expect(await screen.findByText("It is arranged here once they are in an interview round.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Integrity" }));
+    expect(await screen.findByRole("region", { name: "Signs" })).toHaveTextContent("Pasted 5 times");
+    expect(window.location.search).toBe("?hire=job-be&application=dev&tab=integrity");
+    await user.click(screen.getByRole("link", { name: "Make an offer" }));
+    expect(await screen.findByRole("region", { name: "Offer for Dev Sharma" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@ export default function ApplicantOverview({ a, job }: PanelProps) {
   );
 }
 
-const TAB_OF: Readonly<Partial<Record<Round["kind"], ApplicantTab>>> = { screen: "resume", assessment: "test", ai_interview: "ai", interview: "live" };
+const TAB_OF: Readonly<Partial<Record<Round["kind"], ApplicantTab>>> = { screen: "resume", assessment: "test", ai_interview: "ai", interview: "live", final_check: "live" };
 /** The marks a round has: the resume's reading stands for the screening. */
 const marksOf = (a: Application, r: Round): number | null => a.results.find((x) => x.roundId === r.id)?.score ?? (r.kind === "screen" ? (a.screening?.score ?? null) : null);
 function under(a: Application, r: Round, result: RoundResult | undefined): string {
