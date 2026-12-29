@@ -1,6 +1,4 @@
-Sharma Sir bus stand ke paas ek chhota coaching centre chalate hain. Unki class ki deewar par laga timer sirf **minutes** ginta hai: lambi class ke baad wo `65` dikhata hai, aur bachche ek nazar me samajh nahi paate ki ye kitna samay hai.
-
-Sharma Sir chahte hain ki har reading clock ki tarah dikhe: **hours, ek colon, phir minutes**.
+Tumhe `t` timer readings milti hain, har ek sirf **minutes** me. Har ek ko clock ki tarah print karo: **hours, ek colon, phir minutes**.
 
 - Hours wala hissa poore ghanton ki ginti hai, aage **koi extra zero nahi**, jaise `0`, `7` ya `16666`.
 - Minutes wala hissa jo bacha hai wo hai, aur wo **theek 2 digits** me print hota hai, `00` se `59` tak.

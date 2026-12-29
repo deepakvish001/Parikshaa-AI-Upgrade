@@ -1,6 +1,4 @@
-Saraswati Vidyalaya ke Diwali mele me har visitor ko ek number wala ticket milta hai. Lucky-draw stall par do dost apne tickets saath rakhte hain. Pair ko chhota inaam milta hai agar wo **friendly pair** ho: 1 se bada koi number **dono** ticket numbers ko divide na kare.
-
-Doosre shabdon me, `a` aur `b` friendly pair hain jab unka greatest common divisor 1 ho. Aise numbers ko **coprime** kehte hain.
+Do numbers `a` aur `b` **friendly pair** tab hain jab 1 se bada koi number **dono** ko divide na kare. Tumhe numbers ke `t` pairs milte hain. **Har pair ke liye `YES` print karo agar friendly pair hai, warna `NO`.**
 
 Tumhe ticket numbers ke `t` pairs milte hain. **Har pair ke liye `YES` print karo agar wo friendly pair hai, aur `NO` agar nahi.**
 

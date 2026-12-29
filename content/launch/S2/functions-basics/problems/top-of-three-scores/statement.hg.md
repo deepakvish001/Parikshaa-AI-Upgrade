@@ -1,8 +1,4 @@
-Arjun, Bela aur Chetan har shaam phone par **Gully Run** naam ka game khelte hain. Har round me teeno dost ko ek score milta hai. Game har baar girne par points kaat leta hai, isliye score **zero ya negative bhi** ho sakta hai.
-
-Har round ke baad unhe sirf ek baat jaanni hai: **is round ka top score kya hai?**
-
-Tumhe `t` rounds milte hain. Har round ke liye teeno scores me se sabse bada score print karo.
+Tumhe `t` rounds milte hain, har ek me teen scores. Score **zero ya negative** bhi ho sakta hai. **Har round me teeno scores me sabse bada print karo.**
 
 Isse do chhote functions se likho:
 
