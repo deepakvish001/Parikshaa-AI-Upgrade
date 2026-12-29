@@ -1,7 +1,9 @@
-Gurmeet ki catering kitchen me `M` minute bache hain aur ek hi chulha hai. Wo `n` dishes bana sakta hai. Dish `i` ki pehli plate se pehle wo uske masala paste par `setup[i]` minute lagata hai. Uske baad us dish ki **har plate** `cook[i]` minute leti hai aur `pay[i]` rupaye kamati hai.
+Har dish ka ek baar ka setup ho to `M` minute me plates banakar sabse zyada kitna kama sakte ho, ye nikaalo.
 
-Paste ek dish ke liye ek hi baar banta hai, chahe jitni plates banein. Jo dish nahi banti, uska paste nahi chahiye. Kisi bhi dish ki jitni chahe plates bik sakti hain, aur sirf poori plate ginti hai.
+Ek chulha hai aur `n` dishes. Dish `i` ki pehli plate se pehle uske masala paste par `setup[i]` minute lagte hain. Uske baad us dish ki **har plate** `cook[i]` minute leti hai aur `pay[i]` rupaye kamati hai.
 
-**`M` minute me wo zyada se zyada kitna kama sakta hai, ye batao.**
+Paste ek dish ke liye ek hi baar banta hai, chahe jitni plates banein. Jo dish nahi banti, uska paste nahi chahiye. Kisi bhi dish ki jitni chaaho plates bik sakti hain, aur sirf poori plate ginti hai.
+
+**`M` minute me zyada se zyada kitna kama sakte ho, return karo.**
 
 Function `bestEarning(n, M, setup, cook, pay)` likho (Python aur C me: `best_earning`) jo wo lautaye.
