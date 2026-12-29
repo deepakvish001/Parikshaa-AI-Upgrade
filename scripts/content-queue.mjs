@@ -64,7 +64,7 @@ async function check(list) {
     const blocks = out.split(/^(?=PASS|FAIL|ERROR)/m);
     const faults = new Map(blocks.filter((b) => b.startsWith("FAIL")).map((b) => [/^FAIL \S+ (\S+)/.exec(b)?.[1], useful(b)]));
     const whole = blocks.filter((b) => b.startsWith("ERROR")).join("\n").trim();
-    if (whole !== "" || blocks.length === 1) return void (console.log(whole || out.trim().slice(-2000)), (process.exitCode = 1));
+    if (whole !== "" || !blocks.some((b) => /^(PASS|FAIL)/.test(b))) return void (console.log(whole || out.trim().slice(-2000)), (process.exitCode = 1));
     const ready = fresh.filter((i) => !faults.has(JSON.parse(readFileSync(i, "utf8")).slug));
     for (const i of fresh) said.set(i, faults.get(JSON.parse(readFileSync(i, "utf8")).slug) ?? null);
     await Promise.all(

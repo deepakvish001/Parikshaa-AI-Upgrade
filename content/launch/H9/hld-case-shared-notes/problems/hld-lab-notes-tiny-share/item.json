@@ -1,0 +1,70 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lab-notes-tiny-share",
+  "version": 1,
+  "title": "The tiny notes' share of bytes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-shared-notes",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "storage"
+    ],
+    "patterns": [
+      "capacity-estimate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Shared text notes",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-shared-notes-brief",
+    "title": "Notes from the computer lab",
+    "text": "Students of many colleges paste a program's output into a note service and send the link to their teacher. The student chooses how long the note is kept.\n\n```text\neach day     new notes   average size   kept 1 day   kept 100 days\ntiny notes   1,000,000   2 KB           90%          10%\nbig notes       50,000   400 KB         95%           5%\n```\n\n- Percentages are shares of the notes; both lifetimes have the same average size.\n- 1 KB = 1,000 bytes and 1 GB = 1,000,000,000 bytes.\n- The database is on fast disks and opens a row in 5 ms. It has room for 60 GB of note text.\n- File storage is cheap and has no such limit, but a file takes 80 ms to open. Once every night it can delete files by their age.\n- **Every** open of a tiny note must be answered within 30 ms. A big note may take 1 second.\n- 80% of all opens come in the first hour of a note's life.\n- A note must not open after its end, not even 1 minute later. Its space may be freed some hours later."
+  },
+  "stem": "The service has run for over a year with the same load every day. Take it that each note is removed exactly at its end, and count every text once. Of all the note text stored at one moment, what percent of the **bytes** belongs to tiny notes? Round to one decimal.",
+  "answer": 15.5,
+  "tolerance": 0.465,
+  "unit": "percent",
+  "explanation": "In a steady state, stored bytes = new bytes a day × days kept.\n\n**Tiny:** 1,000,000 × 2 KB = 2 GB a day.\n\n- 1 day: 2 × 90% × 1 = 1.8 GB\n- 100 days: 2 × 10% × 100 = 20 GB\n- together 21.8 GB\n\n**Big:** 50,000 × 400 KB = 20 GB a day.\n\n- 1 day: 20 × 95% × 1 = 19 GB\n- 100 days: 20 × 5% × 100 = 100 GB\n- together 119 GB\n\n**All:** 140.8 GB. The share is 21.8 ÷ 140.8 = **15.5%**.\n\nSo the tiny notes, 95 of every 100 new ones, need only a small part of the space. Note also what fills it: 120 of the 140.8 GB are the few notes kept for 100 days. The expiry rule decides the size of the store more than the number of new notes does.\n\n**If you got another number**\n\n- 9.1: took one day's new bytes, 2 of 22 GB, and forgot that more of the tiny notes stay for 100 days\n- 95.2: counted new notes, not bytes\n- 8.7: counted only the notes kept for 1 day\n- 18.3: divided by the bytes of the big notes, not by all bytes",
+  "time_target_sec": 240,
+  "solver": "import json\nstored = {}\nfor kind, per_day, size, lives in ((\"tiny\", 10**6, 2000, {1: 90, 100: 10}), (\"big\", 50_000, 400_000, {1: 95, 100: 5})):\n    total = 0\n    for age in range(100):\n        total += sum(per_day * size * part // 100 for days, part in lives.items() if age < days)\n    stored[kind] = total\nprint(json.dumps({\"answer\": round(100 * stored[\"tiny\"] / sum(stored.values()), 1)}))\n",
+  "revision_card": {
+    "front": "How many bytes does a store with expiry hold?",
+    "back": "New bytes a day times days kept, summed over each kind; the few long-kept notes often weigh most."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bytes me chhote notes ka hissa",
+      "stem": "Service ko chalte hue ek saal se zyada ho gaya hai, aur har din load ek jaisa hai. Maan lo ki har note expire hote hi hat jaata hai, aur har text ko ek baar gino. Ek pal me jitna note text stored hai, uske **bytes** ka kitna percent chhote notes ka hai? Ek decimal tak round karo.",
+      "passage": {
+        "id": "hld-shared-notes-brief",
+        "title": "Computer lab ke notes",
+        "text": "Colleges ke students program ka output ek note service me paste karke link teacher ko bhejte hain. Note kitne din rahe, student chunta hai. Table me tiny matlab chhote, big matlab bade.\n\n```text\neach day     new notes   average size   kept 1 day   kept 100 days\ntiny notes   1,000,000   2 KB           90%          10%\nbig notes       50,000   400 KB         95%           5%\n```\n\n- Percent notes ke hisse hain; dono umar ke notes ka average size ek hi hai.\n- 1 KB = 1,000 bytes aur 1 GB = 1,000,000,000 bytes.\n- Database fast disks par hai aur ek row 5 ms me kholta hai. Usme note text ke liye 60 GB jagah hai.\n- File storage sasta hai, aisi limit nahi, par file khulne me 80 ms lagte hain. Wo har raat ek baar umar se files delete kar sakta hai.\n- Chhote note ke **har** open ka jawab 30 ms ke andar aana chahiye. Bade note me 1 second tak lag sakta hai.\n- Saare opens me se 80% note ke pehle ghante me aate hain.\n- Note expire hone ke baad na khule, 1 minute baad bhi nahi. Jagah kuch ghante baad khaali ho sakti hai."
+      },
+      "unit": "percent",
+      "explanation": "Steady state me, stored bytes = ek din ke naye bytes × kitne din rahe.\n\n**Chhote:** 1,000,000 × 2 KB = 2 GB har din.\n\n- 1 din: 2 × 90% × 1 = 1.8 GB\n- 100 din: 2 × 10% × 100 = 20 GB\n- milakar 21.8 GB\n\n**Bade:** 50,000 × 400 KB = 20 GB har din.\n\n- 1 din: 20 × 95% × 1 = 19 GB\n- 100 din: 20 × 5% × 100 = 100 GB\n- milakar 119 GB\n\n**Kul:** 140.8 GB. Hissa 21.8 ÷ 140.8 = **15.5%**.\n\nYaani chhote notes ko, jo har 100 naye notes me se 95 hain, jagah ka chhota hissa hi chahiye. Ye bhi dekho ki jagah bharta kaun hai: 140.8 me se 120 GB un thode notes ke hain jo 100 din rahte hain. Store ka size naye notes ki ginti se zyada expiry ka niyam tay karta hai.\n\n**Agar tumhara number alag aaya**\n\n- 9.1: ek din ke naye bytes le liye, 22 me se 2 GB, aur bhool gaye ki chhote notes me se zyada hissa 100 din rahta hai\n- 95.2: bytes nahi, naye notes gin liye\n- 8.7: sirf 1 din rahne wale notes gine\n- 18.3: saare bytes se nahi, bade notes ke bytes se divide kiya",
+      "revision_card": {
+        "front": "Expiry wale store me kitne bytes rehte hain?",
+        "back": "Ek din ke naye bytes guna kitne din rahe, har kism ka jod; lambe rahne wale thode notes aksar sabse bhaari hote hain."
+      }
+    }
+  }
+}

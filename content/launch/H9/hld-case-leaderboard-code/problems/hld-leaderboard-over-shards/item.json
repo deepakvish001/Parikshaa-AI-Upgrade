@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-leaderboard-over-shards",
+  "version": 1,
+  "title": "The Kite Board Cut by Score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "leaderboard",
+      "sharding"
+    ],
+    "patterns": [
+      "range-sharding",
+      "sorted-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a sorted set sharded by score range.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A game's leaderboard",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line holds the cuts. Every other line is `set <player> <score>`, `rank <player>`, `top <n>`, `around <player> <n>` or `sizes`.",
+  "output_format": "`set` prints nothing. `rank` prints the rank, or `none`. `top` and `around` print the entries as `player:score` with spaces between, or `none` for an empty list. If one of these three read more entries than allowed, `read too much` is printed instead. `sizes` is answered by the program: the number of entries on each shard, from shard 0 on.",
+  "constraints": "- `2 ≤ q ≤ 2001`, `1 to 20` shards\n- `0 ≤ score ≤ 10^9`, `1 ≤ n ≤ 50`\n- a player's name has `1 to 8` characters from `a-z` and `0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty board top prints none and every player is unknown.",
+    "ties": "Equal scores share a rank; in lists they go in alphabetical order of the name.",
+    "no_answer": "An unknown player gives none, for rank and for around."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-place-as-rank.py"
+      },
+      "expect": "WA",
+      "why": "Takes the position in the order for the rank, so players with equal scores get different ranks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-of-one-shard.py"
+      },
+      "expect": "WA",
+      "why": "Looks for neighbours only on the player's own shard, so somebody near a cut misses the players on the other side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-entry-stays-after-a-fall.py"
+      },
+      "expect": "WA",
+      "why": "Cleans up only when the score grows or stays on its shard, so a player who falls to a lower shard stands on both."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-every-shard-for-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Reads n entries from each shard and joins them, as with shards by player; the lower shards are read for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-to-find-the-rank.py"
+      },
+      "expect": "WA",
+      "why": "Reads its own shard to count the higher scores there, which costs more with every player on that shard."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n0 100 500\nset asha 620\nset bilal 480\nset chandu 130\nset deepa 90\nset esha 40\nrank bilal\ntop 2\naround chandu 1\nset asha 95\nrank asha\ntop 3\nsizes\nrank farhan\n",
+          "expected": "2\nasha:620 bilal:480\nbilal:480 chandu:130 deepa:90\n3\nbilal:480 chandu:130 asha:95\n3 2 0\nnone\n",
+          "explanation": "`chandu` has neighbours on both sides, and `deepa` comes from the shard below. When `asha` falls from 620 to 95, her entry moves from shard 2 to shard 0, and the top begins on shard 1."
+        },
+        {
+          "input": "14\n0 50\nset ravi 70\nset meena 50\nset kabir 50\nset anu 49\nrank meena\nrank kabir\nrank anu\naround kabir 1\naround anu 2\ntop 9\nset ravi 50\nrank ravi\naround ravi 1\n",
+          "expected": "2\n2\n4\nravi:70 kabir:50 meena:50\nkabir:50 meena:50 anu:49\nravi:70 kabir:50 meena:50 anu:49\n1\nmeena:50 ravi:50 anu:49\n",
+          "explanation": "`meena` and `kabir` share rank 2, so `anu` has rank 4. In the lists `kabir` stands before `meena`. The score 50 belongs to shard 1. At the end three players share rank 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0\ntop 1\nrank asha\naround asha 3\nsizes\n",
+          "note": "nobody has played yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n0 10 1000000000\nset a1 9\nset b1 10\nset c1 1000000000\nset d1 999999999\nset e1 0\nsizes\naround b1 1\nrank e1\ntop 50\n",
+          "note": "a score one below a cut, on it, and at the largest value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n0 10 20 30 40 50\nset top1 55\nset low1 5\nset low2 5\naround top1 1\naround low1 1\naround low2 2\ntop 2\nrank low2\nsizes\n",
+          "note": "empty shards between the neighbours"
+        },
+        {
+          "input": "11\n0 100\nset r1 100\nset k1 100\nset m1 100\nset b1 100\nrank r1\nrank b1\naround m1 1\naround b1 1\naround r1 1\ntop 3\n",
+          "note": "every score is equal"
+        },
+        {
+          "input": "13\n0 10 20 30\nset p1 35\nset p2 25\nset p3 15\nset p1 5\nsizes\nrank p1\ntop 4\nset p1 30\nsizes\nrank p1\nrank p2\naround p2 1\n",
+          "note": "falls through several shards, then climbs again"
+        },
+        {
+          "input": "11\n0 100\nset a1 40\nset a1 40\nsizes\nset a2 45\nset a1 50\nrank a1\nset a1 41\nrank a1\naround a1 5\nsizes\n",
+          "note": "the same score again, and a change inside one shard"
+        },
+        {
+          "input": "9\n0\nset z1 7\nset y1 7\nset x1 8\ntop 50\naround y1 50\naround x1 1\naround z1 1\nrank z1\n",
+          "note": "only one shard, and more asked for than there is"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          2,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          5,
+          8,
+          30,
+          "gaps"
+        ],
+        [
+          4,
+          80,
+          4,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          6,
+          7,
+          40,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          1,
+          6,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          20,
+          600,
+          1000000000,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          8,
+          300,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          12,
+          200,
+          60,
+          "gaps"
+        ],
+        [
+          10,
+          1500,
+          5,
+          40,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which shards stand completely before a player? What do you need to know of them: their entries, or only how many there are?",
+    "`rank` and the position in the order are two different numbers when scores are equal. One comes from `higher`, the other from `place`.",
+    "Write one helper that reads `count` entries from a position of the whole board. It walks from the top shard down, skips whole shards by `size()`, and goes on in the next shard. `top` and `around` are both one call of it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p log p) per question",
+      "space": "O(p)",
+      "summary": "Keep one plain table of scores and sort all p players again for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(shards) shard calls per question",
+      "space": "O(p)",
+      "summary": "Count whole shards by their size and ask only the player's own shard for a count. One helper reads a window of the whole board across the shards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A board is sharded by score range. How is a player's exact rank found without reading the others?",
+    "back": "1 + the sizes of all higher shards + the number of strictly higher scores on the player's own shard."
+  },
+  "related": [
+    "hld-suggestions-that-fade",
+    "hld-clicks-by-minute"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score se shards me banta patang board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line me cuts hain. Baaki har line `set <player> <score>`, `rank <player>`, `top <n>`, `around <player> <n>` ya `sizes` hai.",
+      "output_format": "`set` kuch print nahi karta. `rank` rank print karta hai, ya `none`. `top` aur `around` entries ko `player:score` ki tarah print karte hain, beech me space, ya khaali list ke liye `none`. In teeno me se koi limit se zyada entries padhe, to uski jagah `read too much` print hota hai. `sizes` ka jawab program deta hai: shard 0 se shuru karke har shard ki entries ki ginti.",
+      "constraints": "- `2 ≤ q ≤ 2001`, `1 to 20` shards\n- `0 ≤ score ≤ 10^9`, `1 ≤ n ≤ 50`\n- player ke naam me `a-z` aur `0-9` ke `1 to 8` characters hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali board par top none print karta hai aur har player anjaan hai.",
+        "ties": "Barabar scores ka rank ek hi hai; lists me wo naam ke alphabetical order me aate hain.",
+        "no_answer": "Anjaan player ke liye rank aur around dono none dete hain."
+      },
+      "hints": [
+        "Kaunse shards poore ke poore ek player se pehle aate hain? Unke baare me kya jaanna hai: unki entries, ya sirf unki ginti?",
+        "Scores barabar hon to `rank` aur order me position do alag numbers hain. Ek `higher` se aata hai, doosra `place` se.",
+        "Ek helper likho jo poore board ki kisi position se `count` entries padhe. Wo top shard se neeche chalta hai, `size()` se poore shards chhodta hai, aur agle shard me aage badhta hai. `top` aur `around` dono uski ek-ek call hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scores ki ek seedhi table rakho aur har sawaal par saare p players ko phir se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore shards ko unke size se gino aur sirf player ke apne shard se ginti poocho. Ek helper poore board ki ek khidki shards ke paar padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`chandu` ke dono taraf padosi hain, aur `deepa` neeche wale shard se aati hai. `asha` 620 se 95 par girti hai, to uski entry shard 2 se shard 0 par jaati hai, aur top shard 1 se shuru hota hai."
+            },
+            {
+              "explanation": "`meena` aur `kabir` ka rank 2 hai, isliye `anu` ka rank 4 hai. Lists me `kabir` `meena` se pehle aata hai. Score 50 shard 1 ka hai. Aakhir me teen players ka rank 1 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Board score range se shard hua hai. Baaki ko padhe bina player ka exact rank kaise mile?",
+        "back": "1 + saare upar wale shards ke sizes + player ke apne shard par usse bade scores ki ginti."
+      }
+    }
+  }
+}

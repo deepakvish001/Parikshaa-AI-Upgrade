@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lamp-sale-stock-count",
+  "version": 1,
+  "title": "Where the lamp sale counts its stock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-flash-sale",
+  "tags": {
+    "topics": [
+      "system-design",
+      "databases",
+      "scaling"
+    ],
+    "patterns": [
+      "waiting-room",
+      "atomic-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A flash sale",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-flash-sale-brief",
+    "title": "60,000 solar lamps at 12:00",
+    "text": "A cooperative sells 60,000 solar lamps at half price on its own site. The sale opens at 12:00.\n\n- **Crowd:** in the first minute 50,000 people press Buy each second. One lamp a person.\n- **Hold:** a lamp is held for a buyer before they pay. Not paid within 3 minutes, or given up earlier, it goes back on sale.\n- **Page servers:** they answer 80,000 requests a second in all, as long as a request does not touch the database.\n- **Database:** 6,000 changes a second in all. Changes to the same row wait for each other, so one row takes 400 a second. What it has confirmed is never lost.\n- **Memory store:** 100,000 changes a second to one counter. Its standby is up to 1 second behind and takes over when the main one dies. That happened in two of the last five sales.\n- **Payment partner:** 210 payment tries a second.\n- **Promises:** lamp number 60,001 is never sold. Everyone who presses Buy gets an answer within 2 seconds, even if it is \"you are in the line\"."
+  },
+  "stem": "Each time a lamp is held, the count of free lamps goes down by 1. Where should this count live, and who may reach it, so that both promises hold?",
+  "options": [
+    "In one database row, behind a gate that lets a few hundred people through each second",
+    "In one database row, which every press reaches and lowers in one step if it is above 0",
+    "In 125 database rows of 480 lamps each, behind a gate that lets 20,000 people through each second",
+    "In one counter of the memory store, behind a gate that lets a few hundred people through each second"
+  ],
+  "correct": 0,
+  "explanation": "Take the two promises one at a time.\n\n**Never one lamp too many.** The count must survive a crash. The database does not lose what it confirmed. The memory store can: when its standby takes over, up to 1 second of holds is forgotten, and the count goes up again. A gate makes this loss smaller, but does not end it.\n\n**An answer within 2 seconds.** No use of the database can serve 50,000 presses a second: one row takes 400, and all rows together take 6,000. Splitting the count helps with the first limit, not with the second.\n\nSo most presses must never reach the count. The page servers can answer 80,000 requests a second without the database, so they tell the crowd \"you are in the line\". A gate lets in only as many as one row can take. Letting in 20,000 a second would bury the database again. This is also fair to the stock: there are 60,000 lamps, so most of the crowd could not buy anyway.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "it never oversells, but 50,000 presses a second wait for a row that takes 400, so most people get no answer within 2 seconds"
+    },
+    {
+      "option": 2,
+      "mistake": "the rows alone could take 50,000 changes a second, but the whole database takes 6,000, so people behind the gate wait far longer than 2 seconds"
+    },
+    {
+      "option": 3,
+      "mistake": "the pace is no problem, but the standby can miss the last second of holds, and those lamps are then sold again"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ncrowd, row, database, memory, behind = 50_000, 400, 6_000, 100_000, 1\ndesigns = {\n    \"In one database row, behind a gate that lets a few hundred people through each second\": (300, row, 0),\n    \"In one database row, which every press reaches and lowers in one step if it is above 0\": (crowd, row, 0),\n    \"In 125 database rows of 480 lamps each, behind a gate that lets 20,000 people through each second\": (20_000, min(125 * row, database), 0),\n    \"In one counter of the memory store, behind a gate that lets a few hundred people through each second\": (300, memory, behind),\n}\ngood = [name for name, (load, room, lost) in designs.items() if load <= room and lost == 0]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "A huge crowd and little stock: where is the stock counted?",
+    "back": "In a store that loses nothing, behind a gate that lets through only what it can take."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lamp sale me stock kahan gina jaaye",
+      "stem": "Jab bhi ek lamp hold hota hai, free lamps ki ginti 1 ghatti hai. Ye ginti kahan rahe, aur us tak kaun pahunche, taaki dono vaade poore hon?",
+      "passage": {
+        "id": "hld-flash-sale-brief",
+        "title": "Dopahar 12:00 baje 60,000 solar lamp",
+        "text": "Ek cooperative apni site par 60,000 solar lamp aadhe daam par bechti hai. Sale 12:00 par khulti hai.\n\n- **Bheed:** pehle minute me har second 50,000 log Buy dabaate hain. Ek aadmi ko ek lamp.\n- **Hold:** paise dene se pehle lamp buyer ke liye hold hota hai. 3 minute me paise na aaye, ya buyer pehle hi chhod de, to wo phir bikne lagta hai.\n- **Page servers:** kul milakar ek second me 80,000 requests ka jawab de sakte hain, agar unhe database tak na jaana pade.\n- **Database:** kul 6,000 badlaav ek second me. Ek hi row ke badlaav ek doosre ka intezaar karte hain, isliye ek row ek second me zyada se zyada 400 badlaav leti hai. Jo badlaav database ne confirm kar diya, wo kabhi nahi khota.\n- **Memory store:** ek counter par 100,000 badlaav ek second me. Iska standby 1 second tak peeche hota hai aur main ke marne par kaam sambhaalta hai. Pichhli paanch me se do sales me aisa hua.\n- **Payment partner:** ek second me 210 payment tries.\n- **Vaade:** lamp number 60,001 kabhi nahi bikta. Buy dabane wale har aadmi ko 2 seconds me jawab milta hai, chahe wo \"tum line me ho\" hi ho."
+      },
+      "options": [
+        "Ek database row me, ek gate ke peeche jo har second kuch sau logon ko aage jaane deta hai",
+        "Ek database row me, jis tak har press pahunchta hai aur use ek kadam me ghatata hai agar wo 0 se upar ho",
+        "125 database rows me, har ek me 480 lamp, ek gate ke peeche jo har second 20,000 logon ko aage jaane deta hai",
+        "Memory store ke ek counter me, ek gate ke peeche jo har second kuch sau logon ko aage jaane deta hai"
+      ],
+      "explanation": "Dono vaade ek ek karke dekho.\n\n**Ek bhi lamp zyada nahi.** Ginti crash ke baad bhi bachni chahiye. Database confirm ki hui cheez nahi khota. Memory store kho sakta hai: standby ke aate hi 1 second tak ke holds kho jaate hain, aur ginti phir badh jaati hai. Gate se ye nuksaan chhota hota hai, khatam nahi.\n\n**2 seconds me jawab.** Database ka koi bhi istemaal ek second me 50,000 press nahi sambhaal sakta: ek row 400 leti hai, aur saari rows milakar 6,000. Ginti baantne se pehli seema me madad milti hai, doosri me nahi.\n\nIsliye zyada tar press ginti tak pahunchne hi nahi chahiye. Page servers database ke bina ek second me 80,000 requests ka jawab de sakte hain, isliye wo bheed ko \"tum line me ho\" bata dete hain. Gate utne hi log bhejta hai jitne ek row le sake. Ek second me 20,000 bhejne se database phir dab jaata. Stock ke hisaab se bhi ye theek hai: lamp 60,000 hain, isliye zyada tar bheed waise bhi nahi khareed sakti.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "zyada kabhi nahi bikta, par ek second ke 50,000 press us row ka intezaar karte hain jo 400 leti hai, isliye zyada tar logon ko 2 seconds me jawab nahi milta"
+        },
+        {
+          "option": 2,
+          "mistake": "akeli rows ek second me 50,000 badlaav le leti, par poora database 6,000 hi leta hai, isliye gate ke andar log 2 seconds se bahut zyada rukte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "raftaar ki dikkat nahi, par standby se aakhri second ke holds chhoot sakte hain, aur wo lamp phir bik jaate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Bheed bahut badi aur stock kam: stock kahan ginein?",
+        "back": "Aise store me jo kuch na khoye, ek gate ke peeche jo utne hi log bheje jitne wo le sake."
+      }
+    }
+  }
+}

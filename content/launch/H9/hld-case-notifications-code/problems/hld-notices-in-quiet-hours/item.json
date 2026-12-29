@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-notices-in-quiet-hours",
+  "version": 1,
+  "title": "Notices That Respect the Night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "messaging",
+      "queues"
+    ],
+    "patterns": [
+      "check-at-send",
+      "idempotency",
+      "failover"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known parts of a notification service: choices, quiet hours, a cap, dropped repeats and a second provider.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Notifications",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `cap life`. Every other line is one of these, in the order they happen:\n\n- `choose <user> <on|off> <start> <end>`\n- `take <now> <id> <user> <otp|offer>`\n- `run <now> <room>`\n- `down <A|B>` or `up <A|B>`: from here on `send` fails or works for this provider. Both work at the start.",
+  "output_format": "For each `take`, a line with the id and `queued` or `repeat`. For each `run`, a line `run <now>`, then a line `<id> sent <A|B>` for each message a provider took, then a line `<id> dropped <reason>` for each pair you returned.",
+  "constraints": "- `2 ≤ q ≤ 1501`\n- `1 ≤ cap ≤ 10`, `1 ≤ life ≤ 60`, `1 ≤ room ≤ 1000`\n- `0 ≤ now ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 1501,
+      "note": "lines after the first"
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one take or run, so there is always output.",
+    "ties": "Lines with the same time happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-choice-read-when-taken.py"
+      },
+      "expect": "WA",
+      "why": "Notes the user's choice when the message is taken, so someone who switches offers off while the campaign waits still gets it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-night-ends-at-midnight.py"
+      },
+      "expect": "WA",
+      "why": "Treats quiet hours as one plain stretch from start to end, so a night that runs past midnight is never quiet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failed-send-fills-the-cap.py"
+      },
+      "expect": "WA",
+      "why": "Counts an offer towards the day's cap when it is tried, so an outage of both providers eats up the user's offers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps OTPs and offers in one line in the order they came, so an OTP stands behind a whole campaign and grows late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cap-never-starts-anew.py"
+      },
+      "expect": "WA",
+      "why": "Counts a user's offers for ever and not by day, so after the first few nobody gets an offer again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n1 5\nchoose ravi on 1320 420\ntake 1300 m1 asha offer\ntake 1300 m2 ravi offer\ntake 1300 m3 asha offer\ntake 1310 m4 ravi otp\nrun 1330 2\nchoose asha off 0 0\ntake 1335 m1 asha offer\nrun 1850 9\nrun 1860 9\n",
+          "expected": "m1 queued\nm2 queued\nm3 queued\nm4 queued\nrun 1330\nm1 sent A\nm4 dropped late\nm1 repeat\nrun 1850\nm3 dropped off\nrun 1860\nm2 sent A\n",
+          "explanation": "At 1330 the OTP `m4` is 20 minutes old: late. `m1` goes out, `m2` meets Ravi's quiet time, and `m3` meets the cap of 1. Then Asha switches offers off, so `m3` is dropped in the next run. 1850 is minute 410 of day 1, still quiet for Ravi; at 1860 it is minute 420, and `m2` goes out."
+        },
+        {
+          "input": "11\n2 5\ntake 100 a1 meena offer\ntake 100 a2 meena offer\ntake 100 a3 meena offer\ndown A\nrun 101 1\ndown B\nrun 102 5\nup A\nrun 103 5\nrun 1440 5\n",
+          "expected": "a1 queued\na2 queued\na3 queued\nrun 101\na1 sent B\nrun 102\nrun 103\na2 sent A\nrun 1440\na3 sent A\n",
+          "explanation": "A is down, so `a1` goes through B, and the room of 1 is used up. At 102 both are down: `a2` is not delivered and does not count. At 103 it goes through A and is the second of the day, so `a3` waits until 1440, when day 1 begins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\nrun 0 1\n",
+          "note": "one run with nothing waiting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\n9 5\nchoose u on 600 700\ntake 599 a u offer\nrun 599 9\ntake 600 b u offer\nrun 600 9\ntake 694 c u otp\ntake 694 d u otp\nrun 699 1\nrun 700 1\ntake 701 e u otp\nrun 706 9\nrun 707 9\n",
+          "note": "quiet time begins at start and is over at end; an OTP is good for exactly life minutes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n5 5\ntake 10 a u offer\ntake 10 b v offer\nchoose u off 0 0\nchoose u on 0 0\nchoose v on 0 0\nchoose v off 0 1000\nrun 11 9\nchoose v on 0 0\nrun 12 9\n",
+          "note": "offers switched off, and on again, while the message waits"
+        },
+        {
+          "input": "13\n5 5\ntake 10 a u offer\nrun 10 9\ntake 11 a u offer\ntake 12 b u otp\nrun 18 9\ntake 18 b u otp\ntake 18 c u offer\ntake 18 c v otp\nchoose u off 0 0\nrun 19 9\ntake 20 c u offer\nrun 20 9\n",
+          "note": "an id is a repeat for ever: after delivery, after a drop, for another user and another kind"
+        },
+        {
+          "input": "12\n1 9\nchoose u off 0 1439\nchoose v on 0 1439\ntake 5 a w offer\ntake 5 b u otp\ntake 5 c v otp\ntake 5 d w otp\ntake 5 e w offer\nrun 6 2\nrun 7 1\nrun 8 1\nrun 1440 1\n",
+          "note": "OTPs go first, take room, ignore choices, quiet time and cap, and do not count towards the cap"
+        },
+        {
+          "input": "11\n5 2\nchoose u off 0 0\ntake 10 a v otp\ntake 10 b v otp\ntake 11 c u offer\nrun 11 1\nchoose u on 0 0\nrun 12 1\ntake 13 d v otp\ntake 13 e u offer\nrun 16 1\n",
+          "note": "when the room is used up, late and unwanted messages stay untouched"
+        },
+        {
+          "input": "12\n1 5\nchoose u on 1439 1\ntake 1430 a u offer\ntake 1430 b u offer\nrun 1438 9\nrun 1439 9\nrun 1440 9\nrun 1441 9\ntake 1441 c u offer\nrun 2878 9\nrun 2880 9\nrun 2881 9\n",
+          "note": "a night past midnight: quiet at 23:59 and 00:00, over at the end minute; day and cap change at midnight"
+        },
+        {
+          "input": "15\n1 3\ndown A\ndown B\ntake 1 a u offer\ntake 1 b u otp\ntake 2 c u offer\nrun 2 1\nrun 3 1\nrun 5 1\nup B\nrun 5 1\ndown B\nrun 1440 1\nup A\nrun 1440 1\n",
+          "note": "both providers fail for a while: nothing counts, nothing loses its place, OTPs grow late"
+        },
+        {
+          "input": "10\n1 5\nchoose u on 0 720\ntake 1 a u offer\ntake 1 b v offer\ntake 1 c v offer\ntake 1 d w offer\nrun 2 9\nchoose u on 0 0\nrun 3 9\nrun 1445 1\n",
+          "note": "an offer that waits does not stop those behind it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          2,
+          1,
+          5,
+          "edges"
+        ],
+        [
+          4,
+          50,
+          3,
+          2,
+          10,
+          "outage"
+        ],
+        [
+          5,
+          60,
+          3,
+          1,
+          60,
+          "days"
+        ],
+        [
+          6,
+          60,
+          4,
+          2,
+          5,
+          "campaign"
+        ],
+        [
+          7,
+          70,
+          2,
+          1,
+          2,
+          "edges"
+        ],
+        [
+          8,
+          70,
+          3,
+          1,
+          4,
+          "days"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1500,
+          40,
+          2,
+          10,
+          "campaign"
+        ],
+        [
+          12,
+          1500,
+          12,
+          3,
+          20,
+          "days"
+        ],
+        [
+          13,
+          1500,
+          25,
+          1,
+          5,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1500,
+          5,
+          1,
+          3,
+          "days"
+        ],
+        [
+          22,
+          1200,
+          8,
+          2,
+          5,
+          "outage"
+        ],
+        [
+          23,
+          1000,
+          6,
+          1,
+          8,
+          "edges"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take sample 1 and write next to each offer what stops it at each run. Which of these facts could you have known when it was taken?",
+    "Store nothing about choices in the message itself. Look them up in `run`, and let each check answer one of three things: send, wait or drop.",
+    "Build a new list of the messages that stay while you walk over the old one, and raise the user's count for the day only after a provider said `True`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per message in a run",
+      "space": "O(q)",
+      "summary": "Keep one table of all messages ever taken and a log of deliveries. Each run walks the whole table and counts the day's offers from the log."
+    },
+    {
+      "name": "optimal",
+      "time": "O(waiting messages) per run",
+      "space": "O(messages taken)",
+      "summary": "Two waiting lists, one for each kind, a dictionary of today's choices, a set of ids and a count for each user and day. Everything about the user is looked up in the run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which checks of a notification service belong at the moment of sending, and which at the entry?",
+    "back": "Choice, quiet hours, cap and age belong at sending, because they change while a message waits. Only a repeated id is dropped at the entry."
+  },
+  "related": [
+    "hld-late-order-events",
+    "hld-direct-chat-many-devices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ka khayal rakhne wale notices",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `cap life` hai. Baaki har line inme se ek hai, usi kram me jisme wo ghatnayein hui:\n\n- `choose <user> <on|off> <start> <end>`\n- `take <now> <id> <user> <otp|offer>`\n- `run <now> <room>`\n- `down <A|B>` ya `up <A|B>`: yahan se `send` is provider ke liye fail hota hai ya chalta hai. Shuru me dono chalte hain.",
+      "output_format": "Har `take` ke liye ek line: id aur `queued` ya `repeat`. Har `run` ke liye line `run <now>`, phir har us message ke liye line `<id> sent <A|B>` jo provider ne liya, phir tumhari lautayi har jodi ke liye line `<id> dropped <reason>`.",
+      "constraints": "- `2 ≤ q ≤ 1501`\n- `1 ≤ cap ≤ 10`, `1 ≤ life ≤ 60`, `1 ≤ room ≤ 1000`\n- `0 ≤ now ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek take ya run hamesha hota hai, isliye output hamesha hota hai.",
+        "ties": "Ek hi samay wali lines diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Sample 1 lo aur har offer ke paas likho ki har run par use kya rokta hai. Inme se kaunsi baat uske liye jaate waqt pata ho sakti thi?",
+        "Message ke andar pasand ke baare me kuch mat rakho. Use `run` me dekho, aur har jaanch teen me se ek jawab de: bhejo, ruko ya drop karo.",
+        "Purani list par chalte hue rukne wale messages ki nayi list banao, aur user ki din ki ginti tabhi badhao jab provider ne `True` kaha ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aaj tak liye gaye saare messages ki ek table aur deliveries ka log rakho. Har run poori table par chalta hai aur din ke offers log se ginta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do ruki hui lists, har kind ki ek, abhi ki pasand ki dictionary, ids ka set aur har user aur din ki ginti. User ke baare me sab kuch run ke andar dekha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1330 par OTP `m4` 20 minute purana hai: late. `m1` jaata hai, `m2` Ravi ke quiet time se milta hai, aur `m3` cap 1 se. Phir Asha offers band karti hai, isliye `m3` agle run me drop hota hai. 1850 din 1 ka minute 410 hai, Ravi ke liye ab bhi quiet; 1860 par minute 420 hai, aur `m2` jaata hai."
+            },
+            {
+              "explanation": "A band hai, isliye `a1` B se jaata hai, aur 1 ka room poora ho gaya. 102 par dono band hain: `a2` deliver nahi hota aur gina nahi jaata. 103 par wo A se jaata hai aur din ka doosra hai, isliye `a3` 1440 tak rukta hai, jab din 1 shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Notification service ki kaunsi jaanch bhejte waqt honi chahiye, aur kaunsi entry par?",
+        "back": "Pasand, quiet hours, cap aur umar bhejte waqt, kyunki message ke rukne tak ye badal jaate hain. Sirf dohraya hua id entry par hi drop hota hai."
+      }
+    }
+  }
+}

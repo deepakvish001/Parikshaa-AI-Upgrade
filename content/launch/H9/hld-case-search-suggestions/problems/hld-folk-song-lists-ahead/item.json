@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-folk-song-lists-ahead",
+  "version": 1,
+  "title": "Folk songs under the search box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-search-suggestions",
+  "tags": {
+    "topics": [
+      "system-design",
+      "search",
+      "caching"
+    ],
+    "patterns": [
+      "precompute",
+      "read-time-filter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Search suggestions",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-search-suggestions-brief",
+    "title": "Folk songs, typed in many ways",
+    "text": "A folk song app knows 20 lakh search phrases. While a person types, it shows the 8 most wanted phrases that begin with the typed letters.\n\n- Each phrase is stored under all its spellings, so `holi` and `holee` lead to the same one.\n- A single letter can match 3 lakh phrases. Picking the best 8 of so many takes 90 ms on our servers. A request may take at most 20 ms there.\n- Working out the lists for all beginnings of all phrases takes 8 minutes.\n- A song from a big wedding can climb from nowhere to the top in an hour. It must be shown within 30 minutes of its rush.\n- When the legal desk blocks a phrase, no request may return it after 1 minute.\n- There are 1 crore 80 lakh searches a day. The busiest hour gets 10% of them.\n\nAverages for one search (the stop after the last key is counted too):\n\n```text\nhow they search   share   key presses   stops of 300 ms or more\nRoman letters      60%        14                  3\nown script         30%        10                  4\nby voice           10%         0                  0\n```"
+  },
+  "stem": "The team must decide when the 8 phrases for each beginning are worked out: ahead of time, or while the person types. It must also decide how a blocked phrase disappears. \"Every 15 minutes\" is counted from the start of one run to the start of the next. Which plan keeps every promise of the brief?",
+  "options": [
+    "Make all lists ahead, every 15 minutes; start a new full run when a phrase is blocked",
+    "Make all lists ahead, every night; check a small blocked set at each request",
+    "Make all lists ahead, every 15 minutes; check a small blocked set at each request",
+    "Make no lists ahead; pick the best 8 at each request and skip the blocked phrases"
+  ],
+  "correct": 2,
+  "explanation": "Three promises decide it, one after the other.\n\n1. **20 ms for a request.** Picking from 3 lakh phrases takes 90 ms, so the lists must be ready before the person types.\n2. **A new song within 30 minutes.** With a run every 15 minutes, a song waits at most 15 minutes for the next start and 8 minutes for the run itself: 23 minutes. A nightly run is far too late.\n3. **A blocked phrase gone in 1 minute.** No full run can do that, because it takes 8 minutes. The set of blocked phrases is small, so each request can check it.\n\nSo the two jobs are split: the slow work of ranking is done ahead, and the urgent \"no\" is checked at reading. Keep a few more than 8 phrases in each list, so that 8 are left when one is blocked.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a full run takes 8 minutes, so the blocked phrase is still returned long after 1 minute"
+    },
+    {
+      "option": 1,
+      "mistake": "the usual answer, but a song that climbs in the morning would be missing until the next night, not 30 minutes"
+    },
+    {
+      "option": 3,
+      "mistake": "always fresh, but after one letter the picking alone takes 90 ms, and a request has 20 ms"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfresh, block, budget, build, pick = 30, 1, 20, 8, 90\nplans = {\n    \"Make all lists ahead, every 15 minutes; check a small blocked set at each request\": (15 + build, 0, 1),\n    \"Make all lists ahead, every 15 minutes; start a new full run when a phrase is blocked\": (15 + build, build, 1),\n    \"Make all lists ahead, every night; check a small blocked set at each request\": (24 * 60 + build, 0, 1),\n    \"Make no lists ahead; pick the best 8 at each request and skip the blocked phrases\": (0, 0, pick),\n}\ngood = [p for p, (f, b, ms) in plans.items() if f <= fresh and b <= block and ms <= budget]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Ready-made lists are minutes old. How can one entry still vanish at once?",
+    "back": "Check a small blocked set when the list is read; do not wait for the next run."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Search box ke neeche lokgeet",
+      "stem": "Team ko tay karna hai ki har shuruaat ke 8 phrases kab nikaale jaayein: pehle se, ya jab koi type kar raha ho. Ye bhi tay karna hai ki block kiya hua phrase kaise gayab ho. \"Har 15 minute me\" ek run ke shuru se agle run ke shuru tak gina hai. Kaunsa plan upar di gayi har shart poori karta hai?",
+      "passage": {
+        "id": "hld-search-suggestions-brief",
+        "title": "Lokgeet, kai tarah se type kiye hue",
+        "text": "Ek lokgeet app 20 lakh search phrases jaanta hai. Jab koi type karta hai, tab app wo 8 sabse zyada maange gaye phrases dikhata hai jo type kiye hue letters se shuru hote hain.\n\n- Har phrase apni saari spellings ke saath save hai, isliye `holi` aur `holee` ek hi phrase tak le jaate hain.\n- Sirf ek letter type karne par 3 lakh phrases match ho sakte hain. Itno me se best 8 chunne me hamare servers ko 90 ms lagte hain. Wahan ek request ko zyada se zyada 20 ms lagne chahiye.\n- Saare phrases ki har shuruaat ke liye lists banane me kul 8 minute lagte hain.\n- Kisi badi shaadi ka gaana ek ghante me kahin se bhi top tak chadh sakta hai. Bheed shuru hone ke 30 minute ke andar wo dikhna chahiye.\n- Legal desk koi phrase block kare, to 1 minute ke baad koi request use na lautaye.\n- Din me 1 crore 80 lakh searches hoti hain. Sabse vyast ghante me unka 10% aata hai.\n\nEk search ka average (aakhri key ke baad ka rukna bhi isme gina gaya hai):\n\n```text\nhow they search   share   key presses   stops of 300 ms or more\nRoman letters      60%        14                  3\nown script         30%        10                  4\nby voice           10%         0                  0\n```"
+      },
+      "options": [
+        "Saari lists pehle se banao, har 15 minute me; phrase block hone par naya poora run shuru karo",
+        "Saari lists pehle se banao, har raat; har request par ek chhota blocked set dekho",
+        "Saari lists pehle se banao, har 15 minute me; har request par ek chhota blocked set dekho",
+        "Koi list pehle se mat banao; har request par best 8 chuno aur blocked phrases chhod do"
+      ],
+      "explanation": "Teen vaade ek ke baad ek faisla karte hain.\n\n1. **Request ke liye 20 ms.** 3 lakh phrases me se chunne me 90 ms lagte hain, isliye lists type karne se pehle taiyaar honi chahiye.\n2. **Naya gaana 30 minute ke andar.** Har 15 minute me run ho, to gaana agle run ke shuru hone ke liye zyada se zyada 15 minute rukta hai aur khud run 8 minute leta hai: 23 minute. Raat ka run bahut der se aata hai.\n3. **Blocked phrase 1 minute me gayab.** Koi poora run ye nahi kar sakta, kyunki wo 8 minute leta hai. Blocked phrases ka set chhota hai, isliye har request use dekh sakti hai.\n\nYaani kaam do hisson me bant gaya: ranking ka dheema kaam pehle se hota hai, aur zaroori \"nahi\" padhte waqt dekha jaata hai. Har list me 8 se kuch zyada phrases rakho, taaki ek block ho to bhi 8 bachein.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "poora run 8 minute leta hai, isliye blocked phrase 1 minute ke kaafi baad tak lautta rehta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "aam jawab yahi hai, par subah chadhne wala gaana agli raat tak gayab rahega, 30 minute nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "hamesha taaza, par ek letter ke baad sirf chunne me 90 ms lagte hain, aur request ke paas 20 ms hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle se bani lists kuch minute purani hoti hain. Phir bhi ek entry turant kaise gayab ho?",
+        "back": "List padhte waqt ek chhota blocked set dekho; agle run ka intezaar mat karo."
+      }
+    }
+  }
+}

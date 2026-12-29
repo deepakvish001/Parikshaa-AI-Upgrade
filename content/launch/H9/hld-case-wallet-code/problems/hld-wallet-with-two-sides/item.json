@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-wallet-with-two-sides",
+  "version": 1,
+  "title": "Every Paisa Leaves One Account and Reaches Another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "databases",
+      "consistency"
+    ],
+    "patterns": [
+      "double-entry-ledger",
+      "idempotency-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a double-entry ledger with idempotency keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A money wallet",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit rate`. Every other line is one of:\n\n- `pay <key> <day> <giver> <taker> <amount>` or `refund <key> <day> <paid> <amount>`\n- `balance <name>` or `page <name> <day>`\n- `check`",
+  "output_format": "One line for each line after the second: for `pay` and `refund` the key and the answer; for `balance` the name and the balance; for `page` the name, the start and then each change as `key:+50` or `key:-50`. A name never seen has balance 0 and page `(0, [])`. For `check` the program itself adds up your balances of all accounts and prints `total` and the sum, which must be 0.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ limit ≤ 10^9`, `0 ≤ rate ≤ 100`\n- `1 ≤ day ≤ 1000`, `1 ≤ amount ≤ 10^6`\n- The giver and the taker differ; `market` is neither of them, and `bank` is never the taker.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings.",
+    "ties": "Requests of the same day happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fee-rounded-in-each-refund.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the market's part down anew in every refund, so after many small refunds the market keeps fee that belongs to the seller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refund-makes-money.py"
+      },
+      "expect": "WA",
+      "why": "Gives the payer everything back and takes only the seller's part, but forgets to take the fee from the market: new money appears."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-key-is-used-up.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the key of a refused request too, so the payer who adds money and tries again never gets through."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-repeat-is-done.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the key and answers done to a different request that uses an old key, so a payment that never happened looks paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-page-from-todays-balance.py"
+      },
+      "expect": "WA",
+      "why": "Works out the start of a day from today's balance less that day's changes, which forgets all days in between."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n1000 20\npay p1 1 bank asha 1000\npay p2 1 asha ravi 250\npay p2 1 asha ravi 250\nrefund r1 2 p2 100\nbalance ravi\npage asha 1\npage asha 2\ncheck\n",
+          "expected": "p1 done\np2 done\np2 done\nr1 done\nravi 147\nasha 0 p1:+1000 p2:-250\nasha 750 r1:+100\ntotal 0\n",
+          "explanation": "The fee of `p2` is 5, so `ravi` gets 245. The second `p2` moves nothing. In the refund of 100 the market returns 2 and `ravi` 98."
+        },
+        {
+          "input": "15\n500 50\npay a1 1 bank meena 900\npay a2 1 meena tara 990\npay a2 1 meena tara 330\npay a3 1 meena tara 200\nrefund b1 1 a2 110\nrefund b2 2 a2 110\nrefund b3 2 a2 120\nrefund b3 2 a2 110\nrefund b3 2 a1 110\nrefund b4 2 b3 10\nbalance market\npage tara 2\npage meena 3\ncheck\n",
+          "expected": "a1 done\na2 short\na2 done\na3 limit\nb1 done\nb2 done\nb3 over\nb3 done\nb3 clash\nb4 unknown\nmarket 0\ntara 209 b2:-105 b3:-104\nmeena 900\ntotal 0\n",
+          "explanation": "The first `a2` is refused, so its key is free. Its fee is 16. The three refunds return 5, 5 and 6 of it, because the market's sum must be 5, 10 and 16. `b3` is a refund, not a payment, so `b4` is `unknown`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 0\nbalance asha\n",
+          "note": "nothing has happened yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n100 100\npay a 1 bank asha 101\npay b 1 asha ravi 100\npay c 1 asha ravi 1\npay c 2 asha ravi 1\npay d 2 asha ravi 1\npage asha 2\ncheck\n",
+          "note": "exactly the whole balance and exactly the limit, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "17\n1000 100\npay a 1 bank asha 10\npay b 1 asha ravi 10\nrefund c1 1 b 1\nrefund c2 1 b 1\nrefund c3 1 b 1\nrefund c4 1 b 1\nrefund c5 1 b 1\nrefund c6 1 b 1\nrefund c7 1 b 1\nrefund c8 1 b 1\nrefund c9 1 b 1\nbalance market\nrefund c10 1 b 1\npage ravi 1\npage market 1\ncheck\n",
+          "note": "refunds of 1 paisa: the last one is given by the market alone"
+        },
+        {
+          "input": "11\n1000 0\npay a 1 bank asha 100\npay b 1 asha ravi 100\npay c 1 ravi tara 60\nrefund d 1 b 50\nrefund d 1 b 40\npay e 2 bank ravi 10\nrefund d 3 b 50\nrefund f 3 b 10\npage ravi 3\ncheck\n",
+          "note": "the seller has spent the money: the refund is short, and later the same key works"
+        },
+        {
+          "input": "12\n1000 10\npay a 1 bank asha 500\npay b 1 asha ravi 200\npay b 4 asha ravi 200\npay b 4 asha tara 200\npay b 4 asha ravi 201\nrefund b 4 b 200\nrefund c 4 b 50\nrefund c 5 b 50\nrefund c 5 b 60\npay c 5 asha ravi 50\npage asha 4\n",
+          "note": "a repeat on a later day is the same request, but another amount, taker or method is not"
+        },
+        {
+          "input": "9\n300 0\npay a 1 bank asha 1000\npay b 1 asha ravi 300\nrefund c 1 b 300\npay d 1 asha ravi 1\npay d 2 asha ravi 300\npay e 2 asha ravi 1\npage asha 1\npage asha 2\n",
+          "note": "a refund on the same day does not make room under the limit, a new day does"
+        },
+        {
+          "input": "10\n50 100\npay a 1 bank asha 400\nrefund b 1 a 150\nrefund c 1 a 251\npay d 1 asha ravi 300\npay d 1 asha ravi 200\nbalance bank\nbalance market\nrefund e 1 z 5\npage bank 1\n",
+          "note": "money from the bank goes back without a fee, and short is said before limit"
+        },
+        {
+          "input": "8\n1000 30\npay a 2 bank asha 700\npay b 5 asha ravi 100\npage asha 1\npage asha 3\npage asha 5\npage asha 9\npage tara 5\n",
+          "note": "days without a move, and a page of a day that is still to come"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          400,
+          100,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          500,
+          50,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          200,
+          100,
+          4,
+          "days"
+        ],
+        [
+          4,
+          80,
+          1000,
+          33,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          300,
+          77,
+          2,
+          "days"
+        ],
+        [
+          6,
+          100,
+          10000,
+          90,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          2000,
+          65,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          3000,
+          1000000000,
+          100,
+          8,
+          "days"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3000000,
+          97,
+          5,
+          "big"
+        ],
+        [
+          10,
+          1500,
+          600,
+          100,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small method that takes a key, a day and a list of changes, and is the only place where a balance changes.",
+    "For each payment keep its fee and what has been refunded so far. The market's part of a refund is the difference between two values of the same formula.",
+    "Keep with each entry the balance after it. The start of a day is then the balance after the last entry of an earlier day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep only the list of requests that were done, and work out every balance, limit and page again from that list each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a request and a balance, O(log n) and the day's lines for a page",
+      "space": "O(n) entries",
+      "summary": "Entries are only added, each with the balance after it. One method writes all sides of a move and changes the stored balances with them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a two-sided ledger make sure that money is never made?",
+    "back": "Each move writes all its sides in one step, and their sum is 0. A balance is only a copy that changes in the same step."
+  },
+  "related": [
+    "hld-flash-stock-in-buckets",
+    "hld-train-seats-by-segment"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har paisa ek account se nikle, doosre me pahunche",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit rate` hai. Baaki har line inme se ek hai:\n\n- `pay <key> <day> <giver> <taker> <amount>` ya `refund <key> <day> <paid> <amount>`\n- `balance <name>` ya `page <name> <day>`\n- `check`",
+      "output_format": "Doosri line ke baad ki har line ke liye ek line: `pay` aur `refund` par key aur jawab; `balance` par naam aur balance; `page` par naam, start aur phir har change `key:+50` ya `key:-50` ki tarah. Jo naam kabhi nahi aaya, uska balance 0 hai aur page `(0, [])`. `check` par program khud saare accounts ke tumhare balance jodta hai aur `total` ke saath jod print karta hai, jo 0 hona chahiye.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ limit ≤ 10^9`, `0 ≤ rate ≤ 100`\n- `1 ≤ day ≤ 1000`, `1 ≤ amount ≤ 10^6`\n- Giver aur taker alag hote hain; `market` in dono me se koi nahi hota, aur `bank` kabhi taker nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Ek hi din ki requests diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Ek chhota method likho jo ek key, ek din aur changes ki ek list le. Balance poore program me sirf usi ek jagah badalna chahiye.",
+        "Har payment ke saath uski fee aur ab tak ka refund rakho. Refund me market ka hissa ek hi formula ki do values ka antar hai.",
+        "Har entry ke saath uske baad ka balance bhi rakho. Tab din ka start pehle ke kisi din ki aakhri entry ke baad wala balance hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf ho chuki requests ki list rakho, aur har baar har balance, limit aur page usi list se phir nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Entries sirf judti hain, har ek ke saath uske baad ka balance. Ek hi method move ke saare taraf likhta hai aur saath me store kiye balance badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`p2` ki fee 5 hai, isliye `ravi` ko 245 milte hain. Doosra `p2` kuch nahi hilata. 100 ke refund me market 2 lautata hai aur `ravi` 98."
+            },
+            {
+              "explanation": "Pehla `a2` mana hua, isliye uski key khaali hai. Uski fee 16 hai. Teeno refunds me usme se 5, 5 aur 6 wapas aate hain, kyunki market ka jod 5, 10 aur 16 hona chahiye. `b3` refund hai, payment nahi, isliye `b4` `unknown` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do taraf wala ledger kaise pakka karta hai ki paisa kabhi khud na bane?",
+        "back": "Har move apni saari taraf ek hi kadam me likhti hai, aur unka jod 0 hota hai. Balance sirf ek copy hai jo usi kadam me badalti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-suggestions-that-fade",
+  "version": 1,
+  "title": "Song Suggestions From Counts That Fade",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "search",
+      "caching"
+    ],
+    "patterns": [
+      "precompute",
+      "read-time-filter",
+      "lazy-decay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of ready-made top lists for each prefix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Search suggestions",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `k keep period m`. The next `m` lines give a phrase and then its other spellings, if any. Every other line is `search <now> <spelling>`, `block <phrase>`, `unblock <phrase>`, `build <now>` or `ask <prefix>`.",
+  "output_format": "For each `ask`, a line with the phrases that `suggest` returned, separated by spaces, or `none` for an empty list.",
+  "constraints": "- `3 ≤ q ≤ 2001`, `1 ≤ m ≤ 150`\n- `1 ≤ k ≤ keep ≤ 20`, `1 ≤ period ≤ 10^5`, `0 ≤ now ≤ 10^6`\n- `1 to 4` spellings a phrase, each of `1 to 20` characters from `a-z` and `-`\n- `at most 60` lines `build`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "period",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one phrase and one command.",
+    "ties": "Equal counts go in alphabetical order of the phrase; lines with the same time happen in the order given.",
+    "no_answer": "An empty list is printed as none."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-at-the-next-build.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the blocked phrases only while the lists are made, so a blocked phrase is offered until the next build."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-spare-phrases.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only k phrases in each list, so one blocked phrase leaves a gap although a spare was asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stands-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds a phrase once for each spelling that fits, so one song fills two places of a list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fades-only-when-searched.py"
+      },
+      "expect": "WA",
+      "why": "Halves a count only when its phrase is searched again, so yesterday's hit stays on top as long as nobody asks for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-once-after-a-gap.py"
+      },
+      "expect": "WA",
+      "why": "Halves once when the period has changed, however many periods have passed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "17\n2 3 100 3\nholi-geet holee-geet\nhori\nbihu bihoo\nsearch 5 holee-geet\nsearch 6 holi-geet\nsearch 7 hori\nsearch 8 bihoo\nask h\nbuild 10\nask ho\nsearch 20 hori\nsearch 20 hori\nask ho\nblock holi-geet\nask ho\nask bihoo\n",
+          "expected": "none\nholi-geet hori\nholi-geet hori\nhori\nbihu\n",
+          "explanation": "Before the first `build` there is no list. The two searches with different spellings both count for `holi-geet`, so it leads 2 to 1. At 20 `hori` reaches 3, but the list of 10 stays. The block works at once."
+        },
+        {
+          "input": "22\n1 2 10 3\nkajri kajari kajree\nkori\nkaag\nsearch 0 kajri\nsearch 1 kajari\nsearch 2 kajree\nsearch 3 kajri\nsearch 4 kori\nsearch 19 kaag\nbuild 19\nask k\nblock kajri\nask k\nask kaj\nbuild 29\nask k\nunblock kajri\nask k\nbuild 29\nask k\nask ko\n",
+          "expected": "kajri\nkaag\nnone\nnone\nnone\nkajri\nnone\n",
+          "explanation": "At 19 one new period has begun: `kajri` has 4 // 2 = 2, `kori` 1 // 2 = 0, `kaag` 1. The spare `kaag` fills the place of the blocked `kajri`. At 29 `kaag` is 1 // 2 = 0 and `kajri` is blocked, so there are no lists; `unblock` alone does not change that. The next `build` at 29 finds `kajri` with 4 → 2 → 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1 1 1\nlori\nbuild 0\nask l\n",
+          "note": "one phrase, nobody searched it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n1 1 10 2\nhori\nbihu\nsearch 9 hori\nsearch 9 bihu\nsearch 9 bihu\nbuild 9\nask h\nbuild 10\nask h\nask b\nbuild 20\n",
+          "note": "the last second of a period, and the first of the next"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n3 3 100 3\nkori aakori\nkaag zaag\nkajri\nsearch 1 aakori\nsearch 1 kajri\nsearch 1 zaag\nbuild 2\nask k\n",
+          "note": "equal counts go by the phrase's name, not by the spelling that was typed"
+        },
+        {
+          "input": "9\n3 3 50 3\nholi holee holii\nhori\nho\nsearch 1 holi\nsearch 1 hori\nsearch 2 ho\nbuild 3\nask ho\n",
+          "note": "two spellings fit, the phrase stands once"
+        },
+        {
+          "input": "14\n2 2 10 2\nbihu\nbiha\nsearch 0 bihu\nsearch 0 bihu\nsearch 0 bihu\nsearch 0 biha\nsearch 0 biha\nbuild 0\nask bi\nbuild 10\nask bi\nbuild 20\nask bi\n",
+          "note": "halving can make two counts equal"
+        },
+        {
+          "input": "17\n2 3 100 3\nlori\nloree\nlohri\nsearch 1 lori\nsearch 1 lori\nsearch 1 loree\nsearch 1 lohri\nbuild 1\nblock lori\nblock lori\nask lo\nunblock lori\nask lo\nunblock lori\nask lor\nask lorix\n",
+          "note": "block and unblock between two builds, twice each"
+        },
+        {
+          "input": "16\n1 2 100 2\nhori\nholi\nsearch 1 holi\nblock hori\nsearch 1 hori\nsearch 1 hori\nbuild 2\nask h\nunblock hori\nask h\nbuild 3\nask h\nblock hori\nblock holi\nask h\n",
+          "note": "searched while blocked, seen after unblock and the next build"
+        },
+        {
+          "input": "16\n2 2 5 2\nkajri\nkori\nsearch 0 kajri\nsearch 0 kajri\nsearch 0 kajri\nsearch 0 kajri\nsearch 0 kajri\nsearch 16 kori\nsearch 16 kori\nsearch 16 kajri\nbuild 16\nask k\nbuild 1000000\nask k\nask z\n",
+          "note": "many periods without a search, then a new one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          1,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          2,
+          3,
+          20,
+          "block"
+        ],
+        [
+          3,
+          60,
+          6,
+          2,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          8,
+          3,
+          5,
+          9,
+          "block"
+        ],
+        [
+          5,
+          80,
+          5,
+          1,
+          3,
+          100,
+          "fast"
+        ],
+        [
+          6,
+          80,
+          10,
+          2,
+          4,
+          50,
+          "block"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          1840,
+          150,
+          8,
+          12,
+          200,
+          "mix"
+        ],
+        [
+          8,
+          1840,
+          150,
+          5,
+          20,
+          1000,
+          "block"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          60,
+          3,
+          5,
+          40,
+          "block"
+        ],
+        [
+          10,
+          1500,
+          30,
+          2,
+          3,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the five methods may be slow, and which one must be quick because a person is typing?",
+    "Nobody has to halve all counts at each new period. Remember in which period a count was last right, and halve it as often as needed when you look at it.",
+    "In `build`, sort the phrases once. Go through them in that order and add each to the lists of its prefixes that are not full yet; a set of prefixes for each phrase keeps it from standing twice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m log m) per ask",
+      "space": "O(m) per build",
+      "summary": "Keep all counts and halve every one at each new period. At a build take a picture of counts and blocked phrases, and search and sort all phrases at each request."
+    },
+    {
+      "name": "optimal",
+      "time": "O(keep) per suggest",
+      "space": "O(prefixes × keep)",
+      "summary": "Count by phrase and halve only when a count is looked at. Sort once in each build and fill the lists of all prefixes; at a request, only leave out what is blocked now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Suggestion lists are made every few minutes. How does a blocked phrase vanish at once, without a hole in the list?",
+    "back": "Check the blocked set at each request, and keep a few spare phrases in each ready list."
+  },
+  "related": [
+    "hld-leaderboard-over-shards",
+    "hld-crawler-polite-frontier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghatti ginti se gaane ke suggestions",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `k keep period m` hai. Agli `m` lines me ek phrase aur phir uski baaki spellings hain, agar hon. Baaki har line `search <now> <spelling>`, `block <phrase>`, `unblock <phrase>`, `build <now>` ya `ask <prefix>` hai.",
+      "output_format": "Har `ask` ke liye ek line: `suggest` ke lautaye phrases, beech me space, ya khaali list ke liye `none`.",
+      "constraints": "- `3 ≤ q ≤ 2001`, `1 ≤ m ≤ 150`\n- `1 ≤ k ≤ keep ≤ 20`, `1 ≤ period ≤ 10^5`, `0 ≤ now ≤ 10^6`\n- Ek phrase ki `1 to 4` spellings, har ek me `a-z` aur `-` ke `1 to 20` characters\n- `build` ki `at most 60` lines",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek phrase aur ek command hamesha hota hai.",
+        "ties": "Ginti barabar ho, to phrases alphabetical order me aate hain; ek hi samay wali lines diye hue kram me hoti hain.",
+        "no_answer": "Khaali list none ki tarah print hoti hai."
+      },
+      "hints": [
+        "Paanch methods me se kaunsa dheema ho sakta hai, aur kaunsa tez hona chahiye kyunki koi type kar raha hai?",
+        "Har naye period par saari ginti aadhi karna zaroori nahi. Yaad rakho ki ginti aakhri baar kis period me sahi thi, aur dekhte waqt utni baar aadhi karo jitni zaroorat ho.",
+        "`build` me phrases ko ek baar sort karo. Usi kram me chalo aur har phrase ko uske prefixes ki un lists me daalo jo abhi bhari nahi; har phrase ke prefixes ka set use do baar aane se rokta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari ginti rakho aur har naye period par sabko aadha karo. Build par ginti aur blocked phrases ki tasveer lo, aur har request par saare phrases dhoondh kar sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Phrase ke hisaab se gino aur ginti ko dekhte waqt hi aadha karo. Har build me ek baar sort karke saare prefixes ki lists bharo; request par sirf abhi ke blocked phrases chhodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle `build` se pehle koi list nahi. Alag spellings ki do searches dono `holi-geet` me ginti jaati hain, isliye wo 2 se 1 aage hai. 20 par `hori` 3 tak pahunchta hai, par 10 wali list wahi rehti hai. Block turant kaam karta hai."
+            },
+            {
+              "explanation": "19 par ek naya period shuru ho chuka hai: `kajri` ke paas 4 // 2 = 2, `kori` ke paas 1 // 2 = 0, `kaag` ke paas 1. Spare `kaag` blocked `kajri` ki jagah bharta hai. 29 par `kaag` 1 // 2 = 0 hai aur `kajri` blocked, isliye koi list nahi; akela `unblock` ise nahi badalta. 29 ka agla `build` `kajri` ko 4 → 2 → 1 par paata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Suggestion lists har kuch minute me banti hain. Blocked phrase turant kaise gayab ho, aur list me chhed bhi na rahe?",
+        "back": "Har request par blocked set dekho, aur har taiyaar list me kuch spare phrases rakho."
+      }
+    }
+  }
+}

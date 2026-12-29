@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-wait-for-typing-pause",
+  "version": 1,
+  "title": "What waiting for a pause saves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-search-suggestions",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "search"
+    ],
+    "patterns": [
+      "debounce",
+      "peak-load"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Search suggestions",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-search-suggestions-brief",
+    "title": "Folk songs, typed in many ways",
+    "text": "A folk song app knows 20 lakh search phrases. While a person types, it shows the 8 most wanted phrases that begin with the typed letters.\n\n- Each phrase is stored under all its spellings, so `holi` and `holee` lead to the same one.\n- A single letter can match 3 lakh phrases. Picking the best 8 of so many takes 90 ms on our servers. A request may take at most 20 ms there.\n- Working out the lists for all beginnings of all phrases takes 8 minutes.\n- A song from a big wedding can climb from nowhere to the top in an hour. It must be shown within 30 minutes of its rush.\n- When the legal desk blocks a phrase, no request may return it after 1 minute.\n- There are 1 crore 80 lakh searches a day. The busiest hour gets 10% of them.\n\nAverages for one search (the stop after the last key is counted too):\n\n```text\nhow they search   share   key presses   stops of 300 ms or more\nRoman letters      60%        14                  3\nown script         30%        10                  4\nby voice           10%         0                  0\n```"
+  },
+  "stem": "In the app's first version, every key press sends a request for suggestions. The second version sends one only when the person has stopped for 300 ms or more. A search by voice sends no such request in either version. Taking the average over the busiest hour, how many **fewer** requests a second does the second version send?",
+  "answer": 4200,
+  "tolerance": 42,
+  "unit": "requests/s",
+  "explanation": "**Searches a second.** 10% of 1,80,00,000 is 18,00,000 in the busiest hour. Divided by 3,600 s, that is 500 searches a second.\n\n**Every key press asks.** An average search has 0.6 × 14 + 0.3 × 10 + 0.1 × 0 = 11.4 key presses, so 500 × 11.4 = 5,700 requests a second.\n\n**Only a pause asks.** An average search has 0.6 × 3 + 0.3 × 4 + 0.1 × 0 = 3 stops, so 500 × 3 = 1,500 requests a second.\n\n**Saved:** 5,700 − 1,500 = **4,200** requests a second, almost three quarters.\n\nThe voice searches bring 0 requests, but they are still part of the 500, so their 10% must stay in the average. The price of the saving is small: a person sees the list 300 ms after the last key.\n\n**If you got another number**\n\n- 5,700: this is what the first version sends; the second one still sends 1500\n- 1,500: this is what is left after waiting, not what is saved\n- 4,667: left the voice searches out of the average, as if all 500 searches a second were typed\n- 1,750: spread the day's searches evenly over 86,400 s and missed the busiest hour",
+  "time_target_sec": 180,
+  "solver": "import json\nhour = 18_000_000 // 10\nfirst = second = 0\nfor share, keys, stops in [(60, 14, 3), (30, 10, 4), (10, 0, 0)]:\n    searches = hour * share // 100\n    first += searches * keys\n    second += searches * stops\nprint(json.dumps({\"answer\": (first - second) / 3600}))\n",
+  "revision_card": {
+    "front": "What does waiting for a pause in typing change?",
+    "back": "Requests follow the stops in a search, not its key presses; often a fraction of them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Rukne ka intezaar kitna bachata hai",
+      "stem": "App ke pehle version me har key press suggestions ke liye ek request bhejta hai. Doosra version request tabhi bhejta hai jab user 300 ms ya zyada ruke. Bolkar ki gayi search dono versions me aisi koi request nahi bhejti. Sabse vyast ghante ke average par, doosra version har second kitni **kam** requests bhejta hai?",
+      "passage": {
+        "id": "hld-search-suggestions-brief",
+        "title": "Lokgeet, kai tarah se type kiye hue",
+        "text": "Ek lokgeet app 20 lakh search phrases jaanta hai. Jab koi type karta hai, tab app wo 8 sabse zyada maange gaye phrases dikhata hai jo type kiye hue letters se shuru hote hain.\n\n- Har phrase apni saari spellings ke saath save hai, isliye `holi` aur `holee` ek hi phrase tak le jaate hain.\n- Sirf ek letter type karne par 3 lakh phrases match ho sakte hain. Itno me se best 8 chunne me hamare servers ko 90 ms lagte hain. Wahan ek request ko zyada se zyada 20 ms lagne chahiye.\n- Saare phrases ki har shuruaat ke liye lists banane me kul 8 minute lagte hain.\n- Kisi badi shaadi ka gaana ek ghante me kahin se bhi top tak chadh sakta hai. Bheed shuru hone ke 30 minute ke andar wo dikhna chahiye.\n- Legal desk koi phrase block kare, to 1 minute ke baad koi request use na lautaye.\n- Din me 1 crore 80 lakh searches hoti hain. Sabse vyast ghante me unka 10% aata hai.\n\nEk search ka average (aakhri key ke baad ka rukna bhi isme gina gaya hai):\n\n```text\nhow they search   share   key presses   stops of 300 ms or more\nRoman letters      60%        14                  3\nown script         30%        10                  4\nby voice           10%         0                  0\n```"
+      },
+      "unit": "requests/s",
+      "explanation": "**Har second searches.** 1,80,00,000 ka 10% yaani sabse vyast ghante me 18,00,000. Ise 3,600 s se bhaag do: har second 500 searches.\n\n**Har key press poochta hai.** Ek average search me 0.6 × 14 + 0.3 × 10 + 0.1 × 0 = 11.4 key presses hain, isliye 500 × 11.4 = 5,700 requests har second.\n\n**Sirf rukne par poochna.** Ek average search me 0.6 × 3 + 0.3 × 4 + 0.1 × 0 = 3 stops hain, isliye 500 × 3 = 1,500 requests har second.\n\n**Bachat:** 5,700 − 1,500 = **4,200** requests har second, lagbhag teen chauthai.\n\nVoice searches 0 requests laati hain, par wo 500 ka hissa hain, isliye unka 10% average me rehna chahiye. Is bachat ka daam chhota hai: list aakhri key ke 300 ms baad dikhti hai.\n\n**Agar tumhara number alag aaya**\n\n- 5,700: ye pehle version ki requests hain; doosra version bhi 1500 bhejta hai\n- 1,500: ye intezaar ke baad bachi requests hain, bachat nahi\n- 4,667: voice searches ko average se hata diya, jaise saari 500 searches har second type hoti hon\n- 1,750: din ki searches ko 86,400 s par barabar baant diya aur sabse vyast ghanta chhoot gaya",
+      "revision_card": {
+        "front": "Type karte waqt rukne ka intezaar kya badalta hai?",
+        "back": "Requests search ke stops ke hisaab se aati hain, key presses ke nahi; aksar unka chhota hissa."
+      }
+    }
+  }
+}
