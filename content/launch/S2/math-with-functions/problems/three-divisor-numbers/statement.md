@@ -1,4 +1,4 @@
-You get some values of `n`. **For each `n`, how many numbers from 1 to `n` (both included) have exactly 3 divisors?**
+You get some values of `n`. **For each `n`, how many numbers `x` from 1 to `n` (both included) have exactly 3 divisors?**
 
 For example, 9 has the divisors 1, 3 and 9, so it counts. 6 has four divisors (1, 2, 3 and 6), and 16 has five (1, 2, 4, 8 and 16), so they do not count. 1 has only one divisor.
 

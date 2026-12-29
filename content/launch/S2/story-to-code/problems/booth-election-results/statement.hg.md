@@ -1,4 +1,4 @@
-`1` se `m` tak ids wale `m` candidates aur `b` polling booths hain. Har booth batata hai ki har candidate ko wahan kitne votes mile. Do cheezein nikaalo:
+1 se `m` tak ids wale `m` candidates aur `b` polling booths hain. Har booth batata hai ki har candidate ko wahan kitne votes mile. Do cheezein nikaalo:
 
 - **overall winner**: wo candidate jise saare booths me milakar **sabse zyada total votes** mile;
 - **har candidate** ke liye, usne **kitne booths jeete**. Candidate booth tab jeetta hai jab use us booth par sabse zyada votes milein.
