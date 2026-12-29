@@ -104,7 +104,7 @@ describe("the public pages", () => {
       accepting: true,
       noindex: true,
       steps: [{ kind: "screen" }, { kind: "assessment" }, { kind: "ai_interview" }, { kind: "interview" }, { kind: "final_check" }, { kind: "offer" }],
-      notice: { version: "hire-1", contacts: { parikshaa: { email: "grievance@parikshaa.test" } } },
+      notice: { version: "hire-2", contacts: { parikshaa: { email: "grievance@parikshaa.test" } } },
     });
     // What only the company sees stays off the page.
     expect(page.json()).not.toHaveProperty("managers");

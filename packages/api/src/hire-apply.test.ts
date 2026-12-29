@@ -172,7 +172,10 @@ describe("the job page", () => {
       noindex: true,
     });
     expect(page.questions[0]).toMatchObject({ id: "join", knockout: { equals: "yes" } });
-    expect(page.notice).toMatchObject({ version: "hire-1", keepDays: 180, contacts: { company: null, parikshaa: GRIEVANCE } });
+    expect(page.notice).toMatchObject({ version: "hire-2", keepDays: 180, contacts: { company: null, parikshaa: GRIEVANCE } });
+    // Said in both languages before any photo goes to the AI (B37).
+    expect(page.notice.en.join(" ")).toContain("compare them with each other and with your photo ID");
+    expect(page.notice.hi.join(" ")).toContain("aapki photo ID se mila sakta hai");
     expect(page.notice.en.join(" ")).toMatch(/Anthropic.*leaves India.*not used to train.*A person makes every decision/);
     expect(page.notice.en.join(" ")).toMatch(/never ask you to pay/);
     expect(page.notice.hi).toHaveLength(page.notice.en.length);
