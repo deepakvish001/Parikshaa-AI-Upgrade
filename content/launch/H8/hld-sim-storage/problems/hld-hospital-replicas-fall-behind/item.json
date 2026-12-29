@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-hospital-replicas-fall-behind",
+  "version": 1,
+  "title": "Appointment Replicas That Must Not Fall Behind",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "read-replicas"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common trade between read copies, machine size and replication delay.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Storage that grows",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ lookups ≤ 200000`, `0 ≤ desk ≤ 10000`, `0 ≤ writes ≤ 10000`\n- `1 ≤ write_units ≤ 20`, `1 ≤ batch_units ≤ 100`\n- `1 ≤ apply_ms ≤ 50`, `2 ≤ limit_ms ≤ 1000`\n- `1 ≤` machines `≤ 5`, `200 ≤ units ≤ 50000`, `1 ≤ price ≤ 10^4`\n- `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "cases"
+    },
+    {
+      "name": "lookups",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "desk",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "writes",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-only-on-the-primary.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the lookups and the batches on a replica. Each replica repeats every write too, so this design has too few of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-fresh-as-possible.py"
+      },
+      "expect": "WA",
+      "why": "Sends a batch every ms to keep the replicas fresh, and then they are busy taking batches instead of answering patients."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delay-as-on-an-idle-machine.py"
+      },
+      "expect": "WA",
+      "why": "Takes the time to apply a batch as fixed. On a busy replica the batch waits in line and takes several times as long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-machine-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first small machine that can be the primary and adds replicas. When the writes fill most of each small copy, fewer big machines are cheaper."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 20, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 100, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 550}\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 300, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 100, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 800}\n",
+          "expected": "{\"machine\": 0, \"replicas\": 5, \"batch_ms\": 30}\nprimary:ok replicas:ok behind:ok cost:ok\n{\"machine\": 1, \"replicas\": 3, \"batch_ms\": 10}\nprimary:ok replicas:ok behind:ok cost:ok\n",
+          "explanation": "First there are few writes: with a batch every 30 ms a small replica has about 1206 units left for lookups, so 5 of them do, for 540. In the second case the writes take 900 units on each machine. A small replica keeps at most 500 for lookups with any `batch_ms` the limit allows, so 12 would be needed. A big one keeps 2100 even with a batch every 10 ms: 3 replicas, 760."
+        },
+        {
+          "input": "2\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 300, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 30, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 2090}\n{\"lookups\": 6000, \"desk\": 200, \"writes\": 300, \"write_units\": 3, \"batch_units\": 10, \"apply_ms\": 10, \"limit_ms\": 20, \"machines\": [[2000, 90], [5000, 190]], \"budget\": 100000}\n",
+          "expected": "{\"machine\": 1, \"replicas\": 10, \"batch_ms\": 9}\nprimary:ok replicas:ok behind:ok cost:ok\nnull\nno design\n",
+          "explanation": "Within 30 ms a big replica may be only about half busy, and a batch must come every 9 or 10 ms. Then 10 replicas are needed, for 2090. Within 20 ms nothing holds: `batch_ms` must be so small that taking the batches eats up the replica's work, and no money changes that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lookups\": 1, \"desk\": 0, \"writes\": 0, \"write_units\": 1, \"batch_units\": 1, \"apply_ms\": 1, \"limit_ms\": 100, \"machines\": [[200, 1]], \"budget\": 2}\n",
+          "note": "one lookup a second, no writes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lookups\": 200, \"desk\": 200, \"writes\": 100, \"write_units\": 5, \"batch_units\": 5, \"apply_ms\": 10, \"limit_ms\": 100, \"machines\": [[1000, 7]], \"budget\": 14}\n",
+          "note": "the primary exactly 70% busy, the replica exactly 80% busy, exactly at the delay limit, the budget met"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"lookups\": 1000, \"desk\": 100, \"writes\": 700, \"write_units\": 1, \"batch_units\": 5, \"apply_ms\": 5, \"limit_ms\": 200, \"machines\": [[1000, 10]], \"budget\": 1000000}\n",
+          "note": "the writes are too much for the primary, however many replicas there are"
+        },
+        {
+          "input": "1\n{\"lookups\": 500, \"desk\": 900, \"writes\": 10, \"write_units\": 2, \"batch_units\": 5, \"apply_ms\": 5, \"limit_ms\": 200, \"machines\": [[1000, 10], [2000, 25]], \"budget\": 50}\n",
+          "note": "the reads of the desk alone ask for the bigger machine"
+        },
+        {
+          "input": "1\n{\"lookups\": 3000, \"desk\": 0, \"writes\": 0, \"write_units\": 1, \"batch_units\": 40, \"apply_ms\": 5, \"limit_ms\": 60, \"machines\": [[2500, 30]], \"budget\": 150}\n",
+          "note": "no writes at all: the empty batches still cost work"
+        },
+        {
+          "input": "1\n{\"lookups\": 4000, \"desk\": 50, \"writes\": 550, \"write_units\": 1, \"batch_units\": 5, \"apply_ms\": 5, \"limit_ms\": 120, \"machines\": [[1000, 10], [4000, 45]], \"budget\": 135}\n",
+          "note": "the bigger machine is dearer for each unit of work, and still cheaper in all"
+        },
+        {
+          "input": "1\n{\"lookups\": 1500, \"desk\": 0, \"writes\": 100, \"write_units\": 2, \"batch_units\": 100, \"apply_ms\": 50, \"limit_ms\": 1000, \"machines\": [[1000, 10]], \"budget\": 50}\n",
+          "note": "a long limit: the wait stops at 500 ms"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "small",
+          "writes"
+        ],
+        [
+          4,
+          5,
+          "small",
+          "tight"
+        ],
+        [
+          5,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          5,
+          "small",
+          "writes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          20,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "large",
+          "writes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          20,
+          "large",
+          "tight"
+        ],
+        [
+          10,
+          20,
+          "large",
+          "writes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A small `batch_ms` costs work on every replica. A large `batch_ms` uses up much of `limit_ms` by itself. Neither the smallest nor the largest is always right.",
+    "Fix a machine and a `batch_ms`. The two limits then say how busy a replica may be, and that gives the fewest replicas by one division.",
+    "There are at most 5 machines and 500 values of `batch_ms`. Go through all of them, and check the primary once for each machine."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(machines · replicas · batch)",
+      "space": "O(1)",
+      "summary": "Try every machine, every number of replicas the budget can pay and every wait between batches, and run each design."
+    },
+    {
+      "name": "optimal",
+      "time": "O(machines · batch)",
+      "space": "O(1)",
+      "summary": "For a machine and a wait, the time limit and the 80% say how much work a replica may do. What the writes and batches leave of it serves lookups, so one division gives the replicas. Keep the cheapest over all waits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Replicas get changes in batches. What does a shorter wait between batches cost?",
+    "back": "Work on every replica. The data is fresher, but less room is left for reads, so more copies are needed."
+  },
+  "related": [
+    "hld-land-records-shard-count",
+    "hld-marks-archive-split-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Appointment replicas jo peeche na reh jaayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir ek line me chaaron zarooratein, har ek ke aage `ok` ya `fail` (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ lookups ≤ 200000`, `0 ≤ desk ≤ 10000`, `0 ≤ writes ≤ 10000`\n- `1 ≤ write_units ≤ 20`, `1 ≤ batch_units ≤ 100`\n- `1 ≤ apply_ms ≤ 50`, `2 ≤ limit_ms ≤ 1000`\n- `1 ≤` machines `≤ 5`, `200 ≤ units ≤ 50000`, `1 ≤ price ≤ 10^4`\n- `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Chhota `batch_ms` har replica par kaam badhata hai. Bada `batch_ms` akela hi `limit_ms` ka bahut hissa le leta hai. Na sabse chhota hamesha sahi hai, na sabse bada.",
+        "Ek machine aur ek `batch_ms` maan lo. Tab dono limits batati hain ki replica kitni busy ho sakti hai, aur ek division se pata chalta hai ki kam se kam kitni replicas chahiye.",
+        "Zyada se zyada 5 machines aur `batch_ms` ki 500 values hain. Sab aazmao, aur primary ko har machine ke liye ek hi baar jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har machine, budget me aane wali replicas ki har ginti aur har `batch_ms` aazmao, aur har design ko chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Machine aur `batch_ms` tay hon to `limit_ms` aur 80% batate hain ki replica kitna kaam kar sakti hai. Writes aur batches ke baad jo bachta hai wo lookups ke liye hai, isliye ek division se replicas ki ginti nikalti hai. Saare `batch_ms` aazma kar sabse sasta design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle writes kam hain: har 30 ms par batch ho to chhoti replica ke paas lookups ke liye lagbhag 1206 units bachti hain, isliye 5 kaafi hain, daam 540. Doosre case me writes har machine par 900 units lete hain. Chhoti replica ke paas lookups ke liye zyada se zyada 500 units bachti hain, limit ke andar `batch_ms` kuch bhi ho, isliye 12 chahiye hotin. Badi ke paas har 10 ms par batch ke saath bhi 2100 bachti hain: 3 replicas, 760."
+            },
+            {
+              "explanation": "30 ms me badi replica lagbhag aadhi hi busy ho sakti hai, aur batch har 9 ya 10 ms par aana chahiye. Tab 10 replicas chahiye, daam 2090. 20 ms me kuch nahi tikta: `batch_ms` itna chhota rakhna padta hai ki replica ka kaam batches lene me hi chala jaata hai, aur zyada paisa lagane se bhi ye theek nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Replicas ko naye writes batches me milte hain. Batches jaldi jaldi bhejne ka nuksaan kya hai?",
+        "back": "Har replica par kaam badhta hai. Data zyada naya hota hai, par reads ke liye kam jagah bachti hai, isliye zyada copies chahiye."
+      }
+    }
+  }
+}
