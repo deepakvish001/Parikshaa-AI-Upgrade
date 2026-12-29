@@ -1,6 +1,6 @@
-A radio station has the notation of a long song: `n` notes, each a number from `1` to `50`. Some places are smudged and are written as `0`. A listener sends a short tune of `m` notes in the same form, and may also have smudged places.
+A song has `n` notes, each a number from `1` to `50`; smudged places are written as `0`. A tune of `m` notes uses the same form and may also have smudged places.
 
-A singer can sing a tune higher or lower: the **same** whole number `d` (positive, negative or zero) is added to every note.
+A tune can be sung higher or lower: the **same** whole number `d` (positive, negative or zero) is added to every note.
 
 The tune **fits** at start `s` if there is one number `d` with `song[s+j] = tune[j] + d` for every place `j` where both notes are readable (not `0`). A smudged note agrees with anything.
 

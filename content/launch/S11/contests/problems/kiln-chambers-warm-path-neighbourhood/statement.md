@@ -1,9 +1,7 @@
-A brick kiln has `n` chambers, numbered `1` to `n`. They are joined by `n - 1` flues so that the chambers form a tree: chamber `i ≥ 2` is joined to chamber `p_i`, where `p_i < i`. All chambers start with heat `0`.
+`n` chambers, numbered `1` to `n`, form a tree of `n - 1` flues: chamber `i ≥ 2` is joined to chamber `p_i`, where `p_i < i`. All start with heat `0`. `q` operations come in order:
 
-You get `q` operations in order:
-
-- `1 u v x`: hot air runs from chamber `u` to chamber `v`. Every chamber on the path, with both ends, gains `x` heat.
-- `2 w`: a brick in chamber `w` **feels** the heat of `w` plus the heat of every chamber joined directly to `w`. Report that total.
+- `1 u v x`: every chamber on the path from `u` to `v`, both ends included, gains `x` heat.
+- `2 w`: report what chamber `w` **feels**: the heat of `w` plus the heat of every chamber joined directly to `w`.
 
 **Answer every operation of type 2.**
 

@@ -1,10 +1,10 @@
-A village keeps a board of harvesting contracts. A contract has a fixed charge `f` and an hourly rate `r`, so `h` hours of work on it cost `f + r * h`. The board is empty at first. Then `q` events happen, one after another:
+A board holds harvesting contracts. A contract has a fixed charge `f` and an hourly rate `r`, so `h` hours cost `f + r * h`. The board is empty at first. `q` events follow:
 
-- `1 f r`: a new contract is pinned on the board.
-- `2 d e`: diesel gets costlier. **Every contract on the board right now** raises its hourly rate by `d` and its fixed charge by `e`. Contracts pinned later are not affected.
-- `3 h`: a farmer asks for the smallest cost of `h` hours among all contracts on the board. The answer is `-1` if the board is empty.
+- `1 f r`: a new contract is added.
+- `2 d e`: **every contract on the board right now** raises its hourly rate by `d` and its fixed charge by `e`. Later contracts are not affected.
+- `3 h`: what is the smallest cost of `h` hours among all contracts on the board? Answer `-1` if it is empty.
 
-A contract is never removed, and asking does not use it up. Price rises add up: an old contract may be raised many times.
+A contract is never removed, and asking does not use it up. Price rises add up.
 
 **Answer every event of type 3.**
 

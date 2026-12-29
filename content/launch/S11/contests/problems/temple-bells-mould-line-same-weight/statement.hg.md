@@ -1,6 +1,6 @@
-Ek ghanti foundry apne saancho (moulds) ka family tree rakhti hai. Mould `1` sabse purana hai. Baaki har mould `i` kisi ek purane mould `p[i]` se copy hua tha, isliye moulds ek tree banate hain. Mould `i` wali ghanti ka wazan `w[i]` units hai.
+Moulds ek tree banate hain: mould `1` sabse purana hai, aur baaki har mould `i` kisi purane mould `p[i]` se copy hua tha. Mould `i` wali ghanti ka wazan `w[i]` units hai.
 
-Ek mandir ghantiyon ki ek **line** order karta hai: tree me mould `u` se mould `v` tak ke path ki saari ghantiyan, dono sire milakar. Tangne se pehle line ki har ghanti ka wazan ek jaisa `T` hona chahiye, jahan `T` tumhara chuna hua poora number hai. Ghanti me ek unit metal jodne ka kharch `a` coins hai. Ek unit ghisne (file karne) ka kharch `b` coins hai.
+Order ghantiyon ki ek **line** hai: tree me mould `u` se mould `v` tak ke path ki saari ghantiyan, dono sire milakar. Line ki har ghanti ka wazan ek jaisa `T` hona chahiye, jo tum chunte ho (poora number). Ghanti me ek unit jodne ka kharch `a` coins hai; ek unit ghisne ka `b` coins.
 
 **Har order ke liye sabse kam total kharch nikalo.** Order sirf daam ka sawaal hai: koi ghanti sach me nahi badalti, isliye har order `w` ke wazan se shuru hota hai.
 

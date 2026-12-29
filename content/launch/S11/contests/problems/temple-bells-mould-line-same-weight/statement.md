@@ -1,6 +1,6 @@
-A bell foundry keeps a family tree of its moulds. Mould `1` is the oldest. Every other mould `i` was copied from one older mould `p[i]`, so the moulds form a tree. The bell that hangs for mould `i` weighs `w[i]` units.
+Moulds form a tree: mould `1` is the oldest, and every other mould `i` was copied from an older mould `p[i]`. The bell of mould `i` weighs `w[i]` units.
 
-A temple orders a **line** of bells: all the bells on the tree path from mould `u` to mould `v`, both ends included. Before they are hung, every bell of the line must have the same weight `T`, where `T` is a whole number you choose. Adding one unit of metal to a bell costs `a` coins. Filing one unit off a bell costs `b` coins.
+An order is a **line** of bells: all the bells on the tree path from mould `u` to mould `v`, both ends included. Every bell of the line must get the same weight `T`, a whole number you choose. Adding one unit to a bell costs `a` coins; filing one unit off costs `b` coins.
 
 **For every order, find the smallest total cost.** Orders are only price questions: no bell really changes, so every order starts from the weights `w`.
 

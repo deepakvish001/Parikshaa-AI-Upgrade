@@ -1,6 +1,6 @@
-A detective has `n` sealed tips, numbered `1` to `n`. Each tip names one suspect, and the detective cannot open them. A machine can only compare two tips: `same(i, j)` returns true if tips `i` and `j` name the same suspect.
+There are `n` sealed tips, numbered `1` to `n`. Each names one suspect and cannot be opened. `same(i, j)` returns true if tips `i` and `j` name the same suspect.
 
-A suspect is the **main suspect** if **more than half** of all tips name that suspect.
+A suspect is the **main suspect** if **more than half** of all tips name them.
 
 **Return the number of any one tip that names the main suspect, or -1 if there is no main suspect.** You may call `same` at most `floor(3 * n / 2)` times; one more call ends the program with `Too many questions`.
 
