@@ -35,10 +35,13 @@ const call = (token: string | null, method: "GET" | "POST" | "PUT" | "DELETE", u
 
 const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const resumeBytes = Buffer.from(
-  zipSync({
-    "[Content_Types].xml": strToU8(`<Types><Override PartName="/word/document.xml" ContentType="${WORD}.main+xml"/></Types>`),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, Go and SQL</w:t></w:r></w:p></w:body></w:document>`),
-  }),
+  zipSync(
+    {
+      "[Content_Types].xml": strToU8(`<Types><Override PartName="/word/document.xml" ContentType="${WORD}.main+xml"/></Types>`),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, Go and SQL</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  ),
 );
 
 /** A candidate signed in, with a profile and a resume, who applies to the job. Their session token and application id. */
@@ -107,6 +110,22 @@ describe("the pipeline", () => {
 
     const full = (await call(staff["recruiter"]!, "GET", `/hire/applications/${asha.id}`)).json();
     expect(full.contact).toMatchObject({ email: "asha@example.com", phone: "+919876543210", resume: { type: "docx", text: "Asha Rao, Go and SQL" }, resumeDownload: false });
+  });
+
+  it("says what waits for the company on the hiring home, in counts alone", async () => {
+    await applicant("asha@example.com", "Asha Rao");
+    const home = await call(staff["viewer"]!, "GET", "/hire/home");
+    expect(home.statusCode, home.payload).toBe(200);
+    expect(home.json()).toMatchObject({ jobs: [{ id: jobId, title: "Backend engineer", waiting: 1, asks: [{ ask: "read", n: 1 }] }] });
+    expect(home.payload).not.toContain("Asha");
+    // And who they are, by the kind of round, over every job.
+    const inRound = (kind: string, who = "viewer") => call(staff[who]!, "GET", `/hire/applications?kind=${kind}`);
+    expect((await inRound("screen&kind=offer")).json()).toMatchObject({ total: 1, jobs: [{ id: jobId, rounds: [{ kind: "screen" }, { kind: "offer" }] }], rows: [{ jobId, name: "Asha Rao", current: { status: "pending" } }] });
+    expect((await inRound("offer")).json()).toEqual({ total: 0, jobs: [], rows: [] });
+    expect((await inRound("screen", "beta")).json().total).toBe(0);
+    expect((await inRound("nothing")).statusCode).toBe(400);
+    expect((await call(staff["beta"]!, "GET", "/hire/home")).json()).toEqual({ jobs: [] });
+    expect((await call(null, "GET", "/hire/home")).statusCode).toBe(401);
   });
 
   it("is not found by another organisation's staff", async () => {

@@ -209,6 +209,24 @@ export class LibraryStore {
     });
   }
 
+  /** What every question says, retired ones too: for telling whether a new one says the same. */
+  async stems(scope: Scope): Promise<readonly string[]> {
+    return withScope(this.#sql, scope, async (tx) => (await tx.query<{ stem: string }>(`SELECT question ->> 'stem' AS stem FROM library_questions`)).map((r) => r.stem));
+  }
+
+  /** Everything this organisation could still take, least taken by others first. */
+  async untaken(scope: Scope): Promise<readonly LibraryEntry[]> {
+    return withScope(this.#sql, scope, async (tx) =>
+      (
+        await tx.query<Row>(
+          `SELECT ${COLUMNS} FROM library_questions q LEFT JOIN library_adoptions a ON a.org_id = $1 AND a.library_id = q.id
+            WHERE a.library_id IS NULL AND q.retired_at IS NULL ORDER BY q.exposure, q.id`,
+          [scope.orgId],
+        )
+      ).map(toEntry),
+    );
+  }
+
   /** How many questions each section and topic has, for the filters. Retired ones are not counted. */
   async facets(scope: Scope): Promise<LibraryFacets> {
     return withScope(this.#sql, scope, async (tx) => {
@@ -257,7 +275,7 @@ export class LibraryStore {
         if (row.retired_at !== null) continue;
         const bankId = this.#newId();
         await tx.query(
-          `INSERT INTO bank_questions (org_id, id, question, topic, difficulty, tags) VALUES ($1, $2, $3, $4, $5, $6)`,
+          `INSERT INTO bank_questions (org_id, id, question, topic, difficulty, tags, source) VALUES ($1, $2, $3, $4, $5, $6, 'library')`,
           [scope.orgId, bankId, JSON.stringify({ ...row.question, id: bankId }), row.topic, row.difficulty, [...row.tags, `library:${id}`]],
         );
         await tx.query(`INSERT INTO library_adoptions (org_id, library_id, version, bank_question_id) VALUES ($1, $2, $3, $4)`, [

@@ -1,4 +1,4 @@
-import { orgId as toOrgId, type AttemptId, type Exam, type OrgId } from "@parikshaa/core";
+import { aiRuleNamed, orgId as toOrgId, type AttemptId, type Exam, type OrgId } from "@parikshaa/core";
 import {
   staffScope,
   type BillingStore,
@@ -11,14 +11,19 @@ import {
   type Job,
   type OpenTest,
   type OutboxDraft,
+  type PrivacySettings,
   type Round,
   type TestCandidate,
   type TestSent,
 } from "@parikshaa/store";
 import { OutOfCredits } from "./billing.js";
-import { HireRefused } from "./hire.js";
+import { ContestError } from "./contest-errors.js";
+import type { SessionLock } from "./contest-lock.js";
+import { aiRuleOf, HireRefused, levelOf } from "./hire.js";
+import { NOTICES_WITH_PHOTOS } from "./hire-apply.js";
+import { inSafeBrowser, levelPolicy, NOT_WITH_SAFE_BROWSER, testNoticeOf } from "./hire-proctoring.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
-import type { Briefing, InvitationService } from "./invitation-service.js";
+import type { Briefing, InvitationService, RedeemOptions, RoundAsks } from "./invitation-service.js";
 import type { ResultsService } from "./results.js";
 import { AttemptError, Forbidden } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
@@ -39,6 +44,10 @@ import type { EventListener } from "./webhooks.js";
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const DEFAULT_DAYS = 3;
+/** A test handed in is marked by itself after this long: until then it can be given back, if it was handed in by mistake. */
+const MARK_AFTER = 15 * 60_000;
+/** Marked in one round for one company; the rest in the next. */
+const MARK_AT_ONCE = 50;
 /** How long before the test closes its applicant hears of it again, if they have not begun (P6). */
 const CLOSING = [24 * HOUR, 3 * HOUR] as const;
 
@@ -53,6 +62,14 @@ export interface HireTestsOptions {
   readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
   /** For the applicant's attempt once their application is erased (S3). */
   readonly eraseAttempt: (orgId: OrgId, attemptId: AttemptId) => Promise<"erased" | "open">;
+  /** What a watched test's notice is written from (hire-proctoring.ts testPrivacy); null: there is nothing to write one from. */
+  readonly noticeFrom: (orgId: OrgId) => Promise<PrivacySettings | null>;
+  /** One device at a time for a stricter test: the contest's lock, once it is built. */
+  readonly lock: () => Pick<SessionLock, "claim"> | null;
+  /** Whether an exam opens only in Safe Exam Browser (safe-browser.ts). */
+  readonly safeBrowser: (orgId: OrgId, examId: string) => Promise<boolean>;
+  /** Marks a test whose answers need no reader (ExamService.gradeByKey). */
+  readonly gradeByKey: (orgId: OrgId, attemptId: AttemptId) => Promise<"graded" | "needs_person">;
   /** Told of each application whose test is over, or marked: its integrity is read again (H5a). */
   readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
@@ -81,6 +98,7 @@ function messages(applicationId: string, roundId: string, first: string, closesA
 export class HireTests {
   readonly #o: HireTestsOptions;
   readonly #now: () => number;
+  #ticking: Promise<{ readonly expired: number; readonly marked: number }> | null = null;
 
   constructor(o: HireTestsOptions) {
     this.#o = o;
@@ -155,11 +173,13 @@ export class HireTests {
       const round = this.#round(job, roundId);
       const people = waiting.filter((c) => c.round!.id === roundId);
       const window = this.#window(round);
+      const asks = await this.#asks(actor.orgId, round);
       const out = await this.#o.invitations.inviteApplicants(
         actor,
         HireTests.#exam(round),
         people.map((c) => ({ applicationId: c.id, ref: c.ref, name: c.name, email: c.email, phone: c.phone })),
         window,
+        asks,
       );
       const tests: TestSent[] = [];
       for (const c of people) {
@@ -184,6 +204,17 @@ export class HireTests {
     return { opensAt: new Date(this.#now()).toISOString(), closesAt: new Date(this.#now() + days * DAY).toISOString() };
   }
 
+  /** What the round asks of its test, as it is sent. A watched one needs a notice to be written from, or nobody could begin it. */
+  async #asks(orgId: OrgId, round: Round): Promise<RoundAsks> {
+    const level = levelOf(round);
+    if (level !== null && (await this.#o.noticeFrom(orgId)) === null) throw new HireRefused("unavailable", "Set your privacy notice first: a watched test tells each candidate who answers for their photos", ["privacy_notice_missing"]);
+    const asked = levelPolicy(level);
+    if (asked !== null && inSafeBrowser(asked) === null && (await this.#o.safeBrowser(orgId, HireTests.#exam(round)))) {
+      throw new HireRefused("conflict", `"${round.title}" cannot be sent as it is. ${NOT_WITH_SAFE_BROWSER}. Set how the round is watched to Secure, or let the test open in any browser.`, ["level_and_safe_browser"]);
+    }
+    return { level, aiRule: aiRuleOf(round.config) };
+  }
+
   #sent(applicationId: string, round: Round, exam: Exam, invitation: Invitation, event: TestSent["event"]): TestSent {
     return {
       applicationId,
@@ -194,6 +225,7 @@ export class HireTests {
       opensAt: invitation.opensAt,
       closesAt: invitation.closesAt,
       minutes: Math.round(exam.policy.durationMs / 60_000),
+      level: typeof invitation.source?.["level"] === "string" ? invitation.source["level"] : null,
       event,
       outbox: event === "test_done" ? [] : messages(applicationId, round.id, "mail_test", Date.parse(invitation.closesAt), this.#now()),
     };
@@ -234,10 +266,11 @@ export class HireTests {
     if (c.result?.status === "invited") throw new HireRefused("conflict", "They have not opened the test they have", ["already_sent"]);
     if (c.result?.status === "in_progress") throw new HireRefused("conflict", "They are taking the test now", ["in_progress"]);
     await this.#credits(actor.orgId, 1);
+    const asks = await this.#asks(actor.orgId, round);
     // One invitation a person a test: another sitting is the same person under a marked reference.
     for (let n = 2; n <= 20; n++) {
       const ref = `${c.ref}~${n}`;
-      const out = await this.#o.invitations.inviteApplicants(actor, examId, [{ applicationId: c.id, ref, name: c.name, email: c.email, phone: c.phone }], this.#window(round));
+      const out = await this.#o.invitations.inviteApplicants(actor, examId, [{ applicationId: c.id, ref, name: c.name, email: c.email, phone: c.phone }], this.#window(round), asks);
       const made = out.invited.get(ref);
       if (made === undefined) continue;
       await this.#o.store.sent(actor.orgId, [this.#sent(c.id, round, out.exam, made, "test_sent")], actor.id, now);
@@ -289,10 +322,27 @@ export class HireTests {
     return test;
   }
 
+  /**
+   * What the round asks of this test, and the notice that says all of it (L5 D3). Photos may go to an AI only where the
+   * notice they applied under said so and they did not ask for people instead (B37); this notice then says it again.
+   */
+  async #terms(orgId: OrgId, test: OpenTest): Promise<Pick<RedeemOptions, "rules" | "notice">> {
+    let asked = levelPolicy(test.level);
+    const aiRule = aiRuleNamed(test.aiRule);
+    if (asked === null) return aiRule === null ? {} : { rules: { level: null, aiRule, aiPhotos: false } };
+    // Neither is sent, nor turned on, beside the other: this is for the two at the same moment.
+    if (await this.#o.safeBrowser(orgId, await this.#o.invitations.examOf(orgId, test.invitationId))) asked = inSafeBrowser(asked);
+    if (asked === null) throw new HireRefused("conflict", "This test cannot open as the company has set it up. Write to them: they can put it right in a minute, and give you more time.", ["level_and_safe_browser"]);
+    const settings = await this.#o.noticeFrom(orgId);
+    if (settings === null) throw new HireRefused("unavailable", "This company has no privacy notice yet: your test waits for it", ["privacy_notice_missing"]);
+    const aiPhotos = asked.policy.identity && !test.aiOptOut && test.noticeVersion !== null && NOTICES_WITH_PHOTOS.has(test.noticeVersion);
+    return { rules: { ...asked, aiRule, aiPhotos }, notice: testNoticeOf(settings, asked.policy, aiPhotos) };
+  }
+
   /** What they should know before they begin. Starts nothing. */
   async briefing(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<Briefing> {
     const test = await this.#open(account, orgId, applicationId);
-    return this.#o.invitations.briefing(this.#o.invitations.hireCode(orgId, test.invitationId));
+    return this.#o.invitations.briefing(this.#o.invitations.hireCode(orgId, test.invitationId), await this.#terms(orgId, test));
   }
 
   /** Open the test: begin it, or go on with it. Refusals (notice, camera, window) are the invitation's own. */
@@ -300,16 +350,36 @@ export class HireTests {
     account: CandidateAccount,
     orgId: OrgId,
     applicationId: string,
-    page: { readonly consent?: { readonly noticeVersion: number } | undefined; readonly camera?: boolean | undefined; readonly ip: string; readonly userAgent: string },
+    page: { readonly consent?: { readonly noticeVersion: number; readonly noticeHash?: string | undefined } | undefined; readonly camera?: boolean | undefined; readonly deviceId?: string | undefined; readonly takeover?: boolean | undefined; readonly ip: string; readonly userAgent: string },
+    viaSafeBrowser = false,
   ): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }> {
     const test = await this.#open(account, orgId, applicationId);
+    const terms = await this.#terms(orgId, test);
+    // Asked before anything starts: a test that runs on one device needs to know which.
+    if (terms.rules?.policy?.singleDevice === true && page.deviceId === undefined) throw new HireRefused("invalid", "Open this test from its own page", ["device_needed"]);
+    const { noticeHash, noticeVersion } = page.consent ?? {};
+    const consent = noticeVersion === undefined ? undefined : { noticeVersion, ...(noticeHash === undefined ? {} : { noticeHash }) };
     try {
-      return await this.#o.invitations.redeem(this.#o.invitations.hireCode(orgId, test.invitationId), page.consent, page.camera, page.ip, page.userAgent, { viaHire: true });
+      const { strict, ...opened } = await this.#o.invitations.redeem(this.#o.invitations.hireCode(orgId, test.invitationId), consent, page.camera, page.ip, page.userAgent, { viaHire: true, viaSafeBrowser, ...terms });
+      if (strict !== true) return opened;
+      const other = await this.#o.lock()?.claim(orgId, opened.attemptId, { deviceId: page.deviceId!, ip: page.ip, userAgent: page.userAgent }, page.takeover === true);
+      if (other != null) throw new ContestError(409, "device_in_use", "This test is open on another device", { ...other });
+      return opened;
     } catch (error) {
       // The company sees who was turned away, so that it buys more; the candidate is told it is not their doing.
       if (error instanceof OutOfCredits) await this.#o.store.blocked(orgId, applicationId, test.roundId, new Date(this.#now()));
       throw error;
     }
+  }
+
+  /** From Safe Exam Browser, its settings checked (safe-browser.ts). */
+  startSafely(account: CandidateAccount, orgId: OrgId, applicationId: string, page: Parameters<HireTests["start"]>[3]) {
+    return this.start(account, orgId, applicationId, page, true);
+  }
+
+  /** Which invitation their test is, for a way into it in Safe Exam Browser. */
+  async invitationOf(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string> {
+    return (await this.#open(account, orgId, applicationId)).invitationId;
   }
 
   // --- what came of it (P15, F21) ------------------------------------------------------------------
@@ -352,11 +422,32 @@ export class HireTests {
     for (const id of applications) await this.#o.settled?.(orgId, id);
   }
 
-  /** Mark tests nobody opened in time. Run every few minutes. */
-  async tick(): Promise<number> {
+  /** Tests nobody opened in time are over, and those handed in are marked where no one need read them. Run every few minutes. */
+  tick(): Promise<{ readonly expired: number; readonly marked: number }> {
+    // Marking code can take longer than the time between two rounds.
+    return (this.#ticking ??= this.#tick().finally(() => (this.#ticking = null)));
+  }
+
+  async #tick(): Promise<{ readonly expired: number; readonly marked: number }> {
     let expired = 0;
-    for (const id of await this.#o.identity.organisationIds()) expired += await this.#o.store.expire(toOrgId(id), new Date(this.#now()));
-    return expired;
+    let marked = 0;
+    let failed: unknown = null;
+    for (const id of await this.#o.identity.organisationIds()) {
+      const orgId = toOrgId(id);
+      expired += await this.#o.store.expire(orgId, new Date(this.#now()));
+      for (const t of await this.#o.store.unmarked(orgId, new Date(this.#now() - MARK_AFTER), MARK_AT_ONCE)) {
+        try {
+          if ((await this.#o.gradeByKey(orgId, t.attemptId as AttemptId)) === "graded") marked++;
+          else await this.#o.store.marksWait(orgId, t.applicationId, t.roundId);
+        } catch (error) {
+          // Marked by someone meanwhile, or nothing left to mark. Anything else, as a runner that is away, is tried again in the next round.
+          if (error instanceof AttemptError) await this.#o.store.marksWait(orgId, t.applicationId, t.roundId);
+          else failed ??= error;
+        }
+      }
+    }
+    if (failed !== null) throw failed;
+    return { expired, marked };
   }
 
   /** The invitations and attempts of applications erased since (S3). One still being written is tried again later. */

@@ -55,6 +55,8 @@ export interface EyeSession {
   readonly everySeconds: number;
   readonly endsAt: string;
   readonly title: string;
+  /** A job's test, not a contest. */
+  readonly test?: true;
   /** Room photos sent so far. */
   readonly roomDone: number;
   /** The phone is in place and watching. */

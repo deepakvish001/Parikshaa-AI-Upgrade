@@ -294,6 +294,18 @@ export class HireMessages {
         lines = [`Hello ${facts.name},`, "", `You are to join ${org.name} as ${job} on ${dayWords(joining)}. Is that still so? Say yes, or that you want to talk about it, at ${portal}.`];
         break;
       }
+      case "mail_job_taken_down":
+        if (facts.status !== "active") return { skip: "The application is not going any more" };
+        subject = `A job you applied to is closed: ${job}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          `Parikshaa has taken down the job ${job}, by ${org.name}, that you applied to. We cannot tell you more about why.`,
+          "If anyone asked you for money for it, do not pay. If you have paid, tell the cyber crime helpline, 1930, and write to us.",
+          "",
+          `You can withdraw your application, and see other jobs, at ${portal}.`,
+        ];
+        break;
       case "mail_message":
         if (facts.message === null) return { skip: "The message is gone" };
         if (facts.status === "withdrawn") return { skip: "The candidate withdrew" };

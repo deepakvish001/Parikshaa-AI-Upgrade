@@ -151,11 +151,11 @@ describe("a test from a job", () => {
     source: "model",
     skills: ["Apache Kafka"],
     sections: [
-      { id: "java", title: "Java and OOP", keywords: ["java"], kinds: ["mcq"], wanted: 12, pick: 12, pool: Array.from({ length: 20 }, (_, i) => ({ id: `q${i}`, stem: "", kind: "mcq", topic: "Java", difficulty: "medium", maxScore: 1 })) },
-      { id: "sql", title: "SQL and databases", keywords: ["sql"], kinds: ["mcq"], wanted: 6, pick: 0, pool: [] },
+      { id: "java", title: "Java and OOP", keywords: ["java"], kinds: ["mcq"], short: null, wanted: 12, pick: 12, pool: Array.from({ length: 20 }, (_, i) => ({ id: `q${i}`, stem: "", kind: "mcq", topic: "Java", difficulty: "medium", maxScore: 1 })) },
+      { id: "sql", title: "SQL and databases", keywords: ["sql"], kinds: ["mcq"], short: null, wanted: 6, pick: 0, pool: [] },
     ],
     durationMinutes: 25,
-    cutoffPercent: 60,
+    cutoffPercent: 60, restAfter: null,
     notes: ["SQL and databases: the bank has no objective questions filed under sql. Add some, or remove the section."],
   };
 
@@ -184,6 +184,7 @@ describe("a test from a job", () => {
         title: "Java Developer — online test",
         durationMinutes: 25,
         cutoffPercent: 60,
+        restAfter: null,
         sections: [{ title: "Java and OOP", questionIds: draft.sections[0]!.pool.map((q) => q.id), pick: 10 }],
       }),
     );

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Circle, CircleDot, ClipboardList, Compass, FilePlus2, FileUp, FlaskConical, History, Library, Play, Plus, Search, SquareCheckBig, Users } from "lucide-react";
 import type { Dashboard, ExamSummary } from "../api.ts";
 import type { ExamFilter } from "./ExamList.tsx";
@@ -72,6 +72,7 @@ export function Home({
   onTour,
   canBuy = false,
   onResults,
+  hiring,
 }: {
   dashboard: Dashboard | undefined;
   exams: readonly ExamSummary[];
@@ -92,6 +93,8 @@ export function Home({
   canBuy?: boolean;
   /** An exam's Results tab, where its waiting attempts are graded; absent for an account that cannot grade. */
   onResults?: (examId: string) => void;
+  /** A company's first steps in hiring (src/hire/HireStart.tsx); absent for an account that sees no hiring. */
+  hiring?: ReactNode;
 }) {
   const totals = exams.reduce(
     (sum, e) => {
@@ -133,7 +136,7 @@ export function Home({
       {onResults === undefined ? null : <ToGrade exams={exams} onResults={onResults} onExams={onExams} />}
 
       {dashboard === undefined || !canWrite ? null : dashboard.setup.kind === "company" ? (
-        <HirePath setup={dashboard.setup} starter={starter} onGo={onGo} />
+        (hiring ?? <HirePath setup={dashboard.setup} starter={starter} onGo={onGo} />)
       ) : (
         <Welcome setup={dashboard.setup} sample={sample} onGo={onGo} onTour={onTour} />
       )}

@@ -6,6 +6,7 @@ import { DSA_STARTER } from "./content/dsa-starter.js";
 import { DSA_BETTER, DSA_TEXT } from "./content/dsa-starter-text.js";
 import { PLACEMENT_QUIZ } from "./content/placement-quiz.js";
 import { SQL_STARTER } from "./content/sql-starter.js";
+import { packDrafts, READ_PACKS } from "./library-packs.js";
 import { dsaEditorial, dsaQuestion, sqlQuestion } from "./starter-packs.js";
 
 /**
@@ -99,7 +100,7 @@ function sqlQuestions(): LibraryDraft[] {
   });
 }
 
-/** Every built-in library question: CS fundamentals, programming concepts, DSA and SQL. */
+/** Every built-in library question: CS fundamentals, programming concepts, DSA and SQL, and the packs the owner has read (library-packs.ts). */
 export function builtInLibrary(): readonly LibraryDraft[] {
-  return [...csQuestions(), ...conceptQuestions(), ...dsaQuestions(), ...sqlQuestions()];
+  return [...csQuestions(), ...conceptQuestions(), ...dsaQuestions(), ...sqlQuestions(), ...READ_PACKS.flatMap(packDrafts)];
 }

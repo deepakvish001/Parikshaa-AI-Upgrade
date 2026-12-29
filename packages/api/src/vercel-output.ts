@@ -126,6 +126,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/console(?:/.*)?$", headers: { "content-security-policy": pagePolicy("/console/") }, continue: true },
       { src: "^/practice/.*$", headers: { "content-security-policy": pagePolicy("/practice/") }, continue: true },
       { src: "^/(?!console(?:/|$)|practice/|api(?:/|$)).*$", headers: { "content-security-policy": pagePolicy("/") }, continue: true },
+      // The pages a live interview's call is on may reach its provider (page-headers.ts).
+      { src: "^/(?:my|interview-phone)(?:/.*)?$", headers: { "content-security-policy": pagePolicy("/my") }, continue: true },
       // Code Studio's preview, framed by a practice page: its own policy, in place of the two above.
       { src: `^${PREVIEW_PATH.replace(".", "\\.")}$`, headers: previewHeaders(), continue: true },
       // Where a Labs notebook's Python runs: a policy of its own in the same way, and the files it is sent.

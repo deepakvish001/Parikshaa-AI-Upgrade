@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import type { OrgId } from "@parikshaa/core";
+import { aiRuleNamed, testLevelOf, type AiRule, type OrgId, type TestLevel } from "@parikshaa/core";
 import { PublicCodeTaken, type HireStore, type IdentityStore, type Job, type JobFields, type JobSummary, type RoundFields, type RoundKind, type ScreeningQuestion } from "@parikshaa/store";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -28,7 +28,9 @@ export class HireRefused extends Error {
 }
 
 /** What a company sends for a job: the fields, and the rounds in order (a round sent with its id keeps it). */
-export interface JobInput extends JobFields {
+export interface JobInput extends Omit<JobFields, "listed"> {
+  /** Left out: a new job is on the public list, and one changed stays as it was (B48). */
+  readonly listed?: boolean | undefined;
   readonly rounds?: readonly (RoundFields & { readonly id?: string | undefined })[] | undefined;
 }
 
@@ -42,9 +44,9 @@ export const DEFAULT_ROUNDS: readonly RoundFields[] = [
 ];
 
 /** Whether a candidate may use AI in a round (M3), as the company says it before they apply. */
-export const AI_RULES = ["off", "limited", "allowed"] as const;
-export type AiRule = (typeof AI_RULES)[number];
-export const aiRuleOf = (config: Readonly<Record<string, unknown>>): AiRule | null => AI_RULES.find((r) => r === config["aiRule"]) ?? null;
+export const aiRuleOf = (config: Readonly<Record<string, unknown>>): AiRule | null => aiRuleNamed(config["aiRule"]);
+/** How strictly a test round is watched (M4); null: as its exam says. */
+export const levelOf = (round: { readonly kind: RoundKind; readonly config: Readonly<Record<string, unknown>> }): TestLevel | null => (round.kind === "assessment" ? testLevelOf(round.config["proctoring"]) : null);
 
 /** Until verified (S18): open jobs, applications per job. */
 export const UNVERIFIED_LIMITS = { openJobs: 2, applicants: 100 } as const;
@@ -65,7 +67,7 @@ const ASKS_FOR_MONEY =
 
 /** A job's address within the company's: six characters that read aloud without confusion. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const newPublicCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
+export const newPublicCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 
 export interface HireOptions {
   readonly store: HireStore;
@@ -95,8 +97,14 @@ export class HireService {
   }
 
   /** Whether this actor sees this job: a hiring manager only the jobs they manage. */
+  /** Whose jobs alone this actor sees: their own, for a hiring manager; null for everyone else (F6). */
+  #manager(actor: Actor): string | null {
+    return actor.kind === "user" && actor.role === "hiring_manager" ? actor.id : null;
+  }
+
   #sees(actor: Actor, job: Pick<Job, "managers">): boolean {
-    return !(actor.kind === "user" && actor.role === "hiring_manager") || job.managers.includes(actor.id);
+    const manager = this.#manager(actor);
+    return manager === null || job.managers.includes(manager);
   }
 
   async #verified(orgId: OrgId): Promise<boolean> {
@@ -113,14 +121,14 @@ export class HireService {
 
   async jobs(actor: Actor): Promise<readonly JobSummary[]> {
     this.#require(actor, "hire:review");
-    const all = await this.#store.jobs(actor.orgId, new Date(this.#now()));
-    if (!(actor.kind === "user" && actor.role === "hiring_manager")) return all;
-    const mine = new Set<string>();
-    for (const row of all) {
-      const job = await this.#store.job(actor.orgId, row.id);
-      if (job !== null && this.#sees(actor, job)) mine.add(row.id);
-    }
-    return all.filter((row) => mine.has(row.id));
+    const manager = this.#manager(actor);
+    return this.#store.jobs(actor.orgId, new Date(this.#now()), manager === null ? {} : { manager });
+  }
+
+  /** The same jobs by id and title alone, for pages that count for themselves. */
+  async titles(actor: Actor): Promise<readonly { readonly id: string; readonly title: string }[]> {
+    this.#require(actor, "hire:review");
+    return this.#store.titles(actor.orgId, this.#manager(actor));
   }
 
   async job(actor: Actor, id: string): Promise<Job> {
@@ -131,7 +139,7 @@ export class HireService {
   // --- writing ------------------------------------------------------------------
 
   /** Check a job's fields and rounds; the problems, in words, if any. */
-  async #check(orgId: OrgId, input: JobInput, rounds: readonly RoundFields[], verified: boolean): Promise<JobFields> {
+  async #check(orgId: OrgId, input: JobInput, rounds: readonly RoundFields[], verified: boolean, listed = true): Promise<JobFields> {
     const problems: string[] = [];
     if (input.expMax !== null && input.expMax < input.expMin) problems.push("The most experience is less than the least.");
     if (input.ctcMinLpa !== null && input.ctcMaxLpa !== null && input.ctcMaxLpa < input.ctcMinLpa) problems.push("The highest CTC is less than the lowest.");
@@ -147,9 +155,10 @@ export class HireService {
     }
     if (problems.length > 0) throw new HireRefused("invalid", "The job cannot be saved as it is", problems);
     // Until Parikshaa verifies the company: no AI screening, and at most a hundred applications (S18, P1).
-    if (verified) return input;
+    const fields = { ...input, listed: input.listed ?? listed };
+    if (verified) return fields;
     return {
-      ...input,
+      ...fields,
       autoScreen: false,
       maxApplicants: Math.min(input.maxApplicants ?? UNVERIFIED_LIMITS.applicants, UNVERIFIED_LIMITS.applicants),
     };
@@ -181,7 +190,7 @@ export class HireService {
     if ([...kept].some((r) => !known.has(r))) throw new HireRefused("invalid", "A round is not one of this job's");
     const dropped = [...inUse].filter((r) => !kept.has(r));
     if (dropped.length > 0) throw new HireRefused("conflict", "A round that applicants have reached cannot be removed");
-    const fields = await this.#check(actor.orgId, input, rounds, await this.#verified(actor.orgId));
+    const fields = await this.#check(actor.orgId, input, rounds, await this.#verified(actor.orgId), job.listed);
     const saved = await this.#store.updateJob(actor.orgId, id, fields, rounds, new Date(this.#now()));
     if (saved === null) throw new HireRefused("not_found", "There is no such job");
     // Changed wording on a published job is read again for asking money (S18).
@@ -210,6 +219,7 @@ export class HireService {
     this.#require(actor, "hire:manage");
     const job = await this.#find(actor, id);
     if (job.status === "open") return job;
+    if (job.takenDown !== null) throw new HireRefused("conflict", "Parikshaa took this job down: it cannot open again", ["taken_down"]);
     if (job.status === "held") throw new HireRefused("conflict", "This job is waiting for Parikshaa to read it");
     const today = new Date(this.#now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
     if (job.applyBy !== null && job.applyBy < today) throw new HireRefused("invalid", "The last day to apply has passed. Change it first");
@@ -323,9 +333,12 @@ export function roundProblems(rounds: readonly { readonly kind: RoundKind; reado
       const v = c[key];
       if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max)) problems.push(`Round ${n + 1}: ${key} must be between ${min} and ${max}.`);
     };
+    // How much it counts in the overall marks (hire-overall.ts); none for a round without marks.
+    number("weight", 0, 100);
     if (r.kind === "assessment") {
       number("daysToComplete", 1, 14);
       number("passPercent", 0, 100);
+      if (c["proctoring"] !== undefined && testLevelOf(c["proctoring"]) === null) problems.push(`Round ${n + 1}: proctoring is secure, strict or maximum.`);
     }
     if (r.kind === "ai_interview") {
       number("questions", 2, 8);

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles, Wand2 } from "lucide-react";
 import { Drawer, useToast } from "@parikshaa/brand/ui";
 import { ConsoleError, type ConsoleClient, type JobDraft, type Seniority } from "../api.ts";
+import { FillShort } from "./JobTestFill.tsx";
 import { Banner, SkeletonRows } from "./kit.tsx";
 
 /**
@@ -28,6 +29,8 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
   const [find, setFind] = useState("");
   const [description, setDescription] = useState("");
   const [seniority, setSeniority] = useState<Seniority | "">("");
+  const [rest, setRest] = useState(false);
+  const [restAfter, setRestAfter] = useState("60");
   const [draft, setDraft] = useState<JobDraft | null>(null);
 
   const ask = useMutation({
@@ -36,6 +39,7 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
         ...(mode === "description" ? { description } : {}),
         ...(roleId === "" ? {} : { roleId }),
         ...(seniority === "" ? {} : { seniority }),
+        ...(rest ? { restAfter: Math.min(100_000, Math.max(1, Math.round(Number(restAfter) || 60))) } : {}),
       }),
     onSuccess: setDraft,
   });
@@ -117,6 +121,13 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
               ))}
             </select>
           </div>
+          <div className="field">
+            <label className="inline">
+              <input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} /> Rest a question after{" "}
+              <input type="number" className="minutes-input" aria-label="How many people" min={1} max={100_000} disabled={!rest} value={restAfter} onChange={(e) => setRestAfter(e.target.value)} /> people have seen it
+            </label>
+            <p className="notice">Another of the same section takes its place, while there is one.</p>
+          </div>
           {ask.error === null ? null : (
             <p className="error" role="alert">
               {failure(ask.error)}
@@ -133,13 +144,13 @@ export function JobTestDrawer({ client, onClose, onCreated }: { client: ConsoleC
           </div>
         </form>
       ) : (
-        <DraftReview client={client} draft={draft} onBack={() => setDraft(null)} onCreated={onCreated} />
+        <DraftReview client={client} draft={draft} onDraft={setDraft} onBack={() => setDraft(null)} onCreated={onCreated} />
       )}
     </Drawer>
   );
 }
 
-function DraftReview({ client, draft, onBack, onCreated }: { client: ConsoleClient; draft: JobDraft; onBack: () => void; onCreated: (examId: string) => void }) {
+function DraftReview({ client, draft, onDraft, onBack, onCreated }: { client: ConsoleClient; draft: JobDraft; onDraft: (next: JobDraft) => void; onBack: () => void; onCreated: (examId: string) => void }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [title, setTitle] = useState(draft.title);
@@ -156,6 +167,7 @@ function DraftReview({ client, draft, onBack, onCreated }: { client: ConsoleClie
         title,
         durationMinutes: Number(minutes),
         cutoffPercent: cutoff.trim() === "" ? null : Number(cutoff),
+        restAfter: draft.restAfter,
         sections: filled.map((s) => ({ title: s.title, questionIds: s.pool.map((q) => q.id), pick: Math.max(1, s.pick) })),
       }),
     onSuccess: ({ examId, questions: count }) => {
@@ -239,6 +251,16 @@ function DraftReview({ client, draft, onBack, onCreated }: { client: ConsoleClie
               <li key={n}>{n}</li>
             ))}
           </ul>
+          <FillShort
+            client={client}
+            draft={draft}
+            onFilled={(next) => {
+              setPicks(next.sections.map((s) => String(s.pick)));
+              // The time follows the questions, unless someone has set it.
+              if (minutes === String(draft.durationMinutes)) setMinutes(String(next.durationMinutes));
+              onDraft(next);
+            }}
+          />
         </Banner>
       )}
       {create.error === null ? null : (

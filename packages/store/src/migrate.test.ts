@@ -151,6 +151,9 @@ describe("migrate", () => {
         "content_uploads",
         "content_upload_items",
         "content_items",
+        "bank_question_uses",
+        "question_draft_asks",
+        "question_drafts",
       ]),
     );
     // No function in public lets its caller choose where names resolve (0057).

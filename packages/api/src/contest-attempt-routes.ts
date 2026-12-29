@@ -68,7 +68,7 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
       if (claims === null) return;
       const taken = beats.take(claims.attemptId);
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
-      const service = live();
+      const service = claims.strict === true ? deps.contests.strictTests : live();
       if (service === undefined) return notBuilt(reply);
       return reply.send(await service.beat(claims, request.body, request.ip, headerValue(request.headers["user-agent"])));
     },
@@ -113,7 +113,7 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
     async (request, reply) => {
       const claims = await candidate(request, reply);
       if (claims === null) return;
-      const service = live();
+      const service = claims.strict === true ? deps.contests.strictTests : live();
       if (service === undefined) return notBuilt(reply);
       await service.screenSnapshot(claims, request.body.image, request.body.trigger, request.body.eventId);
       return reply.code(204).send(null);

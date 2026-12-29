@@ -204,7 +204,7 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
         params: S.attemptParams,
         response: {
           200: z.object({
-            policy: S.proctoringPolicy.nullable(),
+            policy: S.watchedPolicy.nullable(),
             identity: z.object({
               selfie: media.nullable(),
               id: media.nullable(),

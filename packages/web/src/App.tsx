@@ -1,8 +1,7 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type TouchEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type TouchEvent } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CandidateQuestion } from "@parikshaa/core/browser";
-import { DemoClient } from "./demo.ts";
 import { ApiError, ParikshaaClient, type Announcement, type CandidatePart, type CandidateState } from "./api.ts";
 import { inline } from "@parikshaa/brand/markdown";
 import { AnswerInput } from "./components/AnswerInput.tsx";
@@ -19,8 +18,22 @@ const AiInterviewPage = lazy(() => import("./components/AiInterview.tsx").then((
 const InterviewPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.InterviewPage })));
 const OfferPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.OfferPage })));
 const StatusPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.StatusPage })));
+/** The practice test: the exam screen on a sample paper, answered in the browser alone. Few open it, so it is not in the first file. */
+const Practice = lazy(() =>
+  import("./demo.ts").then(({ DemoClient }) => ({
+    default: function Practice() {
+      const [client] = useState(() => new DemoClient().asClient());
+      return <Screens client={client} />;
+    },
+  })),
+);
+/** Only a job's stricter test, or a question that says what the AI rule is, loads these. */
+const StrictTest = lazy(() => import("./strict/StrictTest.tsx"));
+const AiRuleNote = lazy(() => import("./strict/AiRuleNote.tsx"));
 const ApplyPage = lazy(() => import("./components/PublicPages.tsx").then((m) => ({ default: m.ApplyPage })));
-import { InviteGate } from "./components/InviteGate.tsx";
+import type { TestWatch } from "./strict/StrictTest.tsx";
+import { isStrict } from "./strict/token.ts";
+import { InviteGate, SafeBrowserGuide } from "./components/InviteGate.tsx";
 import { TokenGate } from "./components/TokenGate.tsx";
 import { IdentityCapture } from "./components/IdentityCapture.tsx";
 import { refusalCodeOf, refusalOf } from "./proctor/transport.ts";
@@ -139,13 +152,33 @@ function rememberToken(token: string | null): void {
 const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(".").length === 3;
 
 
-export function App(props: { client?: ParikshaaClient } = {}) {
+/**
+ * `opened`, `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the
+ * attempt's token, held in memory alone; what to do when it runs out; where to go once the test is over. `sent`: that
+ * page's own words once it is handed in, in place of the record and the result here.
+ */
+export interface AppProps {
+  readonly client?: ParikshaaClient;
+  readonly opened?: string;
+  readonly onExpired?: () => void;
+  readonly onward?: ReactNode;
+  readonly sent?: (sent: Sent) => ReactNode;
+}
+
+/** A test handed in: when, how much of it was answered, and the fingerprint of its record. */
+export interface Sent {
+  readonly at: number | null;
+  readonly answered: number;
+  readonly total: number;
+  readonly receipt: string | null;
+}
+
+export function App(props: AppProps = {}) {
   useLook();
   usePageTheme(true);
-  const query = props.client === undefined ? new URLSearchParams(window.location.search) : null;
+  const query = props.client === undefined && props.opened === undefined ? new URLSearchParams(window.location.search) : null;
   const scorecard = query?.get("scorecard") ?? null;
-  // The practice test: the exam screen on a sample paper, answered in the browser alone.
-  const [demo] = useState(() => (query?.has("demo") === true ? new DemoClient().asClient() : null));
+  const [demo] = useState(() => query?.has("demo") === true);
   const shortlist = query?.get("shortlist") ?? null;
   const report = query?.get("report") ?? null;
   const apply = query?.get("apply") ?? null;
@@ -187,18 +220,22 @@ export function App(props: { client?: ParikshaaClient } = {}) {
         <Suspense fallback={null}>
           <StatusPage code={status} />
         </Suspense>
+      ) : demo ? (
+        <Suspense fallback={null}>
+          <Practice />
+        </Suspense>
       ) : (
-        <Screens {...props} {...(demo === null ? {} : { client: demo })} />
+        <Screens {...props} />
       )}
     </PreferencesProvider>
   );
 }
 
-function Screens({ client: injected }: { client?: ParikshaaClient }) {
+function Screens({ client: injected, opened: given, onExpired: reopen, onward, sent }: AppProps) {
   const [invite, setInvite] = useState<string | null>(() =>
-    injected === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
+    injected === undefined && given === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
   );
-  const [token, setToken] = useState<string | null>(() => (injected === undefined ? takeFromUrl("token", TOKEN_KEY) : null));
+  const [token, setToken] = useState<string | null>(() => given ?? (injected === undefined ? takeFromUrl("token", TOKEN_KEY) : null));
 
   const client = useMemo(
     () => injected ?? (token === null ? null : new ParikshaaClient(token)),
@@ -248,8 +285,16 @@ function Screens({ client: injected }: { client?: ParikshaaClient }) {
   }
   // A token that ran out, with the invitation still in hand: open it again.
   // Without one, the candidate is asked for a code once more.
-  const onExpired = invite !== null ? expired : injected === undefined ? refuse : undefined;
-  return <Attempt client={client} {...(onExpired === undefined ? {} : { onExpired })} />;
+  const onExpired = reopen ?? (invite !== null ? expired : injected === undefined ? refuse : undefined);
+  const rest = { onward, sent, ...(onExpired === undefined ? {} : { onExpired }) };
+  if (injected === undefined && token !== null && isStrict(token)) {
+    return (
+      <Suspense fallback={null}>
+        <StrictTest token={token}>{(own: ParikshaaClient, watch: TestWatch) => <Attempt client={own} watch={watch} {...rest} />}</StrictTest>
+      </Suspense>
+    );
+  }
+  return <Attempt client={client} {...rest} />;
 }
 
 /** Where a question's unsent text stands. */
@@ -270,7 +315,8 @@ function useOnline(): boolean {
   return online;
 }
 
-function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: () => void }) {
+/** `watch`: a job's stricter test, watched by what is around this page (strict/StrictTest.tsx) rather than by the page. */
+function Attempt({ client, onExpired, onward, sent, watch }: { client: ParikshaaClient; onExpired?: () => void; onward?: ReactNode; sent?: AppProps["sent"]; watch?: TestWatch }) {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Record<string, DraftStatus>>({});
@@ -344,7 +390,7 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   // Proctored (ROADMAP §14): photos and browser events once the identity step, if any, is done.
   const policy = state.data?.exam.proctoring ?? null;
   const identityDue = inProgress && policy?.identity === true && state.data?.identityCaptured === false;
-  const { cameraOn, screenShared, shareAgain } = useProctoring(client, policy, inProgress && !identityDue, lite);
+  const { cameraOn, screenShared, shareAgain } = useProctoring(client, watch === undefined ? policy : null, inProgress && !identityDue, lite);
   const [shareProblem, setShareProblem] = useState<ShareProblem | null>(null);
 
   const announcements = useQuery({ queryKey: ["announcements"], queryFn: () => client.announcements(), enabled: inProgress });
@@ -675,6 +721,8 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
       // Submitting commits what the server has: with an answer still only on this device, it would be lost.
       if (!(await flushPending(SEND_LIMIT_MS))) throw new NotSent();
       setMovedAt(Date.now());
+      // What the watching still has to say goes first: nothing is taken of a test that is in.
+      await watch?.flush();
       await client.submit();
     },
     // Refused (submitted already, closed): the state read next says which.
@@ -871,6 +919,15 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   // A paper on screen stays there when reading it again fails for the moment: only a refusal takes its place, or having
   // asked to move on from it since.
   if (state.data === undefined || outdated || (state.error !== null && refusalOf(state.error) !== null)) {
+    if (state.error instanceof ApiError && state.error.code === "safe_browser_required") {
+      return (
+        <main className="page">
+          <Suspense>
+            <SafeBrowserGuide clock="running" enter={() => client.safeBrowser()} />
+          </Suspense>
+        </main>
+      );
+    }
     const outside = state.error instanceof ApiError && state.error.code === "outside_network";
     const unreachable = state.error !== null && refusalOf(state.error) === null;
     const check = refusalCodeOf(state.error) === "security_check";
@@ -915,6 +972,9 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
   const offered = [...new Set(exam.questions.flatMap((q) => Object.keys(q.translations ?? {})))] as Language[];
 
   if (!open) {
+    if (sent !== undefined && (attemptState === "submitted" || attemptState === "graded")) {
+      return sent({ at: submittedAt(ledger.data), answered: exam.questions.filter((q) => (answered.get(q.id) ?? "") !== "").length, total: exam.questions.length, receipt: ledger.data?.head ?? null });
+    }
     return (
       <>
         <TopBar title={exam.title} offered={offered} />
@@ -953,6 +1013,7 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
               </p>
             </section>
           ) : null}
+          {onward}
           {ledger.data !== undefined ? (
             <Receipt
               ledger={ledger.data}
@@ -1200,6 +1261,11 @@ function Attempt({ client, onExpired }: { client: ParikshaaClient; onExpired?: (
           {isCode ? <span className="q-title">{inline(splitStem(q.stem).title || t("code.problem"))}</span> : q.stem}
         </h2>
         <Figures images={q.images ?? []} />
+        {original_.aiRule === undefined ? null : (
+          <Suspense fallback={null}>
+            <AiRuleNote rule={original_.aiRule} assistant={original_.kind === "code" && original_.aiAssist} watched={watch !== undefined} />
+          </Suspense>
+        )}
         {q.kind === "mcq" && q.multiple ? <p className="notice choose-all">{t("exam.chooseAll")}</p> : null}
         {language !== "en" && original_.translations?.[language] !== undefined ? (
           <button

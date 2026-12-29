@@ -1,6 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { strToU8, zipSync } from "fflate";
+import { extractText, getDocumentProxy } from "unpdf";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { OutboxStore, pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
@@ -65,10 +66,13 @@ async function candidate(email: string): Promise<string> {
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
   await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
-  const docx = zipSync({
-    "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, asha@example.com. Built a ledger in Go. ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
-  });
+  const docx = zipSync(
+    {
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, asha@example.com. Built a ledger in Go. ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  );
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;
 }
@@ -128,6 +132,34 @@ async function answer(token: string, id: string, accept: boolean, email = "asha@
   const { id: offerId } = (await theirs(token, id, "offer")).json();
   return theirs(token, id, "offer/answer", { offerId, accept, code: await stepUp(token, email), ...(accept ? {} : { reason: "ctc" }) });
 }
+
+describe("the letter's scripts", () => {
+  it("prints a name in Hindi, and refuses what it cannot print before anything is sent", async () => {
+    const j = await job([], {});
+    const token = await candidate("asha@example.com");
+    const id = await apply(token, j.publicCode);
+    const refused = await offer(id, { ...TERMS, note: "Welcome 🎉" });
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json()).toMatchObject({ problems: ["cannot_print_note"], message: expect.stringContaining("🎉 in the note") });
+    await asOwner(`UPDATE hire_applications SET name = '小明' WHERE id = '${id}'`);
+    expect((await offer(id)).json()).toMatchObject({ problems: ["cannot_print_candidate"] });
+    // Nothing was made, and nobody was told.
+    expect((await theirs(token, id, "offer")).statusCode).toBe(404);
+    await deliver();
+    expect(to("asha@example.com").filter((m) => m.subject.startsWith("You have an offer"))).toEqual([]);
+
+    await asOwner(`UPDATE hire_applications SET name = 'क्षितिज श्रीवास्तव' WHERE id = '${id}'`);
+    expect((await offer(id)).statusCode).toBe(201);
+    const letter = await theirs(token, id, "offer/letter");
+    expect(letter.statusCode).toBe(200);
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(letter.rawPayload)), { mergePages: true });
+    expect(text.replace(/\s+/g, "")).toContain("Dearक्षितिजश्रीवास्तव,");
+
+    // One sent before letters were checked is refused too, rather than printed with "?".
+    await asOwner(`UPDATE hire_applications SET name = '小明' WHERE id = '${id}'`);
+    expect((await theirs(token, id, "offer/letter")).json()).toMatchObject({ problems: ["cannot_print_candidate"] });
+  });
+});
 
 describe("an offer", () => {
   it("is made once, read and answered signed in with a code, told to the team, and leads to hired and joined", async () => {

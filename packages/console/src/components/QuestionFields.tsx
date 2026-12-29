@@ -24,6 +24,7 @@ export function changeKind(question: Question, kind: QuestionKind): Question {
     id: question.id,
     stem: question.stem,
     maxScore: question.maxScore,
+    ...(question.aiRule === undefined ? {} : { aiRule: question.aiRule }),
     rubric: question.rubric,
     translations,
     ...(question.images === undefined ? {} : { images: question.images }),
@@ -261,6 +262,8 @@ export function QuestionFields({
         </div>
       ) : null}
 
+      <AiRuleField question={question} onChange={onChange} />
+
       {question.kind === "code" ? <CodeFields question={question} onChange={onChange} check={checkReference} /> : null}
 
       {question.kind === "short" ? (
@@ -357,6 +360,33 @@ const LANGUAGE_NAMES: Record<ContentLocale, string> = {
  * in the original's order — the answer is recorded by position, so option 2
  * in Hindi must be option 2 in English. Grading always reads the original.
  */
+/** Whether the candidate may use AI on this question, which they are shown at it. */
+function AiRuleField({ question, onChange }: { question: Question; onChange: (next: Question) => void }) {
+  // The assistant on the page is AI: a question that offers it cannot say there is none.
+  const assistant = question.kind === "code" && question.aiAssist === true;
+  return (
+    <div className="field">
+      <label htmlFor={`ai-${question.id}`}>AI on this question</label>
+      <select
+        id={`ai-${question.id}`}
+        value={question.aiRule ?? ""}
+        onChange={(e) => {
+          const { aiRule: _, ...rest } = question;
+          onChange((e.target.value === "" ? rest : { ...rest, aiRule: e.target.value }) as Question);
+        }}
+        style={{ maxWidth: "20rem" }}
+      >
+        <option value="">As the round says</option>
+        <option value="off" disabled={assistant}>
+          Not allowed
+        </option>
+        <option value="limited">Limited: facts and syntax, not the answer</option>
+        <option value="allowed">Allowed, as at work</option>
+      </select>
+    </div>
+  );
+}
+
 function Translations({ question, onChange }: { question: Question; onChange: (next: Question) => void }) {
   const current = question.translations ?? {};
   const present = CONTENT_LOCALES.filter((l) => current[l] !== undefined);
