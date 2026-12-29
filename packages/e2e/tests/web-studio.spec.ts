@@ -327,7 +327,7 @@ for (const [name, width, height, dark] of [["laptop, light", 1440, 900, false], 
     await page.setViewportSize({ width, height });
     await page.addInitScript((d) => localStorage.setItem("parikshaa.learn.theme", d ? "dark" : "light"), dark);
     await open(page);
-    await expect(page.getByText(ITEM["title"] as string).last()).toBeVisible();
+    await expect(page.getByRole("heading", { name: ITEM["title"] as string }).last()).toBeVisible();
     await expect(page.locator(width < 700 ? ".kit-pane-tabs" : ".cm-editor:visible").first()).toBeVisible();
     // On a phone the panes are tabs: each is looked at.
     const panes = page.getByRole("tablist", { name: /panes/i }).getByRole("tab");

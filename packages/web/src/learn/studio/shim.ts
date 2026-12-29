@@ -191,26 +191,39 @@ export function previewShim(setup: ShimSetup, probe: ((op: WebProbeOp) => WebPro
   window.addEventListener("reset", (event) => event.target instanceof HTMLFormElement && later(() => event.defaultPrevented || [...(event.target as HTMLFormElement).elements].forEach((field) => field.removeAttribute(setup.used)), 0), true);
   const heard = new WeakMap<HTMLFormElement, number>();
   const sent = (form: HTMLFormElement, by: HTMLElement | null) => tell({ kind: "left", how: "form", to: by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "" });
+  /** Whether the form's fields let it go, or it does not ask them. */
+  const fine = (form: HTMLFormElement, by: HTMLElement | null): boolean => {
+    if (form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true) return true;
+    // `minlength` speaks only of what a hand has typed, and a check's typing is a script's: held here in its place.
+    const short = ([...form.elements] as HTMLInputElement[]).filter((el) => el.minLength > 0 && el.type !== "number" && el.value !== "" && el.value.length < el.minLength && el.validity.valid && el.willValidate);
+    for (const el of short) el.setCustomValidity(`Please use at least ${el.minLength} characters.`);
+    const goes = form.reportValidity();
+    for (const el of short) el.setCustomValidity("");
+    return goes;
+  };
   const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
     if ((heard.get(form) ?? -1) >= asked) return;
     // A browser calls every field used once its form is asked to go, checked or not.
     for (const field of [...form.elements]) mark(field);
-    const free = form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true;
-    if (!free) {
-      // `minlength` speaks only of what a hand has typed, and a check's typing is a script's: held here in its place.
-      const short = ([...form.elements] as HTMLInputElement[]).filter((el) => el.minLength > 0 && el.type !== "number" && el.value !== "" && el.value.length < el.minLength && el.validity.valid && el.willValidate);
-      for (const el of short) el.setCustomValidity(`Please use at least ${el.minLength} characters.`);
-      const fine = form.reportValidity();
-      for (const el of short) el.setCustomValidity("");
-      if (!fine) return;
-    }
+    if (!fine(form, by)) return;
     const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });
     if (!form.dispatchEvent(event)) return;
     const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
     if (method === "dialog") form.closest("dialog")?.close(by?.getAttribute("value") ?? undefined);
     else sent(form, by), log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
-  window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
+  // Safari makes the event itself, and only then refuses the form. It has not asked for `minlength`.
+  window.addEventListener(
+    "submit",
+    (event) => {
+      if (!event.isTrusted || !(event.target instanceof HTMLFormElement)) return;
+      heard.set(event.target, now());
+      if (fine(event.target, event.submitter)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    true,
+  );
   HTMLFormElement.prototype.requestSubmit = function (by) {
     submit(this, by ?? null, now());
   };

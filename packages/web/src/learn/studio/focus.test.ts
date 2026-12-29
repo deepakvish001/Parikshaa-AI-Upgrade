@@ -13,9 +13,10 @@ describe("takesFocusMarks", () => {
     expect(css(".focus, a:focus-ring, a:focused {}")).toBe(".focus, a:focus-ring, a:focused {}");
   });
   it("in a page changes its sheets alone, and no other file", () => {
-    const script = `<script>const s = "<style>a:focus{}</style>"; q(":focus")</script>`;
-    const files = { "index.html": `<!-- <style>a:focus{}</style> --><style>a:focus{}</style>${script}<p>:focus</p>`, "a.js": 'q(":focus")' };
-    expect(takesFocusMarks(files)).toEqual({ "index.html": `<!-- <style>a:focus{}</style> --><style>a:is(:focus,:where([data-parikshaa-focus])){}</style>${script}<p>:focus</p>`, "a.js": 'q(":focus")' });
+    // An end tag may hold more than its name.
+    const script = `<script>const s = "<style>a:focus{}</style>"; q(":focus")</script\t\n x>`;
+    const files = { "index.html": `<!-- <style>a:focus{}</style> --><style>a:focus{}</style>${script}<style>b:focus{}</style><p>:focus</p>`, "a.js": 'q(":focus")' };
+    expect(takesFocusMarks(files)).toEqual({ "index.html": `<!-- <style>a:focus{}</style> --><style>a:is(:focus,:where([data-parikshaa-focus])){}</style>${script}<style>b:is(:focus,:where([data-parikshaa-focus])){}</style><p>:focus</p>`, "a.js": 'q(":focus")' });
   });
 });
 

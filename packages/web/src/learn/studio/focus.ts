@@ -149,6 +149,6 @@ export const takesFocusMarks = (files: WebFiles): WebFiles =>
       const kind = webFileKind(path);
       if (kind === "css") return [path, sheet(text)];
       if (kind !== "html") return [path, text];
-      return [path, text.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script\s*>|(<style\b[^>]*>)([\s\S]*?)(?=<\/style)/gi, (all, open?: string, css?: string) => (open === undefined ? all : `${open}${sheet(css ?? "")}`))];
+      return [path, text.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script\b[^>]*>|(<style\b[^>]*>)([\s\S]*?)(?=<\/style)/gi, (all, open?: string, css?: string) => (open === undefined ? all : `${open}${sheet(css ?? "")}`))];
     }),
   );
