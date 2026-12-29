@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
-import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue, judgeSettingsFromEnv, PROOF_LANE_DEFAULTS, ProofLaneBusy, wholeNumberSetting } from "./judge-queue.js";
 
 /** The judge's queue against a runner the test finishes by hand. */
 
@@ -24,6 +24,49 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("the proof lane", () => {
+  it("waits behind every learner, leaves them a slot, and runs one at a time", async () => {
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 2 });
+    for (const [source, lane] of [["p1", "practice"], ["q1", "proof"], ["q2", "proof"], ["p2", "practice"], ["p3", "practice"]] as const) void judge.run(program(source), lane);
+    await settle();
+    // One slot is free after p1, but it is the next learner's: q1 waits, and p2 takes it at once.
+    expect(started).toEqual(["p1", "p2"]);
+    finish("p1");
+    await settle();
+    expect(started).toEqual(["p1", "p2", "p3"]);
+    finish("p2");
+    await settle();
+    expect(started).toEqual(["p1", "p2", "p3"]);
+    finish("p3");
+    await settle();
+    expect(started).toEqual(["p1", "p2", "p3", "q1"]);
+    // While a question's program runs, a learner's starts beside it at once.
+    void judge.run(program("p4"), "practice");
+    await settle();
+    expect(started.at(-1)).toBe("p4");
+    finish("q1");
+    finish("p4");
+    await settle();
+    expect(started.at(-1)).toBe("q2");
+    finish("q2");
+    await settle();
+    expect(judge.stats().running).toBe(0);
+  });
+
+  it("runs on a judge with one slot, and gives up quietly when its wait runs out", async () => {
+    vi.useFakeTimers();
+    const { runner, started } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1 });
+    void judge.run(program("q1"), "proof");
+    const late = judge.run(program("q2"), "proof").catch((e: Error) => e);
+    await vi.advanceTimersByTimeAsync(PROOF_LANE_DEFAULTS.waitMs + 1);
+    expect(started).toEqual(["q1"]);
+    expect(await late).toBeInstanceOf(ProofLaneBusy);
+    expect(await late).not.toBeInstanceOf(JudgeBusy);
+  });
 });
 
 describe("the judge's queue", () => {

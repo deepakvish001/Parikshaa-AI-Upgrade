@@ -120,3 +120,97 @@ export interface Proof {
   /** When it last changed. */
   readonly updatedAt: string;
 }
+
+// --- what the learner's pages read (api learn-proof-routes.ts) ---------------------------------------------------------
+
+/** Questions a new solve is asked, how many a set needs, and how many are to be right; a later re-check is one question. */
+export const PROOF_ASKS = { questions: 3, least: 2, right: 2, minutesEach: 3 } as const;
+/** After a set that did not work out, the next one on that problem. */
+export const PROOF_RETRY_HOURS = 24;
+/** A Verified solve's re-check comes this many days later. */
+export const PROOF_RECHECK_DAYS = { from: 7, to: 30 } as const;
+/** With this many re-checks due, they come before a new solve is Verified. */
+export const PROOF_RECHECKS_FIRST = 3;
+
+/** A set of questions as the learner's page has it. `questions` are empty until it is opened. */
+export interface ProofCheckView<Question> {
+  readonly id: string;
+  readonly kind: "verify" | "recheck";
+  /** `waiting`: being made. `none`: no fair question could be made, and nothing is held against anyone. */
+  readonly state: "waiting" | "ready" | "open" | "passed" | "failed" | "none";
+  readonly problem: { readonly slug: string; readonly title: string };
+  /** How many questions, once made. */
+  readonly count: number;
+  readonly minutes: number;
+  readonly questions: readonly Question[];
+  /** The code they are about, with the questions. */
+  readonly code: { readonly language: string; readonly source: string } | null;
+  /** While it is open. The page counts by the server's clock. */
+  readonly endsAt: string | null;
+  readonly now: string;
+  /** Once it is over. */
+  readonly result: {
+    readonly right: number;
+    readonly need: number;
+    /** Their time ran out before an answer came. */
+    readonly late: boolean;
+    /** Each question's own answer beside the learner's; null for one not answered. */
+    readonly answers: readonly { readonly right: boolean; readonly given: readonly string[] | null; readonly answer: readonly string[] }[];
+    /** What it did to the score; null when it moved nothing. */
+    readonly change: { readonly change: number; readonly after: number } | null;
+    /** When this problem can be asked about again; null when there is nothing to ask. */
+    readonly retryAt: string | null;
+  } | null;
+}
+
+/** Why a solve cannot be asked about now. */
+export type ProofWait =
+  /** Its language, or its kind of problem, is not asked about yet. */
+  | "not_yet"
+  | "not_solved"
+  /** The problem is in a contest running now. */
+  | "in_contest"
+  /** The last set on it was less than a day ago. */
+  | "later"
+  /** Questions on another problem are open. */
+  | "other_open"
+  | "rechecks_first";
+
+/** One problem's standing, for its own page. */
+export interface ProofStanding {
+  readonly status: "none" | "solved" | "verified";
+  /** What can be started now; null with `wait` saying why, or when it is Verified and no re-check is due. */
+  readonly ask: "verify" | "recheck" | null;
+  readonly wait: ProofWait | null;
+  /** With `later`: from when. */
+  readonly retryAt: string | null;
+  /** A set of this problem under way. */
+  readonly check: string | null;
+}
+
+export interface ProofPageRow {
+  readonly seq: number;
+  readonly at: string;
+  readonly change: number;
+  readonly before: number;
+  readonly after: number;
+  readonly cause: ProofCause;
+  readonly about: { readonly kind: "problem" | "contest"; readonly slug: string; readonly title: string };
+  /** A contest's case, whose own page has its reason and its own appeal. */
+  readonly caseId: string | null;
+  readonly appealable: boolean;
+  readonly appeal: { readonly body: string; readonly filedAt: string; readonly outcome: "upheld" | "declined" | null; readonly reason: string | null } | null;
+}
+
+/** The score's own page. */
+export interface ProofPage {
+  /** Null before the first change: everyone starts at 300. */
+  readonly proof: Proof | null;
+  readonly topics: ProofParts["topics"];
+  /** Newest first. */
+  readonly history: readonly ProofPageRow[];
+  readonly rechecks: readonly { readonly slug: string; readonly title: string; readonly dueAt: string; readonly due: boolean }[];
+  /** Solved and not Verified, that can be asked about, the newest first; a few. */
+  readonly next: readonly { readonly slug: string; readonly title: string; readonly level: ProofLevel }[];
+  readonly companies: boolean;
+}

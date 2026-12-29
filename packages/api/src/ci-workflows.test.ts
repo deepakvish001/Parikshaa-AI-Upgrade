@@ -724,6 +724,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "web-page-off": "learn-family-page-cli.js --site 'demo' --family web --off",
     "profile-page-on": "learn-profile-page-cli.js --site 'demo' --on",
     "profile-page-off": "learn-profile-page-cli.js --site 'demo' --off",
+    "verified-on": "learn-proof-cli.js --site 'demo' --on",
+    "verified-off": "learn-proof-cli.js --site 'demo' --off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {

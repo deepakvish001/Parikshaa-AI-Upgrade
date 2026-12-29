@@ -30,6 +30,7 @@ import { registerLearnSpaceRoutes } from "./learn-space-routes.js";
 import { LearnStageTests } from "./learn-stage-tests.js";
 import { registerLearnStageTestsRoutes } from "./learn-stage-tests-routes.js";
 import { LearnProof } from "./learn-proof.js";
+import { registerLearnProofRoutes } from "./learn-proof-routes.js";
 
 /**
  * TP2 to TP8's services and routes, wired once for the server, the tests' harness and the OpenAPI document
@@ -140,4 +141,5 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnNoticeRoutes(routes, all, lanes.notices);
   registerLearnStageTestsRoutes(routes, all, lanes.stageTests);
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);
+  registerLearnProofRoutes(routes, all, lanes.proof);
 }
