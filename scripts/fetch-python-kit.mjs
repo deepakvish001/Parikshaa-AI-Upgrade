@@ -14,12 +14,12 @@
 //   node scripts/fetch-python-kit.mjs
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import kit from "../packages/web/src/learn/notebook/python-kit.json" with { type: "json" };
 
 const web = fileURLToPath(new URL("../packages/web/", import.meta.url));
-const kit = JSON.parse(readFileSync(join(web, "src/learn/notebook/python-kit.json"), "utf8"));
 const required = process.env["PYTHON_KIT"] === "required" || !["", undefined, "false", "0"].includes(process.env["CI"]);
 const TRIES = 3;
 
@@ -28,10 +28,20 @@ const out = join(base, kit.version);
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 class WrongFile extends Error {}
+/** A file as it is on the disk, or null when it is not there. */
+const read = (path) => {
+  try {
+    return readFileSync(path);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+};
 
 async function get(file) {
   const path = join(out, file.name);
-  if (existsSync(path) && sha256(readFileSync(path)) === file.sha256) return false;
+  const there = read(path);
+  if (there !== null && sha256(there) === file.sha256) return false;
   let why;
   for (let n = 0; n < TRIES; n++) {
     if (n > 0) await new Promise((r) => setTimeout(r, 2000 * n));
@@ -40,7 +50,9 @@ async function get(file) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const bytes = Buffer.from(await response.arrayBuffer());
       if (sha256(bytes) !== file.sha256) throw new WrongFile(`${file.name} from ${kit.from} is not the file python-kit.json names (its SHA-256 differs)`);
-      writeFileSync(path, bytes);
+      // Whole or not at all: a build stopped half way leaves no half file under its name.
+      writeFileSync(`${path}.part`, bytes);
+      renameSync(`${path}.part`, path);
       return true;
     } catch (error) {
       if (error instanceof WrongFile) throw error;
@@ -51,8 +63,8 @@ async function get(file) {
 }
 
 // Another version's folder, or a file the kit no longer has, would be served too.
-if (existsSync(base)) for (const old of readdirSync(base)) if (old !== kit.version) rmSync(join(base, old), { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
+for (const old of readdirSync(base)) if (old !== kit.version) rmSync(join(base, old), { recursive: true, force: true });
 for (const old of readdirSync(out)) if (old !== "NOTICE.txt" && !kit.files.some((f) => f.name === old)) rmSync(join(out, old), { recursive: true, force: true });
 writeFileSync(join(out, "NOTICE.txt"), `Pyodide ${kit.version}, unchanged, under the Mozilla Public License 2.0. Source: https://github.com/pyodide/pyodide/tree/${kit.version}\nEach .whl file carries its own licence in its .dist-info folder.\n`);
 

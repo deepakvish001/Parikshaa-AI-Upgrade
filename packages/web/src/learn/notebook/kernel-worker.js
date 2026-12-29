@@ -64,8 +64,22 @@
     tell({ kind: "added" });
   }
 
-  const doers = { start, run, add };
-  self.onmessage = ({ data }) => {
-    line = line.then(() => doers[data.kind](data)).catch((error) => tell({ kind: "down", why: String(error?.message ?? error).slice(-600) }));
+  const doerOf = (kind) => {
+    switch (kind) {
+      case "start":
+        return start;
+      case "run":
+        return run;
+      case "add":
+        return add;
+      default:
+        return null;
+    }
+  };
+  self.onmessage = ({ data, origin }) => {
+    // Only the page that made a worker can post to it, and such a message has no origin.
+    const doer = origin === "" ? doerOf(data.kind) : null;
+    if (doer === null) return;
+    line = line.then(() => doer(data)).catch((error) => tell({ kind: "down", why: String(error?.message ?? error).slice(-600) }));
   };
 })();
