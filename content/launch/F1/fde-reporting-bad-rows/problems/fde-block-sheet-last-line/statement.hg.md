@@ -1,20 +1,22 @@
-Ek block office apne saare schools ki ek sheet bhejta hai. Schools ke har group ke neeche, jise cluster kehte hain, us cluster ke jod ki ek line hoti hai, aur aakhri line poore block ki hai. Officer ke staff ne har number haath se type kiya hai. "Tumhara import galat hai," wo kehte hain, "hamara total 1,604 hai aur tumhara 1,595." Behas se pehle pata karo ki **unki sheet ki kaunsi line ka jod sahi nahi baithta**.
+**`check_totals(lines)` likho**: block ki school sheet mein har wo type kiya number dhoondho jiska jod nahi baithta.
 
-**`check_totals(lines)` likho.** Har line ek dict hai jismein `row` (sheet ki row), `kind`, aur columns `boys`, `girls` aur `total` hain. Number `None` ho sakta hai, yaani cell khaali hai.
+Block office ne sheet haath se type ki. "Tumhara import galat hai," wo kehte hain, "hamara total 1,604 hai aur tumhara 1,595." Unhe dikhao ki kaunsi line galat hai.
+
+Har line ek dict hai jismein `row` (sheet ki row), `kind`, `boys`, `girls` aur `total` hain. Khaali cell `None` hai.
 
 | `kind` | Kya hai |
 |---|---|
 | `school` | ek school |
-| `cluster` | pichhli `cluster` line ke baad ke, ya upar se ab tak ke, schools ka jod. Ismein ek aur column hai, `schools`: ye kitne schools hain |
-| `block` | aakhri line, theek ek baar: sheet ke **saare** schools ka jod, ismein bhi column `schools` hai |
+| `cluster` | pichhli `cluster` line ke baad ke, ya upar se ab tak ke, schools ka jod. Ismein `schools` bhi hai: ye kitne schools hain |
+| `block` | aakhri line, theek ek baar: **saare** schools ka jod, ismein bhi `schools` hai |
 
-Aakhri `cluster` line aur `block` line ke beech bhi school ho sakta hai. Uska koi cluster nahi, par wo block mein aata hai.
+Aakhri `cluster` line aur `block` line ke beech ke schools ka koi cluster nahi, par wo block mein gine jaate hain.
 
 Sahi kya hai:
 
-- `school` line par `total` ko `boys + girls` hona chahiye.
-- `cluster` ya `block` line par `boys`, `girls` aur `total` mein se har ek uski **school** lines ke usi column ka jod hona chahiye, jaisa wahan type hai, chahe kisi school ka apna `total` na baithta ho. Is tarah type ki ek galti ek hi baar batayi jaati hai, jahan wo hui.
-- In saare jodon mein school ka khaali `boys` ya `girls` 0 hai, aur uska khaali `total` `boys + girls` hai.
-- Khaali cell ko kabhi galat nahi batate.
+1. `school` line par `total` `boys + girls` hai.
+2. `cluster` ya `block` line par `boys`, `girls` aur `total` mein se har ek uski **school** lines ke usi column ka jod hai, jaisa wahan type hai, chahe kisi school ka apna `total` galat ho. Isliye ek galti ek hi baar batayi jaati hai.
+3. In jodon mein school ka khaali `boys` ya `girls` 0 hai, aur khaali `total` `boys + girls` hai.
+4. Khaali cell ko kabhi galat nahi batate.
 
-Dicts `{"row", "column", "typed", "right"}` ki list return karo, galat number wale har cell ka ek: line by line, aur line ke andar `schools`, `boys`, `girls`, `total` ke kram mein.
+**Dicts `{"row", "column", "typed", "right"}` ki list return karo**, har galat cell ka ek: line by line, aur line ke andar `schools`, `boys`, `girls`, `total` ke kram mein.

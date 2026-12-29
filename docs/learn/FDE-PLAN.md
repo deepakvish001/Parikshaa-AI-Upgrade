@@ -51,10 +51,14 @@ Python 394 · SQL 54 · Node server 72 · case aur choice 80. Har chapter ke cov
 - Content: `fde-` slug wala web problem, `language: "mcq"` wala chapter (`scripts/content-mcq.mjs`), FDE Python par 18 tests ka niyam (har test me kai cases).
 - Import stage `F0` se `F13`; *Staging admin* me `fde-page-on` aur `fde-page-off`.
 
+## 4b. "FDE 100" sheet
+
+`/study-plans` par ek list, `docs/content/curriculum/study-plans.json` me (`fde-100`): 100 sawaal, 79 FDE ke aur 21 purane (SQL, pandas, ML, web), 10 hisson me: kaam aur pehli call, ganda data, SQL, API, sync, webhook aur server, LLM, agents aur evals, server par bugs, interview rounds aur project. 30 din me roz 3 se 4, ya 60 din me roz 2. Jin sites ka catalog pehle copy ho chuka hai unhe migration `0127` se milti hai. Import: F stages ke **baad** `PLANS`.
+
 ## 5. Staging par live karna (sirf owner ki haan ke baad)
 
 1. PR ka CI hara, `main` me merge, *Deploy API (VM)* aur *Deploy pages (Vercel)* dono hare.
 2. *Content import (VM)*, `main` se: `stages` `F0`, `publish` off, `gates` `produce`, `concurrency` `settings`, `reproject` `import`, `visuals` `none`, `staging / parikshaa / demo`. Sab PASS ho to wahi `publish` on.
 3. Phir ek-ek run, ek khatam hone par hi agla: `F1 F2 F3` · `F4 F6 F7` · `F8 F9 F12`. Server wale stage web judge ke on rehte hue: `F5` · `F10 F11 F13`.
-4. *Staging admin* → `fde-page-on` (dry run, phir asli). Band: `fde-page-off`.
+4. `PLANS` (yehi settings) taaki "FDE 100" sheet bhar jaye. Phir *Staging admin* → `fde-page-on` (dry run, phir asli). Band: `fde-page-off`.
 5. Dekhna: light, dark, phone; har stage ki ginti; ek Python, ek SQL, ek server aur ek case submit; DSA Problems, Aptitude aur Core CS me koi `fde-` sawaal na ho.

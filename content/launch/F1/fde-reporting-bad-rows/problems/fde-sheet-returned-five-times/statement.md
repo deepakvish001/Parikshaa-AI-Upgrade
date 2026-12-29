@@ -1,6 +1,8 @@
-A district office collects enrolment sheets from its schools. The headmistress of one school has sent the same sheet five times. Each time the upload page named **one** fault, she mended it, and the next upload named the next one. She is angry, and she is right.
+**Write `row_faults(row)`**: check one row of an enrolment sheet and list **every** fault in it, not only the first.
 
-**Write `row_faults(row)`.** `row` is a dict with the cells `name`, `class`, `age` and `phone`. A cell is a text or `None`, and a cell may be absent from the dict. Return a list with **every** fault of the row, in the order of this table:
+A headmistress has sent the same sheet five times, because the upload page named only **one** fault each time.
+
+`row` is a dict with the cells `name`, `class`, `age` and `phone`. A cell is a text or `None`, and may be absent.
 
 | Cell | Fault | When |
 |---|---|---|
@@ -13,6 +15,7 @@ A district office collects enrolment sheets from its schools. The headmistress o
 | `phone` | `phone not 10 digits` | it is filled, but is not exactly 10 digits |
 | both | `age does not fit class` | class and age have no fault of their own, and the age is less than class + 4 or more than class + 8 |
 
-- Spaces at the start and end of a cell do not count. A cell that is `None`, absent, or holds only spaces is empty.
-- A whole number is written with the digits `0` to `9` and nothing else: `07` is 7, but `7.0`, `-7` and `VII` are not whole numbers.
-- A good row gives an empty list.
+- Spaces at the start and end of a cell do not count. A cell that is `None`, absent, or only spaces is empty.
+- A whole number has only the digits `0` to `9`: `07` is 7, but `7.0`, `-7` and `VII` are not whole numbers.
+
+**Return the list of faults** in the order of the table. A good row gives an empty list.

@@ -1,4 +1,6 @@
-A builder's sales system and a property portal both know the same flats, but in their own words. On the first try a flat of ₹72.5 lakh was right, one of ₹64.07 lakh was a paisa wrong, and 25 flats with an unknown code were shown as available. Now there is an agreed table.
+Turn one flat from the builder's system into a listing for our portal, or name the fields that do not fit.
+
+Both systems know the same flats in their own words. On the first try a flat of ₹64.07 lakh was a paisa wrong, and flats with an unknown code were shown as available.
 
 **Write `to_listing(unit)`.** `unit` is one record of the builder. Return `{"listing": {...}}` with exactly these six fields:
 
@@ -11,4 +13,6 @@ A builder's sales system and a property portal both know the same flats, but in 
 | `status` | `stat`: `AV` is `available`, `BK` is `held`, `SD` and `RG` are both `sold` |
 | `ready_from` | `possession`: `RTM` is `now`; `MM/YYYY` with a month from `01` to `12` becomes `YYYY-MM` |
 
-A text must fit its rule exactly; one space too many, and it does not. If a field of theirs is missing or does not fit its rule, return `{"problems": [...]}` instead, with the names of **all** such fields of theirs and no listing. Their other fields do not matter. The program sorts the names.
+A text must fit its rule exactly: one space too many, and it does not.
+
+If a field of theirs is missing or does not fit, **return `{"problems": [...]}` instead**: the names of **all** such fields of theirs, in any order, and no listing. Their other fields do not matter.

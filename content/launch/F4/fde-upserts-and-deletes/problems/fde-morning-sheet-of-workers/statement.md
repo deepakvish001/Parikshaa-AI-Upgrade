@@ -1,14 +1,16 @@
-A staffing agency sends packers to warehouses. It has two offices, and every morning both send us one joint sheet of workers. Our app keeps them in a table, where shifts and payments point to a worker by **our** `id`. Yesterday's import gave a packer a new `id`, and all her shifts vanished from the screen.
+**Write `apply_sheet(table, sheet)`**: bring the workers of the morning sheet into our table.
 
-**Write `apply_sheet(table, sheet)`.** Both are lists of dicts:
+A staffing agency's two offices send one joint sheet. Shifts and payments point to a worker by **our** `id`. Yesterday's import gave a packer a new `id`, and all her shifts vanished.
 
-- a row of `table` has `id`, `branch`, `code`, `name` and `phone`;
-- a row of `sheet` has the same fields without `id`.
+- `table`: a list of dicts with `id`, `branch`, `code`, `name` and `phone`.
+- `sheet`: a list of dicts with the same fields, without `id`.
 
-Each office numbers its own workers, so a worker is known by **`branch` and `code` together**. Go down the sheet from the top, and compare every row with the table as it is at that moment:
+Each office numbers its own workers, so a worker is known by **`branch` and `code` together**.
 
-- the worker is not in the table: append a row, whose `id` is the **largest `id` in the table plus 1** (`1` when the table is empty);
-- the worker is there and `name` or `phone` is different: change them in that row, and keep its `id`;
-- the worker is there and nothing is different: leave the row alone.
+Go down the sheet from the top. Compare each row with the table as it is at that moment, because a worker can stand in the sheet twice:
 
-Change `table` itself. Return a dict with three counts of sheet rows: `added`, `changed` and `same`. The same worker can stand in the sheet twice.
+- **not in the table**: append a row. Its `id` is the **largest `id` in the table plus 1** (`1` for an empty table);
+- **there, but `name` or `phone` is different**: change them in that row and keep its `id`;
+- **there, nothing different**: leave the row alone.
+
+Change `table` itself. **Return a dict with three counts of sheet rows**: `added`, `changed` and `same`.

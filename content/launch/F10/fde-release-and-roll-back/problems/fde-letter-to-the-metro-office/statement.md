@@ -1,16 +1,20 @@
-Your company writes the software of a metro's ticket machines. Before every update Meenal from the metro office asks: "What will be different for us?" Last time she got the list of the newest version only, although her machines jumped over three versions. Nobody told her about the new paper size, and forty printers jammed.
+Write the list of changes a customer gets when it jumps from one version to a newer one.
 
-**Write `letter(changes, runs, goes_to, parts)`.** Her machines run version `runs` and will get version `goes_to`. `parts` lists the parts of the software that this metro uses. Each change is a dict:
+A metro's ticket machines once jumped over three versions, but its office got only the newest version's list. Nobody told them about the new paper size, and forty printers jammed.
+
+**Write `letter(changes, runs, goes_to, parts)`.** The machines run version `runs` and will get `goes_to`. `parts` lists the parts of the software this metro uses. Each change is a dict:
 
 - `id`, a number; `in`, the version that brought it, like `"5.10.0"`;
-- `part`, like `"coins"`, or `"all"` for something that touches everyone;
-- `kind`: `"act"` (she must do something), `"new"` or `"fixed"`;
+- `part`, like `"coins"`, or `"all"` for everyone;
+- `kind`: `"act"` (the office must do something), `"new"` or `"fixed"`;
 - `text`, the line for the letter;
-- sometimes `"inside": true`: only our own team should hear of it;
+- sometimes `"inside": true`: only for our own team;
 - sometimes `undoes`: the `id` of an earlier change that this one takes back.
 
-The letter holds the changes that came **after** `runs`, up to **and with** `goes_to`, whose part she uses (or `"all"`), and that are not `inside`. Versions are compared number by number: `5.10.0` is newer than `5.9.2`.
+Rules:
 
-When a change and the one that undoes it are **both** in that range, leave out both, whatever their part: she never sees either. If the change that was taken back is outside the range, treat the other one like any change.
+1. Take the changes **after** `runs`, up to **and with** `goes_to`, whose part the metro uses (or `"all"`), and that are not `inside`.
+2. Compare versions number by number: `5.10.0` is newer than `5.9.2`.
+3. If a change and the one that undoes it are **both** in that range, leave out both, whatever their part. If the change taken back is outside the range, treat the other like any change.
 
-Return a dict with the three keys `act`, `new` and `fixed`, each a list of texts, oldest version first and then smaller `id` first.
+**Return a dict with the keys `act`, `new` and `fixed`**, each a list of texts, oldest version first, then smaller `id` first.

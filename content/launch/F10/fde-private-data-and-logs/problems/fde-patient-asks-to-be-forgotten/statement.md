@@ -1,21 +1,21 @@
-A patient asked a pathology lab to delete her data. The lab deleted her from the search page the same day. The next morning she was back: every night, copying jobs fill the search page from the reports, the reports from the booking desk, and so on.
+Delete one patient's data from all stores, in an order in which no copying job brings it back.
 
-**Write `forget_tonight(desk, patient)`.** It runs once a night, before the copying jobs, until everything is done. `desk` gives you:
+A pathology lab deleted a patient from its search page. The next morning she was back: every night, jobs copy the reports to the search page, the booking desk to the reports, and so on.
 
-- `desk.today`, a day like `"2026-11-30"`.
-- `desk.stores()`, the names of all stores.
-- `desk.copies()`, pairs `[source, target]`: each night, the records of `source` that still show the patient are copied to `target`. The pairs never lead round in a circle.
-- `desk.find(store)`, the records there that still show the patient. Each has `id`, `people` (the cards of all the people in it), and `keep_until`, a day or `None`.
-- `desk.delete(store, id)` deletes a record.
-- `desk.blank(store, id)` takes only this patient out of a record and leaves the rest.
+**Write `forget_tonight(desk, patient)`.** It runs every night before those jobs, until all is done. `desk` gives you:
 
-`find`, `delete` and `blank` raise `Busy` when a store does not answer. It will not answer any more this night.
+- `desk.today`: a day like `"2026-11-30"`.
+- `desk.stores()`: the names of all stores.
+- `desk.copies()`: pairs `[source, target]`. Each night the records of `source` that still show the patient are copied to `target`. The pairs never form a circle.
+- `desk.find(store)`: the records that still show the patient. Each has `id`, `people` (the cards of everybody in it), `keep_until` (a day or `None`).
+- `desk.delete(store, id)`: deletes a record.
+- `desk.blank(store, id)`: takes only this patient out of a record.
 
-**Rules**
+`find`, `delete` and `blank` raise `Busy` when a store does not answer; it stays silent all night.
 
-1. You may touch a store, even with `find`, only after **every store that is copied into it is clean tonight**. Otherwise its records would come back.
-2. In a store that may be touched, call `find` once and take the records in the order you get them. Use `blank` if there are other people in the record, or if the law says to keep it: `today` is not later than `keep_until`. Use `delete` for all others.
-3. If the store raises `Busy` at any moment, leave it for tonight and go on with other stores. What is done already stays done.
-4. A store is **clean** when it was touched tonight and never raised `Busy`, also if it held nothing. Being clean last night does not count.
+1. Touch a store, even with `find`, only after **every store copied into it is clean tonight**.
+2. Call `find` once and take the records in the order you get them. Use `blank` if other people are in the record, or the law says to keep it: `today` is not later than `keep_until`. Otherwise use `delete`.
+3. If a store raises `Busy` at any moment, leave it for tonight and go on with others. What is done stays done.
+4. A store is **clean** when it was touched tonight and never raised `Busy`, even if it held nothing. Last night does not count.
 
-Return a dict of three lists of store names, in any order: `clean`; `busy`, those that raised `Busy`; and `waiting`, those you may not touch tonight.
+**Return a dict of three lists of store names**, in any order: `clean`; `busy`, those that raised `Busy`; `waiting`, those you may not touch tonight.

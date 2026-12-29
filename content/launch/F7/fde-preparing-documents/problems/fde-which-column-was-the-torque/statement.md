@@ -1,11 +1,19 @@
-A mechanic asked a pump maker's chat how tight the M10 screws must be. The chat found `| M10 | 49 | 8.8 |` and answered "8.8". The table had been cut in the middle, and its first row, `| screw | torque Nm | class |`, was in another part. So was the line above it: "Table 4: cover, TR-20".
+Cut the lines of a manual section into parts of at most `size` characters, so that every piece of a table keeps its caption and column names.
 
-**Write `cut_page(lines, size)`.** `lines` are the lines of one section. A line that begins with `|` is a **row**. Rows that follow each other without another line between them are one **table**, and its first row names the columns. If the line just before the first row begins with `Table `, it is the **caption** and belongs to the table.
+Asked how tight the M10 screws must be, a chat found `| M10 | 49 | 8.8 |` and answered "8.8". The first row, `| screw | torque Nm | class |`, and "Table 4: cover, TR-20" above it were in another part.
 
-Put the lines into parts from top to bottom. The length of a part is the number of characters of its lines together, line ends not counted. It must not pass `size`, except where a rule says so.
+**Write `cut_page(lines, size)`.** `lines` are the lines of one section.
 
-1. A **line** outside a table goes into the last part if it fits there, otherwise it begins a new part. A line is never cut: if it is longer than `size`, it is still one line, in a part that is too long.
+- A line that begins with `|` is a **row**. Rows directly after each other are one **table**; the first names the columns.
+- If the line just before the first row begins with `Table `, it is the table's **caption** and belongs to it.
+- A part's length is the number of characters of its lines, without line ends. It passes `size` only where a rule says so.
+
+From top to bottom:
+
+1. A **line** outside a table goes into the last part if it fits, otherwise it begins a new part. A line is never cut, even if it is longer than `size`.
 2. A **table with its caption** goes into the last part if it fits there as a whole, otherwise it begins a new part.
-3. A table that is longer than `size` with its caption cannot stay whole. It begins a new part and is cut between rows. **Every piece begins with the caption**, if there is one, **and the row of column names**. Then come as many of the next rows as fit, but at least one, even if that is too long. Each piece is a part.
+3. If table and caption together are longer than `size`, they begin a new part and are cut between rows. **Every piece begins with the caption**, if there is one, **and the row of column names**. Then come as many of the next rows as fit, but at least one, even if that is too long. Each piece is a part.
 
-After a table, the next lines go on with rule 1 or 2 in the last part. Return the list of parts, each a list of lines.
+The lines after a table go on in the last part.
+
+**Return the list of parts**, each a list of lines.

@@ -1,12 +1,14 @@
-A town's smart meters send their readings into the new system all day long. Beside that, your job copies the old archive into the same table. On the second day the call centre reports: "Meters that we saw corrected this morning show the old number again."
+**Write `fill(archive, table)`**: copy an old archive of meter readings into a table that other programs write to at the same time, and **never overwrite a `live` row**.
 
-Three programs write to the table at the same time: `"live"` (the smart meters and the desk's corrections), `"estimate"` (a guess for readings that did not come) and your `"archive"`. The board's rule: **a `live` row is never overwritten by the archive.** A missing row is filled from the archive, and an `estimate` or an older `archive` row is replaced by it.
+A town's call centre reports: readings that were corrected this morning show the old number again.
 
-**Write `fill(archive, table)`.** `archive` is a list of dicts with `meter`, `day` and `kwh`, each meter and day once. `table` has two methods:
+Every row was written by `"live"` (smart meters and the desk's corrections), `"estimate"` (a guess for a missing reading) or your `"archive"`. A missing row is filled from the archive. An `estimate` or an older `archive` row is replaced. A `live` row is left alone.
 
-- `table.get(meter, day)` returns `None` when there is no such row, else a dict with `kwh`, `by` (who wrote it) and `rev`, a number that grows with every write to that row, from 1.
-- `table.put(meter, day, kwh, rev)` writes the row as `"archive"` and returns `True`, but only if the row still has the `rev` that you give; use `0` for "there is no row". Otherwise it writes nothing and returns `False`.
+`archive` is a list of dicts with `meter`, `day` and `kwh`, each meter and day once. `table` has two methods:
 
-The other programs may write **between your `get` and your `put`**, more than once. Look at each row of the archive once, and again only after a refused `put`: then decide again.
+- `table.get(meter, day)` returns `None` when there is no such row, else a dict with `kwh`, `by` (who wrote it) and `rev`, a number that starts at 1 and grows with every write to that row.
+- `table.put(meter, day, kwh, rev)` writes the row as `"archive"` and returns `True`, but only if the row still has this `rev` (`0`: there is no row). Otherwise it writes nothing and returns `False`.
 
-Go through the archive in order. Return the list of `[meter, day]` that you left alone because the row was `live`.
+The other programs may write **between your `get` and your `put`**, more than once. Look at each row once, and again only after a refused `put`: then decide again.
+
+Go through the archive in order. **Return the list of `[meter, day]` that you left alone** because the row was `live`.

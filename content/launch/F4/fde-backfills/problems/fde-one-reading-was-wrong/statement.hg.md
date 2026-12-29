@@ -1,15 +1,19 @@
-Ek sub-division ki reports meter readings se banti hain. Meter reader ko kuch galat readings mili hain, aur teen saal ki reports dobara banane mein do raatein lagti hain. Assistant engineer poochhte hain: "Galat to sirf ye ek reading thi. Sach mein kaunse din dobara chalane hain?"
+**`run_again(readings, corrections, window, last)` likho**: kuch readings theek hone ke baad wo din dhoondho jinka meter use, aur jinki report, dobara nikaalni hai.
 
-Reading matlab din ke ant mein meter par likha number. Meters kuch kuch dinon par padhe jaate hain, isliye ek din ka **use** do readings se banta hai: us din se **pehle** ki aakhri, aur us din **ya uske baad** ki pehli. Dono ke beech ki units beech ke dinon mein baant di jaati hain. Do mein se ek na ho to us din ka use abhi hai hi nahi.
+Ek bijli office ko kuch galat readings mili hain. Teen saal ki reports dobara banane mein do raatein lagti hain, isliye sirf zaroori din chalane hain.
 
-- Kisi din ka use dobara chalna hai agar corrections ke baad uski do readings pehle jaisi nahi rehtin: doosra din, doosra number, ya koi ab hai jo pehle nahi thi, ya iska ulta. (Ye tab bhi ginta hai jab baanti hui units barabar nikle.) Jis din ka use pehle bhi nahi tha aur baad mein bhi nahi hai, use nahi chalana.
-- Kisi din ki **report** saare meters ka pichhle `window` dinon ka use jodti hai, wo din shaamil. Wo dobara chalni hai agar un dinon mein kisi bhi meter ka use dobara chalna hai. Reports din `last` tak hain, uske baad ki nahi.
+- `readings`: meter se ek dict tak, din se `kwh` tak, yaani us din ke ant mein meter par likha number.
+- `corrections`: dicts jinmein `meter`, `day` aur `kwh` hai, us din ka sahi number; ho sakta hai us din reading thi hi nahi. `None` matlab us din reading kabhi hui hi nahi, aur use hatna hai. Saari corrections ek saath hoti hain.
 
-**`run_again(readings, corrections, window, last)` likho.** `readings` meter se ek dict tak jaata hai, din se `kwh` tak. Correction mein `meter`, `day` aur `kwh` hai, us din ka sahi number; ho sakta hai us din ki reading thi hi nahi. Agar `kwh` `None` hai, to us din reading kabhi hui hi nahi, aur use hatna hai. Saari corrections ek saath hoti hain.
+**Use.** Meters kuch kuch dinon par padhe jaate hain. Ek din ka use do readings se banta hai: us din se **pehle** ki aakhri, aur us din **ya uske baad** ki pehli. Dono ke beech ki units beech ke dinon mein baant di jaati hain. Do mein se ek na ho to us din ka use nahi hai.
 
-Ek dict return karo:
+Use dobara chalna hai agar uski do readings pehle jaisi nahi rehtin: doosra din, doosra number, ya koi reading aayi ya gayi. Ye tab bhi ginta hai jab baanti hui units barabar niklen. Jis din ka use na pehle tha na baad mein hai, use nahi chalana.
 
-- `"use"`: aise din wale har meter se uski `[from, to]` ki list tak, dono din shaamil;
-- `"report"`: reports ke `[from, to]` ki list, saare meters milakar.
+**Report.** Ek din ki report saare meters ka pichhle `window` dinon ka use jodti hai, wo din shaamil. Usmein koi bhi use dobara chalna ho to report bhi chalni hai. Din `last` ke baad reports nahi hain.
 
-Har list dinon ke kram mein hai, aur jo ranges ek doosre par chadhti hain ya bina gap ke ek ke baad ek aati hain wo ek mein jud jaati hain. Jin meters mein kuch dobara nahi chalna unhe chhod do.
+**Ek dict return karo**:
+
+- `"use"`: har meter se uski `[from, to]` ki list tak, dono din shaamil. Jin meters mein kuch dobara nahi chalna unhe chhod do;
+- `"report"`: saare meters milakar reports ke `[from, to]` ki list.
+
+Har list dinon ke kram mein hai. Jo ranges ek doosre par chadhti hain ya bina gap ke aage peechhe hain, wo jud jaati hain.

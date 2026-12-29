@@ -1,12 +1,14 @@
-Mechanics can pin a note to a part of a service manual: "use the long spanner here". Each note is stored with the ID of its part. The IDs were 1, 2, 3 … from top to bottom. Then the pump maker sent a new edition with one more page at the front, and every note was pinned to the wrong part.
+Give each part of a manual an ID that stays the same in the next edition if its content does.
 
-**Write `part_ids(parts)`.** It gets the parts of **one** edition, from top to bottom, and returns a list with one ID for each part, in the same order. It never sees another edition. Each part is a dict with `model`, `path` (the list of headings above it), `page` and `text`.
+Mechanics pin notes to parts of a service manual by ID. The IDs were 1, 2, 3 … from the top. A new edition had one more page at the front, and every note moved to the wrong part.
 
-Two parts have **the same content** if their `model`, their `path` and their `text` are equal. In a `text`, any run of white space counts as one space, and white space at its ends does not count. The `page` is not content.
+**Write `part_ids(parts)`.** It gets the parts of **one** edition, from top to bottom, and never sees another. Each part is a dict with `model`, `path` (the list of headings above it), `page` and `text`.
 
-You choose how an ID looks. The program calls your function for the old and for the new edition and checks:
+Two parts have **the same content** if their `model`, `path` and `text` are equal. In `text`, a run of white space counts as one space, and white space at the ends does not count. The `page` is not content.
 
-1. An ID is a text of 1 to 40 characters. This is the limit of the search index.
-2. In one edition no two parts have the same ID, not even two parts with the same content.
-3. A part of the new edition has the ID of an old part **only if** they have the same content.
-4. If a content is there several times in an edition, its first copy has the same ID in both editions, its second copy too, and so on.
+**Return a list with one ID for each part, in the same order.** You choose how an ID looks. The program compares the old and the new edition:
+
+1. An ID is a text of 1 to 40 characters.
+2. In one edition all IDs are different, also for parts with the same content.
+3. A new part has the ID of an old part **only if** they have the same content.
+4. If a content is there several times, its first copy has the same ID in both editions, its second copy too, and so on.

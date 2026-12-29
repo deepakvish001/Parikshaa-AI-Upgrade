@@ -1,17 +1,22 @@
-The matching gives pairs of cards with a score: card 1 is card 2, card 2 is card 3. So all three are one patient. But on Monday the eye-camp charity found one "patient" with 214 cards: weak matches had pulled whole families together, one after the other.
+**Write `join_matches(cards, matches, apart)`**: join matching cards into groups, one group for each patient, and refuse the joins that cannot be right.
 
-**Write `join_matches(cards, matches, apart)`.**
+An eye-camp charity joined every match: card 1 with card 2, card 2 with card 3, and so on. Weak matches pulled whole families into one "patient".
 
 - `cards`: dicts with `id` and `born` (a year, or `None`);
 - `matches`: lists `[id, id, score]`;
-- `apart`: lists `[id, id]`, two cards of which the front desk knows for sure that they are **two different people**.
+- `apart`: lists `[id, id]`, two cards that are surely **two different people**.
 
-At first every card is a group of its own. Take the matches with the **highest score first**; equal scores in the order of the list. For each match:
+At first every card is a group of its own. Take the matches with the **highest score first**, equal scores in list order. For each match:
 
-- both cards are in the same group already: nothing to do;
-- otherwise look at the group that the join **would** make, with all cards of both groups. The match is **refused** if this group would hold two different years in `born` (`None` contradicts nothing), or if it would hold both cards of a pair in `apart`;
-- otherwise the two groups become one.
+1. Both cards are in the same group already: do nothing.
+2. Otherwise look at the group the join **would** make, with all cards of both groups. The match is **refused** if this group would hold
+   - two different years in `born` (`None` contradicts nothing), or
+   - both cards of a pair in `apart`.
+3. Otherwise the two groups become one.
 
 A refused match is not tried again.
 
-Return a dict: `groups`, a list with the ids of every group, single cards too (any order, the program sorts them); `refused`, the refused matches as `[id, id]`, written as in `matches`, in the order in which you refused them.
+**Return a dict**:
+
+- `groups`: a list with the ids of every group, single cards too, in any order;
+- `refused`: the refused matches as `[id, id]`, written as in `matches`, in the order you refused them.

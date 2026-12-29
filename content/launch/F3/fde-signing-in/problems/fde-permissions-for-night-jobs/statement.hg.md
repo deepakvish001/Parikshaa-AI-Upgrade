@@ -1,14 +1,20 @@
-Kal Kabir ek tea estate jaa raha hai, jo uski accounting firm ka naya client hai. Estate ka manager firm ke raat ke jobs ko apna ledger use karne dega, par sirf ek baar, aur sirf jitna zaroori hai. Isliye Kabir ko aaj hi pata hona chahiye ki kya maangna hai.
+Pata karo ki aaj kaunsi calls mana ho jaayengi, aur client se kam se kam kaunsi permissions maangni hain.
 
-Permission ek word hai, jaise `ledgers.read`. Ledger service rules ki ek list deti hai. Rule batata hai ki kis call ko kaunsi permissions chahiye, **saari ki saari**: `{"call": "GET /v1/clients/{client}/ledgers", "needs": ["ledgers.read"]}`.
+Naye client ka manager accounting firm ke raat ke jobs ko apna ledger use karne dega, par sirf ek baar, aur sirf jitna zaroori hai.
 
-**`check_access(rules, granted, calls)` likho.** `granted` ek text hai: jo permissions hamare paas pehle se hain, beech mein space ke saath. `calls` raat ke jobs ki calls hain, jaise `"GET /v1/clients/C104/ledgers?page=2"`.
+**`check_access(rules, granted, calls)` likho.**
 
-- Call rule se tab milti hai jab method same ho aur dono paths mein `/` ke beech utne hi hisse hon, har hissa same. Curly brackets wala hissa, jaise `{client}`, kisi bhi ek hisse se mil jaata hai. Call mein `?` ke baad jo hai wo nahi ginta.
-- **List mein jo rule sabse pehle mile, wahi ginta hai.**
-- Jo likh sakta hai wo padh bhi sakta hai: `ledgers.write` ko `ledgers.read` bhi maana jaata hai. Aur koi permission kisi doosri ki jagah nahi chalti. `ledgers.read.totals` alag word hai.
+- `rules`: ek list. Har rule batata hai ki kis call ko kaunsi permissions chahiye, **saari ki saari**: `{"call": "GET /v1/clients/{client}/ledgers", "needs": ["ledgers.read"]}`.
+- `granted`: ek text, jo permissions hamare paas pehle se hain, beech mein space ke saath.
+- `calls`: raat ke jobs ki calls, jaise `"GET /v1/clients/C104/ledgers?page=2"`.
 
-Teen lists wala dict lautao:
+Niyam:
+
+1. Call rule se tab milti hai jab method same ho aur dono paths mein `/` ke beech utne hi hisse hon, har hissa same. Curly brackets wala hissa, jaise `{client}`, kisi bhi ek hisse se mil jaata hai. Call mein `?` ke baad jo hai wo nahi ginta.
+2. **List mein jo rule sabse pehle mile, wahi ginta hai.**
+3. `ledgers.write` ko `ledgers.read` bhi maana jaata hai. Aur koi permission kisi doosri ki jagah nahi chalti: `ledgers.read.totals` alag word hai.
+
+Teen lists wala **dict return karo**:
 
 - `refused`: wo calls jo aaj mana ho jaayengi, `calls` ke kram mein
 - `unknown`: wo calls jo kisi rule se nahi milti, `calls` ke kram mein

@@ -1,20 +1,22 @@
-Naye enrolment system ke pehle din 212 bachche load nahi hue. Wajah thi phone number ka na hona, aur ek pahaadi gaon mein phone hain hi nahi. Education officer kehti hain: "Bachche ko tabhi roko jab row sach mein galat ho. Baaki mein school ko bata do aur aage badho." Ab har code ka level wo khud tay karti hain.
+**`sort_rows(levels, rows)` likho**: tay karo ki enrolment sheet ki kaunsi rows load hoti hain, kaunsi rukti hain, aur school ko kya batana hai.
 
-**`sort_rows(levels, rows)` likho.** `levels` har code ka level batata hai: `error`, `warning` ya `off`. `rows` dicts ki list hai:
+Kuch bachche sirf isliye load nahi hue ki phone number nahi tha, aur ek pahaadi gaon mein phone hain hi nahi. Ab har code ka level education officer khud tay karti hain.
+
+`levels` har code ko `error`, `warning` ya `off` deta hai. `rows` dicts ki list hai:
 
 - `row`: sheet ka row number;
-- `found`: is row mein checks ko mile codes, sab alag;
-- `agreed`: wo codes jinke liye school ne likha hai "haan, ye sahi hai".
+- `found`: is row mein mile codes, sab alag;
+- `agreed`: wo codes jinke liye school ne likha "haan, ye sahi hai".
 
 Niyam:
 
-- `error` row ko rokta hai. School use maan kar hata **nahi** sakta.
-- `warning` row ko kabhi nahi rokti. Uska code `agreed` mein ho to use dobara nahi batate.
-- Jo code `off` hai, use kabhi nahi batate aur wo kuch nahi rokta.
-- Jo code **`levels` mein nahi hai**, wo naya hai aur us par abhi kisi ne faisla nahi kiya. Use `error` maano.
+1. `error` row ko rokta hai. School use maan kar hata **nahi** sakta.
+2. `warning` row ko kabhi nahi rokti. Uska code `agreed` mein ho to use dobara nahi batate.
+3. Jo code `off` hai, use kabhi nahi batate aur wo kuch nahi rokta.
+4. Jo code **`levels` mein nahi hai**, wo naya hai. Use `error` maano.
 
-Teen lists wala dict return karo:
+**Teen lists wala dict return karo**:
 
 - `loaded`: un rows ke number jo ruki nahi, diye gaye kram mein;
 - `stopped`: ruki hui rows ke number, diye gaye kram mein;
-- `messages`: jo kuch batana hai uska ek `[row, level, code]`, row by row. Row ke andar pehle saare errors, phir warnings, aur dono group `found` ka kram rakhte hain. Ruki hui row apni warnings bhi batati hai.
+- `messages`: jo kuch batana hai uska ek `[row, level, code]`, row by row. Row mein pehle saare errors, phir warnings, har group `found` ke kram mein. Ruki hui row apni warnings bhi batati hai.

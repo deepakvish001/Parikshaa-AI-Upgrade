@@ -1,16 +1,16 @@
-Ek staffing agency ka payroll worker ko **har us field ke liye** SMS bhejta hai jo koi likhe: "Aapka bank account badal gaya". Hamara raat ka job sab workers ke saare fields likhta tha. Raat do baje 3,000 logon ko aath aath message mile, aur sabne agency ko phone kiya.
+**`changes(saved, tonight)` likho**: aaj raat ke records ko payroll ke records se milao, aur sirf badle hue fields return karo.
 
-Sirf wahi likho jo badla hai. **`changes(saved, tonight)` likho:**
+Ek staffing agency ka payroll **har likhe gaye field ke liye** SMS bhejta hai. Hamara job sab workers ke saare fields likhta tha, aur 3,000 logon ko raat mein aath aath message mile.
 
-- `saved` wo hai jo payroll ke paas hai: worker ke code se record tak ka dict (record fields ka dict hai);
-- `tonight` hamari taraf ke records ki list hai. Har ek mein `code` hai, aur baaki fields mein se koi bhi.
+- `saved`: jo payroll ke paas hai, worker ke code se record (fields ka dict) tak ka dict.
+- `tonight`: hamare records ki list. Har ek mein `code` hai, aur baaki fields mein se koi bhi.
 
-Dicts ki list return karo, `{"code": ..., "set": {...}}`, `tonight` ke kram mein. `set` mein sirf wo fields hon jinki value alag hai, aaj raat ki value ke saath:
+Niyam:
 
-- jo field aaj ke record mein **hai hi nahi**, usse hamara matlab nahi: use chhod do;
-- jo field `null` (`None`) value ke saath hai, use jaan boojhkar khaali kiya gaya hai: agar payroll ke paas wahan kuch hai to bhejo;
-- jo field payroll ke record mein nahi hai, wo unki taraf `None` maana jaata hai;
-- `skills` bina repeat ki list hai, ya `None`. Uske **kram ka koi matlab nahi**: wahi skills doosre kram mein hon to badlav nahi hai;
-- jis worker ko payroll jaanta hi nahi, uska record khaali maana jaata hai.
+- Jo field aaj ke record mein **hai hi nahi**, use chhod do.
+- Jis field ki value `null` (`None`) hai, use jaan boojhkar khaali kiya gaya hai: payroll ke paas wahan kuch hai to bhejo.
+- Jo field payroll ke record mein nahi hai, wo wahan `None` maana jaata hai.
+- `skills` bina repeat ki list hai, ya `None`. Uske **kram ka koi matlab nahi**: wahi skills doosre kram mein badlav nahi hain.
+- Jis worker ko payroll nahi jaanta, uska record khaali maana jaata hai.
 
-`code` khud `set` mein kabhi nahi aata. Jis worker ke liye kuch bhejna nahi hai, wo list mein nahi aata.
+`{"code": ..., "set": {...}}` jaise **dicts ki list return karo**, `tonight` ke kram mein. `set` mein sirf badle hue fields hon, aaj raat ki value ke saath, aur `code` kabhi nahi. Jiske liye kuch bhejna nahi, use list mein mat daalo.

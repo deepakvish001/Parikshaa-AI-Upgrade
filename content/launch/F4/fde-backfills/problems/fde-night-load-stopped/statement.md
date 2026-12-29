@@ -1,13 +1,19 @@
-A substation's old daily readings have to be copied into the new system. The load runs at night on the substation's own computer, and there the power goes often. Next night the same program is simply started again. Ravi, who looks after it, says: "It begins from the first day every time, and it never gets to the end."
+**Write `fill(first, last, days, board, store)`**: copy old daily readings in chunks, so that a run stopped by a power cut goes on the next night where it ended.
 
-**Write `fill(first, last, days, board, store)`.** It copies all days from `first` to `last`, both included, oldest first, in chunks of `days` days (the last chunk may be shorter). For each chunk it calls these three, once each, in the order that you find right:
+The load runs at night on a substation's computer, where the power goes often. Today it begins from the first day every time and never gets to the end.
 
-- `board.fetch(a, b)`: the readings from day `a` to day `b`, both included, as a list;
+Copy all days from `first` to `last`, both included, oldest first, in chunks of `days` days (the last may be shorter). For each chunk call these three, once each, in the order that you find right:
+
+- `board.fetch(a, b)`: the list of readings from day `a` to day `b`, both included;
 - `store.write(readings)`: puts such a list into the new table. Writing a reading again does no harm;
-- `store.save(text)`: keeps one text for you, in place of the one before.
+- `store.save(text)`: keeps one text, in place of the one before.
 
-`store.saved()` returns the text kept last, also after the power was gone, or `None` when there is none. Nothing else survives: every night starts `fill` afresh.
+`store.saved()` returns the text kept last, or `None`. Nothing else survives a power cut.
 
-The power can go at any `fetch`, `write` or `save`. That call then does **nothing**, and the program ends there. When the program starts again it must go on after the last chunk that was finished, and must lose no reading. **Ravi may change `days` between two nights.** When everything has been copied, a further night fetches nothing.
+The power can go at any `fetch`, `write` or `save`. That call does **nothing**, and the program ends. The next night the same program starts again:
 
-`add_days(day, n)` is given: it returns the day `n` days later, as text. Days like `"2024-03-01"` can be compared with `<`.
+- it goes on after the last finished chunk and loses no reading;
+- **`days` may have changed**;
+- when everything has been copied, it fetches nothing.
+
+The given `add_days(day, n)` returns the day `n` days later, as text. Days like `"2024-03-01"` can be compared with `<`.

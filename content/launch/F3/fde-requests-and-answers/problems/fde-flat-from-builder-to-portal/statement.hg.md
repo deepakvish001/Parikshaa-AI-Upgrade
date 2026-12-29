@@ -1,4 +1,6 @@
-Ek builder ka sales system aur ek property portal wahi flats jaante hain, par apne apne shabdon mein. Pehli koshish mein ₹72.5 lakh wala flat theek tha, ₹64.07 lakh wala ek paisa galat, aur unknown code wale 25 flats available dikh gaye. Ab ek table tay ho gayi hai.
+Builder ke system ke ek flat ko hamare portal ki listing mein badlo, ya un fields ke naam do jo theek nahi baithte.
+
+Dono systems wahi flats apne apne shabdon mein jaante hain. Pehli koshish mein ₹64.07 lakh wala flat ek paisa galat tha, aur unknown code wale flats available dikh gaye.
 
 **`to_listing(unit)` likho.** `unit` builder ka ek record hai. `{"listing": {...}}` return karo, jismein theek ye chhe fields hon:
 
@@ -11,4 +13,6 @@ Ek builder ka sales system aur ek property portal wahi flats jaante hain, par ap
 | `status` | `stat`: `AV` `available` hai, `BK` `held` hai, `SD` aur `RG` dono `sold` hain |
 | `ready_from` | `possession`: `RTM` `now` hai; `01` se `12` tak ke month wala `MM/YYYY` `YYYY-MM` ban jaata hai |
 
-Text apne niyam par theek theek baithna chahiye; ek space bhi zyada ho to nahi baithta. Agar unka koi field gaayab hai ya apne niyam par nahi baithta, to iski jagah `{"problems": [...]}` return karo, jismein unke aise **saare** fields ke naam hon, aur koi listing nahi. Unke baaki fields maayne nahi rakhte. Naamon ko program sort karta hai.
+Text apne niyam par theek theek baithna chahiye: ek space bhi zyada ho to nahi baithta.
+
+Unka koi field gaayab ho ya niyam par na baithe, to **iski jagah `{"problems": [...]}` return karo**: unke aise **saare** fields ke naam, kisi bhi kram mein, aur koi listing nahi. Unke baaki fields maayne nahi rakhte.

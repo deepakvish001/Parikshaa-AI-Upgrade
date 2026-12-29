@@ -1,21 +1,23 @@
-Every night a pump maker's 41,000 manual parts are turned into vectors again, although only about 30 of them have changed. The embedding service charges for each text. In March somebody tried to save money with a quick script. One night the shared drive could not open three manuals, the script took them for deleted, and in the morning the chat knew nothing about the TR-65.
+Bring a search index up to date with tonight's manuals, and pay only for texts that need a new vector.
+
+A pump maker embeds all 41,000 manual parts again every night, though few have changed. A script that tried to save money took three manuals that did not open for deleted, and the chat forgot the TR-65.
 
 **Write `update_index(index, embed, tonight, batch)`.**
 
-`tonight` is a dict from the name of a manual to the list of its parts. A part is a dict with `id`, `page` and `text`. If a manual could not be opened, there is `None` in place of the list. A manual that the customer has taken away is not in the dict at all.
+- `tonight`: a dict from a manual's name to the list of its parts, each a dict with `id`, `page` and `text`. A manual that could not be opened has `None` instead. A manual that was taken away is not in the dict.
+- `embed(texts)` takes 1 to `batch` texts and returns their vectors in the same order. Each text costs money, each call time.
+- `mark(text)`, given, returns a fingerprint: equal for equal texts, different for different ones.
 
-`index` is the search index from last night:
+`index` is last night's index:
 
-- `index.rows()` returns a dict from the ID of a part to `{"manual", "page", "mark"}`. `mark` is the fingerprint of its text.
-- `index.put(id, manual, page, mark, vector)` stores a part, new or in place of the old one.
-- `index.set_page(id, page)` changes only the page. It needs no vector.
+- `index.rows()`: a dict from part ID to `{"manual", "page", "mark"}`, with the `mark` of its text;
+- `index.put(id, manual, page, mark, vector)` stores a part, new or over the old one;
+- `index.set_page(id, page)` changes only the page;
 - `index.delete(id)` takes a part out.
 
-`embed(texts)` takes a list of 1 to `batch` texts and returns their vectors in the same order. Each text costs money and each call costs time. `mark(text)`, given in the program, returns the fingerprint: equal texts have equal marks, different texts have different marks.
+**After the run:**
 
-After the run these promises hold:
-
-1. The index has every part of tonight's open manuals, with its page, its mark and the vector of its text.
-2. A part whose text has not changed is not embedded again. If its page has changed, use `set_page`. If nothing has changed, write nothing.
-3. If several parts need a vector for the same text, this text is sent **once**. All calls but the last are full, so that there are as few as possible.
-4. A part is deleted if its manual was opened tonight and it is not in it any more, or if its manual is not in `tonight`. Parts of a manual that **could not be opened** stay as they are.
+1. The index has every part of tonight's open manuals, with its page, its mark and its text's vector.
+2. A part with unchanged text is not embedded again. If its page has changed, use `set_page`; if nothing has, write nothing.
+3. A text that several parts need is sent **once**. All calls but the last are full.
+4. A part is deleted if its manual was opened and no longer has it, or if its manual is not in `tonight`. Parts of a manual that **could not be opened** stay as they are.

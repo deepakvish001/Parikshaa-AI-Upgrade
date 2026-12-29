@@ -1,12 +1,14 @@
-A grandson was given glasses made for his grandmother. The opticians' system had put everybody with the same phone and address on one card, and in this town a whole family gives one phone number.
+**Write `people_here(records)`**: split the records of one address into people, by name and birth year.
 
-You get all records of **one address**, all with the same phone. Tell the people apart by name and birth year. A grandson often carries his grandfather's name, and the eye camps often did not write the year.
+An opticians' system put everybody with the same phone and address on one card. But a whole family gives one phone number, and a grandson got his grandmother's glasses. A grandson often has his grandfather's name, and the year is often missing.
 
-**Write `people_here(records)`.** A record is a dict with `id`, `name` (text) and `born` (a year, or `None` when nobody wrote it). Names are the same when they are equal after making the letters small, taking the spaces off the ends and turning several spaces into one. For every name:
+`records` holds all records of **one address**, all with the same phone. A record is a dict with `id`, `name` (text) and `born` (a year, or `None` when nobody wrote it).
 
-- records with the same year are one person, records with different years are different people;
-- if **no** record of this name has a year, they are all one person;
-- if exactly **one** year is known for this name, the records without a year belong to that person;
-- if **two or more** years are known, nobody can say whose record a missing year is. Each record without a year goes to `ask`.
+Two names are the same if they are equal in small letters, without spaces at the ends, and with several spaces turned into one. For every name:
 
-Return `{"people": […], "ask": […]}`: `people` is a list with one list of ids for each person, `ask` a list of ids. Any order is fine; the program sorts them.
+- The same year is one person; different years are different people.
+- **No** record of this name has a year: they are all one person.
+- Exactly **one** year is known: the records without a year belong to that person.
+- **Two or more** years are known: each record without a year goes to `ask`.
+
+**Return `{"people": […], "ask": […]}`**: `people` has one list of ids for each person, `ask` is a list of ids. Any order is fine.

@@ -1,21 +1,22 @@
-Ek councillor ka test result subah ke akhbaar mein tha. Lab ke malik tumse poochhte hain: "Hamari lab mein ise kisne dekha?" Tumhare paas lab system ki events ki list hai. Report dekhne ke har tarike ka naam "open" nahi hai.
+Lab system ki events se un sab ko nikaalo jinhone ek patient ki koi report dekhi.
+
+Ek councillor ka test result subah ke akhbaar mein tha, aur lab ke malik poochhte hain ki use kisne dekha. Report dekhne ke har tarike ka naam "open" nahi hai.
 
 **`who_read(patient, since, until, reports, events)` likho.** Time `"2026-11-03 09:14"` jaise text hain, din `"2026-11-03"` jaise.
 
-`reports` mein har report ke liye ek dict hai: `id`, `patient`, `centre`, aur `made`, yaani wo kab bani.
+- `reports`: har ek mein `id`, `patient`, `centre`, aur `made`, ek time.
+- `events`: kisi kram mein nahi. Har ek mein `at`, `staff`, `act`, aur `act` ke hisaab se aur bhi. Sirf `since ≤ at ≤ until` wali ginti hain.
 
-`events` kisi kram mein nahi hain. Unhe dekho jinka `since ≤ at ≤ until` ho. Har ek mein `at`, `staff`, `act` hai, aur `act` ke hisaab se aur bhi:
+Kis `act` mein kya dikhta hai:
 
-- `open` aur `print` mein `report` hai, ek ID.
-- `search` mein `shown` hai, yaani screen ki list ki IDs. **List mein results bhi dikhte hain, isliye uski har report dekhi gayi.**
-- `export` mein `centre`, `first` aur `last` hain, do din. File mein us centre ki har wo report hai jo `first` din se `last` din tak bani, dono milakar, aur jo export ke time tak **ban chuki thi**.
-- Kisi aur `act` mein koi report nahi dikhti.
+- `open`, `print`: `report` wali ek ID.
+- `search`: `shown` ki har ID, kyunki **screen ki list mein results bhi dikhte hain**.
+- `export`: `centre` ki har wo report jo `first` din se `last` din tak bani, dono milakar, aur export ke time tak **ban chuki thi**.
+- Koi aur `act`: koi report nahi.
 
-Agar event mein `by` hai aur wo `None` nahi hai, to support ka koi insaan `staff` ke naam se kaam kar raha tha: dekhne wala wahi hai jo `by` mein hai.
+`by` ho aur `None` na ho, to dekhne wala `staff` nahi, `by` wala hai: support us naam se kaam kar raha tha. `refused` `true` ho to event roki gayi aur kuch nahi dikha.
 
-Jis event mein `refused` `true` hai use system ne rok diya tha, aur kuch nahi dikha.
+**Ek dict return karo:**
 
-Ek dict return karo:
-
-- `readers`: har us insaan ke liye ek dict jisne `patient` ki koi report dekhi: `who`; `times`, aise events ki ginti; `first` aur `last`, sabse pehle aur sabse baad wale ka time; `reports`, is patient ki jo reports usne dekhi unki IDs, sorted, bina dohraaye. Readers ko `first` se sort karo, phir `who` se.
-- `refused`: un logon ke naam jo kam se kam ek baar roke gaye jab wo `patient` ki report dekh lete, sorted, bina dohraaye. Ek naam dono hisson mein ho sakta hai.
+- `readers`: jisne `patient` ki koi report dekhi, har us insaan ka ek dict: `who`; `times`, aise events ki ginti; `first` aur `last`, sabse pehle aur sabse baad wale ka time; `reports`, is patient ki dekhi hui reports ki IDs, sorted, bina dohraaye. Readers ko `first`, phir `who` se sort karo.
+- `refused`: jo kam se kam ek baar roke gaye jab wo `patient` ki report dekh lete, sorted, bina dohraaye. Ek naam dono mein ho sakta hai.

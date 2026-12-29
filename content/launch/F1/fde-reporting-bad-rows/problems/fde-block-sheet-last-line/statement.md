@@ -1,20 +1,22 @@
-A block office sends one sheet with all its schools. Under each group of schools, called a cluster, there is a line with the cluster's sums, and the last line is for the whole block. The officer's staff typed every number by hand. "Your import is wrong," they say, "our total is 1,604 and yours is 1,595." Before you argue, find out **which line of their sheet does not add up**.
+**Write `check_totals(lines)`**: find every typed number in a block's school sheet that does not add up.
 
-**Write `check_totals(lines)`.** Each line is a dict with `row` (its row in the sheet), `kind`, and the columns `boys`, `girls` and `total`. A number may be `None`, which means that the cell is blank.
+The block office typed the sheet by hand. "Your import is wrong," they say, "our total is 1,604 and yours is 1,595." Show them which line is wrong.
+
+Each line is a dict with `row` (its row in the sheet), `kind`, `boys`, `girls` and `total`. A blank cell is `None`.
 
 | `kind` | What it is |
 |---|---|
 | `school` | one school |
-| `cluster` | the sums of the schools since the last `cluster` line, or since the top. It has one more column, `schools`: how many schools these are |
-| `block` | the last line, there exactly once: the sums of **all** schools of the sheet, with the column `schools` too |
+| `cluster` | the sums of the schools since the last `cluster` line, or since the top. It also has `schools`: how many schools these are |
+| `block` | the last line, there exactly once: the sums of **all** schools, with `schools` too |
 
-A school may stand between the last `cluster` line and the `block` line. It has no cluster, but it belongs to the block.
+Schools between the last `cluster` line and the `block` line have no cluster, but count for the block.
 
 What is right:
 
-- On a `school` line `total` must be `boys + girls`.
-- On a `cluster` or `block` line each of `boys`, `girls` and `total` must be the sum of that column in its **school** lines, as they are typed there, even when a school's own `total` does not add up. So one typing mistake is named once, where it was made.
-- In all these sums a school's blank `boys` or `girls` is 0, and its blank `total` is `boys + girls`.
-- A blank cell is never named as wrong.
+1. On a `school` line, `total` is `boys + girls`.
+2. On a `cluster` or `block` line, `boys`, `girls` and `total` are each the sum of that column in its **school** lines, as typed there, even when a school's own `total` is wrong. So one mistake is named once.
+3. In these sums a school's blank `boys` or `girls` is 0, and its blank `total` is `boys + girls`.
+4. A blank cell is never named as wrong.
 
-Return a list of dicts `{"row", "column", "typed", "right"}`, one for each cell with a wrong number: line by line, and inside a line in the order `schools`, `boys`, `girls`, `total`.
+**Return a list of dicts `{"row", "column", "typed", "right"}`**, one for each wrong cell: line by line, and in a line in the order `schools`, `boys`, `girls`, `total`.

@@ -1,25 +1,31 @@
-A pathology lab writes every opened report into an audit book, a plain file. An auditor asks: "How do I know that nobody has changed a line since?" Each line is therefore tied to the one before it.
+Check an audit book whose lines are chained to each other, and say how far it can be trusted.
 
-A line has `n` (its number), `body` (a dict: who, what, when), `digest`, `prev` and `seal`. When a line is written,
+A pathology lab writes every opened report into this file. An auditor asks if anybody has changed a line since.
 
-- its `digest` is `digest_of(body)`;
-- its `prev` is the `seal` of the line before it; for line 1 it is `start`;
-- its `seal` is `seal_of(prev, n, digest)`.
+**Write `check_book(lines, slips, emptied, start, digest_of, seal_of)`.**
 
-Both functions are given to you. They hold no secret, so somebody who can write into the file can also work out new seals for every line after his change. That is why the head of the lab prints the last `n` and `seal` on a **paper slip** now and then.
+- `lines`: in file order, `n` always growing. Each has `n` (its number), `body` (a dict), `digest`, `prev`, `seal`.
+- `slips`: **paper slips**, sorted by `n`. Each has the last `n` and `seal` of the book when it was printed.
+- `emptied`: the set of `n` whose `body` a patient had emptied. It is `None` then; the other parts stay.
 
-Sometimes a patient may ask that a line about them is emptied. Then its `body` becomes `None`, its other parts stay, and its `n` goes on the list `emptied`.
+In an honest line
 
-**Write `check_book(lines, slips, emptied, start, digest_of, seal_of)`.** The lines stand in the order of the file, `n` always growing. The slips are sorted by `n`. `emptied` is a set. Return a dict:
+- `digest` is `digest_of(body)`;
+- `prev` is the `seal` of the line before, or `start` for line 1;
+- `seal` is `seal_of(prev, n, digest)`.
 
-**`findings`**: pairs `[n, kind]`, line after line, and for one line in this order:
+These functions hold no secret: a cheat can also make new seals for all later lines.
 
-- `"gap"`: `n` is not one more than the `n` of the line before in the file; for the first line, `n` is not 1.
-- `"loose"`: `prev` is not the `seal` that **is written** in the line before; for the first line, not `start`.
+**Return a dict:**
+
+**`findings`**: pairs `[n, kind]`, line after line, for one line in this order:
+
+- `"gap"`: `n` is not one more than the line before in the file (for the first line: not 1).
+- `"loose"`: `prev` is not the `seal` **written** in the line before (for the first line: not `start`).
 - `"seal"`: the line's own `prev`, `n` and `digest` do not give its `seal`.
 - `"body"`: there is a body, and it does not give the `digest`.
 - `"empty"`: the body is `None`, but `n` is not in `emptied`.
 
-**`window`**: a slip *agrees* when the book has a line with its `n` and that line's `seal` is the one on the paper. If all slips agree, `window` is `None`. Otherwise it is `[a, b]`: `b` is the `n` of the first slip that does not agree, and `a` is one more than the `n` of the slip before it, or 1. Somewhere in there the book was rewritten.
+**`window`**: a slip *agrees* when the book has a line with its `n` and `seal`. If all agree, `None`. Otherwise `[a, b]`: `b` is the `n` of the first slip that does not agree, `a` is one more than the `n` of the slip before it, or 1.
 
-**`proven`**: how far the auditor can trust the book: the `n` of the last slip for which this slip and all slips before it agree, and no finding stands at a line up to its `n`. If there is none, 0.
+**`proven`**: the `n` of the last slip for which it and all slips before it agree, and no line up to its `n` has a finding. If there is none, 0.
