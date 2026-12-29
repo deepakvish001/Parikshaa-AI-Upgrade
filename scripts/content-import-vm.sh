@@ -9,7 +9,7 @@
 #
 # A stage is a folder of content/launch: S0, S1, … of DSA and CP, M0 to M14 of
 # Machine Learning and AI, F0 to F13 of FDE Problems, D0 to D10 of LLD Problems,
-# SQL, or a track or bundle by its name (the list is at `folders=()` below).
+# H0 to H10 of HLD Problems, SQL, or a track or bundle by its name (the list is at `folders=()` below).
 # PROJECTS is content/projects, Learn's projects.
 #
 # --reproject dry-run runs only packages/api/dist/content-reproject-cli.js, a
@@ -93,7 +93,7 @@ for s in "${stages[@]}"; do
     mounts+=(-v "$REPO/content/projects:/projects:ro")
     continue
   fi
-  [[ "$s" =~ ^(S[0-9]{1,2}|W[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|F[0-9]|F1[0-3]|D[0-9]|D10|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, W0, W1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, M0 to M14 of Machine Learning, F0 to F13 of FDE Problems, or D0 to D10 of LLD Problems), APTITUDE, CORECS, CODEQUIZ, PLANS, COMPANIES or PROJECTS, not $s"
+  [[ "$s" =~ ^(S[0-9]{1,2}|W[0-9]{1,2}|SQL|C|CPP|JAVA|PYTHON|JAVASCRIPT|MATHS|NUMPY|PANDAS|CONCURRENCY|SHELL|CLASSICS|M[0-9]|M1[0-4]|F[0-9]|F1[0-3]|D[0-9]|D10|H[0-9]|H10|APTITUDE|CORECS|CODEQUIZ|PLANS|COMPANIES)$ ]] || die "a stage is S0, S1, …, W0, W1, …, SQL, a track (C, CPP, JAVA, PYTHON, JAVASCRIPT, MATHS, NUMPY, PANDAS, CONCURRENCY, SHELL, CLASSICS, M0 to M14 of Machine Learning, F0 to F13 of FDE Problems, D0 to D10 of LLD Problems, or H0 to H10 of HLD Problems), APTITUDE, CORECS, CODEQUIZ, PLANS, COMPANIES or PROJECTS, not $s"
   [[ -f "$REPO/content/launch/$s/manifest.json" ]] || die "content/launch/$s has no manifest.json at this commit"
   folders+=("/content/$s")
 done

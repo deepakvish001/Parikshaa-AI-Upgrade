@@ -157,13 +157,13 @@ for bad in M15 M00 M ML F14 D11 D00 D; do
 done
 
 # FDE Problems and LLD Problems by their stages, whether the curriculum's file has them yet or not.
-families="$(printf 'F%s ' {0..13})$(printf 'D%s ' {0..10})"
+families="$(printf 'F%s ' {0..13})$(printf 'D%s ' {0..10})$(printf 'H%s ' {0..10})"
 for t in $families; do
   mkdir -p "$work/tracks/parikshaa/content/launch/$t"
   echo '{}' >"$work/tracks/parikshaa/content/launch/$t/manifest.json"
 done
 import HOME="$work/tracks" STAGES="$families" ENV_FILE="$work/one.env" || true
-check "F0 to F13 of FDE Problems and D0 to D10 of LLD Problems are stages it takes, in order" \
+check "F0 to F13 of FDE Problems, D0 to D10 of LLD Problems and H0 to H10 of HLD Problems are stages it takes, in order" \
   '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $families)" ]]'
 
 # --- what a cut-off run left working on the machine --------------------------------
