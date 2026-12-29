@@ -1,7 +1,9 @@
-A build server runs `n` repeating jobs. Job `i` first runs at minute `a[i]`, and then again every `p[i]` minutes, forever: at `a[i]`, `a[i] + p[i]`, `a[i] + 2 * p[i]`, and so on.
+Count the pairs of repeating jobs that run in the same minute at least once.
 
-Two jobs **collide** if there is at least one minute at which both of them run.
+- There are `n` jobs.
+- Job `i` first runs at minute `a[i]`, and then every `p[i]` minutes, forever: at `a[i]`, `a[i] + p[i]`, `a[i] + 2 * p[i]`, and so on.
+- Two jobs **collide** if there is at least one minute at which both of them run.
 
-**Find the number of pairs of jobs `(i, j)` with `i < j` that collide.**
+**Return the number of pairs `(i, j)` with `i < j` that collide.**
 
-Write the function `collidingPairs(p, a)` (in Python and C: `colliding_pairs`) that returns this number.
+Write the function `collidingPairs(p, a)` (in Python and C: `colliding_pairs`).
