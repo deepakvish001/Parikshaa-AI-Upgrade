@@ -122,6 +122,7 @@ export function Ask({
   word,
   go,
   danger = true,
+  whole = true,
   pending,
   error,
   onGo,
@@ -135,6 +136,8 @@ export function Ask({
   word?: { readonly label: string; readonly is: string };
   go: string;
   danger?: boolean;
+  /** What else the dialog asks is filled in. */
+  whole?: boolean;
   pending: boolean;
   error: unknown;
   onGo: (reason: string) => void;
@@ -144,7 +147,7 @@ export function Ask({
   const [typed, setTyped] = useState("");
   const first = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   const id = useId();
-  const ready = (why === undefined || reason.trim().length >= MIN_WHY) && (word === undefined || typed.trim().toLowerCase() === word.is.trim().toLowerCase());
+  const ready = whole && (why === undefined || reason.trim().length >= MIN_WHY) && (word === undefined || typed.trim().toLowerCase() === word.is.trim().toLowerCase());
   return (
     <Dialog label={title} className="oh-dlg" onClose={onClose} {...(why === undefined && word === undefined ? {} : { initialFocus: first })}>
       <form

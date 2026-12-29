@@ -222,7 +222,7 @@ export class ResultsService {
     }
     const scope = staffScope(actor.orgId);
     const { rows } = await this.results(actor, examId);
-    const invited = new Map((await this.#invitations.list(scope, examId)).filter((i) => i.attemptId !== null && !i.revoked).map((i) => [i.attemptId!, i]));
+    const invited = new Map((await this.#invitations.list(scope, examId)).filter((i) => i.attemptId !== null && !i.revoked && i.source?.["hire"] === undefined).map((i) => [i.attemptId!, i]));
     const graded = rows.filter((r) => r.state === "graded");
     const messages = graded.map((r) => {
       const invitation = invited.get(r.attemptId);

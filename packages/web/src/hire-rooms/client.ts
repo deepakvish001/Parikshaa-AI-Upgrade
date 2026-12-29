@@ -63,6 +63,15 @@ export interface LiveRoomView {
   readonly status: "scheduled" | "done" | "cancelled" | "no_show";
 }
 
+export interface RoomProblem {
+  readonly n: number;
+  readonly problem: string;
+  readonly language: string;
+  readonly code: string;
+  /** How many tests the company gave with it. */
+  readonly tests: number;
+}
+
 export type DeclineReason = "ctc" | "another_offer" | "location" | "joining_date" | "personal" | "other";
 export interface MyOffer {
   readonly id: string;
@@ -128,7 +137,11 @@ export interface RoomsClient {
   /** What was run and said in the room after this one. */
   log(id: string, after: number): Promise<RoomLog>;
   /** Keep the code and run it, for the panel to see too. */
-  run(id: string, program: { readonly code: string; readonly language: string; readonly input: string }): Promise<RoomEntry>;
+  run(id: string, program: { readonly code: string; readonly language: string; readonly input: string; readonly problem: number }): Promise<RoomEntry>;
+  /** The interview's problems, each with the code written so far. */
+  problems(id: string): Promise<{ readonly problems: readonly RoomProblem[] }>;
+  /** The code of a problem after the first. */
+  saveProblem(id: string, n: number, code: string, language: string): Promise<{ readonly savedAt: string }>;
   say(id: string, text: string): Promise<RoomEntry>;
   /** The link to the application, to the account's own address. */
   mailLink(id: string): Promise<{ readonly sentTo: string }>;
@@ -183,6 +196,8 @@ export function roomsOf(client: Pick<HireClient, "fetch" | "stepUp">): RoomsClie
     saveCode: (id, code, language) => json("PUT", of(id, "interview/room/code"), { code, language }),
     log: (id, after) => json("GET", of(id, `interview/room/log?after=${after}`)),
     run: (id, program) => json("POST", of(id, "interview/room/run"), program),
+    problems: (id) => json("GET", of(id, "interview/room/problems")),
+    saveProblem: (id, n, code, language) => json("PUT", of(id, `interview/room/problems/${n}/code`), { code, language }),
     say: (id, text) => json("POST", of(id, "interview/room/messages"), { text }),
     mailLink: (id) => json("POST", of(id, "mail-link")),
     briefing: (id) => json("GET", of(id, "test")),

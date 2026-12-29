@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Building2, FileWarning, Flag, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, FileWarning, Flag, Ticket, type LucideIcon } from "lucide-react";
 import type { ConsoleClient } from "../api.ts";
 import { operatorHire, type HireCompany } from "./api.ts";
 import { FindCandidate } from "./Candidate.tsx";
-import { Companies } from "./Companies.tsx";
+import { Companies, outOfTests } from "./Companies.tsx";
 import { Complaints, HeldJobs } from "./Jobs.tsx";
 import { Bar, Box, dollars, Head, Loaded, None, Nums, type SectionTone } from "./kit.tsx";
 import { Weeks } from "./Weeks.tsx";
@@ -11,7 +11,7 @@ import "./operator-hire.css";
 
 /**
  * Hiring over every company, for Parikshaa's operators (docs/HIRE-V2.md §8; the mock's Super admin). It shows what the
- * API has and nothing else: the mock's live rooms, costs by kind, switches and library have no route yet
+ * API has and nothing else: the mock's machines, costs by kind, switches and library have no route
  * (docs/hire/lanes/L2.md).
  */
 
@@ -43,7 +43,7 @@ export function HireOperator({
   );
 }
 
-const sum = (all: readonly HireCompany[], k: "openJobs" | "heldJobs" | "applications30d" | "modelCostMicroUsd") => all.reduce((n, c) => n + c[k], 0);
+const sum = (all: readonly HireCompany[], k: "openJobs" | "heldJobs" | "tests30d" | "inTests" | "inAiInterviews" | "modelCostMicroUsd") => all.reduce((n, c) => n + c[k], 0);
 
 function Overview({ client, onPage }: { client: ConsoleClient; onPage: (page: HirePage) => void }) {
   const api = operatorHire(client);
@@ -54,9 +54,12 @@ function Overview({ client, onPage }: { client: ConsoleClient; onPage: (page: Hi
       <Head title="All of Parikshaa Hire" />
       <Loaded query={companies} label="Loading companies…">
         {(all) => {
-          const applied = all.filter((c) => c.applications30d > 0).sort((a, b) => b.applications30d - a.applications30d);
+          const tested = all.filter((c) => c.tests30d > 0).sort((a, b) => b.tests30d - a.tests30d);
           const wait = all.filter((c) => c.verified === null && c.suspended === null).length;
           const held = sum(all, "heldJobs");
+          const out = all.filter(outOfTests).length;
+          const now = sum(all, "inTests") + sum(all, "inAiInterviews");
+          const where = all.filter((c) => c.inTests + c.inAiInterviews > 0);
           const told = reports.data?.length ?? 0;
           return (
             <>
@@ -64,7 +67,7 @@ function Overview({ client, onPage }: { client: ConsoleClient; onPage: (page: Hi
                 of={[
                   [all.length, all.length === 1 ? "company" : "companies"],
                   [sum(all, "openJobs"), "open jobs"],
-                  [sum(all, "applications30d").toLocaleString("en-IN"), "applications in 30 days"],
+                  [sum(all, "tests30d").toLocaleString("en-IN"), "tests in 30 days"],
                   [dollars(sum(all, "modelCostMicroUsd")), "AI this month"],
                 ]}
               />
@@ -72,28 +75,42 @@ function Overview({ client, onPage }: { client: ConsoleClient; onPage: (page: Hi
                 {wait === 0 ? null : <Task n={wait} one="company to check" many="companies to check" icon={Building2} tone="gold" onClick={() => onPage("hiring")} />}
                 {held === 0 ? null : <Task n={held} one="job held for its wording" many="jobs held for their wording" icon={FileWarning} tone="violet" onClick={() => onPage("held")} />}
                 {told === 0 ? null : <Task n={told} one="job with a complaint" many="jobs with a complaint" icon={Flag} tone="red" onClick={() => onPage("complaints")} />}
+                {out === 0 ? null : <Task n={out} one="company out of tests" many="companies out of tests" icon={Ticket} tone="blue" onClick={() => onPage("hiring")} />}
                 {reports.isError ? (
                   <p className="oh-err" role="alert">
                     Complaints could not be read. Open Complaints to try again.
                   </p>
                 ) : reports.isPending ? (
                   <p className="oh-line">Reading complaints…</p>
-                ) : wait + held + told === 0 ? (
+                ) : wait + held + told + out === 0 ? (
                   <p className="oh-line">Nothing waiting.</p>
                 ) : null}
               </Box>
-              {applied.length === 0 ? null : (
-                <Box title="Applications by company, 30 days">
+              <Box title="Running now">
+                <p className="oh-line">
+                  {now === 0
+                    ? "Nobody is in a test or an AI interview."
+                    : `${[
+                        [sum(all, "inTests"), "in a test"],
+                        [sum(all, "inAiInterviews"), "in an AI interview"],
+                      ]
+                        .filter(([n]) => n !== 0)
+                        .map(([n, what]) => `${n} ${n === 1 ? "person" : "people"} ${what}`)
+                        .join(", ")}${where.length === 1 ? `, all at ${where[0]!.name}` : `, at ${where.length} companies`}.`}
+                </p>
+              </Box>
+              {tested.length === 0 ? null : (
+                <Box title="Tests by company, 30 days">
                   <ul className="oh-hb">
-                    {applied.slice(0, 10).map((c) => (
+                    {tested.slice(0, 10).map((c) => (
                       <li key={c.publicId}>
                         <span>{c.name}</span>
-                        <Bar n={c.applications30d} of={applied[0]!.applications30d} />
-                        <b>{c.applications30d.toLocaleString("en-IN")}</b>
+                        <Bar n={c.tests30d} of={tested[0]!.tests30d} />
+                        <b>{c.tests30d.toLocaleString("en-IN")}</b>
                       </li>
                     ))}
                   </ul>
-                  {applied.length > 10 ? <p className="oh-line">The ten with the most. The rest are under Hiring companies.</p> : null}
+                  {tested.length > 10 ? <p className="oh-line">The ten with the most. The rest are under Hiring companies.</p> : null}
                 </Box>
               )}
               {all.length === 0 ? <None>No company hires here yet.</None> : null}

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CameraUnavailable, openCamera } from "../camera.ts";
 import { shareScreen, ScreenShareUnavailable } from "../screen.ts";
@@ -22,7 +22,7 @@ vi.mock("../screen.ts", async (real) => {
   const share = { stream: {} as MediaStream, onEnded: (l: () => void) => seams.screenEnded.push(l), stop: seams.shareStop };
   return { ...(await real<object>()), shareScreen: vi.fn(async () => ((seams.shared = true), share)), currentShare: () => (seams.shared ? share : null) };
 });
-const Exam = ({ opened, onExpired, onward }: AppProps) => (
+const Exam = ({ opened, onExpired, onward, sent }: AppProps) => (
   <div>
     The exam page
     <p>token {opened}</p>
@@ -30,6 +30,7 @@ const Exam = ({ opened, onExpired, onward }: AppProps) => (
       Token over
     </button>
     {onward}
+    {sent?.({ at: T0, answered: 3, total: 4, receipt: "ab12" })}
   </div>
 );
 const Door = (props: RoomProps) => (
@@ -102,7 +103,12 @@ describe("the steps", () => {
     expect(seams.cameraStop).toHaveBeenCalled();
     expect(seams.shareStop).not.toHaveBeenCalled();
     expect(refresh).toHaveBeenCalled();
-    expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
+    // And its own page once it is handed in: a receipt, and nothing of how it went.
+    const sent = (await screen.findByRole("heading", { name: "Your answers are with the team" })).closest("section")!;
+    expect(sent).toHaveTextContent(/A person at Tarang Systems decides what comes next/);
+    expect(sent).toHaveTextContent(/Answered3 of 4Receiptab12/);
+    expect(sent).not.toHaveTextContent(JUDGED);
+    expect(within(sent).getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
   });
 
   it("asks for the screen again when sharing stops before the start", async () => {

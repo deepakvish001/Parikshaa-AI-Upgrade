@@ -290,6 +290,14 @@ describe("how a test is watched, and whether interviews are recorded", () => {
     await waitFor(() => expect(sent[1]?.rounds?.[1]?.config).toEqual({ daysToComplete: 3, examId: "exam-1", aiRule: "limited" }));
     expect(await violations()).toEqual([]);
   });
+  it("says when the chosen test opens only in Safe Exam Browser, and that no level can stand with it", async () => {
+    openHiring("?hire=job-be&page=edit", { ...BASE, "GET /exams/exam-1/safe-browser": { required: true, problem: null } });
+    await user.click(await screen.findByRole("button", { name: /Rounds/ }));
+    expect(await screen.findByText(/^This test opens only in Safe Exam Browser\. Candidates install it first/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Watching in Online test"), "Strict");
+    expect(screen.getByText(/does not let a candidate share their screen/)).toBeInTheDocument();
+    expect(await violations()).toEqual([]);
+  });
   const last = () => user.click(screen.getByRole("button", { name: /Check and publish/ }));
   it("turns recording on by itself, then keeps it for fewer days", async () => {
     let now = { record: false, keepDays: 30, available: true };

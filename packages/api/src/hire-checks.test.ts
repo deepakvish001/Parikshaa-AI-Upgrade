@@ -24,6 +24,7 @@ let model: ReturnType<typeof fakeModel>;
 let clock: number;
 let company: string;
 const staff: Record<string, string> = {};
+const ids: Record<string, string> = {};
 
 const call = (token: string | null, method: "GET" | "POST" | "PUT" | "DELETE", url: string, payload?: object) =>
   app.inject({ method, url, ...(token === null ? {} : { headers: bearer(token) }), ...(payload === undefined ? {} : { payload }) });
@@ -57,7 +58,7 @@ async function candidate(email: string, phone = "9876543210", words = "Go and SQ
   await call(null, "POST", "/candidate/code", { email });
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
-  await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
+  await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: phone === "9876543210" ? { experienceYears: 2 } : {} });
   const docx = zipSync(
     {
       "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
@@ -140,10 +141,12 @@ beforeEach(async () => {
   const beta = await addOrganisation(wiring.identity, "beta", "Beta");
   await addStaff(wiring.identity, acme, "owner@acme.test", "owner");
   await addStaff(wiring.identity, acme, "reviewer@acme.test", "reviewer");
+  ids["manager"] = await addStaff(wiring.identity, acme, "manager@acme.test", "hiring_manager");
+  await addStaff(wiring.identity, acme, "other@acme.test", "hiring_manager");
   await addStaff(wiring.identity, beta, "owner@beta.test", "owner");
   await db.exec("SET ROLE parikshaa_app");
   staff["owner"] = await signIn(app, "owner@acme.test");
-  staff["reviewer"] = await signIn(app, "reviewer@acme.test");
+  for (const who of ["reviewer", "manager", "other"]) staff[who] = await signIn(app, `${who}@acme.test`);
   staff["beta"] = await signIn(app, "owner@beta.test");
   company = (await wiring.identity.getOrganisation(acme))!.publicId;
   const exam = await call(staff["owner"]!, "POST", "/exams", {
@@ -298,7 +301,8 @@ describe("deciding between applicants", () => {
     const [second, first] = both.json().applicants;
     expect(first).toMatchObject({ id: a, name: "Asha Rao", overall: expect.any(Number), rounds: [{ title: "Online test", status: "done", score: expect.any(Number) }, { title: "Offer", status: null }], integrity: { level: "not_checked", signs: [] } });
     expect(first.integrity.passed).toContain("same_photo");
-    expect(second).toMatchObject({ id: b, overall: null });
+    expect(second).toMatchObject({ id: b, overall: null, experienceYears: null });
+    expect(first.experienceYears).toBe(2);
     expect(both.payload).not.toMatch(/example\.com|98765/);
     expect((await call(staff["owner"]!, "GET", `/hire/jobs/${j.id}/applications`)).json().rows.map((r: { overall: number | null }) => r.overall)).toEqual([first.overall, null]);
     expect((await drawer(a)).overall).toBe(first.overall);
@@ -324,7 +328,11 @@ describe("deciding between applicants", () => {
       applied: 2,
       byStatus: { active: 1, rejected: 1 },
       rounds: [{ title: "Online test", reached: 2, passed: 1, waiting: 0, rejected: 1, medianDays: 1 }, { title: "Offer", reached: 1, passed: 0, waiting: 1, rejected: 0, medianDays: null }],
-      sources: [{ source: "link", tag: null, applied: 2, offered: 0, hired: 0 }],
+      sources: [{ source: "link", tag: null, applied: 2, offered: 0, hired: 0, far: 1 }],
+      farRound: "Offer",
+      medianDaysToLive: null,
+      signs: { cases: expect.any(Number), decided: 0 },
+      skills: [],
       offers: { made: 0 },
       medianDaysToHire: null,
       rejectReasons: { skills: 1 },
@@ -332,4 +340,84 @@ describe("deciding between applicants", () => {
     expect(JSON.stringify(report)).not.toMatch(/Asha|example/);
     expect((await call(staff["beta"]!, "GET", `/hire/jobs/${j.id}/report`)).statusCode).toBe(404);
   });
+
+  it("reports the days to a live interview, how far each source gets, the cases, and the parts of the test against what was asked for", async () => {
+    const q = (id: string) => ({ id, kind: "mcq", stem: `${id}?`, maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 });
+    const made = await call(staff["owner"]!, "POST", "/exams", {
+      id: "parts",
+      title: "In parts",
+      questions: [],
+      sections: [{ id: "maps", title: "Hash maps", pool: [q("m1"), q("m2")], pick: 2 }, { id: "tests", title: "Testing", pool: [q("t1")], pick: 1 }],
+      policy: { durationMs: HOUR, allowRevision: true, vivaTriggerRatio: 0.99, cutoff: { percent: 40, sections: { maps: 60 } } },
+    });
+    expect(made.statusCode, made.payload).toBe(201);
+    const rounds = [
+      { kind: "assessment", title: "Online test", config: { examId: "parts", daysToComplete: 2, aiRule: "off" } },
+      { kind: "interview", title: "Talk", config: { questions: 3 } },
+      { kind: "offer", title: "Offer", config: {} },
+    ];
+    const j = await job({ rounds });
+    const [a, b] = [await apply(await candidate("asha@example.com"), j.publicCode), await apply(await candidate("ravi@example.com", "9876543211", "Rust"), j.publicCode)];
+    const read = async () => (await call(staff["owner"]!, "GET", `/hire/jobs/${j.id}/report`)).json();
+    expect(await read()).toMatchObject({ farRound: "Talk", sources: [{ applied: 2, far: 0 }], medianDaysToLive: null, signs: { cases: 0, decided: 0 }, skills: [] });
+    const marks = (id: string, maps: number, tests: number | null) =>
+      asOwner(`UPDATE hire_round_results SET status = 'done', score = 50, exam_id = 'parts', detail = $2 WHERE application_id = $1`, [id, JSON.stringify({ sections: [{ title: "Hash maps", percent: maps }, { title: "Testing", percent: tests }] })]);
+    await marks(a, 50, 100);
+    await marks(b, 0, null);
+    await asOwner(`INSERT INTO hire_integrity (org_id, application_id, level, verdict) VALUES ('acme', $1, 'high', NULL), ('acme', $2, 'review', 'genuine') ON CONFLICT (org_id, application_id) DO UPDATE SET level = EXCLUDED.level, verdict = EXCLUDED.verdict`, [a, b]);
+    clock += 3 * DAY;
+    const moved = await act(j.id, "move", { ids: [b], to: "next" });
+    expect(moved.statusCode, moved.payload).toBe(200);
+    expect(await read()).toMatchObject({
+      sources: [{ applied: 2, far: 1 }],
+      medianDaysToLive: 3,
+      signs: { cases: 2, decided: 1 },
+      skills: [{ title: "Hash maps", people: 2, percent: 25, need: 60 }, { title: "Testing", people: 1, percent: 100, need: null }],
+    });
+    // Another test in the round: what was made of the old one's parts is not said of it.
+    await asOwner(`UPDATE hire_rounds SET config = config || '{"examId": "java"}' WHERE id = $1`, [j.rounds[0]!.id]);
+    expect((await read()).skills).toEqual([]);
+  });
+});
+
+describe("the final check's papers for a hiring manager (B47)", () => {
+  it("open for an applicant of their own job once they reach the final check: its photos, and no other", async () => {
+    const j = await job({
+      managers: [ids["manager"]!],
+      rounds: [
+        { kind: "assessment", title: "Online test", config: { examId: "java", daysToComplete: 2, aiRule: "off" } },
+        { kind: "final_check", title: "Final check", config: { minutes: 15 } },
+        { kind: "offer", title: "Offer", config: {} },
+      ],
+    });
+    const asha = await candidate("asha@example.com", "9876543210", "Go");
+    const a = await apply(asha, j.publicCode);
+    await act(j.id, "send-test", { ids: [a] });
+    const { attemptId } = await sit(asha, a, { selfie: 1 });
+    await grade(attemptId);
+    const get = (who: string, what = "") => call(staff[who]!, "GET", `/hire/applications/${a}/final-check${what}`);
+    expect((await get("manager")).json().problems).toEqual(["not_in_final_check"]);
+    const early = (await get("owner")).json().test.photos.selfie as string;
+    expect((await get("manager", `/photos/${early}`)).statusCode).toBe(409);
+
+    await act(j.id, "move", { ids: [a], to: "next" }, "manager");
+    const papers = await get("manager");
+    expect(papers.statusCode, papers.payload).toBe(200);
+    const { photos, code } = papers.json().test;
+    expect(code).toHaveLength(1);
+    for (const id of [photos.selfie, photos.id, ...photos.during]) expect((await get("manager", `/photos/${id}`)).statusCode).toBe(200);
+    const selfie = await get("manager", `/photos/${photos.selfie}`);
+    expect([selfie.headers["content-type"], selfie.rawPayload.toString("base64")]).toEqual(["image/jpeg", jpeg(1)]);
+
+    // Not by the attempt's own address, not a photo of someone else's test, and not a manager of another job.
+    expect((await call(staff["manager"]!, "GET", `/attempts/${attemptId}/proctoring/photos/${photos.selfie}`)).statusCode).toBe(403);
+    expect((await call(staff["manager"]!, "GET", `/attempts/${attemptId}/report`)).statusCode).toBe(403);
+    const ravi = await candidate("ravi@example.com", "9876543211", "Rust");
+    const b = await apply(ravi, j.publicCode);
+    await act(j.id, "send-test", { ids: [b] });
+    await sit(ravi, b, { selfie: 2 });
+    const his = (await call(staff["owner"]!, "GET", `/hire/applications/${b}/final-check`)).json().test.photos.selfie as string;
+    expect((await get("manager", `/photos/${his}`)).statusCode).toBe(404);
+    for (const what of ["", `/photos/${photos.selfie}`]) for (const who of ["other", "beta"]) expect((await get(who, what)).statusCode, `${who} ${what}`).toBe(404);
+  }, 30_000);
 });

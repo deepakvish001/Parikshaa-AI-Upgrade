@@ -306,6 +306,21 @@ export class HireMessages {
           `You can withdraw your application, and see other jobs, at ${portal}.`,
         ];
         break;
+      case "mail_question": {
+        // It says that there is a question, and nothing of what it is about: that is read signed in.
+        const answerBy = String(item.subject["answerBy"] ?? "");
+        if (facts.status !== "active") return { skip: "The application is not going any more" };
+        if (!(Date.parse(answerBy) > this.#now())) return { skip: "The time to answer is over" };
+        subject = `A question from ${org.name} about ${job}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          `${org.name} has a question for you about your application for ${job}.`,
+          `Read it and answer in your own words by ${ist(answerBy)}, at ${portal}. Sign in there with this email address and open the application.`,
+          "If you cannot answer in time, that is not held against you by itself.",
+        ];
+        break;
+      }
       case "mail_message":
         if (facts.message === null) return { skip: "The message is gone" };
         if (facts.status === "withdrawn") return { skip: "The candidate withdrew" };

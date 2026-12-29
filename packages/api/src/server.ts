@@ -23,10 +23,13 @@ import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
 import { registerLiveVideoRoutes } from "./live-video-routes.js";
 import type { LiveVideoService } from "./live-video.js";
+import { COMPANYS, entriesFor } from "./job-record.js";
 import type { HireRooms } from "./hire-rooms.js";
 import { registerHireRoomRoutes } from "./hire-rooms-routes.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
+import { registerHireQuestionRoutes } from "./hire-question-routes.js";
+import type { HireQuestions } from "./hire-questions.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
 import type { HireIntegrity } from "./hire-integrity.js";
 import { registerHireInsightRoutes } from "./hire-insight-routes.js";
@@ -369,8 +372,11 @@ export interface ServerOptions {
   readonly liveVideo?: LiveVideoService;
   /** Running the code and the chat in a live interview (docs/HIRE-V2.md §10 B25). Needs `hireInterviews`. */
   readonly hireRooms?: HireRooms;
+  /** Whether an attempt is a job's test: its candidate reads their own part of the record (job-record.ts). */
+  readonly jobTest?: (orgId: AttemptClaims["orgId"], attemptId: AttemptClaims["attemptId"]) => Promise<boolean>;
   /** Whether an applicant is who they say (H5a). */
   readonly hireIntegrity?: HireIntegrity;
+  readonly hireQuestions?: HireQuestions;
   /** Applicants compared, job reports and the final check's papers (H5b). */
   readonly hireInsight?: HireInsight;
   /** Hire for Parikshaa's operators, and "Report this job" (H7). Needs `operator` and `candidates`. */
@@ -1635,21 +1641,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         if (claims === null) return;
 
         const ledger = await service.candidateLedger(claims);
+        const jobTest = (await options.jobTest?.(claims.orgId, claims.attemptId)) ?? false;
         return reply.send({
           head: ledger.head,
           length: ledger.length,
           sealed: ledger.sealed,
-          entries:
-            ledger.entries === null
-              ? null
-              : ledger.entries.map((e) => ({
-                  seq: e.seq,
-                  timestamp: e.timestamp,
-                  type: e.event.type,
-                  event: e.event,
-                  prevHash: e.prevHash,
-                  hash: e.hash,
-                })),
+          entries: ledger.entries === null ? null : entriesFor(ledger.entries, jobTest),
+          ...(jobTest ? { note: COMPANYS } : {}),
         });
       },
     );
@@ -1821,6 +1819,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.liveVideo !== undefined) registerLiveVideoRoutes(routes, { video: options.liveVideo, applications: options.hireApplications, candidates: options.candidates, throttle, bearer, staff });
       if (options.hireLearn !== undefined && options.practice !== undefined) registerHireLearnRoutes(routes, { learn: options.hireLearn, candidates: options.candidates, practice: options.practice, bearer, staff });
       if (options.hireRooms !== undefined) registerHireRoomRoutes(routes, { rooms: options.hireRooms, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.hireQuestions !== undefined) registerHireQuestionRoutes(routes, { questions: options.hireQuestions, candidates: options.candidates, bearer, staff });
       if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 

@@ -283,6 +283,7 @@ export interface Compared {
   readonly ref: string;
   readonly status: ApplicationStatus;
   readonly roundId: string | null;
+  readonly experienceYears: number | null;
   readonly overall: number | null;
   readonly rounds: readonly {
     readonly id: string;
@@ -301,12 +302,17 @@ export interface JobReport {
   readonly applied: number;
   readonly byStatus: Readonly<Partial<Record<ApplicationStatus, number>>>;
   readonly rounds: readonly { readonly id: string; readonly title: string; readonly kind: RoundKind; readonly reached: number; readonly passed: number; readonly waiting: number; readonly rejected: number; readonly medianDays: number | null }[];
-  readonly sources: readonly { readonly source: Source; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number }[];
+  readonly sources: readonly { readonly source: Source; readonly tag: string | null; readonly applied: number; readonly offered: number; readonly hired: number; readonly far: number }[];
+  /** The round "far" is counted from; null without one. */
+  readonly farRound: string | null;
   readonly offers: { readonly made: number; readonly waiting: number; readonly accepted: number; readonly declined: number; readonly expired: number; readonly declineReasons: Readonly<Record<string, number>> };
   readonly hired: number;
   readonly joined: number;
   readonly didNotJoin: number;
   readonly medianDaysToHire: number | null;
+  readonly medianDaysToLive: number | null;
+  readonly signs: { readonly cases: number; readonly decided: number };
+  readonly skills: readonly { readonly roundId: string; readonly title: string; readonly people: number; readonly percent: number; readonly need: number | null }[];
   readonly rejectReasons: Readonly<Partial<Record<RejectReason, number>>>;
 }
 export interface FinalCheck {
@@ -319,6 +325,27 @@ export interface FinalCheck {
     readonly followUps: readonly { readonly question: string; readonly reply: string | null }[];
   } | null;
 }
+export type SeenBy = "camera" | "screen" | "phone" | "page";
+/** The latest test handed in, on one line of time. */
+export interface TestTimeline {
+  readonly attemptId: string;
+  readonly startedAt: string;
+  readonly endedAt: string;
+  readonly photos: Readonly<Record<Exclude<SeenBy, "page">, readonly { readonly id: string; readonly at: string }[]>>;
+  readonly moments: readonly { readonly at: string; readonly code: string; readonly seenBy: SeenBy; readonly seconds: number | null }[];
+  readonly more: number;
+}
+export type Questions = readonly {
+  readonly id: string;
+  readonly code: string | null;
+  readonly question: string;
+  readonly askedBy: string;
+  readonly askedAt: string;
+  readonly answerBy: string;
+  readonly answer: string | null;
+  readonly answeredAt: string | null;
+  readonly state: "waiting" | "answered" | "not_answered";
+}[];
 export interface IntegrityReason {
   readonly code: string;
   readonly severity: "info" | "warn" | "high";
@@ -534,10 +561,23 @@ export class HireApi {
   finalCheck(id: string): Promise<FinalCheck> {
     return this.#get(`/applications/${at(id)}/final-check`);
   }
+  /** One of the photos `finalCheck` names. */
+  finalCheckPhoto(id: string, photoId: string): Promise<Blob> {
+    return this.#client.download(`/hire/applications/${at(id)}/final-check/photos/${at(photoId)}`);
+  }
 
   // --- integrity --------------------------------------------------------------
   integrity(id: string): Promise<Integrity> {
     return this.#get(`/applications/${at(id)}/integrity`);
+  }
+  async testTimeline(id: string): Promise<TestTimeline | null> {
+    return (await this.#get<{ timeline: TestTimeline | null }>(`/applications/${at(id)}/integrity/timeline`)).timeline;
+  }
+  async questions(id: string): Promise<Questions> {
+    return (await this.#get<{ questions: Questions }>(`/applications/${at(id)}/questions`)).questions;
+  }
+  async ask(id: string, input: { readonly question: string; readonly code: string | null }): Promise<Questions> {
+    return (await this.#send<{ questions: Questions }>("POST", `/applications/${at(id)}/questions`, input)).questions;
   }
   refreshIntegrity(id: string): Promise<Integrity> {
     return this.#send("POST", `/applications/${at(id)}/integrity/refresh`);

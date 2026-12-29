@@ -1,15 +1,19 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { compared, INTEGRITY, REPORT } from "./decide-fixtures.ts";
 import type { Application, Integrity } from "./hire-api.ts";
 import { application, JOB, openHiring, pipelineOf, refusal, row, ROWS, summary, violations } from "./hire-fixtures.tsx";
 
+import { REJECT_REASON, sourceName } from "./hire-words.ts";
 import { reportCsv } from "./report-csv.ts";
 
 /** Compare, reports, integrity and settings (lane L2), each at its address against a stub of the server. */
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
+});
 const VIEWER = { permissions: ["hire:review"] };
 const cells = (tr: HTMLElement) => within(tr).getAllByRole("cell").map((c) => c.textContent);
 
@@ -21,6 +25,7 @@ describe("compare", () => {
       rounds: [{ id: "r2", title: "Online test", kind: "assessment", status: "passed", score: 84, rating: null, recommendation: null }],
       overall: null,
       sections: [],
+      experienceYears: null,
       skills: [{ skill: "Node.js", level: "none", quotes: [], unverified: true }],
       integrity: { level: "review", verdict: null, signs: ["Pasted 5 times"], passed: [] },
     }),
@@ -35,6 +40,7 @@ describe("compare", () => {
     expect(within(table).queryByRole("row", { name: /^Offer/ })).toBeNull();
     expect(cells(within(table).getByRole("row", { name: /^Integrity/ }))).toEqual(["Clear", "Look at itPasted 5 times"]);
     expect(within(table).getByRole("row", { name: /^Node.js/ })).toHaveTextContent("Strong\"Built the hostel mess API in Node\"Not shownThe AI said so, but its quote is not in the resume.");
+    expect(cells(within(table).getByRole("row", { name: /^Experience/ }))).toEqual(["2 years", "Not given"]);
     expect(screen.getByText("A sign is a reason to look, never a finding.")).toBeInTheDocument();
     expect(await violations()).toEqual([]);
   });
@@ -54,12 +60,15 @@ describe("reports", () => {
 
   it("opens on the open job, and goes to another", async () => {
     const { calls } = openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT, "GET /hire/jobs/old/report": { ...REPORT, applied: 0 } });
-    expect(await screen.findByText("from applying to hired, usually")).toBeInTheDocument();
+    expect(await screen.findByText("from applying to live, usually")).toBeInTheDocument();
     const stop = screen.getByRole("region", { name: "Where people stop" });
     expect(within(stop).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Applied65", "Resume screening65100%", "Online test3554%", "Live interview1440%", "Offer321%"]);
-    expect(within(screen.getByRole("region", { name: "Where people come from" })).getAllByRole("listitem")[0]).toHaveTextContent("LinkedIn401 hired");
+    expect(within(screen.getByRole("region", { name: "Where good people come from" })).getAllByRole("listitem")[0]).toHaveTextContent("LinkedIn409 far");
     expect(within(screen.getByRole("region", { name: "Why people were stopped" })).getAllByRole("listitem")[0]).toHaveTextContent("Skills40");
     expect(screen.getByText("Declined for: pay 1.")).toBeInTheDocument();
+    expect(screen.getByText("From applying to hired, usually 9 days.")).toBeInTheDocument();
+    expect(screen.getByText("with a sign, 2 decided").parentElement).toHaveTextContent("6 cases");
+    expect(within(screen.getByRole("region", { name: /^Skills/ })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Hash maps76, you asked for 60", "Safe retries54, you asked for 65"]);
     expect(cells(screen.getByRole("row", { name: /^Resume screening/ }))).toEqual(["Resume screening", "65", "35", "5", "25", "Under a day"]);
     expect(await violations()).toEqual([]);
     await userEvent.selectOptions(screen.getByLabelText("Job"), "Designer (closed)");
@@ -74,11 +83,11 @@ describe("reports", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     openHiring("?hire=reports", { "GET /hire/jobs": jobs, "GET /hire/jobs/job-be/report": REPORT });
     await userEvent.click(await screen.findByRole("button", { name: "Export" }));
+    await waitFor(() => expect(saved).toHaveLength(1));
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("backend-engineer-report.csv");
-    expect(saved).toHaveLength(1);
     click.mockRestore();
     vi.unstubAllGlobals();
-    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0 }] }).split("\r\n");
+    const lines = reportCsv('Engineer, "backend"', { ...REPORT, sources: [{ source: "link", tag: "=HYPERLINK(1)", applied: 1, offered: 0, hired: 0, far: 0 }] }, { source: sourceName, within: (t) => t, declined: {}, stopped: REJECT_REASON }).split("\r\n");
     expect(lines[0]).toBe('\uFEFFJob,"Engineer, ""backend"""');
     expect(lines).toContain("Online test,35,14,6,15,3");
     expect(lines).toContain("Skills,40");
@@ -109,11 +118,11 @@ describe("integrity", () => {
     // What is certain already is not confirmed again.
     expect(within(line(INTEGRITY.reasons[0]!.detail)).queryByRole("button")).toBeNull();
     expect(screen.getByText("Signs are reasons to look, never a finding.")).toBeInTheDocument();
-    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not yet");
+    expect(screen.getByText("Photo and ID match").closest("li")).toHaveTextContent("Not run");
     expect(await violations()).toEqual([]);
   });
 
-  it("offers to ask them, and to have the code explained live, from where they stand", async () => {
+  it("offers to have the code explained live, from where they stand", async () => {
     const see = async (patch: Partial<Application>, i: Integrity = INTEGRITY) => {
       const { unmount } = openHiring(at, { ...routes(i), "GET /hire/jobs/job-be": JOB, "GET /hire/applications/dev": application(patch) });
       await screen.findByRole("region", { name: "Signs" });
@@ -121,7 +130,6 @@ describe("integrity", () => {
       return unmount;
     };
     const early = await see({ roundId: "r2" });
-    expect(screen.getByRole("link", { name: "Ask a question" })).toHaveAttribute("href", expect.stringContaining("application=dev&tab=messages"));
     await userEvent.click(screen.getByRole("button", { name: "Move to a later round…" }));
     expect(screen.getByRole("dialog", { name: "Move Dev Sharma" })).toBeInTheDocument();
     early();
@@ -130,6 +138,78 @@ describe("integrity", () => {
     there();
     await see({ roundId: "r5" }, { ...INTEGRITY, verdict: "genuine" });
     expect(screen.queryByRole("region", { name: "Quickest way to know" })).toBeNull();
+  });
+
+  it("asks them, from fair words to begin with, and keeps what they answer", async () => {
+    let questions: object[] = [];
+    let refuse = true;
+    const q = { id: "q1", code: "pasted", question: "How?", askedBy: "Nisha Rao", askedAt: "2026-12-28T05:00:00.000Z", answerBy: "2026-12-29T05:00:00.000Z", answer: null, answeredAt: null, state: "waiting" };
+    const { calls } = openHiring(at, routes(INTEGRITY, {
+      "GET /hire/applications/dev/questions": () => ({ questions }),
+      "POST /hire/applications/dev/questions": () => {
+        if (refuse) return refusal(422, "invalid", "Ask only what happened. Leave out what was seen, how, and any judgement of it", ["question", "judges"]);
+        questions = [q];
+        return { questions };
+      },
+    }));
+    const user = userEvent.setup();
+    const box = await screen.findByRole("region", { name: "In their words" });
+    await user.click(await within(box).findByRole("button", { name: "Ask a question" }));
+    const dialog = screen.getByRole("dialog", { name: "Ask Dev Sharma" });
+    const words = within(dialog).getByLabelText("Your question") as HTMLTextAreaElement;
+    expect(words.value).toBe("Did someone help you with your application? Tell us who, and how.");
+    await user.selectOptions(within(dialog).getByLabelText("About, for your team only"), "Pasted 5 times");
+    // It never says what was seen, or how.
+    expect(words.value).toMatch(/^How did you write your code/);
+    expect(await violations(dialog)).toEqual([]);
+    await user.clear(words);
+    await user.type(words, "Did you cheat here?");
+    await user.click(within(dialog).getByRole("button", { name: "Send the question" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Ask only what happened.");
+    refuse = false;
+    await user.click(within(dialog).getByRole("button", { name: "Send the question" }));
+    expect(calls.filter((c) => c.key.startsWith("POST")).at(-1)!.body).toEqual({ question: "Did you cheat here?", code: "pasted" });
+    expect(await within(box).findByText(/They have been asked, and can answer until 29 Dec/)).toBeInTheDocument();
+    expect(within(box).queryByRole("button")).toBeNull();
+  });
+
+  it("shows their answer, and says that none is no sign", async () => {
+    const q = { code: null, askedBy: "Nisha Rao", askedAt: "2026-12-28T05:00:00.000Z", answerBy: "2026-12-29T05:00:00.000Z" };
+    openHiring(at, routes(INTEGRITY, {
+      "GET /hire/applications/dev/questions": { questions: [{ ...q, id: "1", question: "Where were you?", answer: "At home, with my mother.", answeredAt: "2026-12-28T06:00:00.000Z", state: "answered" }, { ...q, id: "2", question: "And then?", answer: null, answeredAt: null, state: "not_answered" }] },
+    }));
+    const box = await screen.findByRole("region", { name: "In their words" });
+    expect(await within(box).findByText('"At home, with my mother."')).toBeInTheDocument();
+    expect(box).toHaveTextContent("No answer came by 29 Dec, 10:30 am. That is no sign by itself.");
+    expect(within(box).getByRole("button", { name: "Ask another question" })).toBeInTheDocument();
+  });
+
+  it("puts the camera, the screen and the phone on one line of time, by moment or by hand", async () => {
+    const t0 = Date.parse("2026-12-28T05:00:00.000Z");
+    const on = (seconds: number) => new Date(t0 + seconds * 1000).toISOString();
+    const photoUrl = vi.fn((_: string, id: string) => Promise.resolve(`blob:${id}`));
+    openHiring(at, routes(INTEGRITY, {
+      photoUrl,
+      "GET /hire/applications/dev/integrity/timeline": {
+        timeline: {
+          attemptId: "att-1", startedAt: on(0), endedAt: on(4500), more: 0,
+          photos: { camera: [{ id: "c1", at: on(60) }, { id: "c2", at: on(590) }], screen: [{ id: "s1", at: on(600) }], phone: [] },
+          moments: [{ at: on(592), code: "many_faces", seenBy: "camera", seconds: 40 }, { at: on(1200), code: "pasted", seenBy: "page", seconds: null }],
+        },
+      },
+    }), { permissions: ["hire:review", "hire:decide", "attempt:review"] });
+    const line = await screen.findByRole("region", { name: "More than one face in view" });
+    expect(line).toHaveTextContent("Seen by the camera, at 09:52, for 40 seconds. A reason to look, never a finding.");
+    expect(await within(line).findByRole("img", { name: "Dev Sharma: camera, 09:50 into the test" })).toHaveAttribute("src", "blob:c2");
+    expect(await within(line).findByRole("img", { name: "Dev Sharma: screen, 10:00 into the test" })).toBeInTheDocument();
+    expect(await violations(line)).toEqual([]);
+    await userEvent.click(within(line).getByRole("button", { name: /^20:00/ }));
+    expect(line).toHaveTextContent("Seen by the test's page, at 20:00.");
+    const slider = within(line).getByRole("slider", { name: "Moment in the test" });
+    expect(slider).toHaveValue("1200");
+    fireEvent.change(slider, { target: { value: "30" } });
+    expect(await within(line).findByRole("heading", { name: "The test at 00:30" })).toBeInTheDocument();
+    expect(await within(line).findByRole("img", { name: "Dev Sharma: camera, 01:00 into the test" })).toBeInTheDocument();
   });
 
   it("keeps a verdict with what was seen, and shows the server's refusal beside it", async () => {

@@ -25,7 +25,7 @@ import {
   type ScreeningQuestion,
 } from "@parikshaa/store";
 import { aiRuleOf, HireRefused, levelOf, UNVERIFIED_LIMITS } from "./hire.js";
-import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
+import { keepDaysOf, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 
 /**
  * Applying to a company's job, and the candidate's own view of where their
@@ -162,6 +162,8 @@ export interface MyApplication {
   readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
   /** Whether the candidate can write to the company now. */
   readonly canWrite: boolean;
+  /** What the company asked me, the oldest first. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 
@@ -297,15 +299,15 @@ export class HireApplications {
   async notice(org: Organisation): Promise<ApplyNotice> {
     const parikshaa = this.#o.grievance;
     if (parikshaa === null) throw new HireRefused("unavailable", "This server is not set up to take applications yet");
-    const privacy = await this.#o.privacy.get(staffScope(org.id));
-    const keepDays = await hireKeepDays(org.id, this.#o.retention, this.#o.privacy);
+    const [privacy, own] = await Promise.all([this.#o.privacy.get(staffScope(org.id)), this.#o.retention.keepDays(org.id)]);
+    const keepDays = keepDaysOf(own, privacy);
     const company: HireContact | null = privacy === null ? null : { name: privacy.grievanceName, email: privacy.grievanceEmail };
     const name = org.name;
     const who = company === null ? `Parikshaa's grievance officer, ${parikshaa.name} (${parikshaa.email}), who will pass it on` : `${company.name} (${company.email}) for ${name}`;
     const kaun = company === null ? `Parikshaa ke grievance officer, ${parikshaa.name} (${parikshaa.email}), jo ise aage bhejenge` : `${name} ke liye ${company.name} (${company.email})`;
     const en = [
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
-      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, and the messages you write in an interview.",
+      "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step: your answers, your code and what it printed when it was run, the messages you write in an interview, and what you answer when the company asks you about something in it.",
       "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications and, if a test takes photos of you, compare them with each other and with your photo ID, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person do all of this without AI.",
       `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
@@ -313,7 +315,7 @@ export class HireApplications {
     ];
     const hi = [
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
-      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, aur interview me likhe aapke messages.",
+      "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan: aapke jawab, aapka code aur chalane par usne jo dikhaya, interview me likhe aapke messages, aur company kisi baat par aapse poochhe to aapka jawab.",
       "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, aur kisi test me aapki photo li jaaye to unhe aapas me aur aapki photo ID se mila sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki ye sab bina AI ke ek insaan kare, to box par tick karein.",
       `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,
@@ -327,7 +329,7 @@ export class HireApplications {
 
   async publicJob(publicId: string, code: string): Promise<PublicJob> {
     const { org, job } = await this.#publishedJob(publicId, code);
-    const notAccepting = await this.#notAccepting(org, job);
+    const [notAccepting, notice] = await Promise.all([this.#notAccepting(org, job), this.notice(org)]);
     return {
       company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
       code: job.publicCode!,
@@ -350,7 +352,7 @@ export class HireApplications {
       accepting: notAccepting === null,
       notAccepting,
       noindex: org.verified === null,
-      notice: await this.notice(org),
+      notice,
     };
   }
 
@@ -649,6 +651,7 @@ export class HireApplications {
       noteToCandidates: a.job.noteToCandidates,
       messages: a.events.filter((e) => e.text !== null && e.text !== "").map((e) => ({ at: e.at, by: e.by === "candidate" ? ("me" as const) : ("company" as const), text: e.text! })),
       canWrite: org.suspended === null && (held || a.status === "active" || a.status === "hired"),
+      questions: a.questions.map((q) => ({ ...q, open: status === "in_progress" && q.answer === null && Date.parse(q.answerBy) > now })),
       canWithdraw: a.status === "active",
     };
   }

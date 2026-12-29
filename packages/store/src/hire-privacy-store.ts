@@ -142,6 +142,7 @@ export class HirePrivacyStore {
           WHERE org_id = $1 AND application_id = $2`,
         [orgId, applicationId],
       );
+      await tx.query(`DELETE FROM hire_questions WHERE org_id = $1 AND application_id = $2`, [orgId, applicationId]);
       await tx.query(`SELECT hire_erase_events($1, $2)`, [orgId, applicationId]);
       await tx.query(`SELECT candidate_unlink($1, $2)`, [orgId, applicationId]);
       await tx.query(`DELETE FROM candidate_learn_shares WHERE org_id = $1 AND application_id = $2`, [orgId, applicationId]);

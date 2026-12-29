@@ -112,6 +112,8 @@ export interface PortalApplication {
   }[];
   /** The timeline as the candidate may see it: only events written for them. `text`: what was written in it, opened (P14). */
   readonly events: readonly { readonly at: string; readonly kind: string; readonly by: "candidate" | "company"; readonly roundId: string | null; readonly text: string | null }[];
+  /** What the company asked them, the oldest first, and what they answered. Never which sign one was about. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null }[];
 }
 
 /** What a mail about an application needs, read when it is sent. */
@@ -369,6 +371,10 @@ export class HireApplicationStore {
         `SELECT application_id, round_id, status, detail FROM hire_round_results WHERE org_id = $1 AND application_id = ANY($2)`,
         [orgId, ids],
       ),
+      questions: await tx.query<{ id: string; application_id: string; question: string; asked_at: string | Date; answer_by: string | Date; answer: string | null; answered_at: string | Date | null }>(
+        `SELECT id, application_id, question, asked_at, answer_by, answer, answered_at FROM hire_questions WHERE org_id = $1 AND application_id = ANY($2) ORDER BY asked_at, id`,
+        [orgId, ids],
+      ),
     }));
     return own.applications.map((a) => {
       const job = theirs.jobs.find((j) => j.id === a.job_id)!;
@@ -391,6 +397,16 @@ export class HireApplicationStore {
         events: own.events
           .filter((e) => e.application_id === a.id)
           .map((e) => ({ at: iso(e.at), kind: e.kind, roundId: e.round_id, by: e.by === "candidate" ? "candidate" : "company", text: SAID.has(e.kind) ? this.#messageText(orgId, a.id, e.id, e.detail) : null })),
+        questions: theirs.questions
+          .filter((q) => q.application_id === a.id)
+          .map((q) => ({
+            id: q.id,
+            question: this.#seal.open(q.question, HireApplicationStore.aad(orgId, a.id, `question:${q.id}`)),
+            askedAt: iso(q.asked_at),
+            answerBy: iso(q.answer_by),
+            answer: this.#seal.open(q.answer, HireApplicationStore.aad(orgId, a.id, `answer:${q.id}`)),
+            answeredAt: isoOrNull(q.answered_at),
+          })),
       };
     });
   }

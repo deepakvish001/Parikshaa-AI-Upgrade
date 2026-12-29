@@ -148,7 +148,7 @@ const applyBody = z
   .strict();
 
 const stepState = z.enum(["waiting", "your_turn", "done", "not_moving_forward"]);
-const myApplication = z.object({
+export const myApplication = z.object({
   id: z.string(),
   company: z.object({ name: z.string(), publicId: z.string(), paused: z.boolean().describe("Parikshaa has paused this company's account: nothing moves until it is resumed.") }),
   job: z.object({ title: z.string(), code: z.string().nullable(), location: z.string(), closed: z.boolean() }),
@@ -179,6 +179,10 @@ const myApplication = z.object({
     .readonly()
     .describe("What the company and I wrote to each other about this application, oldest first."),
   canWrite: z.boolean().describe("Whether I can write to the company now: POST /candidate/applications/{id}/messages."),
+  questions: z
+    .array(z.object({ id: z.string(), question: z.string(), askedAt: z.string(), answerBy: z.string(), answer: z.string().nullable(), answeredAt: z.string().nullable(), open: z.boolean() }))
+    .readonly()
+    .describe("What the company asked me, oldest first. Answer an open one with POST /candidate/applications/{id}/questions/{questionId}/answer."),
   canWithdraw: z.boolean(),
 });
 const applicationParams = z.object({ applicationId: z.string().min(1).max(80) });

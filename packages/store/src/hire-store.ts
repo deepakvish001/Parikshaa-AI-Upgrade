@@ -430,7 +430,7 @@ export class HireStore {
   }
 
   /** The Jobs list, newest first, with where each job's applicants stand. */
-  async jobs(orgId: OrgId, now: Date, options: { readonly status?: JobStatus } = {}): Promise<readonly JobSummary[]> {
+  async jobs(orgId: OrgId, now: Date, options: { readonly status?: JobStatus; readonly manager?: string } = {}): Promise<readonly JobSummary[]> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const rows = await tx.query<{
         id: string;
@@ -452,11 +452,11 @@ export class HireStore {
                 count(a.id) FILTER (WHERE a.status IN ('hired', 'joined'))::int AS hired,
                 count(a.id) FILTER (WHERE a.created_at > $2 AND a.status NOT IN ('invited', 'not_claimed'))::int AS new_today
            FROM hire_jobs j LEFT JOIN hire_applications a ON a.org_id = j.org_id AND a.job_id = j.id
-          WHERE j.org_id = $1 AND ($3::text IS NULL OR j.status = $3)
+          WHERE j.org_id = $1 AND ($3::text IS NULL OR j.status = $3) AND ($4::text IS NULL OR $4 = ANY (j.managers))
           GROUP BY j.org_id, j.id
           ORDER BY j.created_at DESC
           LIMIT 500`,
-        [orgId, new Date(now.getTime() - 24 * 3_600_000), options.status ?? null],
+        [orgId, new Date(now.getTime() - 24 * 3_600_000), options.status ?? null, options.manager ?? null],
       );
       const counts = await tx.query<{ job_id: string; round_id: string; n: number }>(
         `SELECT job_id, round_id, count(*)::int AS n FROM hire_applications
@@ -481,6 +481,23 @@ export class HireStore {
         newToday: r.new_today,
         byRound: byJob.get(r.id) ?? {},
       }));
+    });
+  }
+
+  /** Every job's id and title, newest first, without its counts; or only those this person manages. */
+  async titles(orgId: OrgId, manager: string | null): Promise<readonly { readonly id: string; readonly title: string }[]> {
+    return hireScoped(this.#sql, hireStaff(orgId), (tx) =>
+      tx.query(`SELECT id, title FROM hire_jobs WHERE org_id = $1 AND ($2::text IS NULL OR $2 = ANY (managers)) ORDER BY created_at DESC LIMIT 500`, [orgId, manager]),
+    );
+  }
+
+  /** These jobs, with their rounds, read together. */
+  async jobsNamed(orgId: OrgId, ids: readonly string[]): Promise<readonly Job[]> {
+    if (ids.length === 0) return [];
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<JobRow>(`SELECT ${JOB_COLUMNS} FROM hire_jobs WHERE org_id = $1 AND id = ANY ($2) ORDER BY created_at DESC, id`, [orgId, [...ids]]);
+      const rounds = await this.#rounds(tx, orgId, ids);
+      return rows.map((r) => toJob(r, rounds.get(r.id) ?? []));
     });
   }
 

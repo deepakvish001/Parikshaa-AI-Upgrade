@@ -4,6 +4,7 @@ import { ArrowLeft, CodeXml, ListChecks, UserCheck } from "lucide-react";
 import type { Interview } from "../api.ts";
 import { Applicant } from "./decide-kit.tsx";
 import { Box, Btn, Face, Head, None, Note, Read, Tag, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
+import { within } from "./hire-words.ts";
 import { InterviewOf, useInterviews } from "./interview-panel.tsx";
 import { everyoneIn, type Standing } from "./round-people.ts";
 import { time, weekday } from "./when.ts";
@@ -35,7 +36,7 @@ export default function HireInterviews() {
   if (open !== null) {
     return (
       <div className="hr-page" ref={title}>
-        <Head title={open.name} sub={`${open.job.title}, ${open.round.title.toLowerCase()}`}>
+        <Head title={open.name} sub={`${open.job.title}, ${within(open.round.title)}`}>
           <Btn icon={ArrowLeft} onClick={() => setOpen(null)}>
             All interviews
           </Btn>

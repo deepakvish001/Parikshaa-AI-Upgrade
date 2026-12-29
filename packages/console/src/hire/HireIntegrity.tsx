@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { NotYours } from "./decide-kit.tsx";
 import type { HireApi, PipelineRow } from "./hire-api.ts";
 import { Box, Face, Head, None, Read, Tag, To, useHire, type TagTone } from "./hire-kit.tsx";
-import { integrityTag } from "./hire-words.ts";
+import { integrityTag, within } from "./hire-words.ts";
 
 /** Everyone with a sign to look at, over every job (the mock's `c-cases`). */
 
@@ -60,7 +60,7 @@ export default function HireIntegrity() {
                             <span className="hd-who">{c.name}</span>
                             <span className="hr-mut hr-sm">
                               {c.job.title}
-                              {c.round === null ? null : `, ${c.round.toLowerCase()}`}
+                              {c.round === null ? null : `, ${within(c.round)}`}
                             </span>
                           </span>
                           <Tag tone={tone} icon={icon}>

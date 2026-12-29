@@ -26,7 +26,7 @@ const ASKS: readonly (readonly [WaitingFor | "signs", string, string, LucideIcon
 ];
 
 export default function HireHome() {
-  const { api, me, can, waits } = useHire();
+  const { api, me, can, waits, interviews } = useHire();
   const jobs = useQuery({ queryKey: ["hire", "jobs"], queryFn: () => api.jobs() });
   const home = useQuery({ queryKey: ["hire", "home"], queryFn: () => api.home() });
   const waiting = home.data?.reduce((n, j) => n + j.waiting, 0);
@@ -68,7 +68,7 @@ export default function HireHome() {
                 <Busiest jobs={rows} />
               </div>
               <div className="hr-stack hr-stack-l">
-                {can("attempt:review") ? <Today /> : null}
+                {interviews ? <Today /> : null}
                 {publicId === "" ? null : (
                   <Box title="Your page">
                     <div className="hr-pad hr-stack">

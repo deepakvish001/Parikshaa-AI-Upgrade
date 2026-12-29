@@ -32,7 +32,7 @@ describe("Hire's permissions", () => {
   });
 
   it("give a hiring manager nothing of the organisation's exams (F6)", () => {
-    expect(permissionsOf(user("hiring_manager"))).toEqual(["hire:review", "hire:decide"]);
+    expect(permissionsOf(user("hiring_manager"))).toEqual(["hire:review", "hire:decide", "hire:interview"]);
   });
 
   it("let a recruiter send and watch the tests a job needs (P3)", () => {

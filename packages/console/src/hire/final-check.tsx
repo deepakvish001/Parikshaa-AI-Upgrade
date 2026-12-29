@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircleQuestion, UserRound } from "lucide-react";
 import { Box, None, Read, useHire } from "./hire-kit.tsx";
-import { TestPhoto } from "./test-photo.tsx";
+import { CheckPhoto } from "./test-photo.tsx";
 
 /**
  * What to have in front of one in the final check (docs/HIRE-V2.md §10 M2, B29): the photos of who sat the test, beside
@@ -22,10 +22,10 @@ export function FinalCheckPanel({ applicationId }: { applicationId: string }) {
             <Box title="Same person?" sub="Hold these beside who has come. You decide, not a computer">
               <div className="hr-pad hr-stack">
                 <ul className="hd-photos">
-                  <TestPhoto attemptId={test.attemptId} id={test.photos.id} name="Photo ID" when="At the test" of={name} />
-                  <TestPhoto attemptId={test.attemptId} id={test.photos.selfie} name="Online test" when="Before it began" of={name} />
+                  <CheckPhoto applicationId={applicationId} id={test.photos.id} name="Photo ID" when="At the test" of={name} />
+                  <CheckPhoto applicationId={applicationId} id={test.photos.selfie} name="Online test" when="Before it began" of={name} />
                   {test.photos.during.map((id, i) => (
-                    <TestPhoto key={id} attemptId={test.attemptId} id={id} name="Online test" when={`While answering, ${i + 1}`} of={name} />
+                    <CheckPhoto key={id} applicationId={applicationId} id={id} name="Online test" when={`While answering, ${i + 1}`} of={name} />
                   ))}
                   <li>
                     <span className="hd-shot hd-now">

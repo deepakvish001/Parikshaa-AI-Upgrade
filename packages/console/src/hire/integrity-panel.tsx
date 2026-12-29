@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarPlus, CircleCheck, CircleDashed, Eye, MessageCircleQuestion, RefreshCw } from "lucide-react";
+import { CalendarPlus, CircleCheck, CircleDashed, Eye, RefreshCw } from "lucide-react";
 import type { PanelProps } from "./applicant-tabs.ts";
 import { longEnough, MAX_NOTE, MIN_NOTE, NotYours } from "./decide-kit.tsx";
 import type { Application, Integrity, IntegrityReason, Job, Verdict } from "./hire-api.ts";
@@ -14,6 +14,9 @@ import { CHECK_STATE, CHECKS, integrityTag } from "./hire-words.ts";
  *
  * `IntegrityPanel` is the applicant's Integrity tab; HireCase.tsx is the same as a page of its own.
  */
+
+const TimelineBox = lazy(() => import("./test-timeline.tsx"));
+const InTheirWords = lazy(() => import("./ask-them.tsx"));
 
 /** Where a sign comes from. The first two are certain of what they say; the others only point. */
 export const SIGN_SOURCE: Readonly<Record<IntegrityReason["source"], readonly [string, string]>> = {
@@ -70,6 +73,9 @@ function Signs({ a, job, i }: { a: Application; job: Job | undefined; i: Integri
         <Note tone="info">
           <b>Signs are reasons to look, never a finding.</b> {meaning(i)}
         </Note>
+        <Suspense fallback={null}>
+          <TimelineBox applicationId={applicationId} name={a.name} />
+        </Suspense>
         <Box
           title="Signs"
           sub={countsOf(i) === 0 ? "Nothing to look at" : `${plural(countsOf(i), "sign")}${i.verdict === null ? " to look at" : ", looked at"}`}
@@ -138,6 +144,11 @@ function Signs({ a, job, i }: { a: Application; job: Job | undefined; i: Integri
       </div>
       <div className="hr-stack hr-stack-l">
         <Decision key={i.reviewedAt ?? "none"} applicationId={applicationId} i={i} />
+        {countsOf(i) > 0 || i.level === "not_checked" ? (
+          <Suspense fallback={null}>
+            <InTheirWords a={a} i={i} />
+          </Suspense>
+        ) : null}
         {i.verdict === null && countsOf(i) > 0 && a.status === "active" ? <ToKnow a={a} job={job} /> : null}
       </div>
       {confirming === null ? null : <Confirm applicationId={applicationId} sign={confirming} alike={i.reasons.filter((r) => r.code === confirming.code).length} onClose={() => setConfirming(null)} />}
@@ -145,44 +156,30 @@ function Signs({ a, job, i }: { a: Application; job: Job | undefined; i: Integri
   );
 }
 
-/** Two fair ways to find out: ask them, or have them explain the code live. */
+/** The quickest way to know: have them explain the code live. */
 function ToKnow({ a, job }: { a: Application; job: Job | undefined }) {
   const { has } = useHire();
   const [moving, setMoving] = useState(false);
-  const first = a.name.split(" ")[0];
   const round = job?.rounds.find((r) => r.id === a.roundId);
   const live = round?.kind === "interview" || round?.kind === "final_check";
   const final = job?.rounds.find((r) => r.kind === "final_check" && r.position > (round?.position ?? -1));
-  if (!has("applicant")) return null;
-  const tab = (id: "messages" | "live") => ({ page: "applicant", jobId: a.jobId, applicationId: a.id, tab: id }) as const;
+  if (!has("applicant") || (!live && final === undefined)) return null;
   return (
-    <>
-      <Box title="In their words">
-        <div className="hr-pad hr-stack">
-          <p className="hr-sub">Ask {first} how it came about. They see your message, and nothing of the signs.</p>
-          <BtnTo small icon={MessageCircleQuestion} to={tab("messages")}>
-            Ask a question
+    <Box title="Quickest way to know">
+      <div className="hr-pad hr-stack">
+        <p className="hr-sub">Ask {a.name.split(" ")[0]} to explain the same code for ten minutes, live.</p>
+        {live ? (
+          <BtnTo small icon={CalendarPlus} to={{ page: "applicant", jobId: a.jobId, applicationId: a.id, tab: "live" }}>
+            {round.kind === "final_check" ? "Schedule a final check" : "Schedule an interview"}
           </BtnTo>
-        </div>
-      </Box>
-      {live || final !== undefined ? (
-        <Box title="Quickest way to know">
-          <div className="hr-pad hr-stack">
-            <p className="hr-sub">Ask {first} to explain the same code for ten minutes, live.</p>
-            {live ? (
-              <BtnTo small icon={CalendarPlus} to={tab("live")}>
-                {round.kind === "final_check" ? "Schedule a final check" : "Schedule an interview"}
-              </BtnTo>
-            ) : (
-              <Btn small icon={CalendarPlus} onClick={() => setMoving(true)}>
-                Move to a later round…
-              </Btn>
-            )}
-          </div>
-        </Box>
-      ) : null}
+        ) : (
+          <Btn small icon={CalendarPlus} onClick={() => setMoving(true)}>
+            Move to a later round…
+          </Btn>
+        )}
+      </div>
       {moving && job !== undefined ? <DoingDialog jobId={a.jobId} rounds={job.rounds} doing={{ do: "move", people: [{ id: a.id, name: a.name, roundId: a.roundId }] }} onDone={() => setMoving(false)} /> : null}
-    </>
+    </Box>
   );
 }
 

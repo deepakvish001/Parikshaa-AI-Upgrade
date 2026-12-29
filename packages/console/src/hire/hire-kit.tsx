@@ -29,6 +29,8 @@ export interface Hire {
   readonly can: (permission: string) => boolean;
   /** The role gives it, but not until the person has opened the link sent to their address: say that, not that they may not. */
   readonly waits: (permission: string) => boolean;
+  /** Takes interviews: all of them, or a hiring manager those of the jobs they manage. The server says which are theirs. */
+  readonly interviews: boolean;
   readonly route: HireRoute;
   /** Go to a place; `replace` for a tab or a filter, which Back should not step through. */
   readonly go: (to: HireRoute, options?: { readonly replace?: boolean }) => void;
@@ -223,6 +225,18 @@ export function NotYet() {
       <span className="visually-hidden">Not yet</span>
     </span>
   );
+}
+
+/** A row of tabs wider than a phone: whichever is on stands in view. */
+export function useShown<E extends HTMLElement>(on: string): Ref<E> {
+  const row = useRef<E>(null);
+  useEffect(() => {
+    const tab = row.current?.querySelector('[aria-current="page"], [aria-pressed="true"]');
+    if (row.current === null || tab == null) return;
+    const [r, t] = [row.current.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (t.left < r.left || t.right > r.right) row.current.scrollLeft += t.left - r.left - (r.width - t.width) / 2;
+  }, [on]);
+  return row;
 }
 
 // --- the page ------------------------------------------------------------------------------------

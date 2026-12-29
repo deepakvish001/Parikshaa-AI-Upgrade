@@ -30,6 +30,7 @@ const compared = z.object({
   ref: z.string(),
   status: z.string(),
   roundId: z.string().nullable(),
+  experienceYears: z.number().nullable().describe("As the applicant wrote it in their profile; null if they did not."),
   overall: z.number().nullable().describe("The mean of the rounds that have a score, by weight. Integrity is beside it, never in it."),
   rounds: z.array(z.object({ id: z.string(), title: z.string(), kind: roundKind, status: roundStatus.nullable(), score: z.number().nullable(), rating: z.number().nullable(), recommendation: z.string().nullable() })).readonly(),
   sections: z.array(z.object({ title: z.string(), percent: z.number().nullable() })).readonly(),
@@ -54,12 +55,19 @@ const report = z.object({
       }),
     )
     .readonly(),
-  sources: z.array(z.object({ source: z.string(), tag: z.string().nullable(), applied: z.number().int(), offered: z.number().int(), hired: z.number().int() })).readonly(),
+  sources: z.array(z.object({ source: z.string(), tag: z.string().nullable(), applied: z.number().int(), offered: z.number().int(), hired: z.number().int(), far: z.number().int().describe("Of them, how many came to `farRound` or beyond it.") })).readonly(),
+  farRound: z.string().nullable().describe("The title of the round `far` is counted from: the first interview, by the AI or a person, else the last step."),
   offers: z.object({ made: z.number().int(), waiting: z.number().int(), accepted: z.number().int(), declined: z.number().int(), expired: z.number().int(), declineReasons: counts }),
   hired: z.number().int(),
   joined: z.number().int(),
   didNotJoin: z.number().int(),
   medianDaysToHire: z.number().nullable(),
+  medianDaysToLive: z.number().nullable().describe("From applying to first coming to a round with a person."),
+  signs: z.object({ cases: z.number().int(), decided: z.number().int() }).describe("Applications with something to look at, and of them those a person has decided about. A sign is no finding."),
+  skills: z
+    .array(z.object({ roundId: z.string(), title: z.string(), people: z.number().int(), percent: z.number(), need: z.number().nullable() }))
+    .readonly()
+    .describe("The parts of the job's tests: the average of those marked, and the marks asked for in that part (the exam's cut-off for it), if any."),
   rejectReasons: counts,
 });
 
@@ -131,7 +139,7 @@ export function registerHireInsightRoutes(
       schema: {
         tags: TAGS,
         summary: "What to have in front of one in the final check",
-        description: "The photos of who sat the test, to hold beside who has come, and the code to ask them about. Needs hire:decide and attempt:review.",
+        description: "The photos of who sat the test, to hold beside who has come, and the code to ask them about. Needs hire:decide, and attempt:review or, for a job one manages, hire:interview once the applicant has reached the final check (409 `not_in_final_check`).",
         security: SECURED,
         params: z.object({ applicationId: z.string().min(1).max(80) }),
         response: { 200: finalCheck, ...hireRefusals },
@@ -142,6 +150,29 @@ export function registerHireInsightRoutes(
       if (actor === null) return;
       try {
         return reply.send(await deps.insight.finalCheck(actor, request.params.applicationId));
+      } catch (error) {
+        return refused(reply, error);
+      }
+    },
+  );
+
+  routes.get(
+    "/hire/applications/:applicationId/final-check/photos/:photoId",
+    {
+      schema: {
+        tags: TAGS,
+        summary: "A photo the final check shows, as an image",
+        description: "One of those `final-check` names, for whoever may read it; no other photo of the test opens here.",
+        security: SECURED,
+        params: z.object({ applicationId: z.string().min(1).max(80), photoId: z.string().min(1).max(80) }),
+      },
+    },
+    async (request, reply) => {
+      const actor = await deps.staff(request, reply, "hire:decide");
+      if (actor === null) return;
+      try {
+        const { image, type } = await deps.insight.finalCheckPhoto(actor, request.params.applicationId, request.params.photoId);
+        return reply.header("cache-control", "private, max-age=300").type(type).send(image);
       } catch (error) {
         return refused(reply, error);
       }

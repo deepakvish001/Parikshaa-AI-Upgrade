@@ -198,6 +198,8 @@ export interface MyApplication {
   /** What the company and they wrote to each other, oldest first. */
   readonly messages: readonly { readonly at: string; readonly by: "me" | "company"; readonly text: string }[];
   readonly canWrite: boolean;
+  /** What the company asked them. `open`: it can be answered still. */
+  readonly questions: readonly { readonly id: string; readonly question: string; readonly askedAt: string; readonly answerBy: string; readonly answer: string | null; readonly answeredAt: string | null; readonly open: boolean }[];
   readonly canWithdraw: boolean;
 }
 export interface Invitation {
