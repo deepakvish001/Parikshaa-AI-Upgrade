@@ -113,6 +113,8 @@ export const LEARN_FEATURE_IDS = [
   "contestVirtual",
   "contestOneList",
   "contestShell",
+  // ---- A proctored contest's own checks (docs/learn/PROOF-BUILD.md, P3) ----
+  "contestChecks",
   // ---- Lane G ----
   "moduleQuizzes",
   // ---- The plan page and Practice in the course's order ----

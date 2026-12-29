@@ -486,6 +486,7 @@ export function fakeApi(overrides: Partial<Record<keyof ContestApi, (...args: ne
     file: async () => new Blob(["x"]),
     candidateReport: async () => new Blob(["%PDF"]),
     requestExport: async () => ({}),
+    checksAllowed: async () => ({ on: false, codeQuestions: false }),
     exports: async () => [],
     exportJob: async () => ({}),
     exportLink: async () => ({ url: "/x", expiresAt: wall.now }),

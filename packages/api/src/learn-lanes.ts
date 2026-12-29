@@ -81,6 +81,13 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const proof = new LearnProof(base);
   // The profile's page shows it to whoever may open the page.
   space.useProof((orgId, id) => proof.proofOf({ orgId, id }));
+  // A contest asks about code through the same engine (contest-code-round.ts), and holds practice's Runs as these do.
+  const rounds = base.contests?.codeRounds;
+  if (rounds !== undefined) {
+    rounds.useEngine(proof.questions);
+    const own = base.practice.questionsOpen;
+    base.practice.questionsOpen = async (orgId, learnerId) => (own !== null && (await own(orgId, learnerId))) || rounds.asking(orgId, learnerId);
+  }
   const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, proof];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {

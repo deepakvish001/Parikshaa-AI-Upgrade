@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalize, orgId as toOrgId, type AttemptId, type ExamEvent, type OrgId, type ProctoringPolicy, type Timestamp } from "@parikshaa/core";
+import { canonicalize, orgId as toOrgId, type AttemptId, type ContestChecks, type ExamEvent, type OrgId, type ProctoringPolicy, type Timestamp } from "@parikshaa/core";
 import {
   AppendRefused,
   staffScope,
@@ -106,6 +106,8 @@ export interface NoticeContest {
    * and the notice says so; 2 or 3, a second person agrees. Not given: the notice says "reviewers", true either way.
    */
   readonly minReviewers?: number;
+  /** The contest's own checks (core contest-checks.ts): those that keep something of the candidate say so. */
+  readonly checks?: ContestChecks;
 }
 
 /** A contest's notice: the organisation's, and the lines its proctoring adds, English and Hindi. */
@@ -237,6 +239,38 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
   return { lines, automatic };
 }
 
+/** What the contest's own checks keep of a candidate, for their notice and a guardian's; none for a contest without them. */
+export function contestCheckLines(checks: ContestChecks | undefined): readonly { readonly own: Lines; readonly guardian: GuardianLines }[] {
+  const lines: { own: Lines; guardian: GuardianLines }[] = [];
+  if (checks?.watermark === true) {
+    lines.push({
+      own: {
+        en: "A faint code across the contest's page that stands for you. If a photo of the page turns up, a reviewer can find whose page it was.",
+        hi: "प्रतियोगिता के पेज पर एक हल्का कोड, जो आपको दर्शाता है। अगर पेज की कोई फ़ोटो सामने आए, तो समीक्षक पता कर सकता है कि वह किसका पेज था।",
+      },
+      guardian: {
+        en: "A faint code across the contest's page stands for them. If a photo of the page turns up, a reviewer can find whose page it was.",
+        hi: "प्रतियोगिता के पेज पर एक हल्का कोड उन्हें दर्शाता है। अगर पेज की कोई फ़ोटो सामने आए, तो समीक्षक पता कर सकता है कि वह किसका पेज था।",
+        hiLatn: "Contest ke page par ek halka code unhe darshata hai. Agar page ki koi photo saamne aaye, to reviewer pata kar sakta hai ki woh kiska page tha.",
+      },
+    });
+  }
+  if (checks?.codeQuestions === true) {
+    lines.push({
+      own: {
+        en: "After you finish, your answers to two short questions about your own accepted code, kept locked with your other data for a reviewer to read. They change no score.",
+        hi: "खत्म करने के बाद, आपके अपने स्वीकृत कोड पर दो छोटे सवालों के आपके जवाब, जो आपके बाकी डेटा के साथ ताले में रखे जाते हैं ताकि समीक्षक पढ़ सके। इनसे कोई अंक नहीं बदलता।",
+      },
+      guardian: {
+        en: "After they finish, their answers to two short questions about their own code are kept locked for a reviewer to read. They change no score.",
+        hi: "खत्म करने के बाद, उनके अपने कोड पर दो छोटे सवालों के उनके जवाब ताले में रखे जाते हैं ताकि समीक्षक पढ़ सके। इनसे कोई अंक नहीं बदलता।",
+        hiLatn: "Khatam karne ke baad, unke apne code par do chhote sawaalon ke unke jawab taale me rakhe jaate hain taaki reviewer padh sake. Inse koi score nahi badalta.",
+      },
+    });
+  }
+  return lines;
+}
+
 /**
  * The notice a contest's candidate agrees to in the lobby (§7.3): the organisation's (noticeOf) and the lines its
  * proctoring adds, English and Hindi. Its hash covers all of it and {@link PROCTOR_NOTICE_VERSION}, so the same
@@ -244,7 +278,8 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
  */
 export function contestNoticeOf(settings: PrivacySettings, policy: ProctoringPolicy, contest: NoticeContest): ContestNotice {
   const base = noticeOf(settings);
-  const { lines, automatic } = contestLines(policy, contest);
+  const { lines: proctoring, automatic } = contestLines(policy, contest);
+  const lines = [...proctoring, ...contestCheckLines(contest.checks).map((l) => l.own)];
   const extra = {
     lines: lines.map((l) => l.en),
     automatic: automatic.map((l) => l.en),
@@ -329,6 +364,7 @@ export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPo
     hi: "उनके नेटवर्क का पता और ब्राउज़र का नाम, ताले में रखा जाता है और सिर्फ़ समीक्षकों को दिखता है।",
     hiLatn: "Unke network ka pata aur browser ka naam, taale me rakha jaata hai aur sirf reviewers ko dikhta hai.",
   });
+  lines.push(...contestCheckLines(contest.checks).map((l) => l.guardian));
   if (takesPhotos(policy)) {
     const n = contest.mediaKeepDays;
     lines.push({

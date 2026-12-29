@@ -1,4 +1,5 @@
 import type { CandidateQuestion, ProctoringPolicy, TimelineOp } from "@parikshaa/core/browser";
+import type { ShownCodeQuestion } from "@parikshaa/core/code-questions";
 import { ApiError, stoppedByHost, type Announcement, type RunOutcome } from "../api.ts";
 import { fitsKeepalive, type PageEvent, type SnapshotTrigger } from "../proctor/transport.ts";
 import { syncClockFromHeader } from "./time.ts";
@@ -283,6 +284,27 @@ export interface ContestResult {
   readonly integrity: readonly { readonly id: string; readonly kind: IntegrityKind; readonly state: CaseState | "open" | "cleared"; readonly appealDeadline: string | null }[];
   /** The contest's MCQs (null when it has none), marked apart from the rank: key and marks once results are published. */
   readonly mcq?: McqResult | null;
+  /** This contest asks two questions on their own accepted code. */
+  readonly codeQuestions?: boolean;
+}
+
+/** A question on their own code; `review` only once the results are published. */
+export interface CodeRoundItem {
+  readonly letter: string;
+  readonly title: string;
+  readonly language: string;
+  readonly source: string;
+  readonly question: ShownCodeQuestion;
+  readonly review: { readonly given: readonly string[] | null; readonly answer: readonly string[]; readonly right: boolean } | null;
+}
+export interface CodeRoundView {
+  readonly state: "off" | "finish_first" | "making" | "ready" | "open" | "done" | "none" | "closed";
+  readonly now: string;
+  readonly closesAt: string | null;
+  readonly questions: number;
+  readonly minutes: number;
+  readonly dueAt: string | null;
+  readonly asked: readonly CodeRoundItem[];
 }
 
 export interface McqResult {
@@ -381,6 +403,8 @@ export interface Standing {
 
 export interface ContestAttempt {
   readonly attemptId: string;
+  /** This candidate's own code, shown faint across the page; absent: the contest has none. */
+  readonly mark?: string;
   readonly state: AttemptState;
   readonly contest: {
     readonly slug: string;
@@ -700,6 +724,21 @@ export class ContestClient {
 
   result(slug: string): Promise<ContestResult> {
     return this.#json(this.#contest(slug, "/result"), { as: "learner" });
+  }
+
+  /** Where the questions on their own code stand. */
+  codeRound(slug: string): Promise<CodeRoundView> {
+    return this.#json(this.#contest(slug, "/code-questions"), { as: "learner" });
+  }
+  /** The same, and has them made where they are not. */
+  prepareCodeRound(slug: string): Promise<CodeRoundView> {
+    return this.#json(this.#contest(slug, "/code-questions/prepare"), { as: "learner", method: "POST" });
+  }
+  openCodeRound(slug: string): Promise<CodeRoundView> {
+    return this.#json(this.#contest(slug, "/code-questions/open"), { as: "learner", method: "POST" });
+  }
+  answerCodeRound(slug: string, answers: readonly (readonly string[])[]): Promise<CodeRoundView> {
+    return this.#json(this.#contest(slug, "/code-questions/answer"), { as: "learner", body: { answers } });
   }
 
   // --- a guardian's consent (§12.2) ------------------------------------------------------------------------------------

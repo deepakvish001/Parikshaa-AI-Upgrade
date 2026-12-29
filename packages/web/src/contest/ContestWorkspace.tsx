@@ -17,6 +17,7 @@ import { ComputerOnly, LOBBY_MIN_WIDTH } from "./Lobby.tsx";
 import { McqDock } from "./ContestMcqs.tsx"; // contest CB (MCQs)
 import { AutoSubmitOverlay, CameraOffOverlay, EyeLostBanner, FullscreenOverlay, PausedOverlay, SecondScreenOverlay, ShareStoppedOverlay, TabSwitchDialog, WarningDialog } from "./overlays.tsx";
 import { Badge, codeOf, count, cx } from "./parts.tsx";
+import { PageCode } from "./PageCode.tsx";
 import type { ProctorView } from "./proctor-seam.ts";
 import { clockOf, leftInWords, timeOf, useServerNow } from "./time.ts";
 import "./contest-workspace.css";
@@ -653,6 +654,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
           ]}
         />
         <McqDock client={client} attemptId={attempt.attemptId} hidden={outOfFullscreen} alone={problems.length === 0} /> {/* contest CB (MCQs) */}
+        <PageCode mark={attempt.mark} />
       </div>
       {overlay}
       {autoSubmit !== "no" ? null : timeUp ? (

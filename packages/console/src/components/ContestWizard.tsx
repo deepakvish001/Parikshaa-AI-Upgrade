@@ -7,6 +7,7 @@ import type { ConsoleClient, Difficulty, PracticeProblem } from "../api.ts";
 import type {
   Contest,
   ContestApi,
+  ContestChecks,
   ContestDraft,
   ContestGroup,
   ContestPatch,
@@ -31,6 +32,8 @@ import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, 
  * The phone camera (Maximum, lane C7) is on since the lanes were joined (§8.1): Standard, Strict, Maximum, or a mix.
  */
 
+// The contest's own checks (P3): their own chunk, loaded on the Rules step.
+const ChecksStep = lazy(() => import("./ContestChecksStep.tsx").then((m) => ({ default: m.ChecksStep })));
 // contest CB (MCQs): its own chunk, loaded on the Problems step.
 const McqStep = lazy(() => import("./ContestMcqStep.tsx").then((m) => ({ default: m.McqStep })));
 
@@ -102,7 +105,10 @@ interface Form {
   readonly identityReviewTop: string;
   readonly appealDays: string;
   readonly mediaKeepDays: string;
+  readonly checks: ContestChecks;
 }
+
+const NO_CHECKS: ContestChecks = { order: false, watermark: false, hiddenNumbers: false, codeQuestions: false };
 
 const blankForm = (rules: ContestRules): Form => ({
   title: "",
@@ -137,6 +143,7 @@ const blankForm = (rules: ContestRules): Form => ({
   identityReviewTop: "100",
   appealDays: "7",
   mediaKeepDays: "90",
+  checks: NO_CHECKS,
 });
 
 function formOf(c: Contest): Form {
@@ -173,6 +180,7 @@ function formOf(c: Contest): Form {
     identityReviewTop: String(c.identityReviewTop),
     appealDays: String(c.appealDays),
     mediaKeepDays: String(c.mediaKeepDays),
+    checks: { ...NO_CHECKS, ...c.checks },
   };
 }
 
@@ -297,6 +305,7 @@ function settingsOf(f: Form, rules: ContestRules): Omit<ContestSettings, "preset
     appealDays: whole(f.appealDays),
     mediaKeepDays: whole(f.mediaKeepDays),
     identityReviewTop: whole(f.identityReviewTop),
+    ...(Object.values(f.checks).some(Boolean) ? { checks: f.checks } : {}),
   };
 }
 
@@ -312,6 +321,9 @@ function patchOf(f: Form, c: Contest, rules: ContestRules): ContestPatch {
     const time = key === "startsAt" || key === "endsAt" || key === "registrationOpensAt" || key === "registrationClosesAt";
     if (time ? !sameInstant(value as string | null, was as string | null) : !same(value, was)) changed[key] = value;
   }
+  const own = { ...NO_CHECKS, ...c.checks };
+  delete changed["checks"];
+  if ((Object.keys(own) as (keyof ContestChecks)[]).some((id) => own[id] !== f.checks[id])) changed["checks"] = f.checks;
   const nets = lines(f.labNetworks);
   if (!same(nets, c.lab.networks)) changed["labNetworks"] = nets;
   if (f.startTogether !== c.lab.startTogether) changed["startTogether"] = f.startTogether;
@@ -328,6 +340,14 @@ export interface NoticeContest {
   readonly mediaKeepDays: number;
   /** The organisation's number of reviewers (§12.1): 1 makes the record line say it is a single review. Unknown: "reviewers". */
   readonly minReviewers?: number;
+}
+
+/** What the contest's own checks add to the notice: api/src/privacy.ts contestCheckLines, English (ContestChecksStep.test.tsx holds the copy). */
+export function checkNoticeLines(checks: ContestChecks): readonly string[] {
+  return [
+    ...(checks.watermark ? ["A faint code across the contest's page that stands for you. If a photo of the page turns up, a reviewer can find whose page it was."] : []),
+    ...(checks.codeQuestions ? ["After you finish, your answers to two short questions about your own accepted code, kept locked with your other data for a reviewer to read. They change no score."] : []),
+  ];
 }
 
 const AUDIO =
@@ -591,6 +611,9 @@ function Wizard({
           {step === "rules" ? (
             <>
               <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} client={client} examId={contest?.examId ?? null} contestId={contest?.id ?? null} api={api} />
+              <Suspense fallback={null}>
+                <ChecksStep api={api} checks={form.checks} problems={contest?.problems ?? []} onChange={(next) => set("checks", next)} />
+              </Suspense>
               <More summary={`Scoring: ${form.scoring.toUpperCase()}, ${form.maxSubmitsPerProblem} submits a problem`} open={Object.keys(pick(showProblems, partProblems(form, "scoring", rules, Date.now()))).length > 0}>
                 <Rules form={form} set={set} problems={showProblems} />
               </More>
@@ -1172,7 +1195,7 @@ function Proctoring({
         )}
         <h4>What is collected</h4>
         <ul aria-label="What is collected, as the candidate reads it">
-          {told.lines.map((l) => (
+          {[...told.lines, ...checkNoticeLines(f.checks)].map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
@@ -1287,6 +1310,7 @@ function Review({ form: f, contest, rules, dirty, onStep }: { form: Form; contes
     ["Problems", contest === null ? "Saved with the draft" : `${plural(contest.problems.length, "problem")}${contest.problems.some((x) => x.testCount === 0) ? ", some without tests" : ""}`, "problems"],
     ["Scoring", `${f.scoring.toUpperCase()} · ${f.maxSubmitsPerProblem} submits a problem · ${f.languages.map((l) => LANGUAGE_NAMES[l] ?? l).join(", ")}`, "rules"],
     ["Proctoring", `${PRESET_WORDS[rules.presetOf(policy)]}: ${PRESET_LINES[rules.presetOf(policy)]}`, "rules"],
+    ...(Object.values(f.checks).some(Boolean) ? [["Own checks", [f.checks.order && "own order", f.checks.watermark && "page code", f.checks.hiddenNumbers && "different hidden tests", f.checks.codeQuestions && "questions on their code"].filter(Boolean).join(", "), "rules"] as const] : []),
     ["Who", `${whoOf(f)}${f.adultsOnly ? " · 18+" : ""}`, "basics"],
   ];
   return (

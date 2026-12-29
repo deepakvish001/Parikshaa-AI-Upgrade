@@ -1987,3 +1987,28 @@ judge aur board me kuch nahi badla. Sab kuch Learn settings → Features ke swit
    `problems/<slug>?contest=<slug>` Learn chalu hone par bhi wahi kholta (`practice/contest-path.ts`), device ki pasand badle bina; wahan se baaki sab link Learn me.
 5. **Learn ke andar (`contestShell`):** brief, scoreboard, result, practice aur integrity (finding + appeal) page Learn ke side bar ke saath. Check, lobby
    aur contest hamesha poore page. Do contest ke beech me chalu karein, kisi contest ke dauraan nahi.
+
+## 15. Contest ki apni jaanch (lane P3, 29 Dec 2026)
+
+Migration 0127. Learn settings → Features → **Contest checks** (`contestChecks`, shuru me band) chalu ho tabhi wizard ye chaar toggle deta; har contest apne
+alag chunta, aur jisme koi chalu nahi uske liye na koi nayi row, na koi badlaav. Lobby khulne ke baad koi toggle nahi badalta (409 `problems_locked`).
+Contest ka roop, board, scoring aur appeal ka raasta waisa hi. Ye sab reviewer ke padhne ke liye hai: na score badalta, na apne aap case banta.
+
+1. **Apna kram (`order`):** har candidate ko problems aur har problem ke examples alag kram me. Letter, points aur judge ka kram sabka ek; test ka number
+   candidate ko uske apne page ki ginti se bataya jaata (`contest-papers.ts`). Jis problem ke text me "example 2" jaisa kuch likha ho, uske examples nahi hilte.
+   `all_verdicts` wale contest me examples kabhi nahi hilte.
+2. **Page ka code (`watermark`):** contest ke page par halka 6 akshar ka code, har candidate ka apna (`web/src/contest/PageCode.tsx`). Text ka contrast AA rehta;
+   zyada contrast maangne wale ko pattern nahi, bas ek line. Console → contest → Review → **Checks**: code daalo, candidate mile; ek-do akshar alag wale alag se
+   "close" me. Har khoj audit me (`contest.page_code_looked_up`). Notice me iski line hai.
+3. **Alag chhupe test (`hiddenNumbers`):** jis problem ka upload me generator hai, uske 5 aur set (`contest-own-tests.ts`), sirf seed badal kar. Set tabhi rakha jaata
+   jab upload ke saare gate us par paas hon (validator, har reference, brute, har galat solution pakda jaaye), size aur jawaabon ki vividhta milti ho, aur reference ka samay barabar ho.
+   Sab lobby khulne se **pehle**, judge ki content lane me; lobby khulte hi kaam band, der se bana set nahi rakha jaata. Generator na ho to sabka ek hi set, aur wizard me wajah likhi.
+   Ek contest ke saare set 96 MiB ke andar (judge ki cache 256 MiB). Rejudge usi set par.
+4. **Apne code par do sawaal (`codeQuestions`):** Finish ke baad result page par, P2 ke engine se (`contest-code-round.ts`). Peeche bante, ek baar khulte, 3 minute har sawaal, ek baar jawab;
+   contest khatam hone ke ek ghante tak. Candidate ko turant sirf "jawab mil gaye"; kya sahi tha wo results publish hone par, taaki appeal me jawab de sake. Jawab attempt ki key se sealed.
+   Sawaal khule hon tab tak practice ka Run ruka rehta. Khaali ya galat jawab koi finding nahi.
+5. **Reviewer:** Review → Checks me ye sab ek jagah, aur candidate ke drawer me "Checks" tab. Poore download me `checks.csv`.
+6. **Staging par chalu:** Staging admin → `contest-checks-on` / `contest-checks-off` (`contest-checks-cli.ts`).
+7. **Load:** `CONTEST_LOAD_CHECKS=on` ke saath wahi `contest-exam-load` (2,000 candidate, judge 32, 29 Dec 2026, ek hi machine): bina jaanch ke aur jaanch ke
+   saath dono me 0 error, verdict p95 16.9 s aur 17.0 s (nakli judge ki raftaar se), beat p95 25 se 431 ms aur 166 se 185 ms, start par problems khulna p50 0.03 se 2.1 s
+   aur 0.9 se 1.9 s. Do-do baar chala: farak run-run ka hai, jaanch ka nahi dikha.
