@@ -22,6 +22,9 @@ import { can, type Actor } from "./staff-auth.js";
  * suggested score with the candidate's own words as evidence; a person reads
  * that beside the transcript and records the decision. Nothing here hires or
  * rejects anyone.
+ *
+ * One of a Hire round (docs/HIRE-V2.md §10 F11, F13, B25; H4b) opens only for
+ * its applicant, signed in, never by the link, and Hire writes its mails.
  */
 
 export const CRITERIA = ["Problem solving", "Technical knowledge", "Code quality", "Communication"] as const;
@@ -51,6 +54,9 @@ export function redactResume(resume: string, candidate: { readonly name: string;
   for (const word of new Set(forms)) text = text.replace(new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), "[name]");
   return text;
 }
+
+/** Text from outside as the model is given it: nothing in it can open or close one of the prompt's tags (S16). */
+const within = (text: string): string => text.replace(/<(?=\s*\/?\s*(?:job|resume|answer|transcript)\b)/gi, "‹");
 
 export class AiInterviewGone extends Error {
   constructor() {
@@ -103,6 +109,9 @@ export interface StaffView extends AiInterview {
   readonly transcriptIntact: boolean;
 }
 
+/** Told when an interview begins, ends, is read or is scored. */
+export type AiInterviewListener = (orgId: OrgId, interviewId: string, by: string) => Promise<void>;
+
 const asked = (turns: readonly AiTurn[]) => turns.filter((t) => t.kind === "question").length;
 
 export class AiInterviewService {
@@ -114,6 +123,7 @@ export class AiInterviewService {
   readonly #newId: () => string;
   readonly #mailer: Mailer | null;
   readonly #enqueue: ((orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>) | null;
+  readonly #listeners: readonly AiInterviewListener[];
 
   constructor(options: {
     readonly store: AiInterviewStore;
@@ -125,7 +135,10 @@ export class AiInterviewService {
     /** With both, the candidate is emailed their link, and told if it is cancelled. */
     readonly mailer?: Mailer | null;
     readonly enqueue?: (orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>;
+    /** Read when an interview changes, so one may be added after this is made. A failure is theirs to repair: the change stands. */
+    readonly listeners?: readonly AiInterviewListener[];
   }) {
+    this.#listeners = options.listeners ?? [];
     this.#mailer = options.mailer ?? null;
     this.#enqueue = options.enqueue ?? null;
     this.#store = options.store;
@@ -140,12 +153,23 @@ export class AiInterviewService {
     return createHmac("sha256", this.#key).update(`${orgId}.${id}`).digest("base64url").slice(0, 22);
   }
 
-  link(orgId: string, id: string): string {
-    return `${this.#publicUrl}/?ai-interview=${encodeURIComponent(`${orgId}.${id}.${this.#mac(orgId, id)}`)}`;
+  /** The candidate's way in: their link, or for a Hire interview the portal, where they sign in (B25). */
+  link(orgId: string, id: string, hire = false): string {
+    return hire ? `${this.#publicUrl}/my` : `${this.#publicUrl}/?ai-interview=${encodeURIComponent(this.hireCode(orgId, id))}`;
+  }
+
+  /** The interview's code: for Hire to open it for the signed-in applicant; never given out. */
+  hireCode(orgId: string, id: string): string {
+    return `${orgId}.${id}.${this.#mac(orgId, id)}`;
+  }
+
+  /** `by`: a staff member's id, or "candidate" or "system". */
+  async #changed(orgId: OrgId, id: string, by: string): Promise<void> {
+    for (const listener of this.#listeners) await listener(orgId, id, by).catch(() => undefined);
   }
 
   /** The interview a candidate's code names, or {@link AiInterviewGone}. */
-  async #byCode(code: string): Promise<{ orgId: OrgId; interview: AiInterview }> {
+  async #byCode(code: string, viaHire = false): Promise<{ orgId: OrgId; interview: AiInterview }> {
     const [org, id, mac] = code.split(".");
     if (org === undefined || id === undefined || mac === undefined) throw new AiInterviewGone();
     const expected = Buffer.from(this.#mac(org, id));
@@ -154,6 +178,7 @@ export class AiInterviewService {
     const orgId = toOrgId(org);
     const interview = await this.#store.get(orgId, id);
     if (interview === null || interview.status === "cancelled") throw new AiInterviewGone();
+    if (interview.hireApplication !== null && !viaHire) throw new AttemptError("use_hire_portal", "This interview opens from your applications: sign in with the address you applied with");
     return { orgId, interview };
   }
 
@@ -172,6 +197,8 @@ export class AiInterviewService {
       readonly candidateRef?: string;
       readonly candidateEmail?: string | null;
       readonly resume?: string | null;
+      /** The Hire application it is for: no mail goes from here, and only its applicant opens it (B25). */
+      readonly hireApplication?: string | undefined;
     },
   ): Promise<StaffView> {
     if (!can(actor, "exam:write")) throw new Forbidden("exam:write");
@@ -193,17 +220,23 @@ export class AiInterviewService {
       candidateName: request.candidateName.trim(),
       candidateEmail: request.candidateEmail ?? null,
       resume: resume === "" ? null : resume,
+      hireApplication: request.hireApplication ?? null,
       createdBy: actor.name,
       createdAt: new Date(this.#now()).toISOString(),
     });
     await this.#exams.recordAudit(actor, "ai_interview.created", interview.id, { role: roleId ?? "job description", questions: interview.questions, resume: interview.resume !== null });
     await this.#queueMail(actor.orgId, interview, "ai_invite");
-    return { ...interview, link: this.link(actor.orgId, interview.id), turns: [], transcriptIntact: true };
+    return { ...interview, link: this.link(actor.orgId, interview.id, interview.hireApplication !== null), turns: [], transcriptIntact: true };
+  }
+
+  /** The resume and the address go only to those who may set one up; a viewer reads the interview (F13). */
+  static #seen(actor: Actor, i: AiInterview): AiInterview {
+    return can(actor, "exam:write") ? i : { ...i, resume: null, candidateEmail: null };
   }
 
   async list(actor: Actor): Promise<readonly (AiInterview & { readonly link: string })[]> {
     if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    return (await this.#store.list(actor.orgId)).map((i) => ({ ...i, link: this.link(actor.orgId, i.id) }));
+    return (await this.#store.list(actor.orgId)).map((i) => ({ ...AiInterviewService.#seen(actor, i), link: this.link(actor.orgId, i.id, i.hireApplication !== null) }));
   }
 
   async view(actor: Actor, id: string): Promise<StaffView> {
@@ -211,7 +244,7 @@ export class AiInterviewService {
     const interview = await this.#store.get(actor.orgId, id);
     if (interview === null) throw new AttemptError("not_found", "No such interview");
     const turns = await this.#store.turns(actor.orgId, id);
-    return { ...interview, link: this.link(actor.orgId, id), turns, transcriptIntact: chainHolds(turns) };
+    return { ...AiInterviewService.#seen(actor, interview), link: this.link(actor.orgId, id, interview.hireApplication !== null), turns, transcriptIntact: chainHolds(turns) };
   }
 
   async cancel(actor: Actor, id: string): Promise<StaffView> {
@@ -222,6 +255,7 @@ export class AiInterviewService {
     await this.#store.update(actor.orgId, id, { from: interview.status, status: "cancelled", endedAt: new Date(this.#now()).toISOString() });
     await this.#exams.recordAudit(actor, "ai_interview.cancelled", id);
     if (interview.status === "invited") await this.#queueMail(actor.orgId, interview, "ai_cancel");
+    await this.#changed(actor.orgId, id, actor.id);
     return this.view(actor, id);
   }
 
@@ -272,6 +306,7 @@ export class AiInterviewService {
     if (card.criteria.some((c) => !Number.isInteger(c.score) || c.score < 1 || c.score > 5)) throw new AttemptError("invalid_state", "Each score is a whole number from 1 to 5");
     await this.#store.update(actor.orgId, id, { scorecard: card, decidedBy: actor.name, decidedAt: new Date(this.#now()).toISOString() });
     await this.#exams.recordAudit(actor, "ai_interview.scored", id, { recommendation: card.recommendation });
+    await this.#changed(actor.orgId, id, actor.id);
     return this.view(actor, id);
   }
 
@@ -282,13 +317,14 @@ export class AiInterviewService {
     if (interview === null) throw new AttemptError("not_found", "No such interview");
     if (interview.status !== "done") throw new AttemptError("invalid_state", "The interview has not finished");
     await this.#assess(actor.orgId, interview, await this.#store.turns(actor.orgId, id));
+    await this.#changed(actor.orgId, id, actor.id);
     return this.view(actor, id);
   }
 
   // --- the candidate --------------------------------------------------------------
 
-  async room(code: string): Promise<RoomView> {
-    const { orgId, interview } = await this.#byCode(code);
+  async room(code: string, options: { readonly viaHire?: boolean } = {}): Promise<RoomView> {
+    const { orgId, interview } = await this.#byCode(code, options.viaHire);
     const turns = await this.#store.turns(orgId, interview.id);
     const settled = await this.#closeIfLate(orgId, interview, turns);
     return this.#roomView(settled.interview, settled.turns);
@@ -299,15 +335,16 @@ export class AiInterviewService {
    * Called again on an interview under way whose interviewer has not spoken
    * last (the model was busy, or the spend cap was reached), it asks again.
    */
-  async start(code: string): Promise<RoomView> {
-    const { orgId, interview } = await this.#byCode(code);
+  async start(code: string, options: { readonly viaHire?: boolean } = {}): Promise<RoomView> {
+    const { orgId, interview } = await this.#byCode(code, options.viaHire);
     let current = interview;
     if (current.status === "invited") {
       const started = await this.#store.update(orgId, current.id, { from: "invited", status: "in_progress", startedAt: new Date(this.#now()).toISOString() });
-      if (started === null) return this.room(code);
+      if (started === null) return this.room(code, options);
       current = started;
+      await this.#changed(orgId, current.id, "candidate");
     }
-    if (current.status !== "in_progress") return this.room(code);
+    if (current.status !== "in_progress") return this.room(code, options);
     const turns = await this.#store.turns(orgId, current.id);
     const late = await this.#closeIfLate(orgId, current, turns);
     if (late.interview.status !== "in_progress" || turns.at(-1)?.speaker === "interviewer") return this.#roomView(late.interview, late.turns);
@@ -315,8 +352,12 @@ export class AiInterviewService {
   }
 
   /** The candidate's answer: written down, then the next thing the interviewer says. */
-  async answer(code: string, reply: { readonly text: string; readonly code?: string | null; readonly language?: string | null }): Promise<RoomView> {
-    const { orgId, interview } = await this.#byCode(code);
+  async answer(
+    code: string,
+    reply: { readonly text: string; readonly code?: string | null; readonly language?: string | null },
+    options: { readonly viaHire?: boolean } = {},
+  ): Promise<RoomView> {
+    const { orgId, interview } = await this.#byCode(code, options.viaHire);
     if (interview.status !== "in_progress") throw new AttemptError("invalid_state", interview.status === "invited" ? "The interview has not started" : "The interview has ended");
     const text = reply.text.trim();
     if (text === "" && (reply.code ?? "").trim() === "") throw new AttemptError("invalid_state", "Write an answer first");
@@ -354,8 +395,8 @@ export class AiInterviewService {
     return [
       role === undefined ? null : `Role: ${role.title}. ${role.summary} Usually tested on: ${role.sections.map((s) => s.title).join(", ")}.`,
       `Level: ${interview.seniority} (fresher 0–1 years, junior 1–3, mid 3–6, senior 6+).`,
-      interview.job === "" ? null : `<job>\n${interview.job.slice(0, 12_000)}\n</job>`,
-      interview.resume === null ? null : `The candidate's resume, with who they are taken out. Start some questions from the work it describes:\n<resume>\n${redactResume(interview.resume, { name: interview.candidateName, email: interview.candidateEmail })}\n</resume>`,
+      interview.job === "" ? null : `<job>\n${within(interview.job.slice(0, 12_000))}\n</job>`,
+      interview.resume === null ? null : `The candidate's resume, with who they are taken out. Start some questions from the work it describes:\n<resume>\n${within(redactResume(interview.resume, { name: interview.candidateName, email: interview.candidateEmail }))}\n</resume>`,
     ]
       .filter((l) => l !== null)
       .join("\n");
@@ -367,7 +408,7 @@ export class AiInterviewService {
       .map((t) =>
         t.speaker === "interviewer"
           ? `Interviewer: ${t.body}`
-          : `<answer>\n${t.body}${t.code === null ? "" : `\n\`\`\`${t.language ?? ""}\n${t.code}\n\`\`\``}\n</answer>`,
+          : `<answer>\n${within(t.body)}${t.code === null ? "" : `\n\`\`\`${within(t.language ?? "")}\n${within(t.code)}\n\`\`\``}\n</answer>`,
       )
       .join("\n\n");
   }
@@ -438,6 +479,7 @@ export class AiInterviewService {
     const ended = (await this.#store.update(orgId, interview.id, { from: "in_progress", status: "done", endedAt: closing.at })) ?? interview;
     // The reading runs now; if it fails, the transcript is kept and staff can ask again.
     await this.#assess(orgId, ended, all).catch(() => undefined);
+    await this.#changed(orgId, ended.id, "candidate");
     return this.#roomView(ended, all);
   }
 
@@ -451,6 +493,37 @@ export class AiInterviewService {
     } catch {
       return { interview: (await this.#store.get(orgId, interview.id)) ?? interview, turns: await this.#store.turns(orgId, interview.id) };
     }
+  }
+
+  // --- Hire (H4b) --------------------------------------------------------------------
+
+  /** End Hire's interviews whose time ran out with nobody there, so their rounds hear of it. Returns how many. */
+  async closeLate(orgId: OrgId): Promise<number> {
+    let closed = 0;
+    for (const id of await this.#store.late(orgId, new Date(this.#now()))) {
+      const interview = await this.#store.get(orgId, id);
+      if (interview === null) continue;
+      const { interview: after } = await this.#closeIfLate(orgId, interview, await this.#store.turns(orgId, id));
+      if (after.status === "done") closed++;
+    }
+    return closed;
+  }
+
+  /** Call off one not begun, with no staff member behind it: its time to begin is over, or its application has ended. */
+  async callOff(orgId: OrgId, id: string): Promise<boolean> {
+    const ended = await this.#store.update(orgId, id, { from: "invited", status: "cancelled", endedAt: new Date(this.#now()).toISOString() });
+    if (ended !== null) await this.#changed(orgId, id, "system");
+    return ended !== null;
+  }
+
+  /** What Hire's round takes from it. `answers`: how many the candidate gave. */
+  async outcome(orgId: OrgId, id: string): Promise<{ readonly interview: AiInterview; readonly answers: number } | null> {
+    const interview = await this.#store.get(orgId, id);
+    return interview === null ? null : { interview, answers: (await this.#store.turns(orgId, id)).filter((t) => t.speaker === "candidate").length };
+  }
+
+  eraseHire(orgId: OrgId): Promise<number> {
+    return this.#store.eraseHire(orgId);
   }
 
   #roomView(interview: AiInterview, turns: readonly AiTurn[]): RoomView {

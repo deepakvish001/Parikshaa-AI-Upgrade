@@ -17,6 +17,8 @@ import {
   REJECTION_MAIL_DELAY_MS,
   screenDraft,
   staffScope,
+  LIVE_ROUNDS,
+  type LiveDetail,
   type RoundKind,
   type ScreeningQuestion,
 } from "@parikshaa/store";
@@ -136,6 +138,10 @@ export interface MyApplication {
   readonly steps: readonly { readonly kind: RoundKind; readonly title: string; readonly state: StepState; readonly current: boolean; readonly aiRule: AiRule | null }[];
   /** The test waiting for them now, if there is one (B23): opened from here, signed in. */
   readonly test: { readonly opensAt: string; readonly closesAt: string; readonly minutes: number; readonly started: boolean } | null;
+  /** The AI interview waiting for them now, if there is one (B25). */
+  readonly aiInterview: { readonly closesAt: string; readonly minutes: number; readonly questions: number; readonly started: boolean } | null;
+  /** The interview with people they are to choose a time for, or come to. The times are asked for on their own. */
+  readonly interview: { readonly state: "choose" | "asked" | "scheduled"; readonly scheduledAt: string | null; readonly minutes: number } | null;
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   /** What the company wrote to every applicant of the job (P14). */
   readonly noteToCandidates: string;
@@ -498,6 +504,22 @@ export class HireApplications {
     return !started && Date.parse(closesAt) <= this.#now() ? null : { opensAt, closesAt, minutes, started };
   }
 
+  #aiInterview(org: Organisation, a: PortalApplication, over: boolean): MyApplication["aiInterview"] {
+    const round = a.rounds.find((r) => r.id === a.roundId);
+    if (over || org.suspended !== null || round?.kind !== "ai_interview" || (round.status !== "invited" && round.status !== "in_progress")) return null;
+    const { closesAt, minutes, questions } = round.detail as { readonly closesAt?: string; readonly minutes?: number; readonly questions?: number };
+    if (closesAt === undefined || minutes === undefined || questions === undefined) return null;
+    const started = round.status === "in_progress";
+    return !started && Date.parse(closesAt) <= this.#now() ? null : { closesAt, minutes, questions, started };
+  }
+
+  #interview(org: Organisation, a: PortalApplication, over: boolean): MyApplication["interview"] {
+    const round = a.rounds.find((r) => r.id === a.roundId);
+    if (over || org.suspended !== null || round === undefined || !LIVE_ROUNDS.includes(round.kind) || round.status !== "invited") return null;
+    const { offer, askedAt, scheduledAt, minutes } = round.detail as LiveDetail;
+    return { state: askedAt !== undefined ? "asked" : offer !== undefined ? "choose" : "scheduled", scheduledAt: scheduledAt ?? null, minutes: offer?.minutes ?? minutes ?? 45 };
+  }
+
   /**
    * The portal's view of one application. A company's rejection is not shown
    * for the day its mail waits (P14, §10 B12): until then the application
@@ -523,6 +545,8 @@ export class HireApplications {
       if (held && r.id === a.roundId) state = "waiting";
       else if (r.status === "failed" || r.status === "expired" || r.status === "abandoned") state = "not_moving_forward";
       else if (r.status === "done" || r.status === "passed" || r.status === "skipped" || (currentIndex >= 0 && i < currentIndex)) state = "done";
+      // They asked for another time: the company is to answer.
+      else if (current && r.status === "invited" && LIVE_ROUNDS.includes(r.kind) && r.detail["askedAt"] !== undefined) state = "waiting";
       else if (current && (r.status === "invited" || r.status === "in_progress")) state = "your_turn";
       else if (ended && a.status === "rejected" && r.id === a.roundId) state = "not_moving_forward";
       else state = "waiting";
@@ -539,6 +563,8 @@ export class HireApplications {
       decidedAt: held ? null : a.decidedAt,
       steps,
       test: this.#test(org, a, ended || held),
+      aiInterview: this.#aiInterview(org, a, ended || held),
+      interview: this.#interview(org, a, ended || held),
       timeline: a.events.filter((_, i) => !unseen.has(i)).map((e) => ({ at: e.at, kind: e.kind })),
       noteToCandidates: a.job.noteToCandidates,
       messages: a.events.filter((e) => e.kind === "message").map((e) => ({ at: e.at, text: e.text ?? "" })),

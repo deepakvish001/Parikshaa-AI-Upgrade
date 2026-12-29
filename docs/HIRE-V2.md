@@ -597,6 +597,24 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   reason (`retake`, a marked reference `~2`…). A round's result is written from the attempt as it stands, whatever event said so;
   a round a person has decided keeps the decision. An erased application's tests go with it; one still being written goes when its
   time is over, and one another application stands on waits for that.
+- B25 (H4b) No interview of a job has a link either. An AI interview or an interview with people says whose application it is for
+  (`hire_application`), and opens only through `/candidate/applications/{id}/ai-interview` or `/interview`, signed in; the open room
+  routes refuse it (`use_hire_portal`), staff see the portal's address where the link was, and neither the mail nor the calendar file
+  carries the video call's link. Hire writes the candidate's mails; the panel's calendar mails stay the interview's own. This replaces
+  F11's "the `ai_invite` mail stays".
+- B26 (H4b) The AI interview is given the resume with name, address, phone and links taken out before it is stored, so what staff read
+  in `/ai-interviews` holds none of them (F13; a viewer gets no resume at all). Whoever asked that no AI read their application (S8) is
+  not sent one; the company books them a person. As with screening, an unverified company cannot send one.
+- B27 (H4b) Times offered (P10) are the panel's: one at which someone on it has another interview is not offered, not shown and cannot
+  be taken, so two candidates never get the same hour. A booking holds a lock per organisation while it looks. A new time keeps the
+  interview, its calendar entry (UID) and counts SEQUENCE up; only the time that stands is mailed.
+- B28 (H4b) A round's score is the mean of its criteria times twenty: the person's scorecard where there is one, else the AI's reading,
+  marked so. An interview tells its round when something changes, and a timer every five minutes tells the rounds that did not hear, ends
+  AI interviews left open, and calls off interviews whose application has ended; for a rejection only once the candidate was told
+  (B12), unless the interview would come first.
+- B29 (H4b, M2) In a final check each scorecard says whether this is who sat the test: yes, unsure or no. One "no" on the panel sets the
+  application's integrity to `high`, so it goes on only with a typed reason. The photos side by side and the questions on the candidate's
+  own code come with H5 and the screens.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

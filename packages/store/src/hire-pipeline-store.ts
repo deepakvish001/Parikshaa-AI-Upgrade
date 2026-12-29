@@ -173,7 +173,7 @@ export const REJECTION_MAIL_DELAY_MS = DAY;
 /** Erased applications are gone from here, but for people the company took on: they stay by name (hire-privacy-store.ts). */
 const SEEN = "(a.erased_at IS NULL OR a.ref NOT LIKE 'erased:%')";
 /** Kinds whose detail holds sealed free text. */
-const SEALED_TEXT = new Set(["note", "message", "override"]);
+const SEALED_TEXT = new Set(["note", "message", "override", "interview_asked"]);
 
 export class HirePipelineStore {
   readonly #sql: SqlExecutor;

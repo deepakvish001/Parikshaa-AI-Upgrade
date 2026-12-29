@@ -131,6 +131,8 @@ export interface ApplicationMailFacts {
     /** Its result there, and for a test when it closes and how long it is. */
     readonly status: RoundResultStatus | null;
     readonly test: { readonly closesAt: string; readonly minutes: number } | null;
+    /** What its result says, for the mails about interviews. */
+    readonly detail: Readonly<Record<string, unknown>>;
   } | null;
   readonly job: {
     readonly title: string;
@@ -479,7 +481,8 @@ export class HireApplicationStore {
                 kind: r.round_kind!,
                 title: r.round_title!,
                 status: r.round_status,
-                test: detail.closesAt === undefined || detail.minutes === undefined ? null : { closesAt: detail.closesAt, minutes: detail.minutes },
+                test: r.round_kind !== "assessment" || detail.closesAt === undefined || detail.minutes === undefined ? null : { closesAt: detail.closesAt, minutes: detail.minutes },
+                detail: json(r.round_detail ?? {}),
               },
         job: { title: r.title, publicCode: r.public_code, contactEmail: r.contact_email, noteToCandidates: r.note_to_candidates, rejectionLine: r.rejection_line },
         message: message[0] === undefined ? null : this.#messageText(orgId, r.id, message[0].id, message[0].detail),

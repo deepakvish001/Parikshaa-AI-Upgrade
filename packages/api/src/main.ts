@@ -139,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, contentUploads, contests, learnLanes } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, contentUploads, contests, learnLanes } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -264,9 +264,12 @@ async function main(): Promise<void> {
         }, CONTEST_SWEEP_MS);
   sweepingContests?.unref();
 
-  // A job's tests nobody opened before they closed (docs/HIRE-V2.md §10 P6): said so within five minutes.
+  // A job's tests and interviews nobody opened before they closed (docs/HIRE-V2.md §10 P6, P10): said so within five minutes.
   const expiring = setInterval(
-    () => void hireTests.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire tests tick failed")),
+    () => {
+      void hireTests.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire tests tick failed"));
+      void hireInterviews.tick().catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "hire interviews tick failed"));
+    },
     5 * 60 * 1000,
   );
   expiring.unref();

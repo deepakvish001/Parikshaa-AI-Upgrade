@@ -10,6 +10,9 @@ import { HireInvitations } from "../hire-invites.js";
 import { HirePrivacy } from "../hire-privacy.js";
 import { HireScreening } from "../hire-screen.js";
 import { HireTests } from "../hire-tests.js";
+import { HireInterviews } from "../hire-interviews.js";
+import type { InterviewListener } from "../interviews.js";
+import type { AiInterviewListener } from "../ai-interview.js";
 import type { EventListener } from "../webhooks.js";
 import { Onboarding, type SignupPolicy } from "../onboarding.js";
 import type Anthropic from "@anthropic-ai/sdk";
@@ -24,6 +27,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
+  HireInterviewStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -204,6 +208,7 @@ export interface Wiring {
   /** Hire's readings and its sweep: a test runs their loops itself. */
   readonly hireScreening: HireScreening;
   readonly hireTests: HireTests;
+  readonly hireInterviews: HireInterviews;
   readonly hirePrivacy: HirePrivacy;
   /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
   readonly contests: ContestServices;
@@ -308,7 +313,10 @@ export async function wire(
   const interviewStore = new InterviewStore(sql, records.records("interviews"));
   const placementStore = new PlacementStore(sql, records.records("students"));
   const accommodations = new AccommodationService({ store: new AccommodationStore(sql, records.records("accommodations")), exams: service, ...(options.now === undefined ? {} : { now: options.now }) });
+  const interviewListeners: InterviewListener[] = [];
+  const aiInterviewListeners: AiInterviewListener[] = [];
   const interviews = new InterviewService({
+    listeners: interviewListeners,
     store: interviewStore,
     exams: service,
     secret: TOKEN_SECRET,
@@ -319,6 +327,7 @@ export async function wire(
   });
   const aiInterviewStore = new AiInterviewStore(sql, records.records("ai-interviews"));
   const aiInterviews = new AiInterviewService({
+    listeners: aiInterviewListeners,
     store: aiInterviewStore,
     exams: service,
     secret: TOKEN_SECRET,
@@ -539,7 +548,10 @@ export async function wire(
     identity,
     privacy: new PrivacyStore(sql),
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
-    eraseTests: (orgId) => hireTests.eraseLeft(orgId),
+    eraseHeld: async (orgId) => {
+      await hireTests.eraseLeft(orgId);
+      await hireInterviews.eraseLeft(orgId);
+    },
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireScreeningStore = new HireScreeningStore(sql, new DataKeys(DATA_KEY).records("hire"));
@@ -565,11 +577,24 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   attemptListeners.push(hireTests.listener);
+  const hireInterviews: HireInterviews = new HireInterviews({
+    store: new HireInterviewStore(sql, new DataKeys(DATA_KEY).records("hire")),
+    jobs: hireStore,
+    ai: aiInterviews,
+    live: interviews,
+    calendar: interviewStore,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  interviewListeners.push(hireInterviews.onLive);
+  aiInterviewListeners.push(hireInterviews.onAi);
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
     mailer: options.mailer ?? null,
     publicUrl: PUBLIC_URL,
+    interviews,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const contentUploads = new ContentUploads({
@@ -681,6 +706,7 @@ export async function wire(
     hirePrivacy,
     hireScreening,
     hireTests,
+    hireInterviews,
     hireInvitations: new HireInvitations({
       jobs: hireStore,
       store: hirePrivacyStore,
@@ -763,6 +789,7 @@ export async function wire(
     rechecks,
     hireScreening,
     hireTests,
+    hireInterviews,
     hirePrivacy,
     handlers: { ...integrations.handlers, staff_email: (item) =>
       item.purpose === "password_reset" || item.purpose === "staff_invite" ? security.resetMail(item) : item.purpose === "results_file" ? results.mail(item) : onboarding.mail(item), learner_email: (item) => (LearnerReset.owns(item) ? learnerReset.mail(item) : item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)), student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),

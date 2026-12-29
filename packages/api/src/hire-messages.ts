@@ -1,6 +1,7 @@
 import { orgId as toOrgId } from "@parikshaa/core";
 import type { HireApplicationStore, IdentityStore, OutboxItem, RoundKind } from "@parikshaa/store";
 import { ist, type ItemOutcome, type Mailer } from "./delivery.js";
+import type { InterviewService } from "./interviews.js";
 import { HELD_FOR_MS } from "./hire-apply.js";
 
 /**
@@ -25,6 +26,7 @@ const ROUND_KIND_NAMES: Readonly<Record<RoundKind, string>> = {
   assessment: "Online test",
   ai_interview: "AI interview",
   interview: "Interview",
+  final_check: "Final check",
   review: "Review",
   offer: "Offer",
 };
@@ -35,6 +37,8 @@ export interface HireMessagesOptions {
   readonly applications: HireApplicationStore;
   readonly identity: IdentityStore;
   readonly mailer: Mailer | null;
+  /** An interview with its calendar file, for the mails about it (H4b). */
+  readonly interviews?: Pick<InterviewService, "forCandidate"> | undefined;
   /** Where the web app is: the portal is `${publicUrl}/my`. */
   readonly publicUrl: string;
   readonly now?: () => number;
@@ -63,6 +67,12 @@ export class HireMessages {
     const verified = org.verified !== null;
     let subject: string;
     let lines: string[];
+    let calendar: { readonly file: string; readonly method: "PUBLISH" | "CANCEL" } | null = null;
+    const stands = facts.round !== null && facts.status === "active" && facts.round.id === item.subject["roundId"] && facts.round.status === "invited";
+    const detail = facts.round?.detail ?? {};
+    // What it is called, in the company's words only once it is verified (S18).
+    const step = facts.round === null ? "Interview" : verified ? facts.round.title : ROUND_KIND_NAMES[facts.round.kind];
+    const signIn = `Sign in at ${portal} with this email address and open it from your application. There is no link to share: it opens only for you.`;
     switch (item.purpose) {
       case "mail_invited":
         if (facts.status !== "invited" || facts.job.publicCode === null) return { skip: "The invitation is over" };
@@ -107,7 +117,6 @@ export class HireMessages {
       case "mail_moved": {
         if (facts.status !== "active") return { skip: "The application is not going any more" };
         if (facts.round === null || facts.round.id !== item.subject["roundId"]) return { skip: "The application has moved on since" };
-        const step = verified ? facts.round.title : ROUND_KIND_NAMES[facts.round.kind];
         subject = `Next step: ${step}, ${job} at ${org.name}`;
         lines = [
           `Hello ${facts.name},`,
@@ -159,6 +168,91 @@ export class HireMessages {
         ];
         break;
       }
+      case "mail_ai_interview":
+      case "mail_ai_interview_extended":
+      case "mail_ai_interview_closing": {
+        if (!stands) return { skip: "The interview has begun, or the application has moved on since" };
+        const closesAt = String(detail["closesAt"]);
+        if (Date.parse(closesAt) <= this.#now()) return { skip: "The time to begin the interview is over" };
+        if (item.subject["closesAt"] !== closesAt) return { skip: "The interview closes at another time now" };
+        const until = ist(closesAt);
+        const last = item.purpose === "mail_ai_interview_closing";
+        subject = last ? `Your AI interview closes ${until}: ${job} at ${org.name}` : item.purpose === "mail_ai_interview_extended" ? `More time for your AI interview: ${job} at ${org.name}` : `Your AI interview is ready: ${job} at ${org.name}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          last
+            ? `You have not begun your AI interview for ${job} at ${org.name} yet. It closes ${until}.`
+            : item.purpose === "mail_ai_interview_extended"
+              ? `${org.name} has given you more time for your AI interview for ${job}. You can begin it until ${until}.`
+              : `${org.name} asks you to an interview by chat for ${job}. Begin it whenever you are ready, until ${until}.`,
+          `An AI interviewer asks ${Number(detail["questions"])} questions, each with one follow-up. It takes at most ${Number(detail["minutes"])} minutes, in one sitting, on a computer.`,
+          "The interviewer is not told your name. A person at the company reads the conversation and decides.",
+          "",
+          signIn,
+        ];
+        break;
+      }
+      case "mail_ai_interview_cancelled":
+        if (facts.status !== "active" || facts.round === null || facts.round.id !== item.subject["roundId"] || facts.round.status !== "pending") return { skip: "The application has moved on since" };
+        subject = `Your AI interview is called off: ${job} at ${org.name}`;
+        lines = [`Hello ${facts.name},`, "", `${org.name} has called off your AI interview for ${job}. Your application goes on: see where it stands at ${portal}.`];
+        break;
+      case "mail_interview_slots":
+      case "mail_interview_slots_reminder": {
+        const offer = detail["offer"] as { readonly at: string; readonly minutes: number; readonly slots: readonly string[] } | undefined;
+        if (!stands || offer === undefined || offer.at !== item.subject["offeredAt"]) return { skip: "The times offered are no longer open" };
+        const again = item.purpose === "mail_interview_slots_reminder";
+        if (again && detail["askedAt"] !== undefined) return { skip: "The candidate asked for another time" };
+        const open = offer.slots.filter((s) => Date.parse(s) > this.#now());
+        if (open.length === 0) return { skip: "The times offered have passed" };
+        subject = `${again ? "Still to do: choose" : "Choose"} a time for your interview: ${job} at ${org.name}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          `${org.name} would like to meet you for ${job} (${step}, ${offer.minutes} minutes, by video call). Choose one of these times:`,
+          ...open.map((s) => `• ${ist(s)}`),
+          "",
+          `Sign in at ${portal} with this email address to choose. If none of them suits you, ask for another time there. A time goes to whoever chooses it first.`,
+        ];
+        break;
+      }
+      case "mail_interview_scheduled":
+      case "mail_interview_moved":
+      case "mail_interview_soon": {
+        if (!stands) return { skip: "The application has moved on since" };
+        const title = verified ? `${job}: ${step}` : `${step}: ${job}`;
+        const found = (await this.#o.interviews?.forCandidate(org.id, String(item.subject["interviewId"]), title)) ?? null;
+        if (found === null || found.interview.status !== "scheduled" || found.interview.scheduledAt !== item.subject["at"]) return { skip: "The interview is at another time now, or was called off" };
+        if (Date.parse(found.interview.scheduledAt) <= this.#now()) return { skip: "The interview has begun" };
+        const at = ist(found.interview.scheduledAt);
+        const soon = item.purpose === "mail_interview_soon";
+        subject = `${soon ? "Coming up" : item.purpose === "mail_interview_moved" ? "New time for your interview" : "Your interview is booked"}: ${at}, ${job} at ${org.name}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          soon
+            ? `Your interview with ${org.name} for ${job} (${step}) is on ${at}.`
+            : item.purpose === "mail_interview_moved"
+              ? `Your interview with ${org.name} for ${job} (${step}) has a new time: ${at}.`
+              : `Your interview with ${org.name} for ${job} (${step}) is booked for ${at}.`,
+          `It takes ${found.interview.minutes} minutes, by video call, with ${found.interview.interviewer}. Use a laptop or computer with a camera, and keep a photo ID near you.`,
+          "",
+          signIn,
+          soon ? "If you cannot come, say so there now." : "The calendar file attached adds it to your calendar. If the time does not suit you, ask for another there.",
+        ];
+        if (!soon) calendar = { file: found.calendar, method: "PUBLISH" };
+        break;
+      }
+      case "mail_interview_cancelled": {
+        if (facts.status === "withdrawn") return { skip: "The candidate withdrew" };
+        const found = (await this.#o.interviews?.forCandidate(org.id, String(item.subject["interviewId"]), `Interview: ${job}`)) ?? null;
+        if (found === null || Date.parse(found.interview.scheduledAt) <= this.#now()) return { skip: "The interview's time has passed" };
+        subject = `Your interview is called off: ${job} at ${org.name}`;
+        lines = [`Hello ${facts.name},`, "", `${org.name} has called off your interview for ${job} on ${ist(found.interview.scheduledAt)}. See where your application stands at ${portal}.`];
+        calendar = { file: found.calendar, method: "CANCEL" };
+        break;
+      }
       case "mail_message":
         if (facts.message === null) return { skip: "The message is gone" };
         if (facts.status === "withdrawn") return { skip: "The candidate withdrew" };
@@ -188,6 +282,7 @@ export class HireMessages {
       text: lines.join("\n"),
       html: lines.map((l) => (l === "" ? "" : `<p>${escape(l)}</p>`)).join(""),
       fromName: `${org.name} via Parikshaa`,
+      ...(calendar === null ? {} : { attachments: [{ filename: "interview.ics", content: new TextEncoder().encode(calendar.file), contentType: `text/calendar; charset=utf-8; method=${calendar.method}` }] }),
       ...(facts.job.contactEmail === null ? {} : { replyTo: facts.job.contactEmail }),
     });
     return "sent";

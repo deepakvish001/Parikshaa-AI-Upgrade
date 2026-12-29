@@ -17,6 +17,8 @@ import type { HirePrivacy } from "./hire-privacy.js";
 import type { HireScreening } from "./hire-screen.js";
 import { registerHireTestRoutes } from "./hire-test-routes.js";
 import type { HireTests } from "./hire-tests.js";
+import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
+import type { HireInterviews } from "./hire-interviews.js";
 import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
 import { registerCandidateRoutes } from "./candidate-routes.js";
@@ -333,6 +335,8 @@ export interface ServerOptions {
   readonly hireScreening?: HireScreening;
   /** A job's online test (H4a). Needs `hireApplications` and `candidates`. */
   readonly hireTests?: HireTests;
+  /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
+  readonly hireInterviews?: HireInterviews;
   /**
    * A proctored contest's services (contest-wiring.ts), given to every contest route; its session lock (§5.9) is asked
    * on every attempt request after the lab's check. Absent, or a service absent: its routes answer 501 not_built, and
@@ -1723,6 +1727,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.hireApplications !== undefined && options.candidates !== undefined) {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
       if (options.hireTests !== undefined) registerHireTestRoutes(routes, { tests: options.hireTests, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 
     // Proctored contests (docs/learn/CONTEST.md §5.2): the contract in place, each route answering 501 not_built until

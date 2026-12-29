@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@parikshaa/brand/ui";
@@ -89,6 +89,39 @@ describe("the interviews page", () => {
     expect(await screen.findByRole("heading", { name: /Panel average \(2\) — Strong yes/ })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Each member's scorecard" })).toHaveTextContent("ArjunCode 5Strong yes");
     expect(screen.getByLabelText("Panel")).toHaveTextContent("Priya ✓ · Arjun ✓");
+  });
+
+  it("scores what the job says, asks a final check who came, and has no link to send for an applicant", async () => {
+    const check: Interview = { ...base, scheduledAt: "2026-01-01T04:30:00.000Z", criteria: ["Own code", "Clarity"], checkPerson: true, hireApplication: "a1" };
+    const scoreInterview = vi.fn(async () => ({ ...check, status: "done" as const, scorecard: { criteria: [{ name: "Own code", score: 2 }], recommendation: "no" as const, summary: "", samePerson: "no" as const } }));
+    const interviewNoShow = vi.fn(async () => ({ ...check, status: "no_show" as const }));
+    mount({ interviews: async () => [check], interview: async () => check, scoreInterview, interviewNoShow });
+    await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
+    expect(await screen.findByText(/opens this from their application/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Copy the candidate's link/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "The candidate did not come" })).toBeEnabled();
+    const save = screen.getByRole("button", { name: "Save the scorecard and close" });
+    const [own, clarity] = [screen.getByRole("group", { name: "Own code" }), screen.getByRole("group", { name: "Clarity" })];
+    await userEvent.click(within(own).getByRole("button", { name: "2" }));
+    await userEvent.click(within(clarity).getByRole("button", { name: "3" }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Recommendation" })).getByRole("button", { name: "No" }));
+    expect(save).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "No, someone else" }));
+    await userEvent.click(save);
+    await waitFor(() =>
+      expect(scoreInterview).toHaveBeenCalledWith("i1", { criteria: [{ name: "Own code", score: 2 }, { name: "Clarity", score: 3 }], recommendation: "no", summary: "", samePerson: "no" }),
+    );
+    expect(await screen.findByText(/Who sat the test\? No, someone else/)).toBeInTheDocument();
+  });
+
+  it("marks one the candidate did not come to", async () => {
+    const past: Interview = { ...base, scheduledAt: "2026-01-01T04:30:00.000Z" };
+    const interviewNoShow = vi.fn(async () => ({ ...past, status: "no_show" as const }));
+    mount({ interviews: async () => [past], interview: async () => past, interviewNoShow });
+    await userEvent.click(await screen.findByRole("button", { name: "Open the room" }));
+    await userEvent.click(await screen.findByRole("button", { name: "The candidate did not come" }));
+    await waitFor(() => expect(interviewNoShow).toHaveBeenCalledWith("i1"));
+    expect(await screen.findByText(/· Did not come/)).toBeInTheDocument();
   });
 
   it("says what to do when there are none", async () => {

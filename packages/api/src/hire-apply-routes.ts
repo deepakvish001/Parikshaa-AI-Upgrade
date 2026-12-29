@@ -130,6 +130,14 @@ const myApplication = z.object({
     .object({ opensAt: z.string(), closesAt: z.string(), minutes: z.number(), started: z.boolean() })
     .nullable()
     .describe("The test waiting for me now. Opened with POST /candidate/applications/{id}/test, signed in: it has no link."),
+  aiInterview: z
+    .object({ closesAt: z.string(), minutes: z.number(), questions: z.number(), started: z.boolean() })
+    .nullable()
+    .describe("The AI interview waiting for me now. Begun with POST /candidate/applications/{id}/ai-interview/start."),
+  interview: z
+    .object({ state: z.enum(["choose", "asked", "scheduled"]), scheduledAt: z.string().nullable(), minutes: z.number() })
+    .nullable()
+    .describe("The interview I am to choose a time for, or come to. More at GET /candidate/applications/{id}/interview."),
   timeline: z.array(z.object({ at: z.string(), kind: z.string() })).readonly(),
   noteToCandidates: z.string().describe("What the company wrote to every applicant of the job."),
   messages: z.array(z.object({ at: z.string(), text: z.string() })).readonly().describe("The company's messages about this application, oldest first. Reply to the mail they came with."),

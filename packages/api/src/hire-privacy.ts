@@ -39,8 +39,8 @@ export interface HirePrivacyOptions {
   readonly identity: IdentityStore;
   readonly privacy: PrivacyStore;
   readonly recordAudit: (actor: Actor, action: string, target: string, detail?: Record<string, unknown>) => Promise<void>;
-  /** Erase the tests of applications erased before (S3): every one of an organisation's still left. */
-  readonly eraseTests?: (orgId: OrgId) => Promise<number>;
+  /** Erase the tests and interviews of applications erased before (S3): every one of an organisation's still left. */
+  readonly eraseHeld?: (orgId: OrgId) => Promise<unknown>;
   /** A step that failed, for the operator: its kind only, never its message, which can quote a row. */
   readonly warn?: (message: string) => void;
   readonly now?: () => number;
@@ -84,8 +84,8 @@ export class HirePrivacy {
 
   async eraseApplication(orgId: OrgId, applicationId: string, reason: ErasedReason): Promise<boolean> {
     const erased = await this.#o.store.erase(orgId, applicationId, reason, new Date(this.#now()));
-    // Their tests go with it; one still being written goes at a later sweep.
-    if (erased) await this.#o.eraseTests?.(orgId);
+    // Their tests and interviews go with it; one still being written goes at a later sweep.
+    if (erased) await this.#o.eraseHeld?.(orgId);
     return erased;
   }
 
@@ -113,7 +113,7 @@ export class HirePrivacy {
       try {
         total.closed += await this.#o.store.closeStale(org, now, STALE_JOB_DAYS);
         total.lapsed += await this.#o.store.lapse(org, invitedBefore(now), now);
-        await this.#o.eraseTests?.(org);
+        await this.#o.eraseHeld?.(org);
         const keepDays = await hireKeepDays(org, this.#o.store, this.#o.privacy);
         for (const applicationId of await this.#o.store.due(org, { now, keepDays, shortDays: SHORT_KEEP_DAYS }, BATCH)) {
           try {
