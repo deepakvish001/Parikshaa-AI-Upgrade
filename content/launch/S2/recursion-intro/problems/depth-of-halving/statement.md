@@ -5,7 +5,7 @@ You get `t` numbers `n`. Reduce each to `1`, one **step** at a time:
 
 Write `f(n)` for the number of steps. So `f(1) = 0`, `f(n) = 1 + f(n / 2)` for even `n`, and `f(n) = 1 + f(n − 1)` for odd `n > 1`. For example `7 → 6 → 3 → 2 → 1`, so `f(7) = 4`.
 
-His sister Tara writes the rule as a recursive function `steps(n, level)`, where `level` is the number of the current frame on the call stack (the first call is frame 1, the call it makes is frame 2, and so on). She wants to know two things for each `n`.
+The rule is written as a recursive function `steps(n, level)`, where `level` is the number of the current frame on the call stack (the first call is frame 1, the call it makes is frame 2, and so on). Find two things for each `n`.
 
 You get `t` numbers. **For each `n`, print two numbers on one line: `f(n)`, and the number of frames on the call stack at its deepest point when `steps(n, 1)` runs.**
 

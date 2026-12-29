@@ -6,7 +6,7 @@ Tumhe `t` sawaal milte hain, har ek me `b` aur `e`. Recursion se **`b^e` modulo 
 - Warna `half = fastPow(b, e / 2)` **ek baar** nikaalo, aur `half · half` lautao, `e` odd ho to ek aur `b` se guna.
 - Har product ke baad `% 998244353` lo, 64-bit numbers ke saath (C++ me `long long`, Java me `long`, JavaScript me `BigInt`).
 
-Tanvi ye bhi jaanna chahti hai ki **recursion kitni gehri gayi**: sabse gehre pal par stack par kitne frames the. `fastPow` khud ko sirf ek baar bulata hai, isliye ye calls ki ginti hai, aur aakhri call, `e = 0` wali, bhi ginti me aati hai. `e = 0` ke liye gehraai 1 hai.
+Ye bhi nikaalo ki **recursion kitni gehri gayi**: sabse gehre pal par stack par kitne frames the. `fastPow` khud ko sirf ek baar bulata hai, isliye ye calls ki ginti hai, aur aakhri call, `e = 0` wali, bhi ginti me aati hai. `e = 0` ke liye gehraai 1 hai.
 
 Tumhe `t` sawaal milte hain. Har `b` aur `e` ke liye **`b^e % 998244353` aur gehraai print karo**, beech me ek space. `0^0` ko 1 maana jaata hai.
 

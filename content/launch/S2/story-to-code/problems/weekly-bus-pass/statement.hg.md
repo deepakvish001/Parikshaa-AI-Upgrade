@@ -5,7 +5,7 @@ Tumhe `n` dino me har din ki bus trips ki ginti milti hai, din 1 se numbered. Tu
 
 Plan `n` din ka hai, din 1 se gine jaate hain. Calendar weeks fixed hain: **days 1 se 7 week 1 hain, days 8 se 14 week 2**, aur aise hi aage. Agar `n` 7 ka multiple nahi hai, to **aakhri week chhota** hota hai: usme sirf bache hue din hote hain, aur uska pass phir bhi `p` ka hai.
 
-Har week ke liye Kiran do me se ek chunta hai: us week ki har trip ka ticket, ya ek pass. **Sabse kam total kharcha kitna hai, aur kitne weeks me pass use hota hai?** Agar kisi week ke tickets theek pass jitne hi padein, to Kiran tickets leta hai, isliye wo week pass week nahi ginta. Jis week me koi trip nahi, uska kharcha 0 hai.
+Har week ke liye tum do me se ek chunte ho: us week ki har trip ka ticket, ya ek pass. **Sabse kam total kharcha kitna hai, aur kitne weeks me pass use hota hai?** Agar kisi week ke tickets theek pass jitne hi padein, to tum tickets lete ho, isliye wo week pass week nahi ginta. Jis week me koi trip nahi, uska kharcha 0 hai.
 
 Isse teen functions se likho:
 
