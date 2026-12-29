@@ -1,18 +1,18 @@
-**Interviewer:** "Pehle tumne ek agla word chuna tha. Ab hamare railway station ko poore announcements chahiye. Ek chhota model batata hai ki kaunsa word pichhle word ke baad kitna achha baithta hai. Sirf ek line ke peeche mat jao: sabse achhi kuch lines saath lekar chalo. Ek chetavni: har word sum ko aur neeche le jaata hai, isliye chhoti lines aasani se jeet jaati hain. Hum iska sudhaar karte hain."
+Beam search se best sentences banao, aur chhoti lines ke unfair fayde ko theek karo.
 
-Words 0 se $V-1$ tak ke numbers hain. Word 0 **end word** hai: jis line mein wo aa gaya wo poori ho gayi. `table[a][b]` word $a$ ke theek baad word $b$ ki log-probability hai. Row 0 line ke pehle word ke liye hai. Rows ka jod kuch bhi ho sakta hai.
+**`best_lines(table, beam, longest, alpha)` likho.** Words 0 se $V-1$; word 0 **end word** hai, aur usko rakhne wali line finished hai. `table[a][b]` word $a$ ke theek baad $b$ ka log-probability hai; row 0 pehle word ke liye. Rows ka koi fixed jod zaroori nahi.
 
-$L$ words wali line ka, end word ko bhi gin kar, score hai
+$L$ words (end word samet) wali line ka score:
 
 $$\text{score} = \frac{1}{L^{\alpha}} \sum_{j=1}^{L} \text{table}[w_{j-1}][w_j], \qquad w_0 = 0$$
 
-Ek khaali line se shuru karo. Ek **step** ye hai:
+Ek khaali line se shuru. Ek **step**:
 
-1. Har khuli line ki jagah uski $V$ lambi lines rakho, har agle word ke liye ek. Poori ho chuki lines apne score ke saath waise hi rehti hain aur nayi lines se muqabla karti hain.
-2. In sab lines mein se `beam` sabse achhi rakho, ya sab, agar utni na hon.
+1. Har open line ki jagah uske $V$ lambe roop rakho. Finished lines apne score ke saath rehti hain aur compete karti hain.
+2. In sab mein se `beam` best rakho, kam hon to saari.
 
-Tab ruko jab rakhi hui har line poori ho chuki ho, ya `longest` steps ke baad. Jo line tab bhi khuli ho wo jaisi hai waise hi gini jaati hai.
+Jab saari rakhi lines finished hon, ya `longest` steps ke baad ruko; tab open line jaisi hai waisi gini jaati hai.
 
-**`best_lines(table, beam, longest, alpha)` likho.** Rakhi hui lines return karo, sabse achhi pehle, har ek words ki list aur score ka pair.
+Bada score behtar, **9 decimals tak round karke** compare karo. Barabar hon to word-word compare karo: pehli alag jagah par chhota word behtar.
 
-Sabse bada score sabse achha hai. Scores ko **9 decimals tak round karke** milaya jaata hai. Agar do barabar hon to lines ko word dar word milao: jahan pehli baar farq aaye, wahan chhota word behtar hai. Score bina is rounding ke return karo.
+**Rakhi lines best pehle, (words ki list, score) pairs mein return karo**, score bina rounding ke.

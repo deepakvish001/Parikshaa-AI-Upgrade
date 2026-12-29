@@ -1,17 +1,15 @@
-Answer sheet par baarish gir gayi aur roll number dhundhla ho gaya. Ek padhne wali machine ne uski `n` jagahon mein se har ek ko dekha aur 0 se 9 tak har digit ka chance diya. Jagahein ek doosre par tiki nahi hain, isliye poore number ka chance uske digits ke chances ka product hai.
+Har digit ke chances aur ek weighted checksum rule se dhundhla roll number padho.
 
-Office ek rule se madad karta hai. Jagah $i$ ka ek tay weight $w_i$ hai, aur aaj tak diya gaya har roll number $d_1 d_2 \ldots d_n$ ye maanta hai:
+**`read_roll(chance, weight, m, r)` likho.** `chance` `(n, 10)`: `chance[i][d]` jagah `i` par digit `d` (0 se 9) ka chance hai; jagahein independent hain, to number ka chance unka product. `weight` `(n,)`: har diya gaya roll number $d_1 d_2 \ldots d_n$ ye maanta hai:
 
 $$(w_1 d_1 + w_2 d_2 + \ldots + w_n d_n) \bmod m = r$$
 
-Number ko **possible** kaho agar wo rule maane aur uska chance 0 se upar ho. Roll number 0 se shuru ho sakta hai; usme hamesha `n` digits hote hain.
+Number **possible** hai jab rule maane aur chance 0 se upar ho. Wo 0 se shuru ho sakta hai aur hamesha `n` digits ka hai.
 
-**`read_roll(chance, weight, m, r)` likho.** `chance` ka shape `(n, 10)` hai, jahan `chance[i][d]` jagah `i` par digit `d` ka chance hai, aur `weight` ka shape `(n,)` hai. Teen cheezein return karo:
+**Teen cheezein return karo:**
 
-1. **sabse likely possible number** ke `n` digits;
+1. **sabse mumkin possible number** ke `n` digits;
 2. uske chance ka natural log;
-3. hum kitne **sure** hain: uska chance divide **saare** possible numbers ke chances ka sum.
+3. hum kitne **sure** hain: uska chance / **saare** possible numbers ke chances ka jod.
 
-Agar do numbers ke chances ke logs mein `0.000000001` se kam farq ho, to wo barabar likely maane jaate hain; tab chhota number jeetta hai. Agar koi number possible nahi hai, to `None` return karo.
-
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+`0.000000001` se kam farak wale log chances barabar; tab chhota number jeetta hai. Koi possible na ho to `None` return karo. Inputs ko mat badalna.

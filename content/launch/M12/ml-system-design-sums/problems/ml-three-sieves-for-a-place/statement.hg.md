@@ -1,13 +1,13 @@
-Rider "station gate 2" type karta hai aur cab app ko turant sahi jagah dikhani hai. Sabse achha model har jagah ko dekhne ke liye bahut dheema hai, isliye search mein teen chhalniyan hain:
+Place search teen stages mein rank karta hai. Chuno ki har stage se kitne places aage jaayein, taaki time budget ke andar recall sabse achhi ho.
 
-1. **Cheap** score saari `n` jagahon ka pata hai. Sabse zyada cheap score wali `a` jagah rakho.
-2. **Middle** model in `a` jagahon ko score deta hai. Sabse zyada middle score wali `b` rakho.
-3. **Heavy** model in `b` jagahon ko score deta hai. Sabse zyada heavy score wali `show` dikhao.
+1. **cheap** score saare `n` places ka pata hai (ginti 0 se). Sabse upar ke `a` rakho.
+2. **middle** model in `a` ko score karta hai. Sabse upar ke `b` rakho.
+3. **heavy** model in `b` ko score karta hai. Sabse upar ke `show` dikhao.
 
-Har chhalni mein sirf uska apna score ginta hai, aur barabar scores mein chhota place number behtar hai. Jagahon ki ginti 0 se hai.
+Har stage mein sirf uska apna score chalta hai; barabar score: chhota place number behtar. Ek search `base + mid_cost * a + heavy_cost * b` microseconds leti hai, zyada se zyada `budget`.
 
-Ek search `base + mid_cost * a + heavy_cost * b` microseconds leti hai aur `budget` se zyada nahi le sakti.
+`q` purani searches hain jinka sahi place pata hai. Diye `a` aur `b` ke liye **recall** un searches ka hissa hai jinka sahi place aakhir mein dikhta hai.
 
-Team ke paas `q` purani searches hain aur har ek ki sahi jagah pata hai. Diye gaye `a` aur `b` ke liye **recall** un searches ka hissa hai jinki sahi jagah ant mein dikhti hai.
+**`best_sieves(cheap, middle, heavy, right, firsts, seconds, show, base, mid_cost, heavy_cost, budget)` likho.** Score arrays ka shape `(q, n)` hai, `right` ki length `q`. `firsts` mein `a` ki allowed values hain, `seconds` mein `b` ki, dono badhte order mein. Pair possible hai jab `show ≤ b ≤ a` ho aur uska time budget mein ho.
 
-**`best_sieves(cheap, middle, heavy, right, firsts, seconds, show, base, mid_cost, heavy_cost, budget)` likho.** Teeno score arrays ka shape `(q, n)` hai, `right` ki lambai `q`. `firsts` mein `a` ki allowed values hain aur `seconds` mein `b` ki, dono badhte kram mein. Jodi tab possible hai jab `show ≤ b ≤ a` ho aur uska time budget mein aaye. Sabse zyada recall wali possible jodi ka `a`, `b`, recall aur time return karo. Barabar recall mein kam time wali lo, phir chhote `a` wali. Koi jodi possible na ho to `0, 0, 0.0, 0` return karo. Inputs ko mat badalna.
+Sabse zyada recall wale possible pair ke **`a`, `b`, recall aur time return karo**. Recall same ho: kam time, phir chhota `a`. Koi pair possible na ho to `0, 0, 0.0, 0` return karo. Inputs ko mat badalna.

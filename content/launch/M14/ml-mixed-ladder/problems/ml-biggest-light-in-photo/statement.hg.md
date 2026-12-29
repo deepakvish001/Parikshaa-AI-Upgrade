@@ -1,17 +1,15 @@
-Diwali ki raat ek drone gaon ke maidan ki andheri photo leta hai. Photo 0 se 255 tak ki brightness values ki table hai. Mitti ke diye chhote chamakdar dhabbe dikhte hain, aur camera har jagah halka shor jod deta hai.
+Andheri photo mein jude hue roshan hisse gino aur sabse bada dhundho.
 
-- Pixel **jala hua** hai jab uski brightness `level` ke **barabar ya zyada** ho.
-- Do jale hue pixels ek hi diye ke hain jab wo **side ya corner se chhoote hain**, seedhe ya doosre jale pixels ki chain se.
-- Photo ka kinara kinara hi hai: aakhri column pehle column ko nahi chhoota.
+**`count_lamps(photo, level)` likho.** `photo` brightness 0 se 255 ki 2-D integer array (`rows` by `cols`) hai. Pixel **lit** hai jab brightness **kam se kam** `level` ho. Jo lit pixels **side ya kone se chhoote** hain, seedhe ya chain se, wo ek lamp. Photo ka kinara asli kinara hai: wrap-around nahi.
 
-**`count_lamps(photo, level)` likho.** `photo` 2-D integer array hai, `rows` rows aur `cols` columns ka. Chaar numbers return karo:
+**Chaar numbers return karo:**
 
-1. kitne diye hain;
-2. sabse bade diye mein kitne pixels hain;
-3. aur 4. uske **chamak wale centre** ki row aur column.
+1. lamps ki ginti;
+2. sabse bade lamp ke pixels;
+3. aur 4. uske **bright centre** ki row aur column (0 se).
 
-Rows aur columns 0 se gine jaate hain. Chamak wala centre zyada bright pixels ki taraf khinchta hai. $v_p$ pixel $p$ ki brightness hai, aur sum us diye ke pixels par chalta hai:
+$v_p$ pixel $p$ ki brightness ho, us lamp ke pixels par jod:
 
 $$\text{row} = \frac{\sum_p v_p \cdot \text{row}_p}{\sum_p v_p}, \quad \text{column} = \frac{\sum_p v_p \cdot \text{col}_p}{\sum_p v_p}$$
 
-Agar kai diyon mein sabse zyada pixels hon, to wo lo jiska pehla pixel sabse pehle aata hai jab photo page ki tarah padhi jaaye: row by row, har row baayein se daayein. Kuch bhi jala na ho to `0, 0, -1, -1` return karo. Photo ko mat badalna.
+Kai lamps mein sabse zyada pixels hon to wo lo jiska pehla pixel row-row, baayein se daayein padhne par sabse pehle aaye. Kuch lit na ho to `0, 0, -1, -1` return karo. Photo ko mat badalna.

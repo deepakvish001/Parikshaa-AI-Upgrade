@@ -1,10 +1,12 @@
-Zila essay contest mein `n` essays aate hain. Jury ko lagta hai ki kuch essays thode words badal kar copy kiye gaye hain. Har essay **word numbers** ki list hai; ek word ek se zyada baar ho sakta hai.
+Jin essays ke zyaadatar words common hain unhe dhundho aur group banao.
 
-1. Ek essay mein har word ek baar ginta hai, chahe kitni baar likha ho.
-2. Jo word `common` se zyada essays mein ho wo kuch nahi batata. Use har essay se hata diya jaata hai.
-3. Do essays **alike** hain jab bache hue words mein, dono ke saanjhe words un words ke kam se kam `num / den` hon jo dono mein se kisi ek mein bhi hain. Jis essay mein koi word nahi bacha wo kisi ke alike nahi hai.
-4. Alike essays ek group mein hain, aur wo essays bhi jo alike essays ki chain se jude hon.
+**`copied_essays(essays, num, den, common)` likho.** `essays` **word numbers** ki `n` 1-D whole-number arrays ki list hai, alag-alag lambai ki.
 
-**`copied_essays(essays, num, den, common)` likho.** `essays` `n` 1-D whole number arrays ki list hai, sabki lambai ek jaisi nahi. Teen whole numbers return karo: alike pairs ki ginti, kam se kam do essays wale groups ki ginti, aur aise sabse bade group ka size, ya 0 jab koi group na ho.
+1. Essay mein har word ek baar gina jaata hai, chahe kitni baar likha ho.
+2. `common` se zyada essays mein aane wala word har essay se hata diya jaata hai.
+3. Do essays **alike** hain jab unke common words, kam se kam ek mein maujood words ka kam se kam `num / den` hon. Jis essay mein koi word nahi bacha wo kisi jaisa nahi.
+4. Alike essays, aur alike ki chain se jude essays, ek group banate hain.
 
-Essays itne ho sakte hain ki har ek ko har ek se milana bahut der lagayega.
+**Teen whole numbers return karo:** alike pairs ki ginti, kam se kam do essays wale groups ki ginti, aur sabse bade aise group ka size (koi na ho to 0).
+
+Essays itne ho sakte hain ki har ek ko har ek se compare karna bahut slow ho.

@@ -1,7 +1,9 @@
-A village digs a well on a straight road. House `i` stands at `a[i]` and has weight `w[i]`. A temple at `c` changes the cost by `lam` for every metre between it and the well. The well must lie from `lo` to `hi`.
+Place a well on a road to minimise a weighted quadratic cost plus a pull or push from a temple, for many offers.
+
+**Write `best_spots(a, w, c, lam, lo, hi)`.** `a`, `w` 1-D arrays of length `n`: house `i` stands at `a[i]` with weight `w[i]`. The other four have length `q`: one offer `(c, lam, lo, hi)` each.
 
 $$f(x) = \sum_i w_i (x - a_i)^2 + \text{lam} \cdot |x - c|, \quad \text{lo} \le x \le \text{hi}$$
 
-`lam` may be positive (the temple wants the well near), zero, or **negative** (the temple wants it far). The houses stay the same while `q` different offers `(c, lam, lo, hi)` are asked.
+`lam` may be positive, zero or **negative** (the temple wants the well far). Houses are the same for all offers.
 
-**Write `best_spots(a, w, c, lam, lo, hi)`.** `a` and `w` are 1-D arrays of length `n`; the other four are 1-D arrays of length `q`. Return two arrays of length `q`: a spot `x` in the interval where the cost is the smallest possible, and that smallest cost. If several spots are equally good, any of them is accepted. All weights of a case may be 0. Do not change the inputs.
+**Return two arrays of length `q`:** a spot `x` in the interval with the smallest possible cost, and that cost. If several spots are equally good, any is accepted. All weights of a case may be 0. Do not change the inputs.

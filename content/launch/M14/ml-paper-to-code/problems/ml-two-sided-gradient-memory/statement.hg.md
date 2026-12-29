@@ -1,4 +1,4 @@
-Neeche diye method ko uske text se dobara banao. Weight table lambi hai: usme hazaaron rows aur sirf kuch columns ho sakte hain.
+Neeche wala method banao. Weight table lambi hai: hazaaron rows aur sirf kuch columns ho sakte hain.
 
 ### Setup
 

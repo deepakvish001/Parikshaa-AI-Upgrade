@@ -1,15 +1,17 @@
-The route model in a parcel app has one thick layer: a weight matrix $W$ of shape `(m, n)`. The team wants to put two thin layers in its place, a matrix $A$ of shape `(m, k)` and a matrix $B$ of shape `(k, n)`, so that $AB$ is close to $W$. The width $k$ is at least `1` and at most the smaller of `m` and `n`.
+Replace a weight matrix $W$ with two thinner ones $AB$, using the smallest width that keeps the error within a limit.
 
-How far off the pair is, is measured by the relative error
+**Write `thin_pair(W, eps, batch)`.** $W$ is `(m, n)`; $A$ is `(m, k)`, $B$ `(k, n)`, with `k` at least `1`, at most the smaller of `m` and `n`.
 
 $$e = \frac{\|W - AB\|_F}{\|W\|_F}, \qquad \|M\|_F = \sqrt{\sum_{i,j} M_{ij}^2}$$
 
 If $W$ is all zeros, $e$ is `0` when $AB$ is all zeros too.
 
-**Write `thin_pair(W, eps, batch)`.** Find the **smallest** width $k$ for which some pair has $e \le \text{eps} + 10^{-9}$, and for this width a pair with the **smallest possible** error. Return four things:
+Find the **smallest** width $k$ for which some pair has $e \le \text{eps} + 10^{-9}$, and for this width a pair with the **smallest possible** error.
 
-- `A` of shape `(m, k)` and `B` of shape `(k, n)`; any pair with the smallest error is fine;
-- `thin`, which is `True` when the pair needs **strictly fewer** multiplications than the thick layer. One input costs $k(m + n)$ with the pair and $m \cdot n$ without it;
-- the multiplications for `batch` inputs, with the pair if `thin` is `True` and with the thick layer otherwise.
+**Return four things:**
 
-Do not change `W`. The program around your function reads the cases, works out $e$ from your `A` and `B`, and prints the results.
+- `A` `(m, k)` and `B` `(k, n)` (any pair with the smallest error);
+- `thin`: `True` when the pair needs **strictly fewer** multiplications: one input costs $k(m + n)$ with the pair, $m \cdot n$ without;
+- the multiplications for `batch` inputs, with the pair if `thin`, else with the thick layer.
+
+Do not change `W`.

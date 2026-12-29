@@ -1,17 +1,13 @@
-**Interviewer:** "Ye mera kai heads wala attention hai. Shapes sahi hain aur ye kabhi crash nahi hota. Ek head par har number sahi hai. Do ya zyada heads par numbers galat hain, aur mujhe wajah nahi dikhti. Ise theek karo."
+`many_readers(x, wq, wk, wv, wo, heads)` theek karo, multi-head attention. Ye kabhi crash nahi hota aur ek head par sahi hai, par do ya zyada par galat: `wo` identity rakhkar sirf head 1 ke columns badlo to head 0 ka output bhi badal gaya. Ek se zyada galti ho sakti hai; `softmax` sahi hai.
 
-Ise **ye karna chahiye**. Ek sentence mein `n` words hain, har ek $X$ mein `d` numbers ki row hai. Pehle
+**Ise kya karna chahiye.** `x` `(n, d)`, matrices `(d, d)`, `heads` `d` ko divide karta hai.
 
 $$Q = X W_q, \quad K = X W_k, \quad V = X W_v$$
 
-Kul `heads` heads hain aur har ek ke paas $s = d / \text{heads}$ columns hain: head 0 ke paas $Q$, $K$ aur $V$ ke columns 0 se $s-1$, head 1 ke paas agle $s$ columns, aur aise hi aage. Head sirf apne columns $Q_h$, $K_h$, $V_h$ leta hai aur nikalta hai
+Har head ke $s = d / \text{heads}$ columns hain: head 0 ke $Q$, $K$, $V$ ke columns 0 se $s-1$, head 1 ke agle $s$, aur aage. Head sirf apne $Q_h$, $K_h$, $V_h$ use karta hai:
 
 $$O_h = \text{softmax}\left(\frac{Q_h K_h^{\top}}{\sqrt{s}}\right) V_h$$
 
-jahan softmax har row ko aise positive hisson mein badalta hai jinka jod 1 ho. Har word har word ko dekh sakta hai. Tables $O_0, O_1, \ldots$ isi kram mein saath saath rakhi jaati hain aur `(n, d)` ki table $O$ banti hai. Jawab $O W_o$ hai.
+softmax har row ko positive shares banata hai jinka jod 1; har word har word ko dekh sakta hai. $O_0, O_1, \ldots$ ko order mein saath rakhkar `(n, d)` table $O$ banao. Jawab $O W_o$ hai.
 
-"Ek baat aur dikhi. Maine do heads liye aur $W_o$ ko identity matrix banaya, taaki output ke pehle aadhe columns sirf head 0 banaye. Phir maine ek word ko sirf head 1 ke columns mein badla. Output ka pehla aadha bhi badal gaya."
-
-**`many_readers(x, wq, wk, wv, wo, heads)` ko theek karo.** `x` ka shape `(n, d)` hai, chaaron matrices ka shape `(d, d)` hai, aur `heads` se `d` poora divide hota hai. `(n, d)` ka jawab return karo. Inputs ko mat badalna. Taiyaar function `softmax` sahi hai.
-
-Starter mein poora toota hua program hai. Galti ek se zyada ho sakti hai.
+**`(n, d)` jawab return karo.** Inputs ko mat badalna.

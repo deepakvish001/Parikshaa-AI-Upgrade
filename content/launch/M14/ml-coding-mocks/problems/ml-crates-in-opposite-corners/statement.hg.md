@@ -1,11 +1,9 @@
-Ab phir se debug karne ki baari. Cold store ka ek camera har aam ke crate par box `x1 y1 x2 y2` lagata hai: baayan, upar ka, daayan aur neeche ka kinara, jahan `x1 ≤ x2` aur `y1 ≤ y2`. Humare paas do cameras ke boxes hain aur jaanna hai ki har jodi kitni jagah saath mein gherti hai:
+`overlap_table(first, second)` theek karo, jo do cameras ke boxes ka overlap share (IoU) nikaalta hai. Overlap wale boxes ko sahi number aur paas-paas walon ko 0 milta hai, par aamne-saamne ke konon wale door ke do boxes ka share 0 se kaafi upar, kabhi 1 se upar bhi aata hai.
+
+Box `x1 y1 x2 y2` hai: left, top, right, bottom, `x1 ≤ x2` aur `y1 ≤ y2`.
 
 $$\text{share}(A, B) = \frac{\text{area}(A \cap B)}{\text{area}(A) + \text{area}(B) - \text{area}(A \cap B)}$$
 
-$A \cap B$ wo hissa hai jo dono boxes ke andar hai. Jo boxes sirf kinare ya kone par chhoote hain, unka saajha area kuch nahi. Agar fraction ka neeche wala hissa 0 ho, to share 0 hai.
+$A \cap B$ dono ke andar wala hissa hai. Sirf edge ya kone par chhoone wale boxes ka koi area common nahi. Neeche wala 0 ho to share 0.
 
-**Humne kya dekha.** Jo crates ek doosre par chadhe hain unka number sahi aata hai. Aas paas rakhe do crates ka 0 aata hai, jaisa hona chahiye. Par photo ke aamne saamne ke konon mein, door door rakhe do crates ka share 0 se kaafi upar aata hai, aur kabhi kabhi 1 se bhi upar.
-
-**Galti dhoondo aur `overlap_table(first, second)` ko theek karo.** `first` `(m, 4)` shape ka float array hai aur `second` `(n, 4)` shape ka. `(m, n)` shape ka array return karo: row `i`, column `j` mein `first[i]` aur `second[j]` ka share ho. Inputs ko mat badalna.
-
-Starter mein poora program waisa hi hai jaisa humein mila. Chaho to use theek karo, chaho to function dobara likho.
+`first` float array `(m, 4)`, `second` `(n, 4)` hai. **`(m, n)` array return karo**: row `i`, column `j` `first[i]` aur `second[j]` ka share. Inputs ko mat badalna.

@@ -1,4 +1,4 @@
-Kai actors policy ki thodi purani copy se khelte hain, jabki ek learner use lagataar behtar karta rehta hai. Neeche ka section, jo is problem ke liye likha gaya hai, actors ke jama kiye data ko theek karta hai. Text padhkar use banao.
+Policy ki purani copy se jama kiye data ko theek karo (V-trace). Neeche wala method follow karo.
 
 ### Setup
 

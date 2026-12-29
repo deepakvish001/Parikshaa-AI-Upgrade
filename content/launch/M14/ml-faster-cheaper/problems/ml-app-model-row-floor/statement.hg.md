@@ -1,16 +1,18 @@
-Ek parcel company ka phone app ek layer chalata hai jiske weights $W$ ki shape `(m, n)` hai. `n` numbers ki input row $x$ ke liye wo `m` outputs deta hai, $y_i = \sum_j W_{ij} x_j$. Battery bachane ke liye $m \cdot n$ weights mein se sirf `keep` reh sakte hain; baaki `0` ho jaate hain.
+Weight matrix ko `keep` weights tak prune karo, har row mein kam se kam `r` rakhte hue, aur asar naapo.
 
-Kaunse rehte hain:
+**`lighten(W, keep, r, X)` likho.** `W` float array `(m, n)`, `X` `(b, n)`, har row ek input; output $y_i = \sum_j W_{ij} x_j$.
 
-1. Har row mein sabse badi **absolute value** wale `r` weights safe hain. Tie mein chhota column safe hai.
-2. Jo weights safe nahi hain, unmein se sabse badi absolute value wale bhi rehte hain, jab tak kul `keep` weights na ho jaayein. Tie mein pehle chhoti row, phir chhota column.
+Kaun se weights rehte hain:
 
-**`lighten(W, keep, r, X)` likho.** `W` `(m, n)` shape ka float array hai aur `X` `(b, n)` shape ka float array, har row ek input. Teen cheezein return karo:
+1. Har row mein **absolute value** ke hisaab se sabse bade `r` safe hain (tie: chhota column).
+2. Baaki mein se sabse bade absolute value wale bhi rehte hain jab tak kul `keep` na ho jaayein (tie: chhoti row, phir chhota column).
 
-- naye weights, `(m, n)` shape ka ek naya array;
-- poore `X` par bachi hui multiplications: jo weight nahi rehta, wo har input row par ek bachata hai. Jo weight rehta hai, uski multiplication lagti hai, chahe uski value `0` ho;
-- loss, yaani saare $b \cdot m$ outputs par $(y_i - y'_i)^2$ ka mean, jahan $y'$ naye weights ke outputs hain.
+Baaki `0` ban jaate hain.
 
-Inputs ko mat badalna. Ek layer mein 400 by 400 weights aur 500 input rows ho sakti hain; un saare products par plain Python loop bahut dheema hai.
+**Teen cheezein return karo:**
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+- naye weights, ek nayi `(m, n)` array;
+- poore `X` par bache multiplications: har hataya weight har input row par ek bachaata hai (rakha weight `0` value ho tab bhi cost leta hai);
+- loss: saare $b \cdot m$ outputs par $(y_i - y'_i)^2$ ka mean, $y'$ naye weights se.
+
+Inputs ko mat badalna. Layer mein 400 by 400 weights aur 500 input rows ho sakti hain; saare products par seedha Python loop bahut slow hai.

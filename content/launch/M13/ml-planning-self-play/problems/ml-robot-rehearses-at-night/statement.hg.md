@@ -1,22 +1,21 @@
-Ek delivery robot housing colony mein raasta seekhta hai. Wahan `S` jagah hain aur har jagah `A` button, dono 0 se numbered. Asli kadam dheeme hain aur battery khaate hain. Isliye har asli kadam ke baad robot khada rehkar **apni memory ke purane kadam dohraata hai**, poore `K`.
+Ek robot Dyna-Q+ se action values seekhta hai: har asli step ke baad wo `K` yaad kiye steps bhi rehearse karta hai.
 
-Robot do cheezein rakhta hai:
+**`rehearse(S, A, steps, picks, alpha, gamma, kappa)` likho.** `steps` integer array `(n, 4)`, `picks` float array `(n, K)`: row `i` step `i + 1` ki hai. Places (`S`) aur buttons (`A`) 0 se numbered.
 
-- scores ki table $Q$, shape `(S, A)`, shuru mein zeros;
-- ek **memory**: ab tak dabaye gaye har pair (jagah, button) ke liye **pichhli** baar kya hua: reward aur agli jagah, aur us asli kadam ka number. Gate khulte aur band hote hain, isliye usi pair ka purana result bhula diya jaata hai.
+Wo $Q$, `(S, A)`, pehle zeros, rakhta hai, aur ek **memory**: har try kiye (place, button) ke liye **pichhli** baar ka reward aur agla place, aur us step ka number.
 
-Asli kadam ke number $t = 1, 2, \dots$ hain. Kadam $t$ ek row `(s, a, r, z)` hai: jagah $s$ par button $a$ ne reward $r$ diya aur jagah $z$ par pahunchaya. Agar $z$ `-1` hai to parcel pahunch gaya aur aage kuch nahi. Har row ke liye:
+Asli steps $t = 1, 2, \dots$ hain; row `(s, a, r, z)`: $s$ par button $a$ ne $r$ diya aur $z$ par le gaya; `z` = `-1` matlab delivery ho gayi, aage kuch nahi. Har row ke liye:
 
-1. Asli kadam se **seekho**:
+1. **Seekho**:
 
 $$Q[s, a] \leftarrow Q[s, a] + \alpha \, (r + \gamma \max_b Q[z, b] - Q[s, a])$$
 
-   Agar $z$ `-1` hai, to $\gamma$ wala hissa chhod do.
-2. Is kadam ko memory mein **likho**.
-3. Ek ke baad ek `K` baar **dohrao**. Maan lo memory mein $m$ alag pairs hain, us kram mein jisme har ek **pehli** baar dabaya gaya tha. Agla diya hua number $u$ index `int(u * m)` wala pair chunta hai. Uske yaad result se usi rule se seekho, par reward ye lo
+ $z$ `-1` ho to $\gamma$ wala hissa hata do.
+2. Step ko memory mein **likho**.
+3. `K` baar, ek ke baad ek, **rehearse** karo. Memory mein $m$ alag pairs hon, **pehli** baar try hone ke order mein, to agla number $u$ index `int(u * m)` chunta hai. Uske yaad kiye result se usi rule se seekho, reward ho
 
 $$r + \kappa \sqrt{t - \text{last}}$$
 
-yahan $\text{last}$ us asli kadam ka number hai jisme ye pair pichhli baar dabaya gaya tha. Jo pair kaafi der se nahi dabaya, wo thoda behtar dikhta hai, taaki robot use phir jaanchne jaaye. Dohraana asli try nahi hai: usse sirf $Q$ badalta hai.
+ jahan $\text{last}$ wo step hai jab ye pair aakhri baar asli mein try hua. Rehearsal try nahi hai: wo sirf $Q$ badalta hai.
 
-**`rehearse(S, A, steps, picks, alpha, gamma, kappa)` likho.** `steps` ek integer array hai, shape `(n, 4)`, aur `picks` float array, shape `(n, K)`: row `i` kadam `i + 1` ki hai. $Q$ return karo. Inputs ko mat badalna.
+**$Q$ return karo.** Inputs ko mat badalna.

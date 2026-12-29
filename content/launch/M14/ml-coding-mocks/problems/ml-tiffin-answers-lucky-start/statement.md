@@ -1,20 +1,20 @@
-**Interviewer:** "You have written the grouping loop before. Now I change two rules. The rows have weights, and nobody gives you the starting centres: you draw them."
+Do weighted k-means: draw the starting centres k-means++ style from given random numbers, then run the loop.
 
-A tiffin service asked homes how salty, sour and hot they like their food. Row `i` of `x` is one answer, and `w[i]` is the number of homes that gave exactly this answer. It can be 0. We want `k` groups.
+**Write `group_answers(x, w, u, limit)`.** `x` `(n, d)`: answers; `w[i]`: homes that gave row `i` (may be 0); `u` holds `k` numbers `u[0], ..., u[k-1]`, each from 0, up to but not including 1; make `k` groups.
 
-**Drawing the starts.** You get `k` numbers `u[0], ..., u[k-1]`, each from 0 up to but not including 1. For draw `j`, every row has a chance number $a_i$:
+**Draw starts.** For draw `j`, row `i` has chance number $a_i$:
 
-- in the first draw $a_i = w_i$;
-- later $a_i = w_i \cdot D_i^2$, where $D_i^2$ is the squared distance from row `i` to the **nearest** centre already drawn.
+- first draw: $a_i = w_i$;
+- later: $a_i = w_i \cdot D_i^2$, $D_i^2$ the squared distance to the **nearest** centre drawn so far.
 
-With $A = \sum_i a_i$, take the smallest `i` with $a_0 + a_1 + \dots + a_i > u_j \cdot A$. If $A = 0$, take row 0. That row is centre number `j`. Compare the sums as they are and do not divide them first: then they are exact.
+With $A = \sum_i a_i$, take the smallest `i` with $a_0 + a_1 + \dots + a_i > u_j \cdot A$; if $A = 0$, row 0. That row is centre `j`. Compare sums without dividing, so they are exact.
 
-**The loop.** One round does this:
+**Loop.** One round:
 
-1. Each row picks the centre with the smallest squared distance. Squared distances at most $10^{-6}$ above the smallest count as equal, and the smallest centre number wins.
-2. If this is not the first round and no row changed its pick, stop. This round is counted.
-3. Each centre moves to the weighted mean $\sum w_i x_i / \sum w_i$ of the rows that picked it. If the weights of these rows add up to 0, or there are none, it stays.
+1. Each row picks the centre with the smallest squared distance; within $10^{-6}$ of the smallest is equal, smallest centre number wins.
+2. If not the first round and no pick changed, stop (this round counts).
+3. Each centre moves to $\sum w_i x_i / \sum w_i$ over its rows. With total weight 0 or no rows, it stays.
 
-Stop also when `limit` rounds are done.
+Also stop after `limit` rounds.
 
-**Write `group_answers(x, w, u, limit)`.** Return five things: the `k` drawn row numbers, the pick of every row in the last round, the final centres of shape `(k, d)`, the number of rounds, and the **spread** $\sum_i w_i \|x_i - c_i\|^2 / \sum_i w_i$, where $c_i$ is the final place of the centre that row `i` picked. Do not change the inputs.
+**Return five things:** the `k` drawn row numbers, every row's last pick, the final centres `(k, d)`, the number of rounds, and the **spread** $\sum_i w_i \|x_i - c_i\|^2 / \sum_i w_i$, $c_i$ being the final place of row `i`'s centre. Do not change the inputs.

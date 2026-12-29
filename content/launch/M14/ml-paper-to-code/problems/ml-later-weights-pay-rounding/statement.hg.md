@@ -1,4 +1,4 @@
-Layer ke har weight ko sabse paas ke mark par round karna aasaan hai par nuksaan wala: output mein galtiyan judti jaati hain. Ye section ek baar mein ek column round karta hai aur jo columns abhi azaad hain unse nuksaan theek karwata hai. Jaisa likha hai waisa banao.
+Layer ke weights ek-ek column round karo, aur baad wale columns se error theek karwao. Neeche wala method follow karo.
 
 ### Setup
 

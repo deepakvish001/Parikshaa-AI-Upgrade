@@ -1,4 +1,4 @@
-Neeche diye sampler ko uske text se dobara banao. Wo pure noise se saaf points tak kuch hi steps mein chalta hai, aur steps barabar lambe nahi hain.
+Neeche bataya diffusion sampler banao: pure noise se saaf points tak kuch hi, alag-alag lambai ke steps mein.
 
 ### Setup
 
