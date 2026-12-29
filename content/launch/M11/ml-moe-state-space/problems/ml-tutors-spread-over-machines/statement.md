@@ -1,4 +1,4 @@
-A language model has `layers` layers. Each layer has a team of `experts` tutors and a router that sends every token to `k` of them. The model is too big for one machine, so the tutors are spread out. Work out the bill before you rent anything.
+Work out the size, memory and network traffic of a mixture-of-experts model spread over several machines. Each of its `layers` layers has a team of `experts` tutors and a router that sends every token to `k` of them.
 
 **The parameters**
 

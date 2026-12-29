@@ -1,4 +1,4 @@
-A travel desk has a language model that fills in forms: "search trains", "book", "pay". The model sometimes forgets a box or writes nonsense in it. Before any tool runs, the desk must list what is wrong with the filled form.
+List what is wrong with a form a model filled for a tool call ("search trains", "book", "pay"), before the tool runs.
 
 `form` is a list of boxes. Each box is a dict with six keys:
 

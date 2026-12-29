@@ -1,6 +1,6 @@
-"This model has 124 million parameters." A **parameter** is one number the training may turn, like a knob. Work the number out yourself, part by part.
+Count, part by part, the **parameters** of a transformer (one parameter is one number training may change).
 
-The model writes text token by token (a token is a word or a piece of one). Each token is a list of `d` numbers. These are its parts:
+The model writes text token by token (a token is a word or a piece of one). Each token is a list of `d` numbers. Its parts:
 
 1. **words**: a table with one row of `d` numbers for each of `vocab` tokens.
 2. **places**: a table with one row of `d` numbers for each of `ctx` positions.

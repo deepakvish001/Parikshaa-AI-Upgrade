@@ -1,21 +1,19 @@
-Class ek khel khelti hai. Ek student ek ke baad ek words bolta hai, aur har word ke baad baaki log agla word guess karte hain. Unka rule: **sabse nazdeek ki pichhli** jagah dhoondho jahan yahi word bola gaya tha, aur jo word uske **turant baad** aaya tha wahi guess karo. Agar word pehle kabhi nahi bola gaya, to wahi word dobara guess karo.
+Ek attention layer ki chaar matrices haath se chuno (bina training) taaki wo us word ka andaaza de jo abhi wale word ki **sabse haal ki pichhli** jagah ke **theek baad** aaya tha. Word pehle kabhi na aaya ho, to andaaza khud wahi word hai. "tea milk sugar tea" me doosri "tea" ke baad andaaza "milk" hai. "tea tea" me "tea".
 
-"tea milk sugar tea" mein doosre "tea" ke baad guess "milk" hai. "tea tea" mein doosre "tea" ke baad guess "tea" hai.
+Layer fixed hai aur function ke aas paas ke program me hai.
 
-Ek attention layer ye khel bina kisi training ke khel sakti hai, agar uski chaar matrices sahi chuni jaayein. Unhe tum haath se chunoge. Layer tay hai aur function ke aas paas ke program mein likhi hai.
-
-**Input table.** Words 0 se `words - 1` tak ke numbers hain, aur ek text mein zyada se zyada `longest` words hote hain. Table $X$ ki row `i` mein $D = 2 \cdot \text{words} + \text{longest}$ numbers hain, teen blocks saath-saath. In 1 ko chhod kar sab 0 hain:
+**Input table.** Words 0 se `words - 1` tak ke numbers hain, aur text me zyada se zyada `longest` words. Table $X$ ki row `i` me $D = 2 \cdot \text{words} + \text{longest}$ numbers hain, teen blocks saath saath. Sab 0 hain, sirf ye 1:
 
 - block 1, `words` columns: jagah `i` ke word par 1
-- block 2, `words` columns: jagah `i - 1` ke word par 1; jagah 0 ke liye ye block poora 0 hai
-- block 3, `longest` columns: jagah `i` par 1, ginti 0 se
+- block 2, `words` columns: jagah `i - 1` ke word par 1; jagah 0 ke liye poora block 0
+- block 3, `longest` columns: jagah `i` par 1, 0 se gina
 
-**Layer**, jahan $d$ matrix $W_{Q}$ ke columns ki ginti hai:
+**Layer**, jahan $d$ $W_{Q}$ ke columns ki ginti hai:
 
 $$Q = X W_Q \qquad K = X W_K \qquad V = X W_V$$
 
 $$A = \text{softmax}\left(\frac{Q K^\top}{\sqrt{d}}\right) \qquad R = A V W_O$$
 
-Softmax har row ke saath chalta hai, aur jagah `i` sirf jagahon $j \le i$ ko sunti hai, khud ko bhi. Jagah `i` ka guess wo column hai jisme $R$ ki row `i` ka sabse bada number hai (kai barabar hon to unmein sabse chhota column).
+Softmax har row par chalta hai, aur jagah `i` sirf jagahen $j \le i$ sunti hai, khud ko bhi. Jagah `i` ka andaaza $R$ ki row `i` ke sabse bade number ka column hai (kai barabar hon to sabse chhota column).
 
-**`wire_layer(words, longest)` likho.** `WQ, WK, WV, WO` return karo: float arrays jinke shapes `(D, d)`, `(D, d)`, `(D, e)` aur `(e, words)` hain. `d` aur `e` tum chunte ho, dono 1 se `D` tak. Har entry `-1000000` aur `1000000` ke beech honi chahiye. Yahi chaar matrices 1 se `longest` words wale **har** text mein sahi guess karein; texts tumhe nahi dikhte.
+**`wire_layer(words, longest)` likho.** `WQ, WK, WV, WO` return karo: `(D, d)`, `(D, d)`, `(D, e)` aur `(e, words)` shape ke float arrays. `d` aur `e` tum chuno, har ek 1 se `D` tak. Har entry `-1000000` aur `1000000` ke beech ho. Wahi chaar matrices 1 se `longest` words wale **har** text me sahi andaaza dein; texts tumhe nahi dikhte.

@@ -1,11 +1,9 @@
-Each of `k` sheds holds its own table of `S` MB. All tables have the same shape. At the end every shed must hold the **sum** of all of them. There are two ways to do it.
+Compare two ways to sum `k` machines' (**sheds**) tables of `S` MB, so each ends with the **sum**.
 
-Sending a parcel of `x` MB from one shed to another takes `a + x / B` ms: `a` to start the belt, then `B` MB each ms. Adding a parcel of `x` MB to what a shed has takes `c · x` ms more. Different pairs of sheds can work at the same time. A round ends when all its parcels have arrived and, where needed, have been added. Then the next round starts.
+Sending `x` MB between sheds takes `a + x / B` ms. Adding an `x` MB parcel takes `c · x` ms more. Different pairs work at once; a round ends when all parcels have arrived and been added where needed.
 
-**The knock-out way.** In each round the sheds still in play pair up. One of a pair sends all it has, `S` MB, to the other, which adds it; the sender is then out. If the number in play is odd, one shed waits and stays in. This goes on until one shed holds the full sum. Then the sum goes back out: in each round every shed that already has it sends all `S` MB to one shed that has not, until all have it. Nothing is added on the way back.
+**Knock-out.** Sheds still in play pair up each round; one sends all `S` MB to the other, which adds it, and leaves. With an odd number one waits. When one shed holds the full sum, it goes back out: each round every shed that has it sends all `S` MB to one that has not. Nothing is added then.
 
-**The circle way.** The sheds stand in a circle and each table is cut into `k` equal pieces of `S / k` MB. In every round each shed sends one piece to the next shed. In the first `k - 1` rounds the piece that arrives is added; in the `k - 1` rounds after that it is only put in place.
+**Circle.** Sheds stand in a circle, tables cut into `k` pieces of `S / k` MB; each round every shed sends one piece to the next. The first `k - 1` rounds add the arriving piece; the next `k - 1` only put it in place.
 
-**Write `belt_times(k, a, B, c, sizes)`.** `sizes` is a 1-D float array of values of `S`. Return the time of the knock-out way for each size, the time of the circle way for each size, both as arrays, and the **switch size**: the smallest `S ≥ 0` at which the two ways take the same time. With `k = 1` nothing is sent, so both times and the switch size are 0. A table with `S = 0` still sends its parcels, and each still costs `a`.
-
-Work it out on paper first. `k` can be large, and there can be many sizes.
+**Write `belt_times(k, a, B, c, sizes)`.** `sizes` is a 1-D float array of values of `S`. Return the knock-out time and the circle time per size (arrays), and the **switch size**, the smallest `S ≥ 0` where both take equal time. With `k = 1` nothing is sent: all 0. A table with `S = 0` still sends parcels, each costing `a`. `k` and the number of sizes can be large; work it out on paper first.

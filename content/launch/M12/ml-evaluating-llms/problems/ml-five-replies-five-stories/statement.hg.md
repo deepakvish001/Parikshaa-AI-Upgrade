@@ -1,21 +1,21 @@
-Ek cab app ka chat helper kabhi kabhi baatein bana deta hai. Team usse har sawaal `r` baar poochhti hai. Agar saare replies ek hi kahani bolen, to shayad use pata hai; agar har reply alag kahani bole, to wo andaaza laga raha hai.
+Har sawaal `r` baar poochkar aur **same matlab** wale jawabon ko group karke chat helper ka shak naapo (semantic entropy). Har jawab alag kahani kahe to wo shayad andaaza laga raha hai.
 
-Sawaal `i` ke liye tumhe milta hai:
+Sawaal `i` ke liye milta hai:
 
-- `logp[i, a]`: helper ne apne reply `a` ko jo chance diya, uska natural log;
-- `entail[i, a, b]`: reply `a` se reply `b` kitna pakka nikalta hai, 0 se 1 (ye `b` se `a` nikalne jaisa nahi hai);
-- `right[i]`: 1 agar app jo jawab dikhayega wo sahi hai, warna 0.
+- `logp[i, a]`: helper ne apne jawab `a` ko jo chance di uska natural log;
+- `entail[i, a, b]`: jawab `a` jawab `b` ko kitne pakke taur par imply karta hai, 0 se 1 (`b` implies `a` ke barabar nahi);
+- `right[i]`: app jo answer dikhati wo sahi ho to 1, warna 0.
 
-**1. Groups.** Replies `a` aur `b` ka **matlab ek** hai jab `entail` **dono** taraf kam se kam `line` ho. Replies ko order `0, 1, ...` mein lo. Reply us sabse pehle group mein jaata hai jiske **pehle** reply ka matlab usse ek ho; aisa koi group na ho to wo naya group shuru karta hai.
+**1. Groups.** Jawab `a` aur `b` ka matlab same hai jab `entail` **dono** dishaon me kam se kam `line` ho. Jawab `0, 1, ...` order me lo. Jawab us sabse pehle group me jaata hai jiske **pehle** jawab ka matlab same ho; na ho to naya group.
 
-**2. Doubt.** Ek sawaal ke `r` replies ke chances ko aise scale karo ki unka sum 1 ho. Group ka weight $m_c$ uske replies ka sum hai. Sawaal ka doubt hai
+**2. Doubt.** Sawaal ke `r` jawabon ki chances scale karo taaki jod 1 ho. Group ka weight $m_c$ uske jawabon ka sum hai. Sawaal ka doubt hai
 
 $$D = -\sum_{c} m_c \log m_c$$
 
-natural log ke saath, aur $0 \log 0 = 0$. Step 3 aur 4 ke liye $D$ ko 8 decimals tak round karo, taaki barabar doubts sach mein barabar hon.
+natural log ke saath, aur $0 \log 0 = 0$. Steps 3 aur 4 ke liye $D$ ko 8 decimals tak round karo, taaki barabar doubts sach me barabar hon.
 
-**3. Kya doubt galat jawab dhoond leta hai?** Ek random galat jawab lo aur ek random sahi. `find` wo chance hai ki galat wale ka doubt bada ho; barabar doubts aadha gine jaate hain. Agar koi galat ya koi sahi jawab nahi, to `find` `-1` hai.
+**3. Kya doubt galat answers pakadta hai?** Ek random galat aur ek random sahi answer lo. `find` wo chance hai ki galat ka doubt bada ho; barabar doubts aadha ginte hain. Koi galat ya koi sahi answer na ho to `find` `-1` hai.
 
-**4. Rok lena.** App ek limit chunta hai, jis jawab ka doubt uske barabar ya neeche ho use dikhata hai aur baaki rok leta hai. Dikhaye gaye jawabon mein kam se kam `goal` percent sahi hone chahiye. `shown` jawabon ki sabse badi ginti hai jo wo dikha sakta hai, ya 0 agar koi limit kaam na kare.
+**4. Rokna.** App ek limit chunti hai, usse barabar ya kam doubt wale saare answers dikhati hai aur baaki rokti hai. Dikhaye answers me kam se kam `goal` percent sahi hone chahiye. `shown` wo sabse badi ginti hai jitne wo dikha sake, ya koi limit na chale to 0.
 
-**`hold_back(logp, entail, line, right, goal)` likho.** Doubts ka array return karo, bina round kiye, phir `find`, phir `shown`. Inputs ko mat badalna.
+**`hold_back(logp, entail, line, right, goal)` likho.** Doubts ka array (bina round), phir `find`, phir `shown` return karo. Inputs ko mat badalna.

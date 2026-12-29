@@ -1,10 +1,8 @@
-A help desk keeps the matrix `W0` of a linear layer frozen and may add only a small fix $\Delta$ of rank at most $r$, because such a fix is cheap to store. Before training it for hours, the team wants to know how good **any** fix of that size could be on their data.
+For each rank `r`, find the lowest loss any fix of rank at most $r$ can reach, without training. The matrix `W0` of a linear layer stays frozen; only a small fix $\Delta$ is added.
 
 - `X` has shape `(n, p)`: one input in each row.
 - `Y` has shape `(n, q)`: the wanted output of each input.
 - `W0` has shape `(p, q)`, and so has the fix $\Delta$. The layer gives $X (W0 + \Delta)$.
-
-For a rank $r$ the least loss is
 
 $$E(r) = \min_{\text{rank}(\Delta) \le r} \ \frac{1}{n q} \, \| X (W0 + \Delta) - Y \|^2$$
 

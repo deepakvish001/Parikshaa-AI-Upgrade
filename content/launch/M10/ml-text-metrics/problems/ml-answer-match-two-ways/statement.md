@@ -1,4 +1,4 @@
-A station helpline bot answers short questions, and people have written down one or more **accepted answers** for each. The bot's answer gets two marks: a strict one and a kind one.
+Score a helpline bot's short answer against one or more **accepted answers**, with a strict mark (exact match) and a kind one (F1).
 
 First **clean** every text, in this order:
 

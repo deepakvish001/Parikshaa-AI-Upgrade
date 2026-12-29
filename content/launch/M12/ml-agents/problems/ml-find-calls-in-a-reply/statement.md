@@ -1,10 +1,8 @@
-The travel desk's language model talks and gives orders in the same reply:
+Pick the tool calls (orders) out of a reply in which a model both talks and gives orders:
 
 `Sure! @search{"from":"Pune","day":3} I will look now.`
 
-The desk has to pick out the orders. An order **starts** with `@`, then a name of one or more letters `a` to `z` or `_`, then at once a `{`. What stands before the `@` does not matter.
-
-The order's **body** runs from that `{` to the `}` that closes it. Braces inside the body open and close in pairs, but a brace inside a quoted text is only a letter. A quoted text starts at a `"` and ends at the next `"`; inside it, a backslash and the character after it belong to the text, so `\"` does not end it. Outside a quoted text a backslash has no special meaning.
+An order **starts** with `@`, then a name of one or more letters `a` to `z` or `_`, then at once a `{`. What stands before the `@` does not matter. The order's **body** runs from that `{` to the `}` that closes it. Braces inside the body open and close in pairs, but a brace inside a quoted text is only a letter. A quoted text starts at a `"` and ends at the next `"`; inside it, a backslash and the character after it belong to the text, so `\"` does not end it. Outside a quoted text a backslash has no special meaning.
 
 Read the reply from left to right:
 

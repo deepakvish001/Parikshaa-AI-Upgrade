@@ -1,6 +1,6 @@
-A long training job runs on many machines. When any one of them fails, the whole job falls back to its last save. You must decide how much to work between two saves.
+Decide how much work to do between two saves (checkpoints) of a long training job on machines that can fail.
 
-The model of a run, all times in hours:
+All times are in hours.
 
 - The job is done in **pieces**. A piece is `x` hours of work and then `save` hours of saving. When both are over, the piece is safe for ever.
 - While a piece runs, work or saving, the time until the next failure is random and exponential with mean `fail`. The chance to get through `s` hours is $e^{-s / \text{fail}}$. Past luck changes nothing.

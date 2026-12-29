@@ -1,6 +1,6 @@
-A letter sorting office gets place names written without blanks. It has a list of `v` **pieces** (short strings) and knows how often each piece is used. From this it wants to split a name into the pieces that are most likely together.
+Split a name written without blanks into the **pieces** that are most likely together (unigram tokenization).
 
-Piece `k` has the probability $p_k$. The pieces of a split are taken as independent, so the probability of a split is the product of its pieces. Products of many small numbers become too small to store, so the office keeps logarithms, as whole numbers:
+You have a list of `v` pieces (short strings) and how often each is used. Piece `k` has the probability $p_k$. The pieces of a split are independent, so the probability of a split is the product of its pieces. Products of many small numbers become too small to store, so we keep logarithms, as whole numbers:
 
 $$s_k = \text{round}(1000 \cdot \ln p_k)$$
 

@@ -1,6 +1,6 @@
-Attention by itself does not know the order of the words: "dog bites man" and "man bites dog" look the same to it. So each place in the text gets its own row of numbers, and that row is added to the word's vector. Here you build those rows without any training, only from waves.
+Build the sinusoidal positional encoding rows for `n` seats (positions): each place in a text gets its own row of waves, with no training.
 
-Call the place of a word its **seat** `p`. A row has `d` columns, and `d` is **even**. The columns go in pairs, `k = 0, 1, ..., d/2 - 1`. Pair `k` holds a sine and a cosine of one and the same angle:
+A row has `d` columns, and `d` is **even**. The columns go in pairs, `k = 0, 1, ..., d/2 - 1`. Pair `k` holds a sine and a cosine of one and the same angle, for seat `p`:
 
 $$T_{p,\,2k} = \sin\left(\frac{p}{base^{2k/d}}\right) \qquad T_{p,\,2k+1} = \cos\left(\frac{p}{base^{2k/d}}\right)$$
 

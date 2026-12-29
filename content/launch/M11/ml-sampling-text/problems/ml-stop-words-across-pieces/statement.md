@@ -1,8 +1,6 @@
-In a word game the computer writes its line in small **pieces**, one after another. A piece can be a word, half a word or a single letter. The players agree on some **stop words**. As soon as the text written so far contains a stop word, the computer is stopped.
+Stop a generator that writes its line in **pieces** as soon as the text written so far contains a **stop word**.
 
-The pieces are glued together with nothing between them; a space is written as `_`. A stop word can begin in one piece and end in a later one.
-
-After each piece, look at the text so far:
+A piece can be a word, half a word or a single letter. The pieces are glued together with nothing between them; a space is written as `_`. A stop word can begin in one piece and end in a later one. After each piece, look at the text so far:
 
 - If it contains no whole stop word, the next piece is read.
 - If it contains at least one, reading ends. Of all stop words in the text so far, take the place where the **earliest** one **begins**. The text before that place is kept; everything from there on is thrown away.

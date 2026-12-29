@@ -1,4 +1,4 @@
-Nobody knows in advance how long a model's answer will be. So a server lets requests in while there is room **now**, and when the memory runs out it throws somebody out for a while. You simulate that server; everything runs on the CPU.
+Simulate a model server that lets requests in while there is room **now**, and preempts (throws out) the newest one when memory runs out.
 
 Request i arrives at the end of step `arrive[i]`, brings `prompt[i]` tokens and must write `need[i]` tokens. The arrivals never fall, and requests with a smaller index count as earlier. Memory holds `limit` tokens. A request that is **inside** holds `prompt[i]` plus the tokens it has written so far. Before every step 1, 2, 3, … two things happen, in this order:
 

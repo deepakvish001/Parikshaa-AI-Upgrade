@@ -1,15 +1,13 @@
-Travel desk ka language model ek hi reply mein baatein bhi karta hai aur orders bhi deta hai:
+Jis reply me model baat bhi karta hai aur orders bhi deta hai, usme se tool calls (orders) nikaalo:
 
 `Sure! @search{"from":"Pune","day":3} I will look now.`
 
-Desk ko orders alag nikaalne hain. Order **shuru** hota hai `@` se, phir ek naam jisme ek ya zyada letters `a` se `z` ya `_` hon, phir turant ek `{`. `@` se pehle kya hai, usse farq nahi padta.
+Order `@` se **shuru** hota hai, phir `a` se `z` ya `_` ke ek ya zyada letters ka naam, phir turant `{`. `@` se pehle kya hai, matter nahi karta. Order ki **body** us `{` se use band karne wale `}` tak hai. Body ke andar braces pairs me khulte aur band hote hain, par quoted text ke andar brace sirf ek letter hai. Quoted text `"` se shuru hokar agle `"` par khatam hota hai; uske andar backslash aur uske baad wala character text ka hissa hain, to `\"` use khatam nahi karta. Quoted text ke bahar backslash ka koi khaas matlab nahi.
 
-Order ki **body** us `{` se us `}` tak hai jo use band karta hai. Body ke andar braces jodi mein khulte aur band hote hain, par quoted text ke andar ka brace sirf ek letter hai. Quoted text ek `"` par shuru hota hai aur agle `"` par khatam; uske andar backslash aur uske baad ka character text ka hissa hain, isliye `\"` use khatam nahi karta. Quoted text ke bahar backslash ka koi khaas matlab nahi.
+Reply baayein se daayein padho:
 
-Reply ko baayein se daayein padho:
+1. Agli shuruaat dhoondo. Na mile to ruko.
+2. Body kabhi band na ho to order toota hai. Uske **`{` ke theek baad** se padhna jaari rakho.
+3. Body band ho to use `json.loads` se JSON padhne ki koshish karo. Fail ho to order toota hai. Dono me **band karne wale `}` ke theek baad** se padho. Yaani band body ke andar order jaisa dikhne wala order nahi hai.
 
-1. Agli shuruaat dhoondho. Na ho to ruko.
-2. Agar uski body kabhi band nahi hoti, to order toota hua hai. **Uske `{` ke theek baad** se aage padho.
-3. Agar body band hoti hai, to body ko `json.loads` se JSON ki tarah padhne ki koshish karo. Na padhi jaaye to order toota hua hai. Dono haal mein **band karne wale `}` ke theek baad** se aage padho. Isliye band body ke andar jo order jaisa dikhe, wo order nahi hai.
-
-**`find_calls(text)` likho.** Pairs `(name, args)` ki list return karo, jis kram mein mile: `args` JSON wala dict hai, ya toote order ke liye `None`. Koi order na ho to khaali list.
+**`find_calls(text)` likho.** Mile order me `(name, args)` pairs ki list return karo: `args` JSON wala dict hai, ya toote order ke liye `None`. Koi order na ho to khaali list.

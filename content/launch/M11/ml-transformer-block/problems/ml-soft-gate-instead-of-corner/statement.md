@@ -1,4 +1,4 @@
-The feed-forward layer of a transformer widens each word, bends the numbers, and narrows them again. The old bend $\max(0, z)$ has a sharp corner at 0. Newer models use a smooth one. Write three versions of the layer; `kind` says which.
+Write three versions of the transformer feed-forward layer; `kind` says which. The old bend $\max(0, z)$ has a sharp corner at 0 and a value of 0, below it; these use a smooth one.
 
 `x` has shape `(n, d)`: `n` words as rows, `d` numbers each. There are no biases.
 

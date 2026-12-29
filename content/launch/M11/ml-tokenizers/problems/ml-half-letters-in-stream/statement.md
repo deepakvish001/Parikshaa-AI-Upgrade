@@ -1,6 +1,6 @@
-A letter sorting office has a screen that shows an address while a language model writes it. The model sends one **token** at a time. A token is a short row of bytes (numbers from 0 to 255), and it may end in the middle of a letter: a Hindi letter takes 3 bytes, an emoji 4.
+Decode UTF-8 from a stream of model **tokens**, showing each letter the moment it is whole.
 
-After every token the screen must show all letters that are now certain, and hold back only bytes that may still become a letter. Text once shown cannot be taken back.
+A token is a short row of bytes (numbers from 0 to 255), and it may end in the middle of a letter: a Hindi letter takes 3 bytes, an emoji 4. After every token the screen must show all letters that are now certain, and hold back only bytes that may still become a letter. Text once shown cannot be taken back.
 
 A **whole letter** is one of these rows of bytes (this is UTF-8):
 

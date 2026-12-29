@@ -1,4 +1,6 @@
-A model reads several requests together as one **batch**: a table with one row for each request. All rows of a table must be equally long, so the shorter ones are filled up with empty slots (**padding**) until they are as long as the longest request **of that batch**. The model works on the empty slots too, and that work is lost.
+Measure the share of wasted **padding** slots in batches, before and after sorting requests by length.
+
+A model reads several requests together as one **batch**: a table with one row per request. All rows must be equally long, so shorter ones are filled with empty slots until they match the longest request **of that batch**. The work on empty slots is lost.
 
 The requests are cut into batches of `b` in the order given: the first `b`, the next `b`, and so on. The last batch may have fewer requests; then its table simply has **fewer rows**.
 

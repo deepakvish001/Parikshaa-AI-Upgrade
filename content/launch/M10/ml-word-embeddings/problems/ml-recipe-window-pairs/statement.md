@@ -1,4 +1,4 @@
-A program learns the meaning of recipe words from their neighbours. Words like "and" are everywhere and teach little, so many of them are dropped first. Every word is given as a whole number, its id.
+Make word2vec training pairs: first drop many copies of very common words (subsampling), then pair every word with its neighbours. Every word is a whole number, its id.
 
 **Step 1: thin the text.** The share $f(x)$ of a word $x$ is its count in **all** sentences of the case, divided by the number of words in all those sentences. The chance to keep one copy of it is
 

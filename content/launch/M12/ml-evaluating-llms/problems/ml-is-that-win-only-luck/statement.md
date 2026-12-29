@@ -1,12 +1,14 @@
-A cab app tests its new chat helper in duels against several rivals. A judge reads both replies and says win, tie or loss. A tie counts as half a win, so after $n$ duels the helper's **share** is
+Say whether a new chat helper's win share is real or luck, with a confidence range for the true share.
+
+A judge says win, tie or loss. A tie counts as half a win, so after $n$ duels the helper's **share** is
 
 $$p = \frac{\text{wins} + 0.5 \cdot \text{ties}}{n}$$
 
-The true share $q$ is not known. We say a value $q$ from 0 to 1 **fits** the duels when the share seen is at most `z` typical errors away from it:
+The true share $q$ is not known. A value $q$ from 0 to 1 **fits** the duels when the share seen is at most `z` typical errors away from it:
 
 $$|p - q| \le z \sqrt{\frac{q(1 - q)}{n}}$$
 
-Note that the typical error uses $q$, not $p$. All values that fit make one unbroken range, from `low` to `high`.
+The typical error uses $q$, not $p$. All values that fit make one unbroken range, from `low` to `high`.
 
 **Write `luck_or_win(wins, ties, losses, z, width)`.** The first three are 1-D integer arrays, one place for each rival. Return four arrays:
 
