@@ -45,6 +45,11 @@ English title exactly, `position` 1, 2, … easiest first (the compact and mcq b
 - **Choice questions**: judgement, not vocabulary. A situation with enough facts that **one** answer is best and a senior engineer would agree and can say why; the wrong options are what a clever junior does, each with its price. In a case, 3 to 5 questions share one `passage` (the customer's brief, 80 to 180 words) and
   follow each other (ask → split → first version → risk → measure); the title says which (`The clinic's no-shows: what to ask first`). Sizing questions have a `solver`. The right option is not the longest nor the only careful one. The `why` first gives the reasoning, then each tempting option's fault, and ends with what you would say to the customer.
 
+## Names and statements
+
+The owner's rule for every problem since 29 Dec 2026 ([SESSION-BRIEF-WORDS.md](SESSION-BRIEF-WORDS.md)) holds here too: the title names the topic, and the statement begins with the task. The customer's situation comes after it, in one or two
+lines, because here it is part of the problem. The first 600 were written before the rule and were put into it afterwards (`WORDS_BASE=<commit> python3 scripts/content-words.py`).
+
 ## Before you finish
 
 1. Everything builds, and `node scripts/content-validate.mjs --unsafe-local <all item.json of your chapter>` says PASS for each (servers first: `node packages/webjudge/dist/check-cli.js --unsafe-local <item folder>`; the browser is slow here, so one item at a time).
