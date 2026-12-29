@@ -53,7 +53,7 @@ Python 394 · SQL 54 · Node server 72 · case aur choice 80. Har chapter ke cov
 
 ## 4b. "FDE 100" sheet
 
-`/study-plans` par ek list, `docs/content/curriculum/study-plans.json` me (`fde-100`): 100 sawaal, 79 FDE ke aur 21 purane (SQL, pandas, ML, web), 10 hisson me: kaam aur pehli call, ganda data, SQL, API, sync, webhook aur server, LLM, agents aur evals, server par bugs, interview rounds aur project. 30 din me roz 3 se 4, ya 60 din me roz 2. Jin sites ka catalog pehle copy ho chuka hai unhe migration `0127` se milti hai. Import: F stages ke **baad** `PLANS`.
+`/study-plans` par ek list, `docs/content/curriculum/study-plans.json` me (`fde-100`): 100 sawaal, 79 FDE ke aur 21 purane (SQL, pandas, ML, web), 10 hisson me: kaam aur pehli call, ganda data, SQL, API, sync, webhook aur server, LLM, agents aur evals, server par bugs, interview rounds aur project. 30 din me roz 3 se 4, ya 60 din me roz 2. Jin sites ka catalog pehle copy ho chuka hai unhe migration `0128` se milti hai. Import: F stages ke **baad** `PLANS`.
 
 ## 5. Staging par live karna (sirf owner ki haan ke baad)
 
