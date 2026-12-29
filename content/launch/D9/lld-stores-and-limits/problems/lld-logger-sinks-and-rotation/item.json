@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-logger-sinks-and-rotation",
+  "version": 1,
+  "title": "Logger with Levels, Sinks and Rolling Files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code",
+      "logging"
+    ],
+    "patterns": [
+      "strategy",
+      "open-closed",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, rules, numbers and tests; the common idea of a logger that writes to several places.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Stores and limits",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. There are two loggers, `a` and `b`.\n\n- `file name limit keep`: make a `RollingFile` under a new name\n- `attach L target format least`: `L` is `a` or `b`; `target` is `console` (the program's own sink) or the name of a file; `format` is `plain`, `short` or `count`. `count` is the program's one shared format, which writes `#n text` for its `n`-th call\n- `log L level text`: `text` is the rest of the line\n- `files name`",
+  "output_format": "The console prints `> line` for each line it gets. After each `log` comes one line with the number returned. For `files` one line for each file, oldest first: its lines joined by ` | `, or `-` for an empty file.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 500, 0 ≤ keep ≤ 5`\n- `1 to 60 characters in a text: words of a-z, 0-9, _ and -, with single spaces`\n- `at most 20 attach commands`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "characters in a file"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 5,
+      "note": "files besides the current one"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A logger without targets returns 0. An untouched rolling file has one empty file, printed as -. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-format-before-level.py"
+      },
+      "expect": "WA",
+      "why": "Makes the line first and looks at the level after it, so a format works for targets that do not take the record."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-lists-given-out.py"
+      },
+      "expect": "WA",
+      "why": "Hands out its own lists of lines, so a caller that empties them empties the files."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-levels-as-words.py"
+      },
+      "expect": "WA",
+      "why": "Compares the levels as words, in alphabetical order, so an error counts as less serious than an info."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nfile shop 25 1\nattach a console short info\nattach a shop plain debug\nlog a debug gate open\nlog a warn low stock\nlog a info bus late\nlog b warn low stock\nfiles shop\n",
+          "expected": "1\n> W low stock\n2\n> I bus late\n2\n0\nwarn: low stock\ninfo: bus late\n",
+          "explanation": "The console takes `info` and above. The lines have 16, 15 and 14 characters, and two of them are always above 25, so each gets its own file; only one old file is kept, so the first is gone. Logger `b` has no target."
+        },
+        {
+          "input": "9\nfile bank 20 0\nattach a bank count warn\nattach a console count info\nattach b bank short error\nlog a info bus late\nlog a error paid\nlog b error fee\nfiles bank\nfiles bank\n",
+          "expected": "> #1 bus late\n1\n> #3 paid\n2\n1\n#2 paid | E fee\n#2 paid | E fee\n",
+          "explanation": "The shared format counts only calls for targets that take the record: 1, then 2 and 3. Both loggers write to one file. The second answer is the same, though the program emptied the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nfile shop 10 2\nlog a error fee paid\nfiles shop\n",
+          "note": "no target at all and an untouched file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nfile shop 10 5\nattach a shop short debug\nlog a info abc\nlog a info xyz\nfiles shop\nlog a info x\nfiles shop\n",
+          "note": "the size reaches the limit exactly, then goes one above"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nfile shop 6 5\nattach a shop plain debug\nlog a error power-cut\nfiles shop\nlog a debug x\nlog a error power-cut\nfiles shop\n",
+          "note": "a line longer than the limit is alone in its file, no empty file before it"
+        },
+        {
+          "input": "6\nattach a console plain warn\nlog a debug one\nlog a info two\nlog a warn three\nlog a error four\nlog b error five\n",
+          "note": "all four levels against the least level warn"
+        },
+        {
+          "input": "6\nfile shop 8 0\nattach a shop short debug\nlog a warn first\nlog a warn second\nlog a warn third\nfiles shop\n",
+          "note": "keep is 0: only the current file stays"
+        },
+        {
+          "input": "7\nfile shop 60 1\nattach a shop plain debug\nattach a shop short warn\nlog a info gate open\nlog a error gate shut\nfiles shop\nfiles shop\n",
+          "note": "the same file attached twice to one logger, with two looks"
+        },
+        {
+          "input": "7\nattach a console count error\nattach b console count debug\nlog a debug one\nlog a warn two\nlog b debug three\nlog a error four\nlog b info five\n",
+          "note": "the shared format is not asked for records nobody takes"
+        },
+        {
+          "input": "9\nfile shop 12 2\nattach a shop short debug\nlog a info abc\nfiles shop\nlog a info def\nfiles shop\nlog a info ghi\nfiles shop\nfiles shop\n",
+          "note": "writing goes on after the program emptied the lists it got"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "count"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "count"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "count"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What belongs together? A sink, a format and a least level make one target. The logger only has a list of them.",
+    "Words do not compare the way levels do. Give each level its place in the order and compare the places.",
+    "In `RollingFile.write` ask in this order: is the current file empty, would the line go above the limit, are there now too many files? And think about whose list `files()` hands out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t) for a log",
+      "space": "O(t)",
+      "summary": "One log method with an if for each kind of place and each look. It works for the files and formats you know, and has no answer for the program's own sink and format."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t) for a log over t targets",
+      "space": "O(t + kept lines)",
+      "summary": "The logger filters by level and passes on; the format decides the look, the sink decides where the line goes and what becomes of old ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A logger must write to places and in looks nobody has written yet. What does it do itself?",
+    "back": "Only the filter and the round trip: for each target, is the level high enough? Then the target's format makes the line and its sink takes it. Rotation belongs to the sink."
+  },
+  "related": [
+    "lld-key-store-nested-changes",
+    "lld-cache-replaceable-rule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Levels, sinks aur rolling files wala logger",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Do loggers hain, `a` aur `b`.\n\n- `file name limit keep`: naye naam se ek `RollingFile` banao\n- `attach L target format least`: `L` ya to `a` hai ya `b`; `target` ya to `console` hai (program ka apna sink) ya kisi file ka naam; `format` hai `plain`, `short` ya `count`. `count` program ka ek hi shared format hai, jo apni `n`-vi call par `#n text` likhta hai\n- `log L level text`: `text` line ka baaki hissa hai\n- `files name`",
+      "output_format": "Console har mili line ke liye `> line` print karta hai. Har `log` ke baad ek line mein return hua number aata hai. `files` ke liye har file ki ek line, sabse purani pehle: uski lines ` | ` se jude hue, ya khaali file ke liye `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 500, 0 ≤ keep ≤ 5`\n- `1 to 60 characters in a text: words of a-z, 0-9, _ and -, with single spaces`\n- `at most 20 attach commands`",
+      "statement_rules": {
+        "output_when_empty": "Bina target wala logger 0 return karta hai. Jis rolling file mein kuch nahi likha gaya usme ek khaali file hoti hai, jo - print hoti hai. Kam se kam ek command kuch print karti hai."
+      },
+      "hints": [
+        "Kya cheez saath rehti hai? Ek sink, ek format aur ek least level milkar ek target bante hain. Logger ke paas bas inki list hai.",
+        "Words waise compare nahi hote jaise levels. Har level ko order mein uski jagah do aur jagah compare karo.",
+        "`RollingFile.write` mein is order se poocho: kya current file khaali hai, kya line limit ke upar jaayegi, kya ab files zyada hain? Aur socho ki `files()` kiski list de raha hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek log method jisme har tarah ki jagah aur har look ka apna if ho. Jo files aur formats pata hain unpar chalta hai, program ke apne sink aur format ka uske paas jawab nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Logger level se filter karke aage deta hai; look format tay karta hai, line kahan jaaye aur purani ka kya ho ye sink tay karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Console `info` aur usse upar leta hai. Lines mein 16, 15 aur 14 characters hain, aur koi do milkar 25 se upar jaati hain, isliye har ek ko apni file milti hai; sirf ek purani file rehti hai, isliye pehli chali gayi. Logger `b` ka koi target nahi."
+            },
+            {
+              "explanation": "Shared format sirf un targets ki calls ginta hai jo record lete hain: 1, phir 2 aur 3. Dono loggers ek hi file mein likhte hain. Doosra jawab wahi hai, jabki program ne pehle wale ko khaali kar diya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Logger ko aisi jagah aur aise look mein likhna hai jo abhi kisi ne banaye nahi. Wo khud kya karta hai?",
+        "back": "Sirf filter aur chakkar: har target ke liye, kya level kaafi hai? Phir target ka format line banata hai aur uska sink use leta hai. Rotation sink ka kaam hai."
+      }
+    }
+  }
+}
