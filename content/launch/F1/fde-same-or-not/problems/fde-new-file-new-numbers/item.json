@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-new-file-new-numbers",
+  "version": 1,
+  "title": "New file, new numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1690,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "stable-identifier",
+      "majority-heir",
+      "retired-id"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of keeping a person's number when the groups of records change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `old`, `groups` and `next_number`.",
+  "output_format": "For every case one line of JSON: the dict you returned, with `moved` sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of groups ≤ 300, 1 ≤ number of keys in a group ≤ 60`\n- `0 ≤ size of old ≤ 600`\n- `1 ≤ number in old < next_number ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "groups",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 600,
+      "note": "records known from last month"
+    },
+    {
+      "name": "next_number",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "above every number in old"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no groups, numbers and moved are empty and next_number stays.",
+    "ties": "Equal counts for one old number are settled by the order of groups.",
+    "no_answer": "A number without an heir is not in moved, and it is never given again."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-number-in-the-group.py"
+      },
+      "expect": "WA",
+      "why": "Gives each group the smallest number found in it, so after a split two patients carry the same number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-common-in-the-group.py"
+      },
+      "expect": "WA",
+      "why": "Asks each group for its most common number instead of keeping the smallest one it inherits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-after-the-largest.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest number in last month's file plus one, and gives a number out again whose patient is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-group-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later group with the same count take the number from the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"shop-1\": 1, \"camp-1\": 1, \"shop-2\": 2, \"shop-3\": 3}, \"groups\": [[\"shop-3\", \"camp-9\"], [\"camp-8\"], [\"shop-1\", \"camp-1\", \"shop-2\"]], \"next_number\": 4}\n",
+          "expected": "{\"moved\": [[2, 1]], \"next_number\": 5, \"numbers\": [3, 4, 1]}\n",
+          "explanation": "Group 1 holds the record of number 3 and keeps 3. Group 2 is all new and gets 4. Group 3 inherits 1 and 2: it keeps 1, and 2 has moved to 1."
+        },
+        {
+          "input": "2\n{\"old\": {\"a\": 5, \"b\": 5, \"c\": 5, \"d\": 2}, \"groups\": [[\"a\"], [\"b\", \"c\", \"d\"]], \"next_number\": 9}\n{\"old\": {\"a\": 7, \"b\": 7, \"c\": 3}, \"groups\": [[\"b\"], [\"a\"]], \"next_number\": 12}\n",
+          "expected": "{\"moved\": [[5, 2]], \"next_number\": 10, \"numbers\": [9, 2]}\n{\"moved\": [], \"next_number\": 13, \"numbers\": [7, 12]}\n",
+          "explanation": "Case 1: most records of 5 are in group 2, which inherits 2 as well and keeps the smaller. Group 1 inherits nothing and is new. Case 2: number 7 is split one to one, so the first group keeps it. Number 3 has no record left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {}, \"groups\": [[\"shop-1\"], [\"shop-2\", \"camp-1\"]], \"next_number\": 1}\n",
+          "note": "the first file ever"
+        },
+        {
+          "input": "1\n{\"old\": {\"shop-1\": 1}, \"groups\": [], \"next_number\": 2}\n",
+          "note": "no groups this month"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"a\": 1, \"b\": 1, \"c\": 1, \"d\": 1}, \"groups\": [[\"a\", \"b\"], [\"c\", \"d\"]], \"next_number\": 2}\n",
+          "note": "two against two: the first group"
+        },
+        {
+          "input": "1\n{\"old\": {\"a\": 1, \"b\": 1, \"c\": 1, \"d\": 1, \"e\": 1}, \"groups\": [[\"a\", \"b\"], [\"c\", \"d\", \"e\"]], \"next_number\": 2}\n",
+          "note": "two against three: the larger part"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"old\": {\"a\": 1, \"b\": 2, \"c\": 3}, \"groups\": [[\"c\"], [\"a\"], [\"b\"]], \"next_number\": 4}\n",
+          "note": "nothing changed, but the groups come in another order"
+        },
+        {
+          "input": "1\n{\"old\": {\"a\": 1, \"b\": 8}, \"groups\": [[\"a\"], [\"n1\"], [\"n2\"]], \"next_number\": 20}\n",
+          "note": "a number whose patient is gone is not given again"
+        },
+        {
+          "input": "1\n{\"old\": {\"a\": 1, \"b\": 1, \"c\": 1, \"d\": 4, \"e\": 4}, \"groups\": [[\"c\", \"d\"], [\"a\", \"b\", \"e\"]], \"next_number\": 5}\n",
+          "note": "a group with records of an old number that another group inherits"
+        },
+        {
+          "input": "1\n{\"old\": {\"a\": 9, \"b\": 6, \"c\": 8, \"d\": 8}, \"groups\": [[\"a\", \"b\", \"c\", \"d\", \"zo\\u00eb\"]], \"next_number\": 10}\n",
+          "note": "three numbers move to one"
+        },
+        {
+          "input": "1\n{\"old\": {\"a\": 3}, \"groups\": [[\"n1\", \"n2\", \"n3\", \"a\"], [\"n4\"]], \"next_number\": 4}\n",
+          "note": "many new records do not outvote one old one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          6,
+          "split"
+        ],
+        [
+          4,
+          60,
+          6,
+          "join"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          280,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          280,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "split"
+        ],
+        [
+          22,
+          150,
+          12,
+          "join"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the side of the old numbers, not of the groups. Where did most of the records of number 17 go?",
+    "First count, for every group, how many records of each old number it holds. Go through the groups in order and note for each number the best count so far and its group.",
+    "Then turn the result around: for each group the list of numbers it inherits. Smallest stays, others move, an empty list means a new number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · r) per case for p old numbers and r records",
+      "space": "O(r)",
+      "summary": "For each old number go through all groups again, count its records there, and pick its heir."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + p log p) per case",
+      "space": "O(r)",
+      "summary": "Count the old numbers inside each group once, keep the best group for each number, then hand out the numbers group by group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The groups of records change with every file. How does a patient keep one number?",
+    "back": "Each old number goes to the group that has most of its records. One group with several numbers keeps the smallest, and the others are written down as moved. A number is never given twice."
+  },
+  "related": [
+    "fde-two-cards-for-sunita",
+    "fde-matches-that-pull-in-more",
+    "fde-two-patients-on-one-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi file, naye number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `old`, `groups` aur `next_number`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya, `moved` sort kiya hua.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of groups ≤ 300, 1 ≤ number of keys in a group ≤ 60`\n- `0 ≤ size of old ≤ 600`\n- `1 ≤ number in old < next_number ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Groups na hon to numbers aur moved khaali hain aur next_number wahi rehta hai.",
+        "ties": "Ek purane number ke liye ginti same ho to groups ka kram faisla karta hai.",
+        "no_answer": "Bina waaris wala number moved mein nahi aata, aur phir kabhi kisi ko nahi diya jaata."
+      },
+      "hints": [
+        "Purane numbers ki taraf se socho, groups ki taraf se nahi. Number 17 ke zyada tar records kahan gaye?",
+        "Pehle har group mein gino ki har purane number ke kitne records hain. Groups kram se dekho aur har number ke liye ab tak ki sabse badi ginti aur uska group likho.",
+        "Phir natija ulta karo: har group ke liye un numbers ki list jo use mile. Sabse chhota rehta hai, baaki move hote hain, khaali list matlab naya number."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har purane number ke liye saare groups phir se dekho, wahan uske records gino, aur uska waaris chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group ke andar purane numbers ek baar gino, har number ka sabse achha group rakho, phir group by group number baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Group 1 mein number 3 ka record hai, wo 3 rakhta hai. Group 2 poora naya hai, use 4 milta hai. Group 3 ko 1 aur 2 dono milte hain: wo 1 rakhta hai, aur 2 ab 1 par move ho gaya."
+            },
+            {
+              "explanation": "Case 1: 5 ke zyada records group 2 mein hain, use 2 bhi milta hai aur wo chhota rakhta hai. Group 1 ko kuch nahi mila, wo naya hai. Case 2: number 7 ek ek mein bat gaya, isliye pehla group use rakhta hai. Number 3 ka koi record nahi bacha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Records ke groups har file ke saath badalte hain. Patient ka number ek hi kaise rahe?",
+        "back": "Har purana number us group ko jaata hai jisme uske sabse zyada records hain. Ek group ko kai number milein to sabse chhota rakhta hai, aur baaki moved likhe jaate hain. Koi number do baar nahi diya jaata."
+      }
+    }
+  }
+}

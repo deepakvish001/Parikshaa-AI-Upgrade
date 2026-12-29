@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-patients-on-one-card",
+  "version": 1,
+  "title": "Two patients on one card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "reversible-merge",
+      "links-not-copies",
+      "computed-view"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of merging records by a link that can be taken away again.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `ops`, the calls in order, each as a list with the method's name and its arguments. In JSON, `None` is `null`.",
+  "output_format": "For every case one line of JSON: a list with what your `merge`, `show` and `undo` returned, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of calls ≤ 300`\n- `1 ≤ number ≤ 9999`\n- `add` comes before any other call with this number, and once for each number\n- the value in `set` is a text, never `None`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "ops",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "calls in one case"
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A card without visits shows an empty list, and a field that no card inside knows is null.",
+    "no_answer": "merge returns null when both numbers have the same living card, undo when the merge is unknown or undone already."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-fields.py"
+      },
+      "expect": "WA",
+      "why": "Fills the gaps of the kept card at the merge, so the sister's phone is still on it after the undo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-visit-goes-to-the-living-card.py"
+      },
+      "expect": "WA",
+      "why": "Writes a visit on the living card although the slip carries the other number, so the undo leaves it with the wrong patient."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undo-works-twice.py"
+      },
+      "expect": "WA",
+      "why": "Does not mark the merge as undone, so a second undo pulls the card out of a later and right merge."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merges-only-the-named-card.py"
+      },
+      "expect": "WA",
+      "why": "Moves the card with the given number and not its living card, so a card that is inside another one is torn out of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-notes-since-the-beginning.py"
+      },
+      "expect": "WA",
+      "why": "Hands back every note of the kept card and not only those since the merge, so the desk asks about old, certain visits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"ops\": [[\"add\", 11, {\"name\": \"Asha Rao\", \"phone\": \"9820012345\", \"power\": \"-1.50\"}], [\"add\", 12, {\"name\": \"Usha Rao\", \"phone\": \"9820012345\", \"power\": null}], [\"merge\", 11, 12], [\"visit\", 11, \"glasses 4 May\"], [\"show\", 12], [\"undo\", 1], [\"show\", 12]]}\n",
+          "expected": "[1, {\"name\": \"Asha Rao\", \"number\": 11, \"phone\": \"9820012345\", \"power\": \"-1.50\", \"visits\": [\"glasses 4 May\"]}, [\"glasses 4 May\"], {\"name\": \"Usha Rao\", \"number\": 12, \"phone\": \"9820012345\", \"power\": null, \"visits\": []}]\n",
+          "explanation": "After merge 1 number 12 shows card 11. The visit of 4 May was written under 11 while both were one card, so `undo` names it. Then 12 is itself again."
+        },
+        {
+          "input": "2\n{\"ops\": [[\"add\", 1, {\"name\": \"S. Rao\", \"phone\": null, \"power\": null}], [\"visit\", 1, \"checked 2 March\"], [\"add\", 2, {\"name\": \"Usha Rao\", \"phone\": \"9000000002\", \"power\": null}], [\"merge\", 1, 2], [\"visit\", 2, \"drops 9 April\"], [\"set\", 2, \"power\", \"+2.00\"], [\"show\", 1], [\"undo\", 1], [\"show\", 1], [\"show\", 2], [\"undo\", 1]]}\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": null, \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": null, \"power\": \"-1.00\"}], [\"add\", 3, {\"name\": \"Nisha\", \"phone\": \"9000000003\", \"power\": \"-3.00\"}], [\"merge\", 2, 3], [\"merge\", 1, 3], [\"merge\", 3, 1], [\"show\", 3], [\"undo\", 1], [\"show\", 1], [\"show\", 3]]}\n",
+          "expected": "[1, {\"name\": \"S. Rao\", \"number\": 1, \"phone\": \"9000000002\", \"power\": \"+2.00\", \"visits\": [\"checked 2 March\", \"drops 9 April\"]}, [], {\"name\": \"S. Rao\", \"number\": 1, \"phone\": null, \"power\": \"+2.00\", \"visits\": [\"checked 2 March\"]}, {\"name\": \"Usha Rao\", \"number\": 2, \"phone\": \"9000000002\", \"power\": null, \"visits\": [\"drops 9 April\"]}, null]\n[1, 2, null, {\"name\": \"Asha\", \"number\": 1, \"phone\": \"9000000003\", \"power\": \"-1.00\", \"visits\": []}, [], {\"name\": \"Asha\", \"number\": 1, \"phone\": null, \"power\": \"-1.00\", \"visits\": []}, {\"name\": \"Nisha\", \"number\": 3, \"phone\": \"9000000003\", \"power\": \"-3.00\", \"visits\": []}]\n",
+          "explanation": "Case 1: the phone goes back with card 2, and so does its visit; the power was written on the living card 1 and stays there. Case 2: merge 2 puts card 2, with 3 inside, into 1. Undoing merge 1 takes only card 3 out, and 2 stays in 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": null, \"phone\": null, \"power\": null}], [\"show\", 1]]}\n",
+          "note": "one card"
+        },
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": null, \"power\": null}], [\"merge\", 1, 1], [\"undo\", 1], [\"undo\", 0], [\"show\", 1]]}\n",
+          "note": "a card cannot go into itself, and there is nothing to undo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": null, \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": null, \"power\": null}], [\"visit\", 1, \"a\"], [\"merge\", 1, 2], [\"visit\", 1, \"b\"], [\"visit\", 2, \"c\"], [\"undo\", 1], [\"visit\", 1, \"d\"], [\"show\", 1], [\"show\", 2]]}\n",
+          "note": "a visit just before and just after the merge"
+        },
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": null, \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": null, \"power\": null}], [\"add\", 3, {\"name\": \"Nisha\", \"phone\": null, \"power\": null}], [\"merge\", 1, 2], [\"merge\", 2, 1], [\"merge\", 1, 3], [\"undo\", 2], [\"show\", 3], [\"show\", 2]]}\n",
+          "note": "a merge that did nothing uses no number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": \"9000000001\", \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": null, \"power\": \"-2.00\"}], [\"merge\", 1, 2], [\"undo\", 1], [\"merge\", 2, 1], [\"undo\", 1], [\"show\", 1], [\"undo\", 2], [\"show\", 1]]}\n",
+          "note": "the merge is undone, and then the two go together the other way"
+        },
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": null, \"phone\": null, \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": null, \"power\": \"-2.00\"}], [\"add\", 3, {\"name\": null, \"phone\": \"9000000003\", \"power\": null}], [\"merge\", 1, 2], [\"merge\", 3, 1], [\"visit\", 1, \"a\"], [\"visit\", 3, \"b\"], [\"show\", 2], [\"undo\", 1], [\"show\", 1], [\"show\", 2]]}\n",
+          "note": "the kept card went into a third one before the undo"
+        },
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": null, \"phone\": null, \"power\": null}], [\"add\", 2, {\"name\": null, \"phone\": null, \"power\": \"-2.00\"}], [\"add\", 3, {\"name\": \"Nisha\", \"phone\": null, \"power\": \"-3.00\"}], [\"add\", 4, {\"name\": \"Zo\\u00eb\", \"phone\": \"9000000004\", \"power\": \"-4.00\"}], [\"merge\", 1, 3], [\"merge\", 2, 4], [\"merge\", 1, 2], [\"show\", 1], [\"undo\", 1], [\"show\", 1], [\"merge\", 1, 3], [\"show\", 1]]}\n",
+          "note": "the first of several cards that knows the field, in the order of the merges"
+        },
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": \"9000000001\", \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": \"9000000002\", \"power\": null}], [\"merge\", 1, 2], [\"set\", 2, \"phone\", \"9777777777\"], [\"show\", 2], [\"undo\", 1], [\"show\", 1], [\"show\", 2]]}\n",
+          "note": "a value set under the number of the card inside"
+        },
+        {
+          "input": "1\n{\"ops\": [[\"add\", 1, {\"name\": \"Asha\", \"phone\": null, \"power\": null}], [\"add\", 2, {\"name\": \"Usha\", \"phone\": null, \"power\": null}], [\"add\", 3, {\"name\": \"Nisha\", \"phone\": null, \"power\": null}], [\"visit\", 1, \"a\"], [\"visit\", 2, \"b\"], [\"merge\", 1, 2], [\"merge\", 3, 2], [\"visit\", 3, \"c\"], [\"show\", 1], [\"undo\", 2], [\"show\", 2], [\"show\", 3]]}\n",
+          "note": "a card inside is merged by its own number: its living card goes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          14,
+          "undo"
+        ],
+        [
+          4,
+          60,
+          16,
+          "deep"
+        ],
+        [
+          5,
+          60,
+          20,
+          "undo"
+        ],
+        [
+          6,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          290,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          290,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "undo"
+        ],
+        [
+          22,
+          100,
+          40,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `merge` copies phone and visits into the other card, `undo` must find out what came from where. What if `merge` copies nothing at all?",
+    "Let every card keep only its own fields and notes, and a link to the card it was put into. `show` puts the picture together each time it is asked.",
+    "Give every note a running count. A merge remembers the child, the card it went into and the count at that moment; `undo` removes the link and reads the notes after that count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²) per case for q calls",
+      "space": "O(q)",
+      "summary": "Keep only a log of what was written and a list of merges, and work out every answer from them again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + v log v) for a show of k cards with v visits; the other calls follow one chain of links",
+      "space": "O(q)",
+      "summary": "Every card keeps only what was written on it; a merge is a link, and the shown card is worked out when somebody asks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you build a merge that can be undone months later?",
+    "back": "Do not copy anything. Each card keeps what was written on it, the merge is only a link with its date, and the joined card is worked out when it is shown. Undo removes the link and lists what came in since."
+  },
+  "related": [
+    "fde-two-cards-for-sunita",
+    "fde-matches-that-pull-in-more",
+    "fde-new-file-new-numbers",
+    "fde-one-phone-five-patients"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek card par do patients",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `ops`, calls kram se, har ek list hai jisme method ka naam aur uske arguments hain. JSON mein `None` ko `null` likhte hain.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare `merge`, `show` aur `undo` ne jo lautaya uski list, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of calls ≤ 300`\n- `1 ≤ number ≤ 9999`\n- `add` is number wali har doosri call se pehle aata hai, aur har number ke liye ek baar\n- `set` mein value text hai, kabhi `None` nahi",
+      "statement_rules": {
+        "output_when_empty": "Bina visits wala card khaali list dikhata hai, aur jo field andar ke kisi card ko nahi pata wo null hai.",
+        "no_answer": "Dono numbers ka living card same ho to merge null lautata hai, aur merge na mile ya undo ho chuka ho to undo null lautata hai."
+      },
+      "hints": [
+        "Agar `merge` phone aur visits ko doosre card mein copy karta hai, to `undo` ko pata karna padega ki kya kahan se aaya. Agar `merge` kuch copy hi na kare to?",
+        "Har card sirf apne fields aur notes rakhe, aur us card ka link jiske andar wo daala gaya. `show` jab poocha jaaye tab poori tasveer banata hai.",
+        "Har note ko ek badhti ginti do. Merge yaad rakhta hai ki kaunsa card gaya, kiske andar gaya, aur us waqt ki ginti; `undo` link hataata hai aur us ginti ke baad ke notes padhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf likhi hui cheezon ka log aur merges ki list rakho, aur har jawab un se phir se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har card sirf wahi rakhta hai jo us par likha gaya; merge ek link hai, aur dikhne wala card tab banta hai jab koi poochhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Merge 1 ke baad number 12 par card 11 dikhta hai. 4 May ki visit 11 par likhi gayi jab dono ek card the, isliye `undo` use batata hai. Phir 12 apna card hai."
+            },
+            {
+              "explanation": "Case 1: phone card 2 ke saath wapas jaata hai, aur uski visit bhi; power living card 1 par likhi gayi thi aur wahin rehti hai. Case 2: merge 2 card 2 ko, jiske andar 3 hai, 1 mein daalta hai. Merge 1 undo karne se sirf card 3 bahar aata hai, aur 2 card 1 mein rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa merge kaise banaoge jo mahino baad undo ho sake?",
+        "back": "Kuch bhi copy mat karo. Har card wahi rakhta hai jo us par likha gaya, merge sirf date wala ek link hai, aur juda hua card dikhate waqt banta hai. Undo link hataata hai aur batata hai ki uske baad kya aaya."
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+March mein do behnon ko jodkar ek card bana diya gaya. June mein un mein se ek counter par hai: "Ye mera chashma nahi hai." Chain chahti hai ki merge undo ho, par March ke baad nayi visits hui, naya phone number aaya aur do merge aur hue, aur is sab mein se kuch khona nahi chahiye.
+
+**Class `Cards` likho.** Card mein ek number, fields `name`, `phone` aur `power` (text ya `None`), aur visits hain. Merge ek card ko doosre ke **andar** daalta hai. Jo card kisi ke andar nahi daala gaya wo **living** hai. Kisi number ka living card wo card khud hai, ya wo jiske andar use daala gaya, ya wo jiske andar use daala gaya, aur aise hi aage.
+
+- `add(number, fields)`: naya card; `fields` teeno fields ka dict hai.
+- `visit(number, note)`: nayi visit. Wo us card ki hai jiska number parchi par likha hai, chahe wo card kisi aur ke andar daal diya gaya ho.
+- `set(number, field, value)`: value ko is number ke **living** card par likhta hai. Wo wahin rehti hai, baad mein kuch bhi undo ho.
+- `merge(keep, gone)`: `gone` ke living card ko `keep` ke living card ke andar daalta hai aur merge ka number lautata hai: 1, 2, 3, … Agar dono ka living card ek hi hai, to kuch nahi hota, `None` lautta hai, aur merge number kharch nahi hota.
+- `show(number)`: is number ka living card ek dict ki tarah, jisme `number`, teeno fields aur `visits` hain. Field card ki apni value hai; wo `None` ho to un cards ko dekho jo **seedhe** iske andar daale gaye, merges ke kram se, aur pehli value lo jo `None` nahi hai; un mein se har ek ko bhi isi rule se dekho. `visits` mein is card ke aur iske andar ke saare cards ke, kitni bhi gehrai tak, notes hain, jis kram se likhe gaye.
+- `undo(merge)`: is merge wale card ko phir bahar nikaalta hai. Wo phir living hai aur apne andar ke saare cards saath laata hai. Baaki sab waisa hi rehta hai. Wo notes return karo jo **is merge ke baad** us card ke number par likhe gaye jiske andar use daala gaya tha: wo dono mein se kisi bhi patient ke ho sakte hain, isliye kisi ko poochhna hoga. Aisa merge hua hi na ho ya pehle undo ho chuka ho to `None` return karo.

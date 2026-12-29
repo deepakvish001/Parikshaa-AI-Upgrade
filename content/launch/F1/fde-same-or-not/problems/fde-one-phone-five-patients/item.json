@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-one-phone-five-patients",
+  "version": 1,
+  "title": "One phone, five patients",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "household-split",
+      "conflicting-facts",
+      "ask-a-person"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of telling a shared household from one person, and of asking when the facts do not decide.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Same record or not",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `records`, all records of one address.",
+  "output_format": "For every case one line of JSON: `ask` and `people`, with ids and people sorted.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of records ≤ 60`\n- `1 ≤ id ≤ 99999`, all different in one case\n- `1900 ≤ born ≤ 2026`, or `None`\n- a name has 1 to 60 characters and is not only spaces",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "records",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "at one address"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    },
+    {
+      "name": "born",
+      "type": "int",
+      "min": 1900,
+      "max": 2026,
+      "note": "or null"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one record.",
+    "no_answer": "When nobody has to be asked, ask is an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-person-for-each-name.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the birth year, so a grandfather and the grandson named after him share one card."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-year-is-a-person.py"
+      },
+      "expect": "WA",
+      "why": "Treats the missing year as a year of its own and makes an extra patient from it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-it-to-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Puts a record without a year on the first person of that name instead of asking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"records\": [{\"id\": 31, \"name\": \"Kamla Devi\", \"born\": 1948}, {\"id\": 32, \"name\": \"Ravi Singh\", \"born\": 1974}, {\"id\": 40, \"name\": \"kamla devi \", \"born\": 1948}, {\"id\": 41, \"name\": \"Pinky\", \"born\": 2009}]}\n",
+          "expected": "{\"ask\": [], \"people\": [[31, 40], [32], [41]]}\n",
+          "explanation": "Three people live here. Records 31 and 40 have the same name after cleaning and the same year."
+        },
+        {
+          "input": "2\n{\"records\": [{\"id\": 5, \"name\": \"Ram Singh\", \"born\": 1950}, {\"id\": 6, \"name\": \"Ram Singh\", \"born\": 2012}, {\"id\": 7, \"name\": \"RAM SINGH\", \"born\": null}, {\"id\": 8, \"name\": \"Kamla Devi\", \"born\": null}, {\"id\": 9, \"name\": \"Kamla Devi\", \"born\": 1953}]}\n{\"records\": [{\"id\": 12, \"name\": \"Pinky\", \"born\": null}, {\"id\": 11, \"name\": \"Pinky\", \"born\": null}]}\n",
+          "expected": "{\"ask\": [7], \"people\": [[5], [6], [8, 9]]}\n{\"ask\": [], \"people\": [[11, 12]]}\n",
+          "explanation": "Case 1: record 7 may be the grandfather or the grandson, so somebody must ask. There is only one Kamla Devi with a known year, so 8 is hers. Case 2: no year at all, one person."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Asha\", \"born\": 1980}]}\n",
+          "note": "one record with a year"
+        },
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Asha\", \"born\": null}]}\n",
+          "note": "one record without a year"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Asha\", \"born\": null}, {\"id\": 2, \"name\": \"Asha\", \"born\": 1980}, {\"id\": 3, \"name\": \"Asha\", \"born\": null}]}\n",
+          "note": "one known year takes the unknown ones"
+        },
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Asha\", \"born\": null}, {\"id\": 2, \"name\": \"Asha\", \"born\": 1980}, {\"id\": 3, \"name\": \"Asha\", \"born\": 1981}]}\n",
+          "note": "two known years, one year apart, take none"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Asha\", \"born\": 1980}, {\"id\": 2, \"name\": \"Usha\", \"born\": 1980}]}\n",
+          "note": "the same year but two names: a couple or twins"
+        },
+        {
+          "input": "1\n{\"records\": [{\"id\": 9, \"name\": \"Ram Singh\", \"born\": null}, {\"id\": 2, \"name\": \"Ram Singh\", \"born\": 1950}, {\"id\": 3, \"name\": \"ram singh\", \"born\": 2012}, {\"id\": 4, \"name\": \"Ram \\u0020Singh\", \"born\": null}, {\"id\": 1, \"name\": \"Ram Singh\", \"born\": 2012}]}\n",
+          "note": "several unknown records and two people"
+        },
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Asha\", \"born\": null}, {\"id\": 2, \"name\": \"Usha\", \"born\": null}, {\"id\": 3, \"name\": \"Nisha\", \"born\": null}, {\"id\": 4, \"name\": \"ASHA\", \"born\": null}]}\n",
+          "note": "everybody unknown, three names"
+        },
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Ram Singh\", \"born\": 1950}, {\"id\": 2, \"name\": \"Ram Singh Yadav\", \"born\": 1950}, {\"id\": 3, \"name\": \"Ram Singh\", \"born\": null}]}\n",
+          "note": "a longer name is another name"
+        },
+        {
+          "input": "1\n{\"records\": [{\"id\": 1, \"name\": \"Ram\", \"born\": 1950}, {\"id\": 2, \"name\": \"Ram\", \"born\": 1990}, {\"id\": 3, \"name\": \"Zo\\u00eb\", \"born\": null}, {\"id\": 4, \"name\": \"ZO\\u00cb\", \"born\": 1990}]}\n",
+          "note": "two years for one name must not touch another name"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          7,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          6,
+          "namesake"
+        ],
+        [
+          4,
+          60,
+          6,
+          "unknown"
+        ],
+        [
+          5,
+          60,
+          8,
+          "unknown"
+        ],
+        [
+          6,
+          80,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          60,
+          "namesake"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "namesake"
+        ],
+        [
+          22,
+          200,
+          8,
+          "unknown"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one name only. What are the three situations, counted by how many different years are known?",
+    "Collect for every name a dict from year to ids, with the records without a year under `None`.",
+    "Take the `None` list out of the dict first. What to do with it depends only on how many years are left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For every record look through all others of the same name, collect their years, and decide where this one record belongs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Group by name and year once, then place the records without a year by how many years their name has."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two records share a phone and an address. Are they one person?",
+    "back": "Not yet: a household shares both. A different birth year says no, and a missing one says nothing. If two people fit the record, ask instead of guessing."
+  },
+  "related": [
+    "fde-camp-sheet-pasted-twice",
+    "fde-points-before-we-join",
+    "fde-matches-that-pull-in-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek phone, paanch patients",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `records`, yaani ek address ke saare records.",
+      "output_format": "Har case ke liye JSON ki ek line: `ask` aur `people`, ids aur log sort kiye hue.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of records ≤ 60`\n- `1 ≤ id ≤ 99999`, ek case mein sab alag\n- `1900 ≤ born ≤ 2026`, ya `None`\n- name mein 1 se 60 characters hain aur wo sirf spaces nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek record hamesha hota hai.",
+        "no_answer": "Jab kisi se poochhna nahi hai, tab ask khaali list hai."
+      },
+      "hints": [
+        "Sirf ek name dekho. Kitne alag saal pata hain, us hisaab se teen haalaat kaunse hain?",
+        "Har name ke liye saal se ids ka dict banao, aur bina saal wale records ko `None` ke neeche rakho.",
+        "Pehle dict se `None` wali list nikaal lo. Uska kya karna hai, ye sirf is par hai ki kitne saal bache."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har record ke liye same name wale baaki sab dekho, unke saal jama karo, aur tay karo ki ye ek record kahan jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar name aur saal se group banao, phir bina saal wale records ko is hisaab se rakho ki us name ke kitne saal hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan teen log rehte hain. Record 31 aur 40 mein cleaning ke baad name same hai aur saal bhi."
+            },
+            {
+              "explanation": "Case 1: record 7 dada ka ho sakta hai ya pote ka, isliye kisi ko poochhna hoga. Kamla Devi ka ek hi saal pata hai, isliye 8 unhi ka hai. Case 2: saal kahin nahi, ek insaan."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do records mein phone aur address same hain. Kya wo ek insaan hain?",
+        "back": "Abhi nahi keh sakte: poora parivaar dono share karta hai. Alag saal ka matlab nahi, aur khaali saal kuch nahi kehta. Record par do log jamte hon to andaza mat lagao, poochho."
+      }
+    }
+  }
+}
