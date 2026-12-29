@@ -1,7 +1,9 @@
-Ek informer police ko ek gang ke vasooli wale ke baare me batata hai. Ek ring road par `n` dukaanein hain, numbered `1` se `n`, aur dukaan `n` ke baad phir dukaan `1` aati hai. Dukaan `i` par uska bag `money[i]` se badalta hai: positive value wo cash hai jo wo uthata hai, negative value wo cash hai jo use dena padta hai.
+Har starting dukaan ke liye batao ki vasooli wala kitni dukaanein paar karta hai.
 
-Wo kisi ek dukaan se khaali bag lekar shuru karta hai aur aage badhta hai, dukaan dar dukaan. Agar kisi dukaan par bag **zero se neeche** chala jaaye, to wo paisa nahi de paata, aur round wahin khatam. Wo dukaan ginti me nahi aati. Wo `n` dukaanon ke ek poore round ke baad bhi ruk jaata hai. Bag me theek `0` hona theek hai.
+- Ring road par `n` dukaanein hain, `1` se `n`; dukaan `n` ke baad dukaan `1`.
+- Dukaan `i` par bag `money[i]` se badalta hai: positive cash wo uthata hai, negative wo deta hai.
+- Wo khaali bag se shuru karke aage badhta hai.
+- Kisi dukaan par bag **zero se neeche** jaata ho to round wahin khatam aur wo dukaan nahi ginti. Theek `0` chalta hai.
+- `n` dukaanon ke ek poore round ke baad bhi wo ruk jaata hai.
 
-Police ko nahi pata wo kahan se shuru karega. **Har starting dukaan ke liye batao ki wo kitni dukaanein paar karta hai.**
-
-Function `stopsFromEach(n, money)` likho (Python aur C me: `stops_from_each`) jo ye `n` counts lautaye, starts `1, 2, ..., n` ke liye.
+Function `stopsFromEach(n, money)` likho (Python aur C me: `stops_from_each`). **Starts `1, 2, ..., n` ke `n` counts return karo.**

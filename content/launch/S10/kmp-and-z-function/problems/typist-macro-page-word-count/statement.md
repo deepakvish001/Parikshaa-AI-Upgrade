@@ -1,10 +1,12 @@
-Farhan's typing machine stores `q` macros, numbered `1` to `q`. Each macro is one of two kinds:
+Count how many times the word `p` appears in the page built by macro `q`.
+
+There are `q` macros, numbered `1` to `q`, each of one of two kinds:
 
 - `L x`: the macro types the single small letter `x`.
 - `C i j`: the macro types all of macro `i` and then all of macro `j`. Both have smaller numbers. `i` and `j` may be equal.
 
-Farhan presses macro `q` once on an empty page. The page can become far too long to store.
+Macro `q` is run once on an empty page. The page can be far too long to store. Appearances may share letters.
 
-**Count the places where the word `p` appears on the page, modulo `1000000007`.** Appearances may share letters.
+**Return the count modulo `1000000007`.**
 
 Write the function `countInPage(q, kind, left, right, p)` (in Python and C: `count_in_page`). For macro `v` from 1 to `q`: `kind[v]` is `L` or `C`; for `L`, `left[v]` is the letter's number (`a` is 0); for `C`, `left[v]` and `right[v]` are the two macros.

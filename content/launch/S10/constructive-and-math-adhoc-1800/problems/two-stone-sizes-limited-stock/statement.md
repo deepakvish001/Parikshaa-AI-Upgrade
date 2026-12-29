@@ -1,7 +1,9 @@
-A vegetable seller has two boxes of stone weights. The first box holds `p` stones of `a` kilos each, the second holds `s` stones of `b` kilos each.
+For each load `w`, find the fewest stones needed to weigh it on a balance.
 
-A buyer asks for exactly `w` kilos. The vegetables go on one pan of the balance. **Stones may go on either pan**: a stone on the other pan adds its weight, and a stone placed beside the vegetables subtracts its weight. The balance is level when the stones on the other pan minus the stones beside the vegetables make exactly `w` kilos.
+- One box has `p` stones of `a` kilos, the other `s` stones of `b` kilos.
+- The vegetables are on one pan. **Stones may go on either pan:** on the other pan a stone adds its weight; beside the vegetables it subtracts it.
+- The balance is level when (stones on the other pan) minus (stones beside the vegetables) is exactly `w`.
 
-**For each buyer's `w`, find the fewest stones that must be placed, or `-1` if it cannot be weighed.** Every buyer is served separately, with full boxes.
+**For each `w`, find the fewest stones, or `-1` if it cannot be weighed.** Each buyer is served separately with full boxes.
 
 Write the function `stonesNeeded(a, b, p, s, loads)` (in Python and C: `stones_needed`).

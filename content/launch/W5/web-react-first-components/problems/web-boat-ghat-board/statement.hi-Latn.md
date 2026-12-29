@@ -1,4 +1,4 @@
-Assi ghat par ek board batata hai ki seedhiyon par abhi kaunsi naav khadi hai. Uske texts kal haath se likhe gaye the, aur aaj unme se kuch galat hain. **`ghat-board.jsx` me component `GhatBoard` ko aisa banao ki wo apne texts `boat` se le.** Baaki files fixed hain. Tags aur classes waise hi rakho.
+**`ghat-board.jsx` me component `GhatBoard` ko aisa banao ki wo apne texts `boat` se le.** Ye ghat par khadi naav ka board hai; iske texts haath se likhe hain aur kuch galat hain. Baaki files fixed hain. Tags aur classes waise hi rakho.
 
 `boats.js` tumhe object `boat` deti hai, aur starter use pehle se import karta hai. Usme `name` hai, `time` hai, bachi hui `seats` hain, aur ek insaan ka `fare` rupaye me hai.
 

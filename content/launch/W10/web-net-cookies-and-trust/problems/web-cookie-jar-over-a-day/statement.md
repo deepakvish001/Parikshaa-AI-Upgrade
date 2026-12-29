@@ -1,4 +1,4 @@
-A hostel mess has a website, `mess.example`. It leaves small notes in the student's browser, called **cookies**: one for today's token, one for the chosen menu. The browser keeps them in a jar. The site sends a cookie as one line of text:
+**Write the class `CookieJar`, which stores, expires and lists cookies the way a browser does.** The site `mess.example` sends a cookie as one line of text:
 
 `token=A7; Max-Age=3600; Path=/lunch`
 

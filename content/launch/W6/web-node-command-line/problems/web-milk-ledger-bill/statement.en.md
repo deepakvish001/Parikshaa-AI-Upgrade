@@ -1,4 +1,4 @@
-A house notes every morning's milk in a ledger, one line a day: the date, then the litres. At the end of the month someone has to add it up. **Finish `milk.js`** so that the ledger does it itself.
+**Finish `milk.js`**, which adds up a month's milk ledger, one line a day: the date, then the litres.
 
 ```
 node milk.js ledger.txt

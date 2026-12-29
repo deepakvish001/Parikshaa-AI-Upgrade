@@ -1,7 +1,7 @@
-Ek coal mine me ek beam ke do siron par do cages latke hain. Beam ka **tilt** matlab left cage ka weight minus right cage ka weight. Tilt `k` se upar ya `-k` se neeche jaate hi beam toot jaata hai.
+**`q` plans `(l, r, x)` me se har ek ke liye aakhri crate ke baad tilt ki sabse chhoti absolute value batao, ya `-1`.** Tilt = left cage weight minus right cage weight. Tilt `k` se upar ya `-k` se neeche jaaye to beam toot jaata hai.
 
-Ek line me `n` crates hain, aur crate `i` ka weight `w[i]` hai. Ek plan `(l, r, x)` aise chalta hai: shuru me tilt `x` hai, aur crates `l, l+1, ..., r` isi order me ek ke baad ek load hote hain. Har crate left cage me ya right cage me jaata hai, jaisa foreman chahe. Koi crate chhoda ya nikala nahi ja sakta. Har ek crate ke baad tilt `-k` aur `k` ke beech hona chahiye.
+`n` crates ek line me hain, crate `i` ka weight `w[i]`. Plan tilt `x` se shuru karke crates `l, l+1, ..., r` isi order me load karta hai. Har ek left ya right cage me, jaisa tum chuno; koi chhoda ya nikala nahi jaata. Har crate ke baad tilt `-k` aur `k` ke beech.
 
-**`q` plans me se har ek ke liye batao ki aakhri crate ke baad tilt ki absolute value kam se kam kitni ho sakti hai.** Agar foreman kuch bhi kare aur beam toot hi jaaye, to jawab `-1` hai. Plans ek doosre par asar nahi daalte.
+Kuch bhi karo beam toote hi to `-1`. Plans independent hain.
 
-Function `smallestTilt(n, k, w, plans)` likho (Python aur C me: `smallest_tilt`) jo saare jawab order me lautaye.
+`smallestTilt(n, k, w, plans)` likho (Python aur C me: `smallest_tilt`) jo order me jawab lautaye.

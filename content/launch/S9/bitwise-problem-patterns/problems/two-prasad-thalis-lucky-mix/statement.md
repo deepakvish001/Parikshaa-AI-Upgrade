@@ -1,7 +1,5 @@
-At a Ganesh utsav there are two thalis of ladoos. The first holds `a` ladoos and the second holds `b`.
+**For each of `q` queries `a, b, k`, find the smallest total number of ladoos you have to add so that the bitwise XOR of the two counts is exactly `k`.**
 
-The priest says the offering is complete only when the **bitwise XOR** of the two counts is exactly the lucky number `k`. You may **only add** ladoos, to either thali or to both, as many as you like.
+The first thali holds `a` ladoos and the second holds `b`. You may **only add** ladoos, to either thali or to both, as many as you like.
 
-**Find the smallest total number of ladoos you have to add.** Answer `q` such offerings.
-
-Write the function `fewestLadoos(queries)` (in Python and C: `fewest_ladoos`). Each query is `a, b, k`; return the answers in the same order.
+Write the function `fewestLadoos(queries)` (in Python and C: `fewest_ladoos`). Return the answers in the same order.

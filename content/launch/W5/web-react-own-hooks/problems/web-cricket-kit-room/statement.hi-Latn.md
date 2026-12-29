@@ -1,6 +1,4 @@
-Cricket club ka kit room ginta hai ki usne kya diya, aur kitne players khade hain. Har ginti `useCount` hook se aati hai jo `use-count.js` me hai, aur wo sahi hai. Par box kholo ya room band karo to page khaali ho jaata hai. **Kit from A to Z** par tick karo to numbers galat items par dikhte hain.
-
-**Component `KitRoom` ko `kit-room.jsx` me theek karo.** Baaki files fixed hain. Texts, labels, ids aur classes waise hi rakho. Usme aur components bhi likh sakte ho.
+**`kit-room.jsx` me `KitRoom` theek karo.** Ginti `use-count.js` ke hook `useCount` se aati hai, jo sahi hai. Par box kholo ya room band karo to page khaali; **Kit from A to Z** par tick karo to numbers galat items par. Baaki files fixed. Texts, labels, ids, classes rakho. Aur components likh sakte ho.
 
 - **Number apne item ka hai.** Bats ki row kahin bhi ho, usme `2 of 8 out` hi likha hai.
 - **Open the next box** naya item sabse upar rakhta hai, jiska kuch bahar nahi. Baaki numbers wahi.

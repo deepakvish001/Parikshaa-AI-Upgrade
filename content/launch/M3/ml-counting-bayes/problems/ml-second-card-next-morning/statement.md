@@ -1,18 +1,18 @@
-In the dengue season a clinic gives a patient a fresh test card every morning. A card is not perfect, so one result proves little. The clinic wants the chance of illness after **all** the cards so far.
+After several test cards, return the chance of illness and the chance that the next card is positive.
 
-The clinic knows three numbers, each strictly between 0 and 1:
+All numbers are strictly between 0 and 1:
 
-- `prior`: the chance that a patient is ill, before any card;
-- `hit`: the chance that a card is positive when the patient is ill;
-- `wrong`: the chance that a card is positive when the patient is healthy.
+- `prior`: chance of illness before any card;
+- `hit`: chance of a positive card when ill;
+- `wrong`: chance of a positive card when healthy.
 
-A patient is ill on all the mornings or healthy on all of them. Once we know which, the cards are independent of each other.
+A patient is ill on all mornings or healthy on all. Given which, cards are independent.
 
-**Write `after_cards(prior, hit, wrong, cards, positives)`.** `cards` and `positives` are 1-D whole number arrays of the same length: patient `i` has used `cards[i]` cards and `positives[i]` of them were positive. Return two float arrays of that length:
+**Write `after_cards(prior, hit, wrong, cards, positives)`.** `cards`, `positives` are 1-D whole number arrays of one length: patient `i` used `cards[i]` cards, `positives[i]` positive.
 
-1. the chance that the patient is ill, given these cards;
-2. the chance that the patient's **next** card is positive, given these cards.
+**Return two float arrays of that length:**
 
-A patient may have no card yet, or a million. The answers must stay right in both cases. Do not change the inputs.
+1. the chance the patient is ill, given these cards;
+2. the chance the **next** card is positive, given these cards.
 
-The program around your function reads the cases and prints the results.
+A patient may have no card or a million; answers must stay right. Do not change the inputs. The surrounding program reads the cases and prints the results.

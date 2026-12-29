@@ -1,6 +1,4 @@
-A school has `n` sections. Each section has a star register. Some students try to change the number by writing on the register object from outside.
-
-**Write the function `makeRegister()`.** It returns a new register: an object with three methods.
+**Write the function `makeRegister()`.** It returns a new star register: an object with three methods.
 
 - `add()` gives one star and returns the new number of stars.
 - `remove()` takes one star away and returns the new number. At `0` stars it stays `0`.

@@ -1,8 +1,6 @@
-A board exam centre in Lucknow has `h` exam halls, numbered from 1, and every hall has exactly `s` seats, also numbered from 1. The students have roll numbers `1, 2, ..., h · s`.
+There are `h` exam halls, numbered from 1, and every hall has exactly `s` seats, also numbered from 1. The students have roll numbers `1, 2, ..., h · s`. Seats are filled **hall by hall**: roll numbers 1 to `s` sit in hall 1 (roll 1 in seat 1, roll 2 in seat 2, and so on), the next `s` roll numbers in hall 2, and so on.
 
-The seats are filled **hall by hall**: roll numbers 1 to `s` sit in hall 1 (roll 1 in seat 1, roll 2 in seat 2, and so on), the next `s` roll numbers sit in hall 2, and so on until the last hall is full.
-
-On the exam morning, students come to the help desk with their roll number. **For each roll number, print the hall and the seat.**
+**For each asked roll number, print the hall and the seat.**
 
 Write it with two functions:
 

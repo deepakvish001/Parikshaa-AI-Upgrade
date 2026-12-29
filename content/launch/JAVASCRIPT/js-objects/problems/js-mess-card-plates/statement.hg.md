@@ -1,8 +1,6 @@
-Mess card par paisa hostel ke chune hue naam ke under rehta hai, jaise `lunch` ya `snack`. Ek plate `price` rupaye ki hai.
+**`makeCard(name, price)` likho.** Ye mess card ka object return karta hai; ek plate `price` rupaye ki hai. Object mein:
 
-**`makeCard(name, price)` likho.** Ye ek object return karta hai jisme:
-
-- ek property jiski **key `name` ki value hai**, `0` se shuru: card ka paisa,
+- ek property jiski **key `name` ki value hai** (jaise `lunch` ya `snack`), `0` se shuru: card ka paisa,
 - `plates`: **abhi** ke paise se kitni poori plates aati hain,
 - `refused`: `0` se shuru,
 - `topup`: `card.topup = x` likhne par `x > 0` ho to paise mein `x` judta hai; warna paisa waisa hi rehta hai aur `refused` 1 badhta hai.

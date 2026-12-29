@@ -1,4 +1,4 @@
-The same news story was often printed in the morning edition, again in the evening edition with a word or two changed, and again in a weekly. A model trained on all copies learns that story far too well, so copies are removed. Pages are read **in order**, and a page is compared only with the pages **kept** so far; the first copy stays.
+Remove exact and near copies of news pages. Read pages **in order**, comparing each only with the pages **kept** so far, so the first copy stays.
 
 **Normalising.** Turn every English letter to lowercase and every character that is not a letter or a digit into a space, then split on spaces into words. Every page has at least one word.
 

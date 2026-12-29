@@ -1,4 +1,6 @@
-Aman, Bilal aur Charu ek hostel me roommates hain. Har ek ne ek subah jo jo kiya, wo kram se ek string me likha. Har lowercase letter ek kaam hai, jaise `b` brush ke liye ya `t` chai ke liye.
+Letters ki sabse lambi list ki length nikaalo jo teeno strings me isi order me aati hai.
+
+Har string ek roommate ki ek subah hai. Har lowercase letter ek kaam hai, jaise `b` brush ke liye ya `t` chai ke liye.
 
 **Shared routine** wo kaamon ki list hai jo teeno strings me isi kram me aati hai. Kaamon ka paas paas hona zaroori nahi. Beech me doosre kaam aa sakte hain.
 

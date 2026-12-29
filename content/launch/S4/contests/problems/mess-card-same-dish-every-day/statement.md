@@ -1,7 +1,3 @@
-Your mess card stores one number for each of `n` days. The mess sells `20` dishes, numbered `1` to `20`. The number of a day is the sum of `2^(j-1)` over all dishes `j` you took that day (`0` if you took nothing).
+**Find the length of the longest loyal stretch, and the dish that was taken on every day of it.** Write the function `longestLoyalty(a)` (in Python and C: `longest_loyalty`) that returns the length and the dish.
 
-Take some days in a row. The stretch is **loyal** if at least one dish was taken on **every** one of its days.
-
-**Find the length of the longest loyal stretch, and the dish that was taken on every day of it.** Several dishes may reach that length, in one stretch or in different ones. Then give the smallest dish number.
-
-Write the function `longestLoyalty(a)` (in Python and C: `longest_loyalty`) that returns the length and the dish.
+There are `n` days and `20` dishes numbered `1` to `20`. A day's number is the sum of `2^(j-1)` over all dishes `j` taken that day (`0` if none). Some days in a row are **loyal** if at least one dish was taken on **every** one of them. If several dishes reach the longest length, in one stretch or in different ones, give the smallest dish number.

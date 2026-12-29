@@ -1,10 +1,10 @@
-Big movement on a page makes some people dizzy. Phones and laptops have a setting for that, "reduce motion", and a page can ask for it. The kite festival's page does not yet. All its movement is in `base.css`, which is given. **Write `calm.css`** for visitors who asked for less motion.
+**Write `calm.css`** for visitors who asked their device to reduce motion. All movement of the page is in `base.css`, which is given.
 
 **For them:**
 
-- the kite `.kite`, its tail `.kite::after` and the button `.book` stand still, where they are at rest: no `transform` is left on them;
+- the kite `.kite`, its tail `.kite::after` and the button `.book` stand still at rest: no `transform` is left on them;
 - the notice `#notice` is in its place at once, fully seen: `opacity: 1`, not pulled in. The same goes for each new notice after "Next notice";
-- under the mouse the button still changes its colour, but no longer hops up: `translate` is `none`.
+- under the mouse the button still changes colour, but no longer hops up: `translate` is `none`.
 
 Nothing is taken away: kite, button and notice are all there.
 

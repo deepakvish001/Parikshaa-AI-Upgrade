@@ -1,4 +1,4 @@
-A school's sports store lists things lent, and players. Its table knows only loans. **Write `ListTable` in `list-table.tsx` for rows of any type.** The other files are fixed.
+**Write `ListTable` in `list-table.tsx` for rows of any type.** A school sports store lists things lent, and players, and its table knows only loans. The other files are fixed.
 
 **Props**
 

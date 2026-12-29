@@ -1,6 +1,4 @@
-Mussoorie ka hill school ek Monsoon Hill Run karata hai. Upar jaate hue har runner checkpoints par stamps jama karta hai, aur har stamp ke points hote hain. Chotti par coach har runner ka **naam**, **points** aur seconds me **time** likhte hain.
-
-Tumhe `n` runners milte hain. Har runner ek record hai jisme teen fields hain: naam, points aur time.
+Tumhe race ke `n` runners milte hain. Har runner ek record hai jisme teen fields hain: **naam**, **points** aur seconds me **time**.
 
 **Vijeta ka naam print karo.**
 

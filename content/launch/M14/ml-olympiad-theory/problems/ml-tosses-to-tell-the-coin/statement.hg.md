@@ -1,15 +1,15 @@
-Do coins ek jaise dikhte hain. Coin A par heads ka chance `p` hai, coin B par `q`, aur `p < q`. Ek thaile se unmein se ek nikaala jaata hai: wo `s` chance se B hai aur `1 - s` chance se A. Use `n` baar toss karte hain, `n` pehle toss se pehle hi tay hai, aur phir kisi ko batana hai ki ye kaunsa coin hai.
+Sabse kam tosses nikaalo jiske baad do coins mein best guess kaafi kam baar galat ho.
 
-Us insaan ko `p`, `q`, `s` pata hain aur wo tosses ki poori sequence dekhta hai. Faisla karne ka koi bhi tareeka chalega. Maan lo
+**`tosses_needed(p, q, s, delta)` likho.** Sab floats. Coin A chance `p` se heads dikhata hai, coin B `q` se, `p < q`. Coin chance `s` se B hai aur `1 - s` se A. Ise `n` baar (pehle se tay) uchhala jaata hai, phir koi jo `p`, `q`, `s` aur poori sequence jaanta hai, kisi bhi tareeke se coin batata hai.
 
 $$e(n) = \text{the smallest possible chance of naming the wrong coin after } n \text{ tosses}$$
 
-yaani galat coin batane ka sabse chhota mumkin chance; chance thaile se nikaalne aur tosses, dono par hai. $n = 0$ par sirf andaaza lagaya ja sakta hai.
+draw aur tosses par. $n = 0$ par sirf guess kar sakte ho.
 
-**`tosses_needed(p, q, s, delta)` likho.** Chaaron floats hain. Teen cheezein return karo:
+**Teen cheezein return karo:**
 
-- `n`, sabse chhota whole number $n \ge 0$ jiske liye $e(n) \le \text{delta}$ ho;
-- `k`, un `n` tosses mein heads ki sabse chhoti ginti jis par coin B zyada likely coin ho; aisa kabhi na ho to `n + 1`;
-- is `n` ke liye error $e(n)$.
+- `n`, sabse chhota whole $n \ge 0$ jahan $e(n) \le \text{delta}$;
+- `k`, `n` tosses mein heads ki sabse chhoti ginti jahan coin B zyada mumkin ho; aisa kabhi na ho to `n + 1`;
+- is `n` ka error $e(n)$.
 
-Jawab `n` ek million tak ho sakta hai, isliye saare chhote `n` par exact sum bahut dheema hai, aur coins ki jagah bell curve lena kaafi exact nahi hai.
+`n` ek million tak ho sakta hai: saare chhote `n` par exact jod bahut slow hai, aur bell curve approximation kaafi exact nahi.

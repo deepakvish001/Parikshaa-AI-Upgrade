@@ -1,6 +1,4 @@
-Rampur ke post office me `r` dakiye hain. Har dakiya apne saath `c` gaon codes ki list rakhta hai jinme wo jaata hai, **chhote se bade kram me** likhi hui. Ek list me koi code ek se zyada baar bhi ho sakta hai.
-
-Postmaster ko ek aisa gaon chahiye jahan saare dakiye mil sakein.
+`r` sorted lists me se har ek me aane wala sabse chhota number dhoondo. Har list ek dakiye ki hai aur usme `c` gaon codes hain, **chhote se bade kram me**. Ek list me koi code ek se zyada baar bhi ho sakta hai.
 
 **Sabse chhota wo code batao jo har list me ho, aur agar koi code sab me na ho to `-1` print karo.**
 

@@ -1,10 +1,12 @@
-A clock tower has a dial with `m` marks, `0` to `m - 1`, and a row of `n` gears. Gear `i` has a number `e_i`. When the hand passes through gear `i`, a mark `v` becomes `v^{e_i}` modulo `m`. Here any number to the power `0`, also `0^0`, is `1` before the modulo.
+Pass a mark through a row of power gears, while gears get replaced.
 
-The tower keeper does two kinds of work:
+A dial has marks `0` to `m - 1`, and there is a row of `n` gears. Gear `i` has a number `e_i`. Passing gear `i` turns mark `v` into `v^{e_i}` modulo `m`. Any number to the power `0`, also `0^0`, is `1` before the modulo.
 
-- type `1 i e`: replace gear `i`, so that its number is now `e`;
-- type `2 l r x`: put the hand on mark `x` and send it through gears `l, l + 1, ..., r`, in this order.
+Jobs:
 
-**For every job of type 2, find the mark where the hand ends.** A job of type 2 does not change any gear.
+- `1 i e`: gear `i` now has number `e`;
+- `2 l r x`: start at mark `x` and pass through gears `l, l + 1, ..., r`, in this order.
+
+**For every job of type 2, find the final mark.** A type 2 job changes no gear.
 
 Write the function `runGears(m, gears, jobs)` (in Python and C: `run_gears`) that returns the answers of the type 2 jobs in order.

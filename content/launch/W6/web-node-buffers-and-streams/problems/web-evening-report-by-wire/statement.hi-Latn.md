@@ -1,4 +1,4 @@
-Har shaam Dhauli ki chowki apni report ek purane taar se dam tak bhejti hai, aur saath me ek sum, jo dikhata hai ki raaste me koi byte bigda to nahi. **`report.js` me async function `receive(wire, sentSum)` likho.**
+**`report.js` me async function `receive(wire, sentSum)` likho.** Wo taar se aayi report leta hai aur uska sum jaanchta hai, jo batata hai ki raaste me koi byte bigda to nahi.
 
 `wire` ek stream hai. Wo report ko 7 bytes ke Buffers me deta hai, aakhri shayad chhota. `sentSum` bhejne wale ka sum hai: report ke sha256 ke pehle 8 hex digits. Kuch log use bade letters me likhte hain.
 

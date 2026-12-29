@@ -1,4 +1,4 @@
-Tapti Hostel ka gate har parcel likhta hai. Parcel shelf par hai, le liya gaya hai, ya wapas bheja gaya hai, aur teeno ki apni-apni jaankari hai. **`line.ts` me function `line` likho**, jo ek parcel ka text deta hai. Baaki files fixed hain.
+**`line.ts` me function `line` likho**, jo hostel gate ke ek parcel ka text deta hai. Parcel shelf par hai, le liya gaya hai, ya wapas bheja gaya hai, aur teeno ki apni jaankari hai. Baaki files fixed hain.
 
 Type `Parcel` `parcels.ts` me hai: pehle use kholo. Uska field `kind` batata hai ki teeno me se kaunsa hai.
 

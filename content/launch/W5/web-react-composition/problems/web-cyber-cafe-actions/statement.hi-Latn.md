@@ -1,4 +1,4 @@
-Ek cyber cafe ka counter page har dabane wali cheez ke liye ek hi part use karta hai, `Action`. Abhi wo sirf shabd draw karta hai. **`action.jsx` me `Action` likho.** Baaki files fixed hain; har use `counter.jsx` me dikhta hai.
+**`action.jsx` me `Action` likho**: har dabane wali cheez, link ho ya button, ke liye ek hi component. Abhi wo sirf shabd draw karta hai. Baaki files fixed hain; har use `counter.jsx` me dikhta hai.
 
 - **Link ya button.** `href` ho to wo `a` hai. Na ho, ya `href` `undefined` ho, to wo `button` hai.
 - **Button ka type `button` hai**, jab tak page doosra `type` na de: form sirf Send to the printer bhejta hai. Link ko koi `type` nahi milta.

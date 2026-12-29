@@ -1,12 +1,10 @@
-Ek word game mein computer apni line chhote **tukdon** (pieces) mein likhta hai, ek ke baad ek. Piece poora word, aadha word ya ek akshar ho sakta hai. Players kuch **stop words** tay karte hain. Jaise hi ab tak likhe text mein koi stop word aa jaaye, computer rok diya jaata hai.
+Generator apni line **pieces** me likhta hai; jaise hi ab tak ke text me koi **stop word** aaye, use rok do.
 
-Pieces bina kisi gap ke jodte jaate hain; space ko `_` likha jaata hai. Stop word ek piece mein shuru hokar baad wale piece mein khatam ho sakta hai.
+Piece ek word, aadha word ya ek letter ho sakta hai. Pieces bina kisi cheez ke jud jaate hain; space `_` likha jaata hai. Stop word ek piece me shuru hokar baad wale me khatam ho sakta hai. Har piece ke baad ab tak ka text dekho:
 
-Har piece ke baad ab tak ka text dekho:
+- Usme koi poora stop word nahi, to agla piece padho.
+- Kam se kam ek ho, to padhna khatam. Ab tak ke text ke saare stop words me se **sabse pehle wale** ke **shuru** hone ki jagah lo. Us jagah se pehle ka text rakho; wahan se aage sab phenk do.
 
-- Agar usme koi poora stop word nahi hai, to agla piece padha jaata hai.
-- Agar kam se kam ek hai, to padhna khatam. Ab tak ke text ke saare stop words mein se wo jagah lo jahan **sabse pehle** wala **shuru** hota hai. Us jagah se pehle ka text rakha jaata hai; wahan se aage sab phenk diya jaata hai.
+Koi stop word kabhi na aaye to saare pieces padhe jaate hain aur poora text rakha jaata hai.
 
-Agar koi stop word kabhi nahi aata, to saare pieces padhe jaate hain aur poora text rakha jaata hai.
-
-**`cut_at_stop(pieces, stops)` likho.** Dono strings ki lists hain, koi string khaali nahi. Rakha hua text, jo khaali ho sakta hai, aur padhe gaye pieces ki ginti return karo.
+**`cut_at_stop(pieces, stops)` likho.** Dono khaali na hone wali strings ki lists hain. Rakha hua text (khaali ho sakta hai) aur padhe pieces ki ginti return karo.

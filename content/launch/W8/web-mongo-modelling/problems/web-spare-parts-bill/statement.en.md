@@ -1,6 +1,6 @@
-The repair shop also sells spare parts. Last week Meenakshi Iyer came back with a bill of ₹755, and the screen showed ₹815 for the same bill: a part had become dearer since. **A bill must always show the names, prices and total of the moment it was made**, whatever happens to a part later.
+**Correct `bills.js`** of a shop that sells spare parts, so that **a bill always shows the names, prices and total of the moment it was made**, whatever happens to a part later. Today a bill of ₹755 shows ₹815 after a part became dearer.
 
-**Correct `bills.js`.** `server.js` and `db.js` are ready. The parts are in `parts`: `{"_id": "CPL-01", "name": "Jar coupler", "price": 45}`, prices in whole rupees. Keep the bills in `bills`, in the shape you like.
+`server.js` and `db.js` are ready. The parts are in `parts`: `{"_id": "CPL-01", "name": "Jar coupler", "price": 45}`, prices in whole rupees. Keep the bills in `bills`, in the shape you like.
 
 | Function | Used by | Gives |
 |---|---|---|

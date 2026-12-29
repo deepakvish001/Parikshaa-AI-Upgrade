@@ -1,9 +1,9 @@
-`n` villages hain aur `m` two-way pahaadi sadkein. Do villages ke beech ek se zyada sadak ho sakti hai. Map kai tukdon me bhi ho sakta hai.
+Har sadak ke liye gino ki use band karne par kitni doosri sadkein lifeline ban jaati hain.
 
-Koi sadak **lifeline** hai agar akele usko band karne par aise do villages, jinke beech pehle raasta tha, bina raaste ke reh jaate hain.
+- `n` gaon aur `m` two-way sadkein hain. Do gaon ke beech ek se zyada sadak ho sakti hai. Map kai tukdon me ho sakta hai.
+- Sadak **lifeline** hai agar akele use band karne par do aise gaon, jinme pehle raasta tha, bina raaste ke reh jaayein.
+- Jo sadkein abhi lifeline **nahi** hain, unme se kuch sadak `i` band rehne tak lifeline ban sakti hain.
 
-Ek sadak repair ke liye band hogi. Jo sadkein pehle lifeline **nahi** thi, unme se kuch uske band rehne tak lifeline ban sakti hain.
-
-**Har sadak `i` ke liye batao ki sirf sadak `i` band karne par kitni doosri sadkein nayi lifeline banti hain.** Har sadak ka sawaal alag hai, poore map par.
+**Har sadak `i` ke liye batao ki sirf `i` band karne par kitni doosri sadkein nayi lifeline banti hain.** Har sawaal poore map par alag.
 
 Function `newLifelines(n, roads)` likho (Python aur C me: `new_lifelines`) jo sadkon ke order me `m` ginti lautaye.

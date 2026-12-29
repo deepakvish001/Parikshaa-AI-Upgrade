@@ -1,11 +1,11 @@
-A library rack has shelves. Each shelf holds book numbers in a row, and every shelf may have a different length. New shelves are added, old ones removed, and two shelves can change places.
+Write functions for a rack of shelves, where each shelf holds a row of book numbers and may have a different length.
 
 ```c
 typedef struct { int *books; int len; int cap; } Shelf;
 typedef struct { Shelf *shelves; int n; int cap; } Rack;
 ```
 
-**Write these functions.** The rack starts as `{NULL, 0, 0}`. Positions `i` and `k` count from 0 and are always valid.
+The rack starts as `{NULL, 0, 0}`. Positions `i` and `k` count from 0 and are always valid.
 
 - `void newShelf(Rack *r)` adds an empty shelf at the end.
 - `void putBook(Rack *r, int i, int book)` puts `book` at the right end of shelf `i`.

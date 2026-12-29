@@ -1,4 +1,4 @@
-Kavita `/appointments?day=2027-01-12` kholti hai, login karti hai, aur usi din ke page par pahunchti hai. Ye achha hai. Par login har baat maan leta hai: aage kahan jaana hai, aur email ya password kaisa dikhta hai. **`login.js` theek karo**; baaki files di hui hain.
+**`login.js` theek karo taaki login ke baad user sirf hamari site ke page par jaaye aur galat input mana ho.** Abhi wo har baat maan leta hai. Baaki files di hui hain.
 
 | Request | Jawab |
 |---|---|

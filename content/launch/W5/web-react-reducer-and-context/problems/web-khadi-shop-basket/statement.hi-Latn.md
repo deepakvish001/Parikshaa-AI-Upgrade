@@ -1,4 +1,4 @@
-Khadi shop aadhe-aadhe metre me kapda bechti hai. Upar ki line, shelf aur panel ek hi basket dikhate hain, aur `shop.tsx` unhe neeche kuch nahi deta. **`basket.tsx` aur `basket-panel.tsx` likho.** `useBasket` wahi deta hai jo `cloth.ts` me `Basket` batata hai. Naam, classes, ids, labels aur texts waise hi rakho.
+**`basket.tsx` aur `basket-panel.tsx` likho**: aadhe metre me kapda bechne wali dukaan ka basket. Upar ki line, shelf aur panel ek hi basket dikhate hain, aur `shop.tsx` neeche kuch nahi deta. `useBasket` wahi deta hai jo `cloth.ts` me `Basket` batata hai. Naam, classes, ids, labels aur texts waise hi rakho.
 
 - **Aadha metre** har **Add**, `+` aur `−` par. Naya kapda end me jaata hai.
 - **Roll** sabka ek hai: shelf batati hai kitna bacha. Khatam hone par aur nahi judta, aur `+` par `aria-disabled="true"` hota hai, par focus wahi rehta hai.

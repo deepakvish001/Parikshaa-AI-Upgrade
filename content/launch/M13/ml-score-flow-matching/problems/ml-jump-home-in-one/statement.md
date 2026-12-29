@@ -1,15 +1,17 @@
-Clean photos are rows of $d$ numbers from a Gaussian with mean $\mu$ and covariance $S$. $S$ is symmetric with no negative eigenvalue, but it may be singular. Ink of level $\sigma$ adds independent Gaussian noise of variance $\sigma^2$ to every number. Let $p_\sigma$ be the density of the photos at level $\sigma$. While the ink clears, a photo $x$ flows along
+For Gaussian data, jump exactly along the diffusion flow, sample in several jumps, and measure how inconsistent a given network is.
+
+Clean photos are Gaussian in $d$ dimensions with mean $\mu$ and covariance $S$ (symmetric, no negative eigenvalue, maybe singular). Noise level $\sigma$ adds independent noise of variance $\sigma^2$ to every number, giving density $p_\sigma$. A photo flows by
 
 $$\frac{dx}{d\sigma} = -\sigma \, \nabla_x \log p_\sigma(x)$$
 
-Follow this flow from the point $x$ at level $\sigma$ down to a small level $\epsilon > 0$. The place where it arrives is the **home** $f(x, \sigma)$ of $x$. All points of one flow line have the same home.
+The **home** $f(x, \sigma)$ is where the flow from $x$ at level $\sigma$ reaches level $\epsilon > 0$.
 
-You get levels $\sigma_1 > \sigma_2 > \dots > \sigma_m > \epsilon$ and `n` starting photos `X` at level $\sigma_1$. Find three things.
+**Write `jump_home(mu, S, eps, levels, X, noise, a, W, b)`.** `levels` $\sigma_1 > \sigma_2 > \dots > \sigma_m > \epsilon$, shape `(m,)`; `X` `(n, d)` at level $\sigma_1$; `noise` `(m - 1, n, d)`, with `noise[0]` being $z_2$.
 
-1. **`home`**: $f(x, \sigma_1)$ for every row $x$ of `X`.
-2. **`final`**: the result of jumping again and again. Begin with $y = f(x, \sigma_1)$. Then for $i = 2, \dots, m$: add fresh noise to $y$ so that its level rises from $\epsilon$ to exactly $\sigma_i$, and set $y$ to the home of the point you get. The fresh noise is a multiple of the given unit noise $z_i$. Independent noises add their variances.
-3. **`worst`**: a cheap network tries to guess homes. The starter gives it as `guess(x, sigma, eps, a, W, b)`; it takes `x` of shape `(n, d)` and one level `sigma`, and returns shape `(n, d)`. The number `a`, the matrix `W` and the vector `b` belong to the network. Take the exact flow line of each start, at the levels $\sigma_1, \dots, \sigma_m$ and $\epsilon$. On one line all `m + 1` guesses should be equal. Return the largest Euclidean distance between **any two** guesses of the same line, over all starts.
+**Return:**
 
-**Write `jump_home(mu, S, eps, levels, X, noise, a, W, b)`.** `levels` has shape `(m,)`, `X` has shape `(n, d)`, `noise` has shape `(m - 1, n, d)`, and `noise[0]` is $z_2$. Return `home`, `final`, both of shape `(n, d)`, and the number `worst`.
+1. `home` `(n, d)`: $f(x, \sigma_1)$ per row.
+2. `final` `(n, d)`: start $y = f(x, \sigma_1)$; for $i = 2, \dots, m$ add a multiple of unit noise $z_i$ so the level rises from $\epsilon$ to exactly $\sigma_i$ (independent variances add), then set $y$ to its home.
+3. `worst`: the starter's `guess(x, sigma, eps, a, W, b)` takes `(n, d)` and one level, returns `(n, d)`. Evaluate it on each start's exact flow line at $\sigma_1, \dots, \sigma_m$ and $\epsilon$. Return the largest Euclidean distance between **any two** of these `m + 1` guesses on one line, over all starts.
 
-The answer must be exact: a flow followed in small steps is not close enough. Do not change the inputs.
+Answers must be exact: a flow followed in small steps is not close enough. Do not change the inputs.

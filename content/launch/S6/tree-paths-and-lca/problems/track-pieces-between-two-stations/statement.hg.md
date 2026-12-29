@@ -1,7 +1,9 @@
-Ek chhota railway network binary tree ke shape ka hai. Sabse upar wala station main junction hai, aur har doosra station apne upar wale station se track ke ek tukde se juda hai. Har station ka apna code number hai.
+Stations ke binary tree me station `a` aur `b` ke beech track ke tukde gino.
 
-Ek maalgaadi ko station `a` se station `b` jaana hai. Wo tree me upar neeche chal sakti hai, aur wahi ek raasta leti hai jisme koi tukda do baar nahi aata.
+- Top ko chhodkar har station apne upar wale station se track ke ek tukde se juda hai.
+- Har station ka apna code number hai.
+- Gaadi upar neeche chal sakti hai, aur wahi ek raasta leti hai jisme koi tukda do baar nahi aata.
 
-**Gaadi track ke kitne tukdon par chalti hai, ginkar batao.**
+**Wo jitne tukdon par chalti hai, wo ginti lautao.**
 
 Function `piecesBetween(root, a, b)` likho (Python aur C me: `pieces_between`) jo ye ginti lautaye.

@@ -1,7 +1,9 @@
-A village fair prints each lottery ticket as `n` digits around a ring. Your ticket number is the string `s`: the digits read from the marked place. Zeros at the front are allowed.
+Count the different numbers, strictly bigger than your ticket, that can be read by rotating its digits.
 
-The seller may turn the mark to any of the `n` places. The number read from place `i` is the digits from `i` to the end, followed by the digits before `i`. All such numbers have exactly `n` digits.
+The ticket is the string `s` of `n` digits, placed around a ring. Zeros at the front are allowed.
 
-**Count how many different numbers that are strictly bigger than your ticket can be read from the ring.** A number that can be read from several places counts once.
+The mark may be turned to any of the `n` places. The number read from place `i` is the digits from `i` to the end, followed by the digits before `i`. All such numbers have exactly `n` digits.
 
-Write the function `biggerRotations(s)` (in Python and C: `bigger_rotations`) that returns the count.
+A number that can be read from several places counts once. **Return the count.**
+
+Write the function `biggerRotations(s)` (in Python and C: `bigger_rotations`).

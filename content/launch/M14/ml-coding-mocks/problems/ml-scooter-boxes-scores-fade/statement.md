@@ -1,21 +1,21 @@
-**Interviewer:** "Our camera looks at a crowded scooter stand. The detector draws several boxes on one scooter, so we used to throw away every box that overlaps a better one. But two scooters that stand close also overlap, and then a real one was lost. Now I want something softer: an overlapping box stays, only its score goes down."
+Instead of deleting overlapping detection boxes, lower their scores (soft-NMS).
 
-The overlap of two boxes is the area they share divided by the area they cover together:
+**Write `fade_and_pick(boxes, scores, mode, value, floor, keep)`.** `boxes` `(n, 4)`, rows `x1, y1, x2, y2`, numbered from 0, with one score each.
 
 $$o(A, B) = \frac{\text{area}(A \cap B)}{\text{area}(A \cup B)}$$
 
-Repeat these steps:
+Repeat:
 
-1. Among the boxes not picked yet, take the one with the highest score **at this moment**.
-2. If that score is below `floor`, stop. If not, pick the box and note its score of this moment.
-3. For every box not picked yet, find its overlap $o$ with the box just picked and lower its score $s$.
-
-There are two ways to lower a score. With `mode` equal to `"cut"`, a box with $o > \text{value}$ gets $s \cdot (1 - o)$ and the others stay as they are. With `mode` equal to `"smooth"`, every box gets
+1. Among boxes not yet picked, take the highest score **at this moment**.
+2. If it is below `floor`, stop. Else pick the box and note this score.
+3. Lower the score $s$ of every unpicked box by its overlap $o$ with the picked one:
+   - `mode` `"cut"`: if $o > \text{value}$, it becomes $s \cdot (1 - o)$; else unchanged.
+   - `mode` `"smooth"`: every box gets
 
 $$s \cdot \exp\left(-\frac{o^2}{\text{value}}\right)$$
 
 Stop also when `keep` boxes are picked.
 
-**Write `fade_and_pick(boxes, scores, mode, value, floor, keep)`.** `boxes` has shape `(n, 4)` with rows `x1, y1, x2, y2`. Return the picked row numbers, counted from 0, in the order of picking, and their noted scores.
+Scores differing by at most `1e-9` are equal, also against `floor`. In step 1, among all scores equal to the highest, take the smallest row number.
 
-Scores that differ by at most `1e-9` count as equal, also when compared with `floor`. In step 1, among all scores equal to the highest, take the smallest row number. Do not change the inputs.
+**Return the picked row numbers (from 0) in picking order, and their noted scores.** Do not change the inputs.

@@ -1,7 +1,10 @@
-A panchayat samiti has repaired `m` roads between `n` villages. All villages are connected by these roads. Every road that the samiti keeps gets a yearly grant of `g` rupees from the district.
+Keep a set of roads that connects all `n` villages with no spare road, so that the total grant is as large as possible.
 
-The district has one rule. The kept roads must connect every village to every other village, and there must be **no spare road**: removing any one kept road must cut some village off. So exactly `n - 1` roads are kept.
+- There are `m` repaired roads. All villages are connected by them.
+- Every kept road gets a yearly grant of `g` rupees.
+- The kept roads must connect every village to every other village.
+- There must be **no spare road**: removing any one kept road must cut some village off. So exactly `n - 1` roads are kept.
 
-**Find the largest total yearly grant the samiti can get.**
+**Return the largest total yearly grant.**
 
 Write the function `bestGrant(n, roads)` (in Python and C: `best_grant`) that returns it.

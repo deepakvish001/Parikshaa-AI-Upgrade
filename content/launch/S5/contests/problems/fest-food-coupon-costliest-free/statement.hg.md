@@ -1,7 +1,7 @@
-College fest me tumhare paas ek food coupon hai. `n` dishes hain, aur dish `i` ka daam `price[i]` rupaye hai. Coupon se tum **ek order** dete ho: dishes ka koi bhi non-empty set, har dish zyada se zyada ek baar.
+Jab order ki sabse mehngi dish free ho, tab kitne orders ka bill de sakte ho, gino.
 
-Coupon se **order ki sabse mehengi dish free** ho jaati hai. Agar order ki kai dishes ka daam sabse ooncha hai, to unme se sirf ek free hoti hai. Baaki sab ke paise tum dete ho, aur tumhare paas `B` rupaye hain.
+`n` dishes hain, dish `i` ki keemat `price[i]` rupaye. Order dishes ka koi bhi non-empty set hai, har dish zyada se zyada ek baar. **Order ki sabse mehngi dish free** hai; kai dishes ki sabse badi keemat same ho to sirf ek free. Baaki ka bill `B` rupaye se dena hai.
 
-**Wo orders gino jinke paise tum de sakte ho.** Daam barabar ho tab bhi dishes alag maani jaati hain, to do orders alag hain agar koi dish ek me ho aur doosre me nahi.
+**Bhar sakne wale orders ki ginti lautao.** Barabar keemat wali dishes bhi alag hain, to do orders alag hain agar koi dish ek me ho aur doosre me nahi.
 
-Function `countOrders(n, B, price)` likho (Python aur C me: `count_orders`) jo ye ginti lautaye.
+Function `countOrders(n, B, price)` likho (Python aur C me: `count_orders`).

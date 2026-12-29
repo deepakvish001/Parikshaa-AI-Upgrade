@@ -1,7 +1,5 @@
-Exam cell raw score ko `m` moderation rules se, **diye gaye order mein**, badalta hai. Rule `(a, b)` score `s` ko `(a * s + b)` modulo `1000000007` bana deta hai. Phir `q` students apna final score poochte hain.
+`record Rule(long a, long b)` ke saath `static Rule mergeRules(List<Rule> rules)` likho: **ek** rule do jo har score par wahi kare jo saare `m` rules **diye order mein** ek ke baad ek karte.
 
-`Rule` hai `record Rule(long a, long b)`.
+Rule `(a, b)` score `s` ko `(a * s + b)` modulo `1000000007` banata hai. `a` aur `b` dono `1000000007` se chhote rakho. Khaali list ke liye kuch na badalne wala rule do.
 
-**`static Rule mergeRules(List<Rule> rules)` likho.** **Ek** aisa rule return karo jo har score ke saath wahi kare jo saare `m` rules ek ke baad ek karte hain. `a` aur `b` dono `1000000007` se chhote rakho. Khali list ke liye wo rule return karo jo kuch nahi badalta.
-
-Program tumhara ek rule `q` scores par lagata hai. `reduce` try karo, jo stream ko ek single value mein fold karta hai.
+Program tumhara ek rule `q` scores mein har ek par lagata hai. `reduce` try karo, jo stream ko ek value mein samet-ta hai.

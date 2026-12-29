@@ -1,4 +1,4 @@
-Neeche ki report is problem ke liye banayi gayi hai. Usmein ek chhota image net kai sizes mein scale hota hai aur parameters aur multiply-adds ki table chhapti hai. Report kehti hai ki scaled width aur depth round kiye gaye hain, par kaise, ye nahi. Wo rounding dhoondo jisse chhapi hui table banti hai, phir wo rows nikalo jo table mein nahi hain.
+Wo rounding rule dhundho jisse neeche ki (banayi hui report ki) parameters aur multiply-adds ki table banti hai, phir wo rows nikaalo jo usme nahi.
 
 ### Setup
 

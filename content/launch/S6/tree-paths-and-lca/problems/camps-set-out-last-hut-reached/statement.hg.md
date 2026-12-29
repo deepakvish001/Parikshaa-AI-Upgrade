@@ -1,7 +1,9 @@
-Ek forest range ki huts raaston se binary tree ke shape me judi hain. Har hut ka apna number hai. Sukhe mausam se pehle fire-watch teams `k` camp huts se nikalti hain, sab minute `0` par.
+Binary tree ki `k` camp huts se minute `0` par teams failti hain. Sabse aakhir me check hone wali hut aur uska minute batao.
 
-Jahan raaste bat-te hain wahan team bhi bat jaati hai, to har pahunchi hui hut se koi na koi **saari** judi huts ki taraf chalta hai, upar bhi aur neeche bhi. Ek raasta `1` minute leta hai. Hut tab check hoti hai jab pehli team wahan pahunchti hai.
+- Har hut ka apna number hai. Raaste hut ko uske children se jodte hain.
+- Har pahunchi hui hut se koi **saari** judi huts ki taraf chalta hai, upar bhi aur neeche bhi.
+- Ek raasta `1` minute leta hai. Hut tab check hoti hai jab pehli team pahunchti hai.
 
-**Sabse aakhir me check hone wali hut aur uske check ka minute batao.** Agar aakhri minute par kai huts check hoti hain to sabse chhota number lo.
+**Aakhri check hui hut aur minute lautao.** Aakhri minute par kai huts hon to sabse chhota number lo.
 
 Function `lastHut(root, camps)` likho (Python aur C me: `last_hut`) jo hut aur minute lautaye.

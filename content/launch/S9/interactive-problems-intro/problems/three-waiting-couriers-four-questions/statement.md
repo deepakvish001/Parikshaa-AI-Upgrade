@@ -1,4 +1,4 @@
-A godown corridor has doors `1` to `n` in a straight line. **Three couriers wait at three different doors.** You do not know which.
+A corridor has doors `1` to `n` in a straight line. **Three couriers wait at three different doors.** You do not know which.
 
 `nearest(x)` tells you the distance from door `x` to the closest courier, that is, the smallest value of `|x - door|` over the three.
 

@@ -1,6 +1,6 @@
-The mess cook has `n` chores for the evening, numbered `1` to `n`. He does them one at a time, each exactly once. There are `m` rules. A rule `a b` says that chore `a` must be done before chore `b`.
+Print every order of `n` chores that follows all the "before" rules. The chores are numbered `1` to `n` and are done one at a time, each exactly once. There are `m` rules; a rule `a b` says that chore `a` must be done before chore `b`.
 
-**Print every order of the chores that follows all the rules, in dictionary order.** Compare two orders by their first place where they differ: the order with the smaller chore number there comes first.
+**Print every valid order, in dictionary order.** Compare two orders by their first place where they differ: the order with the smaller chore number there comes first.
 
 The same rule may be written more than once. If the rules make a circle, no order works.
 

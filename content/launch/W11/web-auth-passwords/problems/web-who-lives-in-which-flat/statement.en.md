@@ -1,4 +1,4 @@
-A stranger tries one email after another at the society's login page. From the answers they learn who lives here, and who has moved out and left a flat empty. **Write `login` in `login.js` so that every failed login looks the same and costs the server the same work.**
+**Write `login` in `login.js` so that every failed login looks the same and costs the server the same work.** Otherwise a stranger learns from the answers who lives in the society.
 
 `POST /login` takes `{"email": "nafisa@example.com", "password": "three kites over the lake"}`.
 

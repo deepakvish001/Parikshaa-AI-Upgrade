@@ -1,6 +1,4 @@
-Shimla ke science fair ke liye Kabir ne ek chhota sensor banaya jo usne poore hafte ek khidki par chhod diya. Har kuch minute me ye ek reading save karta hai: `-1000` se `1000` tak ka ek whole number. Kai readings **negative** hain.
-
-Ab use apne chart ke liye ek saaf table chahiye: **har alag reading jo aayi, aur wo kitni baar aayi, sabse chhoti reading se sabse badi tak.**
+Tumhe sensor readings milti hain, `-1000` se `1000` tak ke whole numbers, aur bahut si **negative** hain. **Har alag reading aur wo kitni baar aayi, sabse chhoti se sabse badi reading tak** print karo.
 
 Tumhe `n` readings milti hain. Har alag reading ke liye ek line print karo: reading aur uski ginti.
 

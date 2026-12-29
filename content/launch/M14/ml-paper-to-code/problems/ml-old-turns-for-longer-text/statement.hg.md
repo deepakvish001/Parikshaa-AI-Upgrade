@@ -1,4 +1,4 @@
-Neeche is problem ke liye likha gaya ek method section hai. **Usse attention layer banao.**
+Neeche wale method mein batayi **attention layer banao.**
 
 ### Setup
 

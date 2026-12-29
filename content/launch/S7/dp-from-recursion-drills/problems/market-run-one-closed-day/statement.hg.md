@@ -1,7 +1,10 @@
-Kabir ne apni mandi stall ka `n` dino ka hisaab likha hai. Positive number munafa hai, negative number ghata.
+Lagataar dino ke hisse ka sabse bada total batao, jisme ek din band rakh sakte ho.
 
-Wo bank ko apne **lagataar dino** ka best daur dikhana chahta hai. Daur me kam se kam ek din hona chahiye. Uske andar wo **zyada se zyada ek** din ko "stall band" mark kar sakta hai: us din ka number nahi gina jaata, par uske liye `f` fee deni padti hai. Daur ka kam se kam ek din khula rehna chahiye.
+- `n` din hain. Positive munafa, negative ghata.
+- Hisse me kam se kam ek din.
+- Uske andar **zyada se zyada ek** din "stall band": uska number nahi ginta, par `f` fee lagti hai.
+- Hisse ka kam se kam ek din khula rahe.
 
-**Aise daur ka sabse bada total batao.**
+**Aise hisse ka sabse bada total lautao.**
 
 Function `bestRun(days, f)` likho (Python aur C me: `best_run`) jo ye lautaye.

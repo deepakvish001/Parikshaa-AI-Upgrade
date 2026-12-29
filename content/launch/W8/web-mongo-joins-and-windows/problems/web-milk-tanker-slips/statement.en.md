@@ -1,4 +1,4 @@
-Every tanker brings slips to the dairy. A slip arrives in an envelope, one document in the collection `envelopes`:
+**Finish `slipPage(envelopes, { tanker, page, size })` in `reports.js`**, which gives one page of a milk tanker's slips. A slip arrives in an envelope, one document in the collection `envelopes`:
 
 ```json
 {
@@ -14,7 +14,7 @@ Every tanker brings slips to the dairy. A slip arrives in an envelope, one docum
 }
 ```
 
-`rate` is in paise per litre; `cans` may be `[]`; a slip number exists once. **Finish `slipPage(envelopes, { tanker, page, size })` in `reports.js`.** It gets the collection and returns one object, with as many calls to the database as you like. `server.js` is fixed: it checks `page` (from 1) and `size`, hands them over as numbers and sends your object.
+`rate` is in paise per litre; `cans` may be `[]`; a slip number exists once. It gets the collection and returns one object, with as many calls to the database as you like. `server.js` is fixed: it checks `page` (from 1) and `size`, hands them over as numbers and sends your object.
 
 **`GET /tankers/MH09-21/slips?page=1&size=1`** answers `200`:
 

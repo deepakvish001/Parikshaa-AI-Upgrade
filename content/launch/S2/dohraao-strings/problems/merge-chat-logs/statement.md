@@ -1,4 +1,4 @@
-The Sharma family in Jaipur has two WhatsApp groups: one for the family at home and one for the cousins abroad. Riya saves both chats as text, and now she wants **one log** with all the messages in **time order**.
+You get two chat logs. **Join them into one log with all the messages in time order.**
 
 Each saved line looks like `09:30 riya kal school band hai`: the **time** `HH:MM` (always two digits each, 24-hour clock), one space, the **name**, one space, and then the **message**. The message is the **rest of the line**, and it can have many words.
 

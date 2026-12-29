@@ -1,4 +1,4 @@
-A hostel mess writes one letter in its register for every meal it serves, for example `p` for poha and `d` for dal. The whole register is one string `s`.
+Count how many different substrings the string `s` has. It is a register with one letter for every meal served.
 
 A **piece** is one or more letters that stand next to each other in `s`. Two pieces are the same if they spell the same string, even when they come from different places.
 

@@ -1,4 +1,4 @@
-A village puts its notice board on the web. A small server keeps the notices, each with a number, and answers **requests**. A request has a method, a path and sometimes a text.
+**Write the class `Board`, which answers HTTP requests on a notice board with the right status, header and body.** A request has a method, a path and sometimes a text.
 
 There are two kinds of good paths: `/notices` is the whole board, and `/notices/N` is notice number `N`, where `N` is a whole number from 1 up without extra zeros in front. Every other path is unknown and gets status `404`, whatever the method is.
 
@@ -22,4 +22,4 @@ There are two kinds of good paths: `/notices` is the whole board, and `/notices/
 
 A text may be empty; the notice is still there. Headers not named above are left out here, though a real server sends more of them.
 
-**Write the class `Board`** with the method `answer(method, path, text)`. It returns `{ status, header, body }`: a number and two strings, each `""` if there is none. The program around your class makes one board, sends it the requests in order and prints.
+Write the method `answer(method, path, text)`. It returns `{ status, header, body }`: a number and two strings, each `""` if there is none. The program around your class makes one board, sends it the requests in order and prints.

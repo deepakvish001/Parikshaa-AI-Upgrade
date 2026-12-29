@@ -1,16 +1,14 @@
-Ek office ko bahut se kheton ki kuch readings pata hain: rain, mitti, nahar se doori wagairah, har ek 0 se 100 tak. Kuch readings gayab hain (`nan`). **Training kheton** ki is season ki yield bhi pata hai. Baaki kheton ke liye use prediction chahiye.
+Readings aur training kheton ki is season ki yield se naye kheton ki yield predict karo. Har reading 0 se 100 tak hai; kuch missing (`nan`) hain.
 
-**`predict_yield(X, y, X_new)` likho.** `X` ka shape `(n, p)` hai, `y` ki length `n`, `X_new` ka shape `(m, p)`; dono tables mein `nan` ho sakta hai. `m` predicted yields return karo. Kaise karna hai, ye tumhari marzi hai.
+**`predict_yield(X, y, X_new)` likho.** `X` ka shape `(n, p)`, `y` ki lambai `n`, `X_new` ka `(m, p)`; dono tables mein `nan` ho sakta hai. **`m` predicted yields return karo.** Kaise karo ye tum par hai.
 
-Kheton ke baare mein itna pata hai:
+- Har district mein asli yield "kya ye reading us line se upar hai?" jaise yes/no sawaalon ke ek fixed set par chalti hai. Wo **milkar** kaam karte hain: agla sawaal pichhle jawab par nirbhar hai. Har reading maayne nahi rakhti.
+- Missing reading ittefaq nahi: chhupe rule mein uske bina wale saare khet do mein se ek side jaisa behave karte hain.
+- Ek season ka `y` asli yield plus kismat hai, lagbhag 6 upar-neeche (normal, standard deviation 6). Jo prediction ek-ek khet copy kare wo unki kismat bhi copy karta hai.
+- District `0` practice ke liye: 8 se 40 training khet, koi kismat nahi. Baaki sab mein 600 ya zyada.
 
-- Har district mein asli yield haan/nahi wale kuch pakke sawaalon se tay hoti hai, jaise "kya ye reading us line se upar hai?". Jawab **mil kar** yield tay karte hain: agla kaunsa sawaal matter karega, ye pichhle jawab par hai. Har reading matter nahi karti.
-- Gayab reading koi ittefaq nahi: chhupe hue rule mein us reading ke bina wale saare khet do mein se ek hi side ki tarah chalte hain.
-- Ek season ka `y` asli yield plus mausam ki kismat hai, karib 6 upar ya neeche (normal, standard deviation 6). Isliye jo prediction akele kheton ki nakal karti hai, wo unki kismat ki bhi nakal karti hai.
-- District `0` practice ke liye hai: sirf 8 se 40 training khet, aur `y` mein koi kismat nahi. Baaki saare districts mein 600 ya zyada training khet hain.
-
-**Kab accept hoga?** Judge ko naye kheton ki **asli** yield $r_i$ pata hai, bina kismat ke. Har case mein mean absolute error is had tak pahunchna chahiye:
+**Kab manzoor:** naye kheton ki asli yield $r_i$ (bina kismat) ke saath har case mein
 
 $$\frac{1}{m} \sum_{i=1}^{m} |\hat{y}_i - r_i| \le 2.8$$
 
-Saare kheton ke liye ek hi value ko karib 12 milta hai, ek akele sawaal ko karib 7, aur jo tree tab tak chale jab tak har training khet akela na ho, use karib 5. Dhyan se bana solution 1 ke aas paas rehta hai. Bina fixed seed ke random numbers mat lo.
+Sab kheton ke liye ek value lagbhag 12 deti hai, ek sawaal lagbhag 7, aur har training khet ke akele hone tak uga tree lagbhag 5. Dhyaan se bana solution 1 ke paas rehta hai. Bina fixed seed ke random numbers mat use karo.

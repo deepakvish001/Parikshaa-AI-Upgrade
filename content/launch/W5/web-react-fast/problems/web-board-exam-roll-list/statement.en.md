@@ -1,6 +1,4 @@
-The class 10 result has 10,000 roll numbers. The page holds every row at once, so a cheap phone needs seconds to open it.
-
-**Change `roll-list.tsx` so that only the rows around the box are in the page, while the list feels as long as before.** All other files are fixed. Keep `GoTo`, `ResultRow`, the texts, ids and labels.
+**Change `roll-list.tsx` so that only the rows around the box are in the page, while the list of 10,000 roll numbers feels as long as before.** Now every row is in the page at once, and a cheap phone takes seconds to open it. All other files are fixed. Keep `GoTo`, `ResultRow`, the texts, ids and labels.
 
 - **The box.** `#list` is 400 px high, and 320 px on a screen narrower than 600 px. Each `.row` is 40 px high.
 - **Few rows.** There are never more than 40 in the page, wherever the box is scrolled.

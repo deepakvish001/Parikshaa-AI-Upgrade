@@ -432,7 +432,7 @@ describe("the text-only path (lane 2A): a new version whose programs and tests a
     const first = await upload([dsaItem(), lessonItem()]);
     await call("POST", owner, "/practice-admin/content/publish", { upload: first.id });
     const base = dsaItem();
-    const plan = base.test_plan.map((g) => (g.group === "samples" ? { ...g, tests: g.tests!.map((t, i) => (i === 1 ? { ...t, explanation: "-5 and 5 make 0." } : t)) } : g));
+    const plan = base.test_plan.map((g) => (g.group === "minimal" ? { ...g, tests: g.tests!.map((t, i) => (i === 0 ? { ...t, input: "1\n8\n" } : t)) } : g));
     let version = 1;
     for (const over of [{ limits: { ...base.limits, time_ms: { ...base.limits.time_ms, python: 4000 } } }, { test_plan: plan }]) {
       const asked = fake.requests.length;

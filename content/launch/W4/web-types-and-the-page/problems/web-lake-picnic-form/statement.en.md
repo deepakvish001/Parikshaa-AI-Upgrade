@@ -1,4 +1,4 @@
-The biology class goes to the lake, and everyone fills in one form. **Put `listen` in `form.ts` right**: it reads the form and gives a `Slip` to `showSlip`. The other files are fixed. Open `slip.ts` first.
+**Put `listen` in `form.ts` right**: it reads a picnic form and gives a `Slip` to `showSlip`. The other files are fixed. Open `slip.ts` first.
 
 The names in the form are `name`, `guest`, `bring` (four boxes with the same name) and `bus`.
 

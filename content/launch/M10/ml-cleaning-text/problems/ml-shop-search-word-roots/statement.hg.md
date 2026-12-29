@@ -1,21 +1,21 @@
-Customer `kapde` dhoondhta hai, par dukaan ki list mein `kapda` likha hai. Search ko dono ko ek hi **root** tak kaatna chahiye. Kam kaato to wo nahi milte; zyada kaato to ajnabi mil jaate hain. Hum cutter banayenge aur phir dono galtiyan naapenge.
+Words ko suffix rules se stem karo, taaki `kapde` aur `kapda` mil sakein, phir over-stemming aur under-stemming naapo.
 
-**Word ka root.** Abhi ke word ke saath ye steps dohrao:
+**Word ki root.** Current word ke saath dohraao:
 
-1. Agar word `table` mein hai, to jawab `table[word]` hai. Ruko; jawab ko dobara nahi dekha jaata.
-2. Rules `(suffix, new)` dekho. Rule tab **fit** hota hai jab word `suffix` par khatam ho aur us suffix se pehle kam se kam `m` letters hon.
-3. Koi rule fit na ho, to word khud jawab hai. Ruko.
-4. Fit hone wale rules mein sabse lambe suffix wala lo. Suffix ki jagah `new` rakho aur step 1 par wapas jao.
+1. Word `table` mein ho to jawab `table[word]`; ruko.
+2. Rule `(suffix, new)` **fit** hai agar word `suffix` par khatam ho aur usse pehle kam se kam `m` letters hon.
+3. Koi fit na ho to word hi jawab.
+4. Warna sabse lambe suffix wala fit rule lo, suffix ko `new` se badlo aur step 1 par jao.
 
-`new` hamesha apne suffix se chhota hota hai aur khaali bhi ho sakta hai, isliye steps khatam ho jaate hain.
+`new` hamesha apne suffix se chhota hai (khaali ho sakta hai).
 
-**Do galtiyan.** Har word ka ek group number bhi hai, jo kisi insaan ne diya: ek group ke words ka matlab ek hi hai. List ki do alag jagahon ke saare pairs dekho.
+**Errors.** Har word ka group number hai (same matlab). Do jagahon ke saare pairs par:
 
-- `over`: **alag** groups ke pairs jinhe **ek hi** root mila
-- `under`: **ek hi** group ke pairs jinhe **alag** root mile
+- `over`: **alag** groups ke pairs jinki root **same**
+- `under`: **same** group ke pairs jinki root **alag**
 
 $$\text{over share} = \frac{\text{over}}{\text{pairs from different groups}} \qquad \text{under share} = \frac{\text{under}}{\text{pairs from the same group}}$$
 
-Line ke neeche aisa koi pair na ho to share `0` hai.
+Neeche koi pair na ho to share `0`.
 
-**`root_quality(words, groups, table, rules, m)` likho.** `words` alag alag words ki list hai, `groups` 1-D integer array, `table` ek dictionary aur `rules` strings ke pairs ki list. `(roots, over, over_share, under, under_share)` return karo, `roots` usi order mein jisme `words` hain.
+**`root_quality(words, groups, table, rules, m)` likho.** `words` alag alag words hain, `groups` 1-D integer array, `table` dictionary, `rules` string pairs ki list. `(roots, over, over_share, under, under_share)` return karo, `roots` `words` ke order mein.

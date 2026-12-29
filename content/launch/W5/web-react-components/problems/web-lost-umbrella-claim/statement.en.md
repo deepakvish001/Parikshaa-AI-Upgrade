@@ -1,4 +1,4 @@
-People claim their things at a station's lost and found desk. The page, `desk.tsx`, is ready and keeps which thing is being claimed. **Write the component `ClaimBox` in `claim-box.tsx`.** The other files are fixed. Each row has its own `ClaimBox`:
+**Write the component `ClaimBox` in `claim-box.tsx`**: a modal dialog to claim a lost thing. The page, `desk.tsx`, is ready and keeps which thing is being claimed. The other files are fixed. Each row has its own `ClaimBox`:
 
 | Prop | Meaning |
 |---|---|

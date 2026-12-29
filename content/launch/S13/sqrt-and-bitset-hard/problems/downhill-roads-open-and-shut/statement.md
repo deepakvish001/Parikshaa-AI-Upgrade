@@ -1,10 +1,10 @@
-A hill town has `n` crossings, numbered from the top of the hill to the bottom. There are `m` one-way roads, and every road goes downhill: road `i` leads from crossing `a_i` to crossing `b_i` with `a_i < b_i`. Two roads may join the same two crossings.
+**Answer every driver: can they drive from `u` to `v` now using open roads?** `n` crossings are numbered from top to bottom of a hill. There are `m` one-way roads; road `i` goes from `a_i` to `b_i` with `a_i < b_i`. Two roads may join the same crossings. All start open.
 
-At the start of the day all roads are open. The traffic desk then gets `q` calls, one after another:
+`q` calls:
 
-- `1 e`: road `e` changes. If it was open, it is shut now. If it was shut, it is open now.
-- `2 u v`: a driver at crossing `u` asks whether he can drive to crossing `v` right now, using only roads that are open at this moment.
+- `1 e`: road `e` switches between open and shut.
+- `2 u v`: the question, about this moment.
 
-**Answer every driver.** A driver who is already at `v` (so `u = v`) always gets `YES`.
+If `u = v` the answer is always `YES`.
 
-Write the function `canDrive(n, roads, calls)` (in Python and C: `can_drive`) that returns the answers in order.
+Write `canDrive(n, roads, calls)` (in Python and C: `can_drive`) that returns the answers in order.

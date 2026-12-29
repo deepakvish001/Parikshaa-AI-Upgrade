@@ -1,4 +1,4 @@
-At Sunrise Public School, the office computer keeps the class list in **dictionary order**. Mrs. Iyer wants to check, for two names, which one the computer puts first.
+You get pairs of words and must say which one comes first in **dictionary order**.
 
 The computer compares two words like this. It looks at the first characters. If they are different, the word whose character has the **smaller character code** comes first. If they are the same, it looks at the second characters, and so on. If one word runs out first (it is the start of the other), the **shorter** word comes first.
 

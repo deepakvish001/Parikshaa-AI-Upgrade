@@ -1,13 +1,11 @@
-`n` kheton ke liye hume baarish `x` millimetre mein aur paidawar `y` quintal mein pata hai. Doosre kheton ki paidawar unki baarish se guess karni hai. Hamara guess bahut simple shuru hota hai aur baar baar sudhara jaata hai.
+Residuals par ek-cut stumps boost karke baarish se yield predict karo.
 
-Pehla guess har khet ke liye ek hi hai: saare `y` ka mean. Phir `M` rounds aate hain. Har round mein:
+Pehla guess saare `y` ka mean hai. Phir `M` rounds:
 
-1. Training khet ka **leftover** $r_i = y_i - F(x_i)$ hai, jahan $F$ ab tak ka guess hai.
-2. Ek **cut** $c$ chuno. Jin kheton ka $x \le c$ hai wo left side hain, baaki right side. Har side ko apne leftovers ka mean milta hai: left par $a$, right par $b$.
-3. Guess **har** baarish value ke liye badalta hai: $x \le c$ ho to $F(x)$ mein $\text{rate} \cdot a$ judta hai, warna $\text{rate} \cdot b$.
+1. Training khet ka **leftover** $r_i = y_i - F(x_i)$ hai, $F$ ab tak ka guess.
+2. Ek **cut** $c$ chuno. $x \le c$ wale khet left side. Har side ko apne leftovers ka mean milta hai: left $a$, right $b$.
+3. $F(x)$ **har** rain value ke liye badhta hai: $x \le c$ par $\text{rate} \cdot a$, warna $\text{rate} \cdot b$.
 
-Cut sirf sorted order mein `x` ki do padosi **alag** values ke beech ka midpoint ho sakta hai. Wo cut lo jiska $(r_i - \text{apni side ka mean})^2$ ka mean, training kheton par, sabse kam ho. Jin do cuts ke mean mein `0.000000001` se kam farq ho, wo barabar maane jaate hain; best ke barabar wale sab cuts mein se **sabse chhota** cut lo. Agar saare `x` same hon to koi cut nahi hai, aur guess mean hi rehta hai.
+Allowed cuts sorted `x` ki padosi **alag** values ke beech ke midpoints hain. Wo cut lo jiska $(r_i - \text{mean of its side})^2$ ka mean sabse chhota ho. `0.000000001` se kam farak wale means barabar; best ke barabar walon mein **sabse chhota** cut. Saare `x` same hon to koi cut nahi, aur guess mean hi rehta hai.
 
-**`fit_leftovers(x, y, rate, M, ask)` likho.** `x` aur `y` ka shape `(n,)` hai, `ask` mein `q` doosre kheton ki baarish hai. `M` rounds ke baad ke `q` guess return karo. `x` ki rows sorted nahi hain. Inputs ko mat badalna. 20000 kheton aur 1000 rounds par, har round mein kheton par Python loop chalana bahut dheema hai.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`fit_leftovers(x, y, rate, M, ask)` likho.** `x` aur `y` ka shape `(n,)` hai, `ask` mein `q` doosre kheton ki baarish. `M` rounds ke baad ke **`q` guesses return karo**. `x` sorted nahi. Inputs mat badalna. 20000 khet aur 1000 rounds par har round kheton par Python loop bahut slow hai.

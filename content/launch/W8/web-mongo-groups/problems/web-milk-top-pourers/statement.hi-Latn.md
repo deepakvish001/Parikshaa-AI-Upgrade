@@ -1,10 +1,10 @@
-Har mahine ke aakhir me Panchganga milk cooperative har centre par ek board lagati hai: sabse zyada doodh laane wale members. Har pour collection `pours` me ek document hai:
+**`reports.js` me `topPourers({ from, to, atLeast, top })` poora karo**: sabse zyada doodh laane wale members. Har pour `pours` me:
 
 ```json
 { "member": 14, "day": "2026-12-01", "session": "morning", "litres": 6.5 }
 ```
 
-**`reports.js` me `topPourers({ from, to, atLeast, top })` poora karo.** Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko aap badal nahi sakte.
+Ye ek pipeline deta hai. `server.js` use `pours` par chalata hai aur jo nikle wahi bhej deta hai; us file ko tum badal nahi sakte.
 
 | Naam | Matlab |
 |---|---|

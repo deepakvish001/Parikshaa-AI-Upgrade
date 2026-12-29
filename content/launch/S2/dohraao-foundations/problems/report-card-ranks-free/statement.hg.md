@@ -1,9 +1,7 @@
-Bhopal ke ek Kendriya Vidyalaya me chhamaahi results aa gaye hain. Mrs. Kulkarni ke paas apne `n` students ke marks hain, har ek 0 se 100 tak, attendance register ke kram me. Report cards likhne se pehle use har ek par ek **rank** likhni hai.
+**Har student ki rank marks ke order me print karo.**
 
-Rank ke liye school ka niyam hai: **rank = 1 + un students ki ginti jinke marks strictly zyada hain.** To topper ki rank 1 hai. **Barabar** marks wale students ek hi rank share karte hain, aur tie ke baad wali agli rank chhoot jaati hai. Jaise, agar marks `100 78 78 65` hain, to ranks `1 2 2 4` hain: 65 se upar teen students hain (100, 78 aur 78), isliye 65 ko rank 1 + 3 = 4 milti hai.
+`n` students ke marks 0 se 100 hain, 100, bhi ho sakte hain. **rank = 1 + unki ginti jinke marks strictly zyada hain.** To **barabar** marks ek rank share karte hain aur tie ke baad agli rank chhoot jaati hai: `100 78 78 65` se ranks `1 2 2 4` (65 se upar teen, to 1 + 3 = 4).
 
-**Har student ki rank print karo, usi kram me jisme marks diye gaye hain.**
+Ranks ek line me single spaces ke saath print karo.
 
-Ranks ek line me jaati hain, single spaces se alag.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum khud likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

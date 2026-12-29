@@ -1,12 +1,14 @@
-Control towers ek tree banate hain. Tower `1` head office hai, aur baaki har tower `i`, tower `boss[i]` ko report karta hai. Tower `i` `flights[i]` flights sambhal raha hai.
+Har event ke baad un saare towers ki kul flights nikaalo jo storm alert ke andar hain.
 
-Kisi bhi tower par **storm alert** switch on ho sakta hai. Tower `v` ka alert `v` aur tree me uske neeche ke har tower ko cover karta hai. Kai alerts se cover hua tower phir bhi ek hi baar gina jaata hai.
+Towers ek tree banate hain. Tower `1` root hai, aur har doosra tower `i` tower `boss[i]` ko report karta hai. Tower `i` `flights[i]` flights sambhalta hai.
 
-Events ek ke baad ek hote hain:
+Tower `v` ka alert `v` aur uske neeche ke har tower ko dhakta hai. Kai alerts se dhaka tower ek hi baar ginta hai.
 
-- `1 v`: tower `v` ka alert off tha to on, aur on tha to off ho jaata hai.
+Events ek ke baad ek aate hain:
+
+- `1 v`: tower `v` ka alert band tha to chalu, chalu tha to band.
 - `2 v x`: tower `v` ab `x` flights sambhalta hai.
 
-**Har event ke baad covered towers ki total flights batao.**
+**Har event ke baad dhake hue towers ki kul flights lautao.**
 
 Function `alertedFlights(n, boss, flights, events)` likho (Python aur C me: `alerted_flights`) jo har event ka ek number lautaye.

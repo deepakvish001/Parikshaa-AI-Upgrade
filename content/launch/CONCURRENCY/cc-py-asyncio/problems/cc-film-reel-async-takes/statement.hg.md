@@ -1,6 +1,4 @@
-Film set par har reel apne camera se check hoti hai. Check khatam hone par camera off hona chahiye, chahe director beech mein rok de.
-
-**Do classes likho.**
+**Do classes likho** jo `asyncio` se film reels ke takes padhein.
 
 `Camera(studio, reel)` ko `async with` ke saath use karte hain. Andar aate waqt wo `await studio.switch_on(reel)` karta hai aur usse mila handle wapas deta hai. Bahar jaate waqt wo `await studio.switch_off(handle)` karta hai. Block ke andar aaya exception phir bhi bahar wale code tak pahunchna chahiye.
 

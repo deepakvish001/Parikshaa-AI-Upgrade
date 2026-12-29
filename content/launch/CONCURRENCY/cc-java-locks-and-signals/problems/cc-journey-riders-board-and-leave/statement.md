@@ -1,6 +1,4 @@
-A train visits stations `1, 2, ..., s`. A rider boards at station `b` and gets off at station `d`. Each rider is a thread. At every station from `b` to `d` the rider finishes one task, and the train may leave only when **everyone on board** has finished. The guard is the main thread.
-
-**Write the class `Journey`.**
+**Write the class `Journey`**, a barrier for rider threads that join at station `b` and leave at station `d`, over stations `1, 2, ..., s`. A rider finishes one task at each station from `b` to `d`; the train leaves only when **everyone on board** has finished. The guard is the main thread.
 
 - `void board()`: the guard calls it once for every rider who boards at the current station, before that rider's thread starts.
 - `void finishStation()`: a rider who travels on has finished this station's task. It returns only after the train has left this station.

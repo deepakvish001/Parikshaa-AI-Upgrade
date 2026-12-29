@@ -1,8 +1,7 @@
-Dinesh Agrawal Hoshangabad me Annapurna Gas chalate hain. Aaj subah 7:10 par unhone aapko ek message bheja, phir beti ki shaadi ke liye phone band kar diya:
+**Dhoondho kuch ghar gas book kyun nahi kar paate, theek karo; baaki jawab waise.** 7:10 par owner ne ye bheja, phone band:
 
 > "Booking not working pls fix"
-
-Aap khud try karte ho: booking ho jaati hai. Iske alawa sirf `desk-log.txt` hai, kal ka app ka log aur Rekha ki likhi calls.
+Tum khud try karte ho: booking ho jaati hai. Iske alawa sirf `desk-log.txt` hai, kal ka app log aur likhi hui calls.
 
 ## App kaise chalni chahiye
 
@@ -13,5 +12,3 @@ Aap khud try karte ho: booking ho jaati hai. Iske alawa sirf `desk-log.txt` hai,
 - Phone ke sirf aakhri das digit gine jaate hain. Space aur doosre nishaan dono me maayne nahi rakhte. Ek bhi na ho: `400`.
 
 `.json` files, log aur page ka CSS fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhundho aur use theek karo; baaki har jawab waisa hi rehna chahiye.**

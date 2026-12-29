@@ -1,6 +1,4 @@
-Gupta uncle is repainting the signboard of his general store. His grandson wants the name on the board to be a palindrome, so that it reads the same from both ends. The painter can **change one letter** into another letter for a fixed fee, but he never adds, removes or moves letters. Gupta uncle wants to pay for as **few changes** as possible.
-
-You get `t` words. **For each word, print the smallest number of changes that turn it into a palindrome, and the palindrome you get.**
+You get `t` words. You may **change one letter** into another, but never add, remove or move letters. **For each word, print the smallest number of changes that turn it into a palindrome (a word that reads the same from both ends), and the palindrome you get.**
 
 Many palindromes may need the same smallest number of changes. Print the one that is **smallest in dictionary order**: from `ab` you can make `aa` or `bb` with one change, and `aa` comes first.
 

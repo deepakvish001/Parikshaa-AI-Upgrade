@@ -1,4 +1,4 @@
-Salma ka laundry program ek hi file hai, `desk.js`. Prices har mahine badalte hain, aur Salma ko unhe code ke beech me dhoondhna padta hai. **Program ko teen files me baanto.** Jo print hota hai wo wahi rahe:
+**Ek file wale laundry program `desk.js` ko teen files me baanto**, taaki har mahine badalne wale prices apni alag file me rahein. Jo wo print karta hai wo waisa hi rahega:
 
 ```
 node desk.js shirt:3 towel:2

@@ -1,6 +1,4 @@
-Sunrise Public School me board exam ka hafta hai. Hall 3 me Mr. Dsouza seating plan bench-dar-bench likhte hain: har bench ki ek line, jisme us par baithe students ke naam **khidki ki taraf** se hain. Saari benches bhari nahi hain, isliye ek bench par 1 naam aur agli par 5 ho sakte hain. Wo tez type karte hain, isliye do naamon ke beech **ek se zyada space** ho sakte hain, aur line ke shuru ya end me bhi spaces.
-
-Attendance sheet ke liye unhe plan **seat ke hisaab se** chahiye: pehle har bench ki seat 1 wale sab, phir seat 2 wale sab, aur aise hi.
+Hall 3 me tumhe kuch lines milti hain, har bench ki ek, jisme window side se us bench ke naam hain. Ek bench par 1 naam aur agli par 5 ho sakte hain. Do naamon ke beech **ek se zyada spaces** ho sakte hain, aur line ke shuru ya end me bhi. Naam **seat ke hisaab se** print karo: pehle har bench ki seat 1 wale, phir seat 2, aise aage.
 
 `m` ko ek bench par sabse zyada naamon ki ginti maano. **`m` lines print karo: line `j` me har us bench ka `j`-va naam jisme wo ho, bench ke kram me, do naamon ke beech ek space.** Jis bench me `j` se kam naam hain, wo line `j` par bas chhoot jaati hai.
 

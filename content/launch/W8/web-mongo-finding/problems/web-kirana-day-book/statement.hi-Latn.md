@@ -1,6 +1,4 @@
-Har shaam Sharma aunty day book kholti hain: aaj kya bika? Har bikri `sales` me ek document hai, jisme `item`, `paise`, `phone` aur ek Date, `at`, hai. Date ek pal hai, poori duniya me wahi ek; par dukaan ka din **India** ka din hai.
-
-**`day-book.js` me `salesOfDay(sales, day)` likho.** `day` ek text hai, jaise `"2026-11-03"`. `server.js` taiyaar hai aur `GET /sales?day=2026-11-03` par ise call karta hai.
+**`day-book.js` me `salesOfDay(sales, day)` likho**, jo batata hai ki dukaan ne ek **Indian** din me kya becha. `sales` ka har document `item`, `paise`, `phone` aur `at` (Date: ek pal, duniya bhar me same) rakhta hai. `day` `"2026-11-03"` jaisa text hai. `server.js` taiyaar hai aur `GET /sales?day=2026-11-03` par ise call karta hai.
 
 - Din India ki aadhi raat se shuru hota hai, `2026-11-03T00:00:00+05:30`. Theek us pal ki bikri isi din ki hai.
 - Din India ki agli aadhi raat tak chalta hai. Theek agli aadhi raat ki bikri agle din ki hai, aur usse aadha second pehle wali abhi isi din ki.

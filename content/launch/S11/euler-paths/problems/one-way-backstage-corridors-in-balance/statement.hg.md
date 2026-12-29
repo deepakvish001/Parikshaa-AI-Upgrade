@@ -1,6 +1,6 @@
-Ek theatre me backstage `n` doors hain, jinhe `m` corridors jodte hain. Har corridor do alag doors ko jodta hai, aur do doors ke beech kai corridors ho sakte hain. Show ke dauraan stage manager chahta hai ki **har corridor one-way ho**, taaki actors kabhi na takraayein.
+`n` doors ko `m` corridors jodte hain. Har corridor do alag doors ko jodta hai, aur do doors ke beech kai corridors ho sakte hain.
 
-Kisi door par bheed na ho, isliye har door par **bahar jaane wale aur andar aane wale corridors ki ginti me zyada se zyada 1 ka farak ho**.
+**Har corridor ko one-way** banao taaki har door par **bahar jaane wale aur andar aane wale corridors ki ginti me zyada se zyada 1 ka farak ho**.
 
 **Har corridor ki direction chuno.** Ye hamesha ho sakta hai.
 

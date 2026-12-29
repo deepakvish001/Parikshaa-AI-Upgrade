@@ -1,14 +1,12 @@
-A note from the desk of Nadipur Today:
+**Find out what happens in Lata's report and mend it.**
 
 > I am signed in on two phones. Last night I pressed **Sign out on all devices** on the new one. This morning I opened the desk on the old one. The browser says that the page redirects too many times. The sign-in page says the same, so I cannot sign in again. After last week's restart of the site every phone did this.
 >
 > Also, when I press only **Sign out** on one phone, the desk on the other still says "Open on 2 devices".
->
-> Lata
 
-**Find out what happens and mend it.** You may change `proxy.ts`, `app/actions.ts`, `app/desk/page.tsx` and `app/sign-in/page.tsx`. These rules hold afterwards:
+You may change `proxy.ts`, `app/actions.ts`, `app/desk/page.tsx` and `app/sign-in/page.tsx`. These rules hold afterwards:
 
-- A person who is not signed in, or whose session has ended, comes from `/desk` to `/sign-in`. There one can sign in again on the same phone.
+- A person not signed in, or whose session has ended, comes from `/desk` to `/sign-in` and can sign in again on the same phone.
 - A person who is signed in and opens `/sign-in` comes to `/desk`.
 - **Sign out** ends the session of this device and no other. **Sign out on all devices** ends all sessions of this person, and nobody else's. Both lead to `/sign-in`.
 - A copy of a cookie whose session has ended opens nothing.

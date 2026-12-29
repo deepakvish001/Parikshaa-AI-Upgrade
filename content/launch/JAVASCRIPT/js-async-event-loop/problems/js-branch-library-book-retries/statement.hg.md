@@ -1,6 +1,4 @@
-Ek library apni main branch se kitaab maangti hai. Branch jawab de sakti hai, "busy" bol sakti hai, "kitaab gayi" bol sakti hai, ya chup reh sakti hai.
-
-**`async function askWithRetry(ask, tries, limit, gap, clock)` likho.** `ask(k)` attempt number `k` (`1` se) karta hai aur `{ promise, cancel }` deta hai.
+**`async function askWithRetry(ask, tries, limit, gap, clock)` likho**, jo library ki main branch se time limit aur retry ke saath kitaab maange. `ask(k)` attempt number `k` (`1` se) karta hai aur `{ promise, cancel }` deta hai.
 
 - Attempt fail hai agar uska `promise` reject ho, ya shuru hone ke `limit` ke andar settle na ho. Theek `limit` par aaya jawab time par hai.
 - Attempt time out ho to uska `cancel()` ek baar call karo. Aur kabhi nahi. Der se aaya jawab ignore hota hai.

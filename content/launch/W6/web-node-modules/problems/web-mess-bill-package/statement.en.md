@@ -1,4 +1,4 @@
-Raju's sum for the mess bill works, and now reception wants it too. So the folder becomes a **package**: code with a card, `package.json`, that says what it is called and what others may use. The code is ready. **Write `package.json`.**
+**Write `package.json`** so that the folder of a mess bill program becomes a **package**: code with a card, `package.json`, that says what it is called and what others may use. The code is ready.
 
 A package can import itself by its own name once the card has `exports`. The read-only `reception.js` does this:
 

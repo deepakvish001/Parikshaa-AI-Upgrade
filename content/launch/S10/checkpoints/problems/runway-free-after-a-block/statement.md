@@ -1,10 +1,9 @@
-`n` flights land on one runway in a fixed order, numbered `1` to `n`. Flight `i` reaches the airport at minute `a_i` and then needs the runway for `p_i` minutes.
+Answer when a block of flights finishes on a runway, with updates.
 
-A flight starts landing as soon as it has arrived **and** the flight before it has finished. Arrival minutes are not sorted: a flight that arrives early still waits for its turn.
+- `n` flights land in fixed order. Flight `i` arrives at minute `a_i` and needs the runway for `p_i` minutes.
+- A flight starts once it has arrived **and** the previous one has finished. Arrivals are not sorted.
+- There are `q` operations:
+  - `1 i a p`: flight `i` now arrives at `a` and needs `p` minutes (stays changed).
+  - `2 l r s`: only flights `l` to `r` land, in order, and the runway is busy until minute `s`. **When does flight `r` finish?** Nothing changes.
 
-You get `q` operations of two types:
-
-- `1 i a p`: flight `i` now arrives at minute `a` and needs `p` minutes. The change stays.
-- `2 l r s`: suppose only flights `l` to `r` land, in order, and the runway is busy with other work until minute `s`. **At what minute does flight `r` finish?** This changes nothing.
-
-Write the function `runwayFree(a, p, ops)` (in Python and C: `runway_free`) that returns the answers of the type 2 operations in order.
+Write the function `runwayFree(a, p, ops)` (in Python and C: `runway_free`) that returns the answers of type 2 operations in order.

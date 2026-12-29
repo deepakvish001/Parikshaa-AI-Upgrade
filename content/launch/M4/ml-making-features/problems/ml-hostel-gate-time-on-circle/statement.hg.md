@@ -1,16 +1,16 @@
-Pune ke ek hostel ka gate likhta hai ki har student kab andar aaya. Seedhe numbers mein 23:50 minute 1430 hai aur 00:10 minute 10. Wo door lagte hain, par unke beech sirf 20 minute hain. Isi tarah 31 December, 1 January ke bagal mein hai. Isliye time ek **circle par point** ban jaata hai, jo din mein ek chakkar lagata hai, aur date us circle par point jo saal mein ek chakkar lagata hai.
+Har entry ke time aur date ko circle ke points mein badlo, taaki paas ke pal paas ke numbers banein. Sade numbers mein 23:50 minute 1430 hai aur 00:10 minute 10, par beech mein sirf 20 minute hain. Waise hi 31 December, 1 January ke bagal mein hai.
 
-Agar chakkar ka $f$ hissa nikal chuka hai ($0 \le f < 1$), to point hai
+Chakkar ka hissa $f$ beet chuka ho ($0 \le f < 1$), to point hai
 
 $$\left( \sin(2 \pi f), \; \cos(2 \pi f) \right)$$
 
-jahan angle radians mein hai.
+angle radians mein.
 
-- **Time** ke liye $f$ din ka wo hissa hai jo nikal chuka. Din mein 1440 minute hain, aur 00:00 par kuch nahi nikla.
-- **Date** ke liye $f$ saal ka wo hissa hai jo nikal chuka: us saal mein is date se **pehle** ke poore din, us saal ke dino ki ginti se divide. 1 January ko kuch nahi nikla. Din ka time yahan nahi gina jaata.
+- **Time** ke liye $f$ din ka beeta hissa hai. Din mein 1440 minute hain, aur 00:00 par kuch nahi beeta.
+- **Date** ke liye $f$ saal ka beeta hissa hai: is date se **pehle** ke poore din (usi saal ke), bhaag us saal ke din. 1 January par kuch nahi beeta. Yahan din ka time nahi gina jaata.
 
-Saal mein 366 din hain, 29 February ke saath, agar wo 4 se divide hota hai par 100 se nahi, ya agar wo 400 se divide hota hai. Baaki har saal mein 365 din hain.
+Saal mein 366 din (29 February ke saath) tab hain jab wo 4 se bhaag ho par 100 se nahi, ya 400 se bhaag ho. Baaki har saal mein 365 din.
 
-**`gate_features(stamps, gate)` likho.** `stamps` whole numbers ka 2-D array hai jisme har entry ki ek row hai aur paanch columns: year, month, day, hour, minute. `gate` din ka ek minute hai, 0 se 1439 tak, jab gate band hota hai.
+**`gate_features(stamps, gate)` likho.** `stamps` poore numbers ka 2-D array hai, har entry ki ek row, columns year, month, day, hour, minute. `gate` din ka minute hai 0 se 1439 tak, jab gate band hota hai.
 
-2-D float array return karo jisme har entry ke paanch columns hon: time ka sine aur cosine, date ka sine aur cosine, aur **gap**: daily circle par entry ke time aur `gate` ke beech kitne minute hain, chhote raaste se. Gap mein date ka koi kaam nahi. Haath se nikaalo ki gap do minute numbers se kaise milta hai. `stamps` ko mat badalna.
+Har entry ke paanch columns wala **2-D float array return karo**: time ka sine aur cosine, date ka sine aur cosine, aur **gap**: daily circle par entry ke time aur `gate` ke beech chhote raaste se kitne minute. Gap mein dates ka koi role nahi. `stamps` mat badalna.

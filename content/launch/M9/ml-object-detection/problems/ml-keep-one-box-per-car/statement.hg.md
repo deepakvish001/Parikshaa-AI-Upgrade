@@ -1,16 +1,16 @@
-Parking lot ke upar laga camera ek hi scooter ke aas paas kai box bana deta hai. Humein har gaadi ka ek mazboot box chahiye, aur jo gaadi sirf paas mein khadi hai uska nuksaan nahi hona chahiye.
+Ek hi gaadi ke aas paas ke duplicate boxes hatao, class by class.
 
-Do boxes ka overlap $\text{IoU} = \frac{\text{common area}}{\text{area}_1 + \text{area}_2 - \text{common area}}$ hai. Is fraction ka neeche wala hissa 0 ho to IoU 0 hai.
+$\text{IoU} = \frac{\text{common area}}{\text{area}_1 + \text{area}_2 - \text{common area}}$, neeche wala 0 ho to 0.
 
-Har class **alag se** chalti hai; alag class ke boxes ek doosre ke score ko nahi chhoote. Ek class ke andar ye tab tak dohrao jab tak koi box intezaar mein hai:
+Har class **alag** chalti hai. Class ke andar, jab tak koi box wait kar raha hai:
 
-1. Intezaar wale boxes mein se **sabse bade current score** wala chuno (tie: sabse chhota index). Wo usi score ke saath tay ho gaya aur ab intezaar mein nahi hai.
-2. Maan lo $o$ chune hue box ka kisi intezaar wale box ke saath IoU hai.
-   - `mode` `"hard"` ho: intezaar wala box **hata do** jab $o$, `iou_line` se **bada** ho.
-   - `mode` `"soft"` ho: uska score $\exp(-o^2 / \text{sigma})$ se multiply hota hai. Yahan koi box nahi hatta.
+1. **Sabse zyada abhi wale score** wala waiting box chuno (tie: sabse chhota index). Wo us score ke saath tay ho jaata hai.
+2. $o$ uska kisi waiting box se IoU hai.
+   - `mode` `"hard"`: $o$, `iou_line` se **zyada** ho to waiting box **drop**.
+   - `mode` `"soft"`: uska score $\exp(-o^2 / \text{sigma})$ se multiply; yahan kuch drop nahi.
 
-Bilkul ant mein jis tay box ka score `cut` se **kam** hai, wo bhi hat jaata hai.
+End mein `cut` se **neeche** score wala tay box bhi drop.
 
-**`thin_boxes(boxes, scores, labels, mode, iou_line, sigma, cut)` likho.** `boxes` ka shape `(n, 4)` hai, rows `x1, y1, x2, y2`; `scores` aur `labels` ka shape `(n,)` hai. `(n,)` shape ka array **input ke kram** mein return karo: jo box bacha uska final score, aur har hate hue box ke liye `0`. Inputs ko mat badalna.
+**`thin_boxes(boxes, scores, labels, mode, iou_line, sigma, cut)` likho.** `boxes` `(n, 4)` rows `x1, y1, x2, y2`; `scores`, `labels` `(n,)`. **Input order** mein `(n,)` return karo: har bache box ka final score, drop hue ka `0`. Inputs ko mat badalna.
 
-Tests mein kareebi tie nahi hai: alag overlap se badle hue do scores, jab unmein se ek chuna jaata hai, kabhi `1e-9` ke andar nahi hote.
+Tests paas wale ties se bachte hain: alag overlaps se badle do scores, jab ek chuna jaata hai, kabhi `1e-9` ke andar nahi hote.

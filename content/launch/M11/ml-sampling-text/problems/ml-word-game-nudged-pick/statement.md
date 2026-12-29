@@ -1,6 +1,4 @@
-In a word game a language model gives every word of its list a score, and the player says the word with the highest score. The words are numbered `0` to `n-1`.
-
-Before the pick, the game master may change things in two ways:
+Pick the word with the highest score after adding bias (**nudges**) to some scores and removing banned words. The words are numbered `0` to `n-1`.
 
 - A **nudge** adds a number to the score of one word. The number may be negative. If the same word is nudged several times, **all** its nudges are added.
 - A **banned** word can never be said, however high its score or its nudges are.

@@ -1,4 +1,4 @@
-A yoga hall has two slots a day, and each has a name such as `Mon morning`. Meera's class is on Thursday morning, yet the page says `Free to book`. The plan was typed by hand, and any text gets in as a name. **Mend `week.ts`.** The other files are fixed.
+**Mend `week.ts`**, the week plan of a yoga hall with two slots a day, each named like `Mon morning`. The plan was typed by hand, any text gets in as a name, and Meera's Thursday morning class shows as `Free to book`. The other files are fixed.
 
 - `SlotKey` is a day, a space and a slot, made from `Day` and `Slot` in `hall.ts`: 14 names.
 - `plan` keeps its ten entries, under right names; a wrong name must be an error. The plan must still know each value: `main.ts` reads `plan["Sat morning"].teacher` with no test before it.

@@ -1,7 +1,5 @@
-Sitapur post office me har ruke hue parcel ko ek positive token number milna chahiye. Clerk ke register me `n` entries hain, bina kisi order ke. Koi entry **negative ya zero** ho sakti hai (cancel parchi), **repeat** ho sakti hai, aur bahut badi bhi ho sakti hai.
+**List me na aane wale sabse chhote `k` positive numbers badhte order me print karo.**
 
-Positive number **khaali** hai agar wo register me kahin nahi hai.
-
-**Sabse chhote `k` khaali numbers badhte order me print karo.**
+List me `n` entries hain, bina kisi order ke. Koi entry **negative ya zero** ho sakti hai, **repeat** ho sakti hai, aur bahut badi bhi ho sakti hai.
 
 Function `firstMissing(entries, k)` likho (Python aur C me: `first_missing`) jo unhe lautaye.

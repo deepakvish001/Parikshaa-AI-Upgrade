@@ -1,8 +1,6 @@
-> **From: Salim, head cook, Annapurna Caterers**
->
-> Sunday 22 November, 7 in the morning. The Verma haldi has 10 plates. They rang for 5 more, so I typed 5 under **More plates** and pressed **Add**. The board says 105! We nearly cut onions for a hundred people. And the board should go from the smallest function to the largest, because that is how we cook. Before I added anything it began with 10, then 100, then 20, then 9, then 250. Imran adds plates from the phone in his van. When he added 5 to the Qureshi walima, it was right: 255. The page and the phones are used in three kitchens and must stay as they are.
+**Fix: 10 plus 5 gives 105; wrong order.**
 
-**Find out why and repair it.**
+> Sunday 22 November, 7 in the morning. The Verma haldi has 10 plates. They rang for 5 more, so I typed 5 under **More plates** and pressed **Add**. The board says 105! We nearly cut onions for a hundred people. And the board should go from the smallest function to the largest, because that is how we cook. Before I added anything it began with 10, then 100, then 20, then 9, then 250. Imran adds plates from the phone in his van. When he added 5 to the Qureshi walima, it was right: 255. The page and the phones are used in three kitchens and must stay as they are.
 
 How it should work:
 

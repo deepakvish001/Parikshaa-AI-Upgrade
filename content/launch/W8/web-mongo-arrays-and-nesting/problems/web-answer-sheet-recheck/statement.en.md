@@ -1,11 +1,9 @@
-After the exam the answer sheets are checked once more, and then the marks are shown to all. One document is one paper of one class, with a **row for each student**:
+**In `papers.js`, finish the three functions** that correct marks after an exam. `papers` is the collection. One document is one paper of one class, with a **row for each student**:
 
 ```json
 {"_id": "7B Maths",
  "rows": [{"roll": 4, "marks": 31}, {"roll": 9, "absent": true}, {"roll": 11, "marks": 15}]}
 ```
-
-**In `papers.js`, finish the three functions.** `papers` is the collection.
 
 | Function | What it does |
 |---|---|

@@ -1,9 +1,7 @@
-Ek coal mine me `n` chambers hain. Chamber `1` sabse upar hai. Baaki har chamber `i` ek chamber `up[i]` ke theek neeche latka hai, exactly ek step neeche. Koi chamber `v` ke **neeche** hai agar `v` se sirf neeche jaate hue us tak pahunch sakte ho.
+**Ek saath blast ho sakne wale chambers ke set ka sabse bada total coal batao.** `n` chambers ek tree hain: chamber `1` upar, aur har doosra `i`, `up[i]` se ek step neeche. Chamber `v` ke **neeche** wo hai jahan `v` se sirf neeche jaakar pahunchein.
 
-Chamber `v` ko blast karne se `coal[v]` tonnes milta hai. Lekin uski dhool neeche girti hai: `v` ke neeche ka har chamber jo `v` se zyada se zyada `dust[v]` steps neeche hai, dhool se bhar jaata hai aur is plan me blast ho hi nahi sakta, kisi bhi order me. Dhool kabhi upar nahi jaati, aur kabhi bagal ki doosri branch me nahi jaati. Agar `dust[v] = 0` hai, to blast kisi chamber ko nuksaan nahi karta.
+`v` blast karne se `coal[v]` tonnes. Uski dhool girti hai: `v` ke neeche zyada se zyada `dust[v]` steps tak ka har chamber is plan me blast nahi ho sakta, kisi bhi kram me. Dhool upar ya doosri branch me nahi jaati. `dust[v] = 0` kuch nuksaan nahi karta.
 
-Har chamber zyada se zyada ek baar blast hota hai. Chuna hua chamber kisi doosre chune hue chamber ki dhool me nahi hona chahiye.
+Har chamber zyada se zyada ek baar, aur koi chuna chamber kisi doosre ki dhool me nahi.
 
-**Aise chambers ke set ka sabse bada total coal batao jo saare blast ho sakein.**
-
-Function `bestBlasts(n, up, coal, dust)` likho (Python aur C me: `best_blasts`) jo ye total lautaye.
+`bestBlasts(n, up, coal, dust)` likho (Python aur C me: `best_blasts`) jo ye total lautaye.

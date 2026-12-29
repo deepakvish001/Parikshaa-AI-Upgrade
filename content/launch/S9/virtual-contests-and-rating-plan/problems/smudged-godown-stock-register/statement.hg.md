@@ -1,7 +1,8 @@
-Ek godown din ki shuruaat me khaali hai. Phir ek-ek karke `n` scan hote hain. Har scan par ya to theek ek parcel andar aata hai ya theek ek parcel bahar jaata hai, aur godown me 0 se kam parcel kabhi nahi ho sakte.
+Stock register ki missing entries aise bharo ki saari entries ka sum sabse bada ho, aur wo sum batao.
 
-Har scan ke baad clerk ne andar ke parcels ki ginti likhi. Baarish se kuch entries dhundhli ho gayi. Dhundhli entry `-1` hai.
+- Godown shuru me khaali hai. Phir `n` scan hote hain. Har scan par theek ek parcel andar aata hai ya theek ek bahar jaata hai. Ginti 0 se neeche kabhi nahi ho sakti.
+- Har scan ke baad clerk ne ginti likhi. Dhundhli (padhi na jaane wali) entry `-1` hai.
 
-**Har dhundhli entry ko aise bharo ki register mumkin rahe aur saari `n` entries ka sum jitna ho sake utna bada ho. Wo sum batao.** Agar kisi bhi tarah bharne se register mumkin nahi banta, to jawab `-1` hai.
+**Har `-1` ko aise bharo ki register mumkin rahe aur saari `n` entries ka sum sabse bada ho. Wo sum batao.** Kisi bhi tarah mumkin na ho to jawab `-1` hai.
 
 Function `totalStock(n, seen)` likho (Python aur C me: `total_stock`).

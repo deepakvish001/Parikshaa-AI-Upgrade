@@ -1,4 +1,4 @@
-Canteen me sab Friday ki dish ke liye vote karte hain. Har dish ek button hai jiske andar picture, naam aur count hai. Aaj picture par click kaam nahi karta. **`votes.ts` me function `listen` poora karo**; baaki files fixed hain.
+**`votes.ts` me function `listen` poora karo**, taaki dish ke liye vote chale. Har dish ek button hai jiske andar picture, naam aur count hai, aur aaj picture par click kaam nahi karta. Baaki files fixed hain.
 
 Har button ki class `dish` hai, aur uski `value` dish ka naam hai. `poll.ts` ka `press` wahi naam leta hai, vote ginta hai aur naya `Poll` deta hai: `mine`, yaani abhi chuni hui dish ya `null`, aur har dish ke `counts`.
 

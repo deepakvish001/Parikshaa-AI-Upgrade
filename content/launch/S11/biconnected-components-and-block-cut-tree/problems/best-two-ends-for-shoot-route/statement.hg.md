@@ -1,7 +1,7 @@
-Ek film unit ek shahar dekh rahi hai jisme `n` locations aur `m` two-way sadkein hain. Shahar connected hai. Location `i` par liye gaye shot ki keemat `value[i]` hai.
+Ek connected shahar me `n` locations aur `m` two-way sadkein hain. Location `i` ki value `value[i]` hai.
 
-Director ek start location `A` aur ek end location `B` chunega (dono same ho sakti hain). Baad me unit `A` se `B` kisi aise route se jayegi jo **koi location do baar nahi dekhta**. Kaunsa route lena hai ye usi din tay hoga. Isliye jodi ke liye koi location **khuli** hai agar `A` se `B` tak aisa kam se kam ek route usse hokar jata hai.
+Ek start location `A` aur ek end location `B` chuno (dono same ho sakti hain). Jodi ke liye koi location **open** hai agar `A` se `B` tak kam se kam ek aisa route usse hokar jaata hai jo **koi location do baar nahi dekhta**.
 
-**`A` aur `B` aise chuno ki khuli locations ki kul keemat sabse badi ho, aur wo total batao.** Har location ek hi baar gini jati hai. `A` aur `B` bhi khuli hain.
+**`A` aur `B` aise chuno ki open locations ki kul value sabse badi ho, aur wo total batao.** Har location ek hi baar gini jaati hai. `A` aur `B` bhi open hain.
 
 Function `bestShoot` likho (Python aur C me: `best_shoot`) jo total lautaye.

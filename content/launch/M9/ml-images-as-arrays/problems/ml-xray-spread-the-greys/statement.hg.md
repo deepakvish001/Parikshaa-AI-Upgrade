@@ -1,19 +1,17 @@
-Ek chhote hospital mein X-ray pictures feeki dikhti hain: unke lagbhag saare greys paas paas hain, isliye patli daraar dikhna mushkil hai. Doctor chahte hain ki greys phail jaayein. Jo grey bahut pixels mein hai use zyada jagah milni chahiye.
+Flat image ke greys ko histogram equalisation se phailao.
 
-X-ray ek grey photo hai, `(H, W)` shape ka array: `H` rows, `W` columns, aur har pixel ka 0 (kaala) se 255 (safed) tak ka ek whole number. $N = H \cdot W$ pixels ki ginti hai.
+`photo` `uint8` array `(H, W)` hai, $N = H \cdot W$.
 
-- **Histogram** `hist` mein 256 entries hain. $\text{hist}_v$ un pixels ki ginti hai jinka grey theek $v$ hai. Jo grey kabhi nahi aata uska 0 hai.
-- $F(v)$ un pixels ki ginti hai jinka grey **zyada se zyada** $v$ hai.
-- $m$ photo ke sabse chhote grey ka $F$ hai: yaani wo sabse chhota grey kitne pixels mein hai.
+- `hist` mein 256 entries hain: $\text{hist}_v$ theek $v$ grey wale pixels ki ginti.
+- $F(v)$ **zyada se zyada** $v$ grey wale pixels ki ginti.
+- $m$ photo ke sabse chhote grey ka $F$.
 
-Grey $v$ wale har pixel ko naya grey milta hai
+Grey $v$ wala har pixel banta hai
 
 $$\text{new}(v) = \text{round}\left(255 \cdot \frac{F(v) - m}{N - m}\right)$$
 
-Yahan `round` sabse paas ke whole number par jaata hai, aur **aadha hamesha upar jaata hai**: 42.5 se 43 aur 76.5 se 77. Isliye sabse chhota grey 0 banta hai aur sabse bada 255.
+`round` sabse paas ke whole number par jaata hai, aur **aadha hamesha upar** (42.5, 43 banta hai; 76.5, 77). To sabse chhota grey 0 aur sabse bada 255 banta hai.
 
-Agar saare pixels ka grey ek hi hai, to $N = m$ hai aur formula nahi chal sakta. Tab photo waisi hi rehti hai.
+Saare pixels ka grey same ho ($N = m$) to photo waisi hi rehti hai.
 
-**`spread_greys(photo)` likho.** `photo` ek `uint8` array hai, shape `(H, W)`. `hist` return karo, yaani **purani** photo ke liye length 256 ka integer array, aur nayi photo, `(H, W)` shape ka integer array. `photo` ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`spread_greys(photo)` likho.** **Purani** photo ka length 256 ka integer array `hist`, aur nayi photo, integer array `(H, W)`, return karo. `photo` ko mat badalna.

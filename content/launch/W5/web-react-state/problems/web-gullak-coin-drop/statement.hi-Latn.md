@@ -1,4 +1,4 @@
-Pinky apne mitti ke gullak me sikke daalti hai. Uski gardan patli hai: sikka wahan atak jaata hai, aur tabhi gina jaata hai jab andar girta hai. Kai sikke atke hon to ginti me kuch kho jaate hain. **`gullak.jsx` me component `Gullak` se har sikka ginwao.** Baaki files fixed hain. `fall.js` ka `fall(landed)` ek sikka gardan me daalta hai aur uske andar girne par `landed` ko call karta hai. Ids aur buttons ke shabd waise hi rakho.
+**`gullak.jsx` me component `Gullak` se har sikka ginwao.** Sikke gullak me der se girte hain, aur kai raaste me hon to ginti me kuch kho jaate hain. Baaki files fixed hain. `fall.js` ka `fall(landed)` ek sikka gardan me daalta hai aur uske andar girne par `landed` ko call karta hai. Ids aur buttons ke shabd waise hi rakho.
 
 - `#saved` andar ke rupaye dikhata hai, jaise `₹8`.
 - `#coins` dikhata hai ki andar kitne sikke hain: `0 coins`, `1 coin`, `3 coins`. Wo rupayon ke saath hi badalta hai.

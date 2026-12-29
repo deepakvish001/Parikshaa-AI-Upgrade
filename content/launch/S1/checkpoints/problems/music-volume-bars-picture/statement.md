@@ -1,5 +1,6 @@
-The school radio has a tiny screen that shows the volume of a song as bars. There are `n` moments, and the volume at each moment is a number `h`.
+Show `n` volume values as text bars. For every value `h`, in order, print **one line**:
 
-For every moment, the screen shows **one line**. If `h` is more than zero, the line has `h` characters `#`. If `h` is zero, the line is a single `-`, to show silence.
+- if `h` is more than zero, `h` characters `#`;
+- if `h` is zero, a single `-`, to show silence.
 
-**Print the lines for all moments, in order.**
+**Print `n` lines, one bar for each value.**

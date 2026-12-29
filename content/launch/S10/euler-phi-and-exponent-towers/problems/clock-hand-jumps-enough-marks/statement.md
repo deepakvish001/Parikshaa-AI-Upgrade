@@ -1,6 +1,7 @@
-A temple clock has `n` marks in a circle, numbered `0` to `n - 1`. Its single hand starts at mark `0`. The clockmaker picks a jump `k` from `1` to `n`. At every tick the hand moves `k` marks forward, going round the circle, and lights the mark where it lands. It runs for ever.
+For each `need_i`, count the jump sizes that light at least that many marks.
 
-Festival day `i` needs at least `need_i` different marks to be lit.
+- A clock has `n` marks in a circle, `0` to `n - 1`. The hand starts at mark `0`.
+- A jump `k` from `1` to `n` is picked. At every tick the hand moves `k` marks forward, round the circle, and lights the mark it lands on. It runs for ever.
 
 **For every `need_i`, count the jumps `k` that light at least `need_i` different marks.**
 

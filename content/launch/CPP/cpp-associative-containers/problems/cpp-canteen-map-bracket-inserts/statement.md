@@ -1,4 +1,4 @@
-A college canteen keeps a coupon book. A name gets an account **only when coupons are bought** in that name. Asking about a name, or trying to use a coupon, must never open an account. An account stays in the book even when its coupons drop to zero.
+A name gets an account **only when coupons are bought** in that name; asking about a name or trying to use a coupon must never open one. An account stays even when its coupons drop to zero.
 
 **Write the class `CouponBook`** with these functions.
 - `void buy(const string& name, int k)` adds `k` coupons to `name`, opening the account if there is none.

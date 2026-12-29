@@ -1,6 +1,4 @@
-Every hosteller has a mess card code. The notice board may show only its **last `k` characters**. Students type the code with spaces and `-` marks wherever they like.
-
-**Write the function `maskCard(typed, k)`.** Do these steps:
+**Write the function `maskCard(typed, k)`**, which shows only the **last `k` characters** of a mess card code. Do these steps:
 
 1. Remove every space and every `-` from `typed`.
 2. Keep the last `k` characters as they are and write `*` for each character before them.

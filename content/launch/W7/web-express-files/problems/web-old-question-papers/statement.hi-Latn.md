@@ -1,6 +1,6 @@
-Book market ka ek stall ab purane question papers net par deta hai. Wo `papers/` me hain, har saal ka ek folder. Uske bagal me `papers-locked/` hai, agle mahine ke mock tests, jo kisi ko nahi dikhne chahiye. `server.js` ka route jo maango wahi padh deta hai. **Use safe banao, aur uske jawab theek karo.**
+**`server.js` ka route safe banao, aur jawab sahi do.** Wo `papers/` se purane question papers deta hai (har saal ka ek folder), par jo maango wahi padh leta hai. Uske bagal me `papers-locked/` hai, jo kisi ko nahi dikhna chahiye.
 
-`shelf.js` diya hua aur read-only hai: wo papers ko disk par rakhta hai aur aapko `root` deta hai, yaani `papers/` ka poora path.
+`shelf.js` diya hua aur read-only hai: wo papers ko disk par rakhta hai aur tumhe `root` deta hai, yaani `papers/` ka poora path.
 
 | `GET /papers/<name>` | Jawab |
 |---|---|
@@ -18,4 +18,4 @@ Seedhe caller ko paper milta rehna chahiye: naam me space, Hindi, `%`, ya beech 
 
 Express naam ko ek baar decode kar chuka hai, aur wahi naam hai. Isliye `..%252fshelf.json` bas ek ajeeb file name hai jahan kuch nahi hai: `404`.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur Node ki apni cheezein import kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` aur Node ki apni cheezein import kar sakte ho.

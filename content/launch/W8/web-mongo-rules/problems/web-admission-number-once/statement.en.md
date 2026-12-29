@@ -1,4 +1,4 @@
-In June the office admits new students, and two clerks type at two computers. Last year three students got the same admission number. The register takes whatever it is sent.
+**Finish the two functions in `register.js`** so that two school students never get the same admission number or phone. Two clerks type at two computers, and the register takes whatever it is sent.
 
 One document of the collection `students`:
 
@@ -6,7 +6,7 @@ One document of the collection `students`:
 {"admissionNo": "2026/118", "name": "Nandini Hegde", "phone": "98450 00118"}
 ```
 
-An `admissionNo` belongs to one student only, and so does a `phone`. **Finish the two functions in `register.js`:**
+An `admissionNo` belongs to one student only, and so does a `phone`.
 
 - `makeRules(students)` runs at every start, before the first request. The register may be full already, but nothing in it is there twice.
 - `admit(students, student)` saves the student and resolves to `null`. If another student has the number or the phone, nothing is saved, and it resolves to the name of that field: `"admissionNo"` or `"phone"`. If both are taken, either name is right.

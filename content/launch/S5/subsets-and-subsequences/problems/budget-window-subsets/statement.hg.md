@@ -1,9 +1,7 @@
-Har Diwali par Chandni Chowk ki Kapoor Sweets badi companies ke liye gift orders pack karti hai. Har order ke liye dukaan ke paas `n` gift lots hain, number `0` se `n − 1` tak, aur lot `i` ka ek daam hai. Company ka budget ek **khidki** hai: kul daam kam se kam `L` rupaye aur zyada se zyada `R` rupaye hona chahiye.
+`n` gift lots `0` se `n − 1` numbered hain, har ek ki keemat hai. **Pick** lots ka koi bhi set hai jisme **kam se kam ek lot** ho; same keemat wale do lots bhi alag hain.
 
-Ek **pick** lots ka koi bhi set hai: har lot usme hai ya nahi. Order me **kam se kam ek lot** hona chahiye, to bina lot wala pick nahi gina jaata, tab bhi jab `L = 0` ho. Same daam wale do lots phir bhi do alag lots hain.
+**`t` orders me se har ek ke liye print karo kitne non-empty picks ka total `s` aisa hai ki `L ≤ s ≤ R`** (koi na ho to `0`). Khaali pick nahi ginta, chahe `L = 0` ho.
 
-Tumhe `t` orders milte hain. **Har order ke liye print karo ki kitne non-empty picks ka kul daam `s` aisa hai ki `L ≤ s ≤ R`.** Khidki ke dono sire gine jaate hain. Agar koi pick fit nahi hota, to `0` print karo.
+Recursive function `countWindow(prices, i, total, low, high)` likho (Python aur C me: `count_window`). Lots `0` se `i − 1` tay ho chuke hain aur `total` liye hue ka daam hai. Ye lautaata hai ki lots `i` se `n − 1` tay karne ke kitne tareeke window me khatam hote hain: skip ya take, do calls. Is ginti me kuch na lene wala pick bhi hai; uske total ke baare me socho.
 
-Ise ek recursive function `countWindow(prices, i, total, low, high)` se likho (Python aur C me: `count_window`). Lots `0` se `i − 1` tak ka faisla ho chuka hai aur `total` li gayi lots ka daam hai. Function lautata hai ki lots `i` se `n − 1` tak ka faisla kitne tareekon se aisa total deta hai jo khidki ke andar ho. Har lot ke liye uske paas do choices hain, skip ya take, to wo khud ko do baar call karta hai. Is ginti me wo pick bhi hai jo kuch nahi leta; socho us pick ka total kya hai.
-
-Daam `10^9` tak jaate hain, to ek total `2^31` paar kar sakta hai. Total ke liye 64-bit number lo (C++ aur C me `long long`, Java me `long`).
+Prices `10^9` tak hain, isliye total `2^31` paar kar sakta hai: 64-bit number use karo (C++ aur C me `long long`, Java me `long`).

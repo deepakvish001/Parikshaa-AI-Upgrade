@@ -1,4 +1,4 @@
-Joshi Sir takes the roll call of 24 students. Every tap and every letter draws all 24 rows again. The strip on top counts them in `Rows drawn`. **Change `roll-call.tsx` so that only the rows that change are drawn.** The other files are fixed.
+**Change `roll-call.tsx` so that only the rows that change are drawn.** In a roll call of 24 students, every tap and every letter now draws all 24 rows again; the strip on top counts them in `Rows drawn`. The other files are fixed.
 
 - **A tap** on Present, Late or Absent draws one row: that student's.
 - **The remark** draws no row while you write it.

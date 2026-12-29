@@ -1,7 +1,9 @@
-Mandir me `n` ghantiyan ek qatar me hain. Pujarin Meera ko ghanti `i` ko do me se ek setting par rakhna hai: setting `A` use `a[i]` baaki chot (strikes) deti hai, setting `B` use `b[i]` deti hai.
+`n` ghantiyon ko set karne ke wo tareeke gino jinse doosre number par chalne wala jeete.
 
-Uske baad Kabir aur Meera baari baari khelte hain, **pehle Kabir**. Ek turn me ek ghanti chun kar uski **ek ya zyada** baaki strikes hataate hain. Sab me se aakhri strike hataane wala **jeetta hai**. Dono sabse achha khelte hain.
+- Meera ghanti `i` ko setting `A` (`a[i]` strikes baaki) ya `B` (`b[i]`) par rakhti hai.
+- Phir Kabir aur Meera baari baari chalte hain, **Kabir pehle**. Ek turn me ek ghanti ke **ek ya zyada** strikes hataate hain.
+- Jo sabse aakhri strike hataata hai wo **jeetta** hai. Dono sabse achha khelte hain.
 
-**Wo saari settings gino jinme Meera jeetti hai**, modulo `1000000007`, aur **sabse chhoti aisi setting batao**: `n` letters ki string, ghanti 1 se compare hoti hai, `A` pehle aur `B` baad me. Do settings alag hain agar kisi ghanti ka letter alag ho, chahe `a[i] = b[i]` ho.
+**Meera ke jeetne wali settings gino**, modulo `1000000007`, aur **sabse chhoti aisi setting batao**: `n` letters ki string, ghanti 1 se compare, `A`, `B` se pehle. Kisi ghanti ka letter alag ho to setting alag, chahe `a[i] = b[i]` ho.
 
 Function `setBells(n, a, b)` likho (Python aur C me: `set_bells`).

@@ -1,4 +1,6 @@
-Fasal mele mein `n` stalls hain, number `0` se `n-1`. Kisi stall ko pehle ek doosre stall, uske **parent**, ke lagne ki zarurat ho sakti hai; tab uski value parent ki value par tiki hai. Parent `-1` wale stall ko kuch nahi chahiye. Kaam `p` workers ki chhoti team karti hai: ek fixed thread pool.
+`n` stalls (number `0` se `n-1`) ko `p` threads ke fixed pool par lagao, har stall apne parent ke baad hi.
+
+Kisi stall ko pehle ek doosre stall, uske **parent**, ke lagne ki zarurat ho sakti hai; tab uski value parent ki value par tiki hai. Parent `-1` wale stall ko kuch nahi chahiye.
 
 **Class `Fair` mein method `static long[] setUp(ExecutorService pool, int[] parent, Stall stall) throws Exception` likho.** `stall.set(i, before)` stall `i` lagata hai aur uski value return karta hai; `before` uske parent ki value hai, ya parent na ho to `0`.
 

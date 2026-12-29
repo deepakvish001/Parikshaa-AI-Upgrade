@@ -1,9 +1,5 @@
-Bhopal ke ek sarkari school me photo ka din hai. Class teacher Meena ma'am `n` students ko ek tay kram me line me khada karti hain. Phir wo **`k` students ki rows** banati hain: line ke pehle `k` students row 1 banate hain, agle `k` row 2, aur aise hi aage. Agar `n`, `k` ka multiple nahi hai, to **aakhri row chhoti** hoti hai, jisme bache hue students hote hain.
+**Har row ke sabse lambe student ki height print karo, row 1 se aakhri tak.**
 
-Photographer har row ka stool uske sabse lambe student ke hisaab se rakhna chahta hai.
+`n` students ek fixed line me hain, heights centimetre me. Pehle `k` row 1, agle `k` row 2, aur aise hi. `n`, `k` ka multiple na ho to **aakhri row chhoti** hoti hai. Order kabhi nahi badalta, aur 2 students ki height same ho sakti hai.
 
-**Har row ke sabse lambe student ki height print karo, row 1 se aakhri row tak.**
-
-Students ka kram kabhi nahi badalta. Heights centimetre me hain, aur do students ki height barabar ho sakti hai.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

@@ -1,16 +1,14 @@
-Ek clinic numbers ki diary rakhta hai. Har tarah ke number ke liye usne ek model chuna hai, yaani ek formula jo batata hai ki value $x$ kitni likely hai. Har model ki ek **setting** hai jo clinic ko pata nahi:
+Model ke kind aur data ke liye wo parameter lautao jo log likelihood sabse badi kare, aur wo maximum.
 
-- `coin`: $x$ 1 hai (patient wapas aaya) ya 0 (nahi aaya). 1 ka chance $p$ hai, 0 ka chance $1 - p$.
-- `count`: $x$ ek ghante ke patients ka whole number hai. Iska chance $\lambda^x e^{-\lambda} / x!$ hai, $\lambda \ge 0$. (Yahan $0^0 = 1$ aur $0! = 1$.)
-- `wait`: $x$ intezaar ka time hai. Iski density $r e^{-r x}$ hai, $r > 0$.
-- `bell`: $x$ temperature hai. Iski density $\frac{1}{\sqrt{2 \pi v}} e^{-(x - m)^2 / (2v)}$ hai, jahan $m$ centre aur $v > 0$ variance hai.
+- `coin`: $x$ 1 ya 0, 1 ka chance $p$, 0 ka $1 - p$.
+- `count`: $x$ poora number, chance $\lambda^x e^{-\lambda} / x!$, $\lambda \ge 0$ ($0^0 = 1$, $0! = 1$).
+- `wait`: density $r e^{-r x}$, $r > 0$.
+- `bell`: density $\frac{1}{\sqrt{2 \pi v}} e^{-(x - m)^2 / (2v)}$, centre $m$, variance $v > 0$.
 
-Diary ki values ek doosre par depend nahi karti. Isliye ek setting ke liye saari values ke chance (ya density) multiply karo: bada product matlab ye setting diary ko behtar samjhati hai. Product bahut chhota number hota hai, isliye hum uska natural log $L$ likhte hain:
+Values independent hain, to
 
 $$L = \sum_{i=1}^{n} \log f(x_i)$$
 
-jahan $f$ model ka chance ya density hai aur $x_1, \ldots, x_n$ values hain.
+**`best_setting(kind, x)` likho.** `kind` chaar words me se ek, `x` 1-D float array.
 
-**`best_setting(kind, x)` likho.** `kind` in chaar words mein se ek hai aur `x` 1-D float array hai. Ek list return karo: wo setting jo $L$ ko sabse bada banati hai, phir wo sabse bada $L$. Setting $p$, $\lambda$ ya $r$ hai, ek number; `bell` ke liye do numbers hain, $m$ aur phir $v$. Best setting `coin` ke liye 0 ya 1 aur `count` ke liye 0 ho sakti hai; jis value ka chance 1 hai wo $L$ mein 0 jodti hai.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Ek list return karo: $L$ sabse bada karne wali setting, phir wo $L$.** Setting ek number $p$, $\lambda$ ya $r$ hai; `bell` ke liye do numbers, pehle $m$ phir $v$. Best setting `coin` ke liye 0 ya 1 aur `count` ke liye 0 ho sakti hai; chance 1 wali value $L$ me 0 jodti hai. Aas paas ka program cases padhta hai aur results print karta hai.

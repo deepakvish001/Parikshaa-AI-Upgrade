@@ -1,12 +1,12 @@
-A substation has `n` transformers in a row. Transformer `i` starts at temperature `temp[i]`, and its cooling fan is at setting `fan[i]`, which is `0`, `1` or `2`.
+Under heating and fan changes, report the highest temperature in a range.
 
-While a transformer carries load, its temperature changes every hour by `rate[s]`, where `s` is its fan setting at that time. A rate can be positive (it heats), zero, or negative (it cools).
+`n` transformers stand in a row. Transformer `i` starts at temperature `temp[i]`, with its fan at setting `fan[i]`, which is `0`, `1` or `2`. While carrying load, its temperature changes every hour by `rate[s]`, where `s` is its current setting. A rate can be positive, zero or negative.
 
-Then `q` operations happen, in order:
+There are `q` operations, in order:
 
-- `1 l r h`: every transformer from `l` to `r` carries load for `h` hours. Each one changes by `h` times the rate of its own setting.
-- `2 l r s`: set the fan of every transformer from `l` to `r` to setting `s`. Temperatures do not change.
-- `3 l r`: report the highest temperature among the transformers from `l` to `r`.
+- `1 l r h`: every transformer from `l` to `r` carries load for `h` hours, each changing by `h` times the rate of its own setting.
+- `2 l r s`: set every fan from `l` to `r` to `s`. Temperatures do not change.
+- `3 l r`: report the highest temperature from `l` to `r`.
 
 **Answer every operation of type 3.** Temperatures have no lower or upper limit.
 

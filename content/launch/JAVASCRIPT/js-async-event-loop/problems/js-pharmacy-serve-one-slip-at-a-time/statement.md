@@ -1,6 +1,4 @@
-A hospital pharmacy keeps its stock in a slow register. `n` slips wait in a queue, and each asks for `qty` strips of one medicine.
-
-**Write `async function serveQueue(slips, store)`.** `slips` is an array of `{ med, qty }`. The register has two async calls:
+**Write `async function serveQueue(slips, store)`**, which serves medicine slips against a slow stock register. `slips` is an array of `{ med, qty }`. The register has two async calls:
 
 - `store.read(med)` resolves to the strips left.
 - `store.write(med, left)` saves a new count.

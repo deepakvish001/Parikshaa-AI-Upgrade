@@ -1,10 +1,12 @@
-Ek helpline din raat khuli rehti hai. Uski ghadi mein `day` minute hain, `0` se `day - 1` tak, aur aakhri minute ke baad phir 0 se shuru hoti hai. Log tay time par duty shuru karte hain. Purane plan mein minute `times[i]` par `old[i]` log shuru karte hain, naye plan mein wahan `new[i]` log chahiye. Dono plans mein kul log barabar hain, aur kaun kahan shuru kare isse farq nahi padta.
+Circular clock par logon ke duty start times ko purane plan se naye mein sabse kam kharch par badlo.
 
-Jiska shuru hone ka time badle, use uske paise milte hain. **Der se** shuru karne ke `later` rupaye prati minute, **jaldi** shuru karne ke `earlier` rupaye prati minute. Ghadi gol hai: minute `day - 10` se minute 5 tak 15 minute der hai. Har insaan ko sasti disha mein khiskaya ja sakta hai.
+**`least_shift_cost(times, old, new, day, later, earlier)` likho.** Clock `0` se `day - 1` tak, phir 0. `times`, `old`, `new` length `n` ke 1-D integer arrays; times saare alag, **kisi bhi order** mein: abhi `old[i]` log `times[i]` par shuru karte hain, `new[i]` karne chahiye. Kul log barabar, aur kaun kahan shuru kare isse farak nahi.
 
-**`least_shift_cost(times, old, new, day, later, earlier)` likho.** `times`, `old` aur `new` barabar length `n` ke 1-D integer arrays hain; saare times alag hain aur **kisi bhi kram** mein aate hain. Do poore numbers return karo:
+**Baad** mein shuru karne ka `later` rupees per minute, **pehle** ka `earlier` per minute. Clock ring hai: minute `day - 10` se minute 5 tak 15 minute baad hai. Har aadmi ko sasti disha mein hilaya ja sakta hai.
 
-1. sabse kam kul payment jo purane plan ko naya bana de;
-2. sabse kam kul payment agar kisi ko midnight ke paar na le jaaya ja sake, yaani minute `day - 1` aur minute `0` ke beech ke kadam par, kisi bhi disha mein.
+**Do whole numbers return karo:**
 
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+1. purane plan ko naye mein badalne ka sabse kam total payment;
+2. sabse kam total agar kisi ko midnight paar na karwaya jaaye (`day - 1` aur `0` ke beech ka step, kisi bhi taraf).
+
+Inputs ko mat badalna.

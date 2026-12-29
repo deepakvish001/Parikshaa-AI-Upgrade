@@ -1,4 +1,4 @@
-A district sports meet takes its entries through a small API. Good entries are fine. A bad one gets Express's own error page with status `500`, and some bad ones are even saved. **Finish `server.js`**: check each entry before it is saved.
+**Finish `server.js`** of a sports meet's entry API: check each entry before it is saved. Today a bad entry gets Express's error page with status `500`, and some bad ones are even saved.
 
 **`POST /athletes`** takes three fields, all needed:
 

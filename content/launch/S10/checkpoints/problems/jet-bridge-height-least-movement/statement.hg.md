@@ -1,7 +1,9 @@
-Gate 7 par ek jet bridge hai. Aaj `n` aircraft use use karenge, ek ke baad ek, diye hue kram me. Aircraft `i` ke door tak tabhi pahunch sakte hain jab bridge ke end ki height `l_i` se `r_i` centimetre ke beech ho, dono shaamil.
+Saare aircraft ko kram se serve karne ki sabse kam total movement batao.
 
-Bridge ke end ko `1` centimetre upar ya neeche karne me `1` unit power lagti hai. Pehle aircraft ke aane se pehle night crew bridge ko **kisi bhi** height par set kar sakta hai, jo tum chaho, aur uski power aaj ki ginti me nahi aati. Aircraft ke jaane ke baad bridge wahin rehta hai.
+- `n` aircraft ek jet bridge ko ek ke baad ek use karte hain. Aircraft `i` ko bridge ka end `l_i` se `r_i` cm ke beech chahiye, dono shamil.
+- `1` cm upar ya neeche = `1` unit power.
+- Pehle aircraft se pehle bridge **kisi bhi** height par muft set ho sakta hai. Aircraft jaane ke baad wahin rehta hai.
 
-**Saare `n` aircraft ko kram se serve karne ke liye kam se kam kitni power chahiye, batao.**
+**Saare `n` aircraft kram se serve karne ki kam se kam power batao.**
 
 Function `leastMovement(low, high)` likho (Python aur C me: `least_movement`).

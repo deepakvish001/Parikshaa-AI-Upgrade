@@ -1,7 +1,8 @@
-Mithai ke counter par `n` trays hain. Tray `i` me ek mithai ke `count[i]` pieces hain, aur uska har piece `price[i]` rupaye ka hai.
+`n` trays hain; tray `i` me `count[i]` pieces hain, har ek `price[i]` rupaye ka. **Nikaale jaane wale pieces ki sabse kam total keemat batao**, taaki **jin trays me pieces bache hain unme se kisi do me ginti barabar na ho**.
 
-Maalkin chahti hai ki counter khaas dikhe: **jin trays me abhi pieces hain unme se kisi do me pieces ki ginti barabar na ho.** Wo kisi bhi tray se jitne chaho pieces nikaal sakti hai, saare bhi. Wo pieces jod nahi sakti, aur ek tray se doosri me le nahi ja sakti. Khaali trays kitni bhi ho sakti hain. Nikala hua piece nuksaan hai.
-
-**Nikaale jaane wale pieces ki sabse kam total keemat batao.**
+- Kisi bhi tray se jitne chaho pieces nikaal sakte ho, saare bhi.
+- Pieces jod nahi sakte, aur ek tray se doosri me le nahi ja sakte.
+- Khaali trays kitni bhi ho sakti hain.
+- Nikala hua piece nuksaan hai.
 
 Function `leastLoss(count, price)` likho (Python aur C me: `least_loss`).

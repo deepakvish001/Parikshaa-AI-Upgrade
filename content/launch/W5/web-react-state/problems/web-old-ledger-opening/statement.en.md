@@ -1,4 +1,4 @@
-Munshi ji keeps last year's accounts in big red books in a cupboard. The new desk works, but it walks to the cupboard at every key you type. **Repair the component `LedgerDesk` in `ledger-desk.jsx`.** The other files are fixed. Keep the label, the buttons and the id `balance`.
+**Repair the component `LedgerDesk` in `ledger-desk.jsx`.** It reads last year's balance of a ledger again at every key you type. The other files are fixed. Keep the label, the buttons and the id `balance`.
 
 `readLedger(book)` from `ledger.js` gives the old balance of a book as a number. Each call is one trip, and the page counts the trips.
 

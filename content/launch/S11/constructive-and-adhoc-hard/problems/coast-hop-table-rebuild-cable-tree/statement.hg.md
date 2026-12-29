@@ -1,10 +1,9 @@
-Kuch islands par ek telegraph network tha. Usme `k` **coast lighthouses** the, numbers `1..k`, aur kuch **inner towers**. Cables ek tree banate the: kisi bhi do towers ke beech theek ek raasta.
+Coast lighthouses ke beech ki distance table se mel khaane wala tree network dobara banao, ya bolo ki table galat hai.
 
-- har coast lighthouse par **theek ek** cable tha;
-- har inner tower par **kam se kam do** cables the.
+- Network me `k` **coast lighthouses**, numbers `1..k`, aur kuch **inner towers** the, cables se tree me jude: kisi bhi do towers ke beech theek ek raasta.
+- Har coast lighthouse par **theek ek** cable; har inner tower par **kam se kam do**.
+- `d[i][j]` coast lighthouses `i` aur `j` ke raaste par cables ki ginti hai. Inner towers kitne the, pata nahi.
 
-Toofan me naksha kho gaya. Keepers ke paas bas ek table bachi: `d[i][j]` coast lighthouse `i` aur `j` ke beech ke raaste par cables ki ginti hai. Unhe ye bhi yaad nahi ki inner towers kitne the.
+Inner towers ko `k+1, k+2, ..., N` number kisi bhi tarah do. Koi bhi sahi network chalega.
 
-**Aisa network dobara banao jo poori table se mile, ya bolo ki table galat hai.** Inner towers ko `k+1, k+2, ..., N` number kisi bhi tarah do. Koi bhi sahi network chalega.
-
-Function `coastNetwork(k, d)` likho (Python aur C me: `coast_network`) jo cables ko towers ke pairs ki tarah lautaye, ya aisa network na ho to empty list. C me ye ends `eu` aur `ev` me likhta hai aur cables ki ginti lautata hai (na ho to 0).
+Function `coastNetwork(k, d)` likho (Python aur C me: `coast_network`). **Cables towers ke pairs ki tarah return karo, ya aisa network na ho to empty list.** C me ye ends `eu` aur `ev` me likhta hai aur cables ki ginti lautata hai (na ho to 0).

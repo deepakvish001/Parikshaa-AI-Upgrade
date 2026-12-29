@@ -1,6 +1,8 @@
-A storm hits the board's network of `n` transformers. Transformer `i` sends everything it holds to transformer `to[i]` (it may be `i` itself).
+Count how many transformers hold a surge at a given minute.
 
-At minute `0` **every** transformer holds a surge. In each minute, all surges move at the same time, each from its transformer `i` to `to[i]`. Surges that arrive at the same transformer join into one.
+- `n` transformers; transformer `i` sends everything it holds to `to[i]` (maybe itself).
+- At minute `0` **every** transformer holds a surge.
+- Each minute all surges move at once, from `i` to `to[i]`. Surges arriving at the same transformer join into one.
 
 You get `q` questions. **For each number `k`, tell how many transformers hold a surge at minute `k`.**
 

@@ -1,15 +1,15 @@
-Ek college library ka apna question helper hai. Jawab dene se pehle wo sirf `k` notes padh sakta hai. Students ek hi handout ki copies upload karte rehte hain, isliye helper aksar ek hi baat `k` baar padhta hai aur baaki chhoot jaata hai.
+`k` notes chuno jo sawaal se match karein par ek doosre ko repeat na karein (maximal marginal relevance).
 
-Do vectors ki **likeness** unke beech ke angle ka cosine hai. Agar unmein se ek poora zero ho, to likeness 0 hai.
+**`pick_notes(query, notes, k, lam)` likho.** `query` ka shape `(d,)` aur `notes` ka `(n, d)` hai. Ids row numbers hain, 0 se.
 
-Helper ek baar mein ek note leta hai. Har baar wo har bache hue note ko ek value deta hai:
+Do vectors ki **likeness** unke beech ke angle ka cosine hai. Koi ek poora zeros ho to 0.
+
+Notes ek-ek karke lo. Har baar, jo note abhi nahi liya uski value nikaalo:
 
 $$\text{value}(i) = \text{lam} \cdot \text{like}(q, i) - (1 - \text{lam}) \cdot \text{echo}(i)$$
 
-Yahan $q$ question hai. $\text{echo}(i)$ note $i$ aur ab tak liye gaye kisi bhi note ke beech ki sabse badi likeness hai. Ye kabhi 0 se neeche nahi jaata: ulti disha wale note ko koi bonus nahi milta. Pehla note lene se pehle har echo 0 hai.
+Yahan $q$ sawaal hai. $\text{echo}(i)$ note $i$ aur pehle se liye kisi note ke beech ki sabse badi likeness hai. Ye 0 se neeche kabhi nahi jaata: ulti disha wale note ko bonus nahi milta. Pehla note lene se pehle har echo 0 hai.
 
-Sabse badi value wala note liya jaata hai. Sabse badi value se `1e-9` ke andar wali values uske barabar maani jaati hain, aur unmein se **sabse chhoti id** li jaati hai.
+Sabse badi value wala note lo. Jo values sabse badi se `1e-9` ke andar hain wo barabar mani jaati hain; unme **sabse chhota id** lo.
 
-**`pick_notes(query, notes, k, lam)` likho.** `query` ka shape `(d,)` hai aur `notes` ka shape `(n, d)`; ids 0 se shuru hone wale row numbers hain. `k` lambai ki do lists return karo: ids jis kram mein li gayi, aur har ek ki value jo lete waqt thi. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**Length `k` ki do lists return karo**: ids lene ke order mein, aur lete waqt har ek ki value. Inputs ko mat badalna.

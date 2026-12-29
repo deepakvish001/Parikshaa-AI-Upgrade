@@ -1,6 +1,4 @@
-The pharmacy prints the slips that doctors type. They are messy, so they are cleaned before printing.
-
-**Write the function `tidy_slip`.** It reads a slip from standard input and prints it after these rules:
+**Write the function `tidy_slip`.** It reads a pharmacy slip from standard input and prints it after these rules:
 
 1. A line whose first character other than a space is `#` is a private comment. Drop it.
 2. Remove the spaces at both ends of a line, and turn every run of spaces inside it into one space.

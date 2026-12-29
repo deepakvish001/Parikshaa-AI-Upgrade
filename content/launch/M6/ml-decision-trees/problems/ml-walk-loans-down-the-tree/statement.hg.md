@@ -1,12 +1,10 @@
-Ek loan desk logon ko haan/na sawaalon ke chart se chhaantta hai. Insaan sabse upar se shuru karta hai, har step par ek sawaal ka jawab deta hai, aur ek aakhri risk number wale box par ruk jaata hai. Hazaaron log intezaar mein hain, aur desk ko saare jawab ek saath chahiye.
+Har insaan ko decision tree mein neeche bhejo aur har ka jawab aur poochhe gaye sawaalon ki ginti return karo.
 
-Chart ek tree hai jo paanch arrays mein rakha hai. Node 0 sabse upar hai. Jo node `i` sawaal poochta hai:
+Tree paanch arrays mein hai; node 0 upar hai. Sawaal wale node `i` ke liye:
 
-- `feature[i]` wo column hai jise dekhna hai aur `threshold[i]` limit hai;
-- row `left[i]` par jaati hai jab `x[feature[i]] <= threshold[i]`, aur `right[i]` par jab wo bada ho.
+- `feature[i]` column hai aur `threshold[i]` limit;
+- row `left[i]` jaati hai jab `x[feature[i]] <= threshold[i]`, aur badi ho to `right[i]`.
 
-Jo node kuch nahi poochta wo leaf hai: `left[i]` aur `right[i]` dono `-1` hain (uska `feature` `-1` aur `threshold` 0 hai) aur uska jawab `value[i]` hai. Sawaal poochne wale node ka `value` 0 hai aur wo kabhi jawab nahi hota. Nodes kisi bhi kram mein ho sakte hain: child ka number parent se chhota ho sakta hai.
+Leaf mein `left[i]` aur `right[i]` dono `-1` (`feature` `-1`, `threshold` 0) aur jawab `value[i]`. Sawaal wale node ki `value` 0 hai aur kabhi jawab nahi. Nodes kisi bhi kram mein ho sakte hain: child ka number parent se chhota ho sakta hai.
 
-**`walk_down(X, feature, threshold, left, right, value)` likho.** `X` ka shape `(n, d)` hai, har insaan ki ek row. Length `n` ke do arrays return karo: har row jis jawab tak pahunchti hai, aur usse kitne sawaal pooche gaye. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`walk_down(X, feature, threshold, left, right, value)` likho.** `X` ka shape `(n, d)`, har insaan ki ek row. `n` lambai ke **do arrays return karo**: har row ka jawab aur usse poochhe sawaalon ki ginti. Inputs mat badalna.

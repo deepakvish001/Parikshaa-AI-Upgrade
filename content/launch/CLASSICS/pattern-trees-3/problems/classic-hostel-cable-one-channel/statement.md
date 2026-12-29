@@ -1,6 +1,6 @@
-A hostel has `n` rooms. They are joined by `n - 1` network cables, so there is exactly one way along the cables between any two rooms. Every cable is set to a **channel**, a number from `1` to `40`.
+For each pair of rooms, find how few cables on the way between them must change so that all have the same channel. `n` rooms are joined by `n - 1` cables, so there is exactly one way between any two rooms. Every cable is set to a **channel** from `1` to `40`.
 
-For a video call between rooms `u` and `v`, all cables on the way from `u` to `v` must be on **the same channel**. The warden may reset any of those cables to any channel.
+For a call between `u` and `v`, all cables on the way from `u` to `v` must be on **the same channel**. Any of those cables may be reset to any channel.
 
 **For every pair `u v`, find the fewest cables that must be reset.** The pairs are only questions: no cable really changes, so each pair starts from the channels given.
 

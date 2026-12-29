@@ -1,4 +1,4 @@
-The hostel moved to River Road last year. Warden Meera Nair's letters still go out with the old address. **Finish `office/letter.js`.**
+**Finish `office/letter.js`**: it prints a hostel letter with the right address on top, from whichever folder it is started.
 
 ```
 node office/letter.js bhola "Please bring 6 cans on Monday."

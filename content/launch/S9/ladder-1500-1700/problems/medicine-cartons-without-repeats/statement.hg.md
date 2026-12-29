@@ -1,4 +1,4 @@
-Ek pharmacy `n` strips ko cartons me pack karti hai. Strips belt par aati hain, aur strip `i` me medicine number `c` hai. Har carton **lagataar** strips ka ek block leta hai, aur har strip theek ek carton me jaati hai.
+`n` strips belt par aati hain, aur strip `i` me medicine number `c` hai. Har carton **lagataar** strips ka ek block leta hai, aur har strip theek ek carton me jaati hai.
 
 Carton tabhi allowed hai jab:
 - usme **kam se kam** `L` strips hon, aur

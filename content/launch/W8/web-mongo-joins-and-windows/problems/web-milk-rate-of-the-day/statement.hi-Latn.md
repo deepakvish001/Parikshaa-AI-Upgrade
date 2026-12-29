@@ -1,4 +1,4 @@
-Panchganga milk cooperative saal me kuch baar apne rate badalti hai. Har badlaav collection `rates` me ek naya document hai; purane wahin rehte hain:
+**`reports.js` me `billLines(member, from, to)` poora karo**, jo har doodh ke pour ka bill **pour ke din** wale rate se banata hai. Rate saal me kuch baar badalte hain; har badlaav `rates` me naya document hai, purane rehte hain:
 
 ```json
 { "animal": "cow", "from": "2026-11-30", "paise": 4400 }
@@ -12,7 +12,7 @@ Pours `pours` me hain:
 { "member": 14, "day": "2026-12-01", "session": "morning", "animal": "cow", "litres": 6.5 }
 ```
 
-Bill me wahi rate lagna chahiye jo **pour ke din** laagu tha. **`reports.js` me `billLines(member, from, to)` poora karo.** Ye ek pipeline deta hai jise `server.js` `pours` par chalata hai; us file ko aap badal nahi sakte.
+Ye ek pipeline deta hai jise `server.js` `pours` par chalata hai, use badal nahi sakte.
 
 **`GET /members/14/bill?from=2026-12-01&to=2026-12-02`** ka jawab `200` aur ek list hai, jisme member ke har pour ki ek line ho, dono din shaamil:
 

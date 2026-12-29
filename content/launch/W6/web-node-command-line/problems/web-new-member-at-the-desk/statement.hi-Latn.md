@@ -1,4 +1,4 @@
-Library ki desk par clerk naye members ke card banata hai. `join.js` poochhta aur print karta hai, par jo bhi bolo maan leta hai. **`join.js` poora karo.** Wo ye chaar sawaal poochhta hai, isi order me aur bilkul inhi words me, har ek ke end me ek space:
+**`join.js` poora karo**, jo library member card banata hai par jo bhi bolo maan leta hai. Wo ye chaar sawaal poochhta hai, isi order me aur bilkul inhi words me, har ek ke end me ek space:
 
 | Sawaal | Sahi jawab |
 |---|---|

@@ -1,13 +1,11 @@
-Sunita electric cab chalati hai. Full battery me `B` units aate hain, aur shift wo full battery se shuru karti hai. Ride requests ek ke baad ek aati hain, aur ride `i` me `d` units lagte hain.
+Battery me `B` units aate hain aur shift full battery se shuru hoti hai. Rides kram se aati hain, ride `i` me `d` units lagte hain. Kisi ride ke baad battery me **`R` units se kam kabhi nahi** hone chahiye. **Charging stops ki ginti, ki gayi rides ki ginti, aur ant me bacha charge batao.**
 
-Company ka safety rule hai: kisi ride ke baad battery me **`R` units se kam kabhi nahi** hone chahiye. Har request ke liye, kram se:
+Har request ke liye, kram se:
 
-1. Agar full battery bhi ise safely nahi kar sakti (`d + R > B`), to wo ise **decline** karti hai. Kuch nahi badalta.
-2. Warna, agar abhi ka charge kaafi nahi hai (`charge - d < R`), to pehle wo **ek charging stop** leti hai, jo battery ko `B` tak bhar deta hai.
-3. Phir wo ride karti hai, aur charge `d` se ghat jaata hai.
+1. Agar `d + R > B`, to ride **decline**. Kuch nahi badalta.
+2. Warna agar `charge - d < R`, to pehle **ek charging stop**, jo battery ko `B` tak bharta hai.
+3. Phir ride karo; charge `d` se ghatta hai.
 
-Wo kisi aur samay charge nahi karti, isliye aakhri ride ke baad koi stop nahi hota.
-
-**Charging stops ki ginti, ki gayi rides ki ginti, aur ant me bacha charge batao.**
+Aur kisi samay charging nahi hoti, isliye aakhri ride ke baad stop nahi.
 
 Function `runShift(B, R, d)` likho (Python aur C me: `run_shift`) jo ye teen numbers lautaye.

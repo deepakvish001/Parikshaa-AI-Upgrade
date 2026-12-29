@@ -1,9 +1,8 @@
-A shop has two front shelves. Each holds a limited number of items. An item is *used* when it is placed, placed again or looked at. When there is no room, the item used longest ago goes back to the godown.
+Write the class `Shelf(int room)`, holding a limited number of items. An item is *used* when placed, placed again or looked at; when there is no room, the item used longest ago leaves.
 
-**Write the class `Shelf`** with the constructor `Shelf(int room)`.
-- `String place(String item, int price)` puts the item on the shelf with this price, or changes its price. If the shelf now holds more than `room` items, the one used longest ago leaves. Return its name, or `null` if none left.
-- `int use(String item)` returns the price of an item on the shelf and counts as a use, or returns `-1`.
-- `List<String> resize(int room)` sets a new room. While there are too many items, the one used longest ago leaves. Return the leaving names in the order they left.
-- `int count()` returns how many items are on the shelf.
+- `String place(String item, int price)`: put the item with this price, or change its price. If the shelf now holds more than `room` items, the oldest-used leaves; return its name, or `null`.
+- `int use(String item)`: the price of an item on the shelf (counts as a use), or `-1`.
+- `List<String> resize(int room)`: set a new room. While too many items, the oldest-used leaves; return their names in leaving order.
+- `int count()`: items on the shelf.
 
-The program makes one `Shelf` for each of the two shelves and reads the commands.
+The program makes two shelves.

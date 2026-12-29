@@ -1,7 +1,10 @@
-Sukhi's paddy field is full of water after irrigation. A row of `n` stepping stones crosses it, numbered `0` to `n-1`. The string `field` shows each stone: `.` means the stone is dry, `#` means it is under water.
+Count the ways to hop across a row of stones, modulo `1000000007`.
 
-Sukhi starts on stone `0` and wants to reach stone `n-1`. **Each hop goes forward by at least `lo` and at most `hi` stones**, and he may only land on dry stones. Stone `0` and stone `n-1` are always dry.
+- Stones are numbered `0` to `n-1`. In the string `field`, `.` is a dry stone and `#` is under water.
+- Start on stone `0` and reach stone `n-1`. Both are always dry.
+- **Each hop goes forward by at least `lo` and at most `hi` stones**, and may land only on dry stones.
+- Two ways are different if the stones landed on differ.
 
-**Count the different ways to cross.** Two ways are different if the stones he lands on differ. Give the count modulo `1000000007`.
+**Return the number of ways modulo `1000000007`.**
 
 Write the function `countCrossings(field, lo, hi)` (in Python and C: `count_crossings`) that returns this count.

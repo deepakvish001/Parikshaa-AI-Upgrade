@@ -1,8 +1,4 @@
-Ek shunting yard `t` trains banata hai, ek ke baad ek. Train `i` mein pehle ek engine, phir `c[i]` coaches, phir ek guard van. Kisi train mein ek bhi coach na ho, ye ho sakta hai.
-
-Kaam teen threads karte hain. Ek thread sirf engine lagata hai, ek sirf coach, ek sirf guard van. Ye kisi bhi order mein start ho sakte hain.
-
-**Class `Shunting` likho.**
+**Class `Shunting` likho** jisse teen threads `t` trains order mein banayein. Train `i` mein ek engine, phir `c[i]` coaches, phir ek guard van; kisi train mein coach na ho, ye ho sakta hai. Ek thread sirf engine lagata hai, ek sirf coach, ek sirf guard van, aur ye kisi bhi order mein start ho sakte hain.
 
 - `Shunting(int[] coaches)`: `coaches[i]` train `i` ke coaches ki ginti hai.
 - `void engine(Runnable place)`: engine thread ise `t` baar call karta hai.

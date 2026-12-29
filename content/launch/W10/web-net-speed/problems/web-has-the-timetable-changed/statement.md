@@ -1,4 +1,4 @@
-A bus depot's server holds one timetable. It has a **tag**, a short text that is new for every version, a time of its last change, and a size in bytes. Someone who has a copy at home can ask with a condition, so that the same bytes are not sent twice.
+**Write `answer(request, table)`: give the status of a conditional request and the bytes sent.** The server's one timetable has a **tag** (new for every version), a time of last change and a size in bytes.
 
 A tag is written in double quotes: `"v7"`. With `W/` in front, `W/"v7"`, it is **weak**. Inside the quotes there may be any signs except spaces and quotes, also commas.
 
@@ -18,4 +18,4 @@ The server decides in this order:
 
 Only a `GET` with `200` sends the bytes of the timetable; every other answer sends 0 of them.
 
-**Write `answer(request, table)`** and return `[status, bytes]`. `request` has `method`, `ifMatch`, `ifNoneMatch` (texts) and `since` (a number); a missing header is `null`. `table` has `tag`, `changed` and `size`. Every request meets the timetable as it is given: here nothing really changes it. Real servers write the time as a date.
+Return `[status, bytes]`. `request` has `method`, `ifMatch`, `ifNoneMatch` (texts) and `since` (a number); a missing header is `null`. `table` has `tag`, `changed` and `size`. No request really changes the timetable. Real servers write the time as a date.

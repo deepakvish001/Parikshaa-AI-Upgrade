@@ -1,7 +1,6 @@
-Ek dukaandaar `n` items ko do shelves par laga raha hai. Jis item ka price **zyada se zyada `cap`** hai wo `budget` shelf par jaata hai. Baaki har item `premium` shelf par jaata hai.
+`record Item(String name, int price)` ke saath `static List<String> shelves(List<Item> items, int cap)` likho, jo `n` items do shelves par lagaye. **Zyada se zyada `cap`** price wala `budget` par, baaki `premium` par.
 
-**`static List<String> shelves(List<Item> items, int cap)` likho**, jahan `Item` `record Item(String name, int price)` hai. Theek do lines return karo, pehle `budget`:
-
+Theek do lines do, `budget` pehle:
 `budget <count>: <names>` aur `premium <count>: <names>`
 
-Shelf par naam diye gaye order mein rehte hain aur `, ` se jude hote hain. Khaali shelf ka count `0` hota hai aur naamon ki jagah `-` dikhta hai. Do items ka naam same ho sakta hai; har ek gina jaata hai.
+Names diye order mein, `, ` se jude. Khaali shelf ka count `0` aur names ki jagah `-`. Items ka naam same ho sakta hai; har ek ginta hai.

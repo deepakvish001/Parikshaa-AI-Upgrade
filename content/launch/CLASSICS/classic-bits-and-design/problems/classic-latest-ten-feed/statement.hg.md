@@ -1,6 +1,5 @@
-Ek hostel me chhote notices ka app hai. Usme `n` students hain, number `1` se `n`. Shuru me koi kisi ko follow nahi karta aur koi notice nahi hai. Notices ko poore hostel me post hone ke kram se `1, 2, 3, ...` number milta hai.
+**Events ko kram se chalao, aur screen ki har jhalak ka jawab do.** `n` students hain, number `1` se `n`. Shuru me koi kisi ko follow nahi karta aur koi notice nahi hai. Notices ko sab students me post hone ke kram se `1, 2, 3, ...` number milta hai.
 
-**Events ko kram se chalao, aur screen ki har jhalak ka jawab do.**
 - `1 a`: student `a` naya notice post karta hai.
 - `2 a b`: `a`, `b` ko follow karta hai. Agar `a` pehle se `b` ko follow karta hai, ya `a = b`, to kuch nahi badalta.
 - `3 a b`: `a`, `b` ko follow karna band karta hai. Agar `a`, `b` ko follow nahi karta, to kuch nahi badalta.

@@ -1,4 +1,4 @@
-A stall shows its price board on the net, and buyers want it in their own order. **Write the `sort` of `GET /books` in `server.js`.** The books are in `books.js`, which you cannot change. The server listens on `process.env.PORT`, and you may import `express`.
+**Write the `sort` of `GET /books` in `server.js`**, so that buyers see a stall's price board in their own order. The books are in `books.js`, which you cannot change. The server listens on `process.env.PORT`, and you may import `express`.
 
 | Method | Address | Body | Status | Answer |
 |---|---|---|---|---|

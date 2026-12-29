@@ -1,8 +1,8 @@
-The hostel's gate keeps a register of parcels. It is slow, and sometimes it does not open. **Finish `script.js`** so that the page always says what is happening.
+**Finish `script.js`** so that the parcel page always says what is happening.
 
-The read-only `gate.js` gives you `findParcel(roomNo)`. It returns a **promise**, which resolves to `{ from, shelf }`, or to `null` when there is no parcel. When the register stays shut, it rejects.
+The read-only `gate.js` gives `findParcel(roomNo)`. It returns a **promise** that resolves to `{ from, shelf }`, or `null` when there is no parcel. When the register stays shut, it rejects.
 
-When the form is sent, ask for the room in `#room` (without spaces at its ends) and keep `#status` right:
+When the form is sent, ask for the room in `#room` (without outer spaces) and keep `#status` right:
 
 | When | `#status` says, for room `214` |
 |---|---|
@@ -11,7 +11,7 @@ When the form is sent, ask for the room in `#room` (without spaces at its ends) 
 | `null` | `No parcel for room 214` |
 | rejected | `The gate did not answer for room 214` |
 
-- While the page waits, the button `#find` is **disabled**. It works again after **every** answer, also a failure.
+- While waiting, the button `#find` is **disabled**. It works again after **every** answer, also a failure.
 - `#again` (Try again) is seen only after a failure, and hidden as soon as the next question starts.
 - **Try again** asks for the **room that failed**, whatever has been typed since.
 

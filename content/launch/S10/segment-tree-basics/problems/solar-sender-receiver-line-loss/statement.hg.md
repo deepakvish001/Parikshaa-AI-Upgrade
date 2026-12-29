@@ -1,10 +1,12 @@
-Ek power line par `n` ghar hain, jinka number power ke behne ki direction me badhta hai. Ghar `i` ke do daam hain: wo `s[i]` value ki power **bhej** sakta hai, aur power **lene** par use `w[i]` ka fayda hota hai.
+Updates ke saath, gharon `l` se `r` me sender aur uske baad wale receiver ka sabse keemti deal nikaalo.
 
-Ek deal me sender `i` aur receiver `j` chunte hain, jahan `i < j` ho. Do padosi gharon ke beech ka har wire span `c` units kha jaata hai, to deal ki value `s[i] + w[j] - c * (j - i)` hai. Ye negative bhi ho sakti hai.
+`n` ghar bijli ke behne ki direction me numbered hain. Ghar `i` `s[i]` keemat ki bijli **bhej** sakta hai, aur `w[i]` fayde ke saath **le** sakta hai.
 
-Tumhe `q` events kram se milte hain:
+Deal ek sender `i` aur receiver `j` chunta hai jahan `i < j`. Padosiyon ke beech taar ka har hissa `c` units khota hai, to keemat `s[i] + w[j] - c * (j - i)` hai. Wo negative ho sakti hai.
+
+`q` events hain, kram se:
 
 - `1 i x y`: ab `s[i] = x` aur `w[i] = y`.
-- `2 l r 0`: **`l ≤ i < j ≤ r` wali deal ki sabse badi value print karo.**
+- `2 l r 0`: **`l ≤ i < j ≤ r` wale deal ki sabse badi keemat print karo.**
 
-Theek ek sender aur ek receiver chunna zaroori hai. Function `bestDeals(c, send, receive, events)` likho (Python aur C me: `best_deals`) jo type 2 events ke answers lautaye.
+Theek ek sender aur ek receiver chunna hai. Function `bestDeals(c, send, receive, events)` likho (Python aur C me: `best_deals`) jo type 2 events ke jawab lautaye.

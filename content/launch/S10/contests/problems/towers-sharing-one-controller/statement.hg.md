@@ -1,9 +1,12 @@
-Ek highway ke kinare `n` mobile towers ek line me khade hain. Tower `i` ko har second `a_i` data packets bhejne hote hain.
+Towers ke **good** stretches me sabse lamba aur unki kul ginti nikaalo.
 
-Padosi towers ka ek **hissa** (towers `l, l+1, ..., r`) ek controller chala sakta hai. Controller ek bundle size `g` chunta hai. Hisse ka har tower apne packets ko theek `g` ke bundles me baant sake, kuch bache nahi. Har tower ko bundle ke andar apna alag label bhi chahiye, isliye `g` hisse ke **towers ki ginti se kam nahi** hona chahiye.
+`n` towers line me hain. Tower `i` har second `a_i` data packets bhejta hai.
 
-Hissa **good** hai agar aisa koi `g` maujood hai.
+Padosi towers `l, l+1, ..., r` ka stretch **good** hai agar koi bundle size `g` aisa ho ki:
 
-**Sabse lambe good hisse me towers ki ginti, aur kul good hisson ki ginti batao.** Do hisse alag hain agar `l` ya `r` alag ho.
+- stretch ka har tower apne packets theek `g` ke bundles me baant sake, kuch bache bina;
+- `g` stretch ke **towers ki ginti se kam na ho**.
+
+**Sabse lambe good stretch me towers ki ginti aur saare good stretches ki ginti batao.** `l` ya `r` alag ho to stretches alag hain.
 
 Function `sharedGroups(n, a)` likho (Python aur C me: `shared_groups`) jo ye do values lautaye.

@@ -1,7 +1,7 @@
-Lucknow ka ek purana cinema ek film reel theek kar raha hai. Reel me `n` frames ek line me hain, number `1` se `n` tak, aur har frame ka ek **colour** hai.
+Film reel se har frame kaatne ke baad same rang wale padosi pairs gino.
 
-Editor ek ke baad ek `q` frames kaat kar nikaalta hai. Har cut ke baad dono tukde jod diye jaate hain, to nikaale gaye frame ke pehle aur baad wale frame padosi ban jaate hain. Frame ke number kabhi nahi badalte.
+Reel me `n` frames hain, `1` se `n` tak numbered, har ek ka ek **colour**. `q` frames ek ke baad ek kaate jaate hain. Cut ke baad hataye frame se pehle aur baad wale frames padosi ban jaate hain. Frame numbers kabhi nahi badalte.
 
-**Har cut ke baad un padosi frames ke jodon ko gino jinka colour same hai.**
+**Har cut ke baad same rang wale padosi pairs ki ginti do.**
 
-Function `matchingJoins(colour, cuts)` likho (Python aur C me: `matching_joins`) jo `q` ginti lautaye.
+Function `matchingJoins(colour, cuts)` likho (Python aur C me: `matching_joins`) jo `q` counts lautaye.

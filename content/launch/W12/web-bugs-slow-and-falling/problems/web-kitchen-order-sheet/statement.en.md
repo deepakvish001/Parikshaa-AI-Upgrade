@@ -1,4 +1,4 @@
-Vasantrao Kadam cooks for the Shri Annakshetra trust in Paithan:
+**Find why the order sheet gets slow with many orders, and repair it; every other answer must stay as it is.** The cook says:
 
 > "On Ekadashi, 20 November, 412 orders had come. At five in the morning I opened the sheet, and it needed **eleven minutes**; the oil was smoking! The day before, with thirty orders, it came in under a minute. The database company writes that for this one sheet we knocked 1,300 times and had them read every order since 2023. I asked for one day!"
 
@@ -12,5 +12,3 @@ You have a small copy of that week.
 - `GET /ops/meter` tells `trips` and `documentsRead` since `POST /ops/meter/reset`. The sheet and a devotee's list each take **at most 5 trips**, however many orders, reading **at most 5 documents for each order shown, plus 10**.
 
 `meter.js` stands in for the company's own counting: fixed, like `public/style.css`. Packages: `express`, `mongodb`. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

@@ -1,6 +1,6 @@
-Meera copies holiday photos from her phone to her laptop. Copying runs only while **both** devices are online. Each device has a log of its online windows: a window `s e` means online from minute `s` up to minute `e`, so it lasts `e - s` minutes.
+Find when a copy finishes if it runs only while both devices are online. Each device has a log of online windows: a window `s e` means online from minute `s` up to minute `e`, so it lasts `e - s` minutes.
 
-A **shared stretch** is a longest period in which both are online. At the start of **every** shared stretch, the first `setup` minutes are spent connecting and copy nothing. After that, copying runs until the stretch ends. What was already copied is kept, so the next stretch continues from there. A stretch of `setup` minutes or less copies nothing.
+A **shared stretch** is a longest period in which both are online. At the start of **every** shared stretch, the first `setup` minutes are spent connecting and copy nothing. After that, copying runs until the stretch ends. What was already copied is kept. A stretch of `setup` minutes or less copies nothing.
 
 The copy needs `need` minutes of real copying. **Find the earliest minute at which it is complete, or `-1` if the logs end first.**
 

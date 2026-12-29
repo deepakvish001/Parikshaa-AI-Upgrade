@@ -1,4 +1,4 @@
-The dam's cameras send their pictures over a weak radio line, and it often breaks in the middle. In the folder lie half pictures that nobody can tell from good ones, and some have overwritten a good one. **Write `keep(source, name)` in `keep.js`.** `source` is the stream of a camera, `name` is the file for its picture.
+**Write `keep(source, name)` in `keep.js`.** `source` is the stream of a camera, `name` is the file for its picture. The radio line often breaks in the middle, and a half picture must never be left or overwrite a good one.
 
 **While the picture comes**, it is written to `<name>.part`, for example `photos/noon.jpg.part`. If there is a file `name` from before, it stays as it was.
 

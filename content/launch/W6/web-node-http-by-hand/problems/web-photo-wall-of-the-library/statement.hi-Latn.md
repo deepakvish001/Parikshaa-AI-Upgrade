@@ -1,11 +1,11 @@
-Library ki photo wall online ja rahi hai. Us par jo laga hai wo folder `wall/` me hai. **`server.js` poora karo** taaki browser har file maang sake. Server `process.env.PORT` par sunta hai.
+**`server.js` poora karo** taaki browser folder `wall/` (library ki photo wall) ki har file maang sake. Server `process.env.PORT` par sunta hai.
 
 | `GET` | Status | Jawab |
 |---|---|---|
 | `/` | `200` | file `wall/index.html` |
 | `/wall.css`, `/book%20fair%202026/stalls.csv` … | `200` | folder `wall/` ki wahi file, bina badle |
-| aisi file nahi hai, ya wo folder hai | `404` | words aapke apne |
-| address jiske `%` code toote hain, jaise `/%` | `400` | words aapke apne |
+| aisi file nahi hai, ya wo folder hai | `404` | words tumhare apne |
+| address jiske `%` code toote hain, jaise `/%` | `400` | words tumhare apne |
 
 **Naam.** Naam me space aur Hindi letters ho sakte hain; address me wo `%` code me likhe jaate hain. `hang.js` (read-only) server shuru hote hi aisi kuch files banata hai. Query, jaise `/wall.css?v=2` me, kuch nahi badalti.
 

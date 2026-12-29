@@ -1,5 +1,5 @@
-Harpal ke khet me paani pump se shuru hokar chhoti naaliyon me behta hai. Har point par naali **left** aur **right** branch me bant sakti hai, isliye naaliyon ka plan ek binary tree hai. Plan ke har point par ek number likha hai: wahan beej ki boriyon me kitna badlav chahiye.
+Ek binary tree ko doosre ke upar rakho aur jahan dono milein wahan values jodo. Har point par naali **left** aur **right** branch me bant sakti hai, aur har point par ek number hai.
 
-Harpal ke paas do plan hain. Wo ek ko doosre ke upar rakhta hai, pump par pump, left par left aur right par right. **Merged tree banao:** jahan dono plan me point hai, wahan naya number dono numbers ka sum hai. Jahan sirf ek plan me point hai, us point ko uske number ke saath (aur uske neeche ka sab) waise hi rakho.
+Trees root par root, left par left aur right par right rakhe jaate hain. **Merged tree banao:** jahan dono me point hai, wahan naya number dono numbers ka sum hai. Jahan sirf ek me point hai, us point ko uske number ke saath (aur uske neeche ka sab) waise hi rakho.
 
-Dono trees ke saare nodes ek hi arrays `val`, `left`, `right` me rakhe hain, jahan `0` ka matlab hai koi node nahi. `mergeTrees(val, left, right, a, b)` likho (Python aur C me: `merge_trees`): `a` aur `b` dono trees ke roots hain (khaali tree ke liye `0`), aur ye merged tree ka root lautata hai. Tum arrays badal sakte ho. Tree bahut gehra ho sakta hai.
+Dono trees ke saare nodes ek hi arrays `val`, `left`, `right` me hain, jahan `0` matlab koi node nahi. `mergeTrees(val, left, right, a, b)` likho (Python aur C me: `merge_trees`): `a` aur `b` dono trees ke roots hain (khaali tree ke liye `0`), aur ye merged tree ka root lautata hai. Tum arrays badal sakte ho. Tree bahut gehra ho sakta hai.

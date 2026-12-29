@@ -1,4 +1,4 @@
-Driving test office me log apna token number dabaate hain, aur tray me ek slip aati hai. Slip sirf ek insaan ke liye sahi hai. **`result-slip.jsx` me component `ResultSlip` ko aise badlo ki wo sabke liye sahi ho, aur tab bhi jab koi na ho.** Uske aas-paas ka page, `test-office.jsx`, diya hua hai.
+**`result-slip.jsx` me component `ResultSlip` ko aise badlo ki wo sabke liye sahi ho, aur tab bhi jab koi na ho.** Ye token number ka driving test result dikhata hai, aur abhi sirf ek insaan ke liye sahi hai. Uske aas-paas ka page, `test-office.jsx`, diya hua hai.
 
 `ResultSlip` ko ek prop milta hai, `candidate`. Wo `{ name: "Farida", came: true, marks: 17 }` jaisa object hai, ya `null` jab koi chuna nahi gaya.
 

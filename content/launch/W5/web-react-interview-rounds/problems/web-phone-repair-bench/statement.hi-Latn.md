@@ -1,4 +1,4 @@
-Is repair shop me har phone chaar me se kisi ek list ka card hai, par abhi kuch hilta nahi. **`board.tsx`, `job-card.tsx` aur `moves.ts` me board ko chalta karo** (ye khaali hai, chaaho to use karo). Baaki files fixed hain. Markup, ids, classes aur buttons ke naam waise hi rakho. Mouse se kheenchna nahi hai.
+**`board.tsx`, `job-card.tsx` aur `moves.ts` me repair shop ka board chalta karo** (ye khaali hai, chaaho to use karo). Har phone chaar me se kisi ek list ka card hai, aur abhi kuch hilta nahi. Baaki files fixed hain. Markup, ids, classes aur buttons ke naam waise hi rakho. Mouse se kheenchna nahi hai.
 
 **Handle se move karna**
 

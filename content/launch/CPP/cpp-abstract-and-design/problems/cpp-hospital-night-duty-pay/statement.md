@@ -1,6 +1,4 @@
-A hospital pays its people after a night. The classes are written for you: `Person` is the base; `Nurse` (`nights`), `Doctor` (`patients`) and `Visitor` are persons; `Surgeon` is a `Doctor` with `operations`. `OnCall` is a separate interface with `calls`. Some nurses, doctors and surgeons are **also** `OnCall`.
-
-**Write `long long payFor(const Person& p)`** with `dynamic_cast`.
+**Write `long long payFor(const Person& p)`** with `dynamic_cast`. The classes are written for you: `Person` is the base; `Nurse` (`nights`), `Doctor` (`patients`) and `Visitor` are persons; `Surgeon` is a `Doctor` with `operations`. `OnCall` is a separate interface with `calls`. Some nurses, doctors and surgeons are **also** `OnCall`.
 
 - A nurse gets 700 for each night.
 - A doctor gets 300 for each patient.

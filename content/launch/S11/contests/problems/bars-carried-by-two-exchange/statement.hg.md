@@ -1,8 +1,10 @@
-Ek lohar ke paas stands ki ek line me `n` lohe ki chhadein hain. `i`-ve stand wali chhad ka wazan `a[i]` hai.
+`n` lohe ki chhadon ki line ko swaps se aise lagao ki wo aage se jitni ho sake halki ho.
 
-Lohar aur uska helper **kinhi bhi do** chhadon ki jagah aapas me badal sakte hain, chahe wo kitni bhi door hon, par tabhi jab dono ko ek saath utha sakein: dono ke wazan ka jod **zyada se zyada `W`** hona chahiye. Ye kaam wo jitni baar chahein kar sakte hain.
+- `i`-ve stand wali chhad ka wazan `a[i]` hai.
+- Tum **kinhi bhi do** chhadon ko swap kar sakte ho, chahe wo kitni bhi door hon, par tabhi jab dono ke wazan ka jod **zyada se zyada `W`** ho (do log dono ko ek saath uthate hain).
+- Swap jitni baar chaho utni baar kar sakte ho.
 
-Lohar chahta hai ki line aage se jitni ho sake halki ho. Jitni lines ban sakti hain unme se wo lo jiska pehla wazan sabse chhota hai; unme se wo jiska doosra wazan sabse chhota hai, aur aise hi aage.
+Jitni lines ban sakti hain unme se wo lo jiska pehla wazan sabse chhota hai; unme se wo jiska doosra wazan sabse chhota hai, aur aise hi aage.
 
 **Wo line print karo.**
 

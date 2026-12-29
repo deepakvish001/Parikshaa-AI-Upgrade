@@ -1,4 +1,4 @@
-A bus route runs along a highway, and every stop is known by its kilometre mark. Stops are opened and closed during the year. A passenger standing at kilometre `x` wants to know about the stops around them.
+Stops on a highway, known by their kilometre mark, are opened and closed, and a passenger at kilometre `x` asks about the stops around them.
 
 **Write the class `Route`** with these functions.
 - `void open(int km)` adds a stop; opening an open stop changes nothing.

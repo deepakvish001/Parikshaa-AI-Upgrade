@@ -1,5 +1,3 @@
-School ke register mein `n` students ke naam hain. Use koi badal nahi sakta. Name board ke liye peon baar baar poochta hai: in do naamon mein se **lamba** kaunsa hai?
+`const string& longerName(const string& a, const string& b)` likho: do names mein se lamba wala lautaao. Length barabar ho to `a`.
 
-**Function likho** `const string& longerName(const string& a, const string& b)`. Ye dono strings mein se lambi wali return kare. Dono ki length barabar ho to `a` return kare.
-
-Isse **wahi string wapas deni hai jo pass hui thi**, uski copy nahi. Iske aas paas ka program dekhta hai ki wapas aayi string register mein kahan rehti hai aur wo position print karta hai. Agar string register ki un do entries mein se nahi hai to wo `0` print karta hai. Register `const` hai, isliye function use badal nahi sakta.
+Tumhe **wahi string lautani hai jo pass hui thi**, uski copy nahi. Names `n` student names ke register se aate hain jo `const` hai, to use badal nahi sakte. Program check karta hai ki lautayi string register mein kahan hai aur wo position print karta hai. String dono register entries mein se na ho to `0` print karta hai.

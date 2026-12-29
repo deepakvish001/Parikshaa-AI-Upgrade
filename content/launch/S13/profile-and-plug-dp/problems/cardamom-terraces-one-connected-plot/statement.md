@@ -1,9 +1,7 @@
-Cardamom grows on long terraces in the Idukki hills. The land is a strip of `n` rows and only `m` columns. Each cell is **free** (`.`) or a **rock** (`#`).
+**Count the different connected plots of free cells, modulo `10^9 + 7`.** The land has `n` rows and only `m` columns; each cell is **free** (`.`) or a **rock** (`#`).
 
-The rocks repeat. A pattern of `p` rows is given, and the land is this pattern again and again: row `i` of the land (from `0`) looks like row `i mod p` of the pattern. The land has exactly `n` rows, so the last copy of the pattern may be cut off.
+The rocks repeat a pattern of `p` rows: row `i` of the land (from `0`) looks like row `i mod p` of the pattern. There are exactly `n` rows, so the last copy may be cut off.
 
-A trader wants to rent a **plot**: a set of one or more free cells that is connected. Connected means that you can go from any cell of the plot to any other through cells of the plot that share a side. The plot may have any shape. It may lie anywhere on the land, and it does not have to touch the first or the last row.
+A **plot** is one or more free cells that are connected through shared sides. It may have any shape, lie anywhere, and need not touch the first or last row. Plots differ when some cell is in one and not the other.
 
-**Count the different plots, modulo `10^9 + 7`.** Two plots are different when some cell is in one of them and not in the other.
-
-Write the function `plotCount(n, m, p, pattern)` (in Python and C: `plot_count`) that returns this count.
+Write `plotCount(n, m, p, pattern)` (in Python and C: `plot_count`) that returns this count.

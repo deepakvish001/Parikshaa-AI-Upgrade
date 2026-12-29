@@ -1,11 +1,9 @@
-Har chai stall ko apna depot pata hai. Ab har depot un stalls ke beech mein jaata hai jinhe wo doodh deta hai, taaki doodh ki van kam chale.
+Har depot ko uske stalls ke mean par le jao.
 
-Ek jagah `d` whole numbers ki row hai. Maano $S_j$ un stalls ka set hai jo depot $j$ ke hain, aur $|S_j|$ unki ginti. Depot ki nayi jagah unki rows ka mean hai, column ke hisaab se:
+Jagah `d` poore numbers ki row hai. $S_j$ depot $j$ ke stalls aur $|S_j|$ unki ginti:
 
 $$c_j = \frac{1}{|S_j|} \sum_{i \in S_j} x_i$$
 
-Yahan $x_i$ stall $i$ ki row hai. Jis depot ka **koi stall nahi, wo bilkul wahin rehta hai jahan tha**.
+$x_i$ stall $i$ ki row hai. **Bina stall wala depot wahin rehta hai.**
 
-**`move_depots(stalls, owner, depots)` likho.** `stalls` whole numbers ka array hai, shape `(n, d)`. `owner` ki shape `(n,)` hai, aur `owner[i]` stall `i` ke depot ka row number hai, `0` se gina hua. `depots` whole numbers ka array hai, shape `(k, d)`, jisme purani jagahein hain. Nayi jagahein shape `(k, d)` ke array mein return karo. Unka whole number hona zaroori nahi. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`move_depots(stalls, owner, depots)` likho.** `stalls` `(n, d)` shape ka whole-number array hai. `owner` ka shape `(n,)`, `owner[i]` stall `i` ke depot ka row number, `0` se. `depots` `(k, d)` shape mein purani jagahon ka whole-number array. **Nayi jagahein return karo**, shape `(k, d)`; wo poore numbers hona zaroori nahi. Inputs mat badalna.

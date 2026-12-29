@@ -1,13 +1,10 @@
-Indore ke ek coaching centre me har student ko ek locker milta hai jiska code `KA05MX9` jaisa hota hai. Code me **letters** (capital ya small) aur **digits** mile hote hain. Koi code badal na de, ye jaanchne ke liye guard Ramesh ji apne register me har code ke liye do numbers likhte hain:
+**Code `s` ke digits ka sum aur letters ki ginti print karo.**
 
-- uske **digits ka jod** (`KA05MX9` ke liye 0 + 5 + 9 = 14);
-- usme **letters ki ginti** (K, A, M aur X, to 4).
+Code me capital ya small **letters** aur **digits** mile hote hain, jaise `KA05MX9`: digit sum 0 + 5 + 9 = 14 aur 4 letters (K, A, M, X).
 
-Tumhe ek code `s` milta hai. **Uske digits ka jod aur uske letters ki ginti print karo.**
+Do functions likho:
 
-Do chhote functions likho:
+- `digitSum(s)` `s` ke digits ka sum return karta hai, jahan character `7` ki value 7 hai;
+- `letterCount(s)` return karta hai ki `s` ke kitne characters letters hain.
 
-- `digitSum(s)` `s` ke digits ka jod lautata hai, jahan character `7` ki value 7 hai;
-- `letterCount(s)` lautata hai ki `s` ke kitne characters letters hain.
-
-Inke aas-paas ka program code padhta hai aur dono jawab ek line me print karta hai. Agar code me koi digit nahi, to jod 0 hai; agar koi letter nahi, to ginti 0 hai.
+Aas-paas ka program dono ek line me print karta hai. Koi digit na ho to sum 0; koi letter na ho to ginti 0.

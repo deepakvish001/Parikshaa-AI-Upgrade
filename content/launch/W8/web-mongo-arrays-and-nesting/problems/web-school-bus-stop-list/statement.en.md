@@ -1,4 +1,4 @@
-Before every new term, the stops of the school buses change: a new colony wants one, a bridge is closed. The buttons on the office's page do nothing yet.
+**In `routes.js`, finish three functions** that change the list of stops of a school bus route. `routes` is the collection.
 
 Each route is one document, and its stops are a **list of names**, in the order the bus reaches them:
 
@@ -6,7 +6,7 @@ Each route is one document, and its stops are a **list of names**, in the order 
 {"_id": "Route 2", "stops": ["School", "Rice Mill", "Old Bridge", "Hanuman Mandir"]}
 ```
 
-**In `routes.js`, finish three functions.** `routes` is the collection. Each returns a promise of `true`, or of `false` when there is no such route.
+ Each returns a promise of `true`, or of `false` when there is no such route.
 
 - `addStops(routes, id, stops)`: puts these stops at the end; several new ones may stand there in any order. A stop that is there already keeps its place and is not added again.
 - `removeStop(routes, id, stop)`: takes out the stop with this name.

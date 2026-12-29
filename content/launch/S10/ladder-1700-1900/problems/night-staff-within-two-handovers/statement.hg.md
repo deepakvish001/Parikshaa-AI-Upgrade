@@ -1,7 +1,9 @@
-`n` control towers hain. Tower `i` apne planes tower `nxt[i]` ko saunpta hai (wo khud bhi ho sakta hai).
+Staff wale towers aise chuno ki har tower do hand-overs ke andar kisi staffed tower tak pahunche, sabse kam kharch me.
 
-Raat me sirf kuch towers par staff hota hai. Tower `i` par staff rakhne ka kharch `cost[i]` hai. Tower **safe** hai agar usse do hand-overs ke andar koi staff wala tower ho: khud wo tower, `nxt[i]`, ya `nxt[nxt[i]]` par staff ho.
+`n` towers hain. Tower `i` apne planes tower `nxt[i]` ko deta hai (wo khud bhi ho sakta hai). Tower `i` par staff ka kharch `cost[i]` hai.
 
-**Towers aise chuno ki har tower safe ho aur total kharch kam se kam ho. Wo kharch print karo.**
+Tower **safe** hai agar khud us par, `nxt[i]` par, ya `nxt[nxt[i]]` par staff ho.
 
-Function `cheapestStaff(n, nxt, cost)` likho (Python aur C me: `cheapest_staff`) jo sabse kam total kharch lautaye.
+**Har tower safe hona chahiye. Sabse kam total kharch lautao.**
+
+Function `cheapestStaff(n, nxt, cost)` likho (Python aur C me: `cheapest_staff`).

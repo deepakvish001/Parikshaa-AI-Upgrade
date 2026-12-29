@@ -1,6 +1,4 @@
-After lunch, people rate their tiffin on the phone: some stars and a short note. The list at `GET /ratings` works. But every rating that is sent gets `500`, and the log says that `stars` cannot be read from `undefined`.
-
-**In `server.js`, make `POST /ratings` work**, also when no JSON comes.
+**In `server.js`, make `POST /ratings` work** (a meal rating: stars and a note), also when no JSON comes. Today every rating gets `500`, and the log says that `stars` cannot be read from `undefined`. `GET /ratings` works.
 
 | Request | Status | Answer |
 |---|---|---|

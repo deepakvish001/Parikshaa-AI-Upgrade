@@ -1,9 +1,7 @@
-An undercover officer now runs the night desk of a lock-up with `n` holding cells. Every cell gets a **watch level**, a whole number from `1` to `k`. Giving cell `i` level `t` costs `cost[i][t]`. A higher level is not always dearer: it depends on which guard is free.
+Find the smallest total cost of giving every cell a level that obeys every order.
 
-There are `m` corridors. A corridor `a b w` joins two cells, and the prisoners in them compare notes. If the two levels differ by `g`, it adds `w * g` to the cost.
+- `n` cells each get a level from `1` to `k`. Giving cell `i` level `t` costs `cost[i][t]`; a higher level is not always dearer.
+- `m` corridors: `a b w` joins two cells; if their levels differ by `g`, it adds `w * g` to the cost.
+- `r` standing orders: `a b d` means **level of cell `a` minus level of cell `b` must be at most `d`**. `d` may be negative.
 
-There are also `r` standing orders. An order `a b d` means: **level of cell `a` minus level of cell `b` must be at most `d`**. The number `d` may be negative.
-
-**Find the smallest total cost of a choice of levels that obeys every order. If no choice obeys all of them, return `-1`.**
-
-Write the function `quietestPlan(n, k, cost, corridors, limits)` (in Python and C: `quietest_plan`).
+Write the function `quietestPlan(n, k, cost, corridors, limits)` (in Python and C: `quietest_plan`). **Return the smallest total cost, or `-1` if no choice obeys all orders.**

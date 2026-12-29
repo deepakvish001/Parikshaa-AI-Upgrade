@@ -1,4 +1,4 @@
-Two station boards and a clerk keep asking the server the same things. **Write the two types and two functions in `enquiry.ts`.** The other files are fixed; read `server.ts` first.
+**Write the two types and two functions in `enquiry.ts`**, so that station boards stop asking the server the same thing again. The other files are fixed; read `server.ts` first.
 
 - `Question`: the arguments of `runningStatus`. `Status`: what its promise gives. Work both out from `typeof runningStatus`.
 - `statusLine(question, status)` gives `421 today: platform 3, 10 min late`. A `null` platform is `platform not given yet`; 0 minutes is `on time`.

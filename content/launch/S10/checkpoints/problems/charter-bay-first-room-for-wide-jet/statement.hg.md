@@ -1,9 +1,9 @@
-Ek airport par `n` parking stands ek line me hain, number `1` se `n`. Charter rush ke baad kuch stands bhare hain. Length `n` ki string `s` minute `0` par line dikhati hai: `s[i] = 1` matlab stand `i` bhara hai, `0` matlab khaali.
+Har sawaal ke liye wo pehla minute batao jab stand `x` ko shamil karke `k` padosi stands khaali hon.
 
-Phir `m` aircraft jaate hain, har minute ek: minute `t` par (`1` se `m`) stand `a_t` wala aircraft chala jaata hai aur stand khaali ho jaata hai. Koi aircraft aata nahi. Kuch bhare stands hamesha bhare reh sakte hain.
+- `n` stands hain, `1` se `n`. String `s` minute `0` dikhati hai: `s[i] = 1` bhara, `0` khaali.
+- Phir `m` aircraft jaate hain, har minute ek: minute `t` (`1` se `m`) par stand `a_t` khaali hota hai. Koi aata nahi. Kuch stands hamesha bhare reh sakte hain.
+- `q` alag sawaal `(x, k)`: `k` khaali stands **saath-saath** aur stand `x` unme.
 
-Ek wide jet ko `k` khaali stands **saath-saath** chahiye. `q` alag sawaal `(x, k)` hain: stand `x` par fuel point hai, isliye un `k` stands me stand `x` hona zaroori hai.
+**Har sawaal ka pehla aisa minute print karo**, shuru me hi ho to `0`, kabhi na ho to `-1`.
 
-**Har sawaal ke liye wo pehla minute batao jab aise `k` stands maujood hon.** Agar shuru me hi hain to `0` print karo, aur kabhi nahi bante to `-1`.
-
-Function `firstRoom(s, a, x, k)` likho (Python aur C me: `first_room`). Ye har sawaal ka ek minute, kram se, lautata hai.
+Function `firstRoom(s, a, x, k)` likho (Python aur C me: `first_room`). Har sawaal ka ek minute, kram se, lautaye.

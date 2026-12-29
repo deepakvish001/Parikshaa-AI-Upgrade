@@ -1,9 +1,4 @@
-Gupta ji ki ek chhoti kirana dukaan hai. Har shaam wo apne ledger me din ki ek line likhte hain. Line ki har entry paison ki ek rakam hai: **positive** rakam aayi, **negative** rakam gayi. Vyast din me kai entries hoti hain; jis din dukaan band thi us din ki **khaali line** hoti hai.
-
-Gupta ji ka bhatija ledger ko ek file me type karta hai. Ab Gupta ji ko do cheezein chahiye:
-
-- har din ke liye, usme **kitni entries** hain aur **unka jod**;
-- **kis din ka jod sabse bada tha**.
+Tumhe ek ledger milta hai jisme har din ki ek line hai. Line me us din ki money entries hain: **positive** paisa aaya, **negative** gaya. Jis din koi entry nahi, uski **line khaali** hai. Nikaalo:
 
 Teen functions likho:
 

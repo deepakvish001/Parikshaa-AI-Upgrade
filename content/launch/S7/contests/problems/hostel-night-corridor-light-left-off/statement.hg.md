@@ -1,11 +1,13 @@
-Hostel me raat ho chuki hai. Ground floor `r` rows aur `c` columns wala grid hai. Tum upar-left wale cell se andar aate ho, aur tumhara room neeche-right wala cell hai. Tum sirf **right ya neeche** chalte ho, ek baar me ek cell.
+Upar-left se neeche-right cell tak ke wo paths gino jo light band chhodte hain, modulo `1000000007`.
 
-Har cell inme se ek hai:
+Grid me `r` rows aur `c` columns hain. Sirf **right ya neeche**, ek baar me ek cell. Har cell:
 
 - `.`: saada tile;
-- `#`: locked area, is par pair nahi rakh sakte;
-- `S`: switch tile. Is par pair rakhte hi corridor ki light **band ho to on, aur on ho to band** ho jaati hai.
+- `#`: locked area, us par nahi ja sakte;
+- `S`: switch. Pair rakhte hi light **band ho to on, aur on ho to band**.
 
-Andar aane se pehle light band hai. Room pahunchne par light on rahi to warden pakad lega. **Room tak ke wo alag paths gino jinme light band rehti hai.** Pehle ya aakhri cell ka switch bhi chalta hai. Ginti modulo `1000000007` do.
+Andar aane se pehle light band hai. Pehle ya aakhri cell ka switch bhi chalta hai.
+
+**Ant me light band rakhne wale alag paths ki ginti modulo `1000000007` lautao.**
 
 Function `darkWays(floor)` likho (Python aur C me: `dark_ways`) jo ye ginti lautaye.

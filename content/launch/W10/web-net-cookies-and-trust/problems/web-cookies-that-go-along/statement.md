@@ -1,4 +1,4 @@
-A district has many offices, and each gives visitors small tokens. At the next visit you show the tokens that belong to that office, and only those. Browsers do this with **cookies**: small texts `name=value` that a server gave earlier. With every request the browser decides which of them go along.
+**Write `cookieLine(cookies, scheme, host, path)`, which builds the `Cookie: ` line a browser sends with a request.** A cookie is a small text `name=value` that a server gave earlier.
 
 Each stored cookie has five parts:
 
@@ -16,6 +16,6 @@ A request has a scheme (`http` or `https`), a host and a path. A cookie goes alo
 
 **Order.** Cookies with a longer path (more characters) come first. With equally long paths, the older cookie comes first.
 
-**Write `cookieLine(cookies, scheme, host, path)`.** `cookies` is an array of objects with the five parts, the oldest first. Return the line `Cookie: ` and the pairs of the fitting cookies joined by `; `. If no cookie fits, return `none`.
+`cookies` is an array of objects with the five parts, the oldest first. Return the line `Cookie: ` and the pairs of the fitting cookies joined by `; `. If no cookie fits, return `none`.
 
 Two cookies with the same name can both go along: that is normal when their domain or path differs. Paths are compared with capital and small letters. This is a small version: cookies here do not end, hosts are names and never IP addresses, and rules about other sites are left out.

@@ -1,4 +1,4 @@
-A hostel mess keeps one menu in several forms: a page for the browser, plain text for a small screen, a picture for the notice board, data for an app. Each form has a **media type** such as `text/html`: a type, a `/`, a subtype. Whoever asks can say in the `Accept` header which forms they like, and how much.
+**Write `chooseForm(accept, forms)`, which picks the media type a server should send, from the request's `Accept` header.** A **media type** such as `text/html` is a type, a `/`, a subtype.
 
 The header is a list of **ranges**, separated by commas. A range is
 
@@ -17,4 +17,4 @@ The server sends the acceptable form with the largest weight. If several share i
 
 Real media types can also carry details such as `;charset=utf-8`, and a real server may send some form instead of a `406`. Here neither happens.
 
-**Write `chooseForm(accept, forms)`.** `accept` is the header's value, `forms` the server's list of media types in its order. Return the chosen media type exactly as it stands in `forms`, or the string `"406"`.
+`accept` is the header's value, `forms` the server's list of media types in its order. Return the chosen media type exactly as it stands in `forms`, or the string `"406"`.

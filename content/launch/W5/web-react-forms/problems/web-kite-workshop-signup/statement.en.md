@@ -1,4 +1,4 @@
-People join a kite-making workshop with this form. It should help, not scold. **Make the component `WorkshopForm` work in `workshop-form.jsx`.** The other files are fixed. Keep the labels, the ids and `noValidate`.
+**Make the component `WorkshopForm` work in `workshop-form.jsx`**: a sign-up form with helpful validation. The other files are fixed. Keep the labels, the ids and `noValidate`.
 
 | Field | Right when | Error text | Id of the error |
 |---|---|---|---|

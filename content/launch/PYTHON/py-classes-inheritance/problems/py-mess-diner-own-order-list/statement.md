@@ -1,4 +1,4 @@
-The mess keeps a record for every diner: a name, a meal plan and the prices of the plates eaten.
+Write a dataclass for a mess diner: a name, a meal plan and the prices of the plates eaten.
 
 **Write `Diner` as a dataclass** with these fields, in this order:
 

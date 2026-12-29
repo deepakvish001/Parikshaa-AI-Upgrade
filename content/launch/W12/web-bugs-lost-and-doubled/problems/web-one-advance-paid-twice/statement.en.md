@@ -1,13 +1,10 @@
-> **From: Harish Dubey, the bride's father, booking 104**
->
+**Fix: one payment is taken twice.** What the page, open on many phones, sends stays as it is. The customer (booking 104) reports:
+
 > On Friday evening I paid ₹25,000 from the train. Nothing moved on the page, so I pressed **Pay advance** once more. My bank took ₹25,000 twice.
 >
 > On Sunday I paid ₹40,000 and pressed once! The page said "The connection is slow, trying again…", and again it was taken twice. Your office says the server was just being restarted.
 >
 > My brother-in-law's page tried again too, on Monday, and he paid once.
-
-**Find out why and repair it.** The page is open on many phones: what it sends stays as it is.
-
 | Request | Answer |
 |---|---|
 | `POST /api/payments`, header `Idempotency-Key: dubey-friday`, body `{"booking": 104, "rupees": 25000}` | `201` and `{"id": "…", "booking": 104, "rupees": 25000, "receipt": "AB-…"}` |

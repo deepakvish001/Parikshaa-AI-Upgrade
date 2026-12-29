@@ -1,10 +1,10 @@
-> **From: Mr. Kulkarni, accountant, Shivaji Ground**
->
+**Fix: the report misses or misdates bookings.**
+
 > I asked for the report from 1 to 30 November 2026. It says 38,600 rupees. By my cash book it is 45,100. The match of Gangapur Road XI on 30 November, 7:00 in the evening, 6,500 rupees, is not in it at all.
 >
 > One more thing. The Night Riders played under the floodlights on 9 November, 2:00 at night. The report has no 9 November. Their 6,000 rupees stand under 8 November, together with Panchavati's. The booking register on the same page shows both matches with the right day and hour, so the bookings are fine.
 
-**Find out why and repair it.** There may be more than one cause.
+There may be more than one cause.
 
 How it should work:
 

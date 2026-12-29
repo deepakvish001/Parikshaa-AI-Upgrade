@@ -1,4 +1,4 @@
-Hariyali Nursery has a card for every plant, and a board by the gate that repeats the cards in one line each. The board stops after the first plant. **Write the function `boardLine` in `board.ts`**: it takes one card and gives its line. The other files are fixed.
+**Write the function `boardLine` in `board.ts`**: it takes one plant card and gives its line for a board. The board now stops after the first plant. The other files are fixed.
 
 Each card has a `.name` and a `.price`. Many cards have no old price (`.old`), no badge (`.offer`), or neither.
 

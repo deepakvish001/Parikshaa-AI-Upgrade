@@ -1,9 +1,9 @@
-Ek grocery app `n` products bechta hai. Har product `i` ka ek tay **substitute** `s_i` hai, jo khud `i` bhi ho sakta hai. Kuch products abhi stock me hain.
+Har product ke liye batao ki customer use maange to kya milta hai.
 
-Jab customer product `i` maangta hai to app use check karta hai. Stock me ho to app wahi bhej deta hai. Na ho to app uske substitute par jaata hai aur use check karta hai, aur aise hi aage.
+- `n` products hain. Har product `i` ka ek tay **substitute** `s_i` hai, jo `i` khud bhi ho sakta hai. Kuch products stock me hain.
+- Product `i` ki request par: stock me ho to wahi bheja jaata hai. Nahi to substitute check hota hai, aur aise hi aage.
+- Kabhi ye hamesha ghoomta rehta hai. Baar baar check hone wale products ek **loop** banate hain.
 
-Kuch products ke liye app gol gol ghoomta rehta hai aur kabhi kuch nahi milta. Tab jin products ko wo baar baar check karta rehta hai wo ek **loop** banate hain.
-
-**Har product `i` ke liye batao ki customer use maange to kya hota hai:** bheje gaye product ka number, ya kuch kabhi na mile to **loop ke products ki ginti, minus ke saath**.
+**Har product `i` ke liye bheje jaane wale product ka number lautao, ya kuch kabhi na mile to loop ke products ki ginti minus me.**
 
 Function `finalItem(n, s, stock)` likho (Python aur C me: `final_item`) jo ye `n` numbers lautaye.

@@ -1,13 +1,15 @@
-School apne marks bahut saari NumPy tables mein rakhta hai. Jab do tables aapas mein fit nahi hoti, NumPy **shape error** dekar ruk jaata hai. Tum wo helper likhoge jo sirf dono shapes dekh kar wajah batata hai.
+Sirf do shapes dekh kar batao ki operation un par chalega ya nahi, aur nahi to kaunse axes takraate hain.
 
-**Shape** sizes ka tuple hai, har axis ke liye ek size. Axes 0 se gine jaate hain. Kaam do tarah ke hain:
+**Shape** sizes ka tuple hai, har axis ka ek; axes 0 se gine jaate hain.
 
-- `matmul`, yaani matrix product. Yahan dono shapes mein 2 axes hain. Pehli table ki har row doosri ke har column se milti hai, isliye pehli ke axis 1 ka size doosri ke axis 0 ke barabar hona chahiye. Shapes `(p, q)` aur `(q, s)` se `(p, s)` banta hai.
-- `concatenate`, yaani `axis` naam ke ek axis par jodna. Dono mein axes ki ginti barabar honi chahiye. `axis` ko **chhod kar** har axis par sizes barabar hone chahiye. Result ke sizes wahi rehte hain, aur `axis` par dono sizes jud jaate hain. `axis` negative ho sakta hai: `-1` aakhri axis hai, `-2` usse pehle wala.
+- `matmul` (matrix product): yahan dono shapes me 2 axes hain. Pehli ke axis 1 ka size doosri ke axis 0 ke barabar hona chahiye. Shapes `(p, q)` aur `(q, s)` se `(p, s)` banta hai.
+- `concatenate` (`axis` par jodna): dono me axes ki ginti same ho, aur `axis` ko **chhod kar** har axis par size barabar ho. Result me sizes wahi rehte hain, aur `axis` par dono sizes jud jaate hain. `axis` negative ho sakta hai: `-1` aakhri axis, `-2` usse pehle wala.
 
-**`check_shapes(op, a, b, axis)` likho.** `op` ya to `"matmul"` hai ya `"concatenate"`, `a` aur `b` tuples hain, aur `matmul` ke liye `axis` `None` hai. Do cheezein return karo:
+**`check_shapes(op, a, b, axis)` likho.** `op` `"matmul"` ya `"concatenate"` hai, `a` aur `b` tuples hain, aur `matmul` ke liye `axis` `None` hai.
 
-- `"fits"` aur result ka shape, agar kaam ho sakta hai;
-- `"clash"` aur pairs `(i, j)` ki list, agar nahi: `a` ka axis `i` aur `b` ka axis `j` barabar hone chahiye the, par nahi hain. Aise **saare** pairs do, sabse chhota `i` pehle. Agar dono mein axes ki ginti alag hai, to list khaali hai.
+**Do cheezein return karo:**
 
-Size 1 ke liye yahan koi alag niyam nahi hai. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+- ho sakta ho to `"fits"` aur result ki shape;
+- nahi to `"clash"` aur pairs `(i, j)` ki list: `a` ka axis `i` `b` ke axis `j` ke barabar hona chahiye tha, par nahi hai. **Saare** aise pairs do, chhota `i` pehle. Dono me axes ki ginti alag ho to list khaali.
+
+Size 1 ke liye koi khaas niyam nahi. Aas paas ka program cases padhta hai aur results print karta hai.

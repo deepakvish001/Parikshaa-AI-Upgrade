@@ -1,4 +1,4 @@
-Cuttack me customers web page se pickup book karte hain. Ek address ke do pickup intezaar me ho sakte hain. Somvaar se server ke aage ek city gateway hai: customer se `https` me baat karta hai, humse `http` me. Ab har subah teesra customer sunta hai "Two pickups from you are waiting already", aur jawab ke links khulte nahi. **`server.js` theek karo.**
+**`server.js` theek karo taaki wo gateway ke peeche bhi chale aur bina uske bhi.** Gateway customer se `https` me aur humse `http` me baat karta hai. Uske aane ke baad har subah teesra customer "Two pickups from you are waiting already" sunta hai, aur jawab ke links khulte nahi.
 
 **Do settings.** Dono alag baatein hain.
 

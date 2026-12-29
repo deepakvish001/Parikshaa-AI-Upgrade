@@ -1,4 +1,4 @@
-June me office naye students ka admission karta hai, aur do clerk do computers par type karte hain. Pichhle saal teen students ko ek hi admission number mil gaya. Register me jo bheja jaaye wo sab chala jaata hai.
+**`register.js` ke do functions poore karo** taaki do school students ko kabhi ek hi admission number ya phone na mile. Do clerks do computers par type karte hain, aur register jo bheja jaaye le leta hai.
 
 Collection `students` ka ek document:
 
@@ -6,7 +6,7 @@ Collection `students` ka ek document:
 {"admissionNo": "2026/118", "name": "Nandini Hegde", "phone": "98450 00118"}
 ```
 
-Ek `admissionNo` sirf ek student ka hota hai, aur ek `phone` bhi. **`register.js` ke dono functions poore karo:**
+Ek `admissionNo` sirf ek student ka hota hai, aur ek `phone` bhi.
 
 - `makeRules(students)` har start par chalta hai, pehli request se pehle. Register pehle se bhara ho sakta hai, par usme kuch bhi do baar nahi hai.
 - `admit(students, student)` student ko save karta hai aur `null` par resolve hota hai. Agar number ya phone kisi aur student ka hai, to kuch save nahi hota, aur wo us field ke naam par resolve hota hai: `"admissionNo"` ya `"phone"`. Dono liye ja chuke hain to koi bhi naam sahi hai.

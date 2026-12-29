@@ -43,17 +43,18 @@ describe("what of an item the runner's gates read (the text-only path)", () => {
       translations: { "hi-Latn": { title: "List ka total" } },
     });
     expect(same("dsa-problem", base, texts)).toBe(true);
-    expect(gateInputs("dsa-problem", base)).toMatchObject({ test_plan: base.test_plan, limits: base.limits, expected_from: null });
+    expect(gateInputs("dsa-problem", base)).toMatchObject({ solutions: base.solutions, limits: base.limits, languages: base.languages });
+    expect(gateInputs("dsa-problem", base)).not.toHaveProperty("statement");
   });
 
   it("differs for a DSA problem whose programs, tests or limits changed: each one runs every gate again", () => {
     const base = dsaItem();
     const reference = base.solutions.map((s) => (s.role === "reference" && s.lang === "cpp" ? { ...s, src: `${s.src}// changed\n` } : s));
-    const plan = base.test_plan.map((g) => (g.group === "samples" ? { ...g, tests: g.tests!.map((t, i) => (i === 0 ? { ...t, explanation: "Another explanation." } : t)) } : g));
+    const plan = base.test_plan.map((g) => (g.group === "minimal" ? { ...g, tests: g.tests!.map((t, i) => (i === 0 ? { ...t, input: "1\n8\n" } : t)) } : g));
     for (const [what, over] of [
       ["a reference", { solutions: reference }],
       ["a wrong solution's reason", { solutions: base.solutions.map((s) => (s.role === "wrong" ? { ...s, why: "another reason" } : s)) }],
-      ["a test's explanation", { test_plan: plan }],
+      ["one byte of a hidden test", { test_plan: plan }],
       ["a generator", { generators: [{ ...base.generators[0]!, src: `${base.generators[0]!.src}\n` }] }],
       ["the validator", { validator: { ...base.validator, src: `${base.validator.src}\n` } }],
       ["a starter", { starters: { ...base.starters, python: "# start here\n" } }],

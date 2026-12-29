@@ -1,7 +1,11 @@
-Ek town ko bijli substation se milti hai, jo point `1` hai. Kul `n` points hain, aur baaki har point `v` ek line se apne parent point `p[v]` se juda hai, jiska number chhota hai. To lines ek tree banati hain. Har line par ek switch hai. Shuru me saare switch **band (closed)** hain.
+Point aur substation ke beech khule switches gino.
 
-`q` messages aate hain:
-- `1 v`: lineman `v` aur uske parent ke beech ki line ka switch palatta hai (closed se open, open se closed).
-- `2 v`: substation se point `v` tak ke raaste par kitne switch **khule (open)** hain?
+- `n` points tree banate hain, substation point `1`. Har doosre point `v` se ek line parent `p[v]` tak hai, jiska number chhota hai.
+- Har line par switch hai. Shuru me saare **closed**.
 
-**Type 2 ke har message ka jawab do.** Function `openSwitches(n, parent, ops)` likho (Python aur C me: `open_switches`).
+`q` messages hain:
+
+- `1 v`: `v` aur parent ke beech ka switch flip hota hai (closed se open, open se closed).
+- `2 v`: substation se `v` tak ke path par kitne switches **open** hain?
+
+**Har type 2 message ka jawab do.** Function `openSwitches(n, parent, ops)` likho (Python aur C me: `open_switches`).

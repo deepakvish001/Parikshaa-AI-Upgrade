@@ -1,4 +1,4 @@
-Library apni purani hisaab ki kitabein scan karti hai. `reader.js` ka `countLines(dots)` ek page ki lines ginta hai, aur ye dheema hai. Kuch workers, library ke hands, kaam baant lenge. **`pool.js` me `readPages(pages)` likho.** Baaki sab read-only hai; `node scan.js` `order.json` ke pages scan karke `readPages` call karta aur report print karta hai.
+**`pool.js` me `readPages(pages)` likho** taaki scan kiye pages ki lines ginne ka slow kaam kuch workers (jinhe hands kehte hain) aapas me baant lein. `reader.js` ka `countLines(dots)` ek page ki lines ginta hai. Baaki sab read-only hai; `node scan.js` `order.json` ke pages scan karta hai, `readPages` call karta hai aur report print karta hai.
 
 `pages` `{ name, dots }` ki list hai; `dots` `Uint8Array` hai, apne `ArrayBuffer` ke saath. `readPages` ek list ka promise lautata hai, **pages ke hi order me**: `{ name, lines }`, ya `{ name, error }` jisme throw hui cheez ka message hai.
 

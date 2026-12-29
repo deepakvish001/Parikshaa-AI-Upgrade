@@ -1,4 +1,4 @@
-Cooperative ke pumps ka `Actions` button abhi koi menu nahi kholta. **`action-menu.tsx` me `ActionMenu` likho.** Baaki files fixed hain; `menu-types.ts` me props hain.
+**`action-menu.tsx` me `ActionMenu` likho**: har water pump ke `Actions` button ka menu. Baaki files fixed hain; `menu-types.ts` me props hain.
 
 **Button** ka naam wahi rehta hai, `label`. Uspar `aria-haspopup="menu"` hai, aur `aria-expanded` menu khula ho to `"true"` hai, warna `"false"`.
 

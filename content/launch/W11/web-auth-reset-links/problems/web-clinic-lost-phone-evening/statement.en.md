@@ -1,4 +1,4 @@
-Farida left her phone in an auto, with the clinic's page logged in. She resets her password at the desk computer. The new one works, but the phone still shows every appointment. **Repair `reset.js`**; every other file is given. `store.js` is slow, like a busy database.
+**Repair `reset.js` so that resetting a password logs that person out everywhere and a link works only once.** Today, after a reset from the desk, a lost phone still shows every appointment. Every other file is given. `store.js` is slow, like a busy database.
 
 | Request | Body | Answer |
 |---|---|---|

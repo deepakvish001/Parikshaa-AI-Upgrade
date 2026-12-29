@@ -1,7 +1,9 @@
-Hangar me khade aircraft ke `n` checks karne hain. Ek engineer unhe ek-ek karke, bina ruke, kisi bhi order me karti hai. Check `i` me `d[i]` minute lagte hain.
+Checks ka order aisa rakho ki khule panels ka total nuksaan sabse kam ho.
 
-Aircraft me `m` access panels hain. Panel `j` kuch tay checks ke liye khula hona chahiye. Use in checks me se **pehle** wale ke shuru hone se theek pehle khola jaata hai aur **aakhri** wale ke khatam hote hi band kiya jaata hai. Beech me wo **khula hi rehta hai**, un checks ke dauraan bhi jinhe uski zarurat nahi. Panel har khule minute ka `weight[j]` unit dhool aur nami ka nuksaan deta hai. Kholne aur band karne me time nahi lagta.
+- `n` checks hain. Ek engineer unhe ek-ek karke bina ruke karta hai. Check `i` me `d[i]` minute.
+- `m` panels hain. Panel `j` kuch tay checks ke liye khula chahiye. Unme se **pehle** se theek pehle khulta hai aur **aakhri** ke turant baad band. Beech me **khula hi rehta hai**, doosre checks me bhi.
+- Panel `j` ka har khula minute `weight[j]` unit nuksaan. Kholne-band karne me time nahi.
 
-**Checks ka aisa order chuno ki saare panels ka total nuksaan sabse kam ho, aur wo nuksaan batao.**
+**Saare panels ka sabse kam total nuksaan batao.**
 
 Function `openCost(d, weight, checks)` likho (Python aur C me: `open_cost`), jahan `checks[j]` un checks ki list hai jinhe panel `j` chahiye, number `1` se.

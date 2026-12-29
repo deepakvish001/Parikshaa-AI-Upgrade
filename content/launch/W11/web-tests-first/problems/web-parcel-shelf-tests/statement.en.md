@@ -1,4 +1,4 @@
-The branch in Nashik keeps waiting parcels on a shelf with 4 numbered places. `shelf.js` keeps the shelf, and it is right. Its tests are not: run `shelf-test.js` and it is red, though nothing is wrong with the shelf. **Rewrite `shelf-test.js`** so that it is green on every right `shelf.js`, and red when one of these rules is broken.
+**Rewrite `shelf-test.js` so that it is green on every right `shelf.js`, and red when one of these rules is broken.** `shelf.js` keeps waiting parcels on 4 numbered places and is right. The given tests are red though nothing is wrong.
 
 | Call | What it does |
 |---|---|

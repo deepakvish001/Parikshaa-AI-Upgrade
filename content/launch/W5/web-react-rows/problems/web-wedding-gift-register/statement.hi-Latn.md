@@ -1,6 +1,4 @@
-Kavya aur Rohan ki shaadi me ek cousin har gift register me likhta hai. Sabse naya gift upar aata hai. Har gift ke paas "thanked" ka ek tick hai aur kuch words likhne ka field. Abhi sirf pehla gift dikhta hai.
-
-**`gift-register.jsx` me component `GiftRegister` likho.** Baaki files fixed hain. Use prop `gifts` milta hai, ek array jiska order pehle se sahi hai. Ek gift aisa hota hai: `{ id: 101, guest: "Sharma family", what: "Silver coin" }`.
+**`gift-register.jsx` me component `GiftRegister` likho**: shaadi ka gift register, sabse naya gift upar, har ek ke paas "thanked" ka tick aur kuch words. Abhi sirf pehla gift dikhta hai. Baaki files fixed hain. Use prop `gifts` milta hai, ek array jiska order pehle se sahi hai. Ek gift aisa hota hai: `{ id: 101, guest: "Sharma family", what: "Silver coin" }`.
 
 - `ol` ke andar har gift ka ek `GiftRow` dikhao, array ke hi order me. `GiftRow` khud ek `li` hai.
 - Id `count` wali line batati hai ki kitne hain: `Gifts written: 3`.

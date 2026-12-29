@@ -1,4 +1,4 @@
-Before Annual Day the school asks each captain which name goes on the cup. The answer is in `plate`, a `string | null` (see `cups.ts`): `null` means nobody has answered yet, and `""` means they did, and want the plate **blank**. **Write the three functions in `plates.ts`**. The other files are fixed.
+**Write the three functions in `plates.ts`**, for the names on trophy plates. A name is in `plate`, a `string | null` (see `cups.ts`): `null` means nobody has answered yet, and `""` means they did, and want the plate **blank**. The other files are fixed.
 
 1. `plateText(plate)` gives the words on the plate:
    - a name: `Engrave: Meena Das`, made by `engrave` from `cups.ts`

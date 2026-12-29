@@ -1,7 +1,7 @@
-Pongal ke liye Meena `n` phalon ki tokriyan ek line me rakhti hai, aur `n` even hai. Tokri `i` me `a[i]` aam hain. Pehli tokri aakhri ke saamne hai, doosri aakhri se pehli wali ke, aur aise hi aage, to `n / 2` aamne-saamne ke jode hain.
+Kam se kam numbers badlo taaki pehla aur aakhri, doosra aur aakhri se doosra, aur aise saare jodon ka sum barabar ho. `n` tokriyan ek line me hain, `n` even hai, aur tokri `i` me `a[i]` aam hain. Isse `n / 2` aamne-saamne ke jode bante hain.
 
-Ek change me Meena ek tokri chunti hai aur usme aam ki ginti `1` se `m` tak kuch bhi kar deti hai.
+Ek change me ek tokri chuno aur usme aam ki ginti `1` se `m` tak kuch bhi kar do.
 
-**Sabse kam changes batao jinke baad har aamne-saamne ke jode ka total ek hi ho.** Wo total Meena apni marzi se chun sakti hai.
+**Sabse kam changes batao jinke baad har jode ka total ek hi ho.** Wo total apni marzi se chun sakte ho.
 
 Function `fewestChanges(a, m)` likho (Python aur C me: `fewest_changes`) jo changes ki ginti lautaye.

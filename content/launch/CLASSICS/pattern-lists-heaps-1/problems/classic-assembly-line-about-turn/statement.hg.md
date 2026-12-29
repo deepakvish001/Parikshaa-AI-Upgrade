@@ -1,6 +1,6 @@
-School ke bachche morning assembly me ek line me khade hain. Ye line ek **doubly linked list** hai. Har bachcha ek node hai jiska number `1` se `n` tak hai, aur wo do bachchon ko yaad rakhta hai: `prv[i]`, jo theek aage hai, aur `nxt[i]`, jo theek peeche hai. `0` matlab koi nahi.
+**Doubly linked list** ke links badal kar use reverse karo aur naya front return karo. Har node ek bachcha hai jiska number `1` se `n` tak hai. `prv[i]` theek aage wala hai aur `nxt[i]` theek peeche wala. `0` matlab koi nahi.
 
-Sports teacher bolte hain "peeche mud". Ab aakhri bachcha sabse aage hona chahiye.
+Reverse ke baad aakhri bachcha sabse aage hona chahiye.
 
 **Bachchon ke links badal kar list ko reverse karo, aur naya front return karo.**
 

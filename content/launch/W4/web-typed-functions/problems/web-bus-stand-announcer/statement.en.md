@@ -1,8 +1,8 @@
-At Kolhapur bus stand every gate has its own announcer. You tick the ready buses, and the loudspeaker says one line. **In `announcer.ts`, write the type `Announce` and the function `announcer`.** The other files are fixed; `main.ts` shows how both are used.
+**In `announcer.ts`, write the type `Announce` and the function `announcer`.** A bus stand page uses them to announce the ticked buses of a gate. The other files are fixed; `main.ts` shows how both are used.
 
-`announcer("Gate 2")` does not give a line. It gives **a function**, and that function gives a line each time it is called. `Announce` is its type: it takes **any number of route names**, one after another, and gives a text. So `announce()`, `announce("Gokak")` and `announce("Gokak", "Panaji")` are all right.
+`announcer("Gate 2")` does not give a line. It gives **a function**, and that function gives a line each time it is called. `Announce` is its type: it takes **any number of route names** (rest parameters) and gives a text. So `announce()`, `announce("Gokak")` and `announce("Gokak", "Panaji")` are all right.
 
-What the line says:
+The line:
 
 - One name: `Gate 2, call 1: Gokak`
 - More names, in the order given, with commas and an `and` before the last: `Gate 2, call 2: Belagavi, Gokak and Panaji`

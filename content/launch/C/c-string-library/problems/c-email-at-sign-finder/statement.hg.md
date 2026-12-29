@@ -1,9 +1,9 @@
-Office ke mail desk par visitors ke type kiye `t` addresses aate hain. Address **good** tab hai jab ye sab sahi hon:
+**`int split_address(const char *s, int *at, int *dot)` likho.** Email address **good** tab hai jab:
 
-- usme theek ek `@` ho, aur usse pehle kam se kam ek character ho;
-- `@` ke baad kahin ek `.` ho;
-- aakhri `.` aur `@` ke beech kam se kam ek character ho, aur uske baad bhi kam se kam ek character ho.
+- theek ek `@`, usse pehle kam se kam ek character;
+- `@` ke baad kahin ek `.`;
+- aakhri `.` aur `@` ke beech kam se kam ek character, aur baad mein bhi ek.
 
-**`int split_address(const char *s, int *at, int *dot)` likho.** Good address ke liye ye `@` ka index `*at` mein, aakhri `.` ka index `*dot` mein rakhe aur `1` lautaye. Warna `0` lautaye. Index `0` se shuru hote hain.
+Good address ke liye `@` ka index `*at` mein, aakhri `.` ka `*dot` mein rakho aur `1` do. Warna `0`. Index `0` se.
 
-Aas paas ka program good address ke teen tukde print karta hai: user (`@` se pehle), domain (`@` aur aakhri `.` ke beech) aur ending (aakhri `.` ke baad).
+Program `t` addresses ke liye call karta hai aur `@` se pehle, `@` aur aakhri `.` ke beech, aur aakhri `.` ke baad wale hisse print karta hai.

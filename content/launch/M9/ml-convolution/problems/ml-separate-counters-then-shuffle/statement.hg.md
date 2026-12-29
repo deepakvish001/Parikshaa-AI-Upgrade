@@ -1,18 +1,18 @@
-Ek railway station apni bheed ek chhote se computer par ginta hai. Kaam bachane ke liye layer apne channels ko `g` alag counters mein baant deti hai: har counter sirf apne channels dekhta hai. Phir ek shuffle results ko baant deta hai, taaki agli layer ke counters ko mila-jula maal mile.
+Grouped convolution layers lagao, har ek ke baad channels shuffle karo, aur batao ki kaunse inputs kaunse outputs tak pahunch sakte hain.
 
-Photos `x` ka shape `(N, C, H, W)` hai: photo, channel, row, column. Ek layer tuple `(w, b, g)` hai. Uske weights `w` ka shape `(M, C/g, kh, kw)` hai aur `b` mein `M` biases hain. Wo do kaam karti hai.
+`x` `(N, C, H, W)` hai. Layer `(w, b, g)` hai: weights `(M, C/g, kh, kw)`, `M` biases `b`, `g` groups.
 
-**1. Group mein sliding.** `C` input channels kram se `g` barabar groups mein katte hain, aur `M` output channels bhi. Group $a$ ka output channel apna kernel sirf group $a$ ke input channels par khiskaata hai: kernel ka channel $c$ input ke channel $a \cdot C/g + c$ se milta hai. Stride 1, chaaron taraf `pad` zeros, flip nahi, aur bias judta hai.
+**1. Grouped convolution.** `C` input channels aur `M` output channels order mein `g` barabar groups mein katte hain. Group $a$ ka output channel sirf input group $a$ dekhta hai: kernel channel $c$, input channel $a \cdot C/g + c$ se milta hai. Stride 1, chaaron taraf `pad` zeros, palte bina, plus bias.
 
-**2. Shuffle.** Ek group mein $m = M/g$ channels hain. Group $a$ ki jagah $c$ wala channel (dono 0 se) yahan jaata hai:
+**2. Shuffle.** Har group mein $m = M/g$ channels ho to group $a$ ki jagah $c$ (0 se) wala channel khisakta hai:
 
 $$\text{old channel } a \cdot m + c \rightarrow \text{new channel } c \cdot g + a$$
 
-Agli layer shuffle kiye hue channels padhti hai.
+Agli layer shuffle hue channels padhti hai.
 
-**`counters_and_shuffle(x, layers, pad)` likho.** Saari layers kram se lagao, sabmein wahi `pad`. Do arrays return karo:
+**`counters_and_shuffle(x, layers, pad)` likho.** Saari layers order mein same `pad` se lagao. Return karo:
 
-- `out`: aakhri layer aur uske shuffle ke baad ka result, shape `(N, M, oh, ow)`, jahan `M` aakhri layer ka hai.
-- `reach`: `(M, C)` shape ke poore numbers, aakhri layer ka `M` aur pehle input ka `C`. Entry 1 hai agar us input channel se us output channel tak groups aur shuffles se hokar koi raasta hai, warna 0. Ye sirf is par tika hai ki channels kaise jude hain. Jo weight ittefaq se 0 hai wo bhi raasta hai.
+- `out`: aakhri layer aur uske shuffle ke baad ka result, `(N, M, oh, ow)`, aakhri layer ka `M`;
+- `reach`: integers `(M, C)` (aakhri layer ka `M`, pehle input ka `C`): us input channel se us output channel tak groups aur shuffles se raasta ho to 1, warna 0. Ye sirf connections par depend karta hai; 0 wala weight bhi raasta hai.
 
 Inputs ko mat badalna.

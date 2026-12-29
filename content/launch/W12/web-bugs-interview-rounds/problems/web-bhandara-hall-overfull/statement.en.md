@@ -1,4 +1,4 @@
-Kavita Borude gives out tokens for the Sunday meal of the Shri Annakshetra trust, Nevasa:
+**Find why more people got tokens than the hall seats, and repair it; every other answer must stay as it is.** The store-keeper of the meal tokens reports:
 
 > "Our hall has 120 seats. On 6 December **131 people came with a token**, and eleven ate on the stairs. The screen says 124 taken! How, with 120 seats? And the kitchen's list says 131. Bookings open on Monday at six, and then everybody presses."
 
@@ -11,5 +11,3 @@ Kavita Borude gives out tokens for the Sunday meal of the Shri Annakshetra trust
 - Once the server answers, the old books are right too. Tokens stay valid, even above 120; only where one phone holds two in a sitting, the later is `cancelled`.
 
 `db.js` and `public/style.css` are fixed: our database is far away, so each answer takes a moment. Packages: `express`, `mongodb`. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

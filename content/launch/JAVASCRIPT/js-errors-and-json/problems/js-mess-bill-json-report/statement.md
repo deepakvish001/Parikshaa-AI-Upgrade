@@ -1,6 +1,4 @@
-The mess manager keeps one object with all the bills and wants to send it as JSON. Money is stored as a `Money` object that holds whole `paise`. The meals a student took are a `Set`.
-
-**Write two things.**
+**Write two things** for a mess bill report. Money is stored as a `Money` object that holds whole `paise`. The meals a student took are a `Set`.
 
 1. The method `toJSON()` of the class `Money`. It returns the string `Rs R.PP`: rupees, a dot, and exactly two digits of paise. 405 paise is `Rs 4.05`.
 2. `makeReport(data, hidden)`. It returns `JSON.stringify` of `data` with these rules, at every depth:

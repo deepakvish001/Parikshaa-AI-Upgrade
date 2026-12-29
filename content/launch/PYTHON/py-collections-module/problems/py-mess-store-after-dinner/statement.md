@@ -1,6 +1,6 @@
-The hostel mess keeps a store. Every item in it is written as one word, once for each piece: `egg egg banana` means two eggs and one banana. At dinner the students ask for items, written the same way.
+Work out what stays in a store and what ran short, after the items asked for at dinner are taken.
 
-**Write the function `after_dinner(store, asked)`.** Both are lists of words. Return two `Counter` objects `(left, short)`:
+**Write the function `after_dinner(store, asked)`.** Both are lists of words, one word for each piece: `egg egg banana` means two eggs and one banana. **Return two `Counter` objects** `(left, short)`:
 - `left`: for each item, how many pieces stay in the store after dinner;
 - `short`: for each item, how many pieces were asked for but were not there.
 

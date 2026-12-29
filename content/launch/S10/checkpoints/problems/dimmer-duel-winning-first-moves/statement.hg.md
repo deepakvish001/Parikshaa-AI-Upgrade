@@ -1,9 +1,10 @@
-Night shift dheemi hai, isliye airfield ke do electricians apron lamps ke `n` dimmers par ek game khelte hain. Dimmer `i` par level `a[i]` hai.
+Wo pehle moves gino jinse Meera partner ke kaise bhi khelne par jeetti hai.
 
-Dono baari baari chalte hain. Ek move me player **ek** dimmer chunta hai jis par level `x` hai aur use chhote level `y` par le aata hai. Naya level purane ke aadhe se kam nahi ho sakta: `2·y ≥ x` aur `y < x`. Isliye level `1` wala dimmer dobara kabhi nahi ghumaya ja sakta. Jo player move nahi kar sakta wo **haarta** hai.
+- `n` dimmers hain. Dimmer `i` par level `a[i]`.
+- Do players baari-baari. Move me **ek** dimmer (level `x`) ko `y` par laate hain, `y < x` aur `2·y ≥ x`. To level `1` wala kabhi nahi ghumta.
+- Jo move na kar sake wo **haarta** hai.
+- Meera pehle chalti hai. Move **winning** hai agar uske baad partner kuch bhi kare, wo jeete.
 
-Meera pehle chalti hai. Uska move **winning** hai agar uske baad partner kaise bhi khele, Meera hi jeetti hai.
+**Meera ke winning pehle moves gino.** Dimmer ya naya level alag ho to move alag.
 
-**Gino ki Meera ke kitne winning pehle moves hain.** Do moves alag hain agar unka dimmer alag hai ya naya level alag hai.
-
-Function `winningMoves(a)` likho (Python aur C me: `winning_moves`) jo ye ginti lautaye.
+Function `winningMoves(a)` likho (Python aur C me: `winning_moves`) jo ginti lautaye.

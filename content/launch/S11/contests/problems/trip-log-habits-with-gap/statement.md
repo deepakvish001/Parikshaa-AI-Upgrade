@@ -1,6 +1,6 @@
-The clerk of a brick kiln writes one small letter for every truck trip of the season: the letter of the site the bricks went to. The result is one string `log` of length `n`.
+A string `log` of length `n` has one small letter per truck trip.
 
-A **run** is a string of letters that can be read in some trips that follow each other in the log. For a number `g`, a run is called a **habit** if it can be read at two places in the log such that the later place starts only after the earlier one has ended, with **at least `g` other trips between them**.
+A **run** is a string of letters that can be read in some consecutive trips. For a number `g`, a run is a **habit** if it can be read at two places such that the later place starts only after the earlier one has ended, with **at least `g` other trips between them**.
 
 You get `q` numbers `g`. **For each one, count the different runs that are habits.** A run counts once, however many times it appears.
 

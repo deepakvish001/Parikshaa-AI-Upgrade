@@ -1,9 +1,7 @@
-Nashik ke ek sarkari school me sports day hai, aur 400-metre race sabse bada event hai. School ko abhi ek sponsor se running spikes ka dabba mila hai, par sab ke liye kaafi nahi hain, aur size bhi ajeeb hain. Sports shop har size ko 1 se `10^9` tak ek poore number se likhti hai; bada number matlab bada joota.
+Joote aise baanto ki zyada se zyada runners ko apni size range ka joda mile.
 
-`n` runners hain. Runner `i` kisi bhi aise pair me daud sakta hai jiska size **`l[i]` se `r[i]` tak** ho, dono sire shaamil. `l[i]` se chhota size chubhta hai, `r[i]` se bada size phisal jaata hai. Spikes ke `m` pairs hain, aur pair `j` ka ek size hai.
+`n` runners hain. Runner `i` ko **`l[i]` se `r[i]`** tak, dono samet, koi bhi size fit hota hai. `m` jode hain, joda `j` ka ek size, 1 se `10^9` tak ka poora number. **Har runner ko zyada se zyada ek joda, aur har joda zyada se zyada ek runner ko.**
 
-PT sir, Deshmukh sir, spikes baant-te hain. **Har runner ko zyada se zyada ek pair milta hai, aur har pair zyada se zyada ek runner ko jaata hai.** Jise spikes nahi milte wo canvas shoes me daudta hai.
+`t` schools hain. **Har ek ke liye print karo zyada se zyada kitne runners ko fit joda mil sakta hai.**
 
-**Har school ke liye print karo ki zyada se zyada kitne runners ko unhe fit hone wala pair mil sakta hai.**
-
-`t` schools (test cases) hain. Function `mostRunners(lo, hi, sizes)` likho (Python aur C me: `most_runners`) jo ek school ke liye ye number lautaye. Ek school me `10^5` tak runners aur `10^5` tak pairs ho sakte hain, isliye har runner ke liye har pair aazmana bahut dheema hai.
+`mostRunners(lo, hi, sizes)` likho (Python aur C me: `most_runners`). School me `10^5` tak runners aur `10^5` jode hain, to har runner ke liye har joda try karna bahut dheema.

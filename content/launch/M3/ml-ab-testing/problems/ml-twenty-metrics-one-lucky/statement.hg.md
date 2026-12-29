@@ -1,10 +1,14 @@
-Ek food app ne apna home screen badla aur ek saath `m` cheezein naapi: orders, tips, search time waghera. Har ek ne ek p-value di, yaani akeli kismat se itna bada badlaav aane ka chance. Kaafi cheezein naapo to koi ek kismat se achhi dikhegi, isliye team do sakht rules mein se ek use karti hai. Dono p-values ko badhte kram mein rakhte hain aur 0 se 1 tak ka level $a$ lete hain:
+`fair_values(p)` ko theek karo taaki wo do multiple-testing rules ke adjusted p-values lautaye.
 
-- **Rule H** sabse chhoti p-value se upar chalta hai. 1st zyada se zyada $\frac{a}{m}$ ho, 2nd zyada se zyada $\frac{a}{m-1}$, aise hi aage; aakhri zyada se zyada $a$. Jo pehli fail ho, wahin ruk jaata hai. Usse pehle ki sab **wins** hain.
-- **Rule F** sabse badi jagah $i$ dhoondta hai jiski p-value zyada se zyada $\frac{i \cdot a}{m}$ ho. Jagah 1 se $i$ tak ke saare metrics **wins** hain, beech mein jo bhi hua ho.
+`m` metrics me har ek ka ek p-value hai. Dono rules unhe badhte order me lagate hain aur 0 se 1 tak level $a$ lete hain:
 
-Kisi rule mein metric ki **fair value** wo sabse chhota level $a$ hai jis par wo rule use win kehta hai. Agar 1 tak koi level aisa na ho, to wo 1 hai.
+- **Rule H** sabse chhote se upar chalta hai: 1st zyada se zyada $\frac{a}{m}$, 2nd $\frac{a}{m-1}$, aur aise hi, aakhri $a$. Pehli fail par rukta hai; usse pehle sab **wins**.
+- **Rule F** sabse badi jagah $i$ dhundta hai jiska p-value $\frac{i \cdot a}{m}$ tak ho; jagah 1 se $i$ sab **wins**.
 
-Editor wala program saare metrics ki fair values return karna chahiye, par uski report ajeeb hai. Kabhi kabhi **chhoti** p-value wale metric ko doosre se **badi** fair value milti hai. Aur team kehti hai ki kuch numbers galat metric ke saamne likhe lagte hain.
+Kisi rule me metric ki **fair value** wo sabse chhota $a$ hai jis par rule use win kahe, ya 1 tak na ho to 1.
 
-**`fair_values(p)` ko theek karo.** `p` 1-D float array hai. `p` ke kram mein do arrays return karo: pehle rule H ki fair values, phir rule F ki. Input ko mat badalna.
+Starter ka output ajeeb hai: kabhi **chhote** p-value wale metric ko **badi** fair value milti hai, aur kuch numbers galat metric ke saamne lagte hain.
+
+**`fair_values(p)` theek karo.** `p` 1-D float array hai.
+
+**`p` ke order me do arrays return karo:** pehle H wali fair values, phir F wali. Input ko mat badalna.

@@ -1,4 +1,4 @@
-Saal me ek baar Bhairon Ghat ke dam ka har gate khola aur phir band kiya jaata hai. Khula chhoota gate khet dubo deta hai. **`inspect.js` aur `last-words.js` likho.** `main.js` inhi se `day.txt` ka kaam karta hai.
+**`inspect.js` aur `last-words.js` likho.** Ye saalana inspection me dam ke gates kholte aur band karte hain, aur khula gate khet dubo deta hai. `main.js` inhi se `day.txt` ka kaam karta hai.
 
 **`inspect(name, work)`**
 

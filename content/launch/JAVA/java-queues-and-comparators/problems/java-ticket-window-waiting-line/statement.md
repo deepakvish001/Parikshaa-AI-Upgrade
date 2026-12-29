@@ -1,12 +1,10 @@
-A small railway station has two ticket windows, `1` and `2`. Each window has its own line of passengers. A new passenger joins **at the back**, and the window serves **the front**.
+Write the class `TicketLine`, one line where passengers join **at the back** and are served from **the front**.
 
-**Write the class `TicketLine`** for one line, with these methods:
+- `void join(String name)`: add at the back.
+- `String serve()`: remove the front passenger and return the name, or `"-"` if empty.
+- `String front()`: the front name without removing it, or `"-"`.
+- `String skip()`: send the front passenger (no money ready) to the back and return the name, or `"-"`.
+- `int closeInto(TicketLine other)`: shut this window: all passengers walk to the back of `other`, **keeping their order**. Return how many moved.
+- `String listing()`: names front to back with one space between them, or `"-"`.
 
-- `void join(String name)` adds a passenger at the back.
-- `String serve()` removes the front passenger and returns the name, or `"-"` if the line is empty.
-- `String front()` returns the name at the front without removing it, or `"-"`.
-- `String skip()` sends the front passenger (who has no money ready) to the back and returns the name, or `"-"`.
-- `int closeInto(TicketLine other)` shuts this window: all its passengers walk to the back of `other`, **keeping their order**. It returns how many moved.
-- `String listing()` returns the names from front to back with one space between them, or `"-"`.
-
-The program around the class is written for you. A closed window may get new passengers again later.
+The program has two windows, `1` and `2`. A closed window may get passengers again.

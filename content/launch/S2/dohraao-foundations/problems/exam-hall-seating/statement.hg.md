@@ -1,11 +1,7 @@
-Board exams chal rahe hain, aur Patna ke ek exam hall ke invigilator ko ek **seating map** milta hai. Hall me desks ki `r` rows hain, aur har row me `c` seats. Map par `S` matlab seat par student hai aur `.` matlab khaali seat.
+**Exam hall me risky pairs ki total ginti aur sabse zyada pairs wali row print karo.**
 
-Do students **cheating risk** hain agar wo **ek hi row me bagal-bagal** baithe hon: ek row ki seat `j` aur seat `j + 1` dono bhari hon. Kisi student ke aage ya peeche baitha student risk nahi hai, kyunki invigilator use dekh sakta hai.
+Map me `r` rows aur `c` seats: `S` student, `.` khaali. Risky pair **ek hi row me bagal-bagal** do students hain (seats `j` aur `j + 1`); aage-peeche nahi ginta. Teen students `SSS` **2 pairs** banate hain: seats 1 aur 2, aur seats 2 aur 3.
 
-Ek row me teen students, `SSS`, **2 jode** banate hain: seats 1 aur 2, aur seats 2 aur 3.
+Rows upar se 1 se numbered hain. Tie par **pehli** row. Koi risky pair na ho to har row me 0 pairs hain, to jawab wali row `1`.
 
-**Hall me risky jodon ki kul ginti print karo, aur wo row jisme sabse zyada jode hain.**
-
-Rows map ke upar se 1 se gini jaati hain. Agar kai rows me jodon ki sabse badi ginti barabar ho, to unme se **pehli** print karo. Agar hall me ek bhi risky joda nahi hai, to har row me 0 jode hain, isliye jawab wali row `1` hai.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

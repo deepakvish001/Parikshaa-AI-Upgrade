@@ -1,7 +1,9 @@
-Ek mandir ke bagiche me `n` phoolon ki kyaariyan aur `m` one-way raaste hain. Har raasta chhote kyaari number se bade number ki taraf jaata hai.
+Dino ki har range ke liye batao ki ek ke baad ek khele gaye lamp game me kaun jeetta hai.
 
-Tyohaar ke calendar me `d` din hain, aur din `i` ki ek shuruaati kyaari `s[i]` hai. Meera aur Kabir din `l..r` **ek ke baad ek** khelte hain. Ek diya kyaari `s[l]` par rakha jaata hai. Wo baari baari chalte hain, aur ek baari diye ko ek raaste par aage le jaati hai.
+- `n` flower beds aur `m` one-way paths, har ek chhote bed number se bade par.
+- `d` din hain; din `i` ka starting bed `s[i]` hai.
+- Din `l..r` ke liye lamp bed `s[l]` se shuru hota hai. Meera aur Kabir baari baari chalte hain, Meera pehle. Ek turn lamp ko ek path par le jaata hai.
+- Jiski baari hai use path na mile to lamp agle din ke starting bed par jump karta hai, aur chalna **usi player** ko hai. Jump move nahi hai.
+- `l..r` me agla din na ho to wo player haarta hai. Dono sabse achha khelte hain.
 
-Agar jiski baari hai use diye ki kyaari se koi raasta na mile, to diya agle din ki shuruaati kyaari par kood jaata hai, aur **wahi player** ab bhi chalega. Koodna move nahi hai. Agar `l..r` me agla din nahi hai, to wo player haar jaata hai. Pehle Meera chalti hai. Dono sabse achha khelte hain.
-
-**Har `q` sawaal `(l, r)` ke liye batao kaun jeet-ta hai.** Function `relayWinners(n, u, v, s, l, r)` likho (Python aur C me: `relay_winners`) jo ek string lautaye jisme har sawaal ke liye `1` (Meera) ya `0` (Kabir) ho.
+**`q` sawaalon `(l, r)` me se har ek ka winner batao.** Function `relayWinners(n, u, v, s, l, r)` likho (Python aur C me: `relay_winners`) jo har sawaal ke liye `1` (Meera) ya `0` (Kabir) wali ek string lautaye.

@@ -1,4 +1,4 @@
-Panchayat ke office ne saalon mein bahut saare web links save kiye hain. Alag alag logon ne type kiye, isliye ek hi address list mein aksar kai spellings mein hai. Clerk dekhna chahta hai ki kaunsi entries asal mein ek hi address hain.
+**`samePages(addresses)` likho: list ke har web address ke liye us pehli entry ki jagah return karo jo doosri spelling me wahi address hai.**
 
 Yahan address hai `http://` ya `https://`, phir host, phir shayad `:` aur port, phir shayad path jo `/` se shuru hota hai, phir shayad query jo `?` se shuru hoti hai, phir shayad fragment jo `#` se shuru hota hai. Fragment pehle `#` se shuru hota hai, query usse pehle ke hisse mein pehle `?` se. Scheme (`http`, `https`) aur host mein capital letters ho sakte hain.
 

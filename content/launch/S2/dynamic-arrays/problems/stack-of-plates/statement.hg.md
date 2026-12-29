@@ -1,6 +1,4 @@
-Dehradun ke hostel mess me saaf plates ek oonche stack me rakhi jaati hain. Har plate ki peeth par ek number likha hai. Helper dhuli plate stack ke **upar** rakhta hai, aur student hamesha **upar se** plate uthata hai.
-
-Tumhe `q` operations milte hain, kram me:
+Numbered plates ka ek stack chalao. Plate hamesha **upar** rakhi jaati hai aur **upar se** hi uthti hai. Tumhe order me `q` operations milte hain:
 
 - `push x`: plate `x` stack ke upar rakhi jaati hai.
 - `pop`: upar wali plate uthayi jaati hai. Uska number print karo. Agar stack khaali ho, to `EMPTY` print karo.

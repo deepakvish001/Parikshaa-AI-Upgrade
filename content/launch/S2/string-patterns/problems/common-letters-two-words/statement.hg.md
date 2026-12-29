@@ -1,6 +1,4 @@
-Imran chacha Sunday market me phalon ka thela lagate hain. Wo lakdi ke letter blocks se naam ke boards banate hain. Jab wo ek board ko doosre me badalna chahte hain, to pehle dekhte hain ki **dono words me kaunse letters hain**, kyunki wo blocks waise hi reh sakte hain.
-
-Tumhe words ke `t` jode milte hain. **Har jode ke liye har wo letter print karo jo dono words me hai.**
+Tumhe words ke `t` pairs milte hain. **Har pair ke wo saare letters print karo jo dono words me hain.**
 
 Function `commonLetters(a, b)` likho. Ise dono words milte hain aur ye common letters ek string ki tarah lautata hai. Iske aas-paas ka program jode padhta hai aur tumhara function jo lautaye wo print karta hai.
 

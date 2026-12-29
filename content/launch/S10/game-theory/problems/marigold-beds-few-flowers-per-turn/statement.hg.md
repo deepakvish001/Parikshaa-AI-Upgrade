@@ -1,7 +1,12 @@
-Ek bagiche me `n` kyaariyan hain, aur kyaari `i` me `a[i]` gende hain. Sana aur Dev baari baari khelte hain, pehle Sana. Ek baari me player **ek kyaari** chunta hai aur usme se **kam se kam 1 aur zyada se zyada `k`** phool todta hai (kyaari me jitne hain usse zyada nahi). Jo phool nahi tod sakta wo haar jaata hai. Dono sabse achha khelte hain.
+Phool todne wale game me jeetne wali pehli moves gino.
 
-**Jeetne wala pehla move** ek jodi (kyaari, phoolon ki ginti) hai jiske baad Sana ki jeet pakki hai.
+- `n` beds hain; bed `i` me `a[i]` genda ke phool.
+- Sana aur Dev baari baari chalte hain, Sana pehle.
+- Ek turn me **ek bed** se **kam se kam 1 aur zyada se zyada `k`** phool todte hain (bed me jitne hain usse zyada nahi).
+- Jo tod na sake wo haarta hai. Dono sabse achha khelte hain.
 
-**Jeetne wale pehle moves gino, aur unme se kisi me lage sabse kam phool batao.** Agar koi jeetne wala pehla move nahi hai to dono jawab `0` hain.
+**Winning pehli move** pair (bed, phoolon ki ginti) hai jiske baad Sana ki jeet pakki hai.
 
-Function `winningPlucks(k, a)` likho (Python aur C me: `winning_plucks`) jo ginti aur sabse chhoti sankhya lautaye.
+**Winning pehli moves gino, aur unme use hue sabse kam phool batao.** Koi na ho to dono jawab `0`.
+
+Function `winningPlucks(k, a)` likho (Python aur C me: `winning_plucks`) jo ginti aur sabse chhota number lautaye.

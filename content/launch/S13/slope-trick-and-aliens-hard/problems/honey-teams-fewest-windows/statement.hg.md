@@ -1,7 +1,5 @@
-Sundarban Honey Farm me ek row me `n` hives hain. Hive `i` me `kilos[i]` kg honey hai. `need` kg ka ek order aaya hai.
+**Kam se kam kitni teams milkar kam se kam `need` kg la sakti hain, batao, ya `-1`.** `n` hives ek row me, hive `i` me `kilos[i]` kg.
 
-Harvest team hamesha theek `width` hives par kaam karti hai jo ek doosre ke bagal me khade hain, aur unka saara honey le leti hai. Koi hive do teams ko nahi di ja sakti. Alag teams ke groups ek doosre ko chhu sakte hain, aur hives chhodi bhi ja sakti hain.
+Team theek `width` paas-paas wale hives par kaam karti hai aur saara honey leti hai. Koi hive do teams ko nahi. Teams ke groups chhoo sakte hain, aur hives chhod bhi sakte ho.
 
-**Teams ki sabse chhoti ginti nikaalo jo milkar kam se kam `need` kg la sake.** Agar kitni bhi teams se ye na ho paaye, to jawab `-1` hai.
-
-Function `fewestTeams(n, width, need, kilos)` likho (Python aur C me: `fewest_teams`) jo ye ginti lautaye.
+`fewestTeams(n, width, need, kilos)` likho (Python aur C me: `fewest_teams`) jo ye ginti lautaye.

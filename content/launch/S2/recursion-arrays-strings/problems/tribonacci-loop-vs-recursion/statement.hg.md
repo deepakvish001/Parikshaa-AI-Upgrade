@@ -1,4 +1,4 @@
-Ek gaon me Diwali ke hafte ek kahani failti hai. Har din, jisne bhi pichhle teen dino me se kisi din kahani suni, wo use ek naye insaan ko sunata hai. Gaon ke mukhiya, Ramesh ji, naye sunne waalon ki ginti apni diary me `T(0), T(1), T(2), ...` ki tarah likhte hain:
+Tumhe `t` sawaal milte hain, har ek me number `n`. Sequence `T(0), T(1), T(2), ...` ka `n`-wan term `T(n)` nikaalo:
 
 - `T(0) = 0`, `T(1) = 1`, `T(2) = 1`.
 - `n ≥ 3` ke liye `T(n) = T(n - 1) + T(n - 2) + T(n - 3)`.

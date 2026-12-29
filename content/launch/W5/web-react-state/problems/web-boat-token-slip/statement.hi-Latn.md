@@ -1,4 +1,4 @@
-Nadi ke ghat par ek insaan token deta hai. Boatman door jetty par khada hai, aur ek runner use har token batata hai. Galat number matlab jhagda. **`token-counter.jsx` me component `TokenCounter` ko chalao.** Baaki files fixed hain. Label, options, button aur id `slip` waise hi rakho.
+**`token-counter.jsx` me component `TokenCounter` ko chalao**: ye naav ke number wale token deta hai aur runner bhejta hai jo har token baad me batata hai. Baaki files fixed hain. Label, options, button aur id `slip` waise hi rakho.
 
 Component ko `lastToken`, yaani ab tak ka aakhri token, aur ek function `onCall` milta hai. `runner.js` ka `sendRunner(arrived)` ek runner bhejta hai aur uske naav par pahunchne par `arrived` ko call karta hai.
 

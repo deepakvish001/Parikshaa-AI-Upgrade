@@ -1,6 +1,4 @@
-Jaipur ke paas ek gaon me ration ki dukaan par **ek hi counter** hai. Dukaandaar Mohan Lal ek samay me ek parivaar ke liye gehun, chawal aur cheeni tolte hain, aur har parivaar theek `s` minute leta hai.
-
-Dukaan me ek token machine hai. Jab koi aata hai, machine uske aane ka time chhaapti hai: machine chalu hone ke baad se kitne minute hue. Log aane ke kram me ek line me khade hote hain, aur times kabhi neeche nahi jaate.
+Ek shop me **ek counter** hai, aur har insaan theek `s` minute leta hai. Tumhe har insaan ka arrival time minutes me milta hai. Log aane ke order me ek line me khade hote hain, aur times kabhi ghatte nahi.
 
 Counter aise chalta hai:
 
@@ -9,7 +7,7 @@ Counter aise chalta hai:
 - agar counter khaali hai aur koi wahan nahi hai, to wo agle insaan ke aane tak **intezaar** karta hai (khaali baitha rehta hai);
 - jo insaan time `x` par shuru karta hai wo counter se time `x + s` par jaata hai.
 
-Ek insaan ka **intezaar** wo samay hai jo wo line me khada rehta hai jab tak Mohan Lal uska kaam shuru na karein. Wo `finish − arrival − s` hai.
+Ek insaan ka **intezaar** wo samay hai jo wo line me khada rehta hai jab tak counter uska kaam shuru na kare. Wo `finish − arrival − s` hai.
 
 **Har insaan ke liye wo time print karo jab wo counter se jaata hai. Phir kisi ka bhi sabse lamba intezaar print karo.**
 

@@ -1,16 +1,20 @@
-A clinic's thermometer shows a reading $X$ that follows a bell curve. The curve is highest at `mean`, and `sd` (the standard deviation, above 0) says how wide it is. Its height at $x$, called the **density**, is
+Return the normal density at `first` and the chance between `first` and `second`.
+
+A reading $X$ is normal with `mean` and `sd` (above 0). Its **density** is
 
 $$f(x) = \frac{1}{\text{sd} \cdot \sqrt{2\pi}} \cdot \exp\left(-\frac{z^2}{2}\right), \quad z = \frac{x - \text{mean}}{\text{sd}}$$
 
-The chance that a reading falls between two marks is the area under the curve between them.
+The chance between two marks is the area under the curve.
 
-**Write `between_marks(mean, sd, first, second)`.** `first` and `second` are 1-D float arrays of the same length. Return two arrays of that length:
+**Write `between_marks(mean, sd, first, second)`.** `first`, `second` are 1-D float arrays of equal length.
+
+**Return two arrays:**
 
 1. the density at every `first[i]`;
-2. the chance that a reading falls between `first[i]` and `second[i]`.
+2. the chance of a reading between `first[i]` and `second[i]`.
 
-Either of the two marks may be the larger one; the chance is never negative. If the marks are equal, it is 0. Do not change the inputs.
+Either mark may be larger; the chance is never negative, and 0 when they are equal. Do not change the inputs.
 
-Some marks lie far from the mean, where chances like `1e-150` are normal. **The first six digits** of such an answer must be right too: `0` is not accepted for it.
+Far from the mean, chances like `1e-150` are normal; their **first six digits** must be right (`0` is not accepted).
 
-You may use `math.erf` and `math.erfc`, which take one number at a time. For a bell with mean 0 and sd 1, the chance of a value from $-a$ to $a$ is `math.erf(a / math.sqrt(2))` for $a \ge 0$, and `math.erfc(y)` is $1 - \text{erf}(y)$, worked out without rounding to 0.
+You may use `math.erf` and `math.erfc` (one number at a time). For mean 0, sd 1, the chance from $-a$ to $a$ is `math.erf(a / math.sqrt(2))` for $a \ge 0$, and `math.erfc(y)` is $1 - \text{erf}(y)$ without rounding to 0.

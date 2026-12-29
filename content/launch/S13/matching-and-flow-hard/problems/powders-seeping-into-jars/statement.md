@@ -1,7 +1,7 @@
-A chemist has `m` powders. Powder `j` weighs `b_j` grams and has the fineness `s_j`. There are also `n` empty jars. Jar `i` can hold `a_i` grams in total, and its opening has the width `t_i`.
+**Find the smallest whole number of minutes `k` after which all of every powder can be in the jars, or `-1`.** There are `m` powders and `n` empty jars. Powder `j` weighs `b_j` grams and has fineness `s_j`. Jar `i` holds at most `a_i` grams and its opening has width `t_i`.
 
-All powders seep into all jars at the same time. In one minute at most `t_i · s_j` grams of powder `j` can go into jar `i`. So in `k` minutes at most `k · t_i · s_j` grams of powder `j` can go into jar `i`. This limit holds for every pair of a jar and a powder on its own. The chemist may slow down or stop the flow of any pair at any moment, so any smaller amount is possible too, whole or not. A jar can hold several powders, and a powder can be split over several jars.
+All powders go into all jars at the same time. In `k` minutes at most `k · t_i · s_j` grams of powder `j` can go into jar `i` (`t_i · s_j` per minute). This limit holds for every jar–powder pair on its own.
 
-**Find the smallest whole number of minutes `k` after which all of every powder can be in the jars.** If this is never possible, the answer is `-1`.
+Any pair's flow can be slowed or stopped at any moment, so any smaller amount is possible, whole or not. A jar can hold several powders, and a powder can be split over several jars.
 
-Write the function `leastMinutes(a, t, b, s)` (in Python and C: `least_minutes`) that returns `k` or `-1`.
+Write `leastMinutes(a, t, b, s)` (in Python and C: `least_minutes`) that returns `k` or `-1`.

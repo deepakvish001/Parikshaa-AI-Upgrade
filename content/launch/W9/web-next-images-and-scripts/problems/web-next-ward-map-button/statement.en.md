@@ -1,6 +1,4 @@
-Nadipur has five new ward offices, and Nadipur Today explains which one is yours. There is a map too. It is heavy, and most readers do not need it.
-
-**Finish the box with the button, in `components/ward-map-box.tsx`.** The map is ready: `WardMap` in `components/ward-map.tsx`. It works only in a browser.
+**Finish the box with the button, in `components/ward-map-box.tsx`**, so that a heavy map is loaded only when a reader asks. The map is ready: `WardMap` in `components/ward-map.tsx`. It works only in a browser.
 
 - At first there is a button **Show the map** and nothing of the map. The map's code is not loaded or run yet. (When it runs, it marks the page's `<html>` with `data-map="loaded"`.)
 - A press on **Show the map** brings the map. The button then says **Hide the map**.

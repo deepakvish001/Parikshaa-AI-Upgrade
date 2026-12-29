@@ -1,8 +1,6 @@
-School ka notice board ab har phone par hai. Subah aath baje saare parents ek saath dekhte hain, aur office ka purana computer, jis par database chalta hai, haanfne lagta hai: har baar dekhne par ek naya connection khulta hai, aur usme waqt lagta hai.
+**`server.js` me school ke notice board ke liye badlo ki database kab khulta hai.** Abhi har request naya connection kholti hai, jo slow hai. `school-db.js` diya hua hai, badal nahi sakte. Uska `openDb()` connection kholta hai, log me `db: open` likhta hai aur database ka promise deta hai.
 
-`school-db.js` diya hua hai aur badla nahi ja sakta. Uska `openDb()` ek connection kholta hai, log me `db: open` line likhta hai, aur database ka promise deta hai.
-
-**`server.js` me ye badlo ki database kab khulta hai:**
+**Ye badlo:**
 
 - Program ke har start par wo **ek hi baar** khulta hai, chahe kitni bhi requests aayein, tab bhi jab bahut saari ek hi pal me aayein.
 - Ye server ke `process.env.PORT` par sunna shuru karne se **pehle** hota hai. Log me `db: open` starter ki line `The notice board is ready` ke theek upar hota hai. Isliye sabse pehli request ko bhi apna jawab milta hai.

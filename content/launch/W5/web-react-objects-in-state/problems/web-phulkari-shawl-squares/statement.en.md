@@ -1,4 +1,4 @@
-Kavya plans a phulkari shawl on the screen before she takes up the needle. **Make the component `Shawl` in `shawl.jsx` work.** The other files are fixed. Keep the names of all buttons and the id `line`.
+**Make the component `Shawl` in `shawl.jsx` work**: a grid of squares to plan the embroidery of a shawl. The other files are fixed. Keep the names of all buttons and the id `line`.
 
 - **Colours.** One has `aria-pressed="true"`, at the start `red`. Choosing a colour is not a step.
 - **Squares.** A click gives a square the chosen colour. Its name changes from `Row 2, column 3, empty` to `Row 2, column 3, red`.

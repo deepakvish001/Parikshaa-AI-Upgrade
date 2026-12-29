@@ -1,6 +1,4 @@
-Other people write apps for the club, and they want to know how many beds a hut has left tonight. The address `/api/huts/deodar/beds` answers, but it always speaks of Deodar Hut, whichever hut is asked for.
-
-**Finish `app/api/huts/[hut]/beds/route.ts`.** `bedsOf(hut)` in `lib/huts.ts` is ready. It gives a hut's name and its free beds, or `undefined` when the club has no such hut.
+**Finish `app/api/huts/[hut]/beds/route.ts` so that it tells how many beds the asked hut has free.** Today it always speaks of Deodar Hut. `bedsOf(hut)` in `lib/huts.ts` is ready: it gives a hut's name and free beds, or `undefined` when there is no such hut.
 
 | Request | Status | Answer |
 |---|---|---|
@@ -13,5 +11,6 @@ Other people write apps for the club, and they want to know how many beds a hut 
 - `0`, `-2`, `2.5`, `3x` and an empty `people=` are all wrong. Do not guess what was meant.
 - A hut without a free bed is still a hut: `free` is then `0`.
 - If the hut is not known, the answer is 404, whatever `people` says.
+- `/api/huts/deodar/beds` must keep answering for Deodar.
 
 The words of the errors are yours.

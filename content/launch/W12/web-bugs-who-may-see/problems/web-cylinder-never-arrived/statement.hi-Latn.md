@@ -1,4 +1,4 @@
-**Vinod Agrawal, Annapurna Gas, Satna:**
+**Theek karo: customer ne doosre ki booking delivered kaise ki; baaki waise.**
 
 "Rekha Sahu ji ne apne cylinder ka do din intezaar kiya, booking 512. Hamare register me likha tha **Delivered, 18 November, 11:20**, isliye koi gaya hi nahi. Van chalane wale Raju ne use chhua bhi nahi: booking ki history me uska number nahi, **30412** hai, doosri gali ka ek customer! 'Mark delivered' button sirf hamare page par hai; customers ke page par nahi, maine dekha hai. Usne kiya kaise?"
 
@@ -11,5 +11,3 @@
 - Office saari bookings dekhta hai, aur koi bhi cancel kar sakta hai.
 
 `data/` aur `public/style.css` fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**

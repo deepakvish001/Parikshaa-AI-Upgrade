@@ -1,10 +1,10 @@
-The dairy of the Panchganga milk cooperative makes ghee from rich milk and fills packets with thin milk. So each evening it wants the milk of the day sorted by fat. Each pour is one document in the collection `pours`:
+**Finish `fatBands(pours, day)` in `reports.js`**, which sorts one day's milk by fat into bands. Each pour is one document in the collection `pours`:
 
 ```json
 { "member": 14, "day": "2026-12-01", "litres": 6.5, "fat": 4 }
 ```
 
-**Finish `fatBands(pours, day)` in `reports.js`.** It gets the collection and a day and returns a list, with as many calls to the database as you like. `server.js` sends that list; you cannot change that file.
+It gets the collection and a day and returns a list, with as many calls to the database as you like. `server.js` sends that list; you cannot change that file.
 
 **`GET /reports/fat?day=2026-12-01`** answers `200` and **always these five lines, in this order**:
 

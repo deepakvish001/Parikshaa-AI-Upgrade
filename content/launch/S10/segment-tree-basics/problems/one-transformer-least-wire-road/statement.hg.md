@@ -1,11 +1,13 @@
-Ek seedhi road par `n` poles hain. Pole `i` shuru se `x[i]` metre door hai, aur poles paas se door ke kram me diye gaye hain. Us par `w[i]` ghar chalte hain, jo `0` bhi ho sakte hain.
+Updates ke saath, jab ek transformer sirf poles `l` se `r` ko feed kare, tab sabse kam total taar nikaalo.
 
-Har ghar ko transformer se apne pole tak **apna alag taar** chahiye, to transformer position `p` par lagane se pole `i` ke liye `w[i] · |x[i] - p|` metre taar lagta hai.
+Seedhi sadak par `n` poles hain. Pole `i` shuru se `x[i]` metre par hai, paas se door ke kram me diye gaye, aur `w[i]` gharon ko supply deta hai, jo `0` ho sakta hai.
 
-Tumhe `q` events kram se milte hain:
-- `1 i v`: pole `i` par ab `v` ghar chalte hain.
-- `2 l r`: ek transformer ko sirf poles `l` se `r` ko bijli deni hai. Tum use road par kahin bhi laga sakte ho. **Taar ki sabse kam total lambai print karo.**
+Har ghar ko transformer se apne pole tak **apni taar** chahiye, to position `p` par transformer pole `i` ke liye `w[i] · |x[i] - p|` metre leta hai.
 
-Sawaal se kuch banta ya badalta nahi. Agar in poles par ek bhi ghar nahi hai, to jawab `0` hai.
+`q` events hain, kram se:
+- `1 i v`: pole `i` ab `v` gharon ko supply deta hai.
+- `2 l r`: ek transformer sirf poles `l` se `r` ko feed karta hai, aur sadak par kahin bhi rakh sakte ho. **Taar ki sabse kam total length print karo.**
 
-Function `wireNeeded(x, w, events)` likho (Python aur C me: `wire_needed`) jo type 2 events ke answers kram se lautaye.
+Sawaal kuch nahi badalta. In poles me koi ghar na ho to jawab `0`.
+
+Function `wireNeeded(x, w, events)` likho (Python aur C me: `wire_needed`) jo type 2 events ke jawab kram se lautaye.

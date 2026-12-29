@@ -1,4 +1,4 @@
-Six carts have come through the market gate. A buyer wants to see them in another order, but the four buttons do not work as they should. **Repair the component `CartList` in `cart-list.jsx`.** The other files are fixed. Keep the id `first`, the class `who` and the names of the buttons.
+**Repair the component `CartList` in `cart-list.jsx`.** It shows six carts of a market in different orders, but the four buttons do not work as they should. The other files are fixed. Keep the id `first`, the class `who` and the names of the buttons.
 
 Each button shows all six carts in its own order:
 

@@ -1,8 +1,6 @@
-A weight stored in 4 bits is a whole number from -8 to 7. A computer can not address half a byte, so we put **two weights in one byte**.
+Pack 4-bit weights (whole numbers from -8 to 7) **two per byte**, unpack them, and take a dot product.
 
-The 4 bits of a weight $q$ are those of $q$ if it is 0 or more, and those of $q + 16$ if it is negative. So 5 is `0101`, and -3 is 13, which is `1101`.
-
-The weights go in pairs, in order. The **first** of a pair takes the **low** half of the byte (the bits worth 1, 2, 4 and 8), the **second** takes the **high** half (worth 16, 32, 64 and 128). If the number of weights is odd, the last byte has 0 in its high half.
+The 4 bits of a weight $q$ are those of $q$ if it is 0 or more, and those of $q + 16$ if it is negative. So 5 is `0101`, and -3 is 13, which is `1101`. The weights go in pairs, in order. The **first** of a pair takes the **low** half of the byte (the bits worth 1, 2, 4 and 8), the **second** the **high** half (worth 16, 32, 64 and 128). If the number of weights is odd, the last byte has 0 in its high half.
 
 **Write three functions.**
 

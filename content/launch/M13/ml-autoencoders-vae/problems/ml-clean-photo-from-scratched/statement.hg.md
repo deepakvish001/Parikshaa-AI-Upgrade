@@ -1,21 +1,21 @@
-Ek team scratch wali photos theek karne ke liye chhota network train karti hai. Wo saaf photos leti hai, jaan boojhkar un par scratch daalti hai, aur network se dobara banwati hai. Starter mein diya program loss aur output weights ka slope batata hai. Usme kuch gadbad hai:
+Ek chhota network scratched photos theek karna seekhta hai. `restore_step(X, M, fill, W, b, V, c, w)` uska loss aur output weights ka slope batata hai, par usme galtiyan hain:
 
-- isse train hua network 0 ke paas ka hidden loss batata hai, par uski theek ki hui photos dekhne wale khush nahi hain;
-- jin do batches ko network ek jaisa achha theek karta hai, unke loss bahut alag aa sakte hain.
+- isse train hua network hidden loss 0 ke paas dikhata hai, phir bhi log uski theek ki hui photos se khush nahi;
+- barabar achhi tarah repair hue do batches ke loss bahut alag aa sakte hain.
 
-**Galtiyan dhoondho aur `restore_step(X, M, fill, W, b, V, c, w)` theek karo.** Use ye karna chahiye.
+**Galtiyan dhundho aur ise theek karo.** Ise ye karna chahiye.
 
-`X` ki shape `(n, d)` hai: `d` pixels ki `n` saaf photos. `M` ki shape wahi hai, jahan pixel par scratch hai (**hidden**) wahan 1 aur jahan wo **visible** hai wahan 0. Hidden pixel ki jagah number `fill` aa jaata hai; network sirf yahi scratch wali photo $s$ dekhta hai. Ek photo ke liye `k` andar ke numbers aur output ye hain
+`X`, shape `(n, d)`, mein `d` pixels wali `n` saaf photos hain. `M` ka same shape hai: jahan pixel scratched (**hidden**) hai wahan 1, jahan **visible** wahan 0. Hidden pixel ki jagah `fill` rakhte hain; network sirf ye scratched photo $s$ dekhta hai. Ek photo ke liye:
 
 $$h_j = \max\left(0,\ b_j + \sum_{p=1}^{d} s_p W_{pj}\right)$$
 
 $$y_p = c_p + \sum_{j=1}^{k} h_j V_{jp}$$
 
-jahan `W` ki shape `(d, k)`, `b` ki `(k,)`, `V` ki `(k, d)` aur `c` ki `(d,)` hai.
+jahan `W` `(d, k)`, `b` `(k,)`, `V` `(k, d)`, `c` `(d,)` hai.
 
-- `hidden` output aur scratch se pehle wali photo ke beech ka mean squared distance hai, batch ke saare hidden pixels par ek saath.
-- `visible` wahi cheez saare visible pixels par hai.
-- Batch mein kisi ek kism ka koi pixel na ho to wo mean 0 hai.
-- Loss `w * hidden + (1 - w) * visible` hai, jahan `w` 0 se 1 tak hai.
+- `hidden`: poore batch ke saare hidden pixels par output aur saaf photo ka mean squared farak.
+- `visible`: wahi saare visible pixels par.
+- Jis tarah ke pixel hi na hon, uska mean 0.
+- `loss` = `w * hidden + (1 - w) * visible`, jahan `w` 0 se 1 tak hai.
 
-`loss`, `hidden`, `visible` aur `V` ke hisaab se loss ka gradient, shape `(k, d)`, return karo. Inputs ko mat badalna.
+**`loss`, `hidden`, `visible` aur `V` ke hisaab se loss ka gradient return karo**, shape `(k, d)`. Inputs ko mat badalna.

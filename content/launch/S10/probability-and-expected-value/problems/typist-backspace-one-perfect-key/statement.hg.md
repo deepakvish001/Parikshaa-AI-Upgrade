@@ -1,10 +1,12 @@
-Meena `n` akshar ki ek line type karti hai. Jab sheet par pehle `i − 1` akshar hain, wo akshar `i` type karti hai. Ek attempt me ek minute lagta hai aur wo `a[i]` percent probability se sahi hota hai.
+Har position `j` ke liye nikaalo ki sirf `j` kabhi galat na ho, to `n` letters ki line type karne me expected kitne minute lagenge.
 
-- Sahi ho to sheet par ab `i` akshar hain.
-- Galat ho to wo us attempt ko hata deti hai aur aakhri sahi akshar bhi mita deti hai, to sheet par `i − 2` akshar bachte hain. Khaali sheet khaali hi rehti hai.
+Sheet par pehle `i − 1` letters hon to letter `i` type hota hai. Ek koshish ek minute ki hai aur `a[i]` percent probability se sahi hoti hai.
 
-Shuru karne se pehle uski teacher **ek** position `j` ki practice kara sakti hai. Tab `a[j]`, `100` ho jaata hai.
+- Sahi ho to sheet par ab `i` letters.
+- Galat ho to wo koshish phenk di jaati hai aur aakhri sahi letter bhi mit jaata hai, to sheet par `i − 2` letters. Khaali sheet khaali rehti hai.
 
-**`1` se `n` tak har `j` ke liye batao ki sirf position `j` ki practice ho to line poori karne me expected kitne minute lagenge**, modulo `998244353`. Fraction `P/Q` ko `P · Q⁻¹ mod 998244353` ki tarah print karte hain.
+Position `j` practice karne se `a[j]` `100` ho jaata hai. Sirf ek position practice hoti hai.
+
+**`1` se `n` tak har `j` ke liye poora karne ke expected minute lautao,** modulo `998244353`. Fraction `P/Q` ko `P · Q⁻¹ mod 998244353` print karo.
 
 Function `timesWithPractice(n, a)` likho (Python aur C me: `times_with_practice`) jo `n` values lautaye.

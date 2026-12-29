@@ -137,7 +137,7 @@ test("a post with a solution is kept back, reported, held, and decided by a mode
   }
 
   // A profile Meena opened: hidden with a reason, and shown again.
-  await ok(request.put(`/api/practice/${s.site}/space/profile/open`, { headers: bearer(s.learners.meena), data: { on: true, username: "meena-codes", adult: true } }));
+  await ok(request.put(`/api/practice/${s.site}/space/profile/open`, { headers: bearer(s.learners.meena), data: { on: true, username: `meena-${Math.random().toString(36).slice(2, 8)}`, adult: true } }));
   await desk.getByRole("tab", { name: "Open profiles" }).click();
   await desk.getByRole("button", { name: "Hide Meena's profile" }).click();
   await desk.getByLabel("Why Meena's profile is hidden (they see this)").fill("Someone else's photo.");

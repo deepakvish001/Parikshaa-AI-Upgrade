@@ -1,14 +1,14 @@
-Arora sir Kota me ek coaching institute chalate hain. Har mahine `k` dinon ka ek **test week** hota hai, `1` se `k` tak numbered. Is mahine `n` test papers hain, `1` se `n` tak numbered, aur har paper **theek ek** din hona chahiye.
+Har test paper ko allowed din do, taaki clash wale papers kabhi ek din na hon.
 
-Do niyam timetable ko mushkil banate hain:
+`n` papers aur `k` din hain, `1` se `k` numbered. Har paper **theek ek** din hota hai.
 
-- **Free din.** Bada hall har paper ke liye har din free nahi hai (kuch din wo doosre batches ke liye booked hai). Har paper ke liye tumhe un dinon ki list milti hai jin par wo ho sakta hai.
-- **Clashes.** Kuch papers ke jode students ka ek hi batch likhta hai. Clash karne wale do papers ek hi din **nahi** ho sakte. Jo papers clash nahi karte wo ek din share kar sakte hain; ek din me papers ki koi seema nahi.
+- Har paper ke allowed dino ki list di hai.
+- Kuch pairs **clash** karte hain aur ek din nahi ho sakte. Baaki ek din ho sakte hain; din me koi limit nahi.
 
-Arora sir ne free din aur clashes aise rakhe hain ki **theek ek** timetable dono niyam maanta hai.
+Dono niyam follow karne wala **theek ek** timetable hai.
 
-**Wo timetable print karo: har paper ke liye wo din jis par wo hota hai.**
+**Har paper ka din print karo.**
 
-Ek function `planDays(allowed)` likho (Python aur C me: `plan_days`) jo har paper ka din dhoondhe. Code me `allowed[v]` paper `v` ke free dinon ka set hai, bits ke roop me (din `d` free ho to bit `d - 1` on hai).
+`planDays(allowed)` likho (Python aur C me: `plan_days`). Code me `allowed[v]` paper `v` ke free dino ka set hai, bits me (din `d` free ho to bit `d - 1` on).
 
-120 tak papers aur 4 din ho sakte hain, to har paper ko ek free din dene ke `4^120` tak tareeke hain. Tests me aise timetables bhi hain jahan ek laaparwah search shuru me galti karti hai aur use sirf bilkul aakhir me pata chalta hai.
+120 papers aur 4 din tak `4^120` choices ho sakti hain, aur tests me aise cases hain jahan laaparwah search shuru me galat jaati hai aur end me pata chalta hai.

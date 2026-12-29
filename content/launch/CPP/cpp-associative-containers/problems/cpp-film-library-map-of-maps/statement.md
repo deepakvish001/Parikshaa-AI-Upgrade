@@ -1,6 +1,4 @@
-A town library lends film discs. Every disc has a genre and a title. The same title may sit under two genres; those are two different films.
-
-**Write the class `FilmShelf`** with these four functions:
+**Write the class `FilmShelf`** with these four functions, for film discs that have a genre and a title. The same title under two genres is two different films.
 
 - `void add(const string& genre, const string& title, int copies)` puts that many copies on the shelf.
 - `bool lend(const string& genre, const string& title)` gives away one copy and returns `true`. If there is no copy, it changes nothing and returns `false`.

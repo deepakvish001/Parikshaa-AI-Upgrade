@@ -1,9 +1,9 @@
-`n` gardeners each bring one different tool. For a change, every gardener takes home exactly one tool, and every tool goes to exactly one gardener.
+Count the ways to hand out `n` tools so that every ring of swaps has at least `L` people.
 
-Follow the swaps: start at any gardener, go to the owner of the tool he took, then to the owner of the tool that person took, and so on. You come back to the start. The gardeners you visit form a **ring**. A gardener who took his own tool is a ring of size 1.
+`n` gardeners each bring one different tool. Every gardener takes home exactly one tool, and every tool goes to exactly one gardener.
 
-The head gardener wants the mixing to be real: **every ring must have at least `L` gardeners.**
+Start at any gardener, go to the owner of the tool they took, then to the owner of the tool that person took, and so on, until you come back. The gardeners visited form a **ring**. A gardener who took their own tool is a ring of size 1.
 
-**Count the ways to hand out the tools,** modulo `1000000007`.
+**Every ring must have at least `L` gardeners. Return the number of ways,** modulo `1000000007`.
 
-Write the function `countSwaps(n, L)` (in Python and C: `count_swaps`) that returns this count.
+Write the function `countSwaps(n, L)` (in Python and C: `count_swaps`).

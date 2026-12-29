@@ -1,8 +1,10 @@
-A safari park has `n` camps and `m` two-way jeep tracks. Track `i` joins camps `u[i]` and `v[i]`, takes `w[i]` minutes to drive, and is covered by radio channel `c[i]`.
+Find the fewest minutes to drive from camp `1` to camp `n`, counting radio dial turns.
 
-The rule of the park: while the jeep is on a track, its radio **must** be tuned to that track's channel. The dial can be turned only while the jeep is standing at a camp. Turning it from channel `x` to channel `y` takes `|x - y|` minutes.
-
-The jeep starts at camp `1` with the dial on channel `s`. It must reach camp `n`; the dial may end on any channel. Camps and tracks may be used more than once.
+- There are `n` camps and `m` two-way tracks. Track `i` joins `u[i]` and `v[i]`, takes `w[i]` minutes and has radio channel `c[i]`.
+- On a track the radio **must** be tuned to its channel.
+- The dial can be turned only at a camp. Turning from channel `x` to `y` takes `|x - y|` minutes.
+- The jeep starts at camp `1` with the dial on channel `s`. The dial may end on any channel.
+- Camps and tracks may be used more than once.
 
 **Find the fewest minutes needed, or `-1` if camp `n` cannot be reached.**
 

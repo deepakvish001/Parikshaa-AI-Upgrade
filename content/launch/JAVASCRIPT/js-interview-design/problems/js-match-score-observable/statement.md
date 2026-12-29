@@ -1,5 +1,3 @@
-A cricket app shows runs from two places: the balls already bowled (**past**) and the balls still coming (**live**). Each screen wants its own view of them, and no feed should work for a screen that has stopped listening.
-
 **Write the class `Observable`.** `new Observable(producer)` only stores `producer`. `source.subscribe(observer)` calls `producer(subscriber)`, once for every subscribe, and returns an object with `unsubscribe()`. The `observer` has `next(v)` and `complete()`. The producer may return a **teardown** function.
 
 - `subscriber.next(v)` and `subscriber.complete()` pass on to the observer, until the subscription is **closed**: completed or unsubscribed. After that both do nothing.

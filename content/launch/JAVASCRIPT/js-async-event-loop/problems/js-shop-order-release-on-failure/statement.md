@@ -1,6 +1,4 @@
-An online shop keeps items aside for an order, then takes the money. Any step can fail, and then nothing may stay kept aside.
-
-**Write `async function placeOrder(items, shop)`.** `items` is an array of item names (a name may repeat). The shop gives:
+**Write `async function placeOrder(items, shop)`**, which keeps items aside for an order, then pays; if any step fails, nothing may stay kept aside. `items` is an array of item names (a name may repeat). The shop gives:
 
 - `shop.hold(item)` keeps one piece aside. It rejects with `out of <item>` when none is left.
 - `shop.pay(count)` charges for `count` pieces. It can reject with `card declined`.

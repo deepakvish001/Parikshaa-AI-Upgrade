@@ -1,8 +1,6 @@
-Every evening in Thrissur, Grandpa Mathew tells a story to his grandchildren, and Anu types it into her phone as one long line. Then the children play a game with the line: who can spot the **longest palindrome word**?
+You get one line of words. **Find the longest word in the line that is a palindrome, and print it with its length.**
 
 A word is a **palindrome** when it reads the same from the left and from the right, like `naman`, `madam` or `malayalam`. A word of **one letter** is a palindrome too.
-
-**Find the longest word in the line that is a palindrome, and print it with its length.**
 
 If two or more palindrome words share the longest length, print the **first** of them in the line. If no word is a palindrome, print `NONE`.
 

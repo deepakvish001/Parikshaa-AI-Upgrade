@@ -1,4 +1,4 @@
-At Bhopal Junction the coach position board shows short **coach codes** like `S12` or `B3`. Passengers find them hard to read, so the station wants a display that prints the full class name.
+You get short train **coach codes** like `S12` or `B3`. Print the full class name and the coach number of each.
 
 A code is a **class part** followed by an optional **coach number**:
 

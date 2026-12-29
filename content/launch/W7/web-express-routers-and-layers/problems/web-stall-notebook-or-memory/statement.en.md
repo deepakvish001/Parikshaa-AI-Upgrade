@@ -1,4 +1,4 @@
-Farida's book stall forgets its books when the program stops. On Sundays they must be kept in a file; for practice, memory is enough. **Write `fileStore(path)` in `file-store.js`, and let `server.js` choose the store.**
+**Write `fileStore(path)` in `file-store.js`, and let `server.js` choose the store**, so that a book stall keeps its books in a file when asked, and in memory otherwise.
 
 `BOOK_FILE` in the environment decides: with a path in it, such as `notebook.json`, `server.js` uses `fileStore`. Missing or empty: `memoryStore()`, and no file is made.
 

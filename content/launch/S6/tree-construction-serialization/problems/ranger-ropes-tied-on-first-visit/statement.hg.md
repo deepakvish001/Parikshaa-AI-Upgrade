@@ -1,14 +1,14 @@
-Ek forest camp me pedon par `n` platforms hain, seedhiyon (ladders) se jude. Har platform se zyada se zyada ek ladder neeche **left** platform tak aur ek **right** platform tak jaati hai. Platform `1` sabse ooncha hai.
+Ek ranger rassiyan baandh aur khol kar `n` platforms wale binary tree me ghoomti hai. Har platform ke liye batao ki jab wo pehli baar us par hoti hai tab kitni rassiyan bandhi hain.
 
-Ranger ko saare platforms dekhne hain, par uski yaaddasht kamzor hai aur paas me notebook nahi. Isliye wo platform `1` se ye niyam chalati hai. Wo platform `P` par khadi hai.
+Har platform se zyada se zyada ek ladder neeche **left** aur ek **right** platform tak jaati hai. Platform `1` sabse ooncha hai, wahin se shuru. `P` par khade hokar:
 
-- Agar `P` ki left ladder nahi hai, to wo uske right raaste (ladder ya rassi) se aage badhti hai.
-- Warna wo platform `Q` dhoondhti hai: `P` ki left ladder se ek kadam neeche, phir jahan tak ho sake right ladders se neeche (`P` tak wapas jaane wali rassi kabhi use nahi karti).
-  - Agar `Q` se `P` tak rassi nahi hai, to wo `Q` se `P` tak **rassi baandhti** hai aur `P` ke left me neeche jaati hai.
-  - Agar `Q` par wo rassi pehle se hai, to wo use **khol** deti hai aur `P` ke right raaste se aage badhti hai.
+- `P` ki left ladder na ho to wo right raaste (ladder ya rassi) se aage jaati hai.
+- Warna `Q` dhoondhti hai: `P` ki left ladder se ek kadam neeche, phir jahan tak ho sake right ladders se neeche (`P` tak wali rassi use nahi karti).
+  - `Q` se `P` tak rassi na ho to wo `Q` se `P` tak **baandhti** hai aur `P` ke left me jaati hai.
+  - `Q` par wo rassi pehle se ho to use **khol** deti hai aur `P` ke right raaste se aage jaati hai.
 
-Rassi `Q` ke right raaste ka kaam karti hai. Jab aage koi right raasta nahi bachta, wo ruk jaati hai.
+Rassi `Q` ke right raaste ka kaam karti hai. Aage right raasta na bache to wo ruk jaati hai.
 
-**Har platform ke liye batao ki jab wo pehli baar us par khadi hoti hai, tab kitni rassiyan bandhi hoti hain** (wahan nayi rassi baandhne se pehle).
+**Har platform ke liye pehli visit par bandhi rassiyon ki ginti lautao** (wahan nayi baandhne se pehle).
 
 Function `ropesSeen(n, left, right)` likho (Python aur C me: `ropes_seen`).

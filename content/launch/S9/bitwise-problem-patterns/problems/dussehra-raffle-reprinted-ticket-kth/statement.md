@@ -1,7 +1,5 @@
-At a Dussehra mela, a raffle had tickets numbered with every integer from `L` to `R`. Before the draw the organiser reprinted all of them: the ticket with number `v` now shows `v ^ c`, where `^` is the bitwise XOR and `c` is a secret code.
+**For each of `q` queries `L, R, c, k`, find the `k`-th smallest number among `v ^ c` for all integers `v` from `L` to `R`.** Here `^` is bitwise XOR.
 
-The prizes are given by the **printed** numbers, sorted from smallest to largest.
+In words: a raffle had tickets `L` to `R`, the ticket `v` was reprinted as `v ^ c`, and the printed numbers are sorted from smallest to largest.
 
-**For each of `q` raffles, given `L`, `R`, `c` and `k`, find the `k`-th smallest printed number.**
-
-Write the function `kthTickets(queries)` (in Python and C: `kth_tickets`). Each query is `L, R, c, k`; return the answers in the same order.
+Write the function `kthTickets(queries)` (in Python and C: `kth_tickets`). Return the answers in the same order.

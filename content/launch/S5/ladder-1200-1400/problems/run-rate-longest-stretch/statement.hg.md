@@ -1,11 +1,9 @@
-Indore ke Holkar cricket club ki kai teams hain, under-12 se seniors tak, aur har Ravivaar sab khelti hain. Coach Mishra us din club ke saare runs jodte hain. `n` match dinon ke season me totals `r[0], r[1], ..., r[n - 1]` hain.
+Tumhe ek club ke `n` match days ke total runs `r[0], r[1], ..., r[n - 1]` aur ek target `T` diya hai.
 
-Club ke sponsor ne ek **target run rate** tay kiya hai: ausatan, club ko har match din kam se kam `T` runs banane chahiye. Coach Mishra apni report me season ka sabse accha hissa daalna chahte hain: **ek doosre ke bagal** ke match dinon ka ek **stretch** jiska ausat kam se kam target ho.
+Din `i` se din `j` tak ke **lagaatar** dino ke stretch ka average `(r[i] + ... + r[j]) / (j - i + 1)` hai. **Theek** `T` ke barabar average bhi chalta hai.
 
-Din `i` se din `j` tak ke stretch ka ausat `(r[i] + ... + r[j]) / (j - i + 1)` hai. **Theek** `T` ke barabar ausat bhi kaafi hai.
+**Aise sabse lambe stretch ki lambai print karo jiska average kam se kam `T` ho**, ya `0` agar ek din bhi `T` tak na pahunche.
 
-**Sabse lambe stretch ki lambai print karo jiska ausat kam se kam `T` ho.** Agar ek akela din bhi `T` tak na pahunche, to `0` print karo.
+Jaise `T = 4` aur totals `3 1 6 2 1 5` me stretch `6 2` ka average 4 hai aur koi lamba stretch 4 tak nahi pahunchta, isliye jawab `2` hai.
 
-Udaharan ke liye, `T = 4` aur totals `3 1 6 2 1 5` ke saath, stretch `6 2` ka ausat 4 hai, aur koi lamba stretch 4 tak nahi pahunchta, to jawab `2` hai. Akela `5` bhi 4 tak pahunchta hai, par wo chhota hai.
-
-Function `longestStretch(r, T)` likho, jo lambai lautata hai. Python aur C me naam `longest_stretch` hai. Season me `100000` match din ho sakte hain, isliye har stretch check karna, lagbhag `5 · 10^9`, bahut dheema hai.
+`longestStretch(r, T)` function likho (Python aur C me: `longest_stretch`) jo lambai lautaaye. Season me `100000` match days ho sakte hain, isliye har stretch, lagbhag `5 · 10^9`, check karna bahut slow hai.

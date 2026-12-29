@@ -1,7 +1,9 @@
-Ek porter ke saamne `n` boriyon ki line hai. Bori `i` uthane ke `w[i]` rupaye milte hain aur `t[i]` minute lagte hain. Kaunsi boriyan uthani hain ye wo chunta hai, par dukaan ka ek niyam hai: **do padosi boriyan dono chhodi nahi ja sakti**. Kam se kam ek bori uthani hi hai.
+Boriyan aise chuno ki har minute ki kamai sabse zyada ho.
 
-Uska **rate** uthayi boriyon ke kul rupaye ko kul minute se bhaag dene par milta hai.
+- Line me `n` boriyan hain. Bori `i` ke `w[i]` rupaye milte hain aur `t[i]` minute lagte hain.
+- **Do padosi boriyan dono chhodi nahi ja sakti.** Kam se kam ek bori uthani hai.
+- **Rate** = uthayi boriyon ke kul rupaye bhaag kul minute.
 
-**Sabse achha rate batao, paise per minute me, neeche round karke.** Yaani wo sabse bada poora number `r` print karo jiske liye kisi allowed chunaav me `100 × rupees ≥ r × minutes` ho.
+**Sabse achha rate paise per minute me, neeche round karke batao.** Yaani sabse bada poora number `r` jiske liye kisi allowed chunaav me `100 × rupees ≥ r × minutes` ho.
 
 Function `bestRate(n, w, t)` likho (Python aur C me: `best_rate`) jo `r` lautaye.

@@ -1,14 +1,10 @@
-> **Rashid Khan, dulhan ke chacha, bill 108 se**
->
+**Theek karo: ek paisa kam, dish ka purana naam.** Amounts poore paise me.
+
 > Bill ₹1,00,000.00 ka hai, teen families me baantna hai. Aapki teeno slips par ₹33,333.33 likha hai. Ye hua ₹99,999.99, aur aapka cashier ek paisa baaki rahte bill band nahi karega!
 >
 > Bill par "Paneer Tikka" bhi likha hai. Aapne October me us dish ka naam "Paneer Angara" kar diya tha, aur kitchen sheet par naya naam hai. Mere mehmaan poochhenge ki tikka kahan hai. Price wahi hai jo humne tay kiya tha, use rehne dein.
 
-> **Shabnam, office se**
->
 > Saath me ye bhi: Saxena, bill 109, ke liye maine diesel ₹1,050.10 likha aur bill ne ₹1,050.09 dikhaya. Maine use phir hata diya. Band ke ₹5,000 sahi aaye the.
-
-**Pata lagao kyun, aur theek karo.** Jawabon me saare amounts poore paise me hain.
 
 | Request | Jawab |
 |---|---|

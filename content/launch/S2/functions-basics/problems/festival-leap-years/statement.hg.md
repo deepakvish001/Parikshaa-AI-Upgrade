@@ -1,6 +1,4 @@
-Sonpur gaon me bada pashu mela sirf **leap years** me lagta hai, yaani un saalon me jab February me 29 din hote hain. Panchayat office me Ramesh Kaka ko bahut chitthiyan milti hain jinme poochha jaata hai "Kya is saal mela lagega?", aur wo inka jawab dene ke liye ek program chahte hain.
-
-Saal `y` is niyam se leap year hota hai:
+Tumhe `t` saal milte hain. Har ek ke liye batao ki wo **leap year** hai ya nahi (jis saal February me 29 din hote hain). Saal `y` ke leap year hone ka rule ye hai:
 
 - Agar `y`, 4 se divisible hai, to leap year hai,
 - **siwaay** tab jab `y`, 100 se divisible ho: tab leap year nahi hai,

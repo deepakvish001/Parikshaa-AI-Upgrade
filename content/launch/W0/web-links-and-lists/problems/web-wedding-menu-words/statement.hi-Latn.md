@@ -1,10 +1,10 @@
-Mehmaan shaadi ka ye menu padh kar poochhte hain: kaunsi line dish hai, aur kaunsi line use samjhati hai? Dason lines ek jaisi `<p>` hain. HTML me shabd aur unke matlab ke liye ek alag list hoti hai:
+**`index.html` me das `<p>` lines ko ek `<dl>` banao, isi order me.** Shabd aur matlab ke liye HTML me ek khaas list hai:
 
-- `<dl>` poori list hai.
-- `<dt>` ek shabd hai (*term*).
-- `<dd>` uska matlab hai (*description*). Wo apne shabd ke theek baad aata hai.
+- `<dl>` poori list.
+- `<dt>` ek shabd (*term*).
+- `<dd>` uska matlab (*description*), shabd ke theek baad.
 
-Ek shabd ke do matlab ho sakte hain, aur do shabd ek hi matlab baant sakte hain:
+Ek shabd ke do matlab ho sakte hain, aur do shabd ek matlab baant sakte hain:
 
 ```html
 <dl>
@@ -18,19 +18,17 @@ Ek shabd ke do matlab ho sakte hain, aur do shabd ek hi matlab baant sakte hain:
 </dl>
 ```
 
-**`index.html` me dason lines ko ek `<dl>` me badlo, isi order me:**
-
 | Shabd | Matlab |
 |---|---|
 | `Rasam` | uski do lines, har ek apne `<dd>` me |
-| `Puchka` aur `Golgappa` | ek hi snack ke do naam: do `<dt>`, phir **ek** `<dd>` |
+| `Puchka` aur `Golgappa` | ek snack ke do naam: do `<dt>`, phir **ek** `<dd>` |
 | `Undhiyu` | ek line |
 | `Gushtaba` | ek line |
 
 Niyam:
 
-- Saare text waise hi rahenge.
-- `<dl>` ke theek andar sirf `<dt>` aur `<dd>` rakho. (Ek shabd aur uske matlab ke bahar `<div>` lagana chalta hai, par zaroorat nahi hai.)
-- Purani `<p>` lines hat gayi hain. Heading `On your plate` list ke upar hi rehti hai.
+- Saare text wahi rahen.
+- `<dl>` ke theek andar sirf `<dt>` aur `<dd>`. (Ek shabd aur matlab ke bahar `<div>` chalta hai, par zaroorat nahi.)
+- Purani `<p>` lines hat jaayen. Heading `On your plate` list ke upar hi.
 
-Example: `<dt>` me `Undhiyu` ke baad Gujarat ki sabziyon wali line `<dd>` me aati hai. Naam bada aur pink ho jaata hai.
+Example: `<dt>` me `Undhiyu` ke baad Gujarat ki sabziyon wali line `<dd>` me aati hai.

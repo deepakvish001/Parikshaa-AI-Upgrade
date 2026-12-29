@@ -1,6 +1,8 @@
-A software office logs one ticket number for every day: on day `i` the team worked on ticket `a[i]`. The same ticket can appear on many days.
+For each range of days, count the groups of close ticket numbers.
 
-For a report on days `l` to `r`, the manager writes the **different** ticket numbers of those days in increasing order. Two neighbours in this list belong to the same **batch** if their difference is at most `g`. Otherwise a new batch starts. The number `g` is the same for all reports.
+- On day `i` the team worked on ticket `a[i]`. A ticket can appear on many days.
+- For days `l` to `r`, write the **different** ticket numbers of those days in increasing order.
+- Two neighbours in this list are in the same **batch** if their difference is at most `g`; otherwise a new batch starts. `g` is the same for all reports.
 
 **For each of the `q` reports, find the number of batches.**
 

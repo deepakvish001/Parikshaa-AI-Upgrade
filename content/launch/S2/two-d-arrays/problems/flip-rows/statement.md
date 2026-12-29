@@ -1,6 +1,4 @@
-Ananya helps her mother at their block-print shop in Jaipur. Every design is a grid with `n` rows and `m` columns, and each cell holds a **colour number**.
-
-A dupatta is printed from both ends, so Ananya needs two new views of the **same original design**:
+You get a grid with `n` rows and `m` columns, where each cell holds a **colour number**. Make two new views of the **same original design**:
 
 1. **Upside down**: the rows in the opposite order. The last row of the design comes first and the first row comes last. Inside each row, the colours stay in the same order.
 2. **Mirrored left to right**: every row read from right to left. The rows stay in their places.

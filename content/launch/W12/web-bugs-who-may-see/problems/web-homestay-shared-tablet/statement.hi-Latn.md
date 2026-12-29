@@ -1,4 +1,4 @@
-**Shalini Bundela, Neem Tree House, Orchha:**
+**Sign out aur food orders theek karo; baaki waise.**
 
 "Saare guests ke liye ek hi tablet hai, aur do pareshaniyan hain.
 
@@ -15,5 +15,3 @@ Aur khaana koi order nahi kar paata. Guest sign in karta hai, bill dikhta hai, p
 - Jo order hota hai wo bill me judta hai.
 
 `data/` aur `public/style.css` fixed hain. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**

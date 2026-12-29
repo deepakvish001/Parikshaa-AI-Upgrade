@@ -1,13 +1,10 @@
-Ek theatre ke board par chal rahe natak ka naam capital letters ki string `a` me dikhta hai. Aaj raat us par string `b` dikhni chahiye.
+Capital letters ki string `a` ko string `b` me sabse kam kharch me badlo.
 
-Seedhi par chadha aadmi teen kaam kar sakta hai:
+- Letter tile **ghumao**. `A` se `Z` gol ghere me hain, to `Z` se `A` ek step hai. Har step `1` rupaya, kisi bhi taraf.
+- Kahin bhi kisi bhi letter ki nayi tile **taango**. Kharch `K` rupaye.
+- Ek tile **utaaro**. Kharch `K` rupaye.
+- Bache letters ka kram wahi rehta hai.
 
-- Ek letter tile **ghumaana**. Har tile ek pahiya hai jis par `A` se `Z` gol ghere me hain, isliye `Z` se `A` ek hi step hai. Aage ya peechhe, har step ka kharch `1` rupaya hai.
-- Kahin bhi kisi bhi letter wali nayi tile **taangna**. Kharch `K` rupaye.
-- Ek tile **utaarna**. Kharch `K` rupaye.
-
-Jo letters rehte hain unka kram wahi rehta hai.
-
-**Board par `b` likhwane ka sabse kam kharch batao.**
+**Board par `b` likhwane ka sabse kam kharch lautao.**
 
 Function `cheapestBoard(K, a, b)` likho (Python aur C me: `cheapest_board`) jo ye kharch lautaye.

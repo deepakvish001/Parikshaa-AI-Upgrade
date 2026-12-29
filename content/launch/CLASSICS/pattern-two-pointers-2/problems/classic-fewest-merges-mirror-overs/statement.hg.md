@@ -1,6 +1,6 @@
-Cricket board par `n` blocks ki ek row hai, aur har block ek spell ke runs dikhata hai. Mess ki deewar ka poster saaf dikhna chahiye: row left se aur right se same padhi jaani chahiye.
+Padosi numbers ko merge karke row ko dono taraf se same banao. `n` blocks hain, aur har block ek spell ke runs dikhata hai.
 
-Ek **merge** me tum do **padosi** blocks lete ho aur unki jagah unke **jod** wala ek block rakhte ho. Row ek block chhoti ho jaati hai.
+Ek **merge** me do **padosi** blocks ki jagah unke **jod** wala ek block rakhte ho. Row ek block chhoti ho jaati hai.
 
 **Kam se kam kitne merges se row dono siron se same padhi jaayegi, ye batao.** Ek block wali row pehle se aisi hi hai.
 

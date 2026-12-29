@@ -1,6 +1,4 @@
-Meera is making the cover of her school project file. She wants a **staircase of stars** on it: the first row has 1 star, the second row has 2 stars, and so on, down to a last row of `n` stars.
-
-You get `n`. **Print the staircase: `n` lines, where line `i` has exactly `i` stars `*` and nothing else.**
+You get `n`. **Print a staircase of `n` lines, where line `i` has exactly `i` stars `*` and nothing else.** The first row has 1 star, the second row has 2 stars, and the last row has `n` stars.
 
 Write it as a recursive function `stairs(n)`:
 

@@ -1,14 +1,18 @@
-Platform par ek microphone poore din chalta hai, aur ek recurrent network har step par shor ka level guess karta hai. Poore din mein slope ko peeche bhejna bahut memory leta hai. Isliye din ko `k` steps ke **chunks** mein kaata jaata hai, aur slope chunks ke beech ki border kabhi paar nahi karta.
+Ek recurrent network ka `U` ke liye gradient nikaalo jab backpropagation `k` steps ke **chunks** me kaata jaata hai, aur batao ki wo full gradient se kitna door hai.
 
 Har row ke liye, $h_0 = 0$ aur $t = 1..T$ ke saath:
 
 $$h_t = \tanh(x_t W + h_{t-1} U + b), \quad o_t = h_t \cdot v, \quad L = \frac{1}{2} \sum_{i,t} (o_{i,t} - y_{i,t})^2$$
 
-Pehla chunk steps 1 se `k` hai, agla `k+1` se `2k`, aise hi aage; aakhri chhota ho sakta hai. **Aage jaate hue kuch nahi kat-ta**: chunk ke ant ki state agle chunk ko waisi hi di jaati hai. **Peeche aate hue** agla chunk is mili hui state ko ek **fixed number** maanta hai: wo nahi poochta ki state kaise bani. Saare chunks ke liye weights wahi rehte hain.
+Pehla chunk steps 1 se `k` hai, agla `k+1` se `2k`, aur aage aise hi; aakhri chhota ho sakta hai.
 
-*Cut gradient* $G_k$ saare chunks par, is niyam ke saath, `U` ke liye chunk ke loss ke slope ka sum hai. *Full gradient* $G$ `U` ke liye $L$ ka aam slope hai, bina kisi cut ke.
+- **Forward me kuch nahi katta:** chunk ke ant ka state jaisa hai waisa agle chunk ko milta hai.
+- **Backward** me agla chunk is mile hue state ko **fixed number** maanta hai: wo nahi poochhta ki state kaise bana.
+- Saare chunks ke weights wahi rehte hain.
 
-**`cut_blame(X, Y, W, U, b, v, k)` likho.** Shapes: `X (N, T, D)`, `Y (N, T)`, `W (D, H)`, `U (H, H)`, `b (H,)`, `v (H,)`. `(H, H)` shape ka $G_k$ aur gap return karo
+*Cut gradient* $G_k$ is niyam ke under har chunk ke loss ke `U` wale slope ka saare chunks par sum hai. *Full gradient* $G$ bina cut ke $L$ ka `U` wala aam slope hai.
+
+**`cut_blame(X, Y, W, U, b, v, k)` likho.** Shapes: `X (N, T, D)`, `Y (N, T)`, `W (D, H)`, `U (H, H)`, `b (H,)`, `v (H,)`. **$G_k$ return karo**, shape `(H, H)`, aur gap
 
 $$\text{gap} = \frac{\|G_k - G\|}{\|G\|}$$
 

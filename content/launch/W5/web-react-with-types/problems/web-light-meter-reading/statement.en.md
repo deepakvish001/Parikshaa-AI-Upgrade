@@ -1,4 +1,4 @@
-A family works out its electricity bills. So far every reading gets a bill, and the file is full of type errors. **Finish `meter-form.tsx`.** The other files are fixed. Keep the labels, the classes and the exports.
+**Finish `meter-form.tsx`**, a form for an electricity bill from a meter reading. Now every reading gets a bill, with many type errors. Other files are fixed. Keep labels, classes and exports.
 
 **The button `Work out the bill`** (or Enter) gives one of two results. `BillLine` shows it, in a `p` inside the box `answer`:
 

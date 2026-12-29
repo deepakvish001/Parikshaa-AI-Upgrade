@@ -1,15 +1,11 @@
-Ganga hostel ki upar wali manzilon par notice board nahi hai, to notices zubaani chalte hain. `n` students hain, `1` se `n` tak numbered. Student `i` room `val[i]` me rehta hai (ek room share karne wale do students ka room number ek hi hai). Jab student `i` koi notice sunta hai, wo use theek ek dost, student `nxt[i]`, ko deta hai, ya kisi ko nahi agar `nxt[i]` `0` hai.
+`n` students `1` se `n` numbered hain; student `i` room `val[i]` me rehta hai aur notice student `nxt[i]` ko batata hai, ya `nxt[i]` `0` ho to kisi ko nahi. Tumhe `q` sawaal milte hain, har ek me student `s` aur number `k`. Notice sunne wala **1st** `s` hai, 2nd `nxt[s]`, aur aage isi tarah.
 
-Warden `q` sawaal poochhte hain. Har sawaal me ek student `s` aur ek number `k` hai. Notice student `s` se shuru hota hai, jo use sunne wala **1st** insaan hai. 2nd insaan `nxt[s]` hai, aur aise hi aage.
+**Har sawaal ke liye `k`-th sunne wale ka room print karo, ya `none` agar notice `k` logon se pehle ruk jaaye.**
 
-**Har sawaal ke liye notice sunne wale `k`-ve insaan ka room print karo, ya `none` agar `k` log sunne se pehle notice ruk jaata hai.**
+Students arrays me nodes hain: `val[i]` node `i` ki value, `nxt[i]` uska arrow, `0` matlab null. Arrays par chal sakte ho ya asli nodes bana sakte ho.
 
-Students arrays me rakhe nodes hain: `val[i]` node `i` ki value hai, aur `nxt[i]` uska arrow, jahan `0` matlab null. Tum arrays par chal sakte ho, ya pointers (C++) ya references (Java) wale asli nodes bana sakte ho.
+`kthValue(start, k, val, nxt)` function likho (Python aur C me: `kth_value`). Ye `k`-th aadmi ka room, ya koi na ho to `-1`, lautaata hai; `-1` par `none` print karo.
 
-Function `kthValue(start, k, val, nxt)` likho (Python aur C me: `kth_value`). Ye `k`-ve insaan ka room lautata hai, ya `-1` agar koi `k`-va insaan nahi hai. Phir `-1` ke liye `none` print karo.
-
-Kuch baatein dhyan me rakho:
-
-- Koi notice kabhi us tak wapas nahi aata jo use pehle sun chuka hai: dena kabhi loop nahi karta.
-- `k = 1` khud shuruaat hai.
-- `k` students ki ginti se bahut bada ho sakta hai. Jaise hi notice ruke, ruk jao: `0` ka `nxt` kabhi mat lo.
+- Notice kabhi loop nahi karta.
+- `k = 1` start khud hai.
+- `k`, `n` se bahut bada ho sakta hai. Notice rukte hi ruk jao: `0` ka `nxt` kabhi mat lo.

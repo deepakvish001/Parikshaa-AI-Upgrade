@@ -1,9 +1,10 @@
-Office ka ek clerk poora staff chart ek hi line me likhta hai. Har aadmi uske **badge number** se likha jaata hai. Number ke baad zyada se zyada do bracket groups ho sakte hain: pehle me us aadmi ki **left** team, doosre me **right** team. Har team isi tarah likhi jaati hai.
+Brackets se ek line me likha binary tree padho, aur uske badge numbers roll call order me print karo.
 
-Agar kisi ki sirf right team hai, to clerk pehle ek khaali jodi `()` likhta hai. Right team na ho to kuch nahi likhta.
+- Har aadmi uske **badge number** se likha hai.
+- Number ke baad zyada se zyada do bracket groups ho sakte hain: pehla **left** team, doosra **right** team. Har team isi tarah likhi hai.
+- Sirf right team ho to pehle ek khaali jodi `()` hoti hai. Right team na ho to kuch nahi likha jaata.
+- Roll call order: left team ke sab, phir wo aadmi, phir right team ke sab.
 
-Lunch roll call me pehle aadmi ki left team ke sab log bulaye jaate hain, phir wo aadmi, phir right team ke sab log.
-
-**Badge numbers roll call order me print karo.** Alag logon ka badge number ek jaisa ho sakta hai.
+**Badge numbers roll call order me lautao.** Alag logon ka badge number ek jaisa ho sakta hai.
 
 Function `noteOrder(note)` likho (Python aur C me: `note_order`).

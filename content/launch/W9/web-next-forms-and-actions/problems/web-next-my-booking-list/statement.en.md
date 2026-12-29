@@ -1,4 +1,4 @@
-Donors see their bookings on `/` and want to cancel one without a call to the desk.
+**Add a Cancel button to each coming booking and finish `cancelBooking`** so that donors can cancel their own bookings, and nobody else's.
 
 **In `app/page.tsx`**, every booking to come gets a button **Cancel**. Its accessible name also holds the time, for example `Cancel Sunday 16:00`, so that two buttons are not the same to a screen reader. A booking whose blood was given (`given`) has no button, but the text `Given, thank you`.
 

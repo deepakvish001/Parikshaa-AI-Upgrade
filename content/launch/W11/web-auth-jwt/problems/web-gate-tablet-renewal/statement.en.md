@@ -1,4 +1,4 @@
-A society's gate tablet shows who is inside. Its pass ends after ten minutes; a long token fetches the next. During a repair somebody copied the token and read the list for weeks. **Rewrite `families.js`, so that a copied token gives itself away.**
+**Rewrite `families.js` so that a copied token gives itself away.** A gate tablet's pass ends after ten minutes; a long token fetches the next one. Somebody copied that token and read the list for weeks.
 
 The tokens of one login, each swapped for the next, are a **family**.
 

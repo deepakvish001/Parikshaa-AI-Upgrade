@@ -1,6 +1,4 @@
-Mess ka cook din ke prices board par likhta hai, **aakhri item sabse pehle**. Items ki ginti roz badalti hai, isliye board zaroorat par banta hai aur raat ko hata diya jaata hai.
-
-**Do functions likho.**
+Do functions likho jo din ke prices ki **ulte order** (aakhri item sabse pehle) mein copy banayein aur baad mein hata dein.
 
 - `int *make_board(const int *price, int n)` `take` se `n` integers ka block maangta hai, usme prices ulte order mein bharta hai aur use return karta hai. `n = 0` par wo `NULL` return karta hai.
 - `void close_board(int *board)` block ko `give_back` se wapas karta hai.

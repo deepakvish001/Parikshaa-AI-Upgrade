@@ -1,7 +1,9 @@
-Ek software office har din ka ek ticket number likhta hai: din `i` par team ne ticket `a[i]` par kaam kiya. Ek hi ticket kai dino par aa sakta hai.
+Har din-range ke liye paas-paas ticket numbers ke groups gino.
 
-Din `l` se `r` ki report ke liye manager un dino ke **alag-alag** ticket numbers badhte order me likhta hai. Is list ke do padosi ek hi **batch** me hain agar unka difference zyada se zyada `g` ho. Warna naya batch shuru hota hai. Number `g` saari reports ke liye same hai.
+- Din `i` par team ne ticket `a[i]` par kaam kiya. Ek ticket kai dino me aa sakta hai.
+- Din `l` se `r` ke **alag** ticket numbers badhte order me likho.
+- Is list ke do padosi same **batch** me hain agar unka fark zyada se zyada `g` ho; warna naya batch shuru hota hai. `g` saari reports me same hai.
 
-**Har `q` report ke liye batches ki ginti batao.**
+**`q` reports me se har ek ke liye batches ki ginti batao.**
 
-Function `countBatches(n, a, g, queries)` likho (Python aur C me: `count_batches`) jo har query ka jawab usi order me lautaye.
+Function `countBatches(n, a, g, queries)` likho (Python aur C me: `count_batches`) jo har query ka ek jawab diye gaye order me lautaye.

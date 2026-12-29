@@ -1,4 +1,4 @@
-Ek library books, films aur magazines udhaar deti hai. Neeche wale program mein use hone wali **classes design karo**.
+Books, films aur magazines udhaar dene wali library ki **classes design karo**.
 
 | Kind | Kitne din rakh sakte ho | Late fee |
 |---|---|---|
@@ -24,4 +24,4 @@ Din `d` par di gayi cheez ki due date `d` plus upar wale din hai. Due date par l
 
 `item(i)`: state ka naam, aur `OUT` ke liye member aur due day bhi: `OUT 2 17`.
 
-`member(m)`: `holds`, item numbers badhte order mein (kuch nahi to `-`), phir `owes X`.
+`member(m)`: `holds`, item numbers badhte order me (kuch nahi to `-`), phir `owes X`.

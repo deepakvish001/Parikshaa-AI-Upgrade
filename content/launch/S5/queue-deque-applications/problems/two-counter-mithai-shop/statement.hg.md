@@ -1,15 +1,8 @@
-Agra ke Sharma Mithai Bhandar me do packing counters hain, `A` aur `B`. Har counter ek samay me ek order pack karta hai, us kram me jisme customers uski line me jude. Aane wala customer dono counters dekhta hai aur us par judta hai jahan **kam log** hain, us insaan ko bhi gin kar jiska order pack ho raha hai. Agar dono par barabar log hain, to customer `A` par judta hai.
+Ek dukaan ke do counter `A` aur `B` hain, har ek line ke order me ek time par ek order pack karta hai. Customer **kam logon** wale counter par jaata hai (jiska pack ho raha hai use ginte hue), barabari me `A`. `n` customers aane ke order me diye hain; customer `i` minute `a` par aata hai aur `s` minute lagte hain. Packing aane par, ya us counter ke pichhle wale ke khatam hone par, jo baad me ho, shuru hoti hai.
 
-`n` customers hain, aane ke kram me diye hue. Customer `i` minute `a` par aata hai aur order ko `s` minute packing chahiye. Customer ki packing tab shuru hoti hai jab customer aata hai ya jab us counter par usse pehle wala insaan khatam karta hai, jo bhi baad me ho. Time ki barabari do niyam tay karte hain:
+- Jiski packing minute `a` par khatam hui, wo minute `a` par aane wale se pehle ja chuka hai.
+- Ek hi minute me aaye customers input order me ek ek karke chunte hain.
 
-- jis insaan ki packing minute `a` par khatam hoti hai, wo minute `a` par customer ke aane tak ja chuka hai;
-- ek hi minute par aane wale customers ek-ek karke, input ke kram me, chunte hain.
+**Har customer ke liye counter aur uski packing khatam hone ka minute print karo.**
 
-**Har customer ke liye print karo ki wo kis counter par juda aur uski packing kis minute khatam hui.**
-
-Har counter ke liye ek queue rakho jisme wahan ke logon ke khatam hone ke time hon. Do functions likho:
-
-- `pickCounter(a)` minute `a` tak khatam ho chuke sabko hataata hai aur counter `A` ke liye `0` ya counter `B` ke liye `1` lautata hai;
-- `joinCounter(c, a, s)` customer ko counter `c` par jodta hai aur khatam hone ka time lautata hai.
-
-Python aur C me naam `pick_counter` aur `join_counter` hain. Khatam hone ke time `2^31` se bahut bade ho sakte hain, isliye 64-bit integers lo.
+Har counter ke liye finish times ki ek queue rakho. `pickCounter(a)` likho, jo minute `a` tak khatam hue sabko hataaye aur `A` ke liye `0`, `B` ke liye `1` lautaaye, aur `joinCounter(c, a, s)`, jo customer ko counter `c` me jode aur finish time lautaaye. Python aur C me naam `pick_counter` aur `join_counter` hain. Finish times `2^31` se bahut bade ho sakte hain: 64-bit integers use karo.

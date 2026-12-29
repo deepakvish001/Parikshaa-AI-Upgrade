@@ -1,7 +1,5 @@
-Ek telegraph clerk ke paas chhote English letters ke do tapes `a` aur `b` hain.
+Tumhare paas chhote English letters ki do strings `a` aur `b` hain. Telegram `a` se lage hue letters ka ek **khaali na hone wala** block, aur uske baad `b` se ek **khaali na hone wala** block hai. **Alag telegrams gino.**
 
-Telegram banane ke liye wo tape `a` se lage hue letters ka ek **khaali na hone wala** block kaatti hai, phir tape `b` se ek **khaali na hone wala** block, aur pehle ke baad doosra bhejti hai. Tapes copy ho sakte hain, to kaatne se wo khatam nahi hote.
-
-**Gino ki wo kitne alag telegram bhej sakti hai.** Do telegram same hain agar unke letters same hon, chahe wo alag tarike se kate hon.
+Do telegram same hain agar unke letters same hon, chahe wo alag tarike se kate hon. Kaatne se tape khatam nahi hota.
 
 Function `countTelegrams(a, b)` likho (Python aur C me: `count_telegrams`).

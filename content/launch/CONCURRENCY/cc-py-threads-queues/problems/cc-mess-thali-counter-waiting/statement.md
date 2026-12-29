@@ -1,6 +1,4 @@
-At the hostel mess counter the cook puts thalis, and a student may carry several at once for friends. A student who wants `k` thalis waits until at least `k` are there.
-
-**Write the class `ThaliCounter`.** It is made as `ThaliCounter(cond)`, where `cond` is a `threading.Condition`. The counter starts with no thalis.
+**Write the class `ThaliCounter`**, made as `ThaliCounter(cond)`, where `cond` is a `threading.Condition`. The counter starts with no thalis; a student who wants `k` waits until at least `k` are there.
 
 - `add(k)` puts `k` more thalis on the counter.
 - `take(k)` sleeps on `cond` until at least `k` thalis are there, then removes `k` and returns. It never takes fewer.

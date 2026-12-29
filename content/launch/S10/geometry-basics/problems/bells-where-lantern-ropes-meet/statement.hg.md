@@ -1,9 +1,9 @@
-Tyohaar ke liye mandir ke aangan me `n` seedhi rassiyan taani gayi hain. Rassi `i` `(ax, ay)` se `(bx, by)` tak jaati hai. Saari rassiyan ek hi level par hain, aur **koi do rassiyan ek se zyada point share nahi karti**.
+Wo points gino jahan se `n` seedhi rassiyon me se kam se kam do guzarti hain.
 
-Jis point se kam se kam do rassiyan guzarti hain wo **milan point** hai. Rassi ka sira bhi rassi ka hissa hai, isliye sirf chhoone wali do rassiyan bhi milti hain.
+Rassi `i` `(ax, ay)` se `(bx, by)` tak jaati hai. Saari rassiyan ek hi level par hain, aur **koi do rassiyan ek se zyada point share nahi karti**.
 
-Pujari **har milan point par theek ek ghanti** baandhta hai, chahe wahan kitni bhi rassiyan milein.
+Aisa point **milan point** hai. Rassi ka sira bhi rassi ka hissa hai, isliye sirf chhoone wali do rassiyan bhi milti hain. Har milan point par **theek ek ghanti** lagti hai, chahe wahan kitni bhi rassiyan milein.
 
-**Ghantiyan gino.**
+**Ghantiyon ki ginti lautao.**
 
-Function `countBells(ax, ay, bx, by)` likho (Python aur C me: `count_bells`) jo ghantiyon ki ginti lautaye.
+Function `countBells(ax, ay, bx, by)` likho (Python aur C me: `count_bells`).

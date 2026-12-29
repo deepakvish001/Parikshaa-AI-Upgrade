@@ -1,19 +1,19 @@
-College aise link bhejna chahta hai jo sahi tab kholein. **`script.js` likho** taaki tab address me rahe. Baaki files pakki hain, aur roles unme hain.
+**`script.js` likho** taaki khula tab address me rahe. Baaki files pakki, roles unme.
 
-Tab `tab-fees` ka panel `panel-fees` hai aur hash `#fees`; baaki teen bhi isi tarah hain.
+`tab-fees` ka panel `panel-fees`, hash `#fees`; baaki teen aise hi.
 
 **Khula tab**
 
-- Ye wahi hai jo address me hai, tab bhi jab page hash ke saath khule. Hash na ho, ya kisi tab ka naam na ho (`#2025`), to pehla tab khula hai, aur koi error nahi aata.
-- Us par `aria-selected="true"` aur `tabindex="0"` hai; baaki par `"false"` aur `-1`. Sirf usi ka panel dikhta hai.
+- Address wala, hash ke saath page khule tab bhi. Hash na ho ya kisi tab ka nahi (`#2025`) to pehla, error nahi.
+- Us par `aria-selected="true"`, `tabindex="0"`; baaki `"false"`, `-1`. Sirf uska panel.
 
-**Kya use badalta hai**
+**Kya badalta hai**
 
-- Tab par click use kholta hai aur uska hash address me likhta hai.
-- Panel ka link, jaise `#documents`, wo tab kholta hai. Link ab chhup gaya, isliye focus khule hue tab par jaata hai.
-- `Back` pichhla tab kholta hai. Focus `Back` par hi rehta hai.
+- Tab click: kholo aur hash address me.
+- Panel ka link jaise `#documents` wo tab kholta hai. Link chhup gaya, to focus khule tab par.
+- `Back` pichhla tab kholta hai. Focus `Back` par.
 
-**Keys, jab focus kisi tab par ho**, tab kholti aur focus karti hain aur address badalti hain:
+**Tab par focus ho to keys** kholti, focus karti aur address badalti hain:
 
 | Key | Tab |
 |---|---|
@@ -21,6 +21,6 @@ Tab `tab-fees` ka panel `panel-fees` hai aur hash `#fees`; baaki teen bhi isi ta
 | `ArrowLeft` | pichhla; pehle se pehle aakhri |
 | `Home`, `End` | pehla, aakhri |
 
-Doosre tab ya link par click `Back` ke liye ek kadam hai. Key **nahi** hai: uska tab abhi wale kadam ki jagah le leta hai.
+Doosre tab ya link par click `Back` ka ek step. Key **nahi**: uska tab current step ki jagah leta hai.
 
-**Example.** Naye khule page par `Documents` par click karo, phir `ArrowRight` dabao: `Show link` kehta hai `#dates`. Ek `Back` `Courses` kholta hai.
+**Example.** Shuru me `Documents` click, phir `ArrowRight`: `Show link` `#dates`. Ek `Back`: `Courses`.

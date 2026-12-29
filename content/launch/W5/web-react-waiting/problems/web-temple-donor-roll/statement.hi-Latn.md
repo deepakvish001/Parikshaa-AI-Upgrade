@@ -1,4 +1,4 @@
-Donor roll chaar gifts dikhata hai, aur uska button abhi kuch nahi karta. **`donor-roll.tsx` badlo** taaki roll page dar page badhe. `donorPage(2)` page 2 deta hai, `last` batata hai ki aur pages hain ya nahi. Baaki files fixed hain. Classes `donor` aur `name` waise hi rakho.
+**`donor-roll.tsx` badlo** taaki donor roll page dar page badhe; button abhi kuch nahi karta. `donorPage(2)` page 2 deta hai, `last` batata hai ki aur hain ya nahi. Baaki files fixed. Classes `donor` aur `name` rakho.
 
 - **Show more names** agla page maangta hai aur uske naam baaki naamon ke neeche lagata hai. Phir focus pehli nayi `donor` row par jaata hai.
 - **Wait ke waqt** saare naam rehte hain aur button `Loading more names…` kehta hai. Ab use dabane se kuch nahi maanga jaata.

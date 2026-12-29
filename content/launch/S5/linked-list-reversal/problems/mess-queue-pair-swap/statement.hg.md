@@ -1,11 +1,7 @@
-Raat ke khaane ke samay Narmada Hostel ke students mess counter par ek queue me khade hote hain. `n` students hain, `1` se `n` tak numbered. Student `h` sabse aage khada hai, aur har student `i` ke liye, `next[i]` wo student hai jo student `i` ke theek peeche khada hai, ya `0` agar student `i` aakhri hai. Student `i` `v[i]` rotiyan maangega.
+`n` students ki queue ek linked list hai, aur student `i` `v[i]` rotiyan maangta hai. Aage se ise jodon me baanto (1st aur 2nd, 3rd aur 4th, …) aur **har jode ke dono students ko swap karo**. `n` odd ho to aakhri student wahin rehta hai. **Har queue ke liye swap ke baad aage se roti ki ginti print karo.** Jaise `2 6 4 1 3` se `6 2 1 4 3` banta hai.
 
-Ravivaar ko mess ka ek dostana niyam hai. Queue ko aage se jodiyon me baanta jaata hai: 1st aur 2nd student, 3rd aur 4th, aur aise hi aage. **Har jodi me dono students jagah badalte hain**, to jo peeche khada tha use pehle milta hai. Agar students ki ginti odd hai, to aakhri student ka koi saathi nahi aur wo **apni jagah rehta hai**.
+Students `1` se `n` numbered hain. Student `h` sabse aage hai, aur `next[i]` student `i` ke peechhe wala, ya `0` agar `i` aakhri hai.
 
-Jaise, agar queue aage se `2 6 4 1 3` rotiyan maangti hai, to swap ke baad counter `6 2 1 4 3` sunta hai.
+`swapPairs(nxt, n, head)` function likho (Python aur C me: `swap_pairs`) jo har joda **links badal kar** swap kare, roti ki ginti badal kar nahi, aur ab aage wala student lautaaye. `nxt` me ek spare slot `nxt[n + 1]` hai, jise head ke aage **dummy** node bana sakte ho. Chaho to asli nodes bana lo, ya `v` aur `nxt` hi use karo, jahan `0`, `nullptr` / `null` ka kaam karta hai.
 
-Tumhe kai queues milti hain. **Har ek ke liye swap ke baad aage se roti counts print karo.**
-
-Ek function `swapPairs(nxt, n, head)` likho (Python aur C me: `swap_pairs`) jo har jodi ko **links badal kar** swap kare, roti counts adla-badli karke nahi, aur wo student lautaye jo ab sabse aage khada hai. Array `nxt` me ek khaali slot hai, `nxt[n + 1]`, jise tum head ke aage ek **dummy** node ki tarah use kar sakte ho. Tum chaho to pointers ya references ke saath asli nodes bana sakte ho, ya arrays `v` aur `nxt` use kar sakte ho jaise input unhe deta hai, jahan `0` `nullptr` / `null` ka kaam karta hai.
-
-> **Note:** Do padosiyon ko swap karna teen arrows badalta hai, do nahi: jodi me aane wala arrow, dono ke beech ka arrow, aur jodi se bahar jaane wala arrow.
+> **Note:** Do padosiyon ko swap karne me teen arrows badalte hain: joda me aane wala, dono ke beech wala, aur joda se bahar jaane wala.

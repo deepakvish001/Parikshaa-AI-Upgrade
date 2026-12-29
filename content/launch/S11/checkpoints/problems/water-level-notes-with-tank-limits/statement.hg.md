@@ -1,9 +1,9 @@
-Ek aquarium me `n` tanks hain. Tank ka water level centimetre ka ek **whole number** hota hai. Tank `i` me ye kam se kam `0` aur zyada se zyada `h[i]` hai, jo tank ki height hai. Levels kisi ko pata nahi.
+Har note ke liye reject ho to `0` print karo, warna tank `x` ke abhi kitne levels ho sakte hain wo.
 
-Keeper `q` notes ek-ek karke padhta hai. Note `x y d` kehta hai: tank `y` ka level minus tank `x` ka level theek `d` hai.
+- `n` tanks ke water levels anjaan hain, centimetre ke **whole numbers**. Tank `i` kam se kam `0` aur zyada se zyada `h[i]`.
+- `q` notes ek-ek karke padhe jaate hain. Note `x y d`: tank `y` ka level minus tank `x` ka level theek `d`.
+- Note **accept** hota hai agar saare tanks ke levels, limits ke andar, ise aur pehle accept hue saare notes ko poora kar sakein. Warna reject, aur hamesha ke liye ignore.
 
-Note **accept** hota hai agar saare tanks ke aise levels maujood hon, unki limits ke andar, jo is note ko aur pehle accept hue saare notes ko poora karein. Warna wo reject hota hai aur hamesha ke liye ignore kiya jaata hai.
+Accept hue note par ab tak ke saare accepted notes ke saath tank `x` ke alag levels gino.
 
-**Har note ke liye, reject ho to `0` print karo. Accept ho to print karo ki tank `x` ke abhi kitne alag levels ho sakte hain**, ab tak accept hue saare notes ke saath.
-
-Function `checkNotes(h, notes)` likho (Python aur C me: `check_notes`) jo ye `q` numbers lautaye.
+Function `checkNotes(h, notes)` likho (Python aur C me: `check_notes`). **`q` numbers return karo.**

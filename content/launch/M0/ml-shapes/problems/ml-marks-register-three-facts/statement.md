@@ -1,18 +1,22 @@
-A school keeps marks in NumPy **arrays**. An array is a box of numbers in neat order. Every direction in which you can count is called an **axis**.
+For a NumPy **array**, return its number of axes, its shape and its size.
 
-- One mark, like `72`, has no axis. It is a **scalar**.
-- One child's marks, `[72, 65, 90]`, have 1 axis. This is a **vector**.
-- A class table, one row for each child, has 2 axes. This is a **matrix**.
-- Several tables of the same kind, kept together, have 3 axes or more. This is a **batch**.
+An **axis** is a direction you can count in:
 
-Three facts describe any array:
+- One mark such as `72` has no axis: a **scalar**.
+- `[72, 65, 90]` has 1 axis: a **vector**.
+- A class table, one row per child, has 2 axes: a **matrix**.
+- Several such tables kept together have 3 axes or more: a **batch**.
+
+The three facts:
 
 - `ndim`: how many axes it has.
-- `shape`: how many places each axis has, the outermost axis first. A table of 2 rows and 3 columns has shape `(2, 3)`.
+- `shape`: how many places each axis has, outermost first. A table of 2 rows and 3 columns has shape `(2, 3)`.
 - `size`: how many numbers it holds in all. For three axes with $s_0$, $s_1$ and $s_2$ places:
 
 $$\text{size} = s_0 \cdot s_1 \cdot s_2$$
 
-**Write `three_facts(a)`.** `a` is a NumPy array. Return its `ndim`, its `shape` (a tuple) and its `size`, in this order.
+**Write `three_facts(a)`.** `a` is a NumPy array.
 
-A scalar has shape `()` and size 1. An empty list `[]` has shape `(0,)` and size 0. The program around your function reads the arrays and prints the results.
+**Return its `ndim`, its `shape` (a tuple) and its `size`, in this order.**
+
+A scalar has shape `()` and size 1. An empty list `[]` has shape `(0,)` and size 0. The surrounding program reads the arrays and prints the results.

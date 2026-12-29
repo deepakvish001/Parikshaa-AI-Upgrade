@@ -1,4 +1,6 @@
-A food app remembers the screens you open, so that you can go back and forward. It starts on the screen `home`. Every screen has a number.
+Design back and forward navigation over the screens opened in a food app.
+
+The app starts on the screen `home`. Every screen has a number.
 
 - `visit(page)`: open `page`. Everything that was ahead of you is forgotten. But if `page` is **already on the screen**, nothing changes at all.
 - `back(steps)`: go back `steps` screens. If there are fewer, stop at the oldest one.

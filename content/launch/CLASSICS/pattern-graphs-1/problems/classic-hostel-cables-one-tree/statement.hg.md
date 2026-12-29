@@ -1,11 +1,11 @@
-Ek hostel me `n` rooms hain, number `1` se `n` tak, aur `m` network cables hain. Har cable do alag rooms ko jodta hai aur dono taraf chalta hai. Do cables ek hi jodi rooms ko bhi jod sakte hain.
+`n` rooms (number `1` se `n`) aur `m` cables wale network ko check karo. Har cable do alag rooms ko dono taraf jodta hai. Do cables ek hi jodi ko bhi jod sakte hain.
 
-Warden wiring ko tab sahi maanta hai jab wo do rules maane:
+Wiring ke do rules hain:
 
-- **Sab tak pahunch:** har room se cables ke raaste baaki har room tak ja sakte ho.
-- **Koi loop nahi:** kisi room se cable par nikal kar, sirf naye (ab tak use na kiye) cables lete hue, wapas usi room par kabhi nahi aa sakte.
+- **Sab tak pahunch:** har room se baaki har room tak ja sakte ho.
+- **Koi loop nahi:** kisi room se cable par nikal kar, sirf naye cables lete hue, wapas usi room par nahi aa sakte.
 
-**Batao ki wiring kaunse rules todti hai.** Jawab ek word hai:
+**Batao wiring kaunse rules todti hai:**
 
 - `TREE` agar dono rules sahi hain,
 - `LOOP` agar sirf "koi loop nahi" toot-ta hai,

@@ -1,7 +1,9 @@
-Zameen ke ek plot par corner points `(x, y)` mark hain. Ek surveyor gate `(0, 0)` se kuen `(n, m)` tak chalta hai. Har kadam ya to **east** (`x` 1 badhta hai) ya **north** (`y` 1 badhta hai).
+Grid points `(x, y)` par `(0, 0)` se `(n, m)` tak ki wo walks gino jo diagonal ke upar na jaayein aur har cheentiyon ke teele se bachein.
 
-Plot ke diagonal par ek deewar hai. Surveyor use chhoo sakta hai par paar nahi kar sakta: **walk ke har point par `y ≤ x`.** Kuch points par `k` cheentiyon ke teele bhi hain, aur walk **unme se kisi se hokar nahi ja sakti**.
+Har kadam ya to **east** (`x` 1 badhta hai) ya **north** (`y` 1 badhta hai).
 
-**Alag alag walks gino,** modulo `1000000007`.
+Walk diagonal ko chhoo sakti hai par paar nahi kar sakti: **har point par `y ≤ x`.** Diye gaye points par `k` teele hain, aur walk **kisi teele se nahi guzarni chahiye**.
 
-Function `countWalks(n, m, hills)` likho (Python aur C me: `count_walks`) jo ye ginti lautaye.
+**Alag walks ki ginti lautao,** modulo `1000000007`.
+
+Function `countWalks(n, m, hills)` likho (Python aur C me: `count_walks`).

@@ -1,19 +1,19 @@
-GPU kiraye par lene se pehle ek team ko satellite photos wale **U-Net** ka bahi-khata chahiye: har size, har crop aur parameters ki ginti. Yahan koi network nahi chalta; sab hisaab hai.
+**U-Net** ko chalaye bina uske saare sizes, crops aur parameters ki ginti nikaalo.
 
-**Network.** Input mein `C` channels hain. `D` levels hain, `0` (sabse upar) se `D - 1` tak. Level `i` mein $B \cdot 2^i$ channels hote hain.
+Input mein `C` channels hain. Levels `0` (upar) se `D - 1`; level `i` $B \cdot 2^i$ channels use karta hai.
 
-- **Block** yaani ek ke baad ek do convolutions, har ek `K × K` kernel, stride 1 aur har taraf `P` zeros ki padding ke saath. Ek convolution side $s$ ko $s + 2P - K + 1$ bana deta hai. Pehla channels ki ginti ko block wali ginti banata hai, doosra use waisa hi rakhta hai.
-- **Neeche ka raasta.** Levels `0, 1, ..., D - 1` par: ek block, jiska result us level ka **skip** bankar rakha jaata hai; phir stride 2 wala `2 × 2` max pool, jo har side ko aadha karta hai.
-- **Sabse neeche.** Ek block, $B \cdot 2^D$ channels ke saath.
-- **Upar ka raasta.** Levels `D - 1, ..., 1, 0` par: stride 2 wala `2 × 2` transposed convolution, jo har side ko double aur channels ko aadha karta hai. Is level ka skip **beech se crop** hokar usi size ka banta hai aur channels ki disha mein isse jud jaata hai. Phir $B \cdot 2^i$ channels wala block.
-- **Ant.** `N` channels tak ek `1 × 1` convolution.
+- **Block** do `K × K` convolutions hai, stride 1, `P` zero padding; har ek side $s$ ko $s + 2P - K + 1$ banata hai. Pehla channels block ke banata hai, doosra wahi rakhta hai.
+- **Down.** Levels `0, 1, ..., D - 1` par: ek block, jo us level ka **skip** store hota hai; phir `2 × 2` max pool, stride 2.
+- **Bottom.** $B \cdot 2^D$ channels wala ek block.
+- **Up.** Levels `D - 1, ..., 1, 0` par: `2 × 2` transposed convolution, stride 2 (sides double, channels aadhe). Skip ko us size tak **centre se crop** karke jodo. Phir $B \cdot 2^i$ channels wala block.
+- **End.** `N` channels wali `1 × 1` convolution.
 
-Har convolution mein, transposed mein bhi, weights hain aur har output channel ka ek bias:
+Har convolution, transposed bhi, mein har output channel ka ek bias:
 
 $$\text{parameters} = (\text{kernel height} \cdot \text{kernel width} \cdot \text{channels in} + 1) \cdot \text{channels out}$$
 
-Pooling, crop aur jodne mein koi parameter nahi.
+Pooling, cropping, jodne mein koi parameter nahi.
 
-**Jo sizes nahi chalte.** Side tab chalti hai jab har max pool ko **even** side mile aur har convolution kam se kam 1 ki side de, upar ke raaste mein bhi. Agar photo ki height nahi chalti, to use badha kar **usse upar ki sabse chhoti chalne wali height** banaya jaata hai. Width ke saath bhi yahi, alag se.
+**Sizes.** Side chalti hai agar har max pool ko **even** side mile aur har convolution kam se kam 1 side de, upar jaate hue bhi. Na chalne wali height ko **uske upar ki sabse chhoti chalne wali height** tak badhate hain; width bhi waise, alag.
 
-**`unet_ledger(H, W, C, B, D, K, P, N)` likho.** Chaar cheezein return karo: sach mein istemaal hui jodi `(height, width)`; levels `0` se `D - 1` ki `D` rows ki list, har ek `(skip height, skip width, rows cropped, columns cropped, channels after joining)`; jodi `(output height, output width)`; aur parameters ki kul ginti. "Rows cropped" yaani upar se kaati gayi rows, neeche se bhi utni hi; columns bhi waise hi, baayein aur daayein.
+**`unet_ledger(H, W, C, B, D, K, P, N)` likho.** Return karo: sach mein use `(height, width)`; levels `0` se `D - 1` ki `D` rows, har ek `(skip height, skip width, rows cropped, columns cropped, channels after joining)`; `(output height, output width)`; aur kul parameters. "Rows cropped" upar se gina (neeche se bhi utna); columns waise.

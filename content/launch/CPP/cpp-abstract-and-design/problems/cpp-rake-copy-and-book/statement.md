@@ -1,6 +1,4 @@
-A railway station plans a special train by copying the real one, coach for coach. Later bookings on the real train must not change the plan.
-
-**Write the abstract class `Coach`, the classes `Sleeper` and `Chair`, and the function `copyRake`.**
+**Write the abstract class `Coach`, the classes `Sleeper` and `Chair`, and the function `copyRake`**, which copies a train coach for coach so that later bookings on the real train do not change the copy.
 
 `Coach(cap)` has `cap` seats, none booked. It offers:
 

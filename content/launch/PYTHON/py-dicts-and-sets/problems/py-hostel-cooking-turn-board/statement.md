@@ -1,4 +1,4 @@
-A hostel floor has a duty board. Each name on it has a number of duty points. The board is a dictionary, so it has an order: the order of its keys.
+Apply changes to a duty board kept as a dictionary from name to duty points, where the order of the keys matters.
 
 **Write two functions.**
 
@@ -9,4 +9,4 @@ A hostel floor has a duty board. Each name on it has a number of duty points. Th
 
 `board_lines(board)` returns a list of strings, one for each name in board order, written as `name=points`.
 
-`points` arrives as an `int`. The program around the functions is written for you. It calls `apply_change` for every change, and for the word `show` it prints your lines joined by spaces.
+`points` arrives as an `int`. The program calls `apply_change` for every change, and for the word `show` it prints your lines joined by spaces.

@@ -1,6 +1,8 @@
-A row of `n` sacks lies outside a godown, and sack `i` weighs `w[i]`. A **job** is a stretch of sacks that are next to each other. The porters have an odd way to price it: **the charge of a job is the number of its sacks multiplied by the weight of its lightest sack.**
+Find the `k`-th smallest value of length times minimum over all stretches of neighbouring sacks.
 
-There are `n(n+1)/2` jobs. Write all their charges in order from smallest to largest, keeping repeated values.
+- There are `n` sacks. Sack `i` weighs `w[i]`.
+- A **job** is a stretch of neighbouring sacks. **Its charge is the number of its sacks multiplied by the weight of its lightest sack.**
+- There are `n(n+1)/2` jobs. Sort all charges from smallest to largest, keeping repeats.
 
 **Find the `k`-th charge in that list.**
 

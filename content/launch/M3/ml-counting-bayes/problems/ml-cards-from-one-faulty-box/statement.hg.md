@@ -1,25 +1,27 @@
-Gaon ke camp mein har patient ko test cards ka ek sealed box milta hai, aur us patient ke saare cards usi se aate hain. Monsoon mein kuch boxes bheeg gaye. Bheega box **poora ka poora faulty** hai: uska koi bhi card ab patient ko dekhta hi nahi.
+Ek aise box ke kai test results diye hain jo poora kharab ho sakta hai; asli chances aur naive wala nikaalo.
 
-Paanch numbers camp ko batate hain:
+Har patient ke saare cards ek hi sealed box se aate hain.
 
-- `prior`: patient ke bimaar hone ka chance;
-- `hit`: achhe box mein, bimaar patient ka card positive aane ka chance;
-- `wrong`: achhe box mein, healthy patient ka card positive aane ka chance;
-- `bad`: box ke faulty hone ka chance, bimaar aur healthy dono ke liye barabar;
-- `stuck`: faulty box mein card positive aane ka chance, patient chahe jo ho. `stuck` = 1 ho to har card positive dikhata hai, `stuck` = 0 ho to koi nahi.
+- `prior`: patient ke beemar hone ka chance;
+- `hit`: achhe box me beemar patient ke liye positive card ka chance;
+- `wrong`: achhe box me swasth patient ke liye positive card ka chance;
+- `bad`: box kharab hone ka chance, beemar aur swasth dono ke liye same;
+- `stuck`: kharab box me positive card ka chance, patient koi bhi ho (1 matlab har card positive, 0 koi nahi).
 
-Patient **aur** box dono ki haalat pata ho, to cards independent hain.
+Patient ki haalat **aur** box ki haalat pata ho to cards independent hain.
 
-Ek laaparvaah doctor bhool jaata hai ki cards ek hi box ke hain. Wo ek card ke positive aane ka average chance leta hai, aur saare cards ko usi ke saath independent maan leta hai:
+Laaparwaah doctor saare cards ko average rate se independent maanta hai:
 
 $$\text{avg}_{\text{ill}} = \text{bad} \cdot \text{stuck} + (1 - \text{bad}) \cdot \text{hit}$$
 
 $$\text{avg}_{\text{healthy}} = \text{bad} \cdot \text{stuck} + (1 - \text{bad}) \cdot \text{wrong}$$
 
-**`one_box(prior, hit, wrong, bad, stuck, cards, positives)` likho.** Pehle paanch floats hain. `cards` aur `positives` 1-D whole number arrays hain: patient `i` ne `cards[i]` cards use kiye, aur unmein se `positives[i]` positive aaye. Teen float arrays return karo, har patient ki ek value:
+**`one_box(prior, hit, wrong, bad, stuck, cards, positives)` likho.** Pehle paanch floats hain. `cards`, `positives` 1-D poore numbers ke arrays: patient `i` ne `cards[i]` cards use kiye, `positives[i]` positive.
 
-1. cards ko dekh kar patient ke bimaar hone ka asli chance;
-2. cards ko dekh kar box ke faulty hone ka chance;
-3. bimaari ka wo chance jo laaparvaah doctor nikaalta hai.
+**Teen float arrays return karo, har patient ki ek value:**
 
-Ek patient ke das lakh tak cards ho sakte hain. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+1. cards dekh kar patient ke beemar hone ka asli chance;
+2. cards dekh kar box kharab hone ka chance;
+3. laaparwaah doctor wala beemari ka chance.
+
+Ek patient ke das lakh tak cards ho sakte hain. Inputs ko mat badalna. Aas paas ka program cases padhta hai aur results print karta hai.

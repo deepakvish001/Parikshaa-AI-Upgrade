@@ -1,4 +1,6 @@
-A city has `n` library branches. Branch `i` owns `b_i` books. There are `m` book van routes. Route `j` joins branches `u_j` and `v_j`, works in both directions, and **opens on day `t_j`**. Once open, it stays open.
+For each question, find the first day on which a branch is connected to at least `need` books.
+
+There are `n` library branches, and branch `i` owns `b_i` books. There are `m` van routes. Route `j` joins branches `u_j` and `v_j`, works in both directions, and **opens on day `t_j`**. Once open, it stays open.
 
 A branch can offer its own books and the books of every branch it can reach through open routes, passing through other branches.
 

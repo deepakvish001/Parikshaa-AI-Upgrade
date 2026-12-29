@@ -1,19 +1,19 @@
-The bag of a child in class 6 may weigh at most `4000` grams. **Write `script.js`** so that clicks pack the bag and it never gets too heavy.
+**Write `script.js`** so that clicks pack the school bag of a class 6 child and it never weighs more than `4000` grams.
 
-The page has seven buttons `.thing`. `data-grams` holds the weight. A thing in the bag has `aria-pressed="true"`, every other one has `aria-pressed="false"`. At the start the bag is empty.
+The page has seven buttons `.thing`; `data-grams` holds the weight. A thing in the bag has `aria-pressed="true"`, every other `aria-pressed="false"`. The bag starts empty.
 
-**A click on a thing that is not in the bag**
+**A click on a thing not in the bag**
 
-- If the bag then weighs 4000 grams or less, the thing goes in. **Exactly 4000 is fine.**
-- If it would weigh more, the thing stays out and `#weight` does not change. `#message` says what the bag would weigh: `Too heavy: that makes 4350 g`.
+- If the bag then weighs 4000 grams or less, it goes in. **Exactly 4000 is fine.**
+- If it would weigh more, it stays out and `#weight` does not change. `#message` says what the bag would weigh: `Too heavy: that makes 4350 g`.
 
-**A click on a thing in the bag** takes it out, always.
+**A click on a thing in the bag** always takes it out.
 
-**The two lines**
+**Two lines**
 
-- `#weight` says what the bag weighs now: `1700 g in the bag`, or `0 g in the bag` when it is empty.
+- `#weight` says what the bag weighs: `1700 g in the bag`, or `0 g in the bag` when empty.
 - `#message` is empty again as soon as something goes in or comes out.
 
-The needle on the scale moves by itself, `scale.js` does that.
+`scale.js` moves the needle.
 
-**Example.** The bag holds things of 900, 800, 1300 and 750 grams, so 3750. The lunch box (600) is refused: `Too heavy: that makes 4350 g`. The geometry box (250) still fits: `4000 g in the bag`, and the message goes away.
+**Example.** The bag holds 900, 800, 1300 and 750 grams, so 3750. The lunch box (600) is refused: `Too heavy: that makes 4350 g`. The geometry box (250) still fits: `4000 g in the bag`, and the message goes.

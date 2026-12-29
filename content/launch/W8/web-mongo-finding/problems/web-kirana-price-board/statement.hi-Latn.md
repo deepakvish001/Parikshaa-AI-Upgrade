@@ -1,6 +1,6 @@
-Sharma Kirana Store ke counter ke upar ek screen par price board dikhta hai. Us par chaar items aate hain, isliye wo page dar page chalta hai.
+**`board.js` me `boardPage(products, page)` likho**, jo dukaan ke price board ka ek page deta hai, har page par chaar items.
 
-**`board.js` me `boardPage(products, page)` likho.** `server.js` taiyaar hai aur `GET /board?page=2` par ise call karta hai. `page` tumhe poora number ban kar milta hai, 1 ya usse zyada; baaki kisi bhi cheez ka jawab `server.js` `400` se deta hai.
+`server.js` taiyaar hai aur `GET /board?page=2` par ise call karta hai. `page` tumhe poora number ban kar milta hai, 1 ya usse zyada; baaki kisi bhi cheez ka jawab `server.js` `400` se deta hai.
 
 Aaj naya kya hai: `toArray()` se pehle cursor ko bataya ja sakta hai ki kis order me chalna hai (`sort`), kitne documents chhod kar aage badhna hai (`skip`) aur zyada se zyada kitne dene hain (`limit`).
 

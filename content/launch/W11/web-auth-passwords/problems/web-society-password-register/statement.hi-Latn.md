@@ -1,4 +1,4 @@
-Ek society residents ke login ke liye register rakhti hai. Aaj `seal.js` password ka ek tez hash banata hai, bina kisi salt ke. **`seal.js` me `makeSeal(password)` aise likho** ki chori hua register chor ke kaam na aaye. Ye us text ka promise deta hai jo password ki jagah rakha jaata hai:
+**`seal.js` me `makeSeal(password)` likho taaki chori hua register kisi ke kaam na aaye.** Abhi wo bina salt ka tez hash banata hai. Ye us text ka promise deta hai jo password ki jagah rakha jaata hai:
 
 `scrypt$1024$8$1$<salt>$<hash>`
 

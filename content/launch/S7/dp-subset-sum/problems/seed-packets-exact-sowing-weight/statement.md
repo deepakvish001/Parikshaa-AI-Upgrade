@@ -1,5 +1,7 @@
-Kamla wants to sow her plot with exactly `t` grams of seed. In her shed there are `n` sealed packets, and packet `i` holds `w[i]` grams. She never opens a packet halfway: she either takes a whole packet or leaves it. Each packet can be taken only once.
+Decide whether some packets add up to exactly `t` grams.
 
-**Can she choose some packets whose weights add up to exactly `t`?**
+There are `n` sealed packets, and packet `i` holds `w[i]` grams. A packet is taken whole or left, and can be taken only once.
+
+**Return whether you can choose some packets whose weights add up to exactly `t`.**
 
 Write the function `canSow(n, t, w)` (in Python and C: `can_sow`) that returns true if it is possible and false if it is not.

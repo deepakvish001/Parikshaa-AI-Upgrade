@@ -1,4 +1,4 @@
-The library is moving its books on a line of `n` trolleys. Each trolley is tied to the next one, and the first trolley is the head of the chain. The librarian wants them in a new order.
+Reverse a linked list in groups of `k` nodes, counting the groups from the end. There are `n` trolleys, each tied to the next one, and the first trolley is the head of the chain.
 
 **Cut the chain into groups of exactly `k` trolleys, counting from the tail, and reverse the order inside every group.** The groups stay where they are. If fewer than `k` trolleys are left over at the front, leave them as they are. Return the head of the new chain.
 

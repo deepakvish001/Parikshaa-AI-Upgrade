@@ -1,6 +1,4 @@
-Admission register har bachche ka roll number, date of birth aur joining date rakhta hai.
-
-Starter mein `Date` type hai jisme members `day`, `month`, `year` hain, aur `Student` type jisme members `roll`, `birth` aur `joined` hain, jahan `birth` aur `joined` `Date` type ke hain. **Do functions likho:**
+Starter ke types se **do functions likho**: `Date` jisme members `day`, `month`, `year` hain, aur `Student` jisme `roll`, `birth` aur `joined` hain, jahan `birth` aur `joined` `Date` type ke hain.
 
 - `int age_at_joining(Student s)` joining ke din tak **poore hue** saal return karta hai. Bachcha birthday ke din hi ek saal poora karta hai.
 - `int born_after(Date a, Date b)` tab 1 return karta hai jab date `a`, date `b` ke baad ki ho, warna 0.

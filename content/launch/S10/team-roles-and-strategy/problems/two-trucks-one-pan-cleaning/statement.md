@@ -1,4 +1,4 @@
-A trading team has one weighing scale and two trucks: an **onion** truck with `n` lots and a **potato** truck with `m` lots. The lots of one truck can only be taken out in their given order. The team may mix the two trucks in any way.
+There is one weighing scale and two trucks: an **onion** truck with `n` lots and a **potato** truck with `m` lots. The lots of one truck can only be taken out in their given order. The two trucks may be mixed in any way.
 
 Weighing a lot takes `d` minutes, and it must end at minute `c` or earlier, where `d` and `c` belong to that lot. When the next lot comes from the **other** truck than the lot before it, the pan must first be cleaned for `s` minutes. The very first lot needs no cleaning. The scale starts at minute `0`.
 

@@ -1,6 +1,6 @@
-A library keeps one small record file per member on its shelves, and packs old records into compressed boxes. The program makes a temporary folder with `mktemp -d` and moves into it. A record is the file `shelves/SHELF/NAME.txt`; a box is the file `boxes/BOX.tar.gz`.
+**Write the five functions** that keep member records on shelves and pack them into compressed boxes.
 
-**Write the five functions.**
+The program makes a temporary folder with `mktemp -d` and moves into it. A record is the file `shelves/SHELF/NAME.txt`; a box is the file `boxes/BOX.tar.gz`.
 
 - `do_put SHELF NAME TEXT`: write the record, replacing an old one. Prints nothing.
 - `do_pack SHELF BOX`: put all records of the shelf into the box and remove them from the shelf. An old box of that name is replaced. Print `pack BOX: K`, the number of records. If the shelf has none, print `pack BOX: nothing` and leave any old box alone.

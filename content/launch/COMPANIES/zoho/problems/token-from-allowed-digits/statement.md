@@ -1,8 +1,8 @@
-A temple office prints tokens, but its printer is old: only some digit keys still work. The working keys are given as a string `keys`.
+You get a string `keys` of working digit keys and a number `k`. **Return the `k`-th token.**
 
-Tokens are **positive whole numbers** that use only working keys. A key may be used many times. A number never starts with `0`. Tokens are printed in increasing order of their value: the smallest such number first, then the next one.
-
-**Which number is on token number `k`?**
+- Tokens are **positive whole numbers** that use only the digits in `keys`.
+- A digit may be used many times. A number never starts with `0`.
+- Tokens are in increasing order of value.
 
 For example, with keys `135` the tokens are `1, 3, 5, 11, 13, 15, 31, ...`. With keys `047` they are `4, 7, 40, 44, 47, 70, ...`.
 

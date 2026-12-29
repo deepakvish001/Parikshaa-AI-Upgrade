@@ -1,11 +1,11 @@
-The shop's register, the collection `jobs`, has two shapes in it. The old program wrote text; the new form writes fields:
+**Write `store.js`** so that old and new job documents live side by side in a repair shop's collection `jobs`, which cannot close while they are moved over. The old program wrote text; the new form writes fields:
 
 ```json
 {"no": "J-101", "customer": "Asha Pawar, 9820011223", "item": "mixer 750W"}
 {"no": "J-103", "v": 2, "customer": {"name": "Lalthanmawia Sailo", "phone": "9862012345"}, "gadget": {"kind": "mixer", "watts": 500}}
 ```
 
-The shop cannot close while they are moved over. **Write `store.js`** so that both live side by side. In `old.js`, `await readOld(job)` gives an old job's `{customer, gadget}`; `gadget` is `null` if nobody can read the item, such as `"radio"`. It takes a moment.
+In `old.js`, `await readOld(job)` gives an old job's `{customer, gadget}`; `gadget` is `null` if nobody can read the item, such as `"radio"`. It takes a moment.
 
 | Request | Answer |
 |---|---|

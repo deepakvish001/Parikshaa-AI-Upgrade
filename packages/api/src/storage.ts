@@ -200,6 +200,10 @@ export class SupabaseStorage implements StreamingBlobs {
     throw new Error(`Storage answered ${response.status} when fetching an object`);
   }
 
+  async has(key: string): Promise<boolean> {
+    return (await this.#send(this.#object(key).replace("/object/", "/object/authenticated/"), { method: "HEAD" })).ok;
+  }
+
   async remove(keys: readonly string[]): Promise<void> {
     for (let i = 0; i < keys.length; i += 1000) {
       const response = await this.#send(`${this.#base}/object/${encodeURIComponent(this.#bucket)}`, {

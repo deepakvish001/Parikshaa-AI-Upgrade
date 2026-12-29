@@ -1,4 +1,4 @@
-Bhola notes how many water cans each block of Sarayu hostel has taken. Now a program keeps the register. **Finish `cans.js`.** Three runs, one after another:
+**Finish `cans.js`**, which keeps a register of the water cans each hostel block has taken. Three runs, one after another:
 
 ```
 node cans.js A 3

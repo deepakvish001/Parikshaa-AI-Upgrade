@@ -1,6 +1,4 @@
-Nagpur ke ek school ki Class 8B apna class monitor chun rahi hai. `m` candidates hain, aur ballot par unhe `1` se `m` tak number diye gaye hain. `n` students me se har ek ek parchi par **ek candidate number** likhta hai aur box me daal deta hai.
-
-Lunch ke baad Shabnam Ma'am box kholti hain aur parchiyan ek-ek karke padhti hain. Unhe abhi winner nahi chahiye. Unhe poora board chahiye: **har candidate ko kitne votes mile?**
+`1` se `m` tak numbered `m` candidates hain, aur `n` students me se har ek kisi ek ko vote deta hai. Tumhe `n` votes milte hain. **Har candidate ko kitne votes mile?**
 
 Candidate `1` ke votes, phir candidate `2` ke, aur aise hi candidate `m` tak, sab ek line me print karo.
 

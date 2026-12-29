@@ -1,7 +1,10 @@
-Ek porter ko `n` boriyan godown me **di hui order me** rakhni hain. Bori `i` ka wazan `w[i]` kg hai. Har chakkar line ki agli kuch boriyan le jaata hai.
+Boriyon ko chakkaron me aise baanto ki sabse bhaara chakkar jitna ho sake utna halka ho.
 
-Thekedaar ke do niyam hain. Har chakkar me **kam se kam `a` aur zyada se zyada `b` boriyan** honi chahiye. Aur saari boriyan le jaane ke liye porter **zyada se zyada `k` chakkar** laga sakta hai.
+- `n` boriyan **di hui order me** le jaani hain. Bori `i` ka wazan `w[i]` kg hai. Har chakkar agli kuch boriyan le jaata hai.
+- Har chakkar me **kam se kam `a` aur zyada se zyada `b` boriyan**.
+- Saari boriyon ke liye zyada se zyada `k` chakkar.
+- Plan ka strain = sabse bhaare chakkar ka wazan.
 
-Kisi plan ka strain uske sabse bhaari chakkar ka wazan hai. **Sabse chhota possible strain batao.** Agar koi plan dono niyam nahi maan sakta, to jawab `-1` hai.
+**Sabse chhota possible strain batao.** Koi plan niyam na maan sake to jawab `-1` hai.
 
 Function `lightestLimit(n, k, a, b, w)` likho (Python aur C me: `lightest_limit`) jo wo strain lautaye.

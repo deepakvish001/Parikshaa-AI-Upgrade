@@ -1,8 +1,6 @@
-Meena didi keeps the accounts of a small handicraft export shop in Jaipur. The shop sends invoices to buyers in other countries, and they want every amount in the **international style**: a comma before every group of **3 digits, counted from the right**. So `1234567` is written `1,234,567`, and `1000` is written `1,000`.
+You get `t` amounts. **Print each in the international style**: a comma before every group of **3 digits, counted from the right**. So `1234567` is written `1,234,567`, and `1000` is written `1,000`.
 
-Some amounts are **negative** (money the shop owes back). A negative amount keeps its minus sign in front, and the commas go only between the digits: `-1000` is `-1,000`, never `-,1000` or `-,1,000`. Numbers with 1 to 3 digits, and `0`, get no comma at all.
-
-You get `t` amounts. **Print each amount with its commas.**
+A **negative** amount keeps its minus sign in front, and the commas go only between the digits: `-1000` is `-1,000`, never `-,1000` or `-,1,000`. Numbers with 1 to 3 digits, and `0`, get no comma at all.
 
 Write the function `withCommas(x)`. It gets one integer and returns the text with commas. The program around it reads the numbers and prints what your function returns.
 

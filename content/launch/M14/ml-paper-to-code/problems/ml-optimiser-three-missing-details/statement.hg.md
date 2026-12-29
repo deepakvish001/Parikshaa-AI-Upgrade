@@ -1,4 +1,4 @@
-Tumhe ek **manghadant report** ka experiment dohrana hai: ye report humne isi problem ke liye likhi hai, ye koi asli paper nahi. Uska method section teen baatein khuli chhod deta hai, lekin ek run ke loss batata hai. Wo ek hi reading dhoondo jisse yahi loss aate hain, phir wo loss batao jo report ne nahi chhape.
+Teen khuli details ki wo ek reading dhundho jisse ek **manghadant report** (isi problem ke liye likhi) ke losses aate hain, phir wo losses batao jo usne nahi chhape.
 
 ### Setup
 

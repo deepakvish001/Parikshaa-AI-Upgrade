@@ -1,4 +1,4 @@
-A post office prints a slip for every piece of mail. All pieces make the slip the same way, but each kind works out its own charge.
+Write an abstract mail class with two kinds of mail. All pieces make their slip the same way, but each kind works out its own charge.
 
 **Write the classes `Mailpiece`, `Letter` and `Parcel`.**
 
@@ -7,4 +7,4 @@ A post office prints a slip for every piece of mail. All pieces make the slip th
 - `Letter(w)`: kind `Letter`, 5 rupees for every started 20 grams.
 - `Parcel(w)`: kind `Parcel`, 40 rupees for the first 500 grams, then 10 more for every further started 500 grams.
 
-The program around the classes is written for you. It also writes its own children of `Mailpiece`.
+The program around the classes also writes its own children of `Mailpiece`.

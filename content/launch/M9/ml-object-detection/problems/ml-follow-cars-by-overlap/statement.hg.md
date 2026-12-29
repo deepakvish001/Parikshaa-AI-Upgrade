@@ -1,13 +1,13 @@
-Detector road camera ki har photo mein cars dhoondh leta hai, par use nahi pata ki photo 7 ki car wahi photo 6 wali car hai. Har car ko ek number do jo uske saath chale.
+Har detect hui car ko ek ID do jo photo se photo uske saath chale, jaise pata rahe ki photo 7 wali car photo 6 wali hi hai.
 
-Ek **track** ke paas ek number hai, wo box jahan wo aakhri baar dikha, `hits` (kul kitne box mile) aur `missed` (lagataar kitni photos bina box ke gayi). Shuru mein koi track nahi hai. Har photo ke liye, kram se:
+**Track** ka ek number, aakhri box, `hits` (kul diye boxes) aur `missed` (lagaatar bina box wali photos) hai. Shuru mein koi nahi. Har photo order mein:
 
-1. **Jodo.** Har zinda track ke aakhri box ka is photo ke har box ke saath IoU lo. Jin pairs mein track aur box dono abhi free hain, unmein se **sabse bade IoU** wala pair jodo, jab tak wo **kam se kam** `line` ho. Koi pair na bache tab tak dohrao. Tie: chhota track number, phir chhota box index.
-2. **Juda hua track:** ye box uska aakhri box ban jaata hai, `hits` 1 badhta hai, `missed` 0 ho jaata hai.
-3. **Bina box ka track:** `missed` 1 badhta hai. Agar ab wo `max_age` se **bada** hai, to track khatam, aur kabhi wapas nahi aata.
-4. **Bina track ka box** naya track shuru karta hai, `hits` 1 aur `missed` 0 ke saath. Naye tracks ko poore video mein agle numbers 1, 2, 3, … milte hain, box index ke kram mein. Koi number do baar nahi lagta.
-5. **Report**, photo ke har box ke liye: uske track ka number, agar us track ka `hits` ab kam se kam `min_hits` hai, warna `0` (abhi pakka nahi).
+1. **Link.** Har zinda track ke aakhri box ka is photo ke har box se IoU lo. Jin pairs ka track aur box dono free hon, unme **sabse bada IoU** jo `line` se **kam se kam** ho use link karo; jab tak koi na bache dohraao. Tie: chhota track number, phir chhota box index.
+2. **Linked track:** wo box aakhri box banta hai, `hits` + 1, `missed` = 0.
+3. **Bina box wala track:** `missed` + 1. Ab `max_age` se **zyada** ho to track hamesha ke liye khatam.
+4. **Bina track wala box** `hits` 1, `missed` 0 wala naya track shuru karta hai. Poore video mein naye numbers 1, 2, 3, …, box index order mein, dobara kabhi nahi.
+5. Har box ke liye **report**: uske track ka number agar us track ke `hits` ab kam se kam `min_hits` hain, warna `0`.
 
-Yahan IoU ka matlab hai common area divide by dono boxes ka milkar ghera hua area.
+IoU common area divide union area hai.
 
-**`follow_cars(photos, line, max_age, min_hits)` likho.** `photos` `(m, 4)` shape ke arrays ki list hai, rows `x1, y1, x2, y2`; `m` har photo mein badalta hai aur 0 bhi ho sakta hai. Ek list return karo jismein har photo ke liye `m` whole numbers ka ek array ho. Purani reports baad mein kabhi nahi badalti. Inputs ko mat badalna.
+**`follow_cars(photos, line, max_age, min_hits)` likho.** `photos` `(m, 4)` arrays ki list hai, rows `x1, y1, x2, y2`; `m` badalta hai aur 0 ho sakta hai. Har photo ke liye `m` whole numbers ka ek array, unki list return karo. Pehle ki reports kabhi nahi badaltin. Inputs ko mat badalna.

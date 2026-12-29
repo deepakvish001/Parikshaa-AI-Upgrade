@@ -1,6 +1,6 @@
-A housing society has a complaint book on the web. A visitor writes at once and logs in only to send. The draft is lost at login. Worse, somebody put their cookie into a neighbour's browser, waited for the login, and was logged in too.
+**Repair `session.js`: the draft stays through the login, and the id does not.** Today a visitor's written complaint is lost at login. Worse, someone who puts their cookie into a neighbour's browser gets logged in too when the neighbour logs in.
 
-**Repair `session.js`: the draft stays through the login, and the id does not.** `withSession` gives every visitor a session. The login route calls only `logIn`, when the password is right.
+`withSession` gives every visitor a session. The login route calls only `logIn`, when the password is right.
 
 | Request | Answer |
 |---|---|

@@ -1,10 +1,14 @@
-A food app changed its home screen and measured `m` things at once: orders, tips, search time and so on. Each gave a p-value, the chance of so large a change by luck alone. Measure enough things and one looks good by luck, so a team uses one of two stricter rules. Both put the p-values in rising order and take a level $a$ from 0 to 1:
+Repair `fair_values(p)` so that it returns the adjusted p-values of two multiple-testing rules.
 
-- **Rule H** walks from the smallest p-value up. The 1st must be at most $\frac{a}{m}$, the 2nd at most $\frac{a}{m-1}$, and so on; the last at most $a$. It stops at the first one that fails. All before it are **wins**.
-- **Rule F** looks for the largest place $i$ whose p-value is at most $\frac{i \cdot a}{m}$. The metrics on places 1 to $i$ are all **wins**, whatever happened in between.
+`m` metrics each have a p-value. Both rules sort them in rising order and use a level $a$ from 0 to 1:
 
-The **fair value** of a metric under a rule is the smallest level $a$ at which that rule calls it a win. If no level up to 1 does, it is 1.
+- **Rule H** walks from the smallest up: the 1st must be at most $\frac{a}{m}$, the 2nd at most $\frac{a}{m-1}$, and so on, the last at most $a$. It stops at the first failure; all before are **wins**.
+- **Rule F** finds the largest place $i$ with p-value at most $\frac{i \cdot a}{m}$; places 1 to $i$ are all **wins**.
 
-The program in the editor should return the fair values of all metrics, but the report it makes is strange. Sometimes a metric with a **smaller** p-value gets a **larger** fair value than another one. And the team says that some numbers seem to stand next to the wrong metric.
+A metric's **fair value** under a rule is the smallest $a$ at which the rule calls it a win, or 1 if none up to 1.
 
-**Repair `fair_values(p)`.** `p` is a 1-D float array. Return two arrays in the order of `p`: the fair values under rule H, then those under rule F. Do not change the input.
+The starter's output is strange: a metric with a **smaller** p-value sometimes gets a **larger** fair value, and some numbers seem to stand next to the wrong metric.
+
+**Repair `fair_values(p)`.** `p` is a 1-D float array.
+
+**Return two arrays in the order of `p`:** fair values under H, then under F. Do not change the input.

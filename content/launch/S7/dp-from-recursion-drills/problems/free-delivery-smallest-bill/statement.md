@@ -1,7 +1,9 @@
-An online sabzi market gives free delivery when the bill is at least `t` rupees. Nasreen has a wish list of `n` things with prices `price[i]`. She can buy each thing at most once.
+Find the smallest bill that is at least `t`.
 
-She wants free delivery but wants to pay as little as possible.
+- There is a wish list of `n` things with prices `price[i]`.
+- Each thing can be bought at most once.
+- Delivery is free when the bill is at least `t` rupees.
 
-**Find the smallest bill that is at least `t`.** If even the whole list costs less than `t`, return `-1`.
+**Return the smallest bill that is at least `t`. If even the whole list costs less than `t`, return `-1`.**
 
 Write the function `smallestBill(n, t, price)` (in Python and C: `smallest_bill`).

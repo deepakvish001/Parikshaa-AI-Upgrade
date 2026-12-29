@@ -1,10 +1,8 @@
-> **From: Kavita, front desk, Sharma Classes**
->
+**Fix: a student ends up in no batch, and a notice vanishes.**
+
 > On Tuesday Sana Ansari wanted to go from the morning to the evening batch. I pressed **Move**, and the page said "Evening, 6:00 is full". Fine, then she stays, I thought. On Wednesday she was in no batch at all! I moved her back, but her second seat was gone: she sits last. Moving to a batch with free seats always works.
 >
 > And the notice at the gate: Mrs. Rao and I both had the evening batch open. She saved "Bring the geometry box on Thursday.", then I saved my line about the fees. We both read "Saved". Hers is gone.
-
-**Find out why and repair it.**
 
 | Request | Answer |
 |---|---|

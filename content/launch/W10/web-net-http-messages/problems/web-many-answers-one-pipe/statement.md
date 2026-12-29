@@ -1,6 +1,4 @@
-At a tea stall the kitchen sends its answers down one pipe, one behind the other, without a pause. The paper comes out in pieces torn at any place. The boy at the counter must know where each answer ends.
-
-A browser that sends several requests over one connection has the same work. The answers come back in the order of the requests, but the text arrives in **pieces** cut anywhere: inside a word, between `\r` and `\n`, with several answers in one piece, or empty. All text is ASCII, so one letter is one byte. Every line named below ends with `\r\n`.
+**Write the class `ReplyReader`, which finds where each HTTP response ends when the text of several responses arrives in pieces.** The responses come back in the order of the requests, but the text is cut anywhere: inside a word, between `\r` and `\n`, with several responses in one piece, or empty. All text is ASCII, so one letter is one byte. Every line named below ends with `\r\n`.
 
 An answer is a status line `HTTP/1.1 200 OK` (the status is the number after the first space), then header lines `Name: value`, then an **empty line**, then maybe a body. Header names, and the value `chunked`, may come in capital or small letters. The first of these rules that fits says where the answer ends:
 

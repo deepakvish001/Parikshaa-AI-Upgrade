@@ -1,12 +1,16 @@
-Ek chhoti radio app har listener aur har gaane ko unhi `d` numbers se batati hai (kitna tabla, kitni flute, kitna tez, waghairah). Listener $i$ aur gaane $j$ ka match row $x_i$ aur row $y_j$ ke beech ka cosine hai: unka dot product, dono lambaiyon se divided.
+`match_table(x, y)` ko theek karo taaki wo sahi cosine similarity lautaye aur inputs ko na chhede.
+
+Har listener aur gaana same `d` numbers se describe hota hai. Listener $i$ aur gaane $j$ ka match row $x_i$ aur row $y_j$ ke beech cosine hai:
 
 $$S_{ij} = \frac{x_i \cdot y_j}{\|x_i\| \cdot \|y_j\|}$$
 
-Editor wale program ko yahi table banana hai, aur wo bina error ke chalta hai. Par team ne do ajeeb baatein dekhi:
+Editor wala program bina error ke chalta hai, par:
 
-- Kuch matches 1 se upar hain, aur do guna zor se bajaye gaane ko alag score milta hai.
-- Table banne ke baad listeners aur gaanon ke rakhe hue numbers pehle jaise nahi rehte.
+- Kuch matches 1 se upar hain, aur do guna zor se bajaye gaane ka score badal jaata hai.
+- Table banne ke baad listeners aur gaanon ke rakhe numbers badal chuke hote hain.
 
-**Galti dhoondho aur `match_table(x, y)` ko theek karo.** `x` shape `(m, d)` ka float array hai aur `y` shape `(k, d)` ka. Shape `(m, k)` ka table return karo. Jis row mein sirf zero hain, uska match sabke saath `0` hai. Inputs bilkul waise hi rehne chahiye.
+**Galti dhundo aur `match_table(x, y)` theek karo.** `x` shape `(m, d)` ka float array hai aur `y` shape `(k, d)` ka.
 
-Function ke aas paas ka program cases padhta hai, table print karta hai aur dekhta hai ki inputs waise hi rahe.
+**Shape `(m, k)` ki table return karo.** Sirf zeros wali row sab se `0` match karti hai. Inputs bilkul waise hi rehne chahiye.
+
+Aas paas ka program cases padhta hai, table print karta hai aur check karta hai ki inputs bache.

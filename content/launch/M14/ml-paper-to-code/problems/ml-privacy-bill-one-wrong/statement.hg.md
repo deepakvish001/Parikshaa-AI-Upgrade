@@ -1,4 +1,4 @@
-Ek **manghadant report** mein, jo humne isi problem ke liye likhi hai, ek clinic patients ke records par model train karta hai, aise ki kisi ek record ke baare mein usse lagbhag kuch pata na chale. Neeche ka section batata hai ki training ka step kaise liya jaata hai aur privacy ka nuksaan, $\varepsilon$, kaise gina jaata hai. Results table bhi manghadant hai, aur usme ek row hai jiska $\varepsilon$ sahi ho hi nahi sakta. Method banao aur wo row dhoondho.
+Ek **manghadant report** ka private training method banao aur table ki wo ek row dhundho jiska privacy loss $\varepsilon$ sahi ho hi nahi sakta.
 
 ### Setup
 

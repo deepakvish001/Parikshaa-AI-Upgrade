@@ -1,4 +1,4 @@
-Gokul Shirgaon ke bade tank me har tarah ka doodh milta hai. Har pour ke baad office ko mile hue doodh ka fat chahiye. Tank collection `tanks` me ek document hai:
+**`tanks.js` me `pour(id, milk)` theek karo**, taaki ek tank me ek saath kai pours aayein to books se doodh gayab na ho. Har tank `tanks` collection me ek document hai:
 
 ```json
 { "_id": "T1", "litres": 100, "fat": 4, "version": 7 }
@@ -8,7 +8,7 @@ Gokul Shirgaon ke bade tank me har tarah ka doodh milta hai. Har pour ke baad of
 
 Tank aur pour se naye `litres` aur `fat` kaise nikalte hain, ye `blend.js` me likha hai. Akela pour theek chalta hai. Kai pours ek hi pal me aayein to khaate se doodh gayab ho jaata hai.
 
-**`tanks.js` me `pour(id, milk)` ko theek karo**, aur hisaab `blend()` par hi chhodo. Baaki files read-only hain; `db.js` me database ki har call 20 ms leti hai.
+Hisaab `blend()` par hi chhodo. Baaki files read-only hain; `db.js` me database ki har call 20 ms leti hai.
 
 **`POST /tanks/T1/pours`**, body `{ "litres": 100, "fat": 6 }`:
 

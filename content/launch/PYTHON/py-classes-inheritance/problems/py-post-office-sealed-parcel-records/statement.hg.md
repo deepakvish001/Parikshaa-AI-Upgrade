@@ -1,10 +1,10 @@
-Post office counter par aane wale har parcel ka ek record rakhta hai. Ek baar likha record kabhi nahi badalna chahiye.
+Aisi parcel record class likho jo compare ho sake, set me ja sake, aur banne ke baad kabhi na badle.
 
-**`Parcel` ko ek data class ki tarah likho**, jo `Parcel(day, weight, code, note)` se banti hai.
+**`Parcel` ko data class ki tarah likho**, jo `Parcel(day, weight, code, note)` se banti hai.
 
 - Records pehle `day`, phir `weight`, phir `code` se compare hote hain: `<`, sorting aur `min` chalne chahiye.
-- Same `day`, `weight` aur `code` wale do records **barabar** hain, chahe note kuch bhi ho. Note kisi comparison mein hissa nahi leta.
+- Same `day`, `weight` aur `code` wale do records **barabar** hain, chahe note kuch bhi ho. Note kisi comparison me hissa nahi leta.
 - Bane hue record ka field set karne par error aana chahiye.
 - Records `set` ke andar chalne chahiye.
 
-Class ke aas paas ka program likha hua hai. Wo badli hui copy banane ke liye `dataclasses.replace` bhi use karta hai.
+Class ke aas paas ka program badli hui copy banane ke liye `dataclasses.replace` bhi use karta hai.

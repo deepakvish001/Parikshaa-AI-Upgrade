@@ -1,7 +1,9 @@
-Section A aur B ke apne alag exam timetables hain. Har timetable chhote letters ki ek string hai, har paper ke liye ek letter, usi kram me jis kram me paper hote hain. Ek letter kai baar aa sakta hai, kyunki kuch subjects ke do ya zyada paper hote hain.
+Do strings ko ek jaisa banane ke liye dono me se kul kam se kam kitne letters kaatne honge, ye batao.
 
-Principal chahti hain ki dono lists **bilkul ek jaisi** padhi jaayein. Wo sirf paper kaat sakti hain, dono me se kisi bhi list se, aur kram kabhi nahi badalti.
+- Har timetable chhote letters ki string hai, har paper ka ek letter, kram se.
+- Ek letter kai baar aa sakta hai.
+- Sirf paper kaat sakte ho, kisi bhi list se. Kram kabhi nahi badalta.
 
-**Batao dono lists se milakar kam se kam kitne letters kaatne padenge.**
+**Dono lists se milakar kaate gaye sabse kam letters ki ginti lautao.**
 
 Function `fewestStrikes(a, b)` likho (Python aur C me: `fewest_strikes`) jo ye ginti lautaye.

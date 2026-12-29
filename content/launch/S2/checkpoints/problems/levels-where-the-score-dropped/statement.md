@@ -1,5 +1,5 @@
-Kabir plays a game with `n` levels. He writes down his score in each level, in the order he played them. A **drop** happens when the score of a level is smaller than the score of the level just before it. The size of the drop is the difference of the two scores.
+**Find how many drops there are in a list of level scores, and the size of the biggest drop.**
 
-**Find how many drops there are and the size of the biggest drop.**
+There are `n` scores in the order played. A **drop** happens when a score is smaller than the one just before it; its size is the difference.
 
-Write the function `biggestDrop(n, score)` (in Python and C: `biggest_drop`) that returns these two numbers.
+Write `biggestDrop(n, score)` (in Python and C: `biggest_drop`), which returns these two numbers.

@@ -1,11 +1,11 @@
-A thief hid the stolen watch in one locker of a railway cloakroom. The lockers are numbered `1` to `N`. Inspector Meera has `n` witness statements about the locker number. Each statement is one of three kinds:
+Find how many locker numbers from `1` to `N` make exactly `k` statements false, and the smallest such number.
 
-- kind `1 x`: "the number is at least `x`",
-- kind `2 x`: "the number is at most `x`",
-- kind `3 x`: "the number is not `x`".
+There are `n` witness statements about the locker number, each of one kind:
 
-Meera has learnt one more thing: **exactly** `k` of the statements are false, but not which ones. Two equal statements are counted separately.
+- `1 x`: "the number is at least `x`"
+- `2 x`: "the number is at most `x`"
+- `3 x`: "the number is not `x`"
 
-**Find how many locker numbers from `1` to `N` make exactly `k` statements false, and the smallest such number.**
+**Exactly** `k` of the statements are false, but you do not know which. Two equal statements are counted separately.
 
-Write the function `openLockers(N, k, statements)` (in Python and C: `open_lockers`) that returns the count and the smallest number.
+Write the function `openLockers(N, k, statements)` (in Python and C: `open_lockers`). **Return the count and the smallest number.**

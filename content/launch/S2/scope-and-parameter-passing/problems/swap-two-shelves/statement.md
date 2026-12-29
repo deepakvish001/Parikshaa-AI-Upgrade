@@ -1,6 +1,4 @@
-Meena ma'am runs the library of a school in Pune. The library has `n` shelves in one row, numbered from 1 to `n`. Each shelf holds some books, and a shelf can be empty.
-
-To make the room tidy, she gives `q` orders, one by one. Each order says two shelf numbers `i` and `j`: **move all the books of shelf `i` to shelf `j`, and all the books of shelf `j` to shelf `i`**. In other words, the two counts **swap**.
+You get the book counts of `n` shelves, numbered from 1 to `n` (a shelf can be empty), and `q` orders. Each order says two shelf numbers `i` and `j`: **move all the books of shelf `i` to shelf `j`, and all the books of shelf `j` to shelf `i`**, so the two counts **swap**.
 
 **After all the orders, print the number of books on every shelf, from shelf 1 to shelf `n`.**
 

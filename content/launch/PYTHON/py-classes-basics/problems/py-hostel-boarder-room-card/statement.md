@@ -1,4 +1,4 @@
-The hostel warden keeps one card for every boarder: the name, the room, and how many times the boarder has changed rooms.
+Write a class for a hostel boarder's card: name, room and number of room changes.
 
 **Write the class `Boarder`.**
 

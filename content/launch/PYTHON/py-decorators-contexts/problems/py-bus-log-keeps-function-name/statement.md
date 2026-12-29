@@ -1,4 +1,4 @@
-A bus stand desk has two small functions: `fare(km)` and `seat(row, col)`. The manager wants a line in a log for every call, and the help screen must still show the right name and help text of each function.
+Write a decorator that logs every call and keeps each function's name and help text.
 
 **Write the decorator `logged`.** For every call of the decorated function:
 
@@ -8,4 +8,4 @@ A bus stand desk has two small functions: `fare(km)` and `seat(row, col)`. The m
 
 The decorated function must keep the `__name__` and `__doc__` of the original. Use `functools.wraps`.
 
-The program catches `ValueError` and prints `rejected`. It also prints `__name__` and `__doc__` of a function when asked.
+The program uses it on `fare(km)` and `seat(row, col)`. It catches `ValueError` and prints `rejected`. It also prints `__name__` and `__doc__` of a function when asked.

@@ -1,6 +1,6 @@
-A librarian keeps a shelf list of book titles and one backup of it. Changing the shelf must never change the backup.
+**Write the functions of `struct Shelf { char **t; int n; int cap; }`,** a list of book titles that can be copied into a backup. Changing the shelf must never change the backup.
 
-**Write the functions of `struct Shelf { char **t; int n; int cap; }`.** Each title is its own block that the shelf owns. The buffer passed in is reused by `main`, so keep a copy.
+Each title is its own block that the shelf owns. The buffer passed in is reused by `main`, so keep a copy.
 
 - `void shelf_add(struct Shelf *s, const char *title)` adds at the end.
 - `void shelf_rename(struct Shelf *s, int i, const char *title)` replaces title `i`.

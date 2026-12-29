@@ -1,4 +1,4 @@
-A hostel mess sells plain plates, special plates and feast plates. The class `Plate` is written for you: it has a name, a count `served`, a price `Plate.base` shared by all plates, and the methods `cost()`, `label()` and `serve()`.
+Add two kinds of plate on top of a given class. `Plate` is written for you: it has a name, a count `served`, a price `Plate.base` shared by all plates, and the methods `cost()`, `label()` and `serve()`.
 
 **Write two classes.**
 

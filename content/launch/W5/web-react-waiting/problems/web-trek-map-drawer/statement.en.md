@@ -1,4 +1,4 @@
-Most people read only the days of a trek, yet everybody gets the code of the big map with the page. **Change `trek-page.tsx`** so that the map comes only when somebody wants it. The other files are fixed. Keep the label `My notes`, the class `drawer` and the button's texts.
+**Change `trek-page.tsx`** so the big map's code loads only when somebody wants it. Other files are fixed. Keep the label `My notes`, the class `drawer` and the button texts.
 
 `fetchMap()` from `map-file.ts` brings the file `trail-map.tsx` as a promise; the map is its default export. Do not import that file in any other way.
 

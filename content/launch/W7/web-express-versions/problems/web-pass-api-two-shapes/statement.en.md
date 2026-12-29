@@ -1,4 +1,4 @@
-Pune's bus passes get a new API, `/v2`. Old phones stay on `/v1`, which must not change. Today `/v1` keeps its own passes. **Rewrite `server.js`** so that both versions stand on `passes.js`, which holds and checks the passes and which you cannot change.
+**Rewrite `server.js`** of a bus pass API so that the old `/v1`, which must not change, and the new `/v2` both stand on `passes.js`. It holds and checks the passes and you cannot change it. Today `/v1` keeps its own passes.
 
 One pass, in `/v1` and in `/v2`:
 

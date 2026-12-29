@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-ward-bed-board",
-  "version": 1,
-  "title": "The ward bed board: free beds per ward",
+  "version": 2,
+  "title": "Total, Occupied and Free Beds per Ward",
   "tier": "public",
   "text_language": "en",
   "difficulty": "medium",
@@ -36,7 +36,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "The admission counter needs a board that shows, for **every ward**, how many beds it has and how many are free right now.\n\n**Tables**\n\n`wards`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ward_id` | INTEGER, primary key | |\n| `ward_name` | TEXT, not null | Two wards can have the same name |\n\n`beds`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bed_id` | INTEGER, primary key | |\n| `ward_id` | INTEGER, not null | The ward |\n\n`stays`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | One patient using one bed |\n| `bed_id` | INTEGER, not null | The bed |\n| `patient_name` | TEXT, not null | |\n| `discharged_on` | TEXT | ISO date; **NULL while the patient is in the bed**. A bed has at most 1 stay with NULL here, and can have many old stays |\n\n**Task:** return `ward_id`, `ward_name`, `total_beds`, `occupied` (beds with a patient now) and `free_beds` (`total_beds - occupied`). A ward with no beds shows 0, 0, 0. Sort by `free_beds` descending, then `ward_id` ascending. With no wards, return no rows.",
+  "stem": "For **every ward**, show how many beds it has and how many are free right now.\n\n**Tables**\n\n`wards`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ward_id` | INTEGER, primary key | |\n| `ward_name` | TEXT, not null | Two wards can have the same name |\n\n`beds`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bed_id` | INTEGER, primary key | |\n| `ward_id` | INTEGER, not null | The ward |\n\n`stays`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | One patient using one bed |\n| `bed_id` | INTEGER, not null | The bed |\n| `patient_name` | TEXT, not null | |\n| `discharged_on` | TEXT | ISO date; **NULL while the patient is in the bed**. A bed has at most 1 stay with NULL here, and can have many old stays |\n\n**Task:** return `ward_id`, `ward_name`, `total_beds`, `occupied` (beds with a patient now) and `free_beds` (`total_beds - occupied`). A ward with no beds shows 0, 0, 0. Sort by `free_beds` descending, then `ward_id` ascending. With no wards, return no rows.",
   "schema_sql": "CREATE TABLE wards (\n  ward_id INTEGER PRIMARY KEY,\n  ward_name TEXT NOT NULL\n);\nCREATE TABLE beds (\n  bed_id INTEGER PRIMARY KEY,\n  ward_id INTEGER NOT NULL REFERENCES wards(ward_id)\n);\nCREATE TABLE stays (\n  stay_id INTEGER PRIMARY KEY,\n  bed_id INTEGER NOT NULL REFERENCES beds(bed_id),\n  patient_name TEXT NOT NULL,\n  discharged_on TEXT\n);",
   "datasets": [
     {
@@ -168,8 +168,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Ward bed board: har ward mein kitne bed khaali",
-      "stem": "Admission counter ko ek board chahiye jo **har ward** ke liye dikhaye ki usme kitne beds hain aur abhi kitne khaali hain.\n\n**Tables**\n\n`wards`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ward_id` | INTEGER, primary key | |\n| `ward_name` | TEXT, not null | Do wards ka naam same ho sakta hai |\n\n`beds`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bed_id` | INTEGER, primary key | |\n| `ward_id` | INTEGER, not null | Ward |\n\n`stays`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | Ek patient ek bed par |\n| `bed_id` | INTEGER, not null | Bed |\n| `patient_name` | TEXT, not null | |\n| `discharged_on` | TEXT | ISO date; **NULL jab tak patient bed par hai**. Ek bed ke zyada se zyada 1 stay mein yahan NULL hota hai, aur purane stays kai ho sakte hain |\n\n**Kaam:** `ward_id`, `ward_name`, `total_beds`, `occupied` (jin beds par abhi patient hai) aur `free_beds` (`total_beds - occupied`) return karo. Bina beds wale ward mein 0, 0, 0 aaye. Pehle `free_beds` descending, phir `ward_id` ascending sort karo. Koi ward na ho to koi row mat do.",
+      "title": "Har Ward ke Total, Bhare aur Khali Beds",
+      "stem": "**Har ward** ke total beds aur abhi khali beds dikhao.\n\n**Tables**\n\n`wards`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ward_id` | INTEGER, primary key | |\n| `ward_name` | TEXT, not null | Do wards ka naam same ho sakta hai |\n\n`beds`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bed_id` | INTEGER, primary key | |\n| `ward_id` | INTEGER, not null | Ward |\n\n`stays`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | Ek patient ek bed par |\n| `bed_id` | INTEGER, not null | Bed |\n| `patient_name` | TEXT, not null | |\n| `discharged_on` | TEXT | ISO date; **NULL jab tak patient bed par hai**. Ek bed ke zyada se zyada 1 stay mein yahan NULL hota hai, aur purane stays kai ho sakte hain |\n\n**Kaam:** `ward_id`, `ward_name`, `total_beds`, `occupied` (jin beds par abhi patient hai) aur `free_beds` (`total_beds - occupied`) return karo. Bina beds wale ward mein 0, 0, 0 aaye. Pehle `free_beds` descending, phir `ward_id` ascending sort karo. Koi ward na ho to koi row mat do.",
       "hints": [
         "Raasta ward se bed se stay tak hai, aur koi bhi kadam khaali ho sakta hai. Chain mein ek bhi inner join ho to ward ya bed ka kya hoga?",
         "Do LEFT JOINs lagao. Bed se sirf open stays match honi chahiye, to socho `discharged_on IS NULL` kahan jaayega.",

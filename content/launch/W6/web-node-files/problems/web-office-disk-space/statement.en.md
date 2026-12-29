@@ -1,4 +1,4 @@
-The disk of the office computer in Sarayu hostel is nearly full. Tenzin wants to know which folder fills it. **Write `spaceOf(folder)` in `space.js`.** The read-only `office.js` lays the folder `shared` anew from `disk.json` at each run, awaits your function, and prints:
+**Write `spaceOf(folder)` in `space.js`**, which tells which folder fills the disk. The read-only `office.js` lays the folder `shared` anew from `disk.json` at each run, awaits your function, and prints:
 
 ```
 node office.js

@@ -1,4 +1,4 @@
-Ek tour office apne trips aur rooms cards me dikhata hai. Page, `tours.jsx`, `Package` cards ko `PackageGroup` ke andar rakhta hai; kuch aur gehre hain, heading wale ek box me. **`package-group.jsx` aur `package.jsx` likho** taaki har group ek choice ho. Baaki files fixed hain.
+**`package-group.jsx` aur `package.jsx` likho** taaki trip ya room cards ka har group ek choice ho. Page, `tours.jsx`, `Package` cards ko `PackageGroup` ke andar rakhta hai; kuch aur gehre hain, heading wale box me. Baaki files fixed hain.
 
 `group-context.js` tumhe `GroupContext` deta hai. `<GroupContext value={…}>` apne andar ke har part ko ek value deta hai, chahe wo kitna bhi gehra ho, aur `useContext(GroupContext)` use wahan padhta hai.
 

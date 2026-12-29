@@ -1,6 +1,8 @@
-A post office has two lists for the day: the parcel numbers **booked** to go out, and the parcel numbers the delivery staff **scanned** as delivered. Both lists are in no order, and the scanner often reads one parcel twice. A number counts once however often it appears.
+**Write the function `check_parcels`** that compares booked parcel numbers with scanned ones.
 
-**Write the function `check_parcels`.** `check_parcels booked_file scanned_file` gets the names of two files with one number on each line, and prints:
+`check_parcels booked_file scanned_file` gets the names of two files with one number on each line. Both are in no order, and a number may repeat; it counts once however often it appears.
+
+Print:
 
 1. `MISSING x` for every booked number that was never scanned;
 2. then `EXTRA x` for every scanned number that was never booked;

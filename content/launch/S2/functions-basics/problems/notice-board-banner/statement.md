@@ -1,6 +1,4 @@
-Meera Ma'am teaches art at a school in Nagpur. Every week she sticks new notices on the school notice board, and each notice sits inside a paper banner. The old dot printer in the staff room prints these banners as a **box of `#` with `.` inside**.
-
-A box has a width `w` (characters in each line) and a height `h` (number of lines):
+You get `t` boxes. **Print every box as a hollow rectangle of `#` with `.` inside, line by line, in the order of the input.** A box has a width `w` (characters in each line) and a height `h` (number of lines):
 
 - The **top row** and the **bottom row** are full: `w` characters `#`.
 - Every row **between them** is hollow: one `#`, then `w - 2` dots, then one `#`.

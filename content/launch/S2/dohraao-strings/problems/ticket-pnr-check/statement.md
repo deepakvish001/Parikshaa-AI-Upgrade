@@ -1,4 +1,4 @@
-At the Nagpur railway station, Imran writes a small checker for the ticket counter. A passenger reads out a **PNR**, and the checker says whether it can be a real one.
+You get some strings. For each one, say whether it can be a real **PNR**.
 
 A PNR is valid when it follows **three rules**, checked **in this order**:
 

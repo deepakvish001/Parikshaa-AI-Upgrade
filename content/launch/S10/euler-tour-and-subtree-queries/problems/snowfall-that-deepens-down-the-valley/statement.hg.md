@@ -1,10 +1,14 @@
-Ek pahadi ilake me `n` gaon hain. Gaon `1` sabse upar hai. Baaki har gaon `v` se ek sadak uske **upar wale gaon** `parent[v]` tak jaati hai, to gaon ek tree banate hain. Gaon `u`, `v` ke **neeche** hai agar `u` se upar jaate hue `v` aata hai; `v` khud bhi gina jaata hai. Dono ke beech sadkon ki ginti `steps(v, u)` hai.
+Tree par barf ka hisaab rakho, jahan har snowfall neeche ki taraf gehri hoti hai.
 
-Shuru me barf bilkul nahi hai. Phir `q` events ek-ek karke hote hain:
+- `n` villages ka tree hai, village `1` upar; har doosre village `v` se road `parent[v]` tak.
+- `u` `v` ke **neeche** hai agar `u` se upar jaate hue `v` aata ho; `v` bhi. `steps(v, u)` unke beech ki roads ki ginti hai.
+- Shuru me barf nahi, aur barf kabhi pighalti nahi.
 
-- `1 v x k`: gaon `v` par barf girna shuru hoti hai. **`v` ke neeche ke har gaon `u` par `x + k · steps(v, u)` cm nayi barf girti hai**, yaani door neeche zyada gehri.
-- `2 v`: snow plough office ko **`v` ke neeche ke saare gaon (`v` samet) ki barf ki kul gehraai** chahiye, cm me.
+`q` events hain:
 
-Barf kabhi nahi pighalti. **Type 2 ke har event ka jawab do.**
+- `1 v x k`: **`v` ke neeche wale har village `u` par `x + k · steps(v, u)` cm nayi barf.**
+- `2 v`: **`v` ke neeche (`v` samet) saare villages ki barf ki total depth** cm me batao.
 
-Function `snowTotals(n, parent, events)` likho (Python aur C me: `snow_totals`) jo type 2 ke har event ke liye ek total lautaye.
+**Har type 2 event ka jawab do.**
+
+Function `snowTotals(n, parent, events)` likho (Python aur C me: `snow_totals`) jo har type 2 event ka ek total lautaye.

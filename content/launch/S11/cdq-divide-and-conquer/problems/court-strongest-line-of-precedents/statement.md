@@ -1,6 +1,6 @@
-A lawyer searches the record room for old judgments. There are `n` of them, listed in order of date. Judgment `i` was given by a court of level `a_i`. It has an **authority** `s_i`, a **length** `t_i` in pages, and a **value of its own** `w_i`, which may be negative (an awkward judgment can hurt a case).
+There are `n` judgments, listed in order of date. Judgment `i` comes from a court of level `a_i`. It has an **authority** `s_i`, a **length** `t_i` in pages, and a **value of its own** `w_i`, which may be negative.
 
-She builds a **line of precedents**: one or more judgments, taken in date order (she may skip any), where **the court level never goes down** from one chosen judgment to the next.
+A **line of precedents** is one or more judgments, taken in date order (any may be skipped), where **the court level never goes down** from one chosen judgment to the next.
 
 The strength of a line is:
 

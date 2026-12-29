@@ -1,7 +1,7 @@
-Ek coal mine me `n` chambers hain. Chamber `1` sabse upar hai, aur baaki har chamber `i` ek tunnel se chamber `up[i]` se juda hai, jiska number chhota hai. Miners tunnel me dono taraf chal sakte hain.
+**Refuge chambers aise chuno ki bill sabse chhota ho, aur wo bill lautao.** `n` chambers ek tree hain: chamber `1` upar, aur har doosra `i`, `up[i]` (chhota number) se juda. Tunnels dono taraf.
 
-Safety officer kuch chambers ko, kam se kam ek ko, **refuge** banata hai. Chamber `v` me refuge ka kharcha `cost[v]` hai. Alarm bajne par chamber `v` ke saare `crew[v]` miners ek saath ek hi refuge tak chalte hain, wo jo plan ke liye best ho. Har tunnel ke saath dhuan badhta hai. Isliye agar wo `d` tunnels chalte hain, to plan par `crew[v] · d · d` ka charge lagta hai. Jis crew ka apna chamber refuge hai wo nahi chalti aur uska charge zero hai.
+Kam se kam ek chamber **refuge** banta hai; `v` me refuge ka kharcha `cost[v]`. Chamber `v` ke saare `crew[v]` miners ek hi refuge jaate hain, jo plan ke liye best ho. `d` tunnels chalne ka charge `crew[v] · d · d`. Apne chamber me refuge ho to charge zero.
 
-Plan ka **bill** uske saare refuges ka kharcha plus saari crews ke charges hai. **Sabse chhota possible bill nikaalo.**
+**Bill** = saare refuges ka kharcha plus saari crews ke charges.
 
-Function `safestPlan(n, up, crew, cost)` likho (Python aur C me: `safest_plan`) jo ye number lautaye.
+`safestPlan(n, up, crew, cost)` likho (Python aur C me: `safest_plan`) jo ye number lautaye.

@@ -1,4 +1,4 @@
-Meter reader ghar ghar jaata hai aur har slip phone par nikaalta hai. Ek unit ₹8 ki hai, aur har slip me ₹50 fixed hain. Page bana hua hai, par abhi hisaab nahi karta. **`meter-slip.jsx` me component `MeterSlip` ko chalao.** Baaki files fixed hain. Labels aur ids `units`, `amount` aur `note` waise hi rakho.
+**`meter-slip.jsx` me component `MeterSlip` ko chalao**: ye do meter readings se bijli ki slip nikaalta hai. Ek unit ₹8 ki hai, aur har slip me ₹50 fixed. Abhi hisaab nahi karta. Baaki files fixed hain. Labels aur ids `units`, `amount` aur `note` waise hi rakho.
 
 Shuru me dono fields khaali hain. Slip har key ke saath badalti hai. Units matlab present reading minus last reading.
 

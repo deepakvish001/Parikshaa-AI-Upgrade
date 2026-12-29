@@ -1,9 +1,9 @@
-A mango orchard is a map of `r` rows and `c` columns of crossings. A crossing is open (`.`), has a hut (`*`), or is under water (`#`). A lane joins every two crossings that are next to each other in a row or in a column. Every lane has a cost: the lamp oil that one walk along it needs, the same in both directions. Nobody can stand on a crossing under water, so the lanes that touch it cannot be used.
+**Find the smallest cost of a round that passes every hut, and the number of different plans with this cost, modulo `1000000007`.**
 
-Every night the watchman makes a **round**: he starts at a crossing, walks along lanes and ends at the crossing where he started. He must pass every hut at least once. He may use a lane several times, in any direction, and pay its cost each time. He may also pass a crossing several times.
+A map has `r` rows and `c` columns of crossings: open (`.`), hut (`*`) or under water (`#`). Lanes join neighbouring crossings in a row or column, each with a cost per walk, same both ways. Lanes touching water cannot be used.
 
-The **plan** of a round tells for every lane how many times it is walked, both directions together. Two rounds with the same numbers have the same plan, even if the lanes are walked in another order.
+A **round** starts at a crossing, walks along lanes and ends where it started. It passes every hut at least once. Lanes and crossings may be used several times, paying each time.
 
-**Find the smallest cost of a round, and the number of different plans that have this cost, modulo `1000000007`.**
+A **plan** tells, for every lane, how many times it is walked (both directions together). Rounds with the same numbers have the same plan.
 
-Write the function `watchmanRound(r, c, field, across, down)` (in Python and C: `watchman_round`) that returns the cost and the number of plans, or tells that no round exists.
+Write `watchmanRound(r, c, field, across, down)` (in Python and C: `watchman_round`) that returns the cost and the number of plans, or tells that no round exists.

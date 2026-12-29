@@ -1,11 +1,11 @@
-Leh cycling club `D` km ki sadak par ek time trial karta hai. Riders saath me shuru nahi karte. Wo start line se **ek-ek karke, list ke kram me, `g` seconds ke antar par** nikalte hain: rider 1 second 0 par, rider 2 second `g` par, rider 3 second `2g` par, aur aage.
+Constant pace se chalne wale riders `g` seconds ke gap se start karte hain: overtakes gino.
 
-Har rider poori sadak par **ek jaisi raftaar** rakhta hai: rider `k` har km ke liye `p_k` seconds leta hai. To rider `k` finish par second `(k − 1) · g + D · p_k` par pahunchta hai.
+Riders list order me start karte hain: rider 1 second 0 par, rider 2 second `g` par, rider 3 second `2g` par, aur aise hi. Rider `k` second `(k − 1) · g` par start karta hai aur `D` km me har km ke `p_k` seconds leta hai. To wo `(k − 1) · g + D · p_k` par finish karta hai.
 
-**Overtake** tab hota hai jab baad me shuru karne wala rider pehle shuru karne wale rider ko sadak par kahin paar karta hai. Jo do riders finish line par **ek hi second** par pahunchte hain unhone ek doosre ko overtake nahi kiya: baad wala sirf line par pakad paaya.
+**Overtake** matlab baad me start karne wala pehle start karne wale se aage nikle. **Same second** par finish karne walon me overtake nahi.
 
-Club secretary Tsering ko club notice board ke liye ye number chahiye. **Race me hue kul overtakes print karo.**
+**Kul overtakes print karo.**
 
-Jaise, `D = 10` km, `g = 60` seconds ka antar aur paces `200 180 195 170` ke saath, riders seconds 2000, 1860, 2070 aur 1880 par finish karte hain. Rider 2 rider 1 ko paar karta hai, aur rider 4 riders 1 aur 3 ko. Ye 3 overtakes hain. Rider 4 rider 2 se bhi tez hai, par 120 seconds baad shuru karta hai aur sadak par sirf 100 kama paata hai.
+Jaise `D = 10`, `g = 60`, paces `200 180 195 170`: finish 2000, 1860, 2070, 1880. Rider 2 rider 1 ko, aur rider 4 riders 1 aur 3 ko paar karta hai: 3 overtakes. Rider 3, 2070 seconds wala, peeche chhoot jaata hai. Rider 4 rider 2 se tez hai par 120 seconds baad start karke sirf 100 kamata hai.
 
-`10^5` tak riders ho sakte hain, to jawab lagbhag `5 · 10^9` ho sakta hai. Iske liye 64-bit number lo (C++ aur C me `long long`, Java me `long`). Riders ki har jodi jaanchna bahut dheema hai. Ek recursive function `sortCount(f, lo, hi)` likho (Python aur C me: `sort_count`) jo riders `lo` se `hi − 1` (0 se ginte hue) ke finish times `f` le, sirf un riders ke beech ke overtakes lautaye, aur unke finish times sorted chhod de.
+`10^5` tak riders par jawab lagbhag `5 · 10^9` ho sakta hai: 64-bit number use karo (C++ aur C me `long long`, Java me `long`). Har pair check karna bahut dheema hai. Recursive `sortCount(f, lo, hi)` likho (Python aur C me: `sort_count`) jo riders `lo` se `hi − 1` (0 se) ke finish times `f` le, unke beech ke overtakes lautaye, aur wo times sorted chhode.

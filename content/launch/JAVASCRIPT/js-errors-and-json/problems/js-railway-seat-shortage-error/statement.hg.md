@@ -1,6 +1,4 @@
-Railway counter coach ke hisaab se seats book karta hai. Jab coach mein seats kam hon, clerk ko jaanna hota hai ki **kitni** seats kam hain, isliye saada `Error` kaafi nahi.
-
-**Class `SeatError` aur do functions likho.**
+Coach ke hisaab se seats book karne ke liye **class `SeatError` aur do functions likho**.
 
 - `class SeatError extends Error`. `new SeatError(coach, short)` ka `name` `"SeatError"` hai, `message` `"coach C is short by S"` hai, aur usme fields `coach` aur `short` hain.
 - `reserve(chart, coach, n)`: khaali seats `chart.free(coach)` se poochho. Agar `n` usse zyada hai to kam seats ki ginti ke saath `SeatError` throw karo. Warna `chart.take(coach, n)` call karo aur `"booked N"` return karo.

@@ -1,10 +1,8 @@
-A festival stage has light effects. An effect takes a brightness `x` and gives back a new brightness. The abstract class `Effect` with the method `abstract long apply(long x)` is already written.
+Write the class `Effects` with `static Effect make(String kind, int k)`, which returns a **new** effect object every call. The abstract class `Effect` with `abstract long apply(long x)` is written; an effect takes a brightness `x` and gives a new one.
 
-**Write the class `Effects` with the static method `Effect make(String kind, int k)`.** Every call returns a new effect object. The kinds are:
+- `add`: return `x + k`.
+- `cap`: return the smaller of `x` and `k`.
+- `rise`: return `x + k * c`, where `c` is how many times **this object** has been used, this use included.
+- `echo`: return the `x` **this object** got last time; on first use return `k`.
 
-- `add`: returns `x + k`.
-- `cap`: returns the smaller of `x` and `k`.
-- `rise`: returns `x + k * c`, where `c` is how many times **this object** has been used, this use included.
-- `echo`: returns the `x` that **this object** got the last time. On its first use it returns `k`.
-
-Two effects made with the same kind and `k` are separate: using one never changes the other. The program that reads the input and prints is written for you.
+Two effects made with the same kind and `k` are separate: using one never changes the other.

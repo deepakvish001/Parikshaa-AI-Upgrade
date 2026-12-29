@@ -1,4 +1,4 @@
-At a blood camp, donor `i` stays in the hall from minute `l` to minute `r`. A doctor can come for one shift of exactly `T` minutes, from some minute `s ≥ 0` to minute `s + T`.
+Donor `i` stays in a hall from minute `l` to minute `r`. A doctor comes for one shift of exactly `T` minutes, from some minute `s ≥ 0` to minute `s + T`.
 
 For each donor, the doctor gets as many **donor-minutes** as the length of time they are both in the hall. These are added over all donors.
 

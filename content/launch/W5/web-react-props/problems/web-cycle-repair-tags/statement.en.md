@@ -1,4 +1,4 @@
-At Bittu cycle repair a tag hangs on every cycle that is ready. Bittu is in a hurry, so he does not always write down the work or the charge, and those tags stay half empty. **Change the component `RepairTag` in `repair-tag.jsx` so that no tag has a gap.** The file that uses it, `cycle-shop.jsx`, is given.
+**Change the component `RepairTag` in `repair-tag.jsx` so that no tag has a gap.** A repair shop's tags stay half empty when the work or the charge is not given. The file that uses it, `cycle-shop.jsx`, is given.
 
 Each tag gets the prop `owner`, and it may get `work` and `charge`. Keep the tags with their classes, and show in them:
 

@@ -1,6 +1,4 @@
-Library ke bahar ek return box rakha hai. Usme zyada se zyada `cap` kitaabein aati hain aur wo usi order mein nikalti hain jis order mein aayi thi. Kitaab daalne wale readers aur uthane wale librarians **threads** hain. Shaam ko box band ho jaata hai.
-
-**Class `ReturnBox` likho**, `java.util.concurrent` ki kisi queue ke bina.
+**Class `ReturnBox` likho**, zyada se zyada `cap` kitaabon ka box jo unhe aane ke order mein deta hai, aur jise readers aur librarians ke threads share karte hain. `java.util.concurrent` ki koi queue mat use karo.
 
 - `ReturnBox(int cap)` ek khaali khula box banata hai.
 - `boolean put(int book) throws InterruptedException` jab tak box full hai tab tak rukta hai. Box band ho (rukte hue bhi ho jaaye) to `false` deta hai aur kitaab store nahi hoti. Warna kitaab rakh kar `true` deta hai.

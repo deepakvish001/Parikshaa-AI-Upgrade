@@ -1,8 +1,8 @@
-A coin museum has a long wall with one slot for every year from `1` to `m`. A slot can hold many coins of its year. A year with **no coin** is a **gap**. At the start the museum owns `n` coins. Then `q` events happen, one after another:
+There is a slot for every year from `1` to `m`, and a slot can hold many coins. A year with **no coin** is a **gap**. At the start there are `n` coins. Then `q` events happen:
 
 - `1 y`: a coin of year `y` arrives.
 - `2 y`: one coin of year `y` is sent away (at least one is there).
-- `3 x k`: a visitor likes year `x` and asks for the `k`-th closest gap to it.
+- `3 x k`: find the `k`-th closest gap to year `x`.
 
 Gaps are ordered by their distance `|y - x|`. Of two gaps at the same distance, the **smaller year comes first**. Year `x` itself has distance 0.
 

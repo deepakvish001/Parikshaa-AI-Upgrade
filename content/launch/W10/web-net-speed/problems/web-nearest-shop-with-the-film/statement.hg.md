@@ -1,4 +1,4 @@
-Film ke gaane door ek main server par rakhe hain. Jaldi pahunchane ke liye company ki `s` **shops** hain, yaani alag jagahon par servers, aur har ek kuch gaanon ki copies rakhti hai. `m` towns ke log gaane maangte hain.
+**Class `Shops` likho: har request sabse paas wale khule cache server par jaaye, jo sabse haal me maange gaane rakhta hai.** `s` **shops** (servers) aur `m` towns hain.
 
 `delay[i][j]` ms mein wo time hai jo town `i` ki request ko shop `j` tak jaane aur wapas aane mein lagta hai. `origin[j]` wo time hai jisme shop `j` main server se ek gaana laati hai. Har shop mein `room` gaanon ki jagah hai. Shuru mein saari shops khuli aur khaali hain.
 

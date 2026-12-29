@@ -1,6 +1,6 @@
-The notices on a hostel board hang in one row, from the oldest on the left to the newest on the right. In the program the row is a **linked list**: notice `i` has an importance `val[i]`, and `nxt[i]` is the notice just after it (`0` means none).
+Remove from a linked list every node that has a strictly larger value somewhere after it. The list runs from the oldest notice to the newest: notice `i` has an importance `val[i]`, and `nxt[i]` is the notice just after it (`0` means none).
 
-The warden wants to clear the board. **A notice is removed if some notice anywhere after it has a strictly larger importance.** A later notice of equal importance does not remove it. All decisions are made by looking at the full row.
+**A notice is removed if some notice anywhere after it has a strictly larger importance.** A later notice of equal importance does not remove it. All decisions are made by looking at the full row.
 
 **Remove these notices from the list and return the first notice that stays.**
 

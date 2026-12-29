@@ -1,7 +1,7 @@
-Pahadon ka ek telegraph office battery par chalta hai. Subah battery me `s` units hain. Din `a + b` slots ki ek line hai:
+Subah battery me `s` units hain. Din `a + b` slots ki ek line hai:
 
-- `a` slots me clerk generator **ghumati** hai, aur battery me `1` unit badhta hai;
-- baaki `b` slots me wo telegram **bhejti** hai, aur battery se `k` units kam hote hain.
+- `a` slots me clerk generator **ghumata** hai, aur battery me `1` unit badhta hai;
+- baaki `b` slots me telegram **bheja** jaata hai, aur battery se `k` units kam hote hain.
 
 Telegram tabhi bheja ja sakta hai jab us waqt battery me kam se kam `k` units hon, to battery kabhi zero se neeche nahi jaati. Upar koi limit nahi hai.
 

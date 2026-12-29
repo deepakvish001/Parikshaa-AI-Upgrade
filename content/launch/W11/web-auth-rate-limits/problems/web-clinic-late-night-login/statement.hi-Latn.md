@@ -1,4 +1,4 @@
-Ek ajnabi ne Asha ke account par sainkdon passwords try kiye. Lock Asha ko bhi bahar kar dega. **`login.js` me `login` poora karo**: galat koshish agli ko rukwaye, par malik andar aa sake.
+**`login.js` me `login` poora karo: galat koshish agli ko rukwaye, par asli malik andar aa sake.** Ek ajnabi ne ek account par sainkdon passwords try kiye, aur seedha lock malik ko bhi bahar kar deta.
 
 **`POST /login`** `{"email": "…", "password": "…"}`
 

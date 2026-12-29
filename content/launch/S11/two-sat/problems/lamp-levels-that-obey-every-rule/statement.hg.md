@@ -1,14 +1,12 @@
-Ek stage crew ko `n` lamps set karne hain. Har lamp ko `1` se `K` tak ka ek poora level milta hai. Lamp `a` ke level ko `L(a)` likhte hain.
+`n` lamps hain, har ek ko `1` se `K` tak ka poora level milta hai; `L(a)` lamp `a` ka level hai. `m` rules `t a b x y` hain, `a` aur `b` do alag lamps:
 
-Lighting plan me `m` rules hain. Har rule paanch numbers `t a b x y` hai, jisme `a` aur `b` do alag lamps hain:
-
-- `t = 1`: `L(a) + L(b) ≤ x` (ek circuit hai, overload mat karo);
-- `t = 2`: `L(a) + L(b) ≥ x` (us kone me kaafi roshni chahiye);
-- `t = 3`: `L(a) − L(b) ≤ x` (lamp `a`, lamp `b` se isse zyada tez nahi ho sakta; `x` negative bhi ho sakta hai);
+- `t = 1`: `L(a) + L(b) ≤ x`;
+- `t = 2`: `L(a) + L(b) ≥ x`;
+- `t = 3`: `L(a) − L(b) ≤ x` (`x` negative bhi ho sakta hai);
 - `t = 4`: `L(a) ≥ x` **ya** `L(b) ≤ y`.
 
 Type 1, 2 aur 3 ke rules me `y` `0` hota hai.
 
-**Har lamp ka aisa level batao ki saare rules sahi rahein.** Levels ki list lautao. Koi bhi valid list chalegi. Agar aisi koi list nahi hai, to khaali list lautao (program `NO` print karta hai).
+**Har lamp ka aisa level batao ki saare rules sahi rahein.** Levels ki list lautao. Koi bhi valid list chalegi. Aisi koi list na ho to khaali list lautao (program `NO` print karta hai).
 
 Function `lampLevels(n, K, rules)` likho (Python aur C me: `lamp_levels`).

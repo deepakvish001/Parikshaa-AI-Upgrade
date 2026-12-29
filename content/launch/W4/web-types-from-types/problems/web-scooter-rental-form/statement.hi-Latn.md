@@ -1,4 +1,4 @@
-Ek dukaan ghante ke hisaab se scooter deti hai. Uske do forms hain, aur types har form ke shape se nikalti hain. **`checkers.ts` likho.** Baaki files fixed hain: `forms.ts` me shapes hain, aur `return.ts` me doosre form ke checkers.
+**`checkers.ts` likho**: scooter rental ke do forms ki typed validation, jahan types har form ke shape se nikalti hain. Baaki files fixed hain: `forms.ts` me shapes hain, aur `return.ts` me doosre form ke checkers.
 
 - `Checkers<F>`: `F` ki **har** field ka ek checker. Wo field ki value leta hai, usi field ki apni type me, aur poora form. Badle me text deta hai, ya sab theek ho to `null`.
 - `Problems<F>`: `F` ki kuch fields ke liye text, ya kisi ke liye nahi.

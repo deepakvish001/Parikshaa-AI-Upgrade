@@ -1,4 +1,4 @@
-On Sardar Colony's rooftops the longest kite flight of each day goes on the board. The board gets the flyer and the minutes mixed up. **Correct `longest` and `split` in `record.ts`**; the other files are fixed.
+**Correct `longest` and `split` in `record.ts`.** They put the longest kite flight of a day on a board, but the board mixes up the flyer and the minutes. The other files are fixed.
 
 A type can say what stands at each place of a short list, and how many places there are:
 
@@ -6,9 +6,9 @@ A type can say what stands at each place of a short list, and how many places th
 const seat: [string, number] = ["Coach S4", 32];
 ```
 
-First a text, then a number, and nothing more. Without such a type, TypeScript only sees a list where any item is `string | number`: a text **or** a number.
+First a text, then a number, and nothing more. This is a tuple type. Without it, TypeScript only sees a list where any item is `string | number`: a text **or** a number.
 
-Write the type of what each function gives. Then follow the errors.
+Write the return type of each function. Then follow the errors.
 
 | Function | Gives |
 |---|---|

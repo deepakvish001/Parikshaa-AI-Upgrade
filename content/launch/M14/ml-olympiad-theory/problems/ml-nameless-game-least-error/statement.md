@@ -1,17 +1,17 @@
-A chess club has old games without names. A program must guess which of `K` members played a game, and all it sees is the opening. The club has a table of games whose player is known: `N[y, x]` is the number of games of member `y` with opening `x`. Treat the table as the full truth: a game has player `y` and opening `x` with chance
+From a table of player-by-opening counts, compute the entropy, the best possible error, and the range of errors any table with that entropy could have.
+
+**Write `error_facts(N)`.** `N` is a `(K, R)` float array of whole numbers: `N[y, x]` is the number of games of member `y` with opening `x`. A game has chance
 
 $$P(y, x) = \frac{N_{yx}}{\sum_{u,v} N_{uv}}$$
 
-Two numbers belong to this table:
-
-- `err`: the smallest chance of a wrong guess that any rule "opening → member" can have.
-- `H`: the entropy of the player when the opening is known, in **bits** (log base 2, and $0 \log 0 = 0$):
+- `err`: the smallest chance of a wrong guess by any rule "opening → member".
+- `H`: entropy of the player given the opening, in **bits** (log base 2, and $0 \log 0 = 0$):
 
 $$H = -\sum_{y,x} P(y, x) \log_2 P(y \mid x)$$
 
-The club reports only `K` and `H` to the head office, not the table. The head office thinks of **every** table with `K` members, with any number of openings and any chances (not only whole games), that has exactly this `H`. Among all of them:
+Over **every** table with `K` members, any number of openings and any chances (not only whole games) with exactly this `H`:
 
-- `low` is the smallest possible value of `err`,
-- `high` is the largest possible value of `err`.
+- `low`: the smallest possible `err`,
+- `high`: the largest possible `err`.
 
-**Write `error_facts(N)`.** `N` is a `(K, R)` float array of whole numbers. Return `H, err, low, high`. Every member has at least one game, but an opening may have none; such an opening never happens. Do not change `N`.
+**Return `H, err, low, high`.** Every member has at least one game; an opening may have none and never happens. Do not change `N`.

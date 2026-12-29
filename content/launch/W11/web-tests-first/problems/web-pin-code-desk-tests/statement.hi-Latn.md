@@ -1,4 +1,4 @@
-Bhopal ke courier desk par clerk pin code type karta hai aur jaan leta hai ki parcel kaunsi branch legi. `pin-desk.js` diya hua hai aur sahi hai. Usme do functions hain, dono text lete hain.
+**`pin-desk-test.js` poora karo, `pin-desk.js` jo deta aur mana karta hai uske tests ke saath.** Ye pin code lekar branch dhoondhta hai; diya hua aur sahi hai, aur dono functions text lete hain.
 
 **`cleanPin(text)`** saare spaces hata kar pin code deta hai: `"462 001"` ban jaata hai `"462001"`. Pin code chhe digits ka hota hai, aur pehla `0` nahi hota. Kisi aur text par function ek error **throw** karta hai jiska `code` `"BAD_PIN"` hai.
 

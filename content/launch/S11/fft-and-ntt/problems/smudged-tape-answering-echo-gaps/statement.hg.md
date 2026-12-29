@@ -1,4 +1,4 @@
-Do radio operators morse me sawaal-jawaab khelte hain. Unke khel ke tape par `n` jagahein hain. Har jagah par dot `.`, dash `-`, ya `?` hai jahan syahi mit gayi hai.
+Ek tape par `n` jagahein hain. Har jagah par dot `.`, dash `-`, ya `?` hai jahan syahi mit gayi hai.
 
 **Gap** `p` wale khel me jagah `i + p` ka nishaan jagah `i` ke nishaan ka **ulta** hona chahiye (dot ke jawab me dash, dash ke jawab me dot), har us `i` ke liye jahan `i + p ≤ n`.
 

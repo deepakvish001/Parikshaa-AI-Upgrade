@@ -1,7 +1,7 @@
-Ek tijori ke taale me `n` pahiye gol ghere me lage hain. Har pahiya `0` se `m - 1` tak ka number dikhata hai, aur `m - 1` ke baad phir `0` aata hai. Shuru me pahiya `i` par `d[i]` dikhta hai.
+Har wheel par `0` laane ke liye sabse kam button presses batao.
 
-`n` buttons hain. Button `i` pahiya `i` aur pahiya `i + 1` ko ek saath ek step aage ghumata hai. Button `n` pahiya `n` aur pahiya `1` ko ghumata hai. Buttons kisi bhi order me aur kitni bhi baar daba sakte hain.
+- `n` wheels gol ghere me hain, har ek `0` se `m - 1` tak dikhata hai; `m - 1` ke baad `0`. Wheel `i` shuru me `d[i]` par hai.
+- Button `i` wheel `i` aur `i + 1` ko ek saath ek step aage ghumata hai. Button `n` wheel `n` aur `1` ko.
+- Buttons kisi bhi order me, kitni bhi baar daba sakte ho.
 
-Tijori tab khulti hai jab har pahiye par `0` ho. **Use kholne ke liye sabse kam button presses batao, ya `-1` agar wo khul hi nahi sakti.**
-
-Function `fewestPresses(n, m, d)` likho (Python aur C me: `fewest_presses`).
+Function `fewestPresses(n, m, d)` likho (Python aur C me: `fewest_presses`). **Sabse kam presses return karo, ya `-1` agar ye khul hi nahi sakta.**

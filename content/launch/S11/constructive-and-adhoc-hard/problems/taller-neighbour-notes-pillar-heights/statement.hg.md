@@ -1,7 +1,8 @@
-Tile wale floor par `n` pillars ki ek row hai. Unki heights kisi kram me `1, 2, ..., n` hain, har height ek baar.
+Aisi heights ki row batao jisse theek notes `b_i` banein, ya batao ki aisi row nahi.
 
-Ek surveyor har pillar par gaya, par pillar `i` ke liye usne uski apni height note nahi ki. Usne `b_i` note kiya: uske **padosiyon me se unche** wale ki height, yani pillars `i-1` aur `i+1` me se. Pehle aur aakhri pillar ka ek hi padosi hai, to wahan usi padosi ki height likhi.
+- `n` pillars row me hain, heights `1, 2, ..., n` kisi kram me, har ek ek baar.
+- Pillar `i` ke liye `b_i` uske **padosiyon me se unche** wale ki height hai, pillars `i-1` aur `i+1` me se. Pehle aur aakhri ka ek hi padosi hai, to wahan usi ki height.
 
-**Aisi heights ki row batao jisse theek yahi notes banein, ya batao ki aisi koi row nahi hai.** Koi bhi sahi row chalegi.
+Koi bhi sahi row chalegi.
 
-Function `restoreHeights(b)` likho (Python aur C me: `restore_heights`) jo baayein se daayein heights lautaye, ya notes galat hon to empty list (C me: `NULL`).
+Function `restoreHeights(b)` likho (Python aur C me: `restore_heights`). **Baayein se daayein heights return karo, ya notes galat hon to empty list (C me: `NULL`).**

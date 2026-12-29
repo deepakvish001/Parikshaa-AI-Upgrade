@@ -1,7 +1,7 @@
-Ek maali ne pehle plot me `a` paudhe lagaye hain. Doosre plot me `b` paudhe lagne hain, jahan `b ≥ B`. Saare `a + b` paudhe ek line me khade hain, aur kaunsi jagah pehle plot ki hai ye tay karne ke tareeke `W = C(a + b, a)` hain.
+Wo sabse chhota `b ≥ B` nikaalo jiske liye `W = C(a + b, a)`, `p^e` se divide ho.
 
-Maali chahta hai ki `W`, `p^e` se divide ho, jahan `p` prime hai.
+`p` prime hai. `a` pehle plot ke paudhe hain aur `b` doosre ke. Saare `a + b` ek line me hain, aur `C(a + b, a)` ye tay karne ke tareeke hain ki kaunsi jagahein pehle plot ki hain.
 
-**Aisa sabse chhota `b` batao jo kam se kam `B` ho.**
+**Wo sabse chhota `b` lautao.**
 
-Function `minSecond(a, B, p, e)` likho (Python aur C me: `min_second`) jo `b` lautaye.
+Function `minSecond(a, B, p, e)` likho (Python aur C me: `min_second`).

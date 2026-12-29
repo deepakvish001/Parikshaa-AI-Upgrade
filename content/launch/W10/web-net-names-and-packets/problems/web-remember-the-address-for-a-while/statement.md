@@ -1,8 +1,4 @@
-At a railway station people ask the enquiry counter for the address of a name such as `parcel.example`. The clerk can phone the head office, the **server**, but that is slow. So the clerk remembers answers for a while. Computers do the same with the answers of the DNS.
-
-With each address the server also gives a **TTL** ("time to live"): for how many seconds the answer may be remembered.
-
-**Write the class `NameCache`.**
+**Write the class `NameCache`, which remembers the address of a name such as `parcel.example` for as long as the server allows.** Asking the **server** is slow. With each address the server gives a **TTL** ("time to live"): for how many seconds the answer may be remembered.
 
 - `new NameCache(askServer)` starts with an empty memory. `askServer(name)` phones the server and returns an object `{ address, ttl }`, what the server holds for that name **at this moment**.
 - `answer(time, name)` returns one string.

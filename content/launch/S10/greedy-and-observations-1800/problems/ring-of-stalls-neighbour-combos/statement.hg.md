@@ -1,7 +1,9 @@
-`n` sabzi stalls ek gol ghere me hain. Stall `i` ke bagal me stall `i + 1` hai, aur stall `n` ke bagal me stall `1`. Stall `i` ke paas `a[i]` crates hain.
+Do padosi stalls se ek-ek crate lekar zyada se zyada kitne pairs ban sakte hain, ye nikaalo.
 
-Ek **combo** me do padosi stalls me se har ek ka ek crate hota hai. Har crate zyada se zyada ek combo me lag sakta hai. Padosiyon ka koi bhi pair utne combos bana sakta hai jitne unke crates hone de.
+`n` stalls ek gol ghere me hain: stall `i` ke bagal me stall `i + 1` hai, aur stall `n` ke bagal me stall `1`. Stall `i` ke paas `a[i]` crates hain.
 
-**Ghera kul milakar zyada se zyada kitne combos bana sakta hai, wo batao.**
+Aisa pair ek **combo** hai. Har crate zyada se zyada ek combo me lag sakta hai. Koi bhi do padosi utne combos bana sakte hain jitne unke crates hone de.
+
+**Combos ki sabse badi total ginti lautao.**
 
 Function `mostCombos(a)` likho (Python aur C me: `most_combos`).

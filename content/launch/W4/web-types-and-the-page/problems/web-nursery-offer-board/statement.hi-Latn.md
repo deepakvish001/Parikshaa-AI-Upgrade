@@ -1,4 +1,4 @@
-Hariyali Nursery me har paudhe ka ek card hai, aur gate par ek board jo har card ko ek line me dohraata hai. Board pehle paudhe ke baad ruk jaata hai. **`board.ts` me function `boardLine` likho**: wo ek card leta hai aur uski line deta hai. Baaki files fixed hain.
+**`board.ts` me function `boardLine` likho**: wo ek paudhe ka card leta hai aur board ke liye uski line deta hai. Abhi board pehle paudhe ke baad ruk jaata hai. Baaki files fixed hain.
 
 Har card me `.name` aur `.price` hai. Kai cards me purana daam (`.old`) nahi hai, ya badge (`.offer`) nahi hai, ya dono nahi.
 

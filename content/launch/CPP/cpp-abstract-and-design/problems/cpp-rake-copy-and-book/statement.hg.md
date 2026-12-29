@@ -1,6 +1,4 @@
-Railway station special train ki planning asli train ko coach dar coach copy karke karta hai. Baad mein asli train par hui booking se plan nahi badalna chahiye.
-
-**Abstract class `Coach`, classes `Sleeper` aur `Chair`, aur function `copyRake` likho.**
+**Abstract class `Coach`, classes `Sleeper` aur `Chair`, aur function `copyRake` likho**, jo train ko coach dar coach copy kare taaki asli train ki baad wali booking copy na badle.
 
 `Coach(cap)` mein `cap` seats hain, koi booked nahi. Iske functions:
 

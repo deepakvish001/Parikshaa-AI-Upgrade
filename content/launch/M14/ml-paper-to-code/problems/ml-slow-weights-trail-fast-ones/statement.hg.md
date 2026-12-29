@@ -1,4 +1,4 @@
-Neeche is problem ke liye likha gaya ek method section hai. **Usse optimiser banao, aur wo number bhi jo batata hai ki wo kitni tezi se converge karta hai.**
+Neeche wale method ka **optimiser banao**, aur wo number bhi jo batata hai ki wo kitni tezi se converge karta hai.
 
 ### Setup
 

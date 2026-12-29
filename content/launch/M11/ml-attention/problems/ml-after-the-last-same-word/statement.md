@@ -1,8 +1,6 @@
-A class plays a game. One student says words one after another, and after each word the others guess the next one. Their rule: find the **latest earlier** place where the same word was said, and guess the word that came **right after** it. If the word was never said before, guess the word itself again.
+Choose the four matrices of one attention layer by hand (no training) so it predicts the word that came **right after** the **latest earlier** place of the current word. If the word was never said before, the guess is the word itself. In "tea milk sugar tea" the guess after the second "tea" is "milk". In "tea tea" it is "tea".
 
-In "tea milk sugar tea" the guess after the second "tea" is "milk". In "tea tea" the guess after the second "tea" is "tea".
-
-One attention layer can play this game with no training at all, if its four matrices are chosen well. You choose them by hand. The layer is fixed and stands in the program around your function.
+The layer is fixed and stands in the program around your function.
 
 **The input table.** Words are numbers from 0 to `words - 1`, and a text has at most `longest` words. Row `i` of the table $X$ has $D = 2 \cdot \text{words} + \text{longest}$ numbers, three blocks side by side. All are 0 except these 1s:
 

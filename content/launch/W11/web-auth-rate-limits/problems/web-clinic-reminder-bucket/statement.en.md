@@ -1,4 +1,4 @@
-The clinic's branches remind patients by SMS. Last week one sent 300 at once, and the SMS company blocked us. **Finish `sendReminders` in `reminders.js`** with a **bucket** for each branch.
+**Finish `sendReminders` in `reminders.js` with a **bucket** for each branch that limits how many SMS reminders go out.** One branch once sent 300 at once and we were blocked.
 
 - It holds 10 reminders at most and is full at the start. While it is not full, one comes back every 6 seconds.
 - A batch of `n` takes `n`, or, if there are fewer, **nothing at all**.

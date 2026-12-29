@@ -1,7 +1,9 @@
-Ek ropeway me `n` tower hain, aur toofan ke baad unme se **theek ek** chatka hua hai. Records kehte hain ki pehle tower `i` `w[i]` baar chatka hua nikla tha.
+Saare purane cases me chatka tower dhoondne par tests ka sabse kam total kharcha batao.
 
-Lineman ke paas `m` signal test hain. Test `j` `price` rupaye ka hai aur apni ek tay tower list me signal bhejta hai. Agar chatka tower list me hai to signal shor ke saath lautta hai, warna saaf. Wo ek baar me ek test chalata hai, aur pichhle nateeje dekh kar agla test chun sakta hai. Wo tabhi rukta hai jab **sirf ek tower mumkin bache**.
+- `n` tower hain aur **theek ek** chatka hai. Tower `i` pehle `w[i]` baar chatka nikla.
+- `m` tests hain. Test `j` `price` rupaye ka hai aur apni tay tower list check karta hai. Chatka tower list me ho to signal shor wala, warna saaf.
+- Ek baar me ek test. Agla test pichhle nateejon par depend kar sakta hai. Tabhi rukte ho jab **sirf ek tower mumkin bache**.
 
-Saare purane cases dobara socho: har tower `i` ke liye `w[i]` cases hain jinme wahi chatka hai. Lineman test sabse acche tareeke se chune, to **in saare cases me tests par kharch hone wala sabse kam total paisa batao**.
+Har tower `i` ke `w[i]` cases hain jinme wahi chatka hai. Tests sabse achhe tareeke se chun kar **in saare cases ka sabse kam total test kharcha batao**.
 
-Function `cheapestSearch(w, tests)` likho (Python aur C me: `cheapest_search`) jo ise lautaye, ya `-1` agar testing ka koi tareeka hamesha tower nahi dhoondh sakta.
+Function `cheapestSearch(w, tests)` likho (Python aur C me: `cheapest_search`) jo ise lautaye, ya `-1` agar koi tareeka hamesha tower nahi dhoondh sakta.

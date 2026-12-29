@@ -1,6 +1,4 @@
-Kaveri Hostel ke ladke poore semester ek mobile game league chalate hain. Sab barabar matches nahi khelte: kuch har raat khelte hain, kuch sirf Sunday ko. Hostel warden Mr. Rao har player ka ek record rakhte hain: player ka **naam** aur us player ke saare matches ke **scores** ki list.
-
-Tumhe `n` players milte hain. Har player ek record hai: ek naam aur `k` scores, jahan `k` har player ke liye alag ho sakta hai.
+Tumhe `n` players milte hain. Har player ek record hai: **naam** aur `k` **scores**, jahan `k` har player ke liye alag ho sakta hai.
 
 **Sabse achhe average score wale player ka naam print karo, aur wo average decimal point ke baad theek 2 digits ke saath.**
 

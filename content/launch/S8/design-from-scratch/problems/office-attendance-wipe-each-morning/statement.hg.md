@@ -1,4 +1,6 @@
-Office ka app har employee ka pehla punch-in minute likhta hai. Har subah sheet saaf ho jaati hai. Office me das lakh tak employee ids hain, aur test ke din bahut chhote aur bahut saare ho sakte hain.
+Aisa attendance store design karo jo din ka pehla punch rakhe aur baar baar saaf ho sake.
+
+Office me das lakh tak employee ids hain, aur test ke din bahut chhote aur bahut saare ho sakte hain.
 
 **Class `AttendanceSheet` banao.**
 

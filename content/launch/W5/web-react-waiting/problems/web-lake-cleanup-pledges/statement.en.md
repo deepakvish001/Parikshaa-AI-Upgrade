@@ -1,4 +1,4 @@
-Neighbours pledge hours for a lake clean-up. Now a pledge is seen only after the answer, and a failed one is lost. **Change `pledge-page.tsx`.** Keep the labels, the classes `pledge`, `who` and `hours`, and the id `total`.
+**Change `pledge-page.tsx`**, where neighbours pledge hours for a lake clean-up, so that a pledge shows at once. Now it is seen only after the answer, and a failed one is lost. Keep the labels, the classes `pledge`, `who` and `hours`, and the id `total`.
 
 - **At once.** Pressing **Pledge** puts the pledge at the end of the list and empties both fields. Until its answer comes, the row also has the class `sending` and the text `being sent`.
 - **Total** counts saved pledges only: `Total: 6 hours`.

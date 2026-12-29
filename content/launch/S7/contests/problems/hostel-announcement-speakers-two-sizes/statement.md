@@ -1,7 +1,10 @@
-A hostel has `n` rooms joined by `n - 1` corridors, and every room can be reached from every other. The fest committee wants every room to hear its announcements.
+Place speakers in a tree of rooms so that every room hears at least one, at the smallest total cost.
 
-In any room you may put **one speaker**, small or big, or nothing. A **small** speaker is heard in its own room and in every room **1 corridor** away. A **big** speaker is heard up to **2 corridors** away. Fixing a small speaker in room `i` costs `p[i]` rupees, and fixing a big one there costs `q[i]` rupees.
+- There are `n` rooms joined by `n - 1` corridors, and every room can reach every other.
+- A room may get **one speaker**, small or big, or nothing.
+- A **small** speaker is heard in its room and in every room **1 corridor** away. A **big** one is heard up to **2 corridors** away.
+- A small speaker in room `i` costs `p[i]` rupees, a big one `q[i]` rupees.
 
-**Find the smallest total cost so that every room hears at least one speaker.**
+**Return the smallest total cost.**
 
 Write the function `cheapestSpeakers(n, p, q, corridors)` (in Python and C: `cheapest_speakers`) that returns it.

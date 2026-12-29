@@ -1,8 +1,6 @@
-Udaipur me Meera ki daadi sab kuch hafte ke hisaab se plan karti hain: sabzi mandi Thursday ko lagti hai, mandir ka mela Sunday ko. Log unse poochhte rehte hain: "Shaadi aaj se `k` din baad hai. Wo hafte ka kaunsa din hoga?" Meera ek program likhna chahti hai jo daadi ki jagah jawab de.
+Tumhe `t` sawaal milte hain. Har ek me aaj ka day number `d` aur dino ki ginti `k` hai. **Har sawaal ke liye aaj se `k` din baad aane wale din ka naam print karo.**
 
-Dinon ke number hain: **0 Monday hai**, 1 Tuesday, 2 Wednesday, 3 Thursday, 4 Friday, 5 Saturday aur **6 Sunday**. Sunday ke baad phir Monday aata hai.
-
-Tumhe `t` sawaal milte hain. Har sawaal aaj ka day number `d` aur dinon ki ginti `k` deta hai. **Har sawaal ke liye aaj se `k` din baad aane wale din ka naam print karo.**
+Dino ke numbers: **0 Monday hai**, 1 Tuesday, 2 Wednesday, 3 Thursday, 4 Friday, 5 Saturday aur **6 Sunday**. Sunday ke baad phir Monday aata hai.
 
 Kuch baatein yaad rakho:
 

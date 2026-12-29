@@ -1,4 +1,4 @@
-Kolhapur's timetable API gives each version a date. An app says in the header `Api-Version` which one it was written for. Today everyone gets the newest answer, and old apps break. **Finish `server.js`.** `timetables.js` holds the timetables in the newest form; you cannot change it.
+**Finish `server.js`** of a timetable API so that each app gets the answer of the version it names in the header `Api-Version`, a date. Today everyone gets the newest, and old apps break. `timetables.js` holds the timetables in the newest form; you cannot change it.
 
 `GET /timetables/12A` in the three versions, newest first:
 

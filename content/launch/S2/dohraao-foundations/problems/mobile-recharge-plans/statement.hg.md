@@ -1,11 +1,7 @@
-Raju Patna Junction ke paas ek mobile ki dukaan chalaata hai. Uske counter par `k` **recharge plans** ka ek card hai. Har plan ki rupees me ek **keemat** hai aur kitne **din** wo chalta hai.
+**Har customer ke liye fit hone wale plan ki sabse sasti total keemat print karo, ya `NONE`.**
 
-Customers do numbers ke saath aate hain: rupees me unka **budget**, aur unhe kitne din ki mobile service **chahiye**. Raju ka niyam simple hai: customer **ek plan** chunta hai aur usse baar-baar recharge karta hai, jitni baar zaroori ho taaki **kam se kam** utne din ho jaayein jitne chahiye. Plans kabhi mile-jule nahi hote. 30 din ki zaroorat ke liye 28 din ka plan do baar lena padta hai, 56 din ke liye.
+`k` plans hain, har ek ka **price** aur **din**, aur `t` customers, har ek ka **budget** aur **chahiye** din. Customer **ek plan** chunta hai aur utni baar recharge karta hai ki **kam se kam** utne din ho jaayein; plans mix nahi hote (30 din ke liye 28 wala do baar, 56 din). Total keemat price guna recharges hai, aur plan **fit** hai jab wo budget se **zyada nahi**.
 
-Customer ke liye plan ki kul keemat uski keemat guna recharges ki ginti hai. Plan **fit** hota hai agar uski kul keemat budget se **zyada nahi** hai.
+Keemat prices se bahut badi ho sakti hai.
 
-**Har customer ke liye fit hone wale plan ki sabse sasti kul keemat print karo, ya `NONE` agar koi plan fit nahi hota.**
-
-Kul keemat card ki keematon se kahin badi ho sakti hai.
-
-Starter code sirf dhaancha deta hai. Padhna, hal karna aur print karna tum khud likhte ho.
+Starter sirf dhaancha deta hai: padhna, solve aur print tum likho.

@@ -1,6 +1,4 @@
-A cricket ground shows the **fastest ball** on one board. Several speed guns can report at the same moment, each on its own thread.
-
-**Write the class `SpeedBoard`** using `AtomicInteger`, without `synchronized`.
+**Write the class `SpeedBoard`**, which keeps the **fastest ball** while several speed guns report at once on their own threads. Use `AtomicInteger`, without `synchronized`.
 
 - `void report(int speed)`: if `speed` is larger than the value on the board, the board must take it. Call `Gate.pause()` **after you have read the board's value and before you change the board**.
 - `int fastest()` returns the value on the board, `0` if nothing was reported.

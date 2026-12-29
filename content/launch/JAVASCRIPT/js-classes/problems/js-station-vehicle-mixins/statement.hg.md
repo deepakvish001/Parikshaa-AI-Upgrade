@@ -1,6 +1,4 @@
-Ek station par buses, carts aur trolleys hain. Har ek ko sirf zaroori add-ons milte hain, kisi bhi order mein. Program mein class `Vehicle` hai, jisme `name`, `describe()` (naam lautata hai) aur `reset()` (kuch nahi karta) hain.
-
-**Teen mixins `Fuelled`, `Ticketed` aur `Delayed` likho.** Har ek base class leta hai aur use extend karne wali nayi class lautata hai.
+**Teen mixins `Fuelled`, `Ticketed` aur `Delayed` likho.** Har ek base class leta hai aur use extend karne wali nayi class lautata hai. Vehicles ko sirf zaroori mixins milte hain, kisi bhi order mein. Program mein class `Vehicle` hai, jisme `name`, `describe()` (naam lautata hai) aur `reset()` (kuch nahi karta) hain.
 
 - `Fuelled`: `fuel(x)` `x` litre jodta hai, 100 se upar kabhi nahi, aur ab ke litre lautata hai.
 - `Ticketed`: `sell(k)` `k` seats bechta hai agar kul 40 tak rahe aur `true` lautata hai; warna ek bhi nahi bechta aur `false` lautata hai.

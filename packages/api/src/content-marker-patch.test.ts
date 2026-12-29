@@ -128,17 +128,17 @@ describe("dry-run marker patches", () => {
     let out = "";
     const run = (argv: string[]) => mp.main(argv, { out: (s) => (out += s), err: (s) => (out += s) });
     expect(run([join(tmp, "delivery"), "--unsafe-local", "--root", root]), out).toBe(0);
-    expect(out).toContain("PASS armstrong-number-check v1 -> v2: 8 frames, 2 line edits\n");
-    expect(out).toContain("PASS prime-check-flag v1 -> v2: 11 frames, 3 line edits\n");
-    expect(out).toContain("PASS test-case-budget v1 -> v2: 6 frames, 0 line edits\n");
+    expect(out).toContain("PASS armstrong-number-check v2 -> v3: 8 frames, 2 line edits\n");
+    expect(out).toContain("PASS prime-check-flag v2 -> v3: 11 frames, 3 line edits\n");
+    expect(out).toContain("PASS test-case-budget v2 -> v3: 6 frames, 0 line edits\n");
     expect(out).toContain("3/3 patches pass (a check only");
     const version = (slug: string) => (JSON.parse(readFileSync(join(root, ITEMS[slug]!, "item.json"), "utf8")) as Item).version;
-    expect(version("prime-check-flag")).toBe(1);
+    expect(version("prime-check-flag")).toBe(2);
 
     out = "";
     expect(run([markers, "--write", "--unsafe-local", "--root", root]), out).toBe(0);
-    expect(version("prime-check-flag")).toBe(2);
-    expect(version("test-case-budget")).toBe(2);
+    expect(version("prime-check-flag")).toBe(3);
+    expect(version("test-case-budget")).toBe(3);
     expect(lineOf(readFileSync(join(root, ITEMS["armstrong-number-check"]!, cpp), "utf8"), 31)).toBe('        cout << "NO\\n";');
 
     // The rule P4 had first, S-2 on the second marked line, cannot work when python marks print once.
@@ -159,10 +159,10 @@ describe("dry-run marker patches", () => {
     writeFileSync(one, JSON.stringify(kind1));
     out = "";
     expect(run([one, "--write", "--unsafe-local", "--root", root])).toBe(1);
-    expect(out).toContain("FAIL armstrong-number-check v1 -> v2\n  trace harness: ");
+    expect(out).toContain("FAIL armstrong-number-check v2 -> v3\n  trace harness: ");
     expect(out).toContain("step print-2 has no `# viz: print-2` in the python reference");
     // Nothing was written for the patch that failed.
-    expect(version("armstrong-number-check")).toBe(1);
+    expect(version("armstrong-number-check")).toBe(2);
   }, 60_000);
 
   it("refuse what it cannot do", () => {

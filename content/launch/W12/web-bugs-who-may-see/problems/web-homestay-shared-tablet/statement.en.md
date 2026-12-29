@@ -1,4 +1,4 @@
-**Shalini Bundela, Neem Tree House, Orchha:**
+**Fix Sign out and food orders; other answers stay.**
 
 "One tablet serves all guests, and we have two troubles.
 
@@ -15,5 +15,3 @@ And nobody can order food. A guest signs in and sees the bill, but 'My food orde
 - What is ordered goes on the bill.
 
 `data/` and `public/style.css` are fixed. The server listens on `process.env.PORT`.
-
-**Find the cause and repair it; every other answer must stay as it is.**

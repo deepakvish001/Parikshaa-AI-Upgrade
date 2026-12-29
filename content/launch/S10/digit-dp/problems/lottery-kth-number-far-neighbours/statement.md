@@ -1,8 +1,9 @@
-A lottery press prints ticket numbers in increasing order. A positive whole number (no leading zero) is printed only if every two **neighbouring digits** differ by **at least** `d`. All other numbers are skipped. Every one-digit number `1` to `9` is printed.
+Find the k-th positive number whose neighbouring digits differ by at least `d`.
 
-The shop asks `q` questions. Each question gives a position `k`.
+- A number (no leading zero) is printed only if every two **neighbouring digits** differ by **at least** `d`. Others are skipped.
+- Every one-digit number `1` to `9` is printed. Numbers are printed in increasing order.
 
-**For each `k`, find the k-th number that the press prints** (`k = 1` is the smallest).
+You get `q` questions, each with a position `k`. **For each `k`, find the k-th printed number** (`k = 1` is the smallest).
 
 The answer can be longer than 19 digits, so return it as a string.
 

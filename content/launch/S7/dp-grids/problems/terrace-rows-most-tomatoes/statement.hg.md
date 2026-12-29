@@ -1,5 +1,11 @@
-Kiran ke farm me `n` terrace hain, ek ke neeche ek. Har terrace par `m` sabzi ki kyaariyan ek line me hain, aur terrace `i` ki kyaari `j` me `kg[i][j]` kilo tamatar hain. Wo upar se neeche tak **har terrace par theek ek kyaari** chunti hai. Terrace ke beech ka raasta patla hai: agar ek terrace par kyaari `j` li, to agle par sirf kyaari `j - 1`, `j` ya `j + 1` le sakti hai.
+Grid ki har row se ek kyaari chuno taaki total sabse bada ho.
 
-**Wo zyada se zyada kitne kilo tamatar le sakti hai?** Wo upar wale terrace ki kisi bhi kyaari se shuru kar sakti hai.
+`n` terrace hain, ek ke neeche ek, har ek par `m` kyaariyan ek line me. Terrace `i` ki kyaari `j` me `kg[i][j]` kilo tamatar hain.
+
+- Upar se neeche **har terrace par theek ek kyaari** chuno.
+- Kyaari `j` ke baad agle terrace par sirf kyaari `j - 1`, `j` ya `j + 1` le sakte ho.
+- Upar wale terrace ki kisi bhi kyaari se shuru kar sakte ho.
+
+**Zyada se zyada kitne kilo mil sakte hain, return karo.**
 
 Function `mostKilos(kg)` likho (Python aur C me: `most_kilos`) jo ye total lautaye.

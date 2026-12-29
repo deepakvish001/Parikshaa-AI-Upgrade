@@ -1,4 +1,4 @@
-At six in the evening half of Chennai stands at a bus stop and asks when the next bus comes. Each time our server asks the bus depot, which is slow and allows few calls. **Write `nextBuses(stop)` and `forgetBus(bus)` in `board.js`**, so that one answer serves many people.
+**Write `nextBuses(stop)` and `forgetBus(bus)` in `board.js`**, so that one answer about the next buses at a stop serves many people. Asking the bus depot is slow and only few calls are allowed.
 
 `server.js` calls your functions and listens on `process.env.PORT`; `depot.js` is the depot. Both are ready.
 

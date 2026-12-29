@@ -1,11 +1,11 @@
-Ek drilling machine pahad me tunnel kaat rahi hai. Agle `n` ghante plan karne hain. Agar machine ghante `i` me drill karti hai, to company ka profit `a[i]` rupaye se badalta hai. Ye negative bhi ho sakta hai: sakht chattaan me drill bits kaam se zyada mehenge padte hain. Aaram wale ghante se kuch nahi badalta.
+`n` ghanton me se drilling ke ghante aise chuno ki total profit sabse bada ho.
 
-Machine **runs** me drill karti hai: run lagataar ghanton ka ek block hai, jiske dono taraf aaram ka ghanta (ya plan ka shuru ya ant) hota hai.
+- Ghante `i` me drill karne se profit `a[i]` se badalta hai (negative bhi). Rest se kuch nahi badalta.
+- **Run** lagataar drilling ghanton ka block hai, jiske dono taraf rest ka ghanta (ya plan ka start ya end) ho.
+- Har run kam se kam `l` aur zyada se zyada `r` ghante ka.
+- **Chhote** run, zyada se zyada `m` ghante, ke baad agle run se pehle kam se kam `g` ghante rest.
+- **Lambe** run, `m` se zyada ghante, ke baad kam se kam `h` ghante rest.
 
-- Har run kam se kam `l` aur zyada se zyada `r` ghante ka hota hai.
-- **Chhote** run ke baad, yaani zyada se zyada `m` ghante wale, machine ko agle run se pehle kam se kam `g` ghante aaram chahiye.
-- **Lambe** run ke baad, yaani `m` se zyada ghante wale, kam se kam `h` ghante aaram chahiye.
-
-**Sabse bada total profit batao.** Kuch bhi drill na karna allowed hai aur usse `0` milta hai.
+**Sabse bada total profit batao.** Kuch bhi drill na karna allowed hai aur `0` deta hai.
 
 Function `bestDig(n, l, m, r, g, h, a)` likho (Python aur C me: `best_dig`).

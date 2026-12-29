@@ -1,7 +1,7 @@
-Ek chemist ki billing app `n` bills banne ke kram me dikhati hai. Cash drawer me sirf `m` rupaye wale note hain.
+**Aise paas wale bill pairs gino jinka jod `m` se divide hota hai.**
 
-Do bills **bina khulle ke saath me** chukaye ja sakte hain agar unka jod `m` se divide ho jaaye. App ye sirf paas wale bills ke liye deti hai: bill `i` aur bill `j` jahan `i < j` aur `j - i ≤ d`.
+`n` bills banne ke kram me diye hain. Bill `i` aur bill `j`, jahan `i < j`, **paas** hain agar `j - i ≤ d`.
 
-**Aise paas wale bill pairs gino jo saath me bina khulle ke chukaye ja sakein.**
+Aisa pair bina khulle ke saath me chukaya ja sakta hai, kyunki cash drawer me sirf `m` rupaye wale note hain.
 
 Function `countPairs(n, m, d, bill)` likho (Python aur C me: `count_pairs`) jo ye ginti lautaye.

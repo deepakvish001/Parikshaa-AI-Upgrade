@@ -1,6 +1,4 @@
-A cricket coach keeps the batting order as a list of jersey numbers in memory. Players are put in and taken out, so the list must grow and give memory back.
-
-**Write the functions of `struct Order { int *a; int n; int cap; }`.** Positions start at 0.
+**Write the functions of `struct Order { int *a; int n; int cap; }`,** a list of jersey numbers that grows and gives memory back. Positions start at 0.
 
 - `int order_insert(struct Order *o, int pos, int v)` puts `v` at `pos`; later numbers move one step back. It returns 0 and changes nothing if `pos < 0` or `pos > n`, else 1. If the block is full (`n == cap`) before inserting, the capacity becomes 2 when it was 0, else twice as much.
 - `int order_remove(struct Order *o, int pos)` removes the number at `pos`; later numbers move up. It returns 0 if there is no such position, else 1. After removing: if `n` is 0, free the block and set `cap` to 0. Else if `n <= cap / 4`, halve `cap`.

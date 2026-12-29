@@ -1,6 +1,6 @@
-Jewellers' guild ek lambi sone ki chain check karta hai. Har kadi par ek letter thuka hai, to chain ek string `s` ki tarah padhi jaati hai. Guild ke paas `n` alag-alag **seal words** ki list hai.
+Ek string `s` aur `n` alag-alag **seal words** diye hain.
 
-Ek clerk har us hisse par gola banata hai jo theek ek seal word padhta hai. Gole ek doosre par chadh sakte hain. Phir inspector har wo gola mita deta hai jiski saari kadiyan kisi doosre gole ke andar hain. Mitane ka faisla clerk ki poori drawing dekh kar hota hai.
+`s` ke har us hisse par gola banao jo theek ek seal word padhta hai; gole ek doosre par chadh sakte hain. Phir har wo gola mitao jiske saare letters kisi doosre gole ke andar hain. Faisla pehli poori drawing dekh kar hota hai.
 
 **Har seal word ke liye batao ki uske kitne gole bache.**
 

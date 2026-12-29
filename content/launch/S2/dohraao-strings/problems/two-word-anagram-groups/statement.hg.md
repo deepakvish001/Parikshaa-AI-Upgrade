@@ -1,6 +1,6 @@
-Bhopal ke ek school ki Class 7 me Ms. Fernandes apne students ke saath **Shabd Jodi** khelti hain. `n` students me se har ek ek chit par ek word likhta hai. Do chits ek **jodi** banati hain jab ek word doosre ke letters se ban sake, **har letter theek utni baar** use karke jitni baar wo aata hai. Doosre shabdon me, dono words ek doosre ke **anagrams** hain.
+Tumhe `n` words milte hain, har chit par ek. **Chits ke wo pairs gino jinke words ek dusre ke anagram hain.** Do words **anagram** tab hain jab ek ke letters se dusra ban jaaye, **har letter theek utni hi baar** use karke. Aisi chit jodi ko **jodi** kehte hain.
 
-Jaise, `nadi` aur `dina` jodi banate hain: dono me ek `n`, ek `a`, ek `d` aur ek `i` hai. Par `din` aur `dil` nahi, aur `aab` aur `abb` bhi nahi, kyunki letters ki ginti alag hai.
+Jaise `nadi` aur `dina` ki jodi banti hai: dono me ek `n`, ek `a`, ek `d` aur ek `i` hai. Par `din` aur `dil` ki nahi, aur `aab` aur `abb` ki bhi nahi, kyunki letters ki ginti alag hai.
 
 **Same word** wali do chits bhi jodi banati hain. Koi chit khud se jodi nahi banati, aur chits 1 aur 2 ka pair wahi jodi hai jo 2 aur 1 ka, isliye wo ek baar gina jaata hai.
 

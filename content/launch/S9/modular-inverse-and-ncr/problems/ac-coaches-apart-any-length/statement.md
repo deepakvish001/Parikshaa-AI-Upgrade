@@ -1,4 +1,4 @@
-A new train is being planned. Its length is not fixed yet: it may have any number of coaches `n` with `l ≤ n ≤ r`. The coaches stand in positions `1` to `n`. Exactly `k` of them will be AC coaches. AC coaches need space for their generators, so **between any two AC coaches there must be at least `d` other coaches**.
+A train may have any number of coaches `n` with `l ≤ n ≤ r`, in positions `1` to `n`. Exactly `k` of them are AC coaches, and **between any two AC coaches there must be at least `d` other coaches**.
 
 A **layout** is a length `n` together with the set of positions of the AC coaches. Layouts with different lengths are different.
 

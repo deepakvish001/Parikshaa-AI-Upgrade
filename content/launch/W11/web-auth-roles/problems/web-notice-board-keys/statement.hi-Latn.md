@@ -1,6 +1,4 @@
-Pehle society ka notice board kaanch ke peeche hota tha, aur chaabiyan sirf committee ke paas hoti thi. Web par wo sabke paas hain. Pichhle hafte kisi ne paani wala notice hata diya.
-
-**`only.js` me `only` likho.** `only("secretary", "treasurer")` ek middleware deta hai, un logon ke liye jinke paas inme se koi ek role hai. `server.js` use teen routes ke aage pehle se lagata hai, is table ke roles ke saath:
+**`only.js` me `only` likho.** `only("secretary", "treasurer")` ek middleware deta hai, un logon ke liye jinke paas inme se koi role hai. Abhi board se notice koi bhi hata sakta hai. `server.js` use teen routes ke aage pehle se lagata hai, is table ke roles ke saath:
 
 | Request | Kaun kar sakta hai | Jawab |
 |---|---|---|

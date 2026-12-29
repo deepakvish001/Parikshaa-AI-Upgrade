@@ -1,4 +1,4 @@
-"Mera parcel chaar baj kar das minute par mana hua," ek customer kehti hai. Log me hazaar lines hain, aur koi nahi jaanta ki uski kaun si hain. **`log.js` aur `server.js` ka log poora karo.** Routes pehle se chalte hain. `shelf.js` diye gaye `log` se apni lines khud likhta hai.
+**`log.js` aur `server.js` ka log poora karo taaki ek request ki saari lines mil sakein.** Routes pehle se chalte hain. `shelf.js` diye gaye `log` se apni lines khud likhta hai.
 
 **Har line** ek JSON object hai, jo `print.js` ke `print(line)` se print hoti hai:
 

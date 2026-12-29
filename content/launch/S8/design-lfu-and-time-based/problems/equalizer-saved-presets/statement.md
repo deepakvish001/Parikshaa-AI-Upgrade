@@ -1,4 +1,6 @@
-Arjun's music app has an equalizer with `n` sliders, numbered `1` to `n`. All sliders start at level `0`. He moves them and, when he likes the sound, saves a preset.
+Design sliders whose levels can be saved as snapshots and read back later.
+
+There are `n` sliders, numbered `1` to `n`, all at level `0`.
 
 - `moveSlider(slider, level)`: set the slider to `level`. Return the level it had just before.
 - `savePreset()`: remember the levels of **all** sliders as they are now. Return the number of this preset: `0` for the first, then `1`, `2` and so on.

@@ -1,7 +1,10 @@
-Ek ajeeb ghadi ke gol dial par `m` nishaan hain, `0` se `m − 1` tak. Uski sui kisi nishaan `s` se shuru hoti hai aur har tick par `a` nishaan aage koodti hai, jahan `0 ≤ s < m` aur `0 ≤ a < m`. `s` aur `a` dono bhoole ja chuke hain.
+Wo pairs `(s, a)` gino jo clock ki sui ki har sighting se match karte hain.
 
-Tumhare paas `n` baar ka dekha hua hai. Sighting `i` kehti hai ki `k_i` ticks ke baad sui nishaan `v_i` par thi, yaani `(s + a·k_i) mod m = v_i`. Sightings kisi khaas kram me nahi hain.
+- Gol dial par `m` marks hain, `0` se `m − 1`.
+- Sui mark `s` se shuru hoti hai aur har tick par `a` marks aage jump karti hai, `0 ≤ s < m` aur `0 ≤ a < m`. Dono anjaan hain.
+- `n` sightings hain. Sighting `i` kehti hai ki `k_i` ticks ke baad sui mark `v_i` par thi: `(s + a·k_i) mod m = v_i`.
+- Sightings kisi khaas order me nahi hain.
 
-**Wo pairs `(s, a)` gino jo har sighting se mel khaate hain, aur unme sabse chhota possible `s` batao.**
+**Har sighting se match karne wale pairs `(s, a)` gino, aur unme sabse chhota mumkin `s` batao.**
 
-Function `settings(m, k, v)` likho jo ye do numbers lautaye. Agar koi pair mel na khaaye to `0` aur `-1` lautao.
+Function `settings(m, k, v)` likho jo dono numbers lautaye. Koi pair match na kare to `0` aur `-1` lautao.

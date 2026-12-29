@@ -1,6 +1,6 @@
-A help desk model can give `m` different replies to one question. A reward model has a fixed score for each reply. To send a better reply without any training, the desk asks the model `n` times and sends the reply with the highest reward. If several of the drawn replies share the highest reward, the one **drawn first** is sent.
+Work out exactly what **best-of-n** sampling sends: a model is asked `n` times and the reply with the highest reward is sent. If several drawn replies share the highest reward, the one **drawn first** is sent.
 
-Each time, reply $i$ comes with the same chance, whatever came before:
+There are `m` possible replies. Each time, reply $i$ comes with the same chance, whatever came before:
 
 $$p_i = \frac{w_i}{\sum_j w_j}$$
 

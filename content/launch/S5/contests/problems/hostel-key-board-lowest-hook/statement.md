@@ -1,10 +1,10 @@
-The hostel desk has a key board with hooks `1` to `n`. In the morning the key of room `i` hangs on hook `i`.
+Simulate a key board where a returned key goes on the lowest empty hook.
 
-During the day there are `q` entries.
+Hooks are `1` to `n`, and at the start the key of room `i` hangs on hook `i`. There are `q` entries:
 
-- `1 x`: the student of room `x` **takes** key `x` from whatever hook it is on. That hook becomes empty.
-- `2 x`: the student of room `x` **returns** the key. The guard does not read numbers: he hangs it on the **empty hook with the smallest number**.
+- `1 x`: room `x` **takes** key `x` from whatever hook it is on; that hook becomes empty.
+- `2 x`: room `x` **returns** the key; it is hung on the **empty hook with the smallest number**.
 
-**For every return, print the hook the key goes to. After all entries, print how many keys are hanging on a hook that is not their own.** Keys that are still with students are not counted.
+**For every return, give the hook the key goes to. After all entries, give how many keys hang on a hook that is not their own.** Keys still with students are not counted.
 
 Write the function `keyBoard(n, q, kind, room)` (in Python and C: `key_board`).

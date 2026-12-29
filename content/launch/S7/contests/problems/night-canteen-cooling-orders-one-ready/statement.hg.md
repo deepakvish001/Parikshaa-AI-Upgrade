@@ -1,11 +1,12 @@
-Exam week hai, aur minute `0` par night canteen me `n` orders pade hain. **Ek hi stove** hai, jo `T` minute tak chalta hai, aur ek baar me ek order pakata hai.
+Ek stove par kaunse orders, kis kram me pakao ki sabse zyada paisa mile.
 
-Order `i` ko stove par `t[i]` minute chahiye aur wo `v[i]` rupaye ka hai. Bhookhe students jitna zyada wait karte hain, utna kam dete hain: agar order **minute `f` par ready** ho, to canteen ko `v[i] - d[i] * f` rupaye milte hain. Ye negative bhi ho sakta hai.
+- Minute `0` par `n` orders hain. **Ek hi stove** `T` minute chalta hai, ek baar me ek order.
+- Order `i` ko `t[i]` minute chahiye aur wo `v[i]` rupaye ka hai.
+- **Minute `f` par ready** ho to canteen ko `v[i] - d[i] * f` milte hain. Negative bhi ho sakta hai.
+- Koi bhi orders kisi bhi kram me lo, baaki chhodo. Chhoda order kuch nahi deta.
+- Har pakaya order minute `T` tak ready ho.
+- **Ek pehle se pack tiffin** **zyada se zyada ek order** serve karta hai: wo minute `0` par ready, stove time nahi, poora `v[i]`.
 
-Cook koi bhi orders, kisi bhi kram me le sakta hai, aur baaki chhod sakta hai; chhoda hua order kuch nahi deta. Har pakaya hua order minute `T` tak ready hona chahiye.
-
-Canteen ke paas **pehle se pack kiya ek tiffin** bhi hai. Usse apni pasand ka **zyada se zyada ek order** serve ho sakta hai: wo order minute `0` par ready hai, stove time nahi leta aur poora `v[i]` deta hai.
-
-**Canteen zyada se zyada total kitne paise le sakti hai, ye batao.**
+**Sabse zyada total paisa lautao.**
 
 Function `mostMoney(v, d, t, T)` likho (Python aur C me: `most_money`) jo ye total lautaye.

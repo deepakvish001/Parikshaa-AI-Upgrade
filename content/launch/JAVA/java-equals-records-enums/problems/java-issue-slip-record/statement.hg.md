@@ -1,5 +1,5 @@
-Library har lautayi gayi kitaab ki ek parchi likhti hai: `member`, `book` aur kitaab kitne `days` rakhi gayi. Pehle `14` din free hain. Uske baad har din `3` rupaye lagte hain.
+Record `Slip` likho, components `String member`, `String book`, `int days`, isi order mein, aur method `int fine()`.
 
-**Record `Slip` likho** jiske components `String member`, `String book` aur `int days` isi order mein hon, aur ek method `int fine()` ho jo us parchi ka fine lautaye.
+`days` matlab lautaayi book kitne din rakhi gayi. Pehle `14` din free; uske baad har din `3` rupees.
 
-Record ke aas paas ka program likha hua hai. Galti se kabhi wahi parchi do baar chadh jaati hai: **jis parchi ki teeno values kisi pehli parchi jaisi hain wo copy hai**. Har parchi ke liye program `member`, `book` aur fine print karta hai, ya parchi copy ho to word `copy`. Ant mein wo un sab parchiyon ka total fine print karta hai jo copy nahi hain.
+Program likha hua hai. **Pehle wali parchi jaisi teeno values wali parchi copy hai.** Har parchi ke liye wo `member`, `book` aur fine, ya `copy` print karta hai. Ant mein non-copy parchiyon ka total fine.

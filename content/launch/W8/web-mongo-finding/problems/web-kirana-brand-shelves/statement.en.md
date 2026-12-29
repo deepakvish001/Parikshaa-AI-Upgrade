@@ -1,6 +1,4 @@
-Sharma aunty is arranging her shelves by brand. Packets have a field `brand`. Loose items, such as sugar from the sack, have **no `brand` field at all**.
-
-New today: a filter can ask about a list, or about the field itself.
+**Write the three functions in `brands.js`** that find a shop's items by brand. Packets have a field `brand`. Loose items, such as sugar from the sack, have **no `brand` field at all**.
 
 | Filter | Asks |
 |---|---|
@@ -9,7 +7,7 @@ New today: a filter can ask about a list, or about the field itself.
 | `{ category: { $ne: "dal" } }` | is it anything but this? |
 | `{ category: { $exists: true } }` | does the document have this field? |
 
-**Write the three functions in `brands.js`.** `server.js` is ready. It turns `names` into a list for you, and calls them:
+`server.js` is ready. It turns `names` into a list for you, and calls them:
 
 | Address | Function | Finds |
 |---|---|---|

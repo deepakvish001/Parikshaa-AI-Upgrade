@@ -1,4 +1,4 @@
-The courier counter in Shimla gives tokens to its visitors. `counter.js` is right. Its tests run every line of it, and yet they are poor: they are red at night, on Sundays and on slow machines, and they stay green with most bugs. **Rewrite `counter-test.js`.**
+**Rewrite `counter-test.js` so that it is green on every machine and catches bugs.** `counter.js`, a token counter, is right. Its tests run every line, yet they are red at night, on Sundays and on slow machines, and stay green with most bugs.
 
 `createApp()` gives a new counter, an Express app that your test starts.
 

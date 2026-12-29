@@ -1,9 +1,7 @@
-Ek chhota station counter har ticket ki ek row print karta hai, aur clerk chahta hai ki columns ek seedh mein aayein.
+`void printTicket(const string& name, int seat, double fare)` likho, jo teen columns wali ek line print kare, beech mein `|`:
 
-**Function `void printTicket(const string& name, int seat, double fare)` likho.** Ye teen columns wali ek line print karta hai, beech mein `|`:
+- `name`: kam se kam `10` characters chaudi, **left** par, khaali jagah `.` se
+- `seat`: kam se kam `4` characters chaudi, **right** par, khaali jagah `0` se
+- `fare`: point ke baad hamesha `2` digits, kam se kam `9` characters chaudi, **right** par, khaali jagah `*` se
 
-- `name`: kam se kam `10` characters chauda, **left** mein, khaali jagah `.` se bhari
-- `seat`: kam se kam `4` characters chauda, **right** mein, khaali jagah `0` se bhari
-- `fare`: decimal point ke baad hamesha `2` digits, kam se kam `9` characters chauda, **right** mein, khaali jagah `*` se bhari
-
-Column se lambi value poori print hoti hai. Line ke ant mein newline hai. `main` tickets padhta hai, har ek ke liye aapka function call karta hai aur phir `tickets` aur unki ginti print karta hai.
+Column se lambi value poori print hoti hai. Line newline se khatam. `main` har ticket ke liye tumhara function call karta hai, phir `tickets` aur unki ginti print karta hai.

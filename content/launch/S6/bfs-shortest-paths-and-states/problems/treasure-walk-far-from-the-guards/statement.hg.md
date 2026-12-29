@@ -1,7 +1,8 @@
-Ek kila `r` rows aur `c` columns ka grid hai. `.` khula square hai, `#` deewar hai aur `G` ek khula square hai jahan guard post hai. Tum khazana lekar top-left square se bottom-right square tak jaate ho, upar, neeche, left ya right chalte hue, deewar me kabhi nahi.
+**Top-left square se bottom-right square tak zyada se zyada `s` steps wali walk ka sabse bada gap batao.** Agar aisi koi walk wahan pahunchti hi nahi, to jawab `-1` hai.
 
-Guards deewar ke paar bhi sun lete hain. Kisi square ka **gap** sabse paas wale guard post tak `|row difference| + |column difference|` hai. Kisi walk ka gap uske saare squares me **sabse chhota** gap hai, dono siron samet.
+- Kila `r` rows aur `c` columns ka hai. `.` khula square, `#` deewar, `G` khula square jahan guard post hai.
+- Upar, neeche, left ya right chalte ho, deewar me kabhi nahi.
+- Square ka **gap** sabse paas wale guard post tak `|row difference| + |column difference|` hai. Deewarein ise nahi rokti.
+- Walk ka gap uske saare squares me **sabse chhota** gap hai, dono siron samet.
 
-Mashaal sirf `s` steps chalti hai. **Zyada se zyada `s` steps wali walk ka sabse bada gap batao.** Agar `s` steps me bottom-right square tak koi walk pahunchti hi nahi, to jawab `-1` hai.
-
-Function `bestGap(fort, s)` likho (Python aur C me: `best_gap`) jo ye number lautaye.
+`bestGap(fort, s)` likho (Python aur C me: `best_gap`) jo ye number lautaye.

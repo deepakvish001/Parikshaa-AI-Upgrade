@@ -1,8 +1,4 @@
-Ramesh Varanasi ke ghaton ke paas chai ka stall chalata hai. Har shaam wo din ka nateeja likhta hai: **munafa** ek positive number hai aur **nuksaan** ek negative number (baarish wale din use paisa ganvana pad sakta hai).
-
-`n` din baad wo apne achhe din dekhna chahta hai: wo din jinka nateeja saare `n` dino ke average se **strictly upar** hai.
-
-**Print karo ki kitne din average se upar hain, aur phir unke nateeje dino ke kram me.**
+Tumhe `n` dino ke results milte hain: **profit** positive aur **loss** negative hai. **Print karo ki kitne din sabhi `n` dino ke average se strictly upar hain, aur phir unke results, dino ke order me.**
 
 Function `aboveAverage(v)` likho. Ise nateejon ki list `v` milti hai, aur ye ek **nayi** list lautata hai jisme wo values hon jo average se strictly upar hain, usi kram me. Baaki program tumhari list ka size aur list print karta hai.
 

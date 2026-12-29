@@ -1,6 +1,6 @@
-The launch centre has `n` rooms joined by `m` power lines. Power passes along a line in both directions and through any room. `k` of the rooms have their own **generator**. A room has power when it can reach a room with a working generator by power lines (a generator room reaches itself).
+`n` rooms are joined by `m` power lines. `k` rooms have their own **generator**. A room has power when it can reach a room with a working generator by power lines (a generator room reaches itself).
 
-Sometimes one room **burns out**: it, its generator and all its lines stop working.
+A room that **burns out** stops working, along with its generator and all its lines.
 
 **For every room `v`, find how many other rooms have power now but lose it if room `v` burns out.** Each `v` is considered on its own.
 

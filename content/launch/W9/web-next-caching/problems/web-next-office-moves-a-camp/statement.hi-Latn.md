@@ -1,4 +1,4 @@
-Camps ki planning Pune ke ek office me hoti hai. Usse poochhne me waqt lagta hai, isliye site jawab 15 minute rakhti hai: kuch na badle to ye kam hai, camp ka din badal jaaye to zyada. Ab se office har badlav ke baad `POST /api/changed` call karta hai. Do files poori karo, taaki is call se sahi jawab naye hon, aur sirf wahi.
+**Do files poori karo** taaki camp badalne ke baad office ki `POST /api/changed` call sahi cached jawab naye kare, aur sirf wahi. Site office ke jawab 15 minute rakhti hai.
 
 - **`lib/camps.ts`** me home page aur camp ke page ke rakhe hue functions hain. Unke jawab utni der rahein jitni profile `max` kehta hai, yaani 30 din, isliye `/` ke jawab me `s-maxage=2592000` hota hai. Aur unhe aise naam do jinse unhe dhoondha ja sake.
 - **`app/api/changed/route.ts`** ko camp ka `slug` milta hai, aur kabhi-kabhi `"urgent": true`. Uska jawab waisa hi rehta hai.

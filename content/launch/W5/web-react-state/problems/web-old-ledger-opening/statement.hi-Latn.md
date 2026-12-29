@@ -1,4 +1,4 @@
-Munshi ji pichhle saal ka hisaab badi laal books me ek cupboard me rakhte hain. Nayi desk chalti hai, par tumhari har key par cupboard tak jaati hai. **`ledger-desk.jsx` me component `LedgerDesk` ko theek karo.** Baaki files fixed hain. Label, buttons aur id `balance` waise hi rakho.
+**`ledger-desk.jsx` me component `LedgerDesk` ko theek karo.** Ye har key par ledger ka pichhle saal ka balance dobara padhta hai. Baaki files fixed hain. Label, buttons aur id `balance` waise hi rakho.
 
 `ledger.js` ka `readLedger(book)` kisi book ka purana balance number me deta hai. Har call ek trip hai, aur page trips ginta hai.
 

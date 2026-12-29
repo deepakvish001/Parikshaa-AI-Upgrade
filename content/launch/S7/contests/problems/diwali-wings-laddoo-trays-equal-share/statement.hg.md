@@ -1,7 +1,8 @@
-Hostel me Diwali ki raat hai. `n` wings hain, aur har wing laddoo ki **theek ek tray** laati hai. Wing `i` ya to apni chhoti tray laati hai jisme `a[i]` laddoo hain, ya badi tray jisme `b[i]` laddoo hain.
+Har wing laddoo ki ek tray laati hai. Sabse chhota total batao jo `k` kamron me barabar bat jaaye.
 
-Phir saare laddoo `k` kamron me baante jaate hain. Har kamre ko **barabar ginti** milni chahiye, aur **ek bhi laddoo bachna nahi chahiye**.
+- `n` wings hain. Wing `i` **theek ek tray** laati hai: `a[i]` laddoo wali ya `b[i]` wali.
+- Har kamre ko **barabar ginti** mile, aur **ek bhi laddoo na bache**.
 
-**Sabse chhota total laddoo nikaalo jisse ye ho sake.** Agar trays ka koi bhi chunav kaam nahi karta, to jawab `-1` hai.
+**Aisa sabse chhota total lautao. Koi chunav kaam na kare to `-1`.**
 
 Function `fewestLaddoos(a, b, k)` likho (Python aur C me: `fewest_laddoos`) jo ye lautaye.

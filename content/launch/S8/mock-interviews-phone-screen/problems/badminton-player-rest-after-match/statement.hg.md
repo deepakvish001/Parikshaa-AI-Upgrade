@@ -1,5 +1,8 @@
-Ek badminton player season ke `n` tournaments date ke kram me dekhti hai. Tournament `i` khelne par use `fee[i]` rupaye milte hain. Usse thakaan bhi hoti hai: uske baad use **agle `rest[i]` tournaments chhodne** padte hain. Wo koi bhi tournament apni marzi se chhod sakti hai.
+**Date ke kram me diye `n` tournaments se player zyada se zyada kul kitna kama sakti hai, batao.**
 
-**Batao wo zyada se zyada kul kitna kama sakti hai.** Aaram aakhri tournament ke aage tak jaaye to bhi chalta hai.
+- Tournament `i` khelne par `fee[i]` rupaye milte hain.
+- Use khelne ke baad **agle `rest[i]` tournaments chhodne** padte hain.
+- Koi bhi tournament apni marzi se bhi chhoda ja sakta hai.
+- Aaram aakhri tournament ke aage tak jaaye to bhi chalta hai.
 
 Function `bestEarning(n, fee, rest)` likho (Python aur C me: `best_earning`) jo ye total lautaye.

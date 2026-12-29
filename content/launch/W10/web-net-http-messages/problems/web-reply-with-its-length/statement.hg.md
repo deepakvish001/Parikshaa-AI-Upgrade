@@ -1,6 +1,6 @@
-Ek tiffin service apna menu kai lipiyon mein phones ko bhejti hai: `₹40`, `தோசை`, `🍛`. Phone ke program ko pata hona chahiye ki menu kahan khatam hota hai, isliye reply mein pehle hi length likhi hoti hai.
+**`writeReply(method, status, reason, headers, body)` likho, jo HTTP/1.1 response ko ek text me banaye, body ki bytes wali length ke saath.** Body kisi bhi lipi me ho sakti hai: `₹40`, `தோசை`, `🍛`.
 
-HTTP/1.1 reply ek hi text hai, jo is kram mein banta hai:
+Text is kram me banta hai:
 
 1. **status line**: `HTTP/1.1`, ek space, status number, ek space, reason;
 2. diye hue headers apne kram mein, har ek: name, `:`, ek space, value;
@@ -19,4 +19,4 @@ Kuch replies mein body nahi jaati:
 
 Khaali body ki length `0` hai.
 
-**`writeReply(method, status, reason, headers, body)` likho.** `status` number hai, `headers` pairs `[name, value]` ka array, baaki strings hain. Poora reply ek string mein return karo. Aas paas ka program tumhari string ko JSON roop mein print karta hai, isliye line ka ant chaar letters `\r\n` jaisa dikhta hai.
+`status` number hai, `headers` pairs `[name, value]` ka array, baaki strings. Poora reply ek string me return karo. Aas paas ka program tumhari string ko JSON roop me print karta hai, isliye line ka ant chaar letters `\r\n` jaisa dikhta hai.

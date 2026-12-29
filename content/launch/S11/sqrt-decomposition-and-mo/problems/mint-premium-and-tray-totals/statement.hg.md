@@ -1,9 +1,7 @@
-Ek coin museum me `n` coins trays ki ek line me hain. Tray `i` wala coin mint `mint[i]` me bana tha aur uski book value `value[i]` rupaye hai.
+`n` coins trays ki ek line me hain; tray `i` wala coin mint `mint[i]` ka hai aur uski value `value[i]` rupaye hai. Phir `q` events hote hain:
 
-Phir `q` events ek ke baad ek hote hain:
-
-- `1 m d`: collectors ko ab mint `m` bahut pasand hai. Mint `m` ka **har** coin, wo jahan bhi ho, `d` rupaye mehenga ho jaata hai.
-- `2 l r`: insurance officer trays `l` se `r` tak ki kul book value poochta hai.
+- `1 m d`: mint `m` ka **har** coin, wo jahan bhi ho, `d` rupaye mehenga ho jaata hai.
+- `2 l r`: trays `l` se `r` tak ki kul value poochhi jaati hai.
 
 **Har type 2 event ke liye us waqt ka wo total batao.**
 

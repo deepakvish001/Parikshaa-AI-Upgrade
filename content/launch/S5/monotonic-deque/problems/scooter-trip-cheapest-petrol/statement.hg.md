@@ -1,7 +1,7 @@
-Priya apne scooter par Kochi se coastal highway par ja rahi hai, kul `n` km. Har km mark `0, 1, ..., n - 1` par ek petrol pump hai, aur km `t` ka pump `c[t]` rupaye litre petrol bechta hai. Scooter har km me theek 1 litre jalata hai, aur uski tank zyada se zyada `k` litre rakhti hai. Wo km 0 se **khaali** tank ke saath shuru karti hai.
+Ek scooter `n` km chalta hai. Har km mark `0, 1, ..., n - 1` par pump hai, aur km `t` wala pump `c[t]` rupaye litre petrol bechta hai. Scooter har km me theek 1 litre jalata hai, tank me zyada se zyada `k` litre aate hain, aur wo km 0 par **khaali** tank se shuru karta hai.
 
-Har pump par wo koi bhi poore litre khareed sakti hai, jab tak tank me kabhi `k` litre se zyada na ho. Do pumps ke beech petrol kabhi khatam nahi hona chahiye, aur use km `n` tak pahunchna hai.
+Har pump par kitne bhi poore litre khareed sakte ho, par tank me `k` se zyada kabhi nahi. Do pumps ke beech petrol khatam nahi hona chahiye, aur km `n` tak pahunchna hai.
 
-**Petrol ke liye use kam se kam jitna dena padega, wo total print karo.**
+**Petrol par kul sabse kam kitna kharch hoga, print karo.**
 
-Function `cheapestTrip(c, k)` likho, jo wo sabse kam total lautata hai. Python aur C me naam `cheapest_trip` hai.
+`cheapestTrip(c, k)` function likho (Python aur C me: `cheapest_trip`) jo wo total lautaaye.

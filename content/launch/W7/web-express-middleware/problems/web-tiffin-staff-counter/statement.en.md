@@ -1,6 +1,4 @@
-A neighbour of Annapurna Tiffins opened the kitchen's stock list on his phone and then deleted an order, all without a password. From today some addresses are for staff alone.
-
-**In `server.js`, close these addresses to everyone who has no staff key.** The routes are right and stay as they are; `data.js` cannot be changed.
+**In `server.js`, close these addresses to everyone who has no staff key.** Today anyone can open the kitchen's stock list and delete an order. The routes are right and stay as they are; `data.js` cannot be changed.
 
 | Address | For whom |
 |---|---|

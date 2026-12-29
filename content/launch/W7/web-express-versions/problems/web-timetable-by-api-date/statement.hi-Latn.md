@@ -1,4 +1,4 @@
-Kolhapur ki timetable API me har version ka naam ek date hai. App header `Api-Version` me batati hai ki wo kis version ke liye bani thi. Aaj sabko sabse naya jawab milta hai, aur purani apps toot jaati hain. **`server.js` poora karo.** Timetables `timetables.js` me hain, hamesha sabse naye form me; us file ko aap badal nahi sakte.
+**Timetable API ka `server.js` poora karo** taaki har app ko wahi version mile jo wo header `Api-Version` (ek date) me bataye. Abhi sabko naya wala milta hai aur purane apps toot jaate hain. `timetables.js` naye form me timetables rakhta hai; use badal nahi sakte.
 
 `GET /timetables/12A` teeno version me, sabse naya pehle:
 
@@ -29,4 +29,4 @@ To sabse purana jawab ye hai:
 - Header `Api-Version` batata hai ki kaun sa version use hua, `404` ke saath bhi. `400` me ye nahi hota.
 - `Vary` me `Api-Version` **har** jawab me hota hai, errors me bhi.
 
-Jo route hamare paas nahi hai use ab bhi `404` aur `{"error": "No such route"}` milta hai, har version me. Server `process.env.PORT` par sunta hai. Aap `express` use kar sakte hain.
+Jo route hamare paas nahi hai use ab bhi `404` aur `{"error": "No such route"}` milta hai, har version me. Server `process.env.PORT` par sunta hai. Tum `express` use kar sakte ho.

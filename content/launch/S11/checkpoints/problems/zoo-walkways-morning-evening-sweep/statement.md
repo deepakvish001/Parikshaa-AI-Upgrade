@@ -1,9 +1,9 @@
-A zoo has `n` enclosures and `m` walkways. Each walkway joins two different enclosures and can be walked both ways. The zoo may be in several separate parts.
+Give every walkway a morning (`M`) or evening (`E`) shift so that every busy enclosure gets both, or report that it cannot be done.
 
-Every walkway must be swept once a day, either in the **morning** (`M`) or in the **evening** (`E`).
+- There are `n` enclosures and `m` walkways. Each walkway joins two different enclosures and works both ways. The zoo may be in several separate parts.
+- An enclosure with **two or more** walkways is busy: it needs at least one morning **and** at least one evening walkway.
+- An enclosure with fewer than two walkways has no demand.
 
-An enclosure that touches **two or more** walkways is busy. The zoo wants every busy enclosure to touch at least one morning walkway **and** at least one evening walkway. An enclosure with fewer than two walkways has no demand.
+Any valid choice is accepted.
 
-**Give each walkway a shift so that every busy enclosure gets both, or report that it cannot be done.** Any valid choice is accepted.
-
-Write the function `splitShifts(n, roads)` (in Python and C: `split_shifts`). It returns a string of `m` letters `M` or `E`, where letter `i` is the shift of walkway `i`, or the text `-1`.
+Write the function `splitShifts(n, roads)` (in Python and C: `split_shifts`). **Return a string of `m` letters `M` or `E`, letter `i` for walkway `i`, or the text `-1`.**

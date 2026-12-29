@@ -60,7 +60,7 @@ describe("content prompt inputs", () => {
     expect(text).toMatch(/== STARTER cpp \(what the learner's editor opens with[^\n]*==\n```cpp\n#include/);
     for (const lang of ["python", "cpp", "java"]) expect(text).toContain(`== REFERENCE ${lang} `);
     expect(text).toContain("Sample 1 expected output:\n```text\n1\n4\n0\n```");
-    expect(text).toContain("title (hi-Latn): K-th sabse halka parcel");
+    expect(text).toContain("title (hi-Latn): Kai Queries ke liye K-th Smallest Weight");
   });
 
   it("pick the problems whose editorial is not long yet, unless --all or a slug says otherwise", () => {

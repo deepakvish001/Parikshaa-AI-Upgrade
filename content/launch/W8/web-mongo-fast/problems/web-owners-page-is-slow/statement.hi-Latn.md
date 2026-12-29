@@ -1,8 +1,6 @@
-*Tumhare paas 30 minute hain. Sochte hue bolte jao.*
+*Tumhare paas 30 minute hain. Sochte hue bolo.*
 
-Repair shop ka malik har subah ek page kholta hai. Pehle saal wo tez tha. Aaj dheema hai, aur har mahine thoda aur dheema hota jaata hai. Us par ke numbers sahi hain.
-
-Pata karo kyun, aur theek karo. Tum **`page.js`** aur **`indexes.js`** badal sakte ho; baaki diya hua hai. `indexes.js` ka `prepare()` har start par chalta hai.
+**Pata karo ki repair shop ke malik ka page dheema kyun hai, aur theek karo.** Wo har mahine aur dheema hota hai, numbers sahi hain. **`page.js`** aur **`indexes.js`** badal sakte ho; baaki diya hua hai. `indexes.js` ka `prepare()` har start par chalta hai.
 
 `GET /owner?day=2026-03-14`, lists yahan chhoti ki gayi hain:
 

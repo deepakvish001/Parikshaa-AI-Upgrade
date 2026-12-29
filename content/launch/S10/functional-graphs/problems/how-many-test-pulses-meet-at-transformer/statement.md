@@ -1,6 +1,8 @@
-The board has `n` transformers. Transformer `i` has one outgoing signal line, to transformer `to[i]` (it may be `i` itself).
+Count the pulses at a transformer at a given minute.
 
-At minute `0` one test pulse starts at **every** transformer. Each minute, every pulse moves along the line of the transformer it is on. Pulses do not disturb each other, and many may be at one transformer together.
+- `n` transformers; transformer `i` has one outgoing line, to `to[i]` (maybe itself).
+- At minute `0` one pulse starts at **every** transformer. Each minute every pulse moves along the line of its transformer.
+- Pulses do not disturb each other; many may be at one transformer.
 
 You get `q` questions. **For each pair `v`, `k`, tell how many pulses are at transformer `v` at minute `k`.**
 

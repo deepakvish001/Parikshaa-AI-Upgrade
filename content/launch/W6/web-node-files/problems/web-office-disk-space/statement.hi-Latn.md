@@ -1,4 +1,4 @@
-Sarayu hostel ke office computer ki disk lagbhag bhar gayi hai, aur Tenzin jaanna chahte hain ki use kaun sa folder bhar raha hai. **`space.js` me `spaceOf(folder)` likho.** Read-only `office.js` har run me `disk.json` se folder `shared` naye sire se banata hai, tumhare function ko await karta hai, aur print karta hai:
+**`space.js` me `spaceOf(folder)` likho**, jo batata hai ki kaun sa folder disk bhar raha hai. Read-only `office.js` har run me `disk.json` se folder `shared` naye sire se banata hai, tumhare function ko await karta hai, aur print karta hai:
 
 ```
 node office.js

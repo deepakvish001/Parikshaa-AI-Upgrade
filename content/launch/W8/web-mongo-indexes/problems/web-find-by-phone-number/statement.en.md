@@ -1,6 +1,6 @@
-A customer comes to the counter and says a phone number. The repair shop has 1200 jobs, and to find this customer's few, the database reads **all 1200**. The answers are right. They only cost too much.
+**Write `prepare(db)` in `indexes.js`** so that it makes the indexes a repair shop's screens need. Today, to find one customer's few jobs, the database reads **all 1200**. The answers are right but cost too much.
 
-An **index** is a small sorted list that the database keeps beside the documents, so that it can go straight to the right ones. **Write `prepare(db)` in `indexes.js`** so that it makes the indexes these screens need. The other files are ready; the questions stand in `jobs.js`.
+An **index** is a small sorted list that the database keeps beside the documents, so that it can go straight to the right ones. The other files are ready; the questions stand in `jobs.js`.
 
 A job in the collection `jobs`:
 

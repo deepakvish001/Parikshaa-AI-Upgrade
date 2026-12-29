@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-missed-follow-ups",
-  "version": 1,
-  "title": "Who missed the 14 day follow-up?",
+  "version": 2,
+  "title": "Discharged Patients Who Missed a 14-Day Follow-Up",
   "tier": "public",
   "text_language": "en",
   "difficulty": "medium",
@@ -36,7 +36,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "Every patient who leaves the hospital is asked to come back for a follow-up within 14 days. The care desk wants to phone those who did not.\n\n**Tables**\n\n`discharges`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `discharge_id` | INTEGER, primary key | One row per stay that ended |\n| `patient_name` | TEXT, not null | Names can repeat |\n| `discharged_on` | TEXT, not null | ISO date |\n\n`follow_ups`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `visit_id` | INTEGER, primary key | |\n| `discharge_id` | INTEGER, not null | The stay this visit follows |\n| `visit_date` | TEXT, not null | ISO date |\n| `attended` | INTEGER | 1 came, 0 did not come, **NULL not marked yet** |\n\n**Task:** a discharge is **done** if it has at least one visit with `attended = 1` whose `visit_date` is after `discharged_on` (not the same day) and no later than 14 days after it (day 14 counts). Return every discharge that is **not** done: `discharge_id`, `patient_name` and `due_by` (`discharged_on` plus 14 days, ISO date). A NULL `attended` does not count as attended. Sort by `due_by`, then `discharge_id`, both ascending. With nothing to report, return no rows.",
+  "stem": "List the hospital stays whose patient did not come back for a follow-up within 14 days.\n\n**Tables**\n\n`discharges`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `discharge_id` | INTEGER, primary key | One row per stay that ended |\n| `patient_name` | TEXT, not null | Names can repeat |\n| `discharged_on` | TEXT, not null | ISO date |\n\n`follow_ups`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `visit_id` | INTEGER, primary key | |\n| `discharge_id` | INTEGER, not null | The stay this visit follows |\n| `visit_date` | TEXT, not null | ISO date |\n| `attended` | INTEGER | 1 came, 0 did not come, **NULL not marked yet** |\n\n**Task:** a discharge is **done** if it has at least one visit with `attended = 1` whose `visit_date` is after `discharged_on` (not the same day) and no later than 14 days after it (day 14 counts). Return every discharge that is **not** done: `discharge_id`, `patient_name` and `due_by` (`discharged_on` plus 14 days, ISO date). A NULL `attended` does not count as attended. Sort by `due_by`, then `discharge_id`, both ascending. With nothing to report, return no rows.",
   "schema_sql": "CREATE TABLE discharges (\n  discharge_id INTEGER PRIMARY KEY,\n  patient_name TEXT NOT NULL,\n  discharged_on TEXT NOT NULL\n);\nCREATE TABLE follow_ups (\n  visit_id INTEGER PRIMARY KEY,\n  discharge_id INTEGER NOT NULL REFERENCES discharges(discharge_id),\n  visit_date TEXT NOT NULL,\n  attended INTEGER\n);",
   "datasets": [
     {
@@ -168,8 +168,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "14 din wala follow-up kisne miss kiya?",
-      "stem": "Hospital se jaane wale har patient ko 14 din ke andar follow-up ke liye wapas aane ko kaha jaata hai. Care desk un logon ko phone karna chahta hai jo nahi aaye.\n\n**Tables**\n\n`discharges`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `discharge_id` | INTEGER, primary key | Khatam hue har stay ki ek row |\n| `patient_name` | TEXT, not null | Naam repeat ho sakte hain |\n| `discharged_on` | TEXT, not null | ISO date |\n\n`follow_ups`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `visit_id` | INTEGER, primary key | |\n| `discharge_id` | INTEGER, not null | Kis stay ke baad ki visit hai |\n| `visit_date` | TEXT, not null | ISO date |\n| `attended` | INTEGER | 1 aaya, 0 nahi aaya, **NULL abhi mark nahi hua** |\n\n**Kaam:** discharge **done** hai agar uski kam se kam ek visit ho jisme `attended = 1` ho, aur `visit_date` `discharged_on` ke baad ho (usi din nahi) aur usse 14 din se zyada baad na ho (din 14 ginta hai). Har wo discharge return karo jo **done nahi** hai: `discharge_id`, `patient_name` aur `due_by` (`discharged_on` mein 14 din jodo, ISO date). NULL `attended` ko attended nahi maante. Pehle `due_by`, phir `discharge_id`, dono ascending sort karo. Kuch report karne ko na ho to koi row mat do.",
+      "title": "14 Din ka Follow-Up Miss Karne wale Patients",
+      "stem": "Wo hospital stays nikaalo jinke patient 14 din ke andar follow-up ke liye wapas nahi aaye.\n\n**Tables**\n\n`discharges`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `discharge_id` | INTEGER, primary key | Khatam hue har stay ki ek row |\n| `patient_name` | TEXT, not null | Naam repeat ho sakte hain |\n| `discharged_on` | TEXT, not null | ISO date |\n\n`follow_ups`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `visit_id` | INTEGER, primary key | |\n| `discharge_id` | INTEGER, not null | Kis stay ke baad ki visit hai |\n| `visit_date` | TEXT, not null | ISO date |\n| `attended` | INTEGER | 1 aaya, 0 nahi aaya, **NULL abhi mark nahi hua** |\n\n**Kaam:** discharge **done** hai agar uski kam se kam ek visit ho jisme `attended = 1` ho, aur `visit_date` `discharged_on` ke baad ho (usi din nahi) aur usse 14 din se zyada baad na ho (din 14 ginta hai). Har wo discharge return karo jo **done nahi** hai: `discharge_id`, `patient_name` aur `due_by` (`discharged_on` mein 14 din jodo, ISO date). NULL `attended` ko attended nahi maante. Pehle `due_by`, phir `discharge_id`, dono ascending sort karo. Kuch report karne ko na ho to koi row mat do.",
       "hints": [
         "Tumhe wo discharges chahiye jinki koi matching visit nahi. Pehle tay karo ki visit match kab maani jaayegi.",
         "Achhi visit ki har shart LEFT JOIN ke `ON` mein rakho, phir wo rows rakho jahan join ko kuch nahi mila.",

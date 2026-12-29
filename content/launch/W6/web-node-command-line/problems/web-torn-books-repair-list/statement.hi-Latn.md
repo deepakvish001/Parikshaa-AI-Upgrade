@@ -1,4 +1,4 @@
-Phati kitabein ek dibbe me padi rehti hain jab tak koi unhe theek na kare. **`repairs.js` poora karo**, wo tool jo hisaab rakhta hai, **aur `package.json` bhi**. Usage ka text aur ek shuruaati `list` pehle se hai.
+**`repairs.js` poora karo**, wo tool jo theek hone wali phati kitabon ka hisaab rakhta hai, **aur `package.json` bhi**. Usage ka text aur ek shuruaati `list` pehle se hai.
 
 | Call | Kya karta aur print karta hai |
 |---|---|

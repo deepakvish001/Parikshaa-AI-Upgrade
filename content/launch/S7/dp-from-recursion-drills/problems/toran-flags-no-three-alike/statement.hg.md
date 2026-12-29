@@ -1,7 +1,9 @@
-Festival ke liye Ritu apne darwaze ke upar ek dhaage par ek line me `n` kagaz ke jhande baandhti hai. Uske paas `m` rangon ke jhande hain, har rang ke jitne chahe.
+`m` rangon ke `n` jhandon ki wo lines gino jinme lagataar teen ek rang na hon, modulo `1000000007`.
 
-Agar **lagataar teen jhande** ek hi rang ke hon to line pheeki lagti hai, isliye wo aisa kabhi nahi hone deti. Do lagataar chalte hain.
+- Har rang ke jitne chaho jhande hain.
+- **Lagataar teen jhande** ek rang ke kabhi nahi. Do chalte hain.
+- Do lines alag hain agar kisi position par rang alag ho.
 
-**`n` jhandon ki kitni alag lines ban sakti hain?** Do lines alag hain agar kisi position par rang alag ho. Ginti modulo `1000000007` (bhaag ke baad bacha remainder) me do.
+**Ginti modulo `1000000007` (bhaag ke baad bacha remainder) lautao.**
 
 Function `toranWays(n, m)` likho (Python aur C me: `toran_ways`) jo ye ginti lautaye.

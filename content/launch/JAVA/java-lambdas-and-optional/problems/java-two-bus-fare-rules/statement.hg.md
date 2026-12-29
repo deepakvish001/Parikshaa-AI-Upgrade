@@ -1,5 +1,3 @@
-College gate se do buses nikalti hain. Har bus ka apna fare hai: ek fixed `base` amount aur har kilometre ke `perKm` rupaye.
+`fareRule(base, perKm)` likho, jo lambda ki tarah `Function<Integer, Integer>` lautaye. `apply(km)` `base + perKm * km` de; `0` km ki ride ka bhi `base` lagta hai.
 
-**Method `fareRule(base, perKm)` likho.** Ye ek `Function<Integer, Integer>` lambda ke roop mein return karta hai. Jab program us par `apply(km)` call kare, to jawab `base + perKm * km` ho. `0` km ki ride ka bhi `base` lagta hai.
-
-Baaki program likha hua hai. Wo pehle bus `1` ka rule banata hai, phir bus `2` ka, aur uske baad hi fare poochta hai. Har rule ko apne do numbers yaad rehne chahiye.
+Program pehle bus `1` ka rule, phir bus `2` ka banata hai, aur tab fares poochta hai. Har rule apne do numbers yaad rakhe.

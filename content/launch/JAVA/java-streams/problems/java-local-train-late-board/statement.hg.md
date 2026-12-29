@@ -1,11 +1,8 @@
-Ek station board local trains ki delays (minutes mein) jama karta hai. Uska ek **grace** bhi hai, yaani maaf kiye gaye minutes; shuru mein wo `0` hai.
+Train delays (minutes) jama karne wali `LateBoard` likho: `void add(int d)`, `void setGrace(int g)` aur `Stream<Integer> report(int low)`. **grace** (maaf minutes) shuru mein `0`.
 
-Number `low` wali **report** wo delays `d` deti hai jinke liye `d >= low + grace` ho, jis order mein add hui thi. Banate waqt report sirf ek plan hoti hai:
+Report add order mein wo delays `d` deti hai jinke liye `d >= low + grace`. Banate waqt ye sirf plan hai:
+- `low` report bante hi tay.
+- Delays aur grace wo jo report **run** hote waqt hon.
+- Report sirf ek baar run ho sakti hai.
 
-- `low` report banate waqt fix ho jaata hai.
-- Delays aur grace wahi maane jaate hain jo report **run** hote waqt hain.
-- Ek report sirf ek baar run ho sakti hai.
-
-**Class `LateBoard` likho** jisme `void add(int d)`, `void setGrace(int g)` aur `Stream<Integer> report(int low)` hon.
-
-Program tumhara return kiya har stream rakhta hai aur baad mein chalata hai. Jo stream pehle chal chuka hai wo `IllegalStateException` throw karta hai, aur program tab `used` print karta hai.
+Program har lautayi stream rakhta hai aur baad mein chalata hai. Chal chuki stream `IllegalStateException` throw karti hai, aur program `used` print karta hai.

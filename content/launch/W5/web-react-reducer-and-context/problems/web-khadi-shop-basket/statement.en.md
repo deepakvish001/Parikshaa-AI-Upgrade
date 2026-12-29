@@ -1,4 +1,4 @@
-A khadi shop sells cloth by the half metre. The top line, the shelf and the panel show one basket, and `shop.tsx` hands nothing down. **Write `basket.tsx` and `basket-panel.tsx`.** `useBasket` gives what `Basket` in `cloth.ts` describes. Keep the names, classes, ids, labels and texts.
+**Write `basket.tsx` and `basket-panel.tsx`**: the basket of a shop that sells cloth by the half metre. The top line, the shelf and the panel show one basket, and `shop.tsx` hands nothing down. `useBasket` gives what `Basket` in `cloth.ts` describes. Keep the names, classes, ids, labels and texts.
 
 - **Half a metre** at each **Add**, `+` and `−`. New cloths go to the end.
 - **The roll** is shared: the shelf shows what is left. At its end nothing more is added, and `+` has `aria-disabled="true"` but keeps the focus.

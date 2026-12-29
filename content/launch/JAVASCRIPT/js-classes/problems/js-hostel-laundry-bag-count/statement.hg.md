@@ -1,5 +1,3 @@
-Hostel har student ko ek laundry bag deta hai. Warden likhta hai ki bag kiska hai aur usme kitne kapde hain.
-
 **Class `LaundryBag` likho.**
 
 - `new LaundryBag(owner)` ek khaali bag banata hai. Usme do fields hain: `owner` (naam) aur `clothes` (number, shuru mein `0`).

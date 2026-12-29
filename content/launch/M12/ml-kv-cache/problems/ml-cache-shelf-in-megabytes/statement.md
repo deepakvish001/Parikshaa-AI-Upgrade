@@ -1,4 +1,4 @@
-When a language model writes, it keeps notes about every token it has read, so that it need not read them again. This store of notes is called the **KV cache**. We only do the sum here; no model runs.
+Compute the size of a **KV cache** (the store of notes about every token read) for a padded batch. No model runs.
 
 For one token, **each layer** and **each key-value head** keeps two rows, one *key* and one *value*. Each row has `head_size` numbers, and each number takes `bits` bits:
 
@@ -6,7 +6,7 @@ $$\text{bits per token} = 2 \cdot \text{layers} \cdot \text{kv\_heads} \cdot \te
 
 A batch holds several requests. The simple server gives **every** request a shelf as long as the **longest** request of the batch, so short requests leave empty places.
 
-Here 8 bits are 1 byte and 1 MB is $2^{20} = 1048576$ bytes.
+8 bits are 1 byte and 1 MB is $2^{20} = 1048576$ bytes.
 
 **Write `shelf_size(layers, kv_heads, head_size, bits, lengths, room)`.** `lengths` is a 1-D integer array with the number of tokens of each request. Return three things:
 

@@ -1,11 +1,11 @@
-`n` pahadi gaon `m` paidal raaston se jude hain. Kuch raaste pehle se **one-way** hain: un par sirf `u` se `v` chal sakte hain. Baaki **two-way** hain.
+Har two-way raaste ko aisi direction do ki aapas me reachable groups sabse kam bachein.
 
-Yatra ke liye district ko har two-way raaste ko **ek direction** deni hai, uske ek sire se doosre ki taraf. Har direction wo apni marzi se chun sakta hai. One-way raaste waise hi rehte hain.
+`n` gaon `m` raaston se jude hain. Kuch pehle se **one-way** hain, sirf `u` se `v`. Baaki **two-way**.
 
-Uske baad **circle** gaon ka wo sabse bada set hai jisme yatri har gaon se har doosre gaon tak chal sakta hai. Raasta kisi bhi gaon se guzar sakta hai. Jo gaon kisi doosre gaon ke saath aise set me nahi, wo akela hi ek circle hai.
+Har two-way raaste ko **ek direction** deni hai, apni marzi se. One-way raaste waise hi rehte hain.
 
-District chahta hai ki circles jitne ho sake **kam** hon.
+Uske baad **circle** gaon ka sabse bada set hai jisme har gaon se har doosre tak ja sako. Raaste me koi bhi gaon aa sakta hai. Jo gaon kisi doosre ke saath aise set me nahi, wo apna alag circle hai.
 
-**Circles ki sabse chhoti mumkin ginti, aur ek circle me zyada se zyada kitne gaon ho sakte hain, ye batao.**
+**Circles ki sabse chhoti possible ginti, aur ek circle me sabse zyada gaon lautao.**
 
-Function `yatraPlan(n, tracks)` likho (Python aur C me: `yatra_plan`) jo ye do number lautaye.
+Function `yatraPlan(n, tracks)` likho (Python aur C me: `yatra_plan`).

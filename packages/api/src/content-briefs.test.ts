@@ -294,7 +294,7 @@ describe("lesson briefs", () => {
     expect(md).toContain("| Quick check | 5 questions in `quiz.md` |");
     expect(md).toContain("| 6 | `misconception` | The 10 most common mistakes | 300 |");
     expect(md).toContain("> | 6 | Print 85. | weight = 1100; extra = 600; cost = 85 | 85 |");
-    expect(md).toContain("- `metro-zone-fare` (L1): Metro fare by zones");
+    expect(md).toContain("- `metro-zone-fare` (L1): Metro Fare from Zones Crossed");
     expect(md).not.toContain("delve");
   });
 });

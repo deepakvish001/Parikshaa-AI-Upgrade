@@ -1,7 +1,9 @@
-Meera apne garden ki nayi gulab ki kaliyan roz ginti hai. Din `1` par `a` kaliyan thi aur din `2` par `b` kaliyan. Din `3` se garden ek tay niyam par chalta hai. Din `d` ki kaliyan hoti hain:
+Aise sequence ka `n`-th term nikaalo jiske niyam me din ka number bhi lagta hai.
 
-din `d-1` ki kaliyon ka `p` guna, plus din `d-2` ki kaliyon ka `q` guna, plus din number `d` ka `r` guna, plus `s`.
+Din `1` par `a` kaliyan thi aur din `2` par `b`. Din `3` se, din `d` ki kaliyan hain:
 
-**Din `n` par kitni kaliyan hongi, ye modulo `1000000007` batao.** Din bahut door ka bhi ho sakta hai.
+din `d-1` ki `p` guna, plus din `d-2` ki `q` guna, plus din number `d` ki `r` guna, plus `s`.
 
-Function `budsOnDay(n, a, b, p, q, r, s)` likho (Python aur C me: `buds_on_day`) jo ye number lautaye.
+**Din `n` ki kaliyon ki ginti modulo `1000000007` lautao.** Din bahut door ka ho sakta hai.
+
+Function `budsOnDay(n, a, b, p, q, r, s)` likho (Python aur C me: `buds_on_day`).

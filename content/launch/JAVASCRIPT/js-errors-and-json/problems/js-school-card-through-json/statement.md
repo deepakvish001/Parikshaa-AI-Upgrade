@@ -1,6 +1,4 @@
-A school sends each student card to the head office as **JSON text**. Some values do not survive the trip, and the clerk wants to know which.
-
-**Write the function `sendCard(card)`.** `card` is a plain object. Return an object with four fields:
+**Write the function `sendCard(card)`**, which turns a student card into **JSON text** and reports what was lost. `card` is a plain object. Return an object with four fields:
 
 - `text`: the card as JSON text, made by `JSON.stringify` with no spaces.
 - `dropped`: an array of the card's keys that are missing after reading `text` back.

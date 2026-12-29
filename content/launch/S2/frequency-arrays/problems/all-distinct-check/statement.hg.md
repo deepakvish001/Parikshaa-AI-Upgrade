@@ -1,6 +1,4 @@
-Bengaluru ka ek quiz club `1` se `1000` tak numbered sawaalon ka ek bank rakhta hai. Weekly quiz ke har round ke liye Meera bank se kuch question numbers chunti hai. Round tabhi fair hai jab **usme koi sawaal do baar na aaye**.
-
-Meera ne `t` rounds plan kiye hain. Har round ke liye use batao: **kya uske saare question numbers alag hain?**
+Tumhe `t` rounds ke question numbers milte hain, har number `1` se `1000` tak. Har round ke liye batao: **kya uske saare question numbers alag hain?**
 
 Agar round ka har question number alag hai to `YES` print karo, aur agar koi number do ya zyada baar aata hai to `NO`. Har round apne aap me jaancha jaata hai: ek hi sawaal do alag rounds me use karna theek hai.
 

@@ -1,15 +1,15 @@
-Ek cycle stand kiraye par cycles deta hai, aur ek chhota model batata hai ki har ghante kitni cycles jaayengi. Mahine ka sabse achha run disk par hai, par uska **learning rate** aur **momentum** kisi ne nahi likha. Sirf log bacha hai.
+Us code mein **bug dhoondho** jo run ke log se uska learning rate aur momentum wapas nikaalta hai.
 
-$T$ steps aur $m$ weights wale run ke log mein weights $w_0, w_1, \dots, w_T$ hain (har ek ki ek row) aur gradients $g_0, \dots, g_{T-1}$ hain. Row $g_t$ ko $w_t$ par naapa gaya tha, theek us step se pehle jo $w_{t+1}$ tak le jaata hai. Run velocity $v_0 = 0$ se shuru hua aur har step mein ye rule chala:
+$T$ steps aur $m$ weights wale run ke log mein weights $w_0, w_1, \dots, w_T$ aur gradients $g_0, \dots, g_{T-1}$ hain, har ek ki ek row. $g_t$, $w_t$ par napa gaya, $w_{t+1}$ wale step se theek pehle. Shuru mein velocity $v_0 = 0$:
 
 $$v_{t+1} = \mu \, v_t + g_t, \qquad w_{t+1} = w_t - \text{lr} \cdot v_{t+1}$$
 
-Log round kiya hua hai, isliye koi pair us par poora fit nahi baithta. Log ki har move ko rule mein waise hi rakho: $t \ge 0$ ke liye $d_t = w_{t+1} - w_t$, aur $d_{-1} = 0$ kyunki pehli move se pehle koi move nahi thi. Tab rule kehta hai $d_t = \mu \, d_{t-1} - \text{lr} \cdot g_t$. Ek pair ka **misfit** ye hai:
+Log round kiya hua hai, to koi jodi bilkul fit nahi hoti. Moves $d_t = w_{t+1} - w_t$ ($t \ge 0$) aur $d_{-1} = 0$ (pehle se pehle koi move nahi) lo, to rule kehta hai $d_t = \mu \, d_{t-1} - \text{lr} \cdot g_t$. Jodi ka **misfit** hai
 
 $$\sum_{t=0}^{T-1} \left\| d_t - \mu \, d_{t-1} + \text{lr} \cdot g_t \right\|^2$$
 
-**`read_run(W, G)` ko** wo pair `lr`, `mu` return **karna chahiye** jiska misfit **saare** $T$ steps aur saare $m$ weights par sabse kam ho. `W` ka shape `(T + 1, m)` hai aur `G` ka `(T, m)`. Dono jawab koi bhi real number ho sakte hain: unhe round mat karo, kisi range mein mat kaato. Inputs ko mat badalna.
+**`read_run(W, G)` ko** wo jodi `lr`, `mu` return karni chahiye jiska misfit **saare** $T$ steps aur saare $m$ weights par sabse kam ho. `W` ka shape `(T + 1, m)`, `G` ka `(T, m)`. Dono jawab koi bhi real numbers ho sakte hain: unhe round ya clip mat karo. Inputs ko mat badalna.
 
-**Logon ko kya dikhta hai.** Jis run ka gradient poore samay ek jaisa rehta hai, uske dono numbers tool theek padhta hai. Gradient har step par badle to wo kai guna bada rate bata deta hai, ya zero se neeche ka momentum. Sabse chhote logs par bhi jawab bahut door hota hai.
+**Log kya dekhte hain.** Gradient hamesha same rahe to dono numbers theek padhe jaate hain. Har step par badle to rate kai guna bada aa sakta hai, ya momentum zero se neeche. Sabse chhote logs bhi bahut galat aate hain.
 
-Program chalta hai. **Galti dhoondo aur `read_run` ko theek karo.**
+**Dhoondho kya galat hai aur `read_run` theek karo.**

@@ -1,6 +1,4 @@
-Ek coin museum me `n` trays ek line me hain. Tray `i` me ek coin hai, aur us par saal `year[i]` chhapa hai.
-
-Museum har trays ke section ko ek **shine score** deta hai. Sirf trays `l` se `r` tak ke coins dekho. Score wo **sabse bada number `h` hai jisme kam se kam `h` alag saalon ke, har ek ke, kam se kam `h` coins** is section me hon.
+`n` trays ek line me hain, aur tray `i` me saal `year[i]` ka ek coin hai. Trays `l` se `r` ka **shine score** wo **sabse bada number `h` hai jisme kam se kam `h` alag saalon ke, har ek ke, kam se kam `h` coins** is section me hon.
 
 **Har `q` section ka shine score batao.**
 

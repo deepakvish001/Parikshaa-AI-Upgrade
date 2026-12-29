@@ -1,4 +1,4 @@
-The page asks a jetty for its free ferry seats, and the answer takes time. The state the page knows is only a list, so an empty list has to mean "still waiting", "no answer" and "no ferry today" all at once. **In `state.ts`, write the type `State` anew and repair `view` and `load`.** The other files are fixed.
+**In `state.ts`, write the type `State` anew and repair `view` and `load`.** The page asks a jetty for free ferry seats, but its state is only a list, so an empty list means "still waiting", "no answer" and "no ferry today" at once. The other files are fixed.
 
 Every `State` has `jetty` and a field `step`:
 

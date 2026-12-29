@@ -1,6 +1,4 @@
-Pahaad par club ke teen huts hain. Jab `Huts tonight` page khulta hai, server har hut se radio par poochta hai ki wahan aaj kaun so raha hai. Aaj raat Saddle Hut ka radio kharab hai, aur iski wajah se poora page fail ho jaata hai, teeno huts ke liye.
-
-**`components/hut.tsx` poora karo**, wo hissa jo ek hut draw karta hai. Page aur `lib/huts.ts` ka `groupsTonight()` taiyaar hain. `groupsTonight(id)` ek promise deta hai: ya to groups ke naamon ki list ka, ya error ka, jab hut jawab nahi deta.
+**`components/hut.tsx` poora karo, jo ek hut draw karta hai, taaki ek chup hut se `Huts tonight` page na toote.** Aaj Saddle Hut ka radio kharab hai aur poora page fail ho jaata hai. Page aur `lib/huts.ts` ka `groupsTonight()` taiyaar hain. `groupsTonight(id)` ek promise deta hai: groups ke naamon ki list ka, ya hut jawab na de to error ka.
 
 Hut ka naam hamesha dikhta hai. Uske neeche teen me se ek cheez aati hai:
 

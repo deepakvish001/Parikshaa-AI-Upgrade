@@ -1,16 +1,16 @@
-On sports day at Shivaji Vidyalaya, Coach Mehra keeps a **record board** for the long jump. It is a tall blackboard where entries are written one under another, and he only ever looks at the **lowest** entry, the newest one.
+Process jumps one by one, wiping board entries that the new jump matches or beats, and count the wipes.
 
-The jumps come one at a time, in centimetres. For each jump `h`:
+For each jump `h`, in centimetres:
 
-1. while the board is not empty and its newest entry is **not longer** than `h` (it is shorter or **equal**), he **wipes** that entry;
-2. then he writes `h` as the new newest entry.
+1. while the board is not empty and its newest entry is **not longer** than `h` (shorter or **equal**), **wipe** that entry;
+2. then write `h` as the new newest entry.
 
-So the board always reads from the oldest entry to the newest one in **strictly falling** order: each entry is a jump that nobody after it has matched yet.
+So from oldest to newest the board is always **strictly falling**.
 
-For example, after `420 380 400` the board is `420 400`: the jump 400 wiped 380. Another `400` wipes the old 400 (equal counts) and writes itself. A `450` would wipe everything.
+For example, after `420 380 400` the board is `420 400`: 400 wiped 380. Another `400` wipes the old 400 (equal counts) and writes itself. A `450` would wipe everything.
 
 You get `n` jumps. **Print three numbers: the total number of entries wiped, the largest number of entries wiped by one jump, and the number of entries on the board at the end.**
 
 Write a function `addJump(h)` (in Python and C: `add_jump`) that does steps 1 and 2 for one jump and returns how many entries it wiped.
 
-One jump can wipe many entries, so a jump is not always cheap. Your whole program must still finish fast for `10^5` jumps.
+One jump can wipe many entries. The whole program must still be fast for `10^5` jumps.

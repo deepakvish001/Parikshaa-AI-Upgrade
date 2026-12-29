@@ -1,4 +1,4 @@
-A keyboard learns from chats. One word of a message is hidden, and a small model guesses it from the words around it. You write the loss of a batch and the slopes that training needs.
+Compute the CBOW loss of a batch and the gradients training needs: a model guesses a hidden word of a chat from the words around it.
 
 The model has two tables of shape `(V, d)`, where `V` is the number of words. Row $j$ of `A` is the vector $a_j$ of word $j$ as a neighbour. Row $k$ of `B` is the vector $b_k$ of word $k$ as an answer.
 

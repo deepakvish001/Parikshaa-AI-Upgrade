@@ -1,6 +1,4 @@
-Sound engineer ke paas ek cue board hai. Wo rows ki list se banta hai: row mein ya to crew member ka naam hai, ya `-`, yaani khali slot jiska button nahi banta.
-
-**Function `makeButtons(rows)` likho.** Ye ek array return karta hai jismein har naam ka ek function hai, list ke order mein. Button ko (bina arguments) call karna ek press hai, aur wo string `num name own total` return karta hai:
+**Function `makeButtons(rows)` likho.** Row mein ya to crew member ka naam hai, ya `-`, yaani khali slot jiska button nahi banta. Ye ek array return karta hai jismein har naam ka ek function hai, list ke order mein. Button ko (bina arguments) call karna ek press hai, aur wo string `num name own total` return karta hai:
 
 - `num`: is board par button ka number, 1 se ginti, khali slots nahi gine jaate;
 - `name`: uski row ka naam;

@@ -1,13 +1,13 @@
-Farida ki dukaan ka signboard saaf kaanch par paint hua hai: lowercase letters ki ek line `s`. Dukaan ke andar khada aadmi use peeche se dekhta hai, to letters ka order ulta ho jaata hai **aur har letter aaine (mirror) ki tarah palat jaata hai**.
+`s` ke wo tukde gino jo kaanch ke peeche se dekhne par bilkul same padhte hain.
 
-Is paint style me palatne ka niyam ye hai:
+Peeche se letters ka order ulta ho jaata hai **aur har letter mirror jaisa palat jaata hai**:
 
-- `i`, `l`, `o`, `v`, `w`, `x` palatne ke baad bhi waise hi dikhte hain.
-- `b` ban jaata hai `d`, `d` ban jaata hai `b`, `p` ban jaata hai `q`, `q` ban jaata hai `p`.
-- Baaki har letter aisi shape ban jaata hai jo koi letter hi nahi hai.
+- `i`, `l`, `o`, `v`, `w`, `x` palatne ke baad same dikhte hain.
+- `b` `d` ban jaata hai, `d` `b`, `p` `q`, aur `q` `p`.
+- Baaki har letter aisi shakal ban jaata hai jo koi letter nahi.
 
-**Piece** matlab saath-saath wale letters ka ek block. Piece **two-faced** hai agar andar se bhi theek waisa hi padha jaaye jaisa bahar se.
+**Tukda** saath wale letters ka block hai. Wo **two-faced** hai agar andar se waisa hi padhe jaisa bahar se.
 
-**Signboard ke two-faced pieces gino.** Alag jagah ke pieces alag gine jaate hain, chahe unke letters same hon.
+**Two-faced tukdon ki ginti lautao.** Alag jagah ke tukde alag ginte hain, chahe letters same hon.
 
-Function `mirrorPieces(s)` likho (Python aur C me: `mirror_pieces`) jo ye ginti lautaye.
+Function `mirrorPieces(s)` likho (Python aur C me: `mirror_pieces`).

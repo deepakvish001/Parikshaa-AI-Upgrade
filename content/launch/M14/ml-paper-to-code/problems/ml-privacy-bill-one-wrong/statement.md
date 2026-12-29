@@ -1,4 +1,4 @@
-In an **invented report**, written by us for this problem, a clinic trains a model on patient records so that hardly anything about a single record can be learnt from it. The section below says how a training step is taken and how the loss of privacy, $\varepsilon$, is counted. The results table, invented too, has one row whose $\varepsilon$ cannot be right. Build the method and find that row.
+Build the private training method of an **invented report** and find the one table row whose privacy loss $\varepsilon$ cannot be right.
 
 ### Setup
 

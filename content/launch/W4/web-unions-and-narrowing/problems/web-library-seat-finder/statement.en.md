@@ -1,4 +1,4 @@
-At the Town Library a reader types a card number and sees which seat is booked for the day. **Write the function `seatText` in `finder.ts`**. It gets the text from the field and gives the answer for the page. The other files are fixed; the bookings are in `bookings.ts`.
+**Write the function `seatText` in `finder.ts`**. It gets the library card number typed in a field and gives the answer: which seat is booked. The other files are fixed; the bookings are in `bookings.ts`.
 
 | Typed | The answer |
 |---|---|

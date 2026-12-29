@@ -1,10 +1,8 @@
-> **From: Vandana Kulkarni, club office, Shivaji Ground, Nashik**
->
+**Fix it: one seat is sometimes sold twice, however many press at once.**
+
 > On Monday evening one seat was left on our bus to the final in Pune. Imran and Joseph both sat at their phones and pressed **Book** at 6:00 sharp. Both got a confirmation with a ticket number, and both have paid ₹400. The page says 0 seats left, but the driver's list has 21 seats sold on a bus of 20.
 >
 > I tried it afterwards on my own computer, one booking after the other: the second one was told "Not enough seats", as it should be. Cancelling works too.
-
-**Find out why and repair it**, so that a seat is never sold twice, however many people press at once.
 
 How it should work:
 

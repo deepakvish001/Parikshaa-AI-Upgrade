@@ -1,7 +1,9 @@
-Ek video-call company ke `n` exchanges cables se ek tree me jude hain. Exchange `1` main hai. Baaki har exchange `i` se ek cable parent exchange `p_i` tak jaati hai, jiska number chhota hai. Signal ko ye cable paar karne me `w_i` microseconds lagte hain, dono directions me.
+Har group call ke liye wo exchange chuno jahan se sabse door wala user jitna ho sake paas ho.
 
-Ek group call me `k` users hain. Unke exchanges `a_1, ..., a_k` hain, sab alag. Company ko **call host karne ke liye ek exchange** chunna hai. Wo `n` me se koi bhi ho sakta hai, sirf users wale exchanges nahi. Host ka **delay** host se call ke kisi bhi user tak ka sabse bada signal time hai.
+- `n` exchanges tree me jude hain. Exchange `1` main hai. Baaki har exchange `i` se ek cable chhote number wale parent `p_i` tak jaati hai, aur signal ko use paar karne me `w_i` microseconds lagte hain, dono directions me.
+- Call me `k` users hain jinke exchanges `a_1, ..., a_k` sab alag hain.
+- Host `n` me se **koi bhi** exchange ho sakta hai. Uska **delay** host se kisi bhi user tak ka sabse bada signal time hai.
 
-**Har call ke liye sabse chhote delay wala host aur wo delay batao.** Agar kai exchanges ka delay sabse chhota ho, to sabse chhote number wala lo.
+**Har call ke liye sabse chhote delay wala host aur wo delay lautao.** Agar kai hon to sabse chhota number lo.
 
-Function `relaySpots(parent, weight, calls)` likho (Python aur C me: `relay_spots`) jo har call ke liye host aur delay lautaye.
+Function `relaySpots(parent, weight, calls)` likho (Python aur C me: `relay_spots`).

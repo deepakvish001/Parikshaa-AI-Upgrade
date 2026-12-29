@@ -1,19 +1,19 @@
-Raat bhar baarish hui hai aur Hilltop School ki sadak paani me hai. Head teacher `Declare a rain holiday` dabate hain, page par aasmaan grey ho jaata hai, par har class ab bhi `On time` kehti hai. **`script.js` me function `declareHoliday()` likho** taaki poori table sach bataye.
+**`script.js` me function `declareHoliday()` likho** taaki poori class table rain holiday dikhaye.
 
-Din ki har class table ki ek row hai. Har row me class `status` wala ek element hai, aur usme `On time` likha hai.
+Har class ek row hai, class `status` wale element me `On time`.
 
-Jab `declareHoliday()` bulaya jaaye:
+`declareHoliday()` bulane par:
 
-- class `status` wale **har** element me `Holiday` likha ho,
-- line `#off` bataye ki aisi kitni classes thi, jaise `Classes off: 6`.
+- class `status` wale **har** element me `Holiday`,
+- line `#off` me classes ki ginti: `Classes off: 6`.
 
-Time aur classes ke naam waise hi rehte hain.
+Time aur naam wahi.
 
-Classes hamesha 6 nahi hoti. Jab koi doosra din chunta hai, `page.js` table se purani rows nikaalta hai, nayi daalta hai aur `#off` khaali karta hai. Tumhara function unhi rows ke liye sahi hona chahiye jo bulaye jaate waqt wahan hain:
+Classes hamesha 6 nahi. Doosra din chunne par `page.js` rows badalta aur `#off` khaali karta hai. Function bulate waqt jo rows hain unke liye sahi ho:
 
-- jis din ek class ho: `Classes off: 1`,
-- jis din koi class na ho: `Classes off: 0`, aur koi error nahi.
+- ek class: `Classes off: 1`,
+- koi nahi: `Classes off: 0`, error bhi nahi.
 
-`page.js` tumhara function tab bulata hai jab koi `Declare a rain holiday` dabata hai.
+`page.js` `Declare a rain holiday` par function bulata hai.
 
-**Example.** `Monday` ko 6 classes hain. Dabane ke baad sabhi 6 me `Holiday` hota hai, aur `#off` me `Classes off: 6`.
+**Example.** `Monday` me 6 classes. Press ke baad sab 6 `Holiday`, `#off` `Classes off: 6`.

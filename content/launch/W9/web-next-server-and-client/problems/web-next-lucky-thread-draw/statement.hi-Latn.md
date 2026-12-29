@@ -1,6 +1,4 @@
-Handloom fair ki site har visitor ko ek lucky thread deti hai, jaise `NGP-482913`. Fair me log use bade loom par dhoondhte hain. Page me do kharabiyan hain. Jo number page ke saath aata hai, pal bhar baad log koi aur number dekhte hain: browser error batata hai aur use badal deta hai. Aur ek buyer ne us show ke liye `1:00 pm` padha jo saadhe chhe baje shuru hota hai.
-
-**Page theek karo.** Tum `app/page.tsx` aur `components/lucky-ticket.tsx` badal sakte ho.
+**Page theek karo**; tum `app/page.tsx` aur `components/lucky-ticket.tsx` badal sakte ho. Har visitor ko ek lucky thread milta hai, jaise `NGP-482913`. Do kharabiyan hain. Page ke saath aaya number pal bhar me badal jaata hai, aur browser error batata hai. Aur ek buyer ne saadhe chhe baje wale show ke liye `1:00 pm` padha.
 
 - Thread server ke bheje HTML me pehle se hota hai. Browser me page jaagne par wo wahi rehta hai, aur koi error nahi aata.
 - Har visit ko apna thread milta hai, jo `drawThread()` nikaalta hai. Do visitors ko ek hi page nahi milna chahiye.

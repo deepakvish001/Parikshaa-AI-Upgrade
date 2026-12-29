@@ -1,9 +1,12 @@
-Ek school `n` din ka exam timetable bana raha hai. Har din par theek ek nishaan lagta hai: **H** (mushkil paper), **E** (aasaan paper) ya **F** (chhutti).
+`n` din ke wo exam timetables gino jinme do mushkil papers padosi na hon aur mushkil din 3 ke multiple me hon.
 
-School ke do niyam hain:
-- do mushkil papers **kabhi padosi dinon par nahi** hote, aur
-- mushkil dinon ki kul ginti **3 ka multiple** hoti hai (0, 3, 6, ...).
+Har din par theek ek nishaan: **H** (mushkil paper), **E** (aasaan paper) ya **F** (chhutti).
 
-**Dono niyam maanne wale alag timetables gino.** Do timetables alag hain agar kisi din ka nishaan alag ho. Ginti bahut badi ho sakti hai, isliye use `1000000007` se modulo karke print karo.
+- Do mushkil papers **kabhi padosi dinon par nahi** hote.
+- Mushkil dinon ki kul ginti **3 ka multiple** hoti hai (0, 3, 6, ...).
+
+Do timetables alag hain agar kisi din ka nishaan alag ho.
+
+**Dono niyam maanne wale timetables ki ginti modulo `1000000007` return karo.**
 
 Function `countTimetables(n)` likho (Python aur C me: `count_timetables`) jo ye ginti lautaye.

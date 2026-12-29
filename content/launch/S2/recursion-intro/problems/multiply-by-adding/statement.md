@@ -1,6 +1,4 @@
-The college mess sells a thali for `a` rupees. At the end of each day the manager knows `b`, the number of thalis sold. He wants the day's money, `a × b`. But the old cash calculator has a broken `×` key: **only `+` works**.
-
-You get `t` days. For each day you get `a` and `b`. **Print `a × b`, the money for that day, computed using only addition.**
+You get `t` days, each with `a`, the price of a thali in rupees, and `b`, the number of thalis sold. **Print `a × b`, the money for that day, computed using only addition.**
 
 Write it as a recursive function `multiply(a, b)`:
 

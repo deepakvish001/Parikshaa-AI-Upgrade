@@ -1,4 +1,4 @@
-Volunteers pick their duties on a board. The server needs a moment for each change, and until then the page looks dead. Finish `components/duty-board.tsx`. The action `setDuty(id, join)` is ready: it gives `null` when the change went well, or a sentence for the volunteer.
+**Finish `components/duty-board.tsx`** so that a volunteer's join or leave shows at once, although the server needs a moment. The action `setDuty(id, join)` is ready: it gives `null` when the change went well, or a sentence for the volunteer.
 
 Each duty is one `<li>` with a `<p>` and a button:
 

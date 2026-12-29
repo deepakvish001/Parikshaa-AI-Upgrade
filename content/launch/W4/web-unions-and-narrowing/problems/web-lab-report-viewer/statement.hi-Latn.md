@@ -1,4 +1,4 @@
-Sehat Lab ka page `loading`, `error` aur `report` ko alag variables me rakhta hai, aur ye ek doosre ki baat kaat dete hain: `Blood sugar` chuno, phir `Kidney`, aur naye error ke neeche purani report khadi rehti hai. **`viewer.ts` ko ek hi variable par dobara banao, jiska type aisa ghaalmel rakh hi na sake.** Baaki files fixed hain; `parts.ts` ka `reportCard` report banata hai.
+**`viewer.ts` ko ek hi variable par dobara banao, jiska type mila-jula state rakh hi na sake.** Lab report page `loading`, `error` aur `report` alag rakhta hai, aur ye ek doosre ki baat kaatte hain: `Blood sugar` chuno, phir `Kidney`, aur naye error ke neeche purani report khadi rehti hai. Baaki files fixed hain; `parts.ts` ka `reportCard` report banata hai.
 
 | Abhi | Status line | Panel |
 |---|---|---|

@@ -1,6 +1,4 @@
-School library me aaj shelf day hai. Chhuttiyon ke baad `n` wapas aayi books Meena ma'am ki desk par ek line me rakhi hain. Har book ka ek code hai.
-
-Kuch books ghis gayi hain, aur Meena ma'am ka ek seedha niyam hai. Wo books ko left se ginti hain, 1 se shuru karke. **Har k-th book** (`k`-th, `2k`-th, `3k`-th, ...) repair room me jaati hai. Baaki har book shelf par wapas jaati hai, usi kram me jaise desk par thi.
+Tumhe ek row me `n` book codes aur ek number `k` milta hai. Left se 1 se ginte hue **har k-th book** (`k`-th, `2k`-th, `3k`-th, ...) repair me jaati hai. Baaki sab books usi order me shelf par wapas jaati hain.
 
 **Kaunsi books shelf par wapas jaati hain?**
 

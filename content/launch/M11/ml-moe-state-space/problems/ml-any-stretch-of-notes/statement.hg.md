@@ -1,18 +1,20 @@
-Ek chhota music model `n` notes ki dhun sunta hai. Wo ek **state** $h$ rakhta hai, `m` numbers ka ek column. Keyboard par `K` keys hain. Key $j$ ki apni matrix $A_j$ aur apna vector $b_j$ hai, aur use sunne par state aise badalti hai:
+Dhun ke bahut saare tukdon ke liye, diye shuruaati state se wo tukda bajane ke baad ka **state** $h$ (`m` numbers ka column) nikaalo.
+
+Keyboard me `K` keys hain. Key $j$ ki apni matrix $A_j$ aur vector $b_j$ hai, aur use sunne se state aise badalta hai:
 
 $$h \leftarrow A_j\, h + b_j$$
 
-Notes ek ke baad ek sune jaate hain, baayein se daayein. Lambi dhun ko kai tukdon mein padha jaata hai: har tukde ke liye tumhe shuru ki jagah, rukne ki jagah aur tukde ke pehle note se theek pehle ki state milti hai.
+Notes ek ke baad ek, baayein se daayein sune jaate hain.
 
 **`play_stretches(A, b, notes, left, right, start)` likho.**
 
-- `A` ki shape (K, m, m) hai aur `b` ki shape (K, m).
-- `notes` lambai `n` ka integer array hai: har note ki key, 0 se K - 1 tak. Notes ki ginti bhi 0 se hai.
-- `left` aur `right` lambai `q` ke integer arrays hain. Tukda $i$ ye notes sunta hai: `left[i]`, `left[i] + 1`, ..., `right[i] - 1`. `right[i]` wala note **nahi** suna jaata.
-- `start` ki shape (q, m) hai: row $i$ tukde $i$ se pehle ki state hai.
+- `A` ki shape (K, m, m) aur `b` ki (K, m) hai.
+- `notes` `n` length ka integer array hai: har note ki key, 0 se K - 1. Notes bhi 0 se numbered hain.
+- `left` aur `right` `q` length ke integer arrays hain. Tukda $i$ notes `left[i]`, `left[i] + 1`, ..., `right[i] - 1` sunta hai. `right[i]` wala note **nahi** suna jaata.
+- `start` ki shape (q, m) hai: row $i$ tukde $i$ se pehle ka state.
 
-Shape (q, m) ka array return karo, jiski row $i$ tukde $i$ ke baad ki state hai. Agar `left[i]` aur `right[i]` barabar hain, to koi note nahi suna jaata aur state waisi hi rehti hai. Tukde ek doosre par asar nahi daalte. Inputs ko mat badalna.
+**(q, m) shape ka array return karo** jiski row $i$ tukde $i$ ke baad ka state ho. Agar `left[i]`, `right[i]` ke barabar hai, to koi note nahi suna jaata aur state waisa hi rehta hai. Tukde ek doosre ko nahi chhoote. Inputs ko mat badalna.
 
-Tukde hazaaron ho sakte hain, har ek lagbhag poori dhun jitna lamba, isliye har tukde ka har note dobara sunna bahut dheema hai.
+Hazaaron tukde ho sakte hain, har ek lagbhag poori dhun jitna lamba, isliye har tukde ka har note dobara sunna bahut slow hai.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

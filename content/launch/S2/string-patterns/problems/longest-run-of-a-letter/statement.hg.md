@@ -1,8 +1,4 @@
-School lab ke purane computer ka keyboard chipakta hai. Jab koi key atak jaati hai, to wahi letter lagaatar kai baar aa jaata hai. Ravi sir jaanna chahte hain ki students ke type kiye har word me **kaunsa letter sabse der tak atka raha**.
-
-**Run** ek hi letter ka paas-paas wala group hai jise aur lamba nahi kiya ja sakta. `coffee` ki runs hain `c`, `o`, `ff` aur `ee`.
-
-Tumhe `t` words milte hain, har line me ek. **Har word ke liye uski sabse lambi run ka letter aur us run ki length print karo.**
+Tumhe `t` words milte hain, har line par ek. **Har word ke sabse lambe run ka letter aur us run ki length print karo.** **Run** saath-saath aaye same letter ka wo group hai jise aur lamba nahi kiya ja sakta. `coffee` me runs `c`, `o`, `ff` aur `ee` hain.
 
 Function `longestRun(w)` likho. Ise ek word milta hai aur ye letter, ek space aur length lautata hai, jaise `f 2`. Iske aas-paas ka program words padhta hai aur tumhara function jo lautaye wo print karta hai.
 

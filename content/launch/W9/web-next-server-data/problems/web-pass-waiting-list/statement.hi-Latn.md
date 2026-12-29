@@ -1,8 +1,4 @@
-Chandni Pass ka trek full hai, aur log seat ka intezaar kar rahe hain. Home page waiting list dikhata hai. Club ka app use `/api/waiting` se padhta hai aur usme naam jodta hai. Dono `lib/waiting.ts` use karte hain.
-
-Office me sab hairaan hain. Jab app naam jodta hai to app ko wo dikhta hai, par page ko kabhi nahi, chahe use kitni baar load karo.
-
-**`lib/waiting.ts` theek karo.** Page, API aur `lib/paper.ts` taiyaar hain. Dono functions `waitingList()` aur `join(name)` bane rahen.
+**`lib/waiting.ts` theek karo taaki home page aur API ek hi waiting list use karein.** Page list dikhata hai; club ka app `/api/waiting` se padhta aur naam jodta hai; dono `lib/waiting.ts` use karte hain. App naam jodta hai to app ko dikhta hai, par page ko kabhi nahi, chahe kitni baar load karo. Page, API aur `lib/paper.ts` taiyaar hain. Dono functions `waitingList()` aur `join(name)` bane rahen.
 
 - Poori site ke liye **ek** hi list hai. App jo jodta hai wo agli visit me page par hota hai.
 - List office ke darwaaze par lage kaagaz ke teen naamon se shuru hoti hai, jo `readPaper()` deta hai. Jab tak server chal raha hai, kaagaz safalta se sirf **ek** baar padha jaata hai, tab bhi jab pehle do visitors ek hi pal me aayein. Tab koi naam gum nahi hona chahiye.

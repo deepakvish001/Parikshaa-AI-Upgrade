@@ -1,6 +1,8 @@
-A library keeps two files. The **members** file has lines `id name`; every id appears once. The **loans** file has lines `id book`, one for every book that is out. A member may hold many books or none. Some old loan lines carry an id that is no longer in the members file.
+**Write the function `loan_list`** that joins a members file with a loans file.
 
-**Write the function `loan_list`.** `loan_list members_file loans_file` prints:
+`loan_list members_file loans_file`: the **members** file has lines `id name`, every id once. The **loans** file has lines `id book`, one for every book that is out. A member may hold many books or none. Some loan lines carry an id that is not in the members file.
+
+Print:
 
 - a line `id name book` for every book held by a member;
 - a line `id name -` for every member who holds no book;

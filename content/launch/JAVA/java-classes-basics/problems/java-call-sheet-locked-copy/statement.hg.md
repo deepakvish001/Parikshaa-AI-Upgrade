@@ -1,10 +1,8 @@
-Ek film ke din mein `n` scenes hain, aur sabke shooting minutes mil kar **kabhi `limit` se zyada nahi** hone chahiye.
-
-**Class `CallSheet` likho.** Class ke andar scenes `0` se numbered hain.
+Class `CallSheet` likho: `n` scenes ke shooting minutes, jinka total `limit` se **kabhi zyada nahi**. Class ke andar scenes `0` se numbered.
 
 - `new CallSheet(int[] minutes, int limit)`: diye gaye minutes limit ke andar hain.
-- `boolean change(int i, int m)`: scene `i` ko theek `m` minute do. Agar naya total limit paar kare to kuch mat badlo aur `false` return karo.
+- `boolean change(int i, int m)`: scene `i` ko theek `m` minutes do. Naya total limit paar kare to kuch mat badlo aur `false` do.
 - `int minute(int i)`, `int total()`.
 - `int[] minutes()`: saare scenes ke minutes.
 
-Baaki program arrays ke saath kuch bhi kare, rule tootna nahi chahiye. Diya hua program **ek array `plan` se do sheets** banata hai, baad mein `plan` mein likhta hai, aur `minutes()` se mile arrays mein bhi likhta hai. Inme se kuch bhi sheet ko nahi badalna chahiye: sirf `change` badal sakta hai.
+Rule tab bhi tika rahe jo bhi program arrays ke saath kare. Wo **ek array** `plan` se **do sheets** banata hai, baad mein `plan` mein likhta hai, aur `minutes()` se mili arrays mein bhi. Isse koi sheet na badle: sirf `change` badal sakta hai.

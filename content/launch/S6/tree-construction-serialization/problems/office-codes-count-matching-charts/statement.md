@@ -1,10 +1,11 @@
-An office chart is a tree. It starts with one head desk, and every desk has at most one **left** helper desk and one **right** helper desk. Every desk carries a **post code**, and many desks may carry the same code.
+Count the different binary trees that give exactly two lists of codes, modulo `1000000007`.
 
-The chart was lost. Two clerks had copied only the post codes.
+A chart starts with one head desk. Every desk has at most one **left** and one **right** helper desk. Every desk carries a **post code**, and many desks may share a code.
 
 - Clerk one wrote a desk first, then all desks on its left side, then all on its right side.
 - Clerk two wrote all desks on the left side, then the desk, then all on the right side.
+- The clerks may have made mistakes.
 
-The clerks may have made mistakes. **Count the different charts that give exactly these two lists of codes**, modulo `1000000007`. Two charts are different if their shapes differ or if some place holds a different code. If no chart fits, the answer is `0`.
+**Return the number of charts that give exactly these two lists, modulo `1000000007`.** Two charts differ if their shapes differ or some place holds a different code. If none fits, the answer is `0`.
 
 Write the function `countCharts(first, second)` (in Python and C: `count_charts`).

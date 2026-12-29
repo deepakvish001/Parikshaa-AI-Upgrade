@@ -1,6 +1,4 @@
-Ek bus stop par board hai jo batata hai ki har route par kitni buses khadi hain. Sab kuch ek **store** mein rehta hai, aur state sirf tab badalti hai jab action ek **reducer** se guzre: reducer ek function `(state, action)` hai jo agli state return karta hai aur purani ko kabhi nahi badalta.
-
-**`combineReducers(reducers)` aur `createStore(reducer)` likho.**
+**`combineReducers(reducers)` aur `createStore(reducer)` likho**, ek chhota state **store** jisme state sirf **reducer** se badalti hai: ek function `(state, action)` jo agli state return karta hai aur purani ko kabhi nahi badalta.
 
 `combineReducers` ko ek object `{ route: sliceReducer, ... }` milta hai aur wo ek reducer return karta hai. Uski state usi order mein wahi keys wala object hai. Har slice reducer ko sirf apni value milti hai (shuru mein `undefined`). Agar **koi bhi** slice nahi badli (`===`), to wo **wahi object** return karta hai jo use mila tha.
 

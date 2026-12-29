@@ -1,11 +1,13 @@
-`k` sheds mein se har ek ke paas `S` MB ki apni table hai. Saari tables ka shape ek hi hai. Ant mein har shed ke paas in sabka **sum** hona chahiye. Iske do tareeke hain.
+`k` machines (**sheds**) me tables jodne ke do tareekon ko compare karo, aur wo table size dhoondo jahan dono barabar time lein.
 
-Ek shed se doosre tak `x` MB ka parcel bhejne mein `a + x / B` ms lagte hain: belt shuru karne ke `a`, phir har ms mein `B` MB. Shed ke paas jo hai usme `x` MB ka parcel jodne mein `c · x` ms aur lagte hain. Sheds ke alag alag jode ek hi samay par kaam kar sakte hain. Round tab khatm hota hai jab uske saare parcel pahunch jaayen aur, jahan zaroori ho, jud jaayen. Phir agla round shuru hota hai.
+Har shed ke paas `S` MB ki apni table hai, sabki shape same. Ant me har shed ke paas sabka **sum** hona chahiye.
 
-**Knock-out tareeka.** Har round mein jo sheds abhi khel mein hain wo jode banate hain. Jode mein se ek apna sab kuch, `S` MB, doosre ko bhejta hai, jo use jodta hai; bhejne wala phir bahar hai. Khel mein ginti odd ho to ek shed intezaar karta hai aur andar rehta hai. Ye tab tak chalta hai jab tak ek shed ke paas poora sum na ho. Phir sum wapas bahar jaata hai: har round mein jis shed ke paas sum hai wo poore `S` MB ek aise shed ko bhejta hai jiske paas nahi, jab tak sabke paas na ho. Wapsi mein kuch jodna nahi hota.
+`x` MB ka parcel ek shed se doosre me `a + x / B` ms leta hai. `x` MB ka parcel shed ke paas wale me jodne me `c · x` ms aur. Sheds ke alag pairs ek saath kaam kar sakte hain. Round tab khatam hota hai jab saare parcels aa jaayein aur jahan zaroorat ho jud jaayein.
 
-**Circle tareeka.** Sheds ek circle mein khade hain aur har table `S / k` MB ke `k` barabar tukdon mein kati hai. Har round mein har shed ek tukda agle shed ko bhejta hai. Pehle `k - 1` rounds mein aane wala tukda joda jaata hai; uske baad ke `k - 1` rounds mein use sirf jagah par rakha jaata hai.
+**Knock-out tareeka.** Har round me khel me bache sheds jodiyan banate hain. Jodi ka ek apna sab, `S` MB, doosre ko bhejta hai, jo jodta hai; bhejne wala bahar. Ginti odd ho to ek shed wait karke andar rehta hai. Ye tab tak jab tak ek shed ke paas poora sum ho. Phir sum wapas jaata hai: har round me jiske paas hai wo saare `S` MB ek aise shed ko bhejta hai jiske paas nahi, jab tak sabke paas ho. Wapsi me kuch nahi judta.
 
-**`belt_times(k, a, B, c, sizes)` likho.** `sizes` `S` ki values ka 1-D float array hai. Har size ke liye knock-out tareeke ka time, har size ke liye circle tareeke ka time, dono arrays mein, aur **switch size** return karo: sabse chhota `S ≥ 0` jis par dono tareeke barabar time lete hain. `k = 1` par kuch nahi bhejna, isliye dono times aur switch size 0 hain. `S = 0` wali table bhi apne parcel bhejti hai, aur har ek ka `a` tab bhi lagta hai.
+**Circle tareeka.** Sheds gol me khade hain aur har table `S / k` MB ke `k` barabar pieces me kati hai. Har round me har shed ek piece agle ko bhejta hai. Pehle `k - 1` rounds me aaya piece judta hai; uske baad ke `k - 1` rounds me sirf jagah par rakha jaata hai.
 
-Pehle kaagaz par nikaalo. `k` bada ho sakta hai, aur sizes bahut saare.
+**`belt_times(k, a, B, c, sizes)` likho.** `sizes` `S` ki values ka 1-D float array hai. Har size ke liye knock-out time aur circle time (dono arrays), aur **switch size** return karo: sabse chhota `S ≥ 0` jahan dono tareeke same time lein. `k = 1` par kuch nahi bheja jaata, to dono times aur switch size 0. `S = 0` wali table bhi apne parcels bhejti hai, aur har ek `a` leta hai.
+
+Pehle kaagaz par nikaalo. `k` bada ho sakta hai, aur sizes bahut ho sakte hain.

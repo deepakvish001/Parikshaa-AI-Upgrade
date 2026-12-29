@@ -1,4 +1,4 @@
-The library's register is online, and a small screen at the gate shows the book of the day. But the screen stays empty: `GET /books/today` answers `404` with "No such book", although a route for it is in the file. **Mend and finish `server.js`** so that all four addresses answer:
+**Mend and finish `server.js`** of a library so that all four addresses answer. Today `GET /books/today` answers `404` with "No such book", although a route for it is in the file.
 
 | Request | Status | Answer |
 |---|---|---|

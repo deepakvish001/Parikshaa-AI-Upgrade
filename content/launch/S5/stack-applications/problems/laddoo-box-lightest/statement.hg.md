@@ -1,13 +1,9 @@
-Gupta Mithai Bhandar me din ke laddoo ke dibbe counter par ek hi dher me rakhe jaate hain. Naya dibba hamesha upar jaata hai, aur customer ko hamesha upar wala dibba milta hai. Har dibbe ke dhakkan par uska wazan grams me likha hai.
+Dibbe ek dher me hain; har ek ka wazan hai. `q` commands process karo:
 
-Kuch customers chhote tohfe ke liye sabse halka dibba chahte hain. Unhe jawab dene se pehle Guptaji dher ke baare me do baatein jaanna chahte hain: **usme sabse halka wazan kya hai, aur dher ke kitne dibbon ka wazan theek utna hai.** Dher ooncha ho sakta hai aur dukaan me bheed hai, isliye wo har dibba utha kar nahi dekh sakte.
+- `add w`: wazan `w` ka dibba upar rakho;
+- `sell`: upar wala dibba hata kar uska wazan print karo, ya `EMPTY`;
+- `light`: dher ka sabse halka wazan aur utne wazan ke dibbon ki ginti space se alag print karo, ya `EMPTY`.
 
-`q` commands hain, har line par ek:
+**Har `sell` aur `light` ka jawab print karo.**
 
-- `add w`: wazan `w` ka dibba dher ke upar rakho. Kuch print mat karo.
-- `sell`: upar wala dibba de do. Uska wazan print karo, ya `EMPTY` agar dher me koi dibba nahi hai.
-- `light`: dher ka sabse halka wazan aur kitne dibbon ka wo wazan hai, ek space se alag, print karo, ya `EMPTY` agar dher me koi dibba nahi hai.
-
-**Commands ko order me chalao aur har `sell` aur `light` ka jawab print karo.**
-
-Teen functions likho: `addBox(w)`, `sellBox()` aur `lightest()` (Python aur C me: `add_box`, `sell_box`, `lightest`). Har ek O(1) time le: `lightest` me dher par chal kar mat dekho.
+Teen functions likho: `addBox(w)`, `sellBox()` aur `lightest()` (Python aur C me: `add_box`, `sell_box`, `lightest`). Har ek O(1) time le: `lightest` me dher par mat chalo.

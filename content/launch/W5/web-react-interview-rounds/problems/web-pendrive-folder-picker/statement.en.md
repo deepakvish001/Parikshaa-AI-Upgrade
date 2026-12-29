@@ -1,4 +1,4 @@
-The school office fills a pen drive of 64 MB. **Write the folder picker in `picker.tsx` and `tree.ts`.** The rest is fixed: folders in `office.ts`, the inside of a row in `row-face.tsx`.
+**Write the folder picker in `picker.tsx` and `tree.ts`**, to fill a pen drive of 64 MB. The rest is fixed: folders in `office.ts`, the inside of a row in `row-face.tsx`.
 
 **The tree**
 

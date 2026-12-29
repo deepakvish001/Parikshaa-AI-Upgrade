@@ -1,6 +1,6 @@
-A sorting office has `n` parcels, each `struct Parcel { char town[12]; int priority; int id; }`, and a register of `m` beat towns. Capital and small letters do not matter anywhere: `Pune` and `pUNE` are one town.
+Write comparators that sort parcels and town names ignoring case, and find a town's position.
 
-The program never moves the parcels or the names. It sorts **arrays of pointers**: `struct Parcel *view[]` and `const char *beat[]`.
+There are `n` parcels, each `struct Parcel { char town[12]; int priority; int id; }`, and `m` beat towns. Capital and small letters do not matter anywhere: `Pune` and `pUNE` are one town. The program never moves the parcels or the names; it sorts **arrays of pointers**: `struct Parcel *view[]` and `const char *beat[]`.
 
 **Write these four functions.**
 - `int cmpText(const char *a, const char *b)`: compares two words like `strcmp`, but ignores case.

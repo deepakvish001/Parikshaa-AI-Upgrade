@@ -1,7 +1,9 @@
-Ek chhote aircraft ke passengers ek tay order me ek ke baad ek board karte hain. Har ek left side ya right side par baithta hai. Kuch ne pehle hi chun liya hai: string `s` me unke liye `L` ya `R` hai. Baaki ke liye `?` hai, aur **unki side tum chunoge**.
+Har bina chune passenger ki side aise chuno ki boarding me sabse bada left-right farak sabse chhota ho.
 
-Har passenger ke baithne ke baad **tilt** left aur right ke logon ki ginti ka fark hai (bina sign ke). Pilot chahta hai ki boarding ke dauraan dikha sabse bada tilt jitna ho sake utna chhota ho.
+- Passengers ek ek karke board karte hain. String `s` me chun chuke logon ke liye `L` ya `R`, baaki ke liye `?`.
+- **Tum** saari `?` sides boarding se pehle, poori string jaankar chunte ho.
+- Har passenger ke baithne ke baad **tilt** = left aur right ki ginti ka farak, bina sign.
 
-Saari `?` sides tum boarding shuru hone se pehle, poori string jaankar chunte ho. **Sabse bade tilt ki sabse chhoti possible value batao.**
+**Sabse bade tilt ki sabse chhoti value batao.**
 
 Function `smallestTilt(s)` likho (Python aur C me: `smallest_tilt`).

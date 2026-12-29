@@ -1,9 +1,7 @@
-A toy maker in Channapatna has `n` sticks in a row. Stick `i` is `a_i` cm long. He joins sticks end to end into a closed frame for a floor puzzle.
+**For each of `q` ranges, find the largest even total length of a frame made from sticks in that range.** There are `n` sticks in a row, and stick `i` is `a_i` cm long.
 
-A frame can be made from a group of sticks exactly when its longest stick is **strictly shorter** than all its other sticks together. (So a frame always has at least 3 sticks.) Sticks are never cut, and any order around the frame is allowed.
+A group of sticks can make a frame exactly when its longest stick is **strictly shorter** than all its other sticks together. So a frame has at least 3 sticks. Sticks are never cut, and any order is allowed. The total length must be **even**.
 
-He paints the border in stripes of 1 cm, red and white by turns, all the way around. For the stripes to close, the total length of the frame must be **even**.
+Query `j` allows only sticks from `l_j` to `r_j`, any of them. Queries do not change the row.
 
-There are `q` customers. Customer `j` lets him use only the sticks from `l_j` to `r_j` of the row, any of them. **For every customer, find the largest possible total length of a frame with an even total length.** The customers do not change the row.
-
-Write the function `evenFrames(a, queries)` (in Python and C: `even_frames`) that returns the `q` answers.
+Write `evenFrames(a, queries)` (in Python and C: `even_frames`) that returns the `q` answers.

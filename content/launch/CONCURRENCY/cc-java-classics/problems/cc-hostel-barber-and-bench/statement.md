@@ -1,6 +1,4 @@
-On Sunday one barber sits in the hostel corridor. He has **one cutting chair** and a bench with room for `k` waiting students. When nobody is there, he sleeps.
-
-**Write the class `BarberShop`**, made with `new BarberShop(k)`.
+**Write the class `BarberShop`**, made with `new BarberShop(k)`: one barber with **one cutting chair** and a bench for `k` waiting students. When nobody is there, the barber sleeps.
 
 - `boolean visit(int id)` is called by a student's thread. If `k` students already sit on the bench, it returns `false` at once. Otherwise he sits down, and the call returns `true` **only after his own haircut is done**. The one in the cutting chair is not on the bench.
 - `int call()` is called by the barber's thread. It sleeps while the bench is empty, then moves the student who has waited **longest** into the chair and returns his `id`.

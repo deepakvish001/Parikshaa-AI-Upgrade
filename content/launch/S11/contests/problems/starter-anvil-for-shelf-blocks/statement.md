@@ -1,8 +1,8 @@
-Sukhi the blacksmith keeps `n` iron blocks on shelves `1` to `n`. Block `i` weighs `w[i]` kg.
+`n` iron blocks sit on shelves `1` to `n`; block `i` weighs `w[i]` kg.
 
-He grows an anvil from blocks. A block can be shaped only on an anvil that weighs **at least as much as the block**. After shaping it he welds it on, so the anvil gets heavier by the weight of that block.
+A block can be added to an anvil only if the anvil weighs **at least as much as the block**. After adding it, the anvil gets heavier by that block's weight.
 
-For each of `q` plans he uses exactly the blocks on shelves `l` to `r`, in **any order he likes**. Every plan starts afresh with a new starter anvil.
+Each of `q` plans uses exactly the blocks on shelves `l` to `r`, in **any order you like**, starting afresh with a new starter anvil.
 
 **For each plan, find the smallest starter anvil weight (a whole number of kg) with which all those blocks can be welded on.**
 

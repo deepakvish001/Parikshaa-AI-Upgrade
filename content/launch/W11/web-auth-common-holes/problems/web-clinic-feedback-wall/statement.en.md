@@ -1,6 +1,4 @@
-Patients write a few kind words, and the clinic's page shows them to everybody. Then one patient wrote `Tom & Jerry <3 "good"`, and the page broke. Whatever people type becomes **part of the page itself**, and that is more dangerous than a broken line.
-
-**Repair `wall.js`**; the other files are given. Keep the markup, and change only how typed text goes into it.
+**Repair `wall.js` so that whatever people type is shown as text and never becomes part of the page.** Today one patient's `Tom & Jerry <3 "good"` breaks the page. The other files are given. Keep the markup, and change only how typed text goes into it.
 
 **1. Text stays text.** In everything a person typed (name, words, web page, search), wherever it stands on the page, write these five characters as codes:
 

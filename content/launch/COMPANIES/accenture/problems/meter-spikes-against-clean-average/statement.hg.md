@@ -1,6 +1,6 @@
-Ek hostel roz ki bijli ki khapat likhta hai. Warden values ko kram se padhta hai aur **normal** dinon ki list rakhta hai.
+Un dino ko gino jinki khapat unse pehle ke normal dino ke average se `k` se zyada upar hai. Values kram se padhi jaati hain.
 
-Pehla din hamesha normal hota hai. Baad ka har din **spike** hai agar uski value usse pehle ke saare normal dinon ke average se `k` units se **zyada** upar hai. Warna wo normal hai aur list me jud jaata hai. Spike list me kabhi nahi judta, isliye wo average ko nahi badalta.
+Pehla din hamesha normal hai. Baad ka har din **spike** hai agar uski value usse pehle ke saare normal dino ke average se `k` units se **zyada** upar hai. Warna wo normal hai aur us list me jud jaata hai. Spike kabhi nahi judta, isliye wo average ko nahi badalta.
 
 **Spikes gino.** Average exact hai: use round nahi karte.
 

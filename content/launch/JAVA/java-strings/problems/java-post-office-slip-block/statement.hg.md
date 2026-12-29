@@ -1,4 +1,4 @@
-Post office har parcel ke liye ek slip chhapta hai, aur printer ko har character apni jagah chahiye.
+Parcel slip ka text lautao, har character apni exact jagah par.
 
 **`static String slip(String name, String city, int grams)` likho.** `name` = `Asha`, `city` = `Agra`, `grams` = `250` ke liye ye `9` lines lautata hai, aur **har line, aakhri bhi, newline par khatam hoti hai**:
 

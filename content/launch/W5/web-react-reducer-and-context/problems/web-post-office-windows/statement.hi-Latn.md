@@ -1,4 +1,4 @@
-Is page ka har hissa, jaise counter ya queue board, us window ko poochta hai jisme wo khada hai. Abhi har hisse ko ek banayi hui window 9 milti hai. **`post-window.tsx` me `PostWindow` aur `usePostWindow` likho, aur `unit.tsx` me `Unit` aur `useUnit`.** Hall aur hisse fixed hain aur chaaron ko use karte hain.
+**`post-window.tsx` me `PostWindow` aur `usePostWindow` likho, aur `unit.tsx` me `Unit` aur `useUnit`.** Post office page ka har hissa apni window poochhta hai, aur abhi sabko banayi hui window 9 milti hai. Hall aur hisse fixed hain aur chaaron use karte hain.
 
 - **`usePostWindow()`** us `<PostWindow>` ka `WindowData` (`office.ts` dekho) deta hai jisme hissa khada hai, chahe kitna bhi andar ho.
 - **Har window apne tokens rakhti hai.** Shuru me `served` `null` hai aur `waiting` `queue` hai. `callNext()` pehle waiting token ko `served` me laata hai. Koi waiting na ho to kuch nahi karta.

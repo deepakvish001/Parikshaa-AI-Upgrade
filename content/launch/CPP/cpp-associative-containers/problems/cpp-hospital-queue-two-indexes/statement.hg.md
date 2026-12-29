@@ -1,4 +1,4 @@
-Hospital ka casualty ward intezaar kar rahe patients ko zaroorat se bulata hai, pehle aane se nahi. Jiski **severity zyada** hai wo pehle bulaya jaata hai. Barabar severity mein jo **pehle aaya** wo pehle.
+Waiting patients ki queue banao: **zyada severity** wala pehle bulaya jaata hai, aur barabar severity mein jo **pehle aaya**.
 
 **Class `Ward` likho** in functions ke saath:
 

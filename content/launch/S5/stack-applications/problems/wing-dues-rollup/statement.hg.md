@@ -1,7 +1,5 @@
-Pune ke boys hostel me Holi party ke liye paise jama ho rahe hain. Hostel secretary Vikram person 1 hai. Har doosre student ka theek ek senior hai, aur kisi se bhi seniors ke peeche chalte jaao to hamesha Vikram tak pahunchte ho. Student `i` ne khud `d_i` rupaye jama kiye hain.
+`n` students ek tree banate hain: person 1 head hai, baaki har ek ka ek senior hai, aur student `i` ne `d_i` rupaye jama kiye. Student apne juniors se **ek ek karke, badhte number ke order me** report maangta hai, aur **sabki** aane ke baad hi report karta hai. Wo apna **total** batata hai: apna `d_i` plus juniors ke totals. Junior na ho to turant report. Head sabse aakhir me.
 
-Paise aise gine jaate hain. Student apne juniors ko **ek-ek karke, unke numbers ke badhte order me** report karne ko kehta hai, aur agle junior se tabhi kehta hai jab abhi wala junior report kar chuka ho. Student tabhi report karta hai jab uske **saare** juniors use report kar chuke hon, aur wo apna **total** report karta hai: apne `d_i` plus uske juniors ke report kiye totals. Jiske koi juniors nahi wo turant report karta hai, sirf apne `d_i` ke saath. Vikram sab shuru karta hai aur sabse aakhir me report karta hai.
+**Har report hone ke order me print karo: student number aur total.**
 
-**Har report ko us order me print karo jisme wo hoti hai: student ka number aur uska total.**
-
-Ek function `reportOrder(n, kids, dues, par)` likho (Python aur C me: `report_order`), jahan `kids[v]` `v` ke juniors ki badhte order me list hai. Seniors ki chain `4 · 10^4` students lambi ho sakti hai, isliye **recursion ki jagah apna stack use karo**. Total `4 · 10^10` jitna bada ho sakta hai, isliye 64-bit integers lo (C++ aur C me `long long`, Java me `long`).
+`reportOrder(n, kids, dues, par)` function likho (Python aur C me: `report_order`), jahan `kids[v]` me `v` ke juniors badhte order me hain. Chain `4 · 10^4` lambi ho sakti hai, isliye **recursion ki jagah apna stack use karo**. Totals `4 · 10^10` tak ja sakte hain: 64-bit integers use karo (C++ aur C me `long long`, Java me `long`).

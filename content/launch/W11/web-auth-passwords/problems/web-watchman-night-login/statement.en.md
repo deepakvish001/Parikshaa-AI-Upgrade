@@ -1,4 +1,4 @@
-The night guards of a housing society log in at the gate with a badge number and a password. The server keeps no password, only a text made from it with `scrypt`, a hash that is slow on purpose. **Write `matches(password, kept)` in `check.js`**: a promise of `true` when `kept` was made from this password, else `false`.
+**Write `matches(password, kept)` in `check.js`**: a promise of `true` when `kept` was made from this password, else `false`. The server keeps no password, only a text made from it with `scrypt`, a hash that is slow on purpose.
 
 `kept` is a text. When it is whole, it has six parts with `$` between them:
 

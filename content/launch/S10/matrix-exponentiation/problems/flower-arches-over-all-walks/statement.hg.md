@@ -1,7 +1,9 @@
-Ek bade garden me `n` fountain hain jo `m` one-way raaston se jude hain. Raasta fountain `u` se fountain `v` jaata hai. Kuch raaste **phoolon wale darwaze** ke neeche se jaate hain (`r = 1`) aur baaki nahi (`r = 0`). Kai raaston ke sire ek hi ho sakte hain, aur raasta apne hi fountain par laut bhi sakta hai.
+`s` se `t` tak theek `L` paths wali saari walks me paar kiye flower arches jodo.
 
-Ek sair fountain `s` se shuru hoti hai, ek ke baad ek **theek `L` raaste** leti hai aur fountain `t` par khatam hoti hai. Jab bhi sair darwaze wala raasta leti hai, ghoomne wala ek darwaza paar karta hai, chahe wahi darwaza dobara ho.
+`n` fountains `u` se `v` wale `m` one-way paths se jude hain. Kuch paths **flower arch** ke neeche se jaate hain (`r = 1`), baaki nahi (`r = 0`). Kai paths ke sire same ho sakte hain, aur path apne hi fountain par laut sakta hai.
 
-**Har sambhav sair lo aur paar kiye gaye darwaze jodo. Ye total modulo `1000000007` batao.** Sair alag hain agar unke raaston ki list alag ho.
+Walk `s` se shuru hoti hai, **theek `L` paths** leti hai aur `t` par khatam hoti hai. Arch wale path ka har use ek arch ginta hai, chahe wahi arch dobara ho.
 
-Function `totalArches(n, edges, L, s, t)` likho (Python aur C me: `total_arches`) jo ye total lautaye.
+**Har possible walk ka total modulo `1000000007` lautao.** Walks alag hain agar unke paths ki lists alag hon.
+
+Function `totalArches(n, edges, L, s, t)` likho (Python aur C me: `total_arches`).

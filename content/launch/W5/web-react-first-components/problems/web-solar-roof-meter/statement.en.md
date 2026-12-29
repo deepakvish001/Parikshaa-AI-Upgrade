@@ -1,4 +1,4 @@
-The panels on our roof send one number a day: how much of a full sunny day they caught. The number is on the page, the coloured bar is missing. **Give the track and the bar their look in `solar-meter.jsx`.** The other files are fixed, so write it with `style` on the two elements.
+**Give the track and the bar their look in `solar-meter.jsx`.** A solar meter shows the day's number, but the coloured bar is missing. The other files are fixed, so write it with `style` on the two elements.
 
 Here `style` takes an object, so there are two pairs of braces: `style={{ width: 44, backgroundColor: "#ffc52e" }}`. The yellow sun in the same file has one.
 

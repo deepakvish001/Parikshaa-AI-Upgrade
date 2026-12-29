@@ -1,4 +1,4 @@
-People can book a time for Sunday's blood donation camp. The form on `/slots/new` works, and `addBooking` keeps the booking. Still, the phone at the camp rings all day: "I pressed Book and nothing happened." They stay on the form, and neither page shows the new booking. All pages are ready. The home page and the list are drawn once, when the site is built, and are then handed out as they are.
+**Finish `book` in `app/actions.ts`** so that a booking for a blood donation camp shows up after saving. The form on `/slots/new` works and `addBooking` keeps the booking, but people stay on the form and no page shows the new booking. All pages are ready; the home page and the list are drawn once, when the site is built.
 
 Finish `book` in `app/actions.ts`. After a booking is kept:
 

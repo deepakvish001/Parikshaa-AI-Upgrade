@@ -1,10 +1,10 @@
-An online shop has a vector for every word it knows. It wants one vector for each review, so that a search can find the reviews close to it. Common words should count less than rare ones.
+Make one vector for each review as a weighted average of its word vectors (common words count less), and score how close it is to a search vector.
 
 The word with id $j$ has the vector $e_j$, row $j$ of `E`, and the share $f_j$, how much of all text it is. Its weight is
 
 $$g_j = \frac{a}{a + f_j}$$
 
-where $a > 0$ is given. The vector of a review is the weighted average of its words. The sums run over the real, known places of the review, and a word that comes twice counts twice:
+where $a > 0$ is given. The sums run over the real, known places of the review, and a word that comes twice counts twice:
 
 $$v = \frac{\sum_j g_j e_j}{\sum_j g_j}$$
 

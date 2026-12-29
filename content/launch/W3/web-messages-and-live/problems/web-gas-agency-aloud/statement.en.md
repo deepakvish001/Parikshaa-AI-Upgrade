@@ -1,4 +1,4 @@
-At Sharma Gas Agency you type your consumer number and book a cylinder. The booking works, but its messages go into a silent paragraph, `#note`. Someone who listens to the page hears nothing. **Change `index.html` and `script.js`** so that every message is heard.
+**Change `index.html` and `script.js`** so that every message of the gas booking is heard. Now the messages go into a silent paragraph, `#note`.
 
 The dark box, `What is heard`, is a small model of a screen reader. It knows only the regions that are in the HTML, and not hidden, when the page opens. It says a region when its text changes.
 
@@ -7,8 +7,6 @@ The dark box, `What is heard`, is a small model of a screen reader. It knows onl
 - `#done` has `role="status"`: good news waits until the reader is free.
 - `#problem` has `role="alert"`: a refusal interrupts.
 - Both are in `index.html`, empty and not hidden. The script only changes their text.
-
-**What they say**
 
 | What happens | Region | Text |
 |---|---|---|

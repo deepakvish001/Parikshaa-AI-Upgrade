@@ -1,13 +1,13 @@
-Ek chat din bhar chalti hai, par purane tokens ki memory nahi badhti. Isliye model tokens ke sirf do group rakhta hai: chat ke **pehle `s`** tokens, hamesha ke liye, aur **sabse taaza `w`** tokens. Beech ka sab bhula diya jaata hai.
+Jab memory chat ke sirf **pehle `s`** tokens hamesha aur **taaza `w`** tokens rakhti hai, tab attention nikaalo.
 
-Token $i$ ke paas ek query $q_i$, ek key $k_i$ (dono ki lambai $d$) aur ek value $v_i$ (lambai $m$) hai. Tokens ek ek karke aate hain. Har naye token ke liye teen kaam karo, isi kram mein:
+Token $i$ ki query $q_i$, key $k_i$ (dono length $d$) aur value $v_i$ (length $m$) hai. Tokens ek ek karke aate hain. Har naye token ke liye isi order me teen kaam:
 
-1. **Jodo**: uski key aur value memory mein daalo.
-2. **Hatao**: agar memory mein ab `s + w` se zyada tokens hain, to sabse purana wo token hatao jo chat ke pehle `s` tokens mein nahi hai.
-3. **Attend karo**: $M$ wo tokens hain jo ab memory mein hain (naya token hamesha unmein hai), aur output hai
+1. Uski key aur value memory me **jodo**.
+2. **Evict**: memory me ab `s + w` se zyada tokens hon, to sabse purana hatao jo chat ke pehle `s` tokens me nahi.
+3. **Attend**: $M$ ab memory ke tokens hon (naya hamesha unme), to output
 
 $$o_i = \sum_{j \in M} a_j v_j, \quad a_j = \frac{\exp(q_i \cdot k_j / \sqrt{d})}{\sum_{l \in M} \exp(q_i \cdot k_l / \sqrt{d})}$$
 
-**`windowed_outputs(Q, K, V, s, w)` likho.** `Q` aur `K` ka shape `(n, d)` hai aur `V` ka `(n, m)`, har token ki ek row. Outputs ko `(n, m)` shape ke array mein return karo. Inputs ko mat badalna. Scores bade ho sakte hain, isliye seedha `exp` overflow kar sakta hai.
+**`windowed_outputs(Q, K, V, s, w)` likho.** `Q` aur `K` ki shape `(n, d)` aur `V` ki `(n, m)` hai, har row ek token. Outputs `(n, m)` shape ke array me return karo. Inputs ko mat badalna. Scores bade ho sakte hain, isliye seedha `exp` overflow ho sakta hai.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

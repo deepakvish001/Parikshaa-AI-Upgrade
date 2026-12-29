@@ -1,4 +1,4 @@
-A school puts its students into houses for sports day. New houses can be made at any time, just by a student joining one. A house with **no students does not exist**.
+Group students into houses, where a new house is made just by a student joining it and a house with **no students does not exist**.
 
 **Write the class `Houses`** with four functions:
 

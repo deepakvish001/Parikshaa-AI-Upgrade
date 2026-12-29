@@ -1,7 +1,9 @@
-Mandi ke weighbridge ke chaaron taraf `n` stall ek **gol ghere** me hain. Khaate me stall `i` ke naam `a[i]` kilo matar likhe hain, aur union chahta hai ki `b[i]` likhe hon. Stall `1` aur stall `n` padosi hain.
+Ledger ko `a` se `b` banane ke sabse kam moves batao.
 
-Sirf ek tarah ki entry allowed hai. Ek move me ek stall chuno; uska number **2 ghatta hai** aur dono padosiyon me se har ek ka number **1 badhta hai**. Kaam ke beech khaate ka number negative bhi ho sakta hai.
+- `n` stall **gol ghere** me; stall `1` aur `n` padosi.
+- Stall `i` par `a[i]` kilo likha hai aur `b[i]` chahiye.
+- Ek move: ek stall chuno; uska number **2 ghatta hai** aur har padosi ka **1 badhta hai**. Beech me number negative ho sakta hai.
 
-**Khaate ko `a` se `b` banane ke sabse kam moves batao, ya `-1` agar ye ho hi nahi sakta.**
+**Sabse kam moves batao, ya namumkin ho to `-1`.**
 
 Function `fewestMoves(n, a, b)` likho (Python aur C me: `fewest_moves`).

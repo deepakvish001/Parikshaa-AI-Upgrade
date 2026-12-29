@@ -1,6 +1,4 @@
-Handloom fair me buyers kapde saath rakhkar chunte hain. Site par bhi ye ho.
-
-**Compare tray banao**, `components/compare-tray.tsx` aur `components/compare-button.tsx` me, aur dono ko `app/page.tsx` aur `app/layout.tsx` me lagao.
+**Compare tray banao**, `components/compare-tray.tsx` aur `components/compare-button.tsx` me, aur dono ko `app/page.tsx` aur `app/layout.tsx` me lagao. Isse buyers kapde saath rakhkar dekhte hain.
 
 - Har kapde ko ek button milta hai, jaise `Compare Muga silk`, `aria-pressed` ke saath. Ek press use tray me rakhta hai, agla nikaal deta hai.
 - Tray har page ke neeche hai: ek `<h2>` `Compare tray`, aur har kapde ka, chunne ke order me, ek `<li>` jisme naam, page jaisa hi price aur button `Remove Muga silk` ho. Khaali tray me `Nothing to compare yet` ho.

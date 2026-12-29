@@ -1,6 +1,6 @@
-**Interviewer:** "Aapke paas ek ghanta hai. Ye Vrindavan ki Shri Annakshetra kitchen ke store-room ka app hai, aur ek note. Mujhe pehle tests chahiye, jo is app par red hon. Phir app theek karo."
+**`stock-test.js` likho, jo is store-room app par red ho, phir `stock.js` aur `routes.js` theek karo.** Interview jaisa, ek ghanta hai. Store-keeper ka note:
 
-**Bhagwati Prasad, store-keeper:** "Monday ko humne 20 kg ghee maanga aur tha 15. App ne mana kiya, bilkul sahi, par phir usne **0 kg** dikhaya! Aur Tuesday ko ek ladke ne -5 type kiya, aur app me shelf se 5 kg zyada ho gaya."
+"Monday ko humne 20 kg ghee maanga aur tha 15. App ne sahi mana kiya, par phir **0 kg** dikhaya! Aur Tuesday ko ek ladke ne -5 type kiya, aur app me shelf se 5 kg zyada ho gaya."
 
 **Rules**
 

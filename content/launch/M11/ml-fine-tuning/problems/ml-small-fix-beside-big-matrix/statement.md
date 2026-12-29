@@ -1,4 +1,4 @@
-A help desk has a trained layer with a big matrix `W`. To teach it the desk's own questions, nobody touches `W`. Two thin matrices `A` and `B` are put beside it, and only these are trained.
+Apply a LoRA fix to a frozen layer: a big matrix `W` is left untouched, and two thin trainable matrices `A` and `B` sit beside it.
 
 - `W` has shape `(out, in)`, `A` has shape `(r, in)` and `B` has shape `(out, r)`.
 - For one input column $x$ the layer gives

@@ -1,13 +1,13 @@
-St. Xavier's School, Kolkata ke saalana fest ke liye lighting team stage lights ko logic boards se jodti hai. Har board switch logic ki ek line se bataya jaata hai: `T` ek on switch hai (true) aur `F` ek off switch (false). Operators ye hain:
+`T` (true) aur `F` (false) wali har logic line evaluate karo.
 
-- `!` (not): `!T` hai `F`, `!F` hai `T`. Ye apne operand se **pehle** likha jaata hai, aur dohraaya ja sakta hai: `!!T` hai `T`.
-- `&` (and): `T` sirf tab jab dono sides `T` hon.
-- `^` (xor): `T` jab theek ek side `T` ho.
-- `|` (or): `T` jab kam se kam ek side `T` ho.
-- `>` (implies): `a>b` sirf tab `F` hai jab `a` `T` ho aur `b` `F`; baaki har case me ye `T` hai.
+- `!` (not): operand ke **pehle** likha jaata hai, aur dohra sakta hai: `!T` `F` hai, `!F` `T` hai, `!!T` `T` hai.
+- `&` (and): `T` sirf jab dono taraf `T`.
+- `^` (xor): `T` jab theek ek taraf `T`.
+- `|` (or): `T` jab kam se kam ek taraf `T`.
+- `>` (implies): `a>b` `F` sirf jab `a` `T` aur `b` `F`.
 
-Brackets `( )` hamesha ki tarah group karte hain. Brackets ke bina, `!` sabse pehle hota hai, phir `&`, phir `^`, phir `|`, aur `>` sabse aakhir me. Operators `&`, `^` aur `|` left se right chalte hain. `>` **right se left** chalta hai: `F>F>F` ka matlab `F>(F>F)` hai, jo `T` hai.
+Brackets `( )` aam tareeke se. Unke bina pehle `!`, phir `&`, phir `^`, phir `|`, aur `>` sabse aakhir. `&`, `^`, `|` left se right; `>` **right se left**: `F>F>F` `F>(F>F)` hai, jo `T` hai.
 
-Tumhe `t` lines milti hain. **Har line ke liye `T` print karo agar light on hai (line true hai) aur `F` agar off hai.**
+**`t` lines me se har ek ke liye `T` ya `F` print karo.**
 
-Ek function `evaluate(s)` likho jo ek line ke liye `T` ya `F` lautaye. Lines lambi ho sakti hain aur brackets das hazaaron levels gehre nested ho sakte hain, isliye recursion mat use karo: stacks use karo.
+`evaluate(s)` likho jo ek line ke liye `T` ya `F` lautaye. Brackets hazaaron level gehre ho sakte hain: stacks use karo, recursion nahi.

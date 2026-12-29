@@ -1,10 +1,12 @@
-An airline rates its pilots on levels `0` to `n`. A pilot takes one simulator check at a time. A check taken at level `i < n` ends in one of four ways:
+For each query, find the expected number of tests needed to go from level `s` to level `t` for the first time.
 
-- with chance `a_i` percent the pilot goes up to level `i + 1`;
-- with chance `b_i` percent the pilot goes down to level `i - 1`;
-- with chance `c_i` percent the pilot falls all the way back to level `0`;
-- otherwise the pilot stays at level `i`.
+Levels run from `0` to `n`. One test is taken at a time. A test at level `i < n` ends in one of four ways:
 
-**For each query `(s, t)` with `s < t`, find the expected number of checks a pilot at level `s` takes until reaching level `t` for the first time.** Print it modulo `998244353`: an expected value `P/Q` is printed as `P · Q^(-1)` modulo that prime.
+- with chance `a_i` percent you go up to level `i + 1`;
+- with chance `b_i` percent you go down to level `i - 1`;
+- with chance `c_i` percent you fall all the way back to level `0`;
+- otherwise you stay at level `i`.
+
+**For each query `(s, t)` with `s < t`, return the expected number of tests.** Give it modulo `998244353`: an expected value `P/Q` is printed as `P · Q^(-1)` modulo that prime.
 
 Write the function `expectedChecks(levels, queries)` (in Python and C: `expected_checks`) that returns one value per query.

@@ -1,4 +1,4 @@
-A stranger tried hundreds of passwords on Asha's account. A simple lock would keep her out too. **Finish `login` in `login.js`**: wrong tries make the next one wait, and the owner still gets in.
+**Finish `login` in `login.js`: wrong tries make the next one wait, and the real owner still gets in.** A stranger tried hundreds of passwords on one account, and a simple lock would keep the owner out too.
 
 **`POST /login`** `{"email": "…", "password": "…"}`
 

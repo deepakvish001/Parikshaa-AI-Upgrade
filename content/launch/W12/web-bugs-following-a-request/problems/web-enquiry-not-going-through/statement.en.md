@@ -1,8 +1,8 @@
-> **From: Kavita, front desk, Sharma Classes**
->
+**No enquiry can be sent: repair it.** The server logs every error.
+
 > The new enquiry form went up on Monday. Since then not one parent could send it. They fill in name, phone and course, press **Send enquiry**, and the page says "Something went wrong". I tried it myself with "Neha Verma", "98450 12345" and "Class 10 Maths": the same. The two enquiries from last week are still in the list, so the list is fine. The page itself was tested by the designer, and other sites already send to the same address: what is sent must stay as it is.
 
-**Find out why and repair it.** The server writes every error it meets into its log.
+The server writes every error it meets into its log.
 
 How it should work:
 

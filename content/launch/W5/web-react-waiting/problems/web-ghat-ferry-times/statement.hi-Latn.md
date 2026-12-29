@@ -1,4 +1,4 @@
-Tum ek ghat chunte ho aur uski aaj ki ferries office se aati hain. Par purana jawab sabse baad me aakar doosre ghat ki ferries dikha sakta hai, aur **Try again** abhi kuch nahi karta. **`ferry-board.tsx` badlo** taaki board hamesha usi ghat ki baat kare jo chuna hua hai. Baaki files fixed hain. Buttons, roles, class `time` aur texts waise hi rakho.
+**`ferry-board.tsx` badlo** taaki board hamesha chune hue ghat ki baat kare. Wo us ghat ki aaj ki ferries dikhata hai, par purana jawab baad me aakar doosre ghat ki ferries dikha sakta hai, aur **Try again** abhi kuch nahi karta. Baaki files fixed hain. Buttons, roles, class `time` aur texts waise hi rakho.
 
 - **Ghat chuno:** purane times turant hat jaate hain, aur `role="status"` wala element `Asking the ferry office…` kehta hai jab tak is ghat ka jawab na aaye.
 - **Pehle ke sawaal ka jawab kuch nahi badalta**: na times, na failure, na sabse naye jawab se pehle, na uske baad.

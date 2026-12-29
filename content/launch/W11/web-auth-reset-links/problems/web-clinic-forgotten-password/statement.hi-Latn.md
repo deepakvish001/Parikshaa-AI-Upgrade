@@ -1,4 +1,4 @@
-Reception ki Farida apna password bhool gayi hai. Wo apna email likhti hai, link wali chitthi paati hai, aur naya password chunti hai. Code achhe din par chalta hai, par logon ke accounts ke saath laaparwah hai. **`reset.js` theek karo**; baaki har file di hui hai.
+**`reset.js` theek karo, jisse password bhoolne wala email ke link se naya password chunta hai.** Code chalta hai, par accounts ke saath laaparwah hai. Baaki har file di hui hai.
 
 | Request | Body | Jawab |
 |---|---|---|

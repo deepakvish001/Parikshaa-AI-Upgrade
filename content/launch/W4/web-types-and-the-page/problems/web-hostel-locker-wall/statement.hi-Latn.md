@@ -1,4 +1,4 @@
-Gulmohar Hostel ke students term ke liye lockers chunte hain. **`wall.ts` me function `listen` poora karo.** Baaki files fixed hain.
+**`wall.ts` me function `listen` poora karo**, taaki students lockers chun sakein. Baaki files fixed hain.
 
 Har locker `#wall` ke andar class `locker` wala button hai. Uska number `data-number` me hai aur rent `data-rent` me. **Jo locker muft hai uske paas `data-rent` hota hi nahi.**
 

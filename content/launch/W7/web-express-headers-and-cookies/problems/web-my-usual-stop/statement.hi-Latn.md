@@ -1,4 +1,4 @@
-Mumbai me bahut log roz subah usi ek bus stop ka board kholte hain. Page ko wo stop yaad rehna chahiye, bina login ke: har insaan ka **apna browser** use cookie me rakhta hai. **`server.js` ke teeno routes poore karo.** Stops `stops.js` me hain, jise aap badal nahi sakte.
+**`server.js` ke teen routes poore karo** taaki har insaan ka **apna browser** uska bus stop cookie me yaad rakhe, bina login ke. Stops `stops.js` me hain, use badal nahi sakte.
 
 | Request | Jawab |
 |---|---|
@@ -20,7 +20,7 @@ Board aisa hota hai
 
 **Stop kya hai?** Sirf wo code jo `stops.js` me hai.
 
-- `PUT` me kuch aur aaye, ya `stop` ho hi nahi: `400` aur `{"error": "..."}`, words aapke apne. Cookie set nahi hoti, aur pehle ki pasand bani rehti hai.
+- `PUT` me kuch aur aaye, ya `stop` ho hi nahi: `400` aur `{"error": "..."}`, words tumhare apne. Cookie set nahi hoti, aur pehle ki pasand bani rehti hai.
 - Cookie purani ho sakti hai, ya haath se likhi hui. Usme koi stop na ho to `GET /board` waisa hi jawab deta hai jaise cookie ho hi nahi.
 
-Server `process.env.PORT` par sunta hai. Aap `express` aur `cookie-parser` use kar sakte hain.
+Server `process.env.PORT` par sunta hai. Tum `express` aur `cookie-parser` use kar sakte ho.

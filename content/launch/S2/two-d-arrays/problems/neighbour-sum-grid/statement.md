@@ -1,6 +1,4 @@
-In the village of Rampur, the panchayat keeps a map of the farm plots as a grid with `n` rows and `m` columns. Each cell holds the **profit** of one plot this season. A plot that lost money has a **negative** profit.
-
-The panchayat wants to see how the land **around** each plot did. For every plot, they want the **sum of the profits of its neighbours**: the plots just above, below, left and right of it. The plot itself is **not** part of its own sum. A plot on the edge has fewer neighbours, and a spot outside the map adds nothing.
+You get a grid with `n` rows and `m` columns. Each cell holds the **profit** of one plot, and a loss is **negative**. For every plot, find the **sum of the profits of its neighbours**: the plots just above, below, left and right. The plot itself is **not** part of its own sum. A plot on the edge has fewer neighbours, and a spot outside the map adds nothing.
 
 **Print a new grid of the same size where each cell holds the sum of its neighbours.**
 

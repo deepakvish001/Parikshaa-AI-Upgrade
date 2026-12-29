@@ -1,7 +1,9 @@
-At the Diwali fair, a lottery wheel has `n` boxes in a circle, each with one digit. The digits, read clockwise from box `1`, form the string `s`; after box `n` comes box `1` again.
+Count the palindromes that can be read clockwise from a circle of `n` digits.
 
-A **reading** is chosen by a start box and a length `k` with `1 ≤ k ≤ n`: it is the `k` digits read clockwise from the start box. A reading is **lucky** if it is the same forwards and backwards.
+The digits, read clockwise from box `1`, form the string `s`; after box `n` comes box `1` again.
 
-**Count the lucky readings.** Two readings are different if their start box or their length differs, even when the digits are the same. No reading goes round more than once.
+A **reading** is a start box and a length `k` with `1 ≤ k ≤ n`: the `k` digits read clockwise from the start box. It is **lucky** if it is the same forwards and backwards.
 
-Write the function `wheelReadings(s)` (in Python and C: `wheel_readings`) that returns the count.
+**Return the number of lucky readings.** Two readings are different if their start box or length differs, even when the digits are the same. No reading goes round more than once.
+
+Write the function `wheelReadings(s)` (in Python and C: `wheel_readings`).

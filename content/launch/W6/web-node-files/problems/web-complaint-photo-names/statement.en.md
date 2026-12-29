@@ -1,4 +1,4 @@
-Students of Sarayu hostel send photos with their complaints. They lie in folders inside `photos`, beside the folder `tools`. Tenzin types where one lies, as seen from `photos`:
+**Finish `tools/photo.js`.** It takes the path of a photo, as seen from the folder `photos`, which lies beside `tools`:
 
 ```
 node tools/photo.js fan/room-12.JPG

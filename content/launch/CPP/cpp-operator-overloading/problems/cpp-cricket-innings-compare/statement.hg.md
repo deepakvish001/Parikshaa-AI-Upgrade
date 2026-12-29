@@ -1,5 +1,6 @@
-Ek cricket coach har innings ko `struct Innings { int runs; int balls; };` mein likhta hai. Ek innings doosri se **kharab** hai jab uske runs kam hon, ya runs barabar hon par balls **zyada** lagi hon. Do innings barabar hain jab runs aur balls dono mil jaayein.
+`struct Innings { int runs; int balls; };` ke liye `operator<` aur `operator==` likho. Har ek do `const Innings&` leta hai aur `bool` deta hai.
 
-**`Innings` ke liye `operator<` aur `operator==` likho.** Dono do `const Innings&` lete hain aur `bool` return karte hain. `a < b` true hai jab `a`, `b` se kharab ho.
+- `a < b` true hai jab `a`, `b` se **kharab** ho: kam runs, ya utne hi runs **zyada** balls mein.
+- `a == b` true hai jab runs aur balls dono match karein.
 
-Unke aas paas ka program likha hua hai. Wo ab tak ki best innings rakhta hai, shuru innings 1 se, aur use sirf behtar innings se badalta hai. Har agli innings ke liye wo print karta hai ki wo ab tak ki best ke saamne kaisi hai, aur kya wo innings 1 ke barabar hai.
+Program likha hua hai. Wo ab tak ki best innings rakhta hai, innings 1 se shuru, aur sirf behtar se badalta hai. Har agli innings ke liye wo print karta hai ki best ke muqable kaisi hai, aur innings 1 ke barabar hai ya nahi.

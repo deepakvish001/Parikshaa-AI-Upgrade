@@ -1,6 +1,9 @@
-A hill region has `n` villages. Village `1` is at the top. Every other village `v` has one path up to its upper village `parent[v]`, so the villages form a tree. A village `u` is **below** `v` if going up from `u` passes through `v`; `v` itself also counts.
+For every village, count the flags a visitor there sees looking down.
 
-Every village has a flag whose top is at height `h[v]`. A visitor stands at village `v` and looks down. **The flag of a village `u` below `v` is seen if it is strictly higher than every flag on the way from `v` to `u`** (with the flag of `v`, without the flag of `u` itself). So the visitor's own flag is always seen.
+- `n` villages form a tree. Village `1` is at the top; every other village `v` has one path up to `parent[v]`.
+- `u` is **below** `v` if going up from `u` passes through `v`; `v` itself also counts.
+- Every flag top is at height `h[v]`.
+- From village `v`, **the flag of a village `u` below `v` is seen if it is strictly higher than every flag on the way from `v` to `u`** (with the flag of `v`, without that of `u`). So the visitor's own flag is always seen.
 
 **For every village `v`, find how many flags a visitor at `v` sees.**
 

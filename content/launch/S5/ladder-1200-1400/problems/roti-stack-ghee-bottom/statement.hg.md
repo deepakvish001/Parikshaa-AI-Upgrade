@@ -1,11 +1,9 @@
-Kanpur ke boys' hostel ki mess me Ramu kaka rotiyan banaate hain aur unhe ek badi steel ki plate par ek ke upar ek rakhte hain. Nayi roti hamesha **upar** jaati hai, aur ladke rotiyan sirf **upar se** lete hain. Har roti par kuch ghee hai, grams me.
+Ek plate par rotiyon ka stack hai. Nayi roti **upar** rakhi jaati hai, aur roti sirf **upar se** li jaati hai. Har roti par kuch gram ghee hai. `q` commands process karo:
 
-Tumhe `q` commands milte hain, har line par ek:
+- `1 x c`: upar ek ke baad ek `c` rotiyan rakho, har ek par `x` gram ghee.
+- `2`: **sabse upar** wali roti lo. **Uska ghee print karo**, ya plate khaali ho to `-1`.
+- `3 k v`: **neeche ki `k` rotiyon** (wo `k` jo plate par sabse der se hain) me har ek par `v` gram ghee daalo. `k` se kam rotiyan hon to har roti ko `v`. Khaali plate ko kuch nahi.
 
-- `1 x c`: tawe se `c` taaza rotiyon ka ek batch aata hai. Ramu kaka unhe ek ke baad ek plate ke upar rakhte hain, har ek par `x` grams ghee.
-- `2`: ek ladka **sabse upar** wali roti leta hai. **Print karo usme kitna ghee hai.** Agar plate khaali hai, to `-1` print karo.
-- `3 k v`: Ramu kaka stack uthaate hain aur **neeche ki `k` rotiyon** (wo `k` rotiyan jo sabse der se plate par hain) me se har ek par `v` grams ghee daalte hain. Agar plate par `k` se kam rotiyan hain, to har roti ko `v` grams milta hai. Khaali plate ko kuch nahi milta.
+`RotiPlate` class likho jisme `push(x, c)`, `pour(k, v)` aur `serve()` methods hon (C me: `plate_push`, `plate_pour`, `plate_serve` functions).
 
-Class `RotiPlate` likho jisme methods `push(x, c)`, `pour(k, v)` aur `serve()` hon (C me: functions `plate_push`, `plate_pour`, `plate_serve`).
-
-Plate par millions rotiyan ho sakti hain, aur unpar ek-ek karke ghee daalna bahut slow hai. Ek roti ka ghee `2^31` paar kar sakta hai: 64-bit integers lo.
+Plate par lakhon-lakh rotiyan ho sakti hain, isliye ek ek par ghee daalna bahut slow hai. Ek roti ka ghee `2^31` paar kar sakta hai: 64-bit integers use karo.

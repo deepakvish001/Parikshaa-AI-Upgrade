@@ -1,14 +1,14 @@
-A lab in the hills tests water from springs. Every sample is one row of measurements, each in its own unit: one column may hold values near 40000 that change by a few hundred, the next one values near 0.02 that change by 0.001. For the old samples the lab knows the answer: `1` for safe, `0` for not safe. For the new samples it needs a prediction.
+Train any classifier in NumPy on labelled water samples and predict 0 or 1 for new samples.
 
-What is known about the data:
+Each row is one sample. Each column has its own unit: one may hold values near 40000 that change by a few hundred, another values near 0.02 that change by 0.001. Labels are `1` for safe, `0` for not safe.
 
-- In every column the values spread around some middle, and a column of tiny values can matter just as much as one of huge values. A column may also hold the same value in every row.
-- The answer follows one weighted sum of the columns: a sample is safe when the sum is above a hidden cut. The cut need not lie in the middle, so one answer can be much rarer than the other.
-- Up to 4 of 100 old answers were written down wrong.
-- The new samples come from the same instruments and follow the same rule, but they may be a very different mix: nearly all of them may lie on one side.
+- Values in a column spread around a middle, and a tiny column can matter as much as a huge one. A column may be the same in every row.
+- The label follows one weighted sum of the columns: safe when the sum is above a hidden cut. The cut need not be in the middle, so one label can be much rarer.
+- Up to 4 of 100 old labels were written down wrong.
+- New samples follow the same rule but may be a very different mix: nearly all on one side.
 
-**Write `predict_unseen(X, y, Z)`.** `X` has shape `(n, d)`: the old samples. `y` has shape `(n,)` and holds 0 and 1, both at least once. `Z` has shape `(q, d)`: the new samples. Return an array of `q` predictions, each 0 or 1. You may use any method built with NumPy. Do not change the inputs.
+**Write `predict_unseen(X, y, Z)`.** `X` has shape `(n, d)` (old samples), `y` `(n,)` with 0 and 1, both at least once, and `Z` `(q, d)` (new samples).
 
-**The bar:** in every case at least 90 of 100 predictions must be right, that is, `right · 10 ≥ q · 9`. The judge counts them; the right answers are not in the input.
+**Return an array of `q` predictions, each 0 or 1.** Any NumPy method is allowed. Do not change the inputs.
 
-The program around your function reads the cases and prints the predictions.
+**The bar:** in every case at least 90 of 100 predictions must be right, that is, `right · 10 ≥ q · 9`. The right answers are not in the input. The surrounding program prints your predictions.

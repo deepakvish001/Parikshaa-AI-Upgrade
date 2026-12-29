@@ -1,7 +1,9 @@
-Ek ghaati me `n` pahadi gaon aur `m` **one-way** message relays hain. Relay `u v` ka matlab: jaise hi gaon `u` ko flood warning milti hai, gaon `v` ko bhi mil jaati hai. Ye `v` se `u` ki taraf kaam nahi karta.
+Satellite phones ke liye aise gaon sabse kam total kharch me chuno ki har gaon ko flood warning mile.
 
-Kuch gaon ke paas pehle se radio hai, to unhe warning seedhe district office se milti hai. Tum kisi bhi gaon `i` ko `cost[i]` rupaye me satellite phone bhi de sakte ho. Phone wale gaon ko bhi office se warning milti hai.
+`n` gaon aur `m` **one-way** relays hain. Relay `u v` ka matlab: gaon `u` ko warning milte hi gaon `v` ko bhi mil jaati hai. `v` se `u` kaam nahi karta.
 
-**Har gaon ko warning milni chahiye. Naye phones ki sabse kam kul cost batao, aur us plan me kitne phones lagte hain.**
+Kuch gaon ke paas pehle se radio hai aur unhe office se warning milti hai. Gaon `i` ko phone dene ka `cost[i]` rupaye lagta hai, aur use bhi office se warning milti hai.
 
-Function `warningPlan(n, cost, radio, edges)` likho (Python aur C me: `warning_plan`) jo phones ki ginti aur kul cost lautaye.
+**Har gaon ko warning milni chahiye. Sabse saste plan ke naye phones ki ginti aur total kharch lautao.**
+
+Function `warningPlan(n, cost, radio, edges)` likho (Python aur C me: `warning_plan`).

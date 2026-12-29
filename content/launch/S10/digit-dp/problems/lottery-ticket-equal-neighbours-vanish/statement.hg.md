@@ -1,7 +1,9 @@
-Ek lottery har ticket number par ek khel khelti hai. Jab tak number me **do barabar digits saath saath** hain, wo do digits mita diye jaate hain aur dono taraf ke hisse jud jaate hain. Jaise `233211` se `233211 → 2211 → 11 → (nothing)` banta hai.
+`lo` se `hi` tak ke wo numbers gino jinke saare digits pairs me mit sakte hain.
 
-Ticket **gayab** ho jaata hai agar uske saare digits is tarah mit sakein. Ticket numbers me leading zeros nahi hote.
+- Jab tak number me **do barabar padosi digits** hain, wo dono mit jaate hain aur dono sides jud jaati hain.
+- `233211` banta hai `233211 → 2211 → 11 → (nothing)`.
+- Number **vanish** hota hai agar uske saare digits is tarah mit sakein. Leading zeros nahi hote.
 
-**`lo` se `hi` tak gayab hone wale tickets gino**, modulo `1000000007`.
+**`lo` se `hi` tak ke vanishing numbers gino**, modulo `1000000007`.
 
-Numbers bahut lambe ho sakte hain, isliye strings ke roop me diye jaate hain. Function `countVanishing(lo, hi)` likho (Python aur C me: `count_vanishing`) jo ginti lautaye.
+Numbers bahut lambe ho sakte hain, isliye strings me diye jaate hain. Function `countVanishing(lo, hi)` likho (Python aur C me: `count_vanishing`) jo ginti lautaye.

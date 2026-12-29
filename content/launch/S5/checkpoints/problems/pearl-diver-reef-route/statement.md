@@ -1,9 +1,7 @@
-A diver explores a small reef, drawn as a grid with `r` rows and `c` columns. A cell with `#` is sharp coral that the diver cannot enter. Every other cell has a digit: the number of pearls lying there.
+Find the most pearls a diver can collect on the way to the boat.
 
-The diver starts in the **top left** cell and must finish in the **bottom right** cell, where the boat waits. In one move she swims to a cell that shares a side (up, down, left or right). She may make **at most `t` moves**. She never enters the same cell twice, and the dive ends as soon as she reaches the boat cell.
+The reef is a grid with `r` rows and `c` columns. `#` is coral that cannot be entered; every other cell has a digit, its number of pearls. The diver starts at the **top left** cell and must finish at the **bottom right** cell. A move goes to a cell sharing a side. There are **at most `t` moves**, no cell is entered twice, and the dive ends on reaching the boat cell. Pearls of every cell on the route count, including the first and last.
 
-She collects the pearls of every cell on her route, including the first and the last.
+**Return the largest number of pearls, or `-1` if the boat cannot be reached within `t` moves.**
 
-**Find the largest number of pearls she can bring to the boat.** If she cannot reach the boat within `t` moves, the answer is `-1`.
-
-Write the function `mostPearls(reef, t)` (in Python and C: `most_pearls`), where `reef` is the list of rows, that returns this number.
+Write the function `mostPearls(reef, t)` (in Python and C: `most_pearls`), where `reef` is the list of rows.

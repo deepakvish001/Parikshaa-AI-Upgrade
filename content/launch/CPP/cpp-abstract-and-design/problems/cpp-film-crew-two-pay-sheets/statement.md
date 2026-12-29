@@ -1,6 +1,4 @@
-A film unit pays a crew member by the day. A stunt artist also gets a risk fee for every stunt. The accounts office keeps two sheets, and one of them copies everybody as a plain crew member.
-
-**Write the class `Crew` and the class `Stunt` built on it, and two functions.**
+**Write the class `Crew` and the class `Stunt` built on it, and two functions.** A crew member is paid by the day; a stunt artist also gets a risk fee for every stunt.
 
 - `Crew(rate)`: the virtual function `int pay(int days) const` gives `rate * days`.
 - `Stunt(rate, stunts, fee)`: its `pay` gives `rate * days + stunts * fee`.

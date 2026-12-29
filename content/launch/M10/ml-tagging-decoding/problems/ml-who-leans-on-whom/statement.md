@@ -1,6 +1,6 @@
-To shorten subtitles without breaking them, a program must know which word **leans on** which: in "old singer sang", "old" leans on "singer" and "singer" on "sang". Drop a word, and all that leans on it must go too.
+Find the highest scoring dependency tree of a line: every word `1` to `n` gets one **head** (another word, or the root `0`, which stands to the left of the line), and the word **leans on** its head.
 
-The words of a line have the numbers `1` to `n`. Every word leans on exactly one **head**: another word, or the root, which has the number `0` and stands to the left of the line. A choice of heads is allowed when
+A choice of heads is allowed when
 
 - exactly **one** word leans on the root;
 - following heads from any word ends at the root, so there is no loop;

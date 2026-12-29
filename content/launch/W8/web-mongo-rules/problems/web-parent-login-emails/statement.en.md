@@ -1,4 +1,4 @@
-Parents log in with their phone. From today a login may also have an email, and with it comes a rule: **two active logins never have the same address.**
+**Finish `logins.js`** so that **two active logins never have the same email address**. Parents log in with their phone, and from today a login may also have an email.
 
 `logins.js` shows two documents of the collection `logins`.
 
@@ -7,7 +7,7 @@ Parents log in with their phone. From today a login may also have an email, and 
 - A login that is closed (`active: false`) leaves its address free for others.
 - Any number of logins may have no email.
 
-**Finish `logins.js`.** `server.js` calls:
+`server.js` calls:
 
 - `makeRules(logins)` at every start, before the first request. At the very first start no login has an email.
 - `add`, `close` and `open`, which resolve to `true` when it is done. `add` and `open` resolve to `false` when the email is in use; then nothing changes.

@@ -1,4 +1,4 @@
-Ek sports meet me purana stopwatch box lanes ka time naapta hai. Uska software, `stopwatch.js`, promises se pehle ke zamane ka hai, aur ek dheeli cable poora server band karne ke liye kaafi hai. **`server.js` me `GET /lanes/:lane` theek karo aur `GET /lanes` likho.** `stopwatch.js` ko aap badal nahi sakte, na `lanes.json` me rakhe uske data ko. Server `process.env.PORT` par sunta hai.
+**`server.js` me `GET /lanes/:lane` theek karo aur `GET /lanes` likho.** Times `stopwatch.js` se aate hain, jo callbacks wala purana code hai, aur aaj uski ek kharabi poora server rok deti hai. `stopwatch.js` aur uska data `lanes.json` badal nahi sakte. Server `process.env.PORT` par sunta hai.
 
 `stopwatch.js` se milta hai:
 
@@ -13,6 +13,6 @@ Ek sports meet me purana stopwatch box lanes ka time naapta hai. Uska software, 
 | lane jo `lanes` me nahi hai, jaise `/lanes/9` ya `/lanes/abc` | `404` |
 | `GET /lanes` | `200` aur saari lanes ki list, `lanes` ke kram me |
 
-- `502` aur `404` ke saath `{"error": "..."}` jaata hai, words aapke apne.
+- `502` aur `404` ke saath `{"error": "..."}` jaata hai, words tumhare apne.
 - List me jis lane ka time nahi hai uska `null` hota hai, aur baaki lanes ka time bana rehta hai: `{"lane": 4, "timeMs": null}`.
 - Box kuch bhi kare, server chalta rehta hai.

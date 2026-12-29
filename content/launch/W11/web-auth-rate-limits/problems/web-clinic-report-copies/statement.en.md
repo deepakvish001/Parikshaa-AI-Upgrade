@@ -1,4 +1,4 @@
-In the clinic's records room an old computer draws copies of lab reports, 5 a minute for each caller. But the limiter counts by the clock's minute: five copies at `10:00:55` and five more at `10:01:00` both pass. **Repair `limiter.js`.**
+**Repair `limiter.js` so that a caller gets at most 5 copies in any 60 seconds.** Today it counts by the clock's minute: five copies at `10:00:55` and five more at `10:01:00` both pass.
 
 **`POST /copies`** `{"report": "R-204"}`, header `Authorization: Key asha-19`:
 

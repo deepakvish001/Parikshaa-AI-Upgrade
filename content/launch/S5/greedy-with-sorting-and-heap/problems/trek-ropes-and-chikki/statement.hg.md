@@ -1,12 +1,12 @@
-Kabir Himachal me school trek par hai. Raaste me `n` camps ek line me hain, 0 se numbered. Camp `i` `h[i]` metre ki unchai par hai. Kabir camp 0 se shuru karta hai aur camp-dar-camp chalta hai, hamesha agle camp par.
+Chadhaiyon par `k` ropes aur `E` energy se sabse door kaunse camp tak pahunch sakte ho, nikaalo.
 
-**Neeche** jaana ya barabar rehna muft hai. Camp `i` se camp `i + 1` par **upar** jaana `d = h[i + 1] - h[i]` metre ki chadhai hai, aur Kabir ko iske liye do me se ek tareeke se chukana padta hai:
+`n` camps 0 se numbered hain, camp `i` `h[i]` metre unchai par. Camp 0 se shuru karke har baar agle camp par jaao. Neeche ya seedha jaana free hai. `d = h[i + 1] - h[i]` metre ki chadhai ko chahiye:
 
-- **ek fixed rope** use karo: tab chadhai me koi energy nahi lagti, par har rope sirf ek baar use ho sakti hai, aur uske paas `k` ropes hain;
-- ya apni chikki bars se **`d` units energy** kharch karo, jo kul `E` units deti hain.
+- **ek rope** (energy nahi; har rope ek baar, aur `k` hain), ya
+- **`d` units energy**, kul `E` me se.
 
-Wo har chadhai ke liye chun sakta hai, aur use pehle se tay nahi karna padta. **Har trek ke liye us sabse door camp ka index print karo jahan tak Kabir pahunch sakta hai.** Agar wo aakhri camp tak pahunch sakta hai, to `n - 1` print karo.
+Har chadhai par alag chun sakte ho, pehle se tay karna zaroori nahi. Jis chadhai ka kharch na de sako, wo tumhe usse pehle wale camp par rok deti hai.
 
-Jis chadhai ka wo bhugtaan nahi kar sakta, wo use rok deti hai: wo usse pehle wale camp par reh jaata hai. Wo kabhi koi camp nahi chhodta.
+`t` treks hain. **Har ek ke liye sabse door pahunch sakne wale camp ka index print karo** (aakhri ho to `n - 1`).
 
-`t` treks hain (test cases). Function `farthestCamp(h, k, E)` likho (Python aur C me: `farthest_camp`) jo ek trek ka jawab lautaye. Kul energy `10^14` tak ja sakti hai, jo 32-bit integer me nahi aati.
+`farthestCamp(h, k, E)` likho (Python aur C me: `farthest_camp`). Kul energy `10^14` tak ho sakti hai, 32 bits se zyada.

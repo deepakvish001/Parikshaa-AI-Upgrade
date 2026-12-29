@@ -1,7 +1,8 @@
-Ek beekeeper ke paas `n` hives hain. Har hive me shahad ke frames ki ek poori ginti hai: 0 ya zyada. Use ye numbers pata nahi.
+Ledger ki wo pehli line batao jahan tak aate-aate saari lines ek saath sach nahi ho sakti.
 
-Uske helper ne `m` lines ka ek ledger bhara hai. Line `u v t` kehti hai: "hive `u` ke frames aur hive `v` ke frames milkar theek `t` hain". Agar `u = v` ho, to helper ne ek hi hive do baar gini, yani hive `u` ke frames ka **do guna** `t` hai.
+- `n` hives hain. Har ek me shahad ke frames ki anjaan poori ginti hai, 0 ya zyada.
+- Ledger me `m` lines hain. Line `u v t` kehti hai ki hive `u` aur hive `v` ke frames milkar theek `t` hain. Agar `u = v` ho to ek hi hive do baar gini gayi hai, yani hive `u` ke frames ka **do guna** `t` hai.
 
-Helper se galtiyan ho sakti hain. **Wo pehli line `i` batao jiske baad frames ki koi bhi ginti lines `1` se `i` tak sabko ek saath sach nahi kar sakti.** Agar saari `m` lines ek saath sach ho sakti hain, to jawab 0 hai.
+Wo pehli line `i` dhoondo jiske baad frames ki koi bhi ginti lines `1` se `i` tak sabko ek saath sach nahi kar sakti.
 
-Function `firstBadLine(n, m, lines)` likho (Python aur C me: `first_bad_line`) jo ye number lautaye.
+Function `firstBadLine(n, m, lines)` likho (Python aur C me: `first_bad_line`). **Wo line number return karo, ya 0 agar saari `m` lines sach ho sakti hain.**

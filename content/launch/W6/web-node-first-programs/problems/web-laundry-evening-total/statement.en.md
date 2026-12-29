@@ -1,4 +1,4 @@
-In the evening Salma writes down every bag of the Sarayu hostel's laundry: the room, one space, the number of pieces. `evening.txt` is such a list:
+**Write `laundry.js`** to total a list from standard input, a line being the room, a space, the pieces. `evening.txt` is one:
 
 ```
 A-12 5
@@ -15,7 +15,7 @@ Pieces: 23
 To collect: ₹184
 ```
 
-**The list.** The `<` in the command pours the file into the program's **standard input**. `readFileSync(0, "utf8")` reads all of it and gives you one long text. The 0 stands for standard input, and `"utf8"` says that you want text.
+**The list.** `<` pours the file into **standard input**. `readFileSync(0, "utf8")` reads it all as one long text (0 is standard input, `"utf8"` means text).
 
 - Blank lines may stand anywhere. They are no bags.
 - The list may come from a Windows computer. There a line ends with `\r\n`, not with `\n` alone.
@@ -24,4 +24,4 @@ To collect: ₹184
 
 Every other line is a right one.
 
-**The rate.** It is not in the list. Tenzin sets it on the computer, as an **environment variable**. A program finds these in `process.env`, by name and always as text. `process.env.LAUNDRY_RATE` is the price of one piece in whole rupees. When it is not set, you get `undefined`, and a piece costs ₹8. On a festival washing is free, and it is set to `0`.
+**The rate** is not in the list. It is an **environment variable**, found in `process.env` by name, always as text. `process.env.LAUNDRY_RATE` is the price of one piece in whole rupees. When it is not set, you get `undefined`, and a piece costs ₹8. On a festival washing is free, and it is set to `0`.

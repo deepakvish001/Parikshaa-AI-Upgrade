@@ -1,6 +1,4 @@
-The fair's site tells the story of each weaver. Three stories one under another make a long page on a phone, so each one should lie behind a fold: you see the name, and a press opens the story. The names are buttons already, but they do nothing yet and every story is in sight.
-
-**Finish the fold**, in `components/fold.tsx` and `app/page.tsx`.
+**Finish the fold, in `components/fold.tsx` and `app/page.tsx`, so that each weaver's story opens and closes under their name.** The names are buttons already, but they do nothing and every story is in sight.
 
 - At first all stories are closed: they cannot be seen.
 - A press on a name opens the story of that weaver, the next press closes it. Each fold works by itself, and several can be open.

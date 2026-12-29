@@ -1,7 +1,9 @@
-Ek farm me `n` zameen ke plot hain jo `m` one-way raaston se jude hain. Raasta plot `u` se plot `v` jaata hai. Ek hi sire wale kai raaste ho sakte hain, aur raasta apne hi plot par laut bhi sakta hai.
+`s` se `t` tak theek `L` paths ki wo walks gino jo plot `w` par kam se kam ek baar aayein.
 
-Har shaam Dadi plot `s` se shuru karti hain aur ek ke baad ek **theek `L` raaste** chalkar plot `t` par pahunchti hain. Wo koi plot ya raasta kai baar use kar sakti hain. Sair tab achhi hai jab wo purane kuen wale plot `w` par **kam se kam ek baar** khadi hon, shuruaat aur ant bhi gine jaate hain.
+`n` plots `m` one-way paths se jude hain. Path plot `u` se plot `v` tak jaata hai. Same siron wale kai paths ho sakte hain, aur path apne hi plot par laut sakta hai.
 
-**Achhi sairon ki ginti modulo `1000000007` batao.** Do sair alag hain agar unke raaston ki list alag ho.
+Walk `s` se shuru hoti hai, **theek `L` paths** leti hai aur `t` par khatam hoti hai. Plots aur paths dohraa sakte hain. Wo achhi hai agar plot `w` par **kam se kam ek baar** ho, start aur end bhi ginte hain.
 
-Function `countWalks(n, edges, L, s, t, w)` likho (Python aur C me: `count_walks`) jo ye ginti lautaye.
+**Achhi walks ki ginti modulo `1000000007` lautao.** Do walks alag hain agar unke paths ki lists alag hon.
+
+Function `countWalks(n, edges, L, s, t, w)` likho (Python aur C me: `count_walks`).

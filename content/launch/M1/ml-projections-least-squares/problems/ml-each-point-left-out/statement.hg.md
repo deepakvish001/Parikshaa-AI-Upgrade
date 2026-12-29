@@ -1,15 +1,19 @@
-Surveyors ne ek pahaad ke map ke liye `m` nishaanon ki height naapi. Table `A` ki row $i$ mein nishaan $i$ ke `n` numbers hain (ek 1, kitna east, kitna north, waghairah) aur `y[i]` uski height hai. Map ki heights un weights $c$ se aati hain jo $\sum_i (y_i - \sum_j A_{ij} c_j)^2$ ko sabse chhota banate hain.
+Har data point ke liye us least squares fit ka error lautao jo us point ko chhod kar bana ho.
 
-Jis map ko banane mein nishaan ne madad ki, uspar wo hamesha achha dikhta hai. Isliye office har nishaan $i$ ka imaandaar test chahta hai:
+`(m, n)` table `A` ki row $i$ me mark $i$ ke baare me `n` numbers hain (ek 1, east me kitna, waghera), aur `y[i]` uski height hai. Fit wo weights $c$ leta hai jinse $\sum_i (y_i - \sum_j A_{ij} c_j)^2$ sabse chhota ho.
 
-1. nishaan $i$ ko chhodo aur baaki $m - 1$ nishaanon se sabse achhe weights $c^{(i)}$ nikalo
-2. unse nishaan $i$ ki height ka andaaza lagao
-3. **left-out error** asli height minus ye andaaza hai
+Har mark $i$ ke liye:
+
+1. mark $i$ chhod kar baaki $m - 1$ marks se best weights $c^{(i)}$ nikaalo;
+2. unse mark $i$ ki height ka andaaza lagao;
+3. **left-out error** asli height minus andaaza hai:
 
 $$e_i = y_i - \sum_j A_{ij} \, c^{(i)}_j$$
 
-Kabhi baaki nishaan weights ko tay nahi kar paate: unke liye kai lists barabar achhi hoti hain. Aisa nishaan **alone** hai, aur uska error `nan` hai.
+Agar baaki marks weights fix nahi karte (unke liye kai lists barabar achhi hain) to mark $i$ **akela** hai aur uska error `nan`.
 
-**`left_out_errors(A, y)` likho.** `A` ek `(m, n)` float array hai aur `y` mein `m` numbers hain. `m` left-out errors nishaanon ke kram mein return karo, aur jo nishaan alone ho uske liye `np.nan`. Saare `m` nishaan milkar weights ko hamesha tay karte hain.
+**`left_out_errors(A, y)` likho.** `A` `(m, n)` float array hai aur `y` me `m` numbers.
 
-15000 tak nishaan hote hain: har nishaan ke liye baaki saare nishaan dobara dekhne ka time nahi hai, aur `m` by `m` numbers ki table ke liye memory nahi hai.
+**Marks ke order me `m` left-out errors return karo**, akele mark ke liye `np.nan`. Saare `m` marks milkar weights hamesha fix karte hain.
+
+15000 marks tak ho sakte hain: har ek ke liye baaki sab dobara dekhne ka time nahi, aur `m` by `m` table ki memory nahi.

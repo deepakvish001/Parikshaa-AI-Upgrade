@@ -1,6 +1,6 @@
-Ek post office mein `d` drawers hain. Har ek ke liye program tumhe ek function `read()` deta hai jo ek variable ki value lautata hai. Kuch variables baaki se baad mein declare hote hain, isliye jaldi padhna fail ho sakta hai.
+**Function `makeWatcher(readers)` likho.** `readers` `d` functions ka array hai; har `read()` ek variable (drawer) ki value lautata hai. Kuch variables baaki se baad mein declare hote hain, isliye jaldi padhna fail ho sakta hai.
 
-**Function `makeWatcher(readers)` likho.** `readers` `d` read functions ka array hai. Wo `check()` naam ka function lautata hai. `check()` ki har call har drawer padhti hai aur ek string return karti hai: har drawer ke liye ek word, order mein, ek ek space se jude.
+Wo `check()` naam ka function lautata hai. `check()` ki har call har drawer padhti hai aur ek string return karti hai: har drawer ke liye ek word, order mein, ek ek space se jude.
 
 - `later` agar padhne par `ReferenceError` aaye.
 - `broken` agar koi aur error aaye.

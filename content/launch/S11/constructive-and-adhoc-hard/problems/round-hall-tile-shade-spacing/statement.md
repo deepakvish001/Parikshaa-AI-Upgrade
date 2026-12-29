@@ -1,9 +1,9 @@
-An architect is laying the border of a round hall. The border is a ring of `n` places. She has `n` tiles with shades `1, 2, ..., n`, one tile of each shade, and every place gets one tile.
+Give every place of a ring a different shade so that close places have far-apart shades, or say that it cannot be done.
 
-The **distance** between two places is the number of steps from one to the other along the ring, going the shorter way. Places `1` and `n` are neighbours, at distance 1.
+- The ring has `n` places; shades are `1, 2, ..., n`, each used once.
+- The **distance** between two places is the number of steps along the ring, the shorter way. Places `1` and `n` are at distance 1.
+- **If two places are at a distance less than `a`, their shades must differ by at least `b`.**
 
-The floor looks patchy if two close tiles have close shades. So the rule is: **if two places are at a distance less than `a`, their shades must differ by at least `b`.**
+Any valid ring is accepted.
 
-**Give a shade for every place that keeps the rule, or say that it cannot be done.** Any valid ring is accepted.
-
-Write the function `shadeRing(n, a, b)` (in Python and C: `shade_ring`) that returns the shades of places `1` to `n`, or an empty list (in C: `NULL`) if no ring is valid.
+Write the function `shadeRing(n, a, b)` (in Python and C: `shade_ring`). **Return the shades of places `1` to `n`, or an empty list (in C: `NULL`) if no ring is valid.**

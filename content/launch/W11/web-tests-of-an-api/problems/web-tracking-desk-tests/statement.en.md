@@ -1,4 +1,4 @@
-The tracking desk in Kollam books parcels and says where they are. `app.js` is right. `createApp()` gives a new desk with no parcels; it is an Express app that does not listen yet, so your test starts it. **Finish `app-test.js`**: green on every right `app.js`, red when one of these rules is broken.
+**Finish `app-test.js`: green on every right `app.js`, red when one of these rules is broken.** The desk books parcels and says where they are. `createApp()` gives a new desk with no parcels; it is an Express app that does not listen yet, so your test starts it.
 
 | Request | Status | Answer |
 |---|---|---|

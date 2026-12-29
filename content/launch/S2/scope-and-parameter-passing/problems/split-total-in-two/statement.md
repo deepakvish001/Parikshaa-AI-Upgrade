@@ -1,8 +1,4 @@
-Raghav and Sohan are brothers. Their father leaves them a row of `n` shops on Sarafa Bazaar lane in Indore, numbered from the start of the lane. For every shop they know last year's **profit**. A shop that lost money has a **negative** profit.
-
-They split the lane at one point: Raghav takes the **first `k` shops**, and Sohan takes **all the rest**. Each brother must get **at least one shop**, so `1 ≤ k ≤ n − 1`.
-
-They want the split to be as fair as possible. The **difference** of a split is `|(sum of Raghav's profits) − (sum of Sohan's profits)|`.
+You get the profits of `n` shops in a row, and some are **negative**. Split the row at one point: the **first `k` shops** go to one brother and **all the rest** to the other. Each side needs **at least one shop**, so `1 ≤ k ≤ n − 1`. The brothers are Raghav (first part) and Sohan (the rest). The **difference** of a split is `|(sum of Raghav's profits) − (sum of Sohan's profits)|`.
 
 **Find the `k` with the smallest difference, and print `k` and that difference.** If several `k` give the same smallest difference, print the **smallest** such `k`.
 

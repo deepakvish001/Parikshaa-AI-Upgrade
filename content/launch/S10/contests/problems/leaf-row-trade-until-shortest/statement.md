@@ -1,7 +1,11 @@
-At the scout camp gate, leaves hang in a row on a string. Each leaf is a mango leaf `M` or a neem leaf `N`.
+Find the shortest length a row of letters `M` and `N` can be reduced to.
 
-A scout may trade two **neighbouring leaves of the same kind** for **one leaf of the other kind**: `MM` becomes `N`, and `NN` becomes `M`. The new leaf hangs in the same place, and the row becomes one leaf shorter. The scout may trade as many times as he likes, in any order.
+- Two **neighbouring letters of the same kind** may be replaced by **one letter of the other kind**: `MM` becomes `N`, and `NN` becomes `M`.
+- The new letter stays in the same place, so the row gets one shorter.
+- You may do this any number of times, in any order.
 
-**Find the smallest number of leaves that can be left.** There are several rows, and each row is solved on its own.
+The row is a string of leaves: `M` is a mango leaf, `N` a neem leaf.
+
+**Find the smallest number of leaves that can be left.** There are several rows, and each is solved on its own.
 
 Write the function `shortestRow(s)` (in Python and C: `shortest_row`) that returns this number for one row.

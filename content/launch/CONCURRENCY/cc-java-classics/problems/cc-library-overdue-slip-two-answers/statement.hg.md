@@ -1,6 +1,4 @@
-Overdue slip print karne ke liye library do computers se ek saath poochti hai. Ek batata hai ki kitaab kitne **din** pehle di gayi thi, doosra kitaab ki **category** (`1` se `5`). Jawab kisi bhi order mein aate hain, aur koi bhi baith kar unka wait nahi kar sakta.
-
-Class `Slips` mein **`static CompletableFuture<String> slip(CompletableFuture<Integer> days, CompletableFuture<Integer> category, Desk desk)` likho**. Jab aapko call kiya jaata hai tab dono futures done nahi hote. Turant ek future lautao jisme baad mein slip ka text aayega.
+Class `Slips` mein **`static CompletableFuture<String> slip(CompletableFuture<Integer> days, CompletableFuture<Integer> category, Desk desk)` likho**. `days` batata hai kitaab kitne **din** pehle di gayi, aur `category` (`1` se `5`) uski category. Jawab kisi bhi order mein aate hain. Call ke waqt dono futures done nahi hote. Turant ek future lautao jisme baad mein overdue slip ka text aayega.
 
 `desk` ke chaar steps hain. Har ek theek ek baar call hona chahiye:
 

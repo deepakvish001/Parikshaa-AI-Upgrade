@@ -1,6 +1,4 @@
-Reception gets a new web app at `https://desk.clinic.example`. Our API is on another origin, and the app shows nothing. Before a request with a token, a `PUT` or a `DELETE`, the browser first asks our server with `OPTIONS` whether it may. That question **carries no token**, so our login answers it with `401`, and the real request is never sent.
-
-**Finish `app.js`.** `WEB_APPS` from `settings.js` lists the origins that may use the API.
+**Finish `app.js` so that the web app at `https://desk.clinic.example` can use our API on another origin.** Before a request with a token, a `PUT` or a `DELETE`, the browser first asks with `OPTIONS`. That question **carries no token**, so our login answers `401` and the real request is never sent. `WEB_APPS` from `settings.js` lists the origins that may use the API.
 
 **`OPTIONS`, any address, from a listed origin:** `204`, no body, no token needed, and
 

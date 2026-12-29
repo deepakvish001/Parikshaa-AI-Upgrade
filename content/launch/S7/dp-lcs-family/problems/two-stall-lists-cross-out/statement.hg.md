@@ -1,5 +1,7 @@
-Sabzi market ke do stalls ne apne board par saamaan likha hai, har saamaan ke liye ek letter, usi kram me jisme wo rakha hai. Market committee chahti hai ki dono board **bilkul ek jaise** padhe jaayen. Tum sirf letters kaat sakte ho. Dono board se kaat sakte ho, aur bache hue letters ka kram wahi rehta hai.
+Do strings se sabse kam letters hataao taaki bacha hua dono me same ho.
 
-**Dono board se milakar kam se kam kitne letters kaatne padenge, ye batao.** Dono board khaali bhi ho sakte hain.
+Do boards par saamaan likha hai, har saamaan ke liye ek letter, usi order me jisme wo rakha hai. Tum sirf letters kaat sakte ho. Dono boards se kaat sakte ho, aur bache hue letters ka order wahi rehta hai. Phir dono boards **bilkul ek jaise** padhe jaane chahiye.
+
+**Dono boards se milakar kam se kam kitne letters kaatne padenge, return karo.** Dono boards khaali bhi ho sakte hain.
 
 Function `crossOuts(a, b)` likho (Python aur C me: `cross_outs`).

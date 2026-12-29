@@ -1,6 +1,4 @@
-Every library member has a reading list of page counts. Friends often take a photocopy and scribble on it.
-
-**Write the class `ReadingList`.**
+Write the class `ReadingList`, a list of page counts that knows how many times it has been copied from the original.
 
 - `ReadingList()` is an empty original.
 - `void add(int pages)` adds a book to the list.

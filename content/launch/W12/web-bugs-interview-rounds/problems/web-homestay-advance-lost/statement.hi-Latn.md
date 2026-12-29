@@ -1,4 +1,4 @@
-Ratan Singh Mandawa me Chhoti Haveli naam ka homestay chalate hain. Wo likhte hain:
+**Dhoondho ki bill me advance ka sirf ek hissa kyun katta hai, aur theek karo; baaki har jawab waisa hi rahe.** Homestay owner likhte hain:
 
 > "Mrs Banerjee ne September me ₹4,000 ka advance bheja aur 6 October ko ₹3,500 aur. Phir bhi 15 tareekh ko jab wo gayi, unke bill me **sirf ₹3,500** kate, aur unhone baaki sab de diya. Mujhe itni sharam aa rahi hai! Aur kis-kis se maine zyada maang liya? Mera accountant kitaabein seedhe database se padhta hai, isliye wahan bhi sahi hona chahiye."
 
@@ -11,5 +11,3 @@ Ratan Singh Mandawa me Chhoti Haveli naam ka homestay chalate hain. Wo likhte ha
 - Server jaise hi jawab dene lage, poora `bookings` sahi hai, har restart ke baad bhi.
 
 Page ka CSS fixed hai. Packages: `express`, `mongodb`. Server `process.env.PORT` par sunta hai.
-
-**Wajah dhoondho aur theek karo; baaki har jawab waisa hi rehna chahiye.**

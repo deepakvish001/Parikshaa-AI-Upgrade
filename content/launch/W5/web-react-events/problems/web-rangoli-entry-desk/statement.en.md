@@ -1,4 +1,4 @@
-On the morning of the contest, one volunteer writes down every rangoli on Lake Road. The form is drawn, but **Add entry** only loads the page again. **Make the component `EntryForm` in `entry-form.jsx` work.** The other files are fixed.
+**Make the component `EntryForm` in `entry-form.jsx` work**: it adds rangoli contest entries to a list. Now **Add entry** only loads the page again. The other files are fixed.
 
 `EntryForm` gets one prop, `onAdd`. Call it with one object, `{ title, house }`, both as text. The page then puts the entry on the list and gives it the next place.
 

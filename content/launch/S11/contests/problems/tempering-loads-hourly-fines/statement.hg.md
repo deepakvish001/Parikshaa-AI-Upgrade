@@ -1,9 +1,9 @@
-Gafur lohar ke paas `n` taiyaar auzaar temper karne ko hain aur `k` bhattiyan hain. Wo har auzaar kisi ek bhatti me daalta hai, aur har bhatti sirf ek baar bharta hai. Saari bhari bhattiyan time `0` par shuru hoti hain.
+`n` auzaar aur `k` bhattiyan hain. Har auzaar kisi ek bhatti me jaata hai, aur har bhatti sirf ek baar bharti hai. Saari bhari bhattiyan time `0` par shuru hoti hain.
 
-Jis bhatti me `s` auzaar hain use `s` ghante lagte hain, aur uske saare auzaar ant me **ek saath** nikalte hain. Auzaar `i` ka maalik har ghante ka `fine[i]` rupaye jurmana leta hai, jab tak auzaar bahar na aaye.
+`s` auzaar wali bhatti ko `s` ghante lagte hain, aur uske saare auzaar ant me **ek saath** nikalte hain. Auzaar `i` par har ghante `fine[i]` rupaye jurmana lagta hai, jab tak wo bahar na aaye.
 
-Yaani `s` auzaar wale load ka kharch hai `s` guna uske andar ke jurmano ka jod. Koi bhatti khaali bhi reh sakti hai.
+Yaani `s` auzaar wale load ka kharch `s` guna uske andar ke jurmano ka jod hai. Koi bhatti khaali bhi reh sakti hai.
 
-**Sabse kam total jurmana batao jo Gafur ko dena pade.** Koi bhi auzaar kisi bhi bhatti me ja sakta hai.
+**Sabse kam total jurmana batao.** Koi bhi auzaar kisi bhi bhatti me ja sakta hai.
 
 Function `leastFine(n, k, fine)` likho (Python aur C me: `least_fine`) jo ye total lautaye.

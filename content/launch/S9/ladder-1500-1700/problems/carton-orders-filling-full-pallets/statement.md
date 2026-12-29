@@ -1,6 +1,6 @@
-A medicine store packs tablets in three steps. It picks one **strip** size from the list `a` (tablets in a strip), one **box** size from the list `b` (strips in a box) and one **carton** size from the list `c` (boxes in a carton). Each list has `n` entries.
+There are three lists with `n` entries each: `a` (tablets in a strip), `b` (strips in a box) and `c` (boxes in a carton). You pick one size from each list.
 
-A carton then holds `a[i] * b[j] * c[t]` tablets. The hospital buys in pallets of exactly `k` tablets, so a choice is **good** only if this number is divisible by `k`.
+A carton then holds `a[i] * b[j] * c[t]` tablets. A choice is **good** if this number is divisible by `k`.
 
 **Count the good choices** of positions `(i, j, t)`. Equal sizes at different positions are different choices.
 

@@ -1,4 +1,4 @@
-Ward 14 ke office me clerk din bhar zyadatar kisi doosre tab me kaam karte hain. Messages wala page bhi khula rehta hai, aur uske tab ko batana chahiye ki kitne messages kisi ne nahi padhe. Page khud pehle se chalta hai; bas tab par hamesha `Ward office` likha rehta hai. **`ward-inbox.jsx` me browser ke tab ka title unread messages ke saath chalao.** Baaki files fixed hain.
+**`ward-inbox.jsx` me browser ke tab ka title unread messages ke saath chalao.** Messages page chalta hai; bas tab par hamesha `Ward office` likha rehta hai. Baaki files fixed hain.
 
 - 3 unread messages ho to title `(3) Ward office` hai. Ye pehle hi pal se sahi hai, kisi ke click karne se pehle.
 - Ek bhi unread na ho to title `Ward office` hai, bina brackets ke.

@@ -1,4 +1,4 @@
-A small model helps a village band finish a song line, one word after another. Trying every possible line is hopeless, so the program keeps only a few **open lines** at a time.
+Finish a song line with beam search: keep only a few **open lines** and score finished lines by length.
 
 `table` has shape `(V, V)`. `table[a, b]` is 100 times the log chance that word `b` follows word `a`, rounded to a whole number, so it is 0 or less. The **total** of a line is the sum of its steps. Every line begins at the word `start`, and the word `end` closes a line.
 

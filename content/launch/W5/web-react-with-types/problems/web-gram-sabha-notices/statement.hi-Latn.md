@@ -1,4 +1,4 @@
-Ek gram panchayat apne notices ek page par lagati hai. Abhi card sirf title dikhata hai. **`notice.tsx` me `Notice` aur uske props ka type likho.** Baaki files fixed hain.
+**`notice.tsx` me `Notice` aur uske props ka type likho**, notice card jo abhi sirf title dikhata hai. Baaki files fixed.
 
 | Prop | Kya hai | Card par |
 |---|---|---|

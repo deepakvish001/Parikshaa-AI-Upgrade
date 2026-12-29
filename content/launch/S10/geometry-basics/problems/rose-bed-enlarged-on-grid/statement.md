@@ -1,7 +1,9 @@
-A gardener has drawn a rose bed on grid paper. It is a simple polygon with `n` corners, all on grid points. He will mark it on the ground `k` times as large: every corner `(x, y)` moves to `(k·x, k·y)`, where `k` is a positive integer.
+Find the smallest scale `k` at which a polygon has at least `m` grid points strictly inside.
 
-One rose is planted on each grid point that lies **strictly inside** the enlarged bed. Points on its border get no rose.
+The polygon is a rose bed: a simple polygon with `n` corners, all on grid points. To make it `k` times as large, every corner `(x, y)` moves to `(k·x, k·y)`, where `k` is a positive integer.
 
-**Find the smallest `k` for which the bed has room for at least `m` roses.**
+One rose goes on each grid point **strictly inside** the enlarged bed. Points on its border get no rose.
 
-Write the function `smallestScale(m, x, y)` (in Python and C: `smallest_scale`) that returns `k`.
+**Return the smallest `k` for which there is room for at least `m` roses.**
+
+Write the function `smallestScale(m, x, y)` (in Python and C: `smallest_scale`).

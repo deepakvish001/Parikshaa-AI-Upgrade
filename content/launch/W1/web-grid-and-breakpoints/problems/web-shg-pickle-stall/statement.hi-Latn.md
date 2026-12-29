@@ -1,12 +1,12 @@
-Jagruti self-help group apne achaar ek page se bechta hai. Log use har tarah ki screen par kholte hain. **`style.css` me dono lists `.jars` ka layout likho, bina kisi `@media` ke.** HTML pakka hai: `#new` me do `.jar` cards hain, `#all` me saat.
+**`style.css` me dono lists `.jars` ka layout likho, bina `@media` ke.** HTML pakka hai: `#new` me do `.jar` cards, `#all` me saat.
 
-- Ek row me utne cards hain jitne aa jaayein, har ek kam se kam `200px` chauda. Cards ke beech `16px` jagah hai, side me bhi aur neeche bhi.
-- Bhari hui row ke cards list ko ek kinare se doosre tak bharte hain aur barabar chaude hain.
-- Agar `#all` ki aakhri row poori nahi bhari, to uske cards baaki cards jitne hi chaude rehte hain.
-- Agar kisi list ke saare cards ek row me aa jaayein, to wo poori row baant lete hain. Isliye `#new` me right me kabhi khaali jagah nahi rehti.
-- Agar list khud `200px` se patli ho, to card list jitna patla hai. Page 240 px aur usse badi width par kabhi sideways scroll nahi karta.
+- Ek row me jitne aayen utne, har ek kam se kam `200px`, beech me `16px`, side aur neeche.
+- Bhari row ke cards list ko kinare se kinare bharen, barabar chaude.
+- `#all` ki aakhri row adhoori ho to uske cards baaki jitne chaude.
+- List ke saare cards ek row me aayen to poori row baant len. To `#new` me right me kabhi khaali jagah nahi.
+- List khud `200px` se patli ho to card list jitna. 240 px se upar sideways scroll nahi.
 
-List screen se 48 px patli hai, aur zyada se zyada `1080px` chaudi. Ye diya hua hai.
+List screen se 48 px patli, zyada se zyada `1080px`. Ye diya hai.
 
 **Example**
 
@@ -17,4 +17,4 @@ List screen se 48 px patli hai, aur zyada se zyada `1080px` chaudi. Ye diya hua 
 | 632 px | 3 | 2 |
 | 1080 px | 5 | 2 |
 
-632 px par 200 px ke teen cards aur 16 px ki do jagah theek-theek aa jaati hain.
+632 px par 200 px ke teen cards aur 16 px ke do gaps theek aate hain.

@@ -1,4 +1,4 @@
-Many actors play with a slightly old copy of the policy while one learner keeps improving it. The section below, written for this problem, corrects what the actors collected. Build it from the text.
+Correct data gathered by an older copy of a policy (V-trace). Follow the method below.
 
 ### Setup
 

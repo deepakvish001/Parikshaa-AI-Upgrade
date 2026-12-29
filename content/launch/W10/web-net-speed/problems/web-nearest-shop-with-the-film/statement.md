@@ -1,4 +1,4 @@
-Film songs lie on one main server far away. To be quick, the company has `s` **shops**, servers in different places, and each keeps copies of some songs. People in `m` towns ask for songs.
+**Write the class `Shops`: each request goes to the nearest open cache server, which keeps the songs asked for most recently.** There are `s` **shops** (servers) and `m` towns.
 
 `delay[i][j]` is the time in ms for a request from town `i` to shop `j` and back. `origin[j]` is the time for shop `j` to fetch one song from the main server. Every shop has room for `room` songs. At first all shops are open and empty.
 

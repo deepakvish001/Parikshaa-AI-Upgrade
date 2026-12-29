@@ -1,4 +1,6 @@
-A news app has `k` sections, numbered `1` to `k`. Each has its own list of story ids, newest first. The home page shows one story at a time, and the sections take turns: `1, 2, ..., k`, then `1` again. A section with no story left is passed over. A reader may also mute a section, and then its remaining stories are never shown.
+Show stories from `k` lists in turn, and allow a list to be muted.
+
+There are `k` sections, numbered `1` to `k`, each with its own list of story ids, newest first. The sections take turns: `1, 2, ..., k`, then `1` again. A section with no story left is passed over.
 
 **Write the class `HomeFeed`,** built from the `k` lists, with:
 

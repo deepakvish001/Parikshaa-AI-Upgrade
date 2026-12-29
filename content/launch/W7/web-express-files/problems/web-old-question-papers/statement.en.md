@@ -1,4 +1,4 @@
-A stall at the book market now gives its old question papers on the net. They lie in `papers/`, one folder for each year. Beside it lies `papers-locked/`, next month's mock tests, which nobody may see. The route in `server.js` reads whatever it is asked. **Make it safe, and make it answer well.**
+**Make the route in `server.js` safe, and make it answer well.** It serves old question papers from `papers/`, one folder for each year, but reads whatever it is asked. Beside it lies `papers-locked/`, which nobody may see.
 
 `shelf.js` is given and read-only: it puts the papers on the disk and gives you `root`, the whole path of `papers/`.
 

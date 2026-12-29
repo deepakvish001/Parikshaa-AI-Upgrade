@@ -1,14 +1,16 @@
-**Bug dhoondo.** Ek phal wala har aam ke kuch whole numbers dekh kar meethe aam (`1`) ko khatte aam (`-1`) se alag karna seekh raha hai. Maano $x$ ek aam ke numbers hain aur $y$ uska label. Rule mein weights $w$ (har number ka ek) aur ek bias $b$ hain, shuru mein sab 0; $w \cdot x$ weight guna number ka sum hai. Aam rows ke kram mein dikhaye jaate hain, aur poori list `passes` baar dikhayi jaati hai. Har dikhaye gaye aam ke liye:
+Meethe (`1`) aur khatte (`-1`) aam alag karne wale **averaged perceptron** ka lazy implementation theek karo.
 
-- agar $y\,(w \cdot x + b) \le 0$ ho to andaza galti hai, aur tab $w_{\text{new}} = w + y\,x$ aur $b_{\text{new}} = b + y$;
-- warna $w$ aur $b$ waise hi rehte hain.
+Numbers $x$ aur label $y$ wale aam ke liye rule ke weights $w$ aur bias $b$ hain, shuru mein sab 0. Aam rows ke kram mein dikhaye jaate hain, aur poori list `passes` baar. Har ek par:
 
-Aakhri weights aakhri kuch aamon par bahut zyada tike hote hain. Isliye phal wale ko **average rule** chahiye. Maano $T = n \cdot \text{passes}$ ye ginti hai ki aam kul kitni baar dikhaye gaye, aur $w_s$ aur $b_s$ wo weights aur bias hain jo aam number $s$ ko dikhane aur nibtane ke theek baad the. Tab
+- $y\,(w \cdot x + b) \le 0$ ho to galti hai: $w_{\text{new}} = w + y\,x$ aur $b_{\text{new}} = b + y$;
+- warna $w$ aur $b$ waise hi.
+
+$T = n \cdot \text{passes}$ kul kitni baar aam dikhaya gaya, aur $w_s$, $b_s$ showing number $s$ handle hone ke theek baad ki values. Average rule hai
 
 $$\bar{w} = \frac{1}{T}\sum_{s=1}^{T} w_s, \qquad \bar{b} = \frac{1}{T}\sum_{s=1}^{T} b_s$$
 
-Saare passes hamesha kiye jaate hain, chahe kisi pass mein koi galti na ho.
+Saare passes hamesha hote hain, chahe kisi pass mein galti na ho.
 
-Starter ke function `average_rule(X, y, passes)` ko $\bar{w}$ aur $\bar{b}$ return karne chahiye. Wo sum ko lazy tareeke se rakhta hai, taaki zyadatar steps saste hon. Wo bina error chalta hai, aur aamon ki kuch petiyon par uska jawab bilkul sahi hai. Zyadatar petiyon par wo galat hai, aur lambi training se bhi sudharta nahi.
+Starter ka `average_rule(X, y, passes)` $\bar{w}$ aur $\bar{b}$ return kare, jod ko lazy tareeke se rakhkar taaki zyada steps sasti hon. Ye bina error ke chalta hai aur kuch data par bilkul sahi hai, par zyadatar par galat, aur lambi training se bhi nahi sudharta.
 
-**`average_rule(X, y, passes)` ko theek karo.** `X` integer array hai, shape `(n, d)`, aur `y` ka shape `(n,)` hai. Ek line badlo ya naya likho. Inputs ko mat badalna.
+**`average_rule(X, y, passes)` theek karo.** `X` `(n, d)` shape ka integer array hai aur `y` ka `(n,)`. Ek line badal sakte ho ya dobara likh sakte ho. Inputs mat badalna.

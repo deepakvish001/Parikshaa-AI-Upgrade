@@ -1,4 +1,4 @@
-The office of a district sports meet has an API that grew by one address a day. Each address is an order ("get this", "add that"), so nobody can guess the next one, and even a mistake is answered with `200`. **Rewrite the routes in `server.js`** to the addresses below. The register is `register.js`, which you cannot change. The server listens on `process.env.PORT`.
+**Rewrite the routes in `server.js`** of a sports meet API to the resource addresses below. Today each address is a command ("get this", "add that"), and even a mistake is answered with `200`. The register is `register.js`, which you cannot change. The server listens on `process.env.PORT`.
 
 | Today | Wanted | Answer |
 |---|---|---|

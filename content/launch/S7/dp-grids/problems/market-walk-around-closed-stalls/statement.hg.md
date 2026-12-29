@@ -1,5 +1,7 @@
-Meena ek bazaar me aati hai jo `n` rows aur `m` columns ka grid hai. Wo upar-baayein wale block se shuru karke neeche-daayein wale block tak jaana chahti hai. Ek step me wo ek block **right** ya ek block **down** jaati hai. `#` wala block band hai aur wo usme nahi ja sakti. `.` wala block khula hai.
+Band blocks wale grid me upar-baayein block se neeche-daayein block tak ke paths gino.
 
-**Gino ki wo kitne alag raaste le sakti hai.** Ye number bahut bada ho sakta hai, isliye `1000000007` se divide karne par jo remainder aaye wo batao.
+Grid me `n` rows aur `m` columns hain. Ek step me tum ek block **right** ya ek block **down** jaate ho. `#` wala block band hai aur usme nahi ja sakte. `.` wala block khula hai.
+
+**Alag-alag paths ki ginti return karo.** Ye number bahut bada ho sakta hai, isliye `1000000007` se divide karne par bacha remainder do.
 
 Function `countWays(grid)` likho (Python aur C me: `count_ways`) jo ye remainder lautaye.

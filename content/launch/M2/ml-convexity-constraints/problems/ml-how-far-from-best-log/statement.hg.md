@@ -1,21 +1,25 @@
-Ek water board `n` tanks ka level `d` readings se predict karta hai. Weights `w` ko ye cost chhoti karni hai:
+Har saved weight row ke liye uska Lasso cost, ab tak ka best lower bound aur dono ka gap batao.
+
+Weights `w` ka cost hai
 
 $$P(w) = \frac{1}{2}\|y - Xw\|^2 + \text{lam} \sum_j |w_j|$$
 
-Ek training run ne apne weights `K` baar save kiye. Sabse achhi cost kisi ko nahi pata, par hum pakka batana chahte hain ki har saved row usse zyada se zyada kitni door hai. Ye baat madad karti hai: `n` numbers ki row `z` ko **allowed** kaho jab `X` ke har column $x_j$ ke liye
+`n` numbers ki row `z` **allowed** hai jab `X` ke har column $x_j$ ke liye
 
 $$|x_j \cdot z| \le \text{lam}$$
 
-Har allowed `z` aur har `w` ke liye,
+Har allowed `z` aur har `w` ke liye
 
 $$D(z) = y \cdot z - \frac{1}{2}\|z\|^2 \le P(w)$$
 
-Yaani har allowed `z` sabse achhi cost ke neeche ek farsh deta hai. Achha `z` achhe weights ke miss ke paas hota hai. Saved row `k` ke liye $r = y - Xw$ uska miss hai, aur sirf uske multiples $z = s \cdot r$ dekho, jahan `s` koi bhi real number hai, negative bhi. Inmein jo allowed hain, unmein se sabse bada $D(z)$ lo. Yahi row `k` ka farsh hai.
+yaani $D(z)$ best cost ke neeche ka floor hai. Saved row `k` ke liye $r = y - Xw$ lo aur sirf multiples $z = s \cdot r$ dekho, `s` koi bhi real number, negative bhi. Allowed wale me sabse bada $D(z)$ row `k` ka floor hai.
 
-Ek baar mila farsh hamesha sach rehta hai. Isliye log row `k` ke liye ye dikhata hai:
+Ek baar mila floor sahi rehta hai. Isliye row `k` ke liye batao:
 
-1. row `k` ki cost $P(w)$,
-2. rows `0` se `k` tak ka sabse achha farsh,
-3. pehla number minus doosra: sabse achhi cost zyada se zyada itni door hai.
+1. row `k` ka cost $P(w)$;
+2. rows `0` se `k` tak ka best floor;
+3. pehla minus doosra: best cost zyada se zyada itni door hai.
 
-**`gap_log(X, y, lam, W)` likho.** `X` ki shape `(n, d)` hai, `y` ki `(n,)`, `W` ki `(K, d)`, jiski har row mein weights ki ek saved row hai, aur `lam` 0 se bada hai. Shape `(K, 3)` ka float array return karo. Agar $r$ poora 0 hai, to ek hi multiple hai, $z = 0$, aur farsh 0 hai. Sabse achha `s` haath se nikalo aur code karo. Inputs ko mat badalna.
+**`gap_log(X, y, lam, W)` likho.** `X` ki shape `(n, d)`, `y` ki `(n,)`, `W` ki `(K, d)` (har row ek saved row), aur `lam` 0 se upar.
+
+**Shape `(K, 3)` ka float array return karo.** $r$ poora 0 ho to eklauta multiple $z = 0$ hai, floor 0. Best `s` haath se nikaalo. Inputs ko mat badalna.

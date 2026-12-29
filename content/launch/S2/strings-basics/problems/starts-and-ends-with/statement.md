@@ -1,4 +1,4 @@
-In the Hindi period at Gyan Jyoti School, Iyer ma'am plays a game called **Aage-Peeche**. She writes a word `w` on the board and holds up a card with a piece of letters `p`. The class must say where the piece sits:
+You get `t` rounds, each with a word `w` and a piece of letters `p`. Say where the piece sits:
 
 - `BOTH` if `w` **starts with** `p` and also **ends with** `p`;
 - `START` if `w` starts with `p` but does not end with it;

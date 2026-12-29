@@ -1,15 +1,15 @@
-Ek carpenter ke drawing program ko tedhe frame ke kinare arrows ke roop mein milte hain, table ke har **column** mein ek arrow. Use iski jagah saaf kinare chahiye: har ek ki lambai 1 ho, aur har ek baaki sab se right angle par ho.
+Table ke columns ko right angle par lambai 1, yaani unit, wale columns me badlo, aur jo nayi disha na de unhe drop karo.
 
-Wo columns par baayein se daayein jaata hai aur unka kram kabhi nahi badalta. Ek column $a$ ke liye:
+Columns ko left se right lo, order kabhi mat badlo. Column $a$ ke liye:
 
-- Ab tak rakhe saaf kinare jo kuch pehle se samjha dete hain wo hata do, yaani $a$ ki har ek par parchhai. Jo bacha use $r$ kaho. Wo un sabse right angle par hai.
-- Agar $\|r\| \le 10^{-9} \cdot \|a\|$, to column koi nayi disha nahi laata aur **chhod** diya jaata hai. Zeros wala column bhi chhod diya jaata hai.
-- Nahi to naya saaf kinara $r / \|r\|$ hai. Uski disha $r$ wali hi rehti hai, isliye uska sign tay hai.
+- ab tak rakhe har clean column par uski shadow hatao. Bacha hua $r$ hai.
+- $\|r\| \le 10^{-9} \cdot \|a\|$ ho to column **drop** hota hai. Zeros wala column bhi.
+- Warna naya clean column $r / \|r\|$ hai; disha $r$ wali rehti hai, to sign fix hai.
 
-**`square_up(edges)` likho.** `edges` shape `(m, n)` ka float array hai. Saaf kinare shape `(m, r)` ke array ke columns mein return karo, aur saath mein rakhe gaye `r` columns ke numbers ki list, 0 se ginte hue. Agar sab chhod diye jaayein, to `r` 0 hai.
+**`square_up(edges)` likho.** `edges` shape `(m, n)` ka float array hai.
 
-Kinare alag alag units mein bane ho sakte hain, isliye ek column apne padosi se das lakh guna lamba ho sakta hai. Har column sirf **apni** lambai ke saamne jaancha jaata hai.
+**Clean columns shape `(m, r)` ke array me, aur `r` rakhe gaye column numbers ki list (0 se) return karo.** Sab drop ho jaayein to `r` 0 hai.
 
-`np.linalg.qr` jaise taiyaar functions chalenge, par wo koi column nahi chhodta aur signs apne hisaab se chunta hai.
+Ek column padosi se das lakh guna lamba ho sakta hai, isliye har column sirf **apni** lambai se jaancha jaata hai.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+`np.linalg.qr` jaise ready functions allowed hain, par wo koi column drop nahi karta aur signs khud chunta hai. Aas paas ka program cases padhta hai aur results print karta hai.

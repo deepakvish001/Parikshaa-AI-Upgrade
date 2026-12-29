@@ -1,9 +1,9 @@
-Ek scout troop ko jungle ka `n` hisson wala raasta paar karna hai. Hissa `i` paidal `a[i]` minute leta hai.
+Roz ke walking ka sabse chhota limit `T` nikaalo jisse route zyada se zyada `d` dino me poora ho.
 
-Troop ke paas zyada se zyada `d` din hain. Hisse **kram se** paar karne hain, aur har din troop agle kuch hisse paar karta hai, har hissa usi din poora.
+- Route me `n` stretches hain. Stretch `i` paidal `a[i]` minute leta hai.
+- Stretches **kram me** cover hote hain. Har din agle kuch stretches, har ek usi din poora.
+- **Har din, us din ka ek stretch haathi par** ho sakta hai, tab wo paidal nahi chalna. Kaunsa, ye tum chunte ho. Baaki paidal.
 
-Jungle ka ek haathi madad karta hai: **har din, us din ka ek hissa uski peeth par** paar kiya ja sakta hai, aur usme bilkul paidal nahi chalna padta. Us din ke baaki hisse paidal hain. Kis hisse par sawari karni hai, troop khud chunta hai.
-
-Scout master chahte hain ki koi din bahut thakane wala na ho. **Sabse chhota number `T` batao jisse poora raasta zyada se zyada `d` dino me khatam ho aur har din zyada se zyada `T` minute paidal chalna pade.**
+**Wo sabse chhota `T` batao jisse poora route zyada se zyada `d` dino me ho aur har din walking zyada se zyada `T` minute ho.**
 
 Function `minLimit(n, d, a)` likho (Python aur C me: `min_limit`) jo `T` lautaye.

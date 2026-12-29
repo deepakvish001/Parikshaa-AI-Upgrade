@@ -1,4 +1,4 @@
-Nagpur ki city bus site par purana notice phone me hi reh jaata hai, aur office network ka shared cache ek passenger ka balance doosre ko dikha sakta hai. **`server.js` poora karo** taaki har jawab ke saath sahi `Cache-Control` header jaaye.
+**City bus site ka `server.js` poora karo** taaki har jawab me sahi `Cache-Control` header ho. Abhi purane jawab phones par pade rehte hain, aur shared cache ek passenger ka balance doosre ko dikha sakta hai.
 
 | Jawab | Kaun rakh sakta hai, kitni der | Directives |
 |---|---|---|
@@ -21,4 +21,4 @@ Cache-Control: private, max-age=60
 {"holder": "Asha Patil", "balance": 340}
 ```
 
-Files `public` me hain, data `data.js` me. Server `process.env.PORT` par sunta hai. Aap `express` aur Node ke apne modules use kar sakte hain.
+Files `public` me hain, data `data.js` me. Server `process.env.PORT` par sunta hai. Tum `express` aur Node ke apne modules use kar sakte ho.

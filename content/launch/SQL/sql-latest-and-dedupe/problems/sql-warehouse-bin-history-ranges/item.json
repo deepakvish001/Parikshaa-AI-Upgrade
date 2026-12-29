@@ -1,8 +1,8 @@
 {
   "schema": "parikshaa.content/sql-problem@1",
   "slug": "sql-warehouse-bin-history-ranges",
-  "version": 1,
-  "title": "Where was each product stored, and when?",
+  "version": 2,
+  "title": "History of Which Bin Held Each Product",
   "tier": "public",
   "text_language": "en",
   "difficulty": "hard",
@@ -37,7 +37,7 @@
     }
   ],
   "dialect": "sqlite",
-  "stem": "A warehouse scanner writes a log row every time someone records where a product is stored, even when nothing has moved. The stock team wants a clean history: one row for every period during which the storage bin stayed the same (a \"type 2\" history).\n\n**Table** `bin_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Order in which rows were written on one day |\n| `sku` | TEXT, not null | Product code |\n| `logged_on` | TEXT, not null | ISO date. A late entry can carry an old date |\n| `bin` | TEXT | Storage bin; NULL means the product is in no bin |\n\nBuild the history per `sku` in this order:\n\n1. For each date keep only the row with the **largest** `log_id`; it is the bin at the end of that day.\n2. In date order, a day starts a new period if it is the first logged day of the product, or if its bin differs from the bin of the previous logged day. NULL is equal to NULL and differs from every bin.\n3. A product that goes from A to B and back to A has three periods.\n\n**Task:** return `sku`, `bin` (NULL stays NULL), `valid_from` (the first date of the period) and `valid_to` (the `valid_from` of the product's next period, or NULL for the current one). So a period covers `valid_from` up to, but not including, `valid_to`. Sort by `sku`, then `valid_from`.",
+  "stem": "Build a clean history from a scanner log: one row for every period during which a product's storage bin stayed the same (a \"type 2\" history). A row is logged every time, even when nothing moved.\n\n**Table** `bin_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Order in which rows were written on one day |\n| `sku` | TEXT, not null | Product code |\n| `logged_on` | TEXT, not null | ISO date. A late entry can carry an old date |\n| `bin` | TEXT | Storage bin; NULL means the product is in no bin |\n\nBuild the history per `sku` in this order:\n\n1. For each date keep only the row with the **largest** `log_id`; it is the bin at the end of that day.\n2. In date order, a day starts a new period if it is the first logged day of the product, or if its bin differs from the bin of the previous logged day. NULL is equal to NULL and differs from every bin.\n3. A product that goes from A to B and back to A has three periods.\n\n**Task:** return `sku`, `bin` (NULL stays NULL), `valid_from` (the first date of the period) and `valid_to` (the `valid_from` of the product's next period, or NULL for the current one). So a period covers `valid_from` up to, but not including, `valid_to`. Sort by `sku`, then `valid_from`.",
   "schema_sql": "CREATE TABLE bin_log (\n  log_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL,\n  logged_on TEXT NOT NULL,\n  bin TEXT\n);",
   "datasets": [
     {
@@ -201,8 +201,8 @@
   },
   "translations": {
     "hi-Latn": {
-      "title": "Har product kab kahan rakha tha?",
-      "stem": "Ek warehouse scanner har baar log row likhta hai jab koi record kare ki product kahan rakha hai, chahe kuch hila hi na ho. Stock team ko saaf history chahiye: har us period ki ek row jisme storage bin same raha (\"type 2\" history).\n\n**Table** `bin_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Ek din ke andar rows likhne ka order |\n| `sku` | TEXT, not null | Product code |\n| `logged_on` | TEXT, not null | ISO date. Late entry par purani date ho sakti hai |\n| `bin` | TEXT | Storage bin; NULL matlab product kisi bin mein nahi |\n\nHar `sku` ki history is order mein banao:\n\n1. Har date ki sirf **sabse bade** `log_id` wali row rakho; wahi us din ke end ka bin hai.\n2. Date order mein, din naya period shuru karta hai agar wo product ka pehla logged din hai, ya uska bin pichle logged din ke bin se alag hai. NULL, NULL ke barabar hai aur har bin se alag.\n3. A se B aur wapas A jaane wale product ke teen periods hain.\n\n**Task:** `sku`, `bin` (NULL ko NULL rehne do), `valid_from` (period ki pehli date) aur `valid_to` (product ke agle period ka `valid_from`, ya abhi wale ke liye NULL) lautao. Yaani period `valid_from` se `valid_to` tak hai, wo din shaamil nahi. `sku`, phir `valid_from` se sort karo.",
+      "title": "Har Product Kis Bin me Kab Tha",
+      "stem": "Scanner log se saaf history banao: har us period ki ek row jab product ka storage bin same raha (\"type 2\" history). Kuch hila ho ya nahi, har baar row likhi jaati hai.\n\n**Table** `bin_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Ek din ke andar rows likhne ka order |\n| `sku` | TEXT, not null | Product code |\n| `logged_on` | TEXT, not null | ISO date. Late entry par purani date ho sakti hai |\n| `bin` | TEXT | Storage bin; NULL matlab product kisi bin mein nahi |\n\nHar `sku` ki history is order mein banao:\n\n1. Har date ki sirf **sabse bade** `log_id` wali row rakho; wahi us din ke end ka bin hai.\n2. Date order mein, din naya period shuru karta hai agar wo product ka pehla logged din hai, ya uska bin pichle logged din ke bin se alag hai. NULL, NULL ke barabar hai aur har bin se alag.\n3. A se B aur wapas A jaane wale product ke teen periods hain.\n\n**Task:** `sku`, `bin` (NULL ko NULL rehne do), `valid_from` (period ki pehli date) aur `valid_to` (product ke agle period ka `valid_from`, ya abhi wale ke liye NULL) lautao. Yaani period `valid_from` se `valid_to` tak hai, wo din shaamil nahi. `sku`, phir `valid_from` se sort karo.",
       "hints": [
         "Pehle har din ko tay karo: ek date ki kaunsi ek row ginti hai?",
         "Har din ki ek row ho to har bin ko `LAG(bin)` se compare karo. Kaunsa comparison do NULL values ko barabar maanta hai?",

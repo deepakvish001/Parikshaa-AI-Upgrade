@@ -1,6 +1,4 @@
-Ek train stations `1, 2, ..., s` par jaati hai. Rider station `b` par chadhta hai aur station `d` par utarta hai. Har rider ek thread hai. `b` se `d` tak har station par rider ek kaam khatam karta hai, aur train tabhi chal sakti hai jab **train mein sawaar har kisi** ka kaam ho jaaye. Guard main thread hai.
-
-**Class `Journey` likho.**
+**Class `Journey` likho**, rider threads ka barrier jo station `b` par judte aur `d` par nikalte hain, stations `1, 2, ..., s` par. `b` se `d` tak har station par rider ek kaam karta hai; train tabhi chalti hai jab **har sawaar** ka kaam ho jaaye. Guard main thread hai.
 
 - `void board()`: guard ise is station par chadhne wale har rider ke liye ek baar call karta hai, us rider ka thread start hone se pehle.
 - `void finishStation()`: aage jaane wale rider ka is station ka kaam ho gaya. Ye tabhi lautta hai jab train is station se chal chuki ho.

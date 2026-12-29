@@ -1,4 +1,4 @@
-Pilgrims ask for a room at a dharamshala with this form, and the office reads only the slip at the bottom. The form is drawn, but the slip never changes. **Make the component `RoomForm` work in `room-form.jsx`.** The other files are fixed. Keep the labels and the id `slip`.
+**Make the component `RoomForm` work in `room-form.jsx`**: a room request form at a dharamshala, with a slip at the bottom that sums it up. Now the slip never changes. The other files are fixed. Keep the labels and the id `slip`.
 
 **First values:** Name empty, Pilgrims `2`, Room `Fan room`, Arrival `Morning`, both boxes not ticked.
 

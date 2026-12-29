@@ -1,7 +1,9 @@
-A hill district has `n` villages and some old two-way roads. Using only the old roads, every village can already reach every other. Two villages may be joined by more than one road.
+New roads are built one per day. Find the first day after which at most `k` roads are lifelines.
 
-A road is a **lifeline** if closing that road alone leaves some pair of villages with no route. The district has a list of `q` planned roads and builds them in the given order, one each day: the first on day `1`, the second on day `2`, and so on.
+- There are `n` villages and some old two-way roads. The old roads already connect every village. Two villages may have more than one road.
+- A road is a **lifeline** if closing that road alone leaves some pair of villages with no route.
+- `q` planned roads are built in the given order: the first on day `1`, the second on day `2`, and so on. New roads count as roads too.
 
-**Find the first day at the end of which there are at most `k` lifeline roads.** New roads count too. If this is already true before any building, the answer is `0`. If it is not true even after all `q` roads, the answer is `-1`.
+**Find the first day at whose end there are at most `k` lifeline roads.** If already true before building, answer `0`. If not true even after all `q` roads, answer `-1`.
 
 Write the function `fewLifelinesDay(n, k, old, plan)` (in Python and C: `few_lifelines_day`).

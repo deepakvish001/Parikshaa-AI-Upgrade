@@ -1,8 +1,4 @@
-Ek railway station par log enquiry counter se `parcel.example` jaise naam ka address poochte hain. Clerk head office yaani **server** ko phone kar sakta hai, par usme time lagta hai. Isliye clerk jawab kuch der yaad rakhta hai. Computers DNS ke jawab ke saath yahi karte hain.
-
-Har address ke saath server ek **TTL** ("time to live") bhi deta hai: jawab kitne seconds tak yaad rakha ja sakta hai.
-
-**Class `NameCache` likho.**
+**Class `NameCache` likho, jo `parcel.example` jaise naam ka address utni der yaad rakhe jitni server ijaazat de.** **Server** se poochna slow hai. Har address ke saath server ek **TTL** ("time to live") deta hai: jawab kitne seconds yaad rakh sakte hain.
 
 - `new NameCache(askServer)` khaali yaaddasht se shuru hota hai. `askServer(name)` server ko phone karta hai aur ek object `{ address, ttl }` return karta hai, jo server ke paas us naam ke liye **is waqt** hai.
 - `answer(time, name)` ek string return karta hai.

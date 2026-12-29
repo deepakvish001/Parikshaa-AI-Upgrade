@@ -1,4 +1,4 @@
-Ek housing society ke club house ka apna chhota server hai. Wo logged in logon ki list nahi rakhna chahta: pass member ke paas rehta hai, aur pass khud apna saboot hota hai. Ab tak koi bhi ghar baithe pass likh sakta tha. **`pass.js` me login par pass banao, aur club ke har page se pehle use check karo.**
+**`pass.js` me login par signed pass (JWT) banao aur club ke har page se pehle use check karo.** Server logged in logon ki list nahi rakhta: pass member ke paas rehta hai. Ab tak koi bhi ghar baithe pass likh sakta tha.
 
 Mushkil kaam `jsonwebtoken` package karta hai. `jwt.sign(data, secret)` signed pass deta hai; `jwt.verify(pass, secret)` data wapas deta hai, aur pass sahi na ho to error throw karta hai. Secret `process.env.PASS_SECRET` me hai.
 

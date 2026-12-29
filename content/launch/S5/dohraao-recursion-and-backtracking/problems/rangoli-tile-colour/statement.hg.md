@@ -1,9 +1,7 @@
-School fest ke liye Sunrise Public School ka art club farsh par dark tiles (`D`) aur light tiles (`L`) se ek square pattern banata hai. Club captain Meera ise levels me banati hai:
+Level-dar-level bane square pattern me ek tile ka colour batao.
 
-- **level 0** ka pattern ek dark tile hai;
-- **level `k`** ka pattern `2^k` rows aur `2^k` columns ka square hai, jo level `k − 1` ke chaar patterns se bana hai: top-left, top-right aur bottom-left quarters seedhi copies hain, aur **bottom-right quarter aisi copy hai jisme har colour badal diya gaya hai** (`D` ban jaata hai `L` aur `L` ban jaata hai `D`).
-
-To pehle levels aise dikhte hain:
+- **Level 0** ek dark tile (`D`) hai.
+- **Level `k`** `2^k × 2^k` square hai jo chaar level `k − 1` patterns se banta hai: top-left, top-right aur bottom-left copy hain, aur **bottom-right colour ulte wali copy** (`D` ↔ `L`).
 
 ```text
 level 1     level 2
@@ -13,10 +11,10 @@ D L         D L D L
             D L L D
 ```
 
-Rows upar se gini jaati hain aur columns baayen se, dono **1 se**.
+Rows upar se aur columns left se, dono **1 se**.
 
-Volunteers `t` sawaal poochhte hain. Har sawaal me ek level `k`, ek row `r` aur ek column `c` hai. **Har sawaal ke liye level-`k` pattern ki row `r` aur column `c` wali tile ka colour print karo: `D` ya `L`.**
+`t` sawaal hain, har ek `k`, `r`, `c`. **Level `k` ki row `r`, column `c` ki tile ke liye `D` ya `L` print karo.**
 
-Level 60 ke pattern me `10^36` se zyada tiles hain, to use banaya nahi ja sakta. Ek recursive function `tileColour(k, r, c)` likho (Python aur C me: `tile_colour`) jo pata kare ki tile kis quarter me hai aur chhote pattern se poochhe.
+Level 60 me `10^36` se zyada tiles hain, to banaya nahi ja sakta. Recursive `tileColour(k, r, c)` likho (Python aur C me: `tile_colour`) jo quarter dhoondhe aur chhote pattern se poochhe.
 
-`r` aur `c` `2^60` tak bade ho sakte hain, to unke liye 64-bit numbers lo (C++ aur C me `long long`, Java me `long`, JavaScript me `BigInt`).
+`r` aur `c` `2^60` tak ho sakte hain: 64-bit numbers use karo (C++ aur C me `long long`, Java me `long`, JavaScript me `BigInt`).

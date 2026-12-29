@@ -1,7 +1,8 @@
-Mandi ke weighbridge par aaloo ke ek truck ka wazan `w` kilo hai. Ye maal theek `k` boron me bharna hai. Har bore me poore kilo honge, kam se kam `lo` aur zyada se zyada `hi`.
+`w` kilo ko `k` boron me aise baanto ki har bore ko sabse bada `g` divide kare.
 
-Kharidaar ke paas `g` kilo ka ek hi baat hai, aur wo har bore ko sirf usi se check karna chahta hai, to `g` har bore ke wazan ko divide kare.
+- Har bora poore kilo, kam se kam `lo` aur zyada se zyada `hi`.
+- `g` kilo ka ek baat sab check karta hai, to `g` har bore ke wazan ko divide kare.
 
-**Bore ke wazan aise chuno ki sabse bada mumkin `g` chale, aur wo `g` aur `k` wazan print karo.** Agar maal bhara hi nahi ja sakta to sirf `-1` print karo. Koi bhi sahi list chalegi.
+**Sabse bada `g` aur `k` wazan print karo.** Bhara hi na ja sake to sirf `-1`. Koi bhi sahi list chalegi.
 
 Function `splitLoad(w, k, lo, hi)` likho (Python aur C me: `split_load`).

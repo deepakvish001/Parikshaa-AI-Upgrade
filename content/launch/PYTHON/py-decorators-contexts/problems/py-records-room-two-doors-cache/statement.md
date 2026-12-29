@@ -1,6 +1,4 @@
-A hospital records room opens patient files. Only some roles may read them, and recently opened files are kept on the desk.
-
-**Write two decorators for functions whose first argument is the role.**
+Write a permission check and a small cache as decorators, for functions whose first argument is the role.
 
 `allow(*roles)`: a call with a role not in `roles` raises `PermissionError` and does not call the function.
 
@@ -14,4 +12,4 @@ A hospital records room opens patient files. Only some roles may read them, and 
 
 Both decorators keep the function's name, and `cache_info` must still work when `allow` is above `keep`.
 
-The program is written. It builds two doors from one function: `front` is `@allow` above `@keep`, `back` is `@keep` above `@allow`. Each door has its own cache.
+The program builds two doors to patient files from one function: `front` is `@allow` above `@keep`, `back` is `@keep` above `@allow`. Each door has its own cache.

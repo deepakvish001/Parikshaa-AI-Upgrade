@@ -1,13 +1,15 @@
-A studio trains a model that restores old photos. Each clean photo $x_0$ must be spoiled to some day `t`. Nobody walks day by day: with noise $\epsilon$ of the same shape, one formula lands on day `t` at once.
+Repair `spoil_batch(photos, noise, days, share)`, which adds diffusion noise to jump each clean photo straight to its day. It is broken:
+
+- most batches stop with a shape error;
+- when the batch has as many photos as a photo has columns, it runs, but photos get vertical stripes of weak and strong noise;
+- even with one photo, the noise is too weak.
+
+The correct formula for a clean photo $x_0$ and noise $\epsilon$ is
 
 $$x_t = \sqrt{\bar\alpha_t} \cdot x_0 + \sqrt{1 - \bar\alpha_t} \cdot \epsilon$$
 
-Here $\bar\alpha_t$ is the share of the photo's strength still left after day `t`. It is given: `share[0]` belongs to day 1, `share[1]` to day 2, and so on. **Every photo in the batch has its own day.**
+$\bar\alpha_t$ is the share of the photo left after day `t`: `share[0]` is day 1, `share[1]` day 2, and so on. **Every photo has its own day.**
 
-The program in the starter is broken. The studio saw this:
+`photos` and `noise` are float arrays `(N, C, H, W)`; `days` is an integer array `(N,)` with values from 1 to `T`; `share` is a float array `(T,)`.
 
-- for most batches it stops with an error about shapes;
-- when a batch has as many photos as a photo has columns, it runs, but the photos come out with vertical stripes of weak and strong noise;
-- even with one photo in the batch, the noise is weaker than it should be.
-
-**Repair `spoil_batch(photos, noise, days, share)`.** `photos` and `noise` are float arrays of shape `(N, C, H, W)`: photos, colour channels, rows, columns. `days` is an integer array of shape `(N,)` with values from 1 to `T`, and `share` a float array of shape `(T,)`. Return the spoiled batch of shape `(N, C, H, W)`. Do not change the inputs.
+**Return the spoiled batch `(N, C, H, W)`.** Do not change the inputs.

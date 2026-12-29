@@ -1,9 +1,7 @@
-Kabir runs a ring-toss stall at the Diwali mela. For every player he writes one number in his notebook: the change in his cash box. Money that comes in is **positive**, a refund is **negative**, and a free try is **0**.
+You get a list of numbers, the changes in a cash box: money in is **positive**, a refund is **negative**, and a free try is **0**. Find two things from the same list:
 
-At night he wants two answers from the same list:
-
-- the **sum** of all the numbers: how much the stall earned in the whole day;
-- **how many numbers are even**, because his helper Tara gets one laddoo for every even entry.
+- the **sum** of all the numbers;
+- **how many numbers are even**.
 
 **Print the sum and the count of even numbers.**
 

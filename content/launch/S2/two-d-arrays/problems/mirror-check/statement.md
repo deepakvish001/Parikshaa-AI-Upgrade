@@ -1,6 +1,4 @@
-Sunil works at the bus depot in Nashik. On the wall there is a **distance chart** for `n` towns. Row `i` and column `j` of the chart hold `g[i][j]`: the distance in km from town `i` to town `j`.
-
-A road is the same length in both directions. So a correct chart has `g[i][j] == g[j][i]` for every pair of towns. In grid words, the chart must be **equal to its transpose**. A new clerk copied the chart by hand last week, and Sunil wants to check the copy.
+You get a distance chart for `n` towns, a square grid where `g[i][j]` is the distance in km from town `i` to town `j`. A road has the same length both ways, so a correct chart is **equal to its transpose**.
 
 **Is the chart the same both ways?** Print `YES` if `g[i][j] == g[j][i]` for every `i` and `j`, and `NO` if even one pair differs.
 

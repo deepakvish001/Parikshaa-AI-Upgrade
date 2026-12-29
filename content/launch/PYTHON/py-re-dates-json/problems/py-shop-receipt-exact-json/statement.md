@@ -1,6 +1,6 @@
-A sweet shop gets each order as one line of JSON, like `{"tax":5,"items":[{"name":"peda","price":12.5,"qty":2}]}`. `tax` is a whole percent. A `price` has at most 3 digits after the point.
+Turn a sweet shop order, one line of JSON, into a receipt that is exact to the paisa. An order looks like `{"tax":5,"items":[{"name":"peda","price":12.5,"qty":2}]}`. `tax` is a whole percent. A `price` has at most 3 digits after the point.
 
-**Write the function `receipt(text)`** that returns the receipt as a JSON string.
+**Write the function `receipt(text)`** that **returns the receipt as a JSON string**.
 
 - A line amount is `price * qty`, rounded to 2 decimals, with halves going **up** (`0.125` becomes `0.13`).
 - The same name can come twice: add its rounded line amounts.

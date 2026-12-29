@@ -1,9 +1,9 @@
-`n` aam ke ped ek line me khade hain. Ped `i` ko theek `a[i]` tokri khaad chahiye.
+**Har sawaal ke liye zyada se zyada `k[j]` chakkar me sabse kam kul nuksaan batao.** `n` ped ek line me; ped `i` ko theek `a[i]` tokri khaad chahiye.
 
-Budhram gaadi se khaad laata hai. Ek chakkar me wo ek pehla ped aur ek aakhri ped chunta hai (dono ek hi ped ho sakte hain), aur **pehle se aakhri tak har ped par theek ek tokri** rakhta hai. Beech ka koi ped wo chhod nahi sakta. Alag chakkar unhi pedon par dobara ja sakte hain.
+Ek chakkar ek pehla aur aakhri ped (same bhi) chunta hai aur **pehle se aakhri tak har ped par theek ek tokri** rakhta hai, koi nahi chhodta. Chakkar overlap kar sakte hain.
 
-Jis ped ko kam ya zyada khaad mile use nuksaan hota hai: ped `i` par har kam tokri aur har extra tokri ka nuksaan `w[i]` rupaye hai.
+Ped `i` par har kam ya extra tokri ka `w[i]` rupaya nuksaan.
 
-Maalik ke `q` sawaal hain. Sawaal `j` me Budhram **zyada se zyada** `k[j]` chakkar laga sakta hai. **Har sawaal ke liye sabse kam total nuksaan rupayon me batao.** Sawaal alag alag hain: har ek me shuru me kisi ped par khaad nahi hai.
+`q` sawaal independent hain; har ek bina khaad se shuru.
 
-Function `leastLosses(n, a, w, k)` likho (Python aur C me: `least_losses`) jo jawab sawaalon ke kram me de.
+`leastLosses(n, a, w, k)` likho (Python aur C me: `least_losses`) jo jawab kram se de.

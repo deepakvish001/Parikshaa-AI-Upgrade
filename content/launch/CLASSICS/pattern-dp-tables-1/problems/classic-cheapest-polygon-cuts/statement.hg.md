@@ -1,6 +1,8 @@
-Navratri mele ke liye ek decorator pandal ki flat chhat dhak rahi hai. Chhat ek convex polygon hai, jiske `n` kono me se har ek par ek khamba hai. Har khambe par ek number likha hai. List `w` me ye numbers hain, chhat ke chaaron taraf ek baar ghoomte hue.
+Convex polygon ko triangles me aise baanto ki total daam sabse kam ho.
 
-Wo khambon ke beech seedhi rassiyan baandhti hai. Rassiyan kabhi cross nahi karti, aur wo tab tak baandhti hai jab tak poori chhat triangles me na bat jaaye. Har triangle par kapde ka ek tukda lagta hai. **Tukde ka daam uske teen kone wale khambon ke numbers ka product hai.**
+Polygon ek flat chhat hai, jiske `n` kono me se har ek par ek khamba hai. Har khambe par ek number likha hai. List `w` me ye numbers hain, chhat ke chaaron taraf ek baar ghoomte hue.
+
+Khambon ke beech seedhi rassiyan baandhi jaati hain. Rassiyan kabhi cross nahi karti, aur tab tak bandhti hain jab tak poori chhat triangles me na bat jaaye. Har triangle par kapde ka ek tukda lagta hai. **Tukde ka daam uske teen kone wale khambon ke numbers ka product hai.**
 
 **Saare tukdon ka sabse chhota total daam nikaalo.**
 

@@ -1,12 +1,8 @@
-Shivaji Hostel ke mess me steel ki plates teen shelves par rakhi jaati hain: `A`, `B` aur `C`. Aaj raat Raju ko `n` plates ka ek stack ek shelf se doosri shelf par shift karna hai. Plates ke size `1` se `n` tak hain. Plate `1` sabse chhoti hai aur sabse upar hai; plate `n` sabse badi hai aur sabse neeche hai.
+Shelf `src` par size `1` (sabse chhoti, upar) se `n` (sabse badi, neeche) tak `n` plates ka stack hai. Ise shelf `dst` par le jao, shelf `via` ko helper bana kar (shelves `A`, `B`, `C`):
 
-Ek **move** me ek shelf ki sabse upar wali plate uthakar doosri shelf ke upar rakhi jaati hai. Raju ke do niyam hain:
+- ek **move** me ek upar wali plate utha kar doosri shelf par rakhte ho;
+- badi plate kabhi chhoti ke upar nahi.
 
-- wo ek baar me ek hi plate uthata hai, hamesha sabse upar wali;
-- wo kabhi badi plate ko chhoti plate ke upar nahi rakhta.
+Sabse kam moves wala theek ek hi tareeka hai. **`t` tests me se har ek ke liye us tareeke ke moves ki ginti, phir moves order me print karo**, har ek `plate x: P -> Q` (plate `x` shelf `P` se shelf `Q`).
 
-Stack shelf `src` par shuru hota hai aur use shelf `dst` par usi kram me khatam hona hai. Teesri shelf **helper** shelf `via` hai.
-
-Sabse kam moves wala theek ek hi tareeka hai. **Har test ke liye us tareeke ke moves ki ginti print karo, phir khud moves kram se.** Har move ko `plate x: P -> Q` likho: plate `x` shelf `P` se shelf `Q` par jaati hai.
-
-Ise ek recursive function `movePlates(n, src, dst, via, moves)` se likho (Python aur C me: `move_plates`). Ye moves ko `moves` me jodta hai aur lautata hai ki usne kitne moves kiye. Chhoti call par bharosa karo: agar `movePlates(n - 1, ...)` `n - 1` chhoti plates ko shift kar sakta hai, to plate `n` ke liye kya bachta hai?
+Recursive function `movePlates(n, src, dst, via, moves)` likho (Python aur C me: `move_plates`) jo moves ko `moves` me jode aur unki ginti lautaaye. Chhoti call par bharosa karo: `movePlates(n - 1, ...)` `n - 1` chhoti plates hata sakta hai to plate `n` ke liye kya bacha?

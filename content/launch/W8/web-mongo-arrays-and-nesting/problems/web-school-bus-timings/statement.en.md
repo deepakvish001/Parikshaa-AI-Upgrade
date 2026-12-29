@@ -1,4 +1,4 @@
-The transport office of a school has a page with the timings of its buses. The search by time and the change of a leaving time do not work yet.
+**In `buses.js`, finish two functions**: search school buses by their timing, and change a leaving time. `buses` is the collection.
 
 Each bus is one document, with an object `timing` inside it. Some timings hold more than the two times, and different people typed them, so the fields are **not always in the same order**:
 
@@ -7,8 +7,6 @@ Each bus is one document, with an object `timing` inside it. Some timings hold m
 {"_id": "Bus 11", "driver": "Nilima Saikia",
  "timing": {"leaves": "07:25", "reaches": "07:55", "note": "Waits at the level crossing"}}
 ```
-
-**In `buses.js`, finish two functions.** `buses` is the collection.
 
 - `busesByTiming(buses, leaves, reaches)`: a promise of the list of documents with exactly these two times, whatever else is in `timing`.
 - `newLeavingTime(buses, no, leaves)`: changes the leaving time of this bus and nothing else. A promise of `true`, or of `false` when there is no such bus.

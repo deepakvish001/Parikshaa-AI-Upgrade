@@ -1,10 +1,9 @@
-`n` flights ek runway par tay kram me utarti hain, numbered `1` se `n`. Flight `i` minute `a_i` par airport pahunchti hai aur phir use `p_i` minute runway chahiye.
+Updates ke saath batao ki flights ka ek block runway par kab khatam hota hai.
 
-Flight tabhi utarna shuru karti hai jab wo pahunch chuki ho **aur** usse pehle wali flight khatam ho chuki ho. Arrival minutes sorted nahi hain: jaldi pahunchne wali flight bhi apni baari ka intezaar karti hai.
+- `n` flights tay order me utarti hain. Flight `i` minute `a_i` par aati hai aur `p_i` minute runway chahiye.
+- Flight tab shuru jab pahunch chuki ho **aur** pichhli khatam ho. Arrivals sorted nahi.
+- `q` operations:
+  - `1 i a p`: flight `i` ab `a` par aati hai aur `p` minute leti hai (badlav rehta hai).
+  - `2 l r s`: sirf flights `l` se `r` utarti hain, kram me, aur runway minute `s` tak busy. **Flight `r` kab khatam hogi?** Kuch nahi badalta.
 
-Tumhe do tarah ke `q` operations milte hain:
-
-- `1 i a p`: flight `i` ab minute `a` par pahunchti hai aur `p` minute leti hai. Ye badlav bana rehta hai.
-- `2 l r s`: maano sirf flights `l` se `r` utarti hain, kram me, aur runway minute `s` tak doosre kaam me busy hai. **Flight `r` kis minute par khatam hoti hai?** Isse kuch nahi badalta.
-
-Function `runwayFree(a, p, ops)` likho (Python aur C me: `runway_free`) jo type 2 operations ke jawab kram me lautaye.
+Function `runwayFree(a, p, ops)` likho (Python aur C me: `runway_free`) jo type 2 ke jawab kram me lautaye.

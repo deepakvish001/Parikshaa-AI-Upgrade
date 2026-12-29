@@ -1,12 +1,12 @@
-Ek sound mixer mein table `mix` hai. Har **row** ek speaker hai aur har **column** ek instrument; number batata hai ki us speaker mein wo instrument kitna loud hai. Sound wale ke paas knobs ki ek line bhi hai. Har knob kisi cheez ko apni value se guna karta hai.
+Table ko diagonal matrix se left ya right se multiply karo, wo matrix banaye bina.
 
-Matrix ki bhasha mein knobs $d_1, d_2, \dots$ ek square table $D$ ke diagonal par baithte hain, aur $D$ ke baaki sab cells 0 hain. Aisi table ko **diagonal** kehte hain. Agar saare knobs 1 hon to ye **identity** $I$ hai, jo kuch nahi badalti. $D$ ko do jagah rakh sakte hain:
+`mix` table me har **row** ek speaker aur har **column** ek instrument hai. Knobs $d_1, d_2, \dots$ square table $D$ ki diagonal par hain jiske baaki cells 0 hain: ye **diagonal** table hai. Har knob 1 ho to ye **identity** $I$ hai.
 
-- side `L`: jawab $D \cdot \text{mix}$ hai. Har **speaker** ka ek knob hai, aur knob $i$ poori **row** $i$ ko guna karta hai.
-- side `R`: jawab $\text{mix} \cdot D$ hai. Har **instrument** ka ek knob hai, aur knob $j$ poore **column** $j$ ko guna karta hai.
+- side `L`: jawab $D \cdot \text{mix}$. Har **speaker** ka ek knob; knob $i$ poori **row** $i$ ko multiply karta hai.
+- side `R`: jawab $\text{mix} \cdot D$. Har **instrument** ka ek knob; knob $j$ poore **column** $j$ ko multiply karta hai.
 
-**`turn_knobs(mix, knobs, side)` likho.** `mix` float array hai, shape `(m, n)`; `knobs` 1-D float array hai, side `"L"` par length `m` aur side `"R"` par length `n`. Nayi table return karo, shape `(m, n)`. Inputs ko mat badalna.
+**`turn_knobs(mix, knobs, side)` likho.** `mix` shape `(m, n)` ka float array hai. `knobs` 1-D float array hai, side `"L"` ke liye lambai `m` aur side `"R"` ke liye `n`.
 
-$D$ ko mat banao: 40000 speakers par usmein 1600000000 cells honge, aur lagbhag sab 0 honge.
+**Nayi table, shape `(m, n)`, return karo.** Inputs ko mat badalna.
 
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+$D$ mat banao: 40000 speakers par usme 1600000000 cells honge, lagbhag saare 0. Aas paas ka program cases padhta hai aur results print karta hai.

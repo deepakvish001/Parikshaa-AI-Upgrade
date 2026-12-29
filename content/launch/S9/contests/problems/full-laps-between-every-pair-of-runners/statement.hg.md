@@ -1,6 +1,6 @@
-Ek college ek gol track par endurance run karata hai jiski lambai `L` metres hai. Saare `n` runners ek hi line se shuru karte hain, ek hi direction me daudte hain, aur aakhri seeti par ruk jaate hain. Tab tak runner `i` ne `d[i]` metres daud liye hain.
+`L` metres lambe gol track par `n` runners ek hi line se shuru karke ek hi direction me daudte hain. Race khatam hone tak runner `i` ne `d[i]` metres daud liye hain.
 
-Report ke liye coach runners ki **har jodi** dekhta hai aur likhta hai ki ek doosre se kitne **poore laps** aage hai: agar unki distances me `x` metres ka fark hai, to wo number hai `x / L` neeche round karke.
+Runners ki **har jodi** ke liye dekho ki ek doosre se kitne **poore laps** aage hai: agar unki distances me `x` metres ka fark hai, to wo number hai `x / L` neeche round karke.
 
 **Saari jodiyon ke in numbers ka jod nikaalo.**
 

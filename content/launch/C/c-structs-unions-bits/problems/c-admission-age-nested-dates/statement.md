@@ -1,6 +1,4 @@
-An admission register keeps for every child a roll number, the date of birth and the date of joining.
-
-The starter has the type `Date` with the members `day`, `month`, `year`, and the type `Student` with the members `roll`, `birth` and `joined`, where `birth` and `joined` are of type `Date`. **Write two functions:**
+**Write two functions** using the types in the starter: `Date` with the members `day`, `month`, `year`, and `Student` with `roll`, `birth` and `joined`, where `birth` and `joined` are of type `Date`.
 
 - `int age_at_joining(Student s)` returns the number of **completed** years on the joining day. A child completes a year on the birthday itself.
 - `int born_after(Date a, Date b)` returns 1 if date `a` is later than date `b`, else 0.

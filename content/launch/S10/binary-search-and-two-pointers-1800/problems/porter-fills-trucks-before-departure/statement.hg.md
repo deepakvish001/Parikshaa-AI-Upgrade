@@ -1,7 +1,10 @@
-Mandi par trucks load hone ke liye khade hain. Truck `i` ko `w[i]` boriyan chahiye aur wo minute `d[i]` par nikalta hai. Ek porter minute `0` se akela kaam karta hai. Uski tokri me `x` tak boriyan aati hain. **Har chakkar theek 1 minute** leta hai aur sirf ek truck ke liye hota hai.
+Sabse chhoti basket size batao jisse ek porter kam se kam `k` trucks time par bhar de.
 
-Truck **full** hai agar uski saari `w[i]` boriyan minute `d[i]` tak us par chadh jaayein. Porter chakkaron ka order khud chun sakta hai, aur trucks chhod bhi sakta hai.
+- Truck `i` ko `w[i]` boriyan chahiye aur wo minute `d[i]` par nikalta hai.
+- Ek porter minute `0` se shuru karta hai, uski tokri me `x` tak boriyan aati hain.
+- **Har chakkar theek 1 minute** ka hai aur sirf ek truck ke liye.
+- Truck **full** hai agar uski saari `w[i]` boriyan minute `d[i]` tak chadh jaayein. Porter chakkaron ka order chunta hai aur trucks chhod sakta hai.
 
-**Wo sabse chhota tokri size `x` batao jisse kam se kam `k` trucks full ho sakein.** Agar koi bhi size kaafi na ho, to jawab `-1` hai.
+**Wo sabse chhota `x` batao jisse kam se kam `k` trucks full hon.** Koi size kaafi na ho to jawab `-1` hai.
 
 Function `smallestBasket(n, k, w, d)` likho (Python aur C me: `smallest_basket`) jo wo size lautaye.

@@ -1,6 +1,4 @@
-Each morning a dam's gatehouse gets its orders: open this gate so many centimetres. Refusing some of them is normal. A mistake in the program or its data is not, and nobody may take it for a refusal.
-
-`gatehouse.js` is given. **Write two files.**
+**Write two files, `gate-error.js` and `orders.js`**, which carry out orders to open a dam's gates. Refusing some orders is normal; a mistake in the program or its data is not, and must not be taken for a refusal. `gatehouse.js` is given.
 
 **`gate-error.js`** exports the class `GateError`, made with `new GateError(code, message)`. It is an `Error`, and its `name` is `GateError`.
 

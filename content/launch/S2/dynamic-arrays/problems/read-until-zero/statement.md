@@ -1,6 +1,4 @@
-Meena helps at her family's stationery shop in Pune. All day she writes one number for every sale or payment: the change in the cash box. A sale is a positive number, and money paid out is a negative number. No entry is ever 0. When the shop closes, she writes a **0** to mark the end of the day.
-
-Nobody counts the entries during the day, so the number of entries is **not given**. At night her father checks the book from the **latest entry to the earliest**.
+You get a sequence of non-zero numbers that ends with a **0**. The count of numbers is **not given**, and the 0 only marks the end. A sale is positive and money paid out is negative.
 
 **Print how many entries there were, and then the entries from the last one to the first one.**
 

@@ -1,13 +1,11 @@
-The school reading club in Indore plays a game every Friday. Ms. Fernandes writes one line on the board, and the children count its **vowels** and its **consonants**.
+**Print the number of vowels and the number of consonants in a line.**
 
-The vowels are `a`, `e`, `i`, `o` and `u`, small or capital. A consonant is **any other letter**, small or capital, so `y` is a consonant here. Digits, spaces, commas and other signs are **not letters**, so they are not counted at all.
-
-**Print the number of vowels and the number of consonants in the line.**
+The vowels are `a`, `e`, `i`, `o`, `u`, small or capital. A consonant is **any other letter**, so `y` is a consonant here. Digits, spaces, commas and other signs are **not letters** and are not counted.
 
 Write three functions:
 
-- `isVowel(c)` returns true if the character `c` is a vowel, small or capital;
-- `countVowels(s)` returns how many characters of the line `s` are vowels;
+- `isVowel(c)` returns true if `c` is a vowel, small or capital;
+- `countVowels(s)` returns how many characters of line `s` are vowels;
 - `countConsonants(s)` returns how many characters of `s` are letters but not vowels.
 
-The program around them reads the whole line, spaces included, and prints the two counts. If the line has no letters, print `0 0`.
+The surrounding program reads the whole line, spaces included, and prints the two counts. With no letters it prints `0 0`.

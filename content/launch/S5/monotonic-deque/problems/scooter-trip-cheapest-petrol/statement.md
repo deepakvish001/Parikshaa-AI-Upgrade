@@ -1,7 +1,7 @@
-Priya is riding her scooter down the coastal highway from Kochi, `n` km in all. There is a petrol pump at every km mark `0, 1, ..., n - 1`, and the pump at km `t` sells petrol at `c[t]` rupees a litre. The scooter burns exactly 1 litre for every km, and its tank holds at most `k` litres. She starts at km 0 with an **empty** tank.
+A scooter rides `n` km. There is a pump at every km mark `0, 1, ..., n - 1`, and the pump at km `t` sells petrol at `c[t]` rupees a litre. The scooter burns exactly 1 litre per km, its tank holds at most `k` litres, and it starts at km 0 **empty**.
 
-At each pump she may buy any whole number of litres, as long as the tank never holds more than `k` litres. She must never run dry between two pumps, and she must reach km `n`.
+At each pump you may buy any whole number of litres, without the tank ever holding more than `k`. You must never run dry between two pumps, and you must reach km `n`.
 
-**Print the smallest total amount she has to pay for petrol.**
+**Print the smallest total amount paid for petrol.**
 
-Write the function `cheapestTrip(c, k)`, which returns that smallest total. In Python and C the name is `cheapest_trip`.
+Write the function `cheapestTrip(c, k)` (in Python and C: `cheapest_trip`), which returns that total.

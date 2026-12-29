@@ -1,14 +1,14 @@
-47 students ek hi kaagaz par apni seat dhoondh rahe hain. **`script.js` likho** taaki list das-das ke pages me aaye. Students `data.js` ke `STUDENTS` me hain, apni seat ke order me (file fixed hai).
+**`script.js` likho** taaki seat list das das ke pages me aaye. 47 students `data.js` ke `STUDENTS` me, seat order me (fixed).
 
-**Rows.** Table ki body `#seats` me page ke har student ka ek `<tr>` hai, teen `<td>` ke saath: seat, naam, branch.
+**Rows.** Table body `#seats` me page ke har student ka `<tr>`, teen `<td>`: seat, naam, branch.
 
-**Buttons.** `Next` (`#next`) aur `Previous` (`#previous`) ek page aage aur ek page peeche jaate hain. Pehle page par `Previous` `disabled` hai, aakhri page par `Next`.
+**Buttons.** `Next` (`#next`), `Previous` (`#previous`) ek page aage/peeche. Pehle page par `Previous` `disabled`, aakhri par `Next`.
 
-**Range.** `#range` batata hai kaun se students dikh rahe hain: `Showing 11 to 20 of 47`. Chhota aakhri page aakhri student par khatam hota hai: `Showing 41 to 47 of 47`.
+**Range.** `#range`: `Showing 11 to 20 of 47`. Chhota aakhri page: `Showing 41 to 47 of 47`.
 
-**Branch.** `Branch` select (`#branch`) sirf ek branch ke students chhodta hai; `All branches` (value `all`) sabko dikhata hai. Tab pages aur range me sirf yahi gine jaate hain. Har choice phir se page 1 se shuru hoti hai.
+**Branch.** `#branch` select sirf ek branch chhodta hai; `All branches` (value `all`) sab. Pages aur range inhi ko ginte hain. Har choice page 1 se.
 
-- Koi page khaali nahi hota: theek 10 students wali branch ka ek hi page hai.
-- Branch me koi student na ho to koi row nahi hai, `#range` kehta hai `No student in this branch` aur dono buttons `disabled` hain.
+- Koi page khaali nahi: theek 10 wali branch ka ek page.
+- Branch me koi na ho to rows nahi, `#range` `No student in this branch`, dono buttons `disabled`.
 
-**Example.** Page 3 par koi `Mechanical` chunta hai, jisme 11 students hain. Tab `Showing 1 to 10 of 11` dikhta hai. `Next` ke baad ek row aur `Showing 11 to 11 of 11` dikhta hai.
+**Example.** Page 3 par `Mechanical` (11 students) chuno: `Showing 1 to 10 of 11`. `Next`: ek row, `Showing 11 to 11 of 11`.

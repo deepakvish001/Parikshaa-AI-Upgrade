@@ -1,7 +1,8 @@
-Do ghadiyan saath-saath rakhi hain. Har ek me `m` marks hain, `0` se `m - 1`, aur har sui mark `1 mod m` se shuru hoti hai.
+Do clock ki suiyan saath jump karti hain. Wo pehla tick nikaalo jiske baad dono same mark par hon.
 
-Har tick par dono suiyan ek saath koodti hain. Pehli sui mark `x` se `(x · a) mod m` par jaati hai. Doosri mark `y` se `(y · b) mod m` par.
+- Har clock par `m` marks hain, `0` se `m - 1`, aur har sui mark `1 mod m` se shuru hoti hai.
+- Har tick par pehli sui `x` se `(x · a) mod m` par, aur doosri `y` se `(y · b) mod m` par jaati hai.
 
-**Pehla tick `t ≥ 1` batao jiske baad dono suiyan ek hi mark par hon.** Agar aisa kabhi nahi hota, to jawab `-1` hai.
+**Wo pehla tick `t ≥ 1` batao jiske baad dono suiyan same mark par hon**, ya `-1` agar aisa kabhi nahi hota.
 
-Function `firstMeet(m, a, b)` likho (Python aur C me: `first_meet`) jo ye tick lautaye. Ye ghadiyon ki har jodi ke liye ek baar call hota hai.
+Function `firstMeet(m, a, b)` likho (Python aur C me: `first_meet`) jo ye tick lautaye. Har clock pair ke liye ye ek baar call hota hai.

@@ -1,4 +1,4 @@
-Ek housing society apne chhote server par har flat ke owner ko sign up karne deti hai. Pichhle mahine kisi ne file `owners.json` copy kar li, aur uske saath sabke passwords bhi. **`server.js` ko aise badlo ki password kabhi rakha na jaaye, kabhi dikhaya na jaaye aur kabhi print na ho**, aur login pehle jaisa chalta rahe.
+**`server.js` ko aise badlo ki password kabhi rakha na jaaye, dikhaya na jaaye aur print na ho**, aur login pehle jaisa chale. Owners is server par sign up karte hain, aur kisi ne ek baar saare passwords wali `owners.json` copy kar li.
 
 `hash.js` diya hua hai. `await makeHash(password)` password se ek text banata hai jise uska **hash** kehte hain; use koi wapas password nahi bana sakta. `await sameAs(password, hash)` tab `true` deta hai jab hash isi password se bana ho.
 

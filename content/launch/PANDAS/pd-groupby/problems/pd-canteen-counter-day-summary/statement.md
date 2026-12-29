@@ -1,6 +1,4 @@
-A school canteen has a few counters. Each order slip holds the `counter`, the number of plates `qty` and the `price` of one plate in rupees. At closing time the manager wants one row for every counter.
-
-**Write the function `counter_summary(orders)`.** `orders` is a DataFrame with the columns `counter` (text), `qty` and `price` (integers). Return a DataFrame with one row per counter and these columns:
+**Write the function `counter_summary(orders)`.** `orders` is a DataFrame with the columns `counter` (text), `qty` and `price` (integers): each order slip holds the counter, the number of plates and the price of one plate. Return a DataFrame with one row per counter and these columns:
 
 - `counter`: the name, as an ordinary column;
 - `slips`: how many order slips the counter has;

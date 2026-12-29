@@ -1,4 +1,4 @@
-Two counters, one mixer: last week it was taken in twice, and two technicians looked for it. **Rewrite `desk.js`**; the other files are ready. `prepare()` runs at every start, when 300 closed and 15 open jobs are in the collection.
+**Rewrite `desk.js`** of a repair shop, so that one gadget never has two open jobs and old pickup codes vanish by themselves. The other files are ready. `prepare()` runs at every start, when 300 closed and 15 open jobs are in the collection.
 
 ```json
 {"_id": "K-0301", "serial": "SN-0301", "gadget": "Redmi Note 13", "takenOn": <date>, "open": true}

@@ -1,5 +1,9 @@
-Darzi Farida ne centimetre ke naapon ki list digits ki ek lambi line `s` me likh di, bina space ke. Use yaad hai ki har naap `lo` se `hi` tak ka poora number tha, aur koi naap aage `0` lagakar nahi likha gaya tha.
+Digits `s` ko naapon me kaatne ke tareeke gino, modulo `1000000007`.
 
-**`s` ko in niyamon wale naapon me kaatne ke kitne tareeke hain?** Har digit theek ek naap me jaata hai. Count ko modulo `1000000007` print karo.
+- Har naap `lo` se `hi` tak ka poora number hai.
+- Koi naap aage `0` lagakar nahi likha.
+- Har digit theek ek naap me jaata hai.
+
+**Tareekon ki ginti modulo `1000000007` lautao.**
 
 Function `splitWays(s, lo, hi)` likho (Python aur C me: `split_ways`).

@@ -1,15 +1,15 @@
-Master ji kapda kaat-te hain, aur Salma unke notes dekh kar silti hai. **`script.js` likho** taaki cards sort aur hide ho sakein, aur koi note idhar-udhar na ho. Orders `data.js` ke `ORDERS` me hain, jaise aaye waise (file fixed hai).
+**`script.js` likho** taaki order cards sort/hide hon aur koi note idhar udhar na ho. `data.js` ke `ORDERS` me, aane ke order me (fixed).
 
-**Ek card.** `#orders` me dikhne wale har order ka ek `<li>` hai, aur order urgent ho to us par class `urgent` hai. Usme:
+**Card.** `#orders` me dikhne wale har order ka `<li>`, urgent ho to class `urgent`. Usme:
 
-- Ek `<h2>`: `Order 41: Meera Joshi`, aur ek `<p>`: `Silk blouse, due 14 Nov` (yaani `dueText`).
-- Ek khaali text field, label `Note for Salma, order 41`.
-- Ek checkbox, label `Cut, order 41`, bina tick ke.
+- `<h2>`: `Order 41: Meera Joshi`, `<p>`: `Silk blouse, due 14 Nov` (`dueText`).
+- Khaali text field, label `Note for Salma, order 41`.
+- Checkbox, label `Cut, order 41`, unticked.
 
-**Order.** `#sort` select ki values hain `came` (jaise `ORDERS` me, shuru me yahi chuna hai), `due` (sabse pehli date sabse upar) aur `customer` (A se Z). Barabar wale jaise aaye waise rehte hain.
+**Order.** `#sort`: `came` (`ORDERS` jaisa, shuru me), `due` (pehli date upar), `customer` (A se Z). Barabar wale aane ke order me.
 
-**Hide karna.** `#urgent` box par tick ho to `#orders` me sirf urgent orders ke cards hain, `#sort` ke hisaab se.
+**Hide.** `#urgent` tick ho to `#orders` me sirf urgent orders, `#sort` ke hisaab se.
 
-**Jo type aur tick kiya** wo `ORDERS` me nahi hai. `#sort` aur `#urgent` ke har badlaav me wo apne order ke saath rehta hai, hide hone par bhi. Meera Joshi ke do orders hain, `41` aur `45`, dono ka apna note.
+**Typed aur ticked** `ORDERS` me nahi. Wo har `#sort` / `#urgent` change me apne order ke saath, hide hone par bhi. Meera Joshi ke do orders `41` aur `45`, har ek ka apna note.
 
-**Example.** Master ji order `42`, doosre card, me `Chest 38` type karke customer se sort karte hain. Ab wo pehla hai, `Chest 38` ke saath. Baaki notes khaali hain.
+**Example.** Order `42` (doosre card) me `Chest 38` type karke customer se sort karo. Ab pehla, `Chest 38` ke saath. Baaki khaali.

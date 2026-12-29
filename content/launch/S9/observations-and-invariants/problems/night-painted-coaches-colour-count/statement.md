@@ -1,4 +1,4 @@
-A rail yard builds a strange train. On day zero it is one **red** coach. Every night the yard makes two copies of the whole train. In the first copy every coach is repainted one step forward in the cycle red → green → blue → red. In the second copy every coach is repainted two steps forward. The first copy and then the second copy are coupled behind the old train. So the lengths are 1, 3, 9, 27, ... and the front coaches never change.
+On day zero a train is one **red** coach. Every night two copies of the whole train are made. In the first copy every coach is repainted one step forward in the cycle red → green → blue → red. In the second copy every coach is repainted two steps forward. The first copy and then the second copy are coupled behind the old train. So the lengths are 1, 3, 9, 27, ... and the front coaches never change.
 
 The coaches are numbered `1, 2, 3, ...` from the front. After enough nights the train is longer than any number you need.
 

@@ -1,4 +1,4 @@
-Nagpur ke ek courier ki parcel API TypeScript me likhi hai: `npm run build`, dev packages ke saath, `src` se `dist` banata hai. Ye `Dockerfile` chalti hai. 40 branches me jaane se pehle Farah ne saat notes chhode. **`Dockerfile` aur `.dockerignore` badlo, taaki har note ka jawab ho.**
+**`Dockerfile` aur `.dockerignore` badlo jab tak neeche ke saaton notes ka jawab na ho.** Parcel API TypeScript me hai: `npm run build`, dev packages ke saath, `src` se `dist` banata hai. `Dockerfile` pehle se chalti hai, aur 40 branches me jaayegi.
 
 1. Ek stage me banao, doosri se chalao. Aakhri me sirf **production** packages, `dist` aur dono package files hon. Aur kuch nahi, purani layer me bhi nahi.
 2. Install `npm ci` se. Sirf `src` badle to kisi bhi stage me packages dobara install na hon.

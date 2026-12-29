@@ -1,15 +1,11 @@
-Shehar ke map par chai ke stalls khade hain. Kuch kone bheed wale hain, kuch stalls akele hain.
+Har stall ko core, border ya noise label do, aur gino ki ek stall se failti khabar kitne sunte hain.
 
-Ek stall ke **neighbours** wo saare stalls hain jo seedhi line mein usse **zyada se zyada** `eps` door hain. Stall khud bhi apna neighbour hai. Do stalls ek hi jagah par ho sakte hain.
+Stall ke **neighbours** wo saare stalls hain jo seedhi doori mein **zyada se zyada** `eps` par hain, wo khud bhi. Do stalls ek jagah par ho sakte hain.
 
-Har stall ko ek letter milta hai:
+- `C` (crowded): khud ko milakar kam se kam `need` neighbours;
+- `B` (border): crowded nahi, par kam se kam ek neighbour hai;
+- `N` (noise): dono nahi.
 
-- `C` (bheed wala): uske kam se kam `need` neighbours hain, khud ko gin kar
-- `B` (kinare wala): wo bheed wala nahi hai, par uska kam se kam ek neighbour hai jo bheed wala hai
-- `N` (akela): dono mein se kuch nahi
+Khabar ek step mein **crowded** stall se uske saare neighbours tak jaati hai. Jo crowded nahi wo sun sakta hai par aage nahi bhejta. Shuruaat stall `start` (0 se) par.
 
-Khabar shehar mein phailti hai. Ek step mein wo ek **bheed wale** stall se uske saare neighbours tak jaati hai. Jo stall bheed wala nahi, wo khabar sun sakta hai par aage nahi deta. Khabar stall `start` se shuru hoti hai (ginti 0 se).
-
-**`read_stalls(points, eps, need, start)` likho.** `points` `(n, 2)` shape ka integer array hai. Stalls ke kram mein `n` letters ki string return karo, aur un stalls ki ginti jo ant tak khabar sun lete hain. Shuru wala stall bhi gina jaata hai. Agar shuru wala stall bheed wala nahi hai, to khabar wahan se nikalti hi nahi, aur ye ginti 0 hai. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`read_stalls(points, eps, need, start)` likho.** `points` `(n, 2)` shape ka integer array hai. Stalls ke kram mein **`n` letters ki string**, **aur aakhir mein khabar sunne wale stalls ki ginti**, start samet, **return karo**. Start stall crowded na ho to khabar wahan se nikalti hi nahi, aur ye ginti 0. Inputs mat badalna.

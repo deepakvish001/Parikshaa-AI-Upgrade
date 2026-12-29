@@ -1,9 +1,11 @@
-A typist's little son is hitting a keyboard with `k` keys, the letters `a`, `b`, ... (the first `k` letters). Every hit is independent. Letter number `j` comes with probability `c[j] / C`, where `C` is the sum of all the weights `c`.
+For every prefix of the typed text `t`, find the expected number of further random hits until the word `w` appears.
 
-The typist waits for a slogan `w` to appear as `len(w)` hits in a row. The child has already typed a text `t`, one letter after another.
+A keyboard has `k` keys, the first `k` letters `a`, `b`, ... Every hit is independent. Letter number `j` comes with probability `c[j] / C`, where `C` is the sum of all the weights `c`.
 
-**For every `i` from 0 to the length of `t`, find the expected number of further hits, after the first `i` letters of `t`, until `w` has appeared for the first time.** If `w` has already appeared inside those `i` letters, that number is `0`.
+We wait for `w` to appear as `len(w)` hits in a row.
 
-The answer is a fraction `P/Q`. Print `P · Q⁻¹ mod 1000000007`.
+**For every `i` from 0 to the length of `t`, give the expected number of further hits after the first `i` letters of `t`, until `w` first appears.** If `w` already appeared inside those `i` letters, it is `0`.
+
+Each answer is a fraction `P/Q`. Print `P · Q⁻¹ mod 1000000007`.
 
 Write the function `moreKeys(weights, w, t)` (in Python and C: `more_keys`) that returns the `len(t) + 1` numbers.

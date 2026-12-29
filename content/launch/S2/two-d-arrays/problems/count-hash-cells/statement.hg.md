@@ -1,9 +1,7 @@
-Gopal Kaka ka Ratnagiri ke paas aam ka baag hai. Baag plots ka ek grid hai jisme `n` rows hain, aur har row me `m` plots. Unke map par aam ke ped wala plot `#` se bana hai, aur khaali plot `.` se.
+Tumhe `n` rows ka map milta hai, har row me `m` plots. Mango ke ped wala plot `#` hai aur khaali plot `.`. Do cheezein nikaalo:
 
-Season se pehle mandi ka kharidaar unse do baatein poochhta hai:
-
-1. **Kul kitne aam ke ped hain?**
-2. **Kis row me sabse zyada ped hain?** Rows 1 se gini jaati hain, map ke upar se.
+1. **Kul kitne mango ke ped hain?**
+2. **Kis row me sabse zyada ped hain?** Rows upar se 1 se gini jaati hain.
 
 Do functions likho. `countHash(g)` ko map `g` milta hai (har row ek string hai) aur ye `#` cells ki ginti lautata hai. `bestRow(g)` sabse zyada `#` cells wali row lautata hai, 1 se ginkar. Baaki program input padhta hai aur dono jawab ek line par print karta hai.
 

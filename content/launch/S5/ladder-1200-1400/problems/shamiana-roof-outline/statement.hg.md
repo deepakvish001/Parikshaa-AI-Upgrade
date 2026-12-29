@@ -1,11 +1,9 @@
-Jodhpur ki ek badi shaadi ke liye tent house ne sadak ke kinaare ek line me `n` **shamiane** lagaye hain. Bagal se dekhne par shamiana `i` `h[i]` oonchai par ek seedhi chhat hai jo sadak ko position `l[i]` se position `r[i]` tak dhakti hai: har point `x` jisme `l[i] ≤ x < r[i]`. Shamiane overlap kar sakte hain, aur ooncha shamiana neeche wale ke upar khada ho sakta hai.
+Ek road par `n` shamiane hain. Shamiana `i` height `h[i]` ki flat chhat hai, har us point `x` par jahan `l[i] ≤ x < r[i]`. Shamiane overlap kar sakte hain.
 
-Decorator chhaton ki **outline** ke saath lights ki ek lambi ladi latkaana chahta hai: sadak ke har point par, uske upar ki **sabse oonchi** chhat ki oonchai par, ya jahan chhat nahi wahan zameen par (oonchai `0`).
+**Outline** road ke har point par uske upar ki **sabse unchi** chhat ki height hai, ya `0` jahan koi chhat nahi. Uske **key points** wo positions hain jahan height **badalti** hai: key point `x h` ka matlab `x` se aage agle key point tak outline ki height `h` hai.
 
-Outline uske **key points** se batayi jaati hai: wo positions jahan uski oonchai **badalti** hai. Key point `x h` ka matlab hai ki position `x` se aage outline agle key point tak oonchai `h` par hai.
+**Key points ki ginti print karo, phir left se right key points, ek line me ek.** Aakhri ki height hamesha `0` hoti hai. Jahan height nahi badalti wo key point nahi, chahe wahan koi chhat shuru ya khatam ho.
 
-**Key points ki ginti print karo, aur phir key points left se right, har line par ek.** Aakhri key point ki oonchai hamesha `0` hai. Jis position par oonchai nahi badalti wo key point nahi, chahe wahan koi chhat shuru ya khatam ho.
+Jaise shamiane `1 5 3`, `2 4 6`, `6 8 2` aur `7 9 2` me outline 1 se 3 par hai, 2 par 6 tak uthti hai, 4 par 3 aur 5 par 0 ho jaati hai, 6 par 2 tak uthti hai, aur 9 par 0. 7 aur 8 par height 2 hi rehti hai, isliye wo key points nahi.
 
-Udaharan ke liye, shamiane `1 5 3`, `2 4 6`, `6 8 2` aur `7 9 2` ke saath, outline 1 se oonchai 3 par hai, 2 par 6 tak chadhti hai, 4 par 3 aur 5 par 0 tak girti hai, 6 par 2 tak chadhti hai, aur 9 par 0 tak girti hai. 7 aur 8 par oonchai 2 hi rehti hai, to wo key points nahi.
-
-Function `roofOutline(tents)` likho, jo key points lautata hai. Python aur C me naam `roof_outline` hai. `100000` tak shamianon ke saath har position ke liye har shamiana dekhna bahut hi dheema hai.
+`roofOutline(tents)` function likho (Python aur C me: `roof_outline`) jo key points lautaaye. `100000` shamianon tak, har position ke liye har shamiana dekhna bahut slow hai.

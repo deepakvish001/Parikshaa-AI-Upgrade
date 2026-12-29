@@ -1,6 +1,4 @@
-A hospital ward has one patient chart on a screen. Nurses only **read** it, and many may read at once. Doctors **write** on it, and a writer must be completely alone.
-
-**Write the class `ChartLock`** with `void startRead() throws InterruptedException`, `void endRead()`, `void startWrite() throws InterruptedException` and `void endWrite()`.
+**Write the class `ChartLock`** with `void startRead() throws InterruptedException`, `void endRead()`, `void startWrite() throws InterruptedException` and `void endWrite()`. Many threads may **read** at once, but a writer must be completely alone.
 
 The rules:
 

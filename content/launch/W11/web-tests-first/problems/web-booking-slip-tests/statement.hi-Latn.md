@@ -1,4 +1,4 @@
-Bengaluru ka courier office har booking ko text ki ek line me likhta hai: id, naam, pin code aur weight.
+**`slip-test.js` poora karo: `slip.js` ka poora object aur poori list test karo.** Booking text ki ek line hai:
 
 ```text
 BK204 | Asha Nair | 560001 | 1250

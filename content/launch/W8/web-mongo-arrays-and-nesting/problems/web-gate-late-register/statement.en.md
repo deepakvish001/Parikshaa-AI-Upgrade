@@ -1,10 +1,8 @@
-The bell has rung, and several monitors stand at the school gate, each with a phone. For every late student one of them presses the class. One document is one day:
+**In `register.js`, finish the three functions** that count late students of each class, while several monitors press at once. `days` is the collection. One document is one day:
 
 ```json
 {"_id": "2026-07-14", "rows": [{"cls": "7B", "late": 3}, {"cls": "6A", "late": 1}]}
 ```
-
-**In `register.js`, finish the three functions.** `days` is the collection.
 
 | Function | What it does | Promise of |
 |---|---|---|

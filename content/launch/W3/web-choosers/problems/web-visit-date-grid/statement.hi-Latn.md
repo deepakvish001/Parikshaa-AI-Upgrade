@@ -1,24 +1,24 @@
-Log eye clinic ki visit ka din ek calendar me chunte hain, par wo khaali hai. **`script.js` likho.** Baaki saari files pakki hain. `visit.js` tumhe `today`, `isOpen(date)`, `monthName(date)` aur `inWords(date)` deta hai.
+**Clinic visit calendar ke liye `script.js` likho.** Baaki files pakki. `visit.js` `today`, `isOpen(date)`, `monthName(date)`, `inWords(date)` deta hai.
 
-**Grid.** `#month` mahina dikhata hai, shuru me `today` wala. `#weeks` me har week ka ek `<tr>` hai, Monday se Sunday, utne hi jitne mahine ko chahiye. Ek din `<td role="gridcell">` hai jisme
+**Grid.** `#month` mahina, shuru me `today` ka. `#weeks` me har week ka `<tr>`, Monday se Sunday, zaroorat jitne. Din `<td role="gridcell">`:
 
-- uska number hai, aur `aria-label` me `inWords(date)`;
-- chune hue din par `aria-selected="true"`, baaki par `"false"`;
-- din open na ho to `aria-disabled="true"`.
+- number, aur `aria-label` `inWords(date)`;
+- chune din par `aria-selected="true"`, baaki `"false"`;
+- open na ho to `aria-disabled="true"`.
 
-Mahine ke bahar ki jagahein khaali `<td>` hain, bina role ke.
+Mahine ke bahar khaali `<td>`, bina role.
 
-**`Tab` ka ek hi stop.** Ek din par `tabindex="0"` hai, shuru me `today` par; baaki par `-1`. Ye hamesha wahi din hai jis par aakhri baar focus tha.
+**`Tab` ka ek stop.** Ek din `tabindex="0"`, shuru me `today`; baaki `-1`. Hamesha aakhri focus wala din.
 
 | Din par key | |
 |---|---|
-| `ArrowLeft`, `ArrowRight` | ek din peeche ya aage |
-| `ArrowUp`, `ArrowDown` | ek week peeche ya aage |
-| `Home`, `End` | usi week ka Monday ya Sunday |
-| `Enter`, `Space` | din chunta hai |
+| `ArrowLeft`, `ArrowRight` | ek din peeche/aage |
+| `ArrowUp`, `ArrowDown` | ek week peeche/aage |
+| `Home`, `End` | us week ka Monday/Sunday |
+| `Enter`, `Space` | din chuno |
 
-Key mahine se bahar le jaaye to grid us mahine par palat jaata hai, aur focus sahi din par hota hai. Keys un dinon par bhi pahunchti hain jo open nahi hain.
+Key mahine se bahar jaaye to grid us mahine par, sahi din par focus. Band dinon tak bhi keys pahunchein.
 
-**Chunna.** Click din par focus laata hai aur use chunta hai. `#chosen` kehta hai `Your visit: Tuesday, 15 December 2026`. Jo din open nahi hai wo kabhi nahi chunta; purana chunaav rehta hai.
+**Chunna.** Click focus deta aur chunta hai. `#chosen` `Your visit: Tuesday, 15 December 2026`. Band din kabhi na chune; purana rahe.
 
-**`#prev` aur `#next`** ek mahina palatte hain aur focus apne paas rakhte hain. `tabindex="0"` wale din ka number wahi rehta hai; chhote mahine me wo aakhri din hota hai: 31 January, phir 28 February.
+**`#prev`/`#next`** ek mahina palte, focus apne paas. `tabindex="0"` din ka number wahi; chhote mahine me aakhri din: 31 January, phir 28 February.

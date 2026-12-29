@@ -1,22 +1,22 @@
-Pichhli Diwali par ek jaldbaaz double click ne ek parivaar ko laddu ke do dabbe bhijwa diye. **`script.js` likho** taaki `#order-form` har order **ek hi baar** bheje.
+**`script.js` likho** taaki `#order-form` har order **ek hi baar** bheje.
 
-Locked `post.js` tumhe `sendOrder(order, done)` deti hai:
+Locked `post.js` `sendOrder(order, done)` deta hai:
 
-- `order`: ek object jisme `name`, `item` aur `pin` hain, wahi naam jo form ke fields ke hain.
-- `done`: tumhara apna function, jise wo do second baad `done(error, receipt)` karke bulata hai. Le liya: `error` `null` hai aur `receipt` `P-101` jaisa text. Lautaya: `error` me wajah hai.
+- `order`: object jisme `name`, `item`, `pin`, form ke field names.
+- `done`: tumhara function, do second baad `done(error, receipt)`. Accept: `error` `null`, `receipt` `P-101` jaisa. Wapas: `error` me wajah.
 
-**Bhejte hi** (button ya Enter se; fields ki jaanch pehle browser karta hai) page dobara load nahi hota, aur `#problem` aur `#receipt` khaali ho jaate hain.
+**Send par** (button ya Enter; fields pehle browser check karta hai) page reload nahi, `#problem` aur `#receipt` khaali.
 
-**Jawab aane tak** button `#send` disabled hai aur kehta hai `Sending…`. Na double click se doosra order jaata hai, na Enter se. Jo type hua wo rehta hai.
+**Jawab tak** `#send` disabled aur `Sending…`. Double click ya Enter se doosra order nahi. Text rehta hai.
 
-**Jawab ke baad** button phir chalta hai aur kehta hai `Send order`.
+**Jawab ke baad** button chalu, `Send order`.
 
-| | Le liya | Lautaya |
+| | Accept | Wapas |
 |---|---|---|
 | Line | `#receipt`: `Receipt P-101 for Meena` | `#problem`: `error` ka text |
-| Form | waisa jaisa page khulte waqt tha | sab kuch rakhta hai |
+| Form | page khulne jaisa | sab rakhta hai |
 | Focus | `Your name` | button |
 
-`Orders at the counter` har pahunchne wale order ko ginta hai. Locked button `2 seconds later` jawab turant le aata hai.
+`Orders at the counter` har order ginta hai. Locked `2 seconds later` button jawab turant laata hai.
 
-**Example.** PIN code `194101` pehli baar lautaya jaata hai. Button ek baar aur dabao, aur wo chala jaata hai.
+**Example.** PIN `194101` pehli baar wapas aata hai. Dobara dabao, chala jaata hai.

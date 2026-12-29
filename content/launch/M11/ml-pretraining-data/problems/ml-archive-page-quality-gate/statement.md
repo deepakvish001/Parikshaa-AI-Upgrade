@@ -1,4 +1,4 @@
-An old newspaper archive is being scanned to train a language model. Many scanned pages are junk: a torn corner, a table of symbols, a header printed again and again. Before a page goes in, it passes five checks **in this order**. The first check it fails is its verdict; a page that passes all five is kept.
+Check each scanned page against five quality filters before it goes into training data. Apply them **in this order**: the first check a page fails is its verdict; a page that passes all five is kept.
 
 A **word** is a maximal run of characters that are not spaces; words on a line are parted by single spaces. Let $W$ be the number of words on the page, $C$ the number of characters inside words, $S$ the number of those characters that are not an English letter or a digit, $L$ the number of lines, $E$ the number of lines that end with `...`, and $R$ the number of lines that are exactly equal to some **earlier** line of the same page.
 

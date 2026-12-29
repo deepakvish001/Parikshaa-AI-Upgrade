@@ -1,4 +1,4 @@
-Shanti didi rides in the school van and ticks off the children at every stop. A tap does nothing yet. **Make the component `Van` in `van.jsx` work.** The other files are fixed. Keep the texts and the ids `count`, `missing` and `seats`.
+**Make the component `Van` in `van.jsx` work**: it ticks off the children who get into a school van. A tap does nothing yet. The other files are fixed. Keep the texts and the ids `count`, `missing` and `seats`.
 
 - **A child's button** has `aria-pressed` `"true"` when the child is in the van, else `"false"`. A tap puts the child in, the next tap takes the child out.
 - **`#seats`** lists who is in the van, in the order they got in. Whoever gets out and in again stands at the end.

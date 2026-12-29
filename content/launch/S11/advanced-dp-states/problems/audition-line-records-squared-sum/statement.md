@@ -1,4 +1,4 @@
-`n` actors wait in a line for an audition. Actor `i` has a voice level `a[i]`. The director calls **some** of them on stage. The called actors sing one by one, in their order in the line.
+`n` actors wait in a line, and actor `i` has a voice level `a[i]`. **Some** of them are called on stage. The called actors sing one by one, in their order in the line.
 
 An actor gets **applause** if their voice is strictly louder than the voice of every called actor who sang before. The first called actor always gets applause. Let `r` be the number of applauses of one audition.
 

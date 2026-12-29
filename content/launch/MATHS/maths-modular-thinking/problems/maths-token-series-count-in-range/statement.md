@@ -1,4 +1,4 @@
-A hospital screen shows token numbers one by one. The first is `a`, the second is `b`, and every next one is the sum of the two before it, reduced modulo `m` (the remainder after division by `m`):
+A sequence starts with `a` and `b`, and every next term is the sum of the two before it, modulo `m` (the remainder after division by `m`):
 
 `x1 = a`, `x2 = b`, `x(i) = (x(i-1) + x(i-2)) mod m`.
 

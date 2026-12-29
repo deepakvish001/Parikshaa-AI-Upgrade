@@ -1,9 +1,9 @@
-A station platform is a floor of `R` rows and `C` columns of square tiles. `k` workers stand on it at second `0`. Several workers may share a tile.
+A floor has `R` rows and `C` columns of square tiles. `k` workers stand on it at second `0`. Several workers may share a tile.
 
-Each second, **every** worker must take one step and stay on the platform:
+Each second, **every** worker must take one step and stay on the floor:
 
-- a porter (type `P`) steps to a tile that shares a side with his tile;
-- a sweeper (type `S`) steps to a tile that touches his tile only at a corner.
+- type `P` steps to a tile that shares a side with their tile;
+- type `S` steps to a tile that touches their tile only at a corner.
 
 A pair of workers **can meet** if you can choose the steps of both so that, at some second `t ≥ 0`, they are on the same tile.
 

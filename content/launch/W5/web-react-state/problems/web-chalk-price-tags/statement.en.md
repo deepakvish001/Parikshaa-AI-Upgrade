@@ -1,4 +1,4 @@
-Meena changes her prices all day, sometimes with a thumb, sometimes with a keyboard. **Write the component `PriceTag` in `price-tag.jsx`.** The other files are fixed. A tag gets `name`, `price` and `onSave`.
+**Write the component `PriceTag` in `price-tag.jsx`**: a price that is edited in place, by thumb or keyboard. The other files are fixed. A tag gets `name`, `price` and `onSave`.
 
 - **Closed**, the tag is a button with the name and the price: `Tomatoes ₹40`. A press opens it.
 - **Open**, it has a field labelled `New price of Tomatoes`, with the price and the caret in it, and a button **Cancel**.

@@ -1,4 +1,4 @@
-An insurance man turns the pages of a repair shop's closed jobs. The deeper he goes, the more the database has to read, and when a job is closed meanwhile, he sees one twice. **Rewrite `pages.js`.** The other files are ready.
+**Rewrite `pages.js`**, which pages through a repair shop's closed jobs. Today deeper pages read more, and a job closed meanwhile makes one show twice. The other files are ready.
 
 `GET /old` gives the first page, `GET /old?after=…` the one after it. Both call `page(after)`; `after` is `undefined` for the first page.
 

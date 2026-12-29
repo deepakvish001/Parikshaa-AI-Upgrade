@@ -1,4 +1,4 @@
-Mahine ki pehli tareekh ko company kareeb 600 spare parts ke naye price bhejti hai. Shop ka program unhe ek-ek line karke leta hai, aur har request par naya client kholta hai. Jawab lagbhag sahi hain; kharcha nahi. **`prices.js` dobara likho.** `server.js` aur `mongo.js` taiyaar hain, aur client tak jaane ka ek hi raasta hai: `mongo.js` ka `connect()`.
+**`prices.js` dobara likho**, jo company se lagbhag 600 spare parts ke naye prices leta hai. Abhi wo ek-ek line leta hai aur har request par naya client kholta hai. `server.js` aur `mongo.js` taiyaar hain, aur client sirf `mongo.js` ke `connect()` se milta hai.
 
 `POST /prices` `takePrices(lines)` ko bulata hai:
 

@@ -1,4 +1,4 @@
-The clinic's web page asks this API for its doctors. The page shows a name and a room, so nobody noticed that the answer holds the whole record, salary included. And when something fails, the error tells strangers how the clinic is built. **Repair `app.js`**; the other files are given.
+**Repair `app.js` so that the API sends only the fields a page needs, and errors give nothing away.** Today the answer holds each doctor's whole record, salary included, and a failure tells strangers how the clinic is built. The other files are given.
 
 **What goes out**
 
