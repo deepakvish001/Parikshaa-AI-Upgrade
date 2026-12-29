@@ -1,4 +1,4 @@
-A railway pass page uses `Tabs` twice: for the help and for the steps of the form. So far it is only a drawing. **Write `Tabs` in `tabs.tsx`.** The other files are fixed; the props are in `tab-types.ts`.
+**Write `Tabs` in `tabs.tsx`.** A railway pass page uses it twice: help and form steps. The other files are fixed; props are in `tab-types.ts`.
 
 **Which tab is open**
 
@@ -6,7 +6,7 @@ A railway pass page uses `Tabs` twice: for the help and for the steps of the for
 - With `value` (the form), the open tab is always the one in `value`, also when the page changes it. A click or a key only asks, and the page may refuse.
 - Both call `onChange` with the key of the tab the user asks for.
 
-**What the page says**
+**Roles**
 
 - The row is a `tablist` named by `label`. It holds buttons with the role `tab`. Each panel is a `tabpanel`, named by its tab.
 - The open tab has `aria-selected="true"` and `tabindex="0"`, the others `"false"` and `"-1"`.
@@ -20,8 +20,8 @@ A railway pass page uses `Tabs` twice: for the help and for the steps of the for
 | `ArrowRight`, `ArrowLeft` | the next tab, the one before, going round |
 | `Home`, `End` | the first, the last |
 
-**Focus.** After a click on a tab or one of these keys, it is on the tab that is open then, also after a refusal. When the page itself changes `value`, the focus stays.
+**Focus.** After a click on a tab or one of these keys, it is on the tab that is open then, also after a refusal. If the page changes `value`, focus stays.
 
-Submit does not pass with a type error.
+No type errors.
 
 **Example.** The name is empty. `End` on `1. Student` asks for `3. Dates`: `#why` says `Write your name in step 1 first.`, and step 1 stays open. `Next step` opens `2. Route`.

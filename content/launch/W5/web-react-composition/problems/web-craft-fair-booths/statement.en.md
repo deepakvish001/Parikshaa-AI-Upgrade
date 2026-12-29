@@ -1,4 +1,4 @@
-Every booth on the craft fair's page is drawn by one part, `Booth`. The page, `fair.jsx`, gives it a `name` and puts anything inside it: a line, a list, a field, a small counter. Right now the name is drawn and the content is lost. **Write `Booth` in `booth.jsx`.** The other files are fixed.
+**Write `Booth` in `booth.jsx`**: a panel that shows whatever is put inside it and can be folded. The page, `fair.jsx`, gives it a `name` and puts anything inside it: a line, a list, a field, a small counter. Now the name is drawn and the content is lost. The other files are fixed.
 
 - **The frame.** Keep the class `booth` with its `h2`, and in it the button with the booth's name. Below it, in `booth-body`, stands what the page gave.
 - **The button folds.** It hides the content of its own booth and shows it again. Every booth is open at first, and the others do not move.

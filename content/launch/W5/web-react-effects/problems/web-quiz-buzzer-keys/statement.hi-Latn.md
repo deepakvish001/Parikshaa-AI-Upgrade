@@ -1,4 +1,4 @@
-School ke Friday quiz me do teams ek hi keyboard par khelti hain. Host question kholta hai, aur jo team apni key pehle dabaye wahi jawab de sakti hai. Page abhi keys nahi sunta. **`quiz-buzzer.jsx` me dono keys se buzz karao.** Baaki files fixed hain. Button aur ids `state` aur `buzzes` waise hi rakho.
+**`quiz-buzzer.jsx` me do keys se buzz karao**: do quiz teams ek keyboard par hain, aur jo apni key pehle dabaye wahi jawab de. Page abhi keys nahi sunta. Baaki files fixed hain. Button aur ids `state` aur `buzzes` waise hi rakho.
 
 - Question khula ho to key `A` Team Lotus ke liye buzz karti hai aur `L` Team Banyan ke liye. Chhote aur bade letters ek hi hain.
 - Keys chalti hain **focus chahe jahan ho**.

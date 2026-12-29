@@ -1,4 +1,4 @@
-Noor sweets is page par Diwali ke orders leta hai aur har ek SMS se bhejta hai. Page lagbhag chalta hai. Par ek order ke baad naya box ya badla hua number customer ko ek aur message bhej deta hai, aur doosra order kuch nahi bhejta. **`sweet-order.jsx` me component `SweetOrder` ko theek karo.** Baaki files fixed hain. Labels, buttons ke naam aur id `total` waise hi rakho.
+**`sweet-order.jsx` me component `SweetOrder` theek karo.** Ye mithai ka order SMS se bhejta hai. Par ek order ke baad naya box ya badla number ek aur message bhej deta hai, aur doosra order kuch nahi bhejta. Baaki files fixed hain. Labels, buttons ke naam aur id `total` waise hi rakho.
 
 - **Order ek baar dabane par ek message jaata hai**, us pal ke order ke saath. Do baar dabane par do message, order wahi ho tab bhi.
 - Aur kisi cheez se message nahi jaata: na page shuru hone se, na doosri mithai se, na **One more box** ya **One box less** se, na **Mobile** me kisi key se.

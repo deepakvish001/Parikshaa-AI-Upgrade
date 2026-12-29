@@ -1,4 +1,4 @@
-Langar hall me log dishes ke saamne se chalte hain. Order har meal se pehle badalta hai, keyboard se bhi, aur un helpers se bhi jo page ko sunte hain. **`serving-line.tsx` me `ServingLine` ko chalao.** Baaki files fixed hain. Buttons ke naam aur class `dish-name` waise hi rakho.
+**`serving-line.tsx` me `ServingLine` ko chalao**: dishes ki list jiska order buttons aur keys se badalta hai, aur har move screen reader ko sunai deta hai. Baaki files fixed hain. Buttons ke naam aur class `dish-name` waise hi rakho.
 
 | Dish par | Kya hota hai |
 |---|---|

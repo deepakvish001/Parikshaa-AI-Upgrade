@@ -1,4 +1,4 @@
-Ek cable car teen towers par ghaati paar karti hai. Control room ka operator ek waqt me ek hi tower ko sunta hai aur har call likhta hai. Form bana hai, par radio chup hai. **Component `ControlRoom` ko `control-room.tsx` me poora karo.** Baaki files fixed hain. Labels, buttons aur id `log` waise hi rakho.
+**`control-room.tsx` me component `ControlRoom` poora karo**: ye ek waqt me cable car ke ek tower ka radio sunta hai aur har call likhta hai. Form bana hai, par radio chup hai. Baaki files fixed hain. Labels, buttons aur id `log` waise hi rakho.
 
 `radio.ts` tumhe `connect(tower, onCall)` deta hai, jo channel se jodta hai aur phone rakhne wala function lautata hai, aur `beep()`.
 
