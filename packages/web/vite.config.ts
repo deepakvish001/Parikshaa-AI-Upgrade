@@ -27,6 +27,8 @@ export default defineConfig(({ command }) => ({
   },
   resolve: {
     alias: {
+      // The page beside the real API, for src/hire/road.test.tsx alone (`@vitest-environment hire-road`).
+      "vitest-environment-hire-road": fileURLToPath(new URL("./src/hire/road-environment.ts", import.meta.url)),
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       // The words of a problem's topics: the page of problems' alone, so not in the barrel nor in core's chunk (below).
       "@parikshaa/core/topics": fileURLToPath(new URL("../core/src/topics.ts", import.meta.url)),
