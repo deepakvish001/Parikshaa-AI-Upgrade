@@ -1,6 +1,4 @@
-A bus at the depot has a fixed number of seats, and the number of people on it keeps changing.
-
-**Declare two names and two functions.**
+**Declare two names and two functions** for the seats of a bus.
 - `SEATS`: the number `capacity` (already read for you). It must be impossible to give it a new value.
 - `onBoard`: the number of people on the bus, `0` at the start. It must be possible to give it a new value.
 - `board(k)`: if all `k` people fit, they get on and it returns `true`. Otherwise nobody gets on and it returns `false`.

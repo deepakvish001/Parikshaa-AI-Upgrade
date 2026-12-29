@@ -1,4 +1,4 @@
-The hostel warden writes a notice and then edits it many times. She wants every old draft kept, because she may ask to see one again.
+Make a new draft of a notice from an old one, using one edit. Every old draft is kept.
 
 **Write `static String edit(String draft, String op, String x, String y)`.** It returns the new draft made from `draft`:
 - `up`: all letters capital

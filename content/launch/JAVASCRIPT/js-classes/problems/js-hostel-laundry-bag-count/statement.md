@@ -1,5 +1,3 @@
-A hostel gives every student a laundry bag. The warden writes down who owns it and how many clothes are inside.
-
 **Write the class `LaundryBag`.**
 
 - `new LaundryBag(owner)` makes an empty bag. It has two fields: `owner` (the name) and `clothes` (a number, `0` at the start).

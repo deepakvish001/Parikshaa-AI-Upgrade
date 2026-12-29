@@ -1,5 +1,3 @@
-Ek dukaan `n` items ka bill banati hai. Har item ka price ek alag counter par hai, aur har counter jawab dene mein apna time leta hai.
-
 **`async function fetchBill(items, askPrice)` likho.** `items` ek array hai `{ name, qty }` ka. `askPrice(name)` ek piece ke price ka promise deta hai.
 
 - Pehle **saare** prices poochho; agla sawaal poochne se pehle ek jawab ka wait mat karo.

@@ -1,6 +1,4 @@
-Ek bus company ko ticket requests text lines ke roop mein milti hain jo JSON **honi chahiye**. Bahut si galat hoti hain.
-
-**Function `readTicket(text)` likho.** Wo naya object `{ name, seat, fare }` return karta hai, ya in messages mein se ek ke saath `Error` throw karta hai. Isi order mein check karo aur pehli failure par ruk jao:
+**Function `readTicket(text)` likho.** `text` JSON **hona chahiye**, par bahut si lines galat hoti hain. Wo naya object `{ name, seat, fare }` return karta hai, ya in messages mein se ek ke saath `Error` throw karta hai. Isi order mein check karo aur pehli failure par ruk jao:
 
 1. `bad json`: text valid JSON nahi hai.
 2. `not an object`: value object nahi hai (`null`, arrays, numbers, strings aur booleans object nahi).

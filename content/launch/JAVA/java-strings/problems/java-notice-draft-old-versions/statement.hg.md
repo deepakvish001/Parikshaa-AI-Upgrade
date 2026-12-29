@@ -1,4 +1,4 @@
-Hostel warden ek notice likhti hai aur phir use kai baar badalti hai. Wo har purana draft sambhal kar rakhna chahti hai, kyunki baad mein use dekhne ko kah sakti hai.
+Ek edit lagakar purane notice draft se naya draft banao. Har purana draft rakha jaata hai.
 
 **`static String edit(String draft, String op, String x, String y)` likho.** Ye `draft` se bana naya draft return karta hai:
 - `up`: saare letters bade

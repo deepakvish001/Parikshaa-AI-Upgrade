@@ -1,4 +1,4 @@
-The hostel gate keeps gate pass codes as Strings. The guard wants to know whether two codes are one and the same object, two objects with the same text, or really different.
+Given two gate pass codes `a` and `b` as Strings, say whether they are one object, equal text, or different.
 
 **Write `static String compare(String a, String b)`.** Return the first of these that is true:
 - `SAME`: `a` and `b` are **one object**

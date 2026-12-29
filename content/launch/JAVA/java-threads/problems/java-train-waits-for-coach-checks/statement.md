@@ -1,9 +1,7 @@
-A train with `k` coaches may leave only after **every coach has been checked**. Checkers report from their own threads, as `coach faults`. A coach may be reported again by mistake: only its first report counts.
-
-**Write the class `Departure`** using a `CountDownLatch`:
+**Write the class `Departure`** using a `CountDownLatch`, so that a train with `k` coaches leaves only after **every coach has been checked**.
 
 - `Departure(int k)`
-- `void report(int coach, int faults)`: the check of a coach.
+- `void report(int coach, int faults)`: the check of a coach, as `coach faults`. Checkers call it from their own threads. A coach may be reported again by mistake: only its first report counts.
 - `long left()`: how many coaches are still unchecked.
 - `int waitAndTotal() throws InterruptedException`: waits until all `k` coaches are checked, then returns the total faults of the first reports.
 

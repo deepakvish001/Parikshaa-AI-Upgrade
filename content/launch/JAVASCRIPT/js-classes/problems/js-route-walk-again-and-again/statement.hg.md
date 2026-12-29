@@ -1,6 +1,4 @@
-Ek town bus gol route par chalti hai. Route ki ek walk har stop par ek baar jaati hai, abhi ke pehle stop se shuru hokar.
-
-**Class `Route` likho** jis par `for...of`, spread aur destructuring chalein:
+**Class `Route` likho**, stops ka gol route, jis par `for...of`, spread aur destructuring chalein. Ek walk har stop par ek baar jaati hai, abhi ke pehle stop se shuru hokar.
 
 - `add(name)` naya stop walk ke ant mein daalta hai;
 - `move(k)` pehle stop ko ring par `k` jagah aage le jaata hai;

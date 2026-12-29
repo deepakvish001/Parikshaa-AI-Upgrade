@@ -1,6 +1,6 @@
-Farm ka khet plots ki ek line hai. Har plot ki nami ek `ArrayBuffer` ka ek byte hai, jo `0` aur `255` ke beech rehti hai: chhoti value `0` ban jaati hai, badi `255`, fraction sabse paas wale whole number par aur theek aadha even par round hota hai. Workers **strips** sambhalte hain, jo usi zameen par khidkiyan hain.
+Khet plots ki ek line hai. Har plot ki nami ek `ArrayBuffer` ka ek byte hai, jo `0` aur `255` ke beech rehti hai: chhoti value `0` ban jaati hai, badi `255`, fraction sabse paas wale whole number par aur theek aadha even par round hota hai.
 
-**`openStrip(buffer, start, len)` likho.** Ye byte `start` se `len` plots par ek strip `s` deta hai, bina copy kiye.
+**`openStrip(buffer, start, len)` likho.** Ye byte `start` se `len` plots par ek strip `s` deta hai, usi zameen par ek khidki, bina copy kiye.
 
 - `s[k]` strip ka plot `k` padhta hai aur `s[k] = x` likhta hai. Negative `k` ant se ginta hai: `s[-1]` aakhri plot hai. Strip ke bahar read `undefined` deta hai aur write `TypeError` throw karta hai aur kuch nahi badalta.
 - `k in s` tabhi `true` hai jab `s[k]` strip ka plot ho.

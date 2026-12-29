@@ -1,6 +1,4 @@
-Ek school har student card ko **JSON text** banakar head office bhejta hai. Kuch values is safar mein bachti nahi, aur clerk jaanna chahta hai kaunsi.
-
-**Function `sendCard(card)` likho.** `card` ek plain object hai. Chaar fields wala object return karo:
+**Function `sendCard(card)` likho**, jo student card ko **JSON text** banaye aur bataye kya kho gaya. `card` ek plain object hai. Chaar fields wala object return karo:
 
 - `text`: card ka JSON text, `JSON.stringify` se bina spaces ke.
 - `dropped`: card ki wo keys jo `text` wapas padhne ke baad gayab hain, array mein.

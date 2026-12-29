@@ -1,6 +1,4 @@
-Festival team kuch templates se bahut saare banners chhapti hai. Template mein slots hote hain jaise `{chief}`: ek opening brace, ek ya zyada small English letters, ek closing brace. Tumhe ek `Map` milta hai jo slot ke naam se wahan aane wale words batata hai.
-
-**`fillBanner(template, values)` likho jo naya banner text return kare.**
+**`fillBanner(template, values)` likho jo naya banner text return kare.** Template mein slots hote hain jaise `{chief}`: ek opening brace, ek ya zyada small English letters, ek closing brace. `values` ek `Map` hai jo slot ke naam se wahan aane wale words batata hai.
 
 - Jis slot ka naam `values` mein hai, wo apne words se badal jaata hai, **har baar** jab wo aaye.
 - Jis slot ka naam `values` mein nahi hai, wo braces ke saath waise hi rehta hai.

@@ -1,6 +1,6 @@
-A coach keeps five player lists under the names `a`, `b`, `c`, `d`, `e` in a `Map` called `shelf` (name to array of strings). Two names may refer to **the very same array**, and then a change made through one name is seen through the other.
+**Write `runCommand(shelf, parts)`.** `shelf` is a `Map` from the names `a`, `b`, `c`, `d`, `e` to arrays of strings. Two names may refer to **the very same array**; then a change made through one name is seen through the other.
 
-**Write `runCommand(shelf, parts)`.** `parts` is one command split into words:
+`parts` is one command split into words:
 - `same x y`: name `x` now refers to the same array as `y`.
 - `copy x y`: `x` gets a new array with the items of `y`.
 - `add x w`: put `w` at the end of the array of `x`.

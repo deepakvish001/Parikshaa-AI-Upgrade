@@ -1,6 +1,4 @@
-A shop's card machine sometimes fails. The shop tries again after a pause, and each pause is twice the one before.
-
-**Write `async function retry(task, tries, sleep, base)`.**
+**Write `async function retry(task, tries, sleep, base)`**, which tries a payment again after pauses that double each time.
 
 - Call `task()`. It may return a promise that resolves or rejects, or it may **throw at once**.
 - On success resolve to its value.

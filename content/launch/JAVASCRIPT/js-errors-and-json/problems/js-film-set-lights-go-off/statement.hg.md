@@ -1,6 +1,4 @@
-Film set par har take ko lights chahiye. Take ke baad lights off honi hi chahiye, **take chahe jaise khatam ho**.
-
-**Function `shoot(set)` likho.** Ye karta hai:
+**Function `shoot(set)` likho**, jo ek take shoot kare aur baad mein lights hamesha off kare. Ye karta hai:
 
 1. `set.lightsOn()` call karo.
 2. `set.roll()` call karo. Wo ya to text return karta hai ya `Error` throw karta hai.

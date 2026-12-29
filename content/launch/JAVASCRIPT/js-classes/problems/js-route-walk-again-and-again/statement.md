@@ -1,6 +1,4 @@
-A town bus runs on a ring route. A walk along the route visits every stop once, beginning at the current first stop.
-
-**Write the class `Route`** so that `for...of`, spread and destructuring work on it:
+**Write the class `Route`** for a ring route of stops, so that `for...of`, spread and destructuring work on it. A walk visits every stop once, beginning at the current first stop.
 
 - `add(name)` puts a new stop at the end of the walk;
 - `move(k)` moves the first stop `k` places forward along the ring;

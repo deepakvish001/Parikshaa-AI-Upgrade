@@ -1,6 +1,4 @@
-A school already has the class `Student`, written for you. Its `fee()` is the student's `tuition` plus `Student.levy`, an amount the school may raise at any time. Its `card()` returns the name, and `due()` returns `fee()` minus what was paid.
-
-**Write the class `Hosteller` that extends `Student`.**
+**Write the class `Hosteller` that extends `Student`.** `Student` is already written: its `fee()` is the student's `tuition` plus `Student.levy`, an amount the school may raise at any time. Its `card()` returns the name, and `due()` returns `fee()` minus what was paid.
 
 - `new Hosteller(name, tuition, room)` keeps the field `room` and starts with `meals = 0`.
 - `eat(k)` adds `k` meals.
