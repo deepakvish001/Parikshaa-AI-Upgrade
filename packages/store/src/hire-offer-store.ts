@@ -179,6 +179,11 @@ export class HireOfferStore {
     });
   }
 
+  /** The name an application is under; null when there is no such application. */
+  async nameOf(orgId: OrgId, applicationId: string): Promise<string | null> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => (await tx.query<{ name: string }>(`SELECT name FROM hire_applications WHERE org_id = $1 AND id = $2`, [orgId, applicationId]))[0]?.name ?? null);
+  }
+
   /** An application's latest offer; with `candidateId`, only if it is theirs. */
   async latest(orgId: OrgId, applicationId: string, candidateId: string | null = null): Promise<OfferOf | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {

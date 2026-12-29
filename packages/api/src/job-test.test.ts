@@ -237,6 +237,13 @@ describe("what the bank has used, and what it lacks (H6)", () => {
     for (const id of filled.short?.library ?? []) expect(cs.short.library).not.toContain(id);
   });
 
+  it("finds a question filed with a hyphen under a role's words without one", async () => {
+    const id = (await call("POST", "/bank", owner, mcq("What does an interface promise?", "Object-Oriented Programming", "medium"))).json().id;
+    const java = (await call("POST", "/job-tests/draft", owner, { roleId: "java-developer" })).json().sections[0];
+    expect(java.keywords).toContain("object oriented");
+    expect(java.pool.map((q: { id: string }) => q.id)).toContain(id);
+  });
+
   it("rests a question once enough people have seen it: in the next draft, and in the test being sat", async () => {
     const draftWith = async (restAfter: number | null) => (await call("POST", "/job-tests/draft", owner, { roleId: "fresher-aptitude", restAfter })).json();
     const reasoning = (d: { sections: { id: string; pool: { id: string }[]; pick: number; short: unknown }[] }) => d.sections[1]!;
