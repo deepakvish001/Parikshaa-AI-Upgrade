@@ -1,9 +1,11 @@
-A temple has `n` bells. For each `k` from `0` to `n`, the priest counts the ways to choose `k` bells to ring together. That count is `C(n, k)`. Then he multiplies all these counts into one huge number:
+Multiply all of `C(n, 0) · C(n, 1) · … · C(n, n)` and split off the powers of the prime `p`.
+
+`C(n, k)` is the number of ways to choose `k` bells out of `n`. Let
 
 `R = C(n, 0) · C(n, 1) · … · C(n, n)`
 
-A prime `p` and a number `e` are given. Write `R = p^E · M`, where `p` does not divide `M`.
+Given a prime `p` and a number `e`, write `R = p^E · M`, where `p` does not divide `M`.
 
-**Find `E`, and the remainder of `M` modulo `p^e`.**
+**Return `E`, and the remainder of `M` modulo `p^e`.**
 
-Write the function `productRow(n, p, e)` (in Python and C: `product_row`) that returns `E` and that remainder.
+Write the function `productRow(n, p, e)` (in Python and C: `product_row`).

@@ -1,9 +1,11 @@
-Ek gehri ghati ki dhalaanon par `n` gaon hain. Har gaon ke paas ek lamba narsinga (horn) hai. Aam taur par gaon `u` ka horn har doosre gaon `v` me sunai deta hai. Lekin chattanon ne `m` directions band kar di hain: list me diye pair `u v` ke liye gaon `v` ko `u` ka horn seedha **sunai nahi deta**. Ye rok ek hi taraf ki hai: `u` me `v` ka horn phir bhi sunai de sakta hai.
+Jab lagbhag har pair juda ho, tab aapas me sandesh bhej sakne wale gaon ke groups gino.
 
-Jo gaon sandesh sunta hai wo use aage bhejne ke liye apna horn bajata hai. To sandesh kai gaon se hokar ja sakta hai.
+`n` gaon hain. Aam taur par gaon `u` ka narsinga har doosre gaon `v` me sunai deta hai. Par `m` directions blocked hain: listed pair `u v` ke liye gaon `v`, `u` ko seedha **nahi sun sakta**. Pair sirf ek taraf ka hai: `u` par `v` sunai de sakta hai.
 
-Do gaon **partner** hain agar sandesh dono me se har ek se doosre tak ja sakta hai. **Party** gaon ka wo sabse bada set hai jisme har do gaon partner hain. Jis gaon ka koi partner nahi, wo akela hi ek party hai. **Herald** wo gaon hai jiska sandesh har gaon tak pahunchta hai. Kabhi kabhi koi herald hota hi nahi.
+Sandesh sunne wala gaon apna narsinga bajata hai, to sandesh kai gaon se hokar ja sakta hai.
 
-**Parties ki ginti, heralds ki ginti, aur sabse badi party ka size batao.**
+Do gaon **partners** hain agar sandesh har ek se doosre tak ja sake. **Party** sabse bada set hai jisme har do partners hon; bina partner wala gaon apni alag party. **Herald** wo gaon hai jiska sandesh har gaon tak pahunche. Kabhi koi nahi hota.
 
-Function `hornGroups(n, blocked)` likho (Python aur C me: `horn_groups`) jo ye teen number lautaye.
+**Parties ki ginti, heralds ki ginti, aur sabse badi party ka size lautao.**
+
+Function `hornGroups(n, blocked)` likho (Python aur C me: `horn_groups`).

@@ -1,9 +1,9 @@
-Ek lottery drum me `n` tickets hain. Ticket `i` par number `a_i` hai, aur alag tickets par same number bhi ho sakta hai. Saare tickets ek ek karke random order me nikale jaate hain: `n` tickets ka har order equally likely hai.
+Saare tickets random order me nikaalne par naya strictly sabse bada number kitni baar aata hai, uski expected ginti nikaalo.
 
-Announcer ghanti tab bajata hai jab abhi nikle ticket ka number pehle nikle har number se **strictly bada** ho. Pehle ticket par ghanti hamesha bajti hai.
+Drum me `n` tickets hain. Ticket `i` par number `a_i` hai, aur alag tickets ka number same ho sakta hai. Sab ek-ek karke nikalte hain; har order barabar chance wala hai.
 
-**Ghanti kitni baar bajegi, uski expected value nikalo**, modulo `998244353`.
+Abhi nikla ticket pehle nikle har number se **strictly bada** ho to ghanti bajti hai. Pehla ticket hamesha bajata hai.
 
-Jawab ek fraction `P/Q` hai. `P · Q^(-1) mod 998244353` print karo, jahan `Q^(-1)` wo number hai jise is modulus me `Q` se multiply karne par `1` milta hai.
+**Expected ghantiyan modulo `998244353` lautao.** Jawab fraction `P/Q` hai. `P · Q^(-1) mod 998244353` print karo, jahan `Q^(-1)` wo number hai jo is modulus me `Q` se guna hokar `1` deta hai.
 
-Function `bellRings(a)` likho (Python aur C me: `bell_rings`) jo ye value lautaye.
+Function `bellRings(a)` likho (Python aur C me: `bell_rings`).

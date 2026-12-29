@@ -1,7 +1,9 @@
-Two captains wait out a fog delay. The duty board shows `n` badge numbers `x_1 … x_n` in a row. They play on the numbers from position `l` to position `r` only.
+For each query, count the first moves that let the starting player win a game on the numbers from position `l` to `r`.
 
-They move in turns. In one move a captain picks one number `x` on those positions and a prime `p` that divides it, then picks `k ≥ 1` such that `p^k` also divides `x`, and replaces `x` by `x / p^k`. A captain who cannot move loses. Both play perfectly.
+The numbers are `x_1 … x_n`. Two players move in turns. In one move a player picks one number `x` on those positions and a prime `p` that divides it, then picks `k ≥ 1` such that `p^k` also divides `x`, and replaces `x` by `x / p^k`. A player who cannot move loses. Both play perfectly.
 
-**For each query `(l, r)`, count the different first moves that let the starting captain win.** Two moves are different if the position, the prime or `k` differ. If the starting captain cannot win, the count is `0`. Every query starts from the original numbers.
+Two moves are different if the position, the prime or `k` differ. If the starting player cannot win, the count is `0`. Every query starts from the original numbers.
 
-Write the function `winningMoves(x, queries)` (in Python and C: `winning_moves`) that returns one count per query.
+**Return one count per query `(l, r)`.**
+
+Write the function `winningMoves(x, queries)` (in Python and C: `winning_moves`).

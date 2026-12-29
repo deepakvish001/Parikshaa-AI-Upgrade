@@ -1,10 +1,12 @@
-Ek seedhi sadak par `n` bijli ke pole khade hain. Pole `i` metre `pos[i]` par hai aur `w[i]` gharon ko bijli deta hai. Har pole apni bijli ek **source pole** se leta hai. Jo pole, pole `p` se bijli leta hai, use `w[i] · |pos[i] - pos[p]|` metre house wire chahiye. Shuru me har pole, pole `1` se bijli leta hai.
+Source pole ke range changes ke saath, range ko lagne wali total house wire batao.
 
-Engineer `q` entries likhta hai:
+`n` poles sadak par hain. Pole `i` metre `pos[i]` par hai aur `w[i]` gharon ko supply deta hai. Har pole ek **source pole** se power leta hai. Pole `p` se feed hone wale pole ko `w[i] · |pos[i] - pos[p]|` metre wire chahiye. Shuru me har pole pole `1` se.
 
-- `1 l r p`: `l` se `r` tak ka har pole ab pole `p` se bijli lega. Pole `p`, `l..r` ke andar bhi ho sakta hai aur bahar bhi.
-- `2 l r`: pole `l` se `r` tak ko kul kitne metre house wire chahiye, wo batao.
+`q` entries hain:
+
+- `1 l r p`: `l` se `r` ka har pole ab pole `p` se power leta hai, jo `l..r` ke andar ya bahar ho sakta hai.
+- `2 l r`: poles `l` se `r` ko lagne wali total wire nikaalo.
 
 **Type 2 ki har entry ka jawab do.**
 
-Function `wireCost(n, pos, w, ops)` likho (Python aur C me: `wire_cost`) jo jawab isi kram me lautaye.
+Function `wireCost(n, pos, w, ops)` likho (Python aur C me: `wire_cost`) jo jawab kram se lautaye.

@@ -1,7 +1,9 @@
-Ek mandir me lambi seedhi hai. Zameen step `0` hai. Kavya step `a` par khadi hai. Har minute wo theek ek step chalti hai, upar ya neeche, aur zameen se neeche kabhi nahi jaati. Theek `n` minute baad use step `b` par hona hai.
+Seedhi par step `a` se step `b` tak `n` minute ki wo walks gino jinka sabse ooncha step theek `h` ho.
 
-Step `h` par ek ghanti latki hai. Wo chahti hai ki **step `h` par kam se kam ek baar pahunche, aur `h` se upar kabhi na chadhe**.
+Zameen step `0` hai. Har minute theek ek step upar ya neeche jaate ho, aur zameen se neeche kabhi nahi. Theek `n` minute baad step `b` par hona chahiye.
 
-**Uski possible walks gino,** modulo `1000000007`. Do walks alag hain agar kisi minute ka move alag ho.
+Walk ko **step `h` kam se kam ek baar chhoona hai, aur `h` se upar kabhi nahi jaana**.
 
-Function `countClimbs(n, a, b, h)` likho (Python aur C me: `count_climbs`) jo ye ginti lautaye.
+**Walks ki ginti lautao,** modulo `1000000007`. Do walks alag hain agar kisi minute me chaal alag ho.
+
+Function `countClimbs(n, a, b, h)` likho (Python aur C me: `count_climbs`).

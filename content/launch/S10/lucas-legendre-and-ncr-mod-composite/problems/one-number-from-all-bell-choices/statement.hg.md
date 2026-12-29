@@ -1,9 +1,11 @@
-Ek mandir me `n` ghantiyan hain. `0` se `n` tak har `k` ke liye pujari ginta hai ki saath bajane ke liye `k` ghantiyan kitne tareekon se chuni ja sakti hain. Ye ginti `C(n, k)` hai. Phir wo in saari gintiyon ko guna karke ek bahut bada number banata hai:
+Saare `C(n, 0) · C(n, 1) · … · C(n, n)` ko guna karo aur prime `p` ki powers alag karo.
+
+`C(n, k)` `n` me se `k` ghantiyan chunne ke tareeke hain. Maano
 
 `R = C(n, 0) · C(n, 1) · … · C(n, n)`
 
-Ek prime `p` aur ek number `e` diye gaye hain. `R = p^E · M` likho, jahan `p`, `M` ko divide nahi karta.
+Prime `p` aur number `e` diye hain. `R = p^E · M` likho, jahan `p`, `M` ko divide nahi karta.
 
-**`E` batao, aur `M` ka modulo `p^e` remainder.**
+**`E`, aur `M` modulo `p^e` ka remainder lautao.**
 
-Function `productRow(n, p, e)` likho (Python aur C me: `product_row`) jo `E` aur wo remainder lautaye.
+Function `productRow(n, p, e)` likho (Python aur C me: `product_row`).

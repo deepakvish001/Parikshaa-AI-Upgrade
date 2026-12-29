@@ -1,9 +1,11 @@
-Ek gali me `n` purane bijli meter ek line me lage hain. Meter `i` ka aakhri pahiya ek digit `dial[i]` dikhata hai. Jab meter 1 unit record karta hai to pahiya agle digit par jaata hai, aur `9` ke baad wapas `0` par aata hai.
+`9` ke baad ghoomne wale digits par range increment ke saath, range ke digits ka sum batao.
 
-Meter reader `q` events note karta hai:
+`n` purane meters ek line me hain, meter `i` ka aakhri pahiya ek digit `dial[i]` dikhata hai. Meter 1 unit record kare to pahiya agle digit par jaata hai, aur `9` ke baad `0`.
 
-- `1 l r k`: `l` se `r` tak har meter `k` units record karta hai.
-- `2 l r`: wo meters `l` se `r` ke aakhri pahiyon par abhi dikh rahe digits ko jodta hai.
+`q` events hain:
+
+- `1 l r k`: `l` se `r` ka har meter `k` units record karta hai.
+- `2 l r`: meters `l` se `r` ke aakhri pahiye abhi jo digits dikhate hain unhe jodo.
 
 **Type 2 ke har event ka total print karo.**
 

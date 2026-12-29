@@ -1,7 +1,9 @@
-Sardi ke baad `n` pahadi gaon ke beech ke `m` **one-way** paidal raaste ek ek karke khulte hain. Day `i` par raasta number `i` khulta hai: wo gaon `u` se gaon `v` jaata hai. Khula raasta khula rehta hai.
+Wo pehla din nikaalo jiske baad kam se kam `k` gaon ka koi group aapas me ek doosre tak pahunch sake.
 
-**Circle** gaon ka aisa set hai jisme porter set ke kisi bhi gaon se kisi bhi doosre gaon tak sirf khule raaston se ja sake. Raaste me wo kisi bhi gaon se guzar sakta hai.
+`n` gaon aur `m` **one-way** raaste hain. Din `i` par raasta number `i` khulta hai: gaon `u` se gaon `v` tak. Khula raasta khula rehta hai.
 
-**Wo pehla din batao jiske baad kam se kam `k` gaon wala circle ban jaata hai.** Agar aisa kabhi nahi hota, to jawab `-1` hai.
+**Circle** gaon ka wo set hai jisme set ke kisi bhi gaon se kisi bhi doosre tak sirf khule raaston se ja sako. Raaste me koi bhi gaon aa sakta hai.
 
-Function `firstDay(n, k, edges)` likho (Python aur C me: `first_day`) jo wo din lautaye.
+**Wo pehla din lautao jiske baad kam se kam `k` gaon wala circle ho,** ya `-1` agar kabhi na ho.
+
+Function `firstDay(n, k, edges)` likho (Python aur C me: `first_day`).

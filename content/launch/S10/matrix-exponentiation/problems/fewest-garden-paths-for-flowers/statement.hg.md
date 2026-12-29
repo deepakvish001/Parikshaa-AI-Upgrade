@@ -1,5 +1,7 @@
-Ek maalin `k` plots wali zameen ke plot `1` se shuru karti hai. `m` one-way raaste hain. Raasta `u v w` plot `u` se plot `v` jaata hai, aur har baar us par chalne par wo `w` phool todti hai (phool turant wapas ug aate hain). Wo koi bhi raasta kitni bhi baar le sakti hai. Har plot se kam se kam ek raasta bahar jaata hai.
+Plot `1` se chal kar kam se kam `target` phool jama karne ke liye sabse kam kitne paths chalne padte hain, ye nikaalo.
 
-**Kul kam se kam `target` phool todne ke liye use kam se kam kitne raaste chalne padenge?** Agar kisi bhi lambai ki sair `target` tak nahi pahunch sakti, to jawab `-1` hai.
+`k` plots aur `m` one-way paths hain. Path `u v w` plot `u` se plot `v` jaata hai, aur us par har baar chalne se `w` phool milte hain (wo turant phir ug aate hain). Koi bhi path jitni baar chaaho use karo. Har plot se kam se kam ek path nikalta hai.
 
-Function `fewestPaths(k, paths, target)` likho (Python aur C me: `fewest_paths`) jo ye lautaye.
+**Total `target` tak pahunchne ke liye paths ki sabse chhoti ginti lautao**, ya `-1` agar kisi bhi length ki walk se na ho.
+
+Function `fewestPaths(k, paths, target)` likho (Python aur C me: `fewest_paths`).

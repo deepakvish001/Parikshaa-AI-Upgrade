@@ -1,7 +1,9 @@
-Ek workshop ko `n` power cuts pata hain. Cut `i` minute `s_i` se minute `e_i` tak chalta hai, yaani uski length `e_i - s_i` hai. Cuts ek doosre ko overlap kar sakte hain.
+Har shift ke liye nikaalo ki koi ek power cut usse zyada se zyada kitne minute share karta hai.
 
-Ek worker ki shift minute `l` se minute `r` tak hai. Cut shift ko sirf utne minute **nuksaan** karta hai jitne dono me common hain: `min(e_i, r) - max(s_i, l)`, jab ye positive ho.
+`n` cuts hain. Cut `i` minute `s_i` se minute `e_i` tak chalta hai, to uski length `e_i - s_i` hai. Cuts aapas me overlap kar sakte hain.
 
-**Har shift ke liye batao ki koi ek akela cut usse sabse zyada kitne minute share karta hai.** Agar koi cut shift se koi time share nahi karta, to jawab `0` hai. Alag cuts ko aapas me mat jodo.
+Shift minute `l` se minute `r` tak hai. Cut usse `min(e_i, r) - max(s_i, l)` minute share karta hai, jab ye positive ho.
+
+**Kisi ek cut ke sabse zyada shared minute lautao**, ya `0` agar koi cut time share na kare. Alag cuts ko jodo mat.
 
 Function `worstCuts(starts, ends, ls, rs)` likho (Python aur C me: `worst_cuts`) jo har shift ka ek number lautaye.

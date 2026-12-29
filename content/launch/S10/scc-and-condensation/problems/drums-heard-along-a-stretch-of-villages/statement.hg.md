@@ -1,9 +1,11 @@
-Ek pahadi dhaar par `n` gaon ek line me hain, number `1` se `n`. Har gaon ke paas ek signal dhol hai. Ghaatiyon aur hawa ki wajah se gaon `i` ka dhol theek `l[i]` se `r[i]` tak ke gaon me sunai deta hai. Is tukde me gaon `i` ka hona ya uske paas hona zaroori nahi.
+Aapas me sandesh bhej sakne wale gaon ke groups ki ginti, aur sabse bade group ka size nikaalo.
 
-Jo gaon sandesh shuru karta hai ya sunta hai, wo use aage bhejne ke liye apna dhol bajata hai. To sandesh kai gaon se hokar ja sakta hai.
+`n` gaon ek line me hain, `1` se `n`. Gaon `i` ka dhol theek `l[i]` se `r[i]` tak ke gaon me sunai deta hai. Is stretch me gaon `i` ka hona ya paas hona zaroori nahi.
 
-Do gaon **partner** hain agar unme se kisi se bhi shuru hua sandesh doosre tak pahunch sakta hai. **Party** gaon ka sabse bada aisa set hai jisme har do gaon partner hon. Jis gaon ka koi partner nahi, wo akela apni party hai.
+Sandesh shuru karne ya sunne wala gaon apna dhol baja kar aage bhejta hai, to sandesh kai gaon se hokar ja sakta hai.
 
-**Parties ki ginti aur sabse badi party ke gaon ki ginti batao.**
+Do gaon **partners** hain agar kisi ek se chala sandesh doosre tak pahunch sake, dono taraf. **Party** gaon ka sabse bada set hai jisme har do partners hon. Bina partner wala gaon apni alag party hai.
 
-Function `drumGroups(n, l, r)` likho (Python aur C me: `drum_groups`) jo ye do numbers lautaye.
+**Parties ki ginti aur sabse badi party me gaon ki ginti lautao.**
+
+Function `drumGroups(n, l, r)` likho (Python aur C me: `drum_groups`).

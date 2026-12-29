@@ -1,5 +1,7 @@
-`n` passengers ke paas tokens `1, 2, ..., n` hain, aur tum tay karte ho ki wo check-in desk par kis order me aayenge. Har passenger ke serve hone ke baad board **ab tak ka sabse bada token** dikhata hai. To board theek `n` baar ek number dikhata hai.
+Tokens `1, 2, ..., n` ko aise order me lagao ki ab tak ke maximum ka jod theek `s` ho.
 
-**Aisa order batao jisme board ke `n` numbers ka jod theek `s` ho.** Agar kai order chalte hain, to lexicographically sabse chhota do: jis pehli jagah par do order alag hain, wahan chhota token jeetta hai.
+`n` passengers ke paas ye tokens hain, aur serve karne ka order tum tay karte ho. Har passenger ke baad board **ab tak serve hua sabse bada token** dikhata hai, to wo theek `n` baar number dikhata hai.
 
-Function `buildQueue(n, s)` likho (Python aur C me: `build_queue`) jo order lautaye. Agar koi order nahi chalta, to khaali list lautao (C me: `0` lautao).
+**Dikhaye gaye `n` numbers ka jod theek `s` hona chahiye.** Kai orders chalein to lexicographically sabse chhota do: jis pehli jagah do order alag hain, wahan chhota token jeetta hai.
+
+Function `buildQueue(n, s)` likho (Python aur C me: `build_queue`) jo order lautaye. Koi order na chale to khaali list lautao (C me: `0` return karo).

@@ -1,7 +1,9 @@
-Ek airport me `n` junctions aur `m` two-way taxiways hain. Kuch junctions par **gate** hai, kuch par **runway**, kuch par dono ya kuch nahi. **Flight path** ek jodi hai (gate junction, runway junction) jisme plane pehle se doosre tak taxi kar sakta hai.
+Wo junction nikaalo jise band karne par sabse zyada gate-se-runway raaste khatam ho jaate hain.
 
-Control tower repair ke liye **ek junction** band karega. Band junction bilkul use nahi ho sakta, isliye us se shuru ya us par khatam hone wale saare flight paths chale jaate hain, aur wo jodiyan bhi jo ab ek doosre tak nahi pahunch sakti.
+`n` junctions aur `m` two-way taxiways hain. Kuch junctions par **gate** hai, kuch par **runway**, kuch par dono ya kuch nahi. **Flight path** ek pair (gate junction, runway junction) hai jisme plane pehle se doosre tak taxi kar sake.
 
-**Kis junction ko band karne par sabse zyada flight paths chale jaate hain? Wo number aur junction print karo.** Agar kai junctions barabar paths khote hain, to sabse chhota lo.
+**Ek junction** band hoga. Band junction bilkul use nahi ho sakta, to us par shuru ya khatam hone wala har flight path gaya, aur har wo pair bhi jo ab ek doosre tak nahi pahunch sakta.
 
-Function `worstJunction(n, gates, runways, edges)` likho (Python aur C me: `worst_junction`) jo ye do numbers lautaye.
+**Sabse zyada nuksaan wale junction ke liye khoye paths ki ginti aur wo junction lautao.** Tie ho to sabse chhota junction lo.
+
+Function `worstJunction(n, gates, runways, edges)` likho (Python aur C me: `worst_junction`) jo dono numbers lautaye.

@@ -1,7 +1,9 @@
-A farm is a simple polygon with `n` corners, given in order around its boundary. It may bend in and out, but its sides never cross or touch each other, except neighbouring sides at their shared corner.
+Count the pieces a farm breaks into when it is cut along the whole line `y = 0`.
 
-The government digs a very thin canal along the whole line `y = 0`, from far west to far east. Two places of the farm are in the same **piece** if you can walk between them inside the farm, without stepping on the boundary or on the canal line.
+The farm is a simple polygon with `n` corners, given in order around its boundary. It may bend in and out. Its sides never cross or touch each other, except neighbouring sides at their shared corner.
 
-**Count the pieces of the farm after the canal is dug.**
+The cut is a very thin canal that runs along the line endlessly, both ways. Two places of the farm are in the same **piece** if you can walk between them inside the farm, without stepping on the boundary or on the canal line.
 
-A canal that only touches the boundary, or runs along a side of the farm, may or may not split something: the definition above decides. Write the function `countPieces(x, y)` (in Python and C: `count_pieces`) that returns the number of pieces.
+A canal that only touches the boundary, or runs along a side, may or may not split something: the rule above decides.
+
+**Return the number of pieces.** Write the function `countPieces(x, y)` (in Python and C: `count_pieces`).

@@ -1,9 +1,11 @@
-Ek bijli board ke paas `n` poles hain. Pole `1` substation par hai. Baaki har pole `i` ko pole `parent[i]` se ek line ke through bijli milti hai jo `length[i]` metre lambi hai.
+Route ke har block ke saare poles ke saanjhe supply path ki length jodo.
 
-Ek meter reader ka route `m` poles ka hai: `route[1], route[2], ..., route[m]`. Ek pole ek se zyada baar aa sakta hai.
+`n` poles hain. Pole `1` substation par hai. Har doosre pole `i` ko pole `parent[i]` se `length[i]` metre lambi line se bijli milti hai.
 
-**Stretch** matlab route ki lagataar entries ka koi bhi block, position `l` se position `r` tak (`l ≤ r`). Stretch ki **common cable** wo sabse lambi cable hai, substation se shuru hokar, jo stretch ke har pole ke supply path par padti hai. Kisi pole ka supply path pole `1` se us pole tak ka raasta hai.
+Route me `m` poles hain: `route[1], route[2], ..., route[m]`. Ek pole ek se zyada baar aa sakta hai. **Stretch** position `l` se `r` (`l ≤ r`) tak saath wali entries ka koi bhi block hai.
 
-**Saare stretches ki common cable lengths ka sum, metre me, nikaalo.**
+Pole ka supply path pole `1` se us tak ka raasta hai. Stretch ki **common cable** pole `1` se shuru hone wala wo sabse lamba cable hissa hai jo stretch ke har pole ke supply path par ho.
 
-Function `commonCableSum(n, parent, length, route)` likho (Python aur C me: `common_cable_sum`) jo ye sum lautaye.
+**Saare stretches ki common cable lengths ka sum, metres me, lautao.**
+
+Function `commonCableSum(n, parent, length, route)` likho (Python aur C me: `common_cable_sum`).

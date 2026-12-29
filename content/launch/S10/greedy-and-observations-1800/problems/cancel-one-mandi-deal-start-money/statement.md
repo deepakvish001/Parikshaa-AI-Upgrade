@@ -1,9 +1,9 @@
-Kamla sells vegetables and has `n` deals to do in the mandi today, one after another, **in any order she likes**.
+Find the least starting money that lets you finish `n` deals in any order, skipping at most one.
 
-She may start deal `i` only if she has at least `need[i]` rupees in her purse at that moment. When the deal is over, the money in her purse has changed by `gain[i]` rupees. A negative `gain[i]` is a loss. A loss is never larger than `need[i]`, so the purse never goes below zero.
+You may start deal `i` only if your purse has at least `need[i]` rupees at that moment. When it ends, the money in the purse has changed by `gain[i]` rupees. A negative `gain[i]` is a loss. A loss is never larger than `need[i]`, so the purse never goes below zero.
 
-She may **cancel at most one deal**. All other deals must be done.
+The deals are done one after another, **in any order**. You may **cancel at most one deal**; all others must be done.
 
-**Find the smallest amount of money she must carry at the start, so that she can finish her day.**
+**Return the smallest amount of money to carry at the start.**
 
 Write the function `leastStart(need, gain)` (in Python and C: `least_start`).

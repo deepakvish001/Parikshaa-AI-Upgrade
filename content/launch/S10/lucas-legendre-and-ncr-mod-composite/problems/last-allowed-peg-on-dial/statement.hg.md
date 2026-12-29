@@ -1,7 +1,9 @@
-Ek ghadi banane wale ke dial par `p` nishaan hain, `0` se `p − 1` tak, jahan `p` prime hai. Deewar par `0` se `n` tak number wale pegs hain. Sui ko peg `k` par tango to wo nishaan `C(n, k) mod p` dikhati hai. Yahan `C(n, k)` matlab `n` cheezon me se `k` chunne ke tareeke.
+Wo sabse bada `k ≤ K` nikaalo jiske liye `C(n, k) mod p` zero na ho, aur wo remainder.
 
-Peg **kaam ka** tab hai jab sui nishaan `0` na dikhaye. Tumhari seedhi sirf `K` ya usse chhote number wale pegs tak pahunchti hai.
+`p` prime hai, aur `C(n, k)` `n` me se `k` cheezein chunne ke tareeke hain. Dial par `p` marks hain, `0` se `p − 1`. Deewar par `0` se `n` tak khoontiyan hain. Khoonti `k` par ghadi ki sui mark `C(n, k) mod p` dikhati hai.
 
-**Sabse bada kaam ka peg `k ≤ K` aur uska nishaan batao.**
+Khoonti **kaam ki** hai agar wo mark `0` nahi. Sirf `K` ya usse chhoti number wali khoontiyon tak pahunch sakte ho.
 
-Function `lastPeg(n, K)` likho (Python aur C me: `last_peg`) jo `k` aur nishaan lautaye. Prime `p` saare test cases ke liye ek hi hai.
+**Sabse badi kaam ki khoonti `k ≤ K` aur uska mark lautao.**
+
+Function `lastPeg(n, K)` likho (Python aur C me: `last_peg`). Prime `p` saare test cases me same hai.
