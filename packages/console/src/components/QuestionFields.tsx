@@ -369,6 +369,7 @@ function AiRuleField({ question, onChange }: { question: Question; onChange: (ne
       <label htmlFor={`ai-${question.id}`}>AI on this question</label>
       <select
         id={`ai-${question.id}`}
+        aria-describedby={`ai-${question.id}-hint`}
         value={question.aiRule ?? ""}
         onChange={(e) => {
           const { aiRule: _, ...rest } = question;
@@ -376,13 +377,16 @@ function AiRuleField({ question, onChange }: { question: Question; onChange: (ne
         }}
         style={{ maxWidth: "20rem" }}
       >
-        <option value="">As the round says</option>
+        <option value="">No rule of its own</option>
         <option value="off" disabled={assistant}>
           Not allowed
         </option>
         <option value="limited">Limited: facts and syntax, not the answer</option>
         <option value="allowed">Allowed, as at work</option>
       </select>
+      <p className="muted" id={`ai-${question.id}-hint`}>
+        The candidate reads the rule at the question. With none, a job's test goes by its round; any other exam says nothing of AI.
+      </p>
     </div>
   );
 }
