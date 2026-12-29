@@ -229,6 +229,8 @@ export function openHiring(address: string, routes: Routes, me: Partial<WhoAmI> 
     reassessAiInterview: (id: string) => answer(`/ai-interviews/${id}/assess`, { method: "POST" }),
     scoreInterview: (id: string, card: unknown) => answer(`/interviews/${id}/scorecard`, { method: "POST", body: JSON.stringify(card) }),
     photoUrl: (attemptId: string, id: string) => (routes["photoUrl"] as (attemptId: string, id: string) => Promise<string>)(attemptId, id),
+    review: (id: string) => answer(`/attempts/${id}/review`),
+    safeBrowser: (id: string) => answer(`/exams/${id}/safe-browser`),
     billing: () => answer("/billing"),
     jobRoles: () => answer("/job-tests/roles"),
     jobDraft: (body: unknown) => answer("/job-tests/draft", { method: "POST", body: JSON.stringify(body) }),

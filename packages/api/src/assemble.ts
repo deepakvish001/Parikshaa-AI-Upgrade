@@ -286,6 +286,7 @@ export function assemble(o: AssembleOptions): {
     staff: (org) => identity.listUsers(org),
     mailer: o.mailer ?? null,
     enqueue: (org, drafts) => invitationStore.enqueue(staffScope(org), drafts),
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
   });
   const aiInterviewStore = new AiInterviewStore(o.sql, keys.records("ai-interviews"));
   const aiInterviews = new AiInterviewService({
@@ -521,6 +522,7 @@ export function assemble(o: AssembleOptions): {
     store: new LiveVideoStore(o.sql),
     provider: o.liveVideo ?? null,
     interviews: interviewStore,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     jobs: hireStore,
     identity,
@@ -535,6 +537,7 @@ export function assemble(o: AssembleOptions): {
     store: new HireRoomStore(o.sql, keys.records("hire")),
     runner: o.runner ?? null,
     interviews: interviewStore,
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
     writeCode: (account, orgId, applicationId, code, language) => hireInterviews.writeCode(account, orgId, applicationId, code, language),
     identity,
@@ -565,7 +568,7 @@ export function assemble(o: AssembleOptions): {
     exams: service,
     reporters: keys.blind("hire-report"),
   });
-  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore, photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id) });
   const hireOfferStore = new HireOfferStore(o.sql, keys.records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,

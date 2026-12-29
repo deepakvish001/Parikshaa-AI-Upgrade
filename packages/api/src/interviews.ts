@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { orgId as toOrgId, type OrgId } from "@parikshaa/core";
 import { PanelBusy, type Interview, type InterviewStore, type OutboxDraft, type OutboxItem, type PanelScore, type Recommendation, type SamePerson, type Scorecard } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
+import { managesNone, reached, type Managed } from "./interview-reach.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 
@@ -169,6 +170,7 @@ export class InterviewService {
   readonly #mailer: Mailer | null;
   readonly #enqueue: ((orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>) | null;
   readonly #listeners: readonly InterviewListener[];
+  readonly #managed: Managed;
 
   constructor(options: {
     readonly store: InterviewStore;
@@ -183,7 +185,10 @@ export class InterviewService {
     readonly enqueue?: (orgId: OrgId, drafts: readonly OutboxDraft[]) => Promise<readonly string[]>;
     /** Read when an interview changes, so one may be added after this is made. A failure is theirs to repair: the change stands. */
     readonly listeners?: readonly InterviewListener[];
+    /** The applications of the jobs a hiring manager manages (B47); without it they reach no interview. */
+    readonly managed?: Managed;
   }) {
+    this.#managed = options.managed ?? managesNone;
     this.#listeners = options.listeners ?? [];
     this.#staff = options.staff ?? (async () => []);
     this.#mailer = options.mailer ?? null;
@@ -210,8 +215,12 @@ export class InterviewService {
     return `${orgId}.${id}.${this.#mac(orgId, id)}`;
   }
 
-  #require(actor: Actor) {
-    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
+  /** An interview this person reaches; to anyone else there is none. */
+  async #reach(actor: Actor, id: string): Promise<Interview> {
+    const interview = await this.#store.get(actor.orgId, id);
+    const [found] = await reached(actor, interview === null ? [] : [interview], this.#managed);
+    if (found === undefined) throw new AttemptError("not_found", "No such interview");
+    return found;
   }
 
   /** `by`: a staff member's id, or "candidate" or "system". */
@@ -219,8 +228,9 @@ export class InterviewService {
     for (const listener of this.#listeners) await listener(orgId, id, by).catch(() => undefined);
   }
 
+  /** One that is no job's: only for who reaches them all. A job's is arranged from its application. */
   async schedule(actor: Actor, request: ScheduleRequest) {
-    this.#require(actor);
+    if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
     const interview = await this.arrange(actor.orgId, { id: actor.kind === "user" ? actor.id : null, name: actor.name }, request);
     await this.#exams.recordAudit(actor, "interview.scheduled", interview.id, { candidate: interview.candidateRef || interview.candidateName, at: interview.scheduledAt, panel: interview.panel.length });
     return (await this.#view(actor.orgId, [interview]))[0]!;
@@ -279,7 +289,7 @@ export class InterviewService {
 
   /** Hold it at another time (P10): the invite is replaced in every calendar it is in. */
   async reschedule(actor: Actor, id: string, to: { readonly scheduledAt: string; readonly minutes?: number | undefined; readonly unlessBusy?: boolean | undefined }) {
-    this.#require(actor);
+    await this.#reach(actor, id);
     const interview = await this.move(actor.orgId, id, to, actor.id);
     await this.#exams.recordAudit(actor, "interview.rescheduled", id, { at: interview.scheduledAt });
     return (await this.#view(actor.orgId, [interview]))[0]!;
@@ -305,9 +315,7 @@ export class InterviewService {
 
   /** The candidate did not come (P10). Said once its time has begun. */
   async noShow(actor: Actor, id: string) {
-    this.#require(actor);
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
+    const interview = await this.#reach(actor, id);
     if (Date.parse(interview.scheduledAt) > this.#now()) throw new AttemptError("invalid_state", "The interview's time has not come yet");
     const ended = await this.#store.end(actor.orgId, id, "no_show");
     if (ended === null) throw new AttemptError("invalid_state", "This interview is over already");
@@ -362,23 +370,22 @@ export class InterviewService {
     });
   }
 
+  /** Latest first; for a hiring manager, of the jobs they manage alone. */
   async list(actor: Actor) {
-    this.#require(actor);
-    return this.#view(actor.orgId, await this.#store.list(actor.orgId));
+    if (can(actor, "attempt:review")) return this.#view(actor.orgId, await this.#store.list(actor.orgId));
+    if (!can(actor, "hire:interview")) throw new Forbidden("attempt:review");
+    // Asked for by name: the list is cut at its latest, and theirs must not fall behind everyone else's.
+    return this.#view(actor.orgId, await this.#store.list(actor.orgId, [...(await this.#managed(actor.orgId, actor.id, null))]));
   }
 
   async get(actor: Actor, id: string) {
-    this.#require(actor);
-    const i = await this.#store.get(actor.orgId, id);
-    if (i === null) throw new AttemptError("not_found", "No such interview");
+    const i = await this.#reach(actor, id);
     return (await this.#view(actor.orgId, [i]))[0]!;
   }
 
   /** The calendar file for staff to add it themselves. */
   async calendarFile(actor: Actor, id: string): Promise<string> {
-    this.#require(actor);
-    const i = await this.#store.get(actor.orgId, id);
-    if (i === null) throw new AttemptError("not_found", "No such interview");
+    const i = await this.#reach(actor, id);
     return calendar(i, { now: this.#now(), join: this.link(actor.orgId, id, i.hireApplication !== null), forCandidate: false });
   }
 
@@ -425,7 +432,7 @@ export class InterviewService {
 
   /** The interviewer changes the problem the candidate sees, or their own notes. */
   async edit(actor: Actor, id: string, patch: { readonly problem?: string | undefined; readonly notes?: string | undefined; readonly cancel?: boolean | undefined }) {
-    this.#require(actor);
+    await this.#reach(actor, id);
     const updated = await this.#store.update(actor.orgId, id, {
       ...(patch.problem === undefined ? {} : { problem: patch.problem }),
       ...(patch.notes === undefined ? {} : { notes: patch.notes }),
@@ -446,11 +453,9 @@ export class InterviewService {
    * the average, and it closes once everyone on the panel has scored.
    */
   async score(actor: Actor, id: string, card: Scorecard) {
-    this.#require(actor);
+    const interview = await this.#reach(actor, id);
     if (card.criteria.length === 0) throw new AttemptError("invalid_state", "Score at least one criterion");
     if (card.criteria.some((c) => !Number.isInteger(c.score) || c.score < 1 || c.score > 5 || c.name.trim() === "")) throw new AttemptError("invalid_state", "Each criterion has a name and a score from 1 to 5");
-    const interview = await this.#store.get(actor.orgId, id);
-    if (interview === null) throw new AttemptError("not_found", "No such interview");
     if (interview.status === "cancelled") throw new AttemptError("invalid_state", "This interview was cancelled");
     if (interview.status === "no_show") throw new AttemptError("invalid_state", "The candidate did not come to this interview");
     if (interview.criteria.length > 0 && (card.criteria.length !== interview.criteria.length || interview.criteria.some((name) => !card.criteria.some((c) => c.name === name)))) {

@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
 import type { ConsoleClient, WhoAmI } from "../api.ts";
 import { HireApi } from "./hire-api.ts";
-import { Ask, Btn, HireContext, Loading, None, To, type Hire } from "./hire-kit.tsx";
+import { Ask, Btn, HireContext, Loading, None, To, useShown, type Hire } from "./hire-kit.tsx";
 import { pageKey, readRoute, samePage, writeRoute, type HirePage, type HireRoute, type TopPage } from "./hire-nav.ts";
 import "./hire.css";
 
@@ -131,6 +131,7 @@ export function HireApp({ client, me, onDirty }: { client: ConsoleClient; me: Wh
       me,
       can: (permission) => me.permissions.includes(permission),
       waits: (permission) => (me.waitingOnEmail ?? []).includes(permission),
+      interviews: me.permissions.includes("attempt:review") || me.permissions.includes("hire:interview"),
       route,
       go,
       has,
@@ -140,12 +141,13 @@ export function HireApp({ client, me, onDirty }: { client: ConsoleClient; me: Wh
   );
   const Shown = SCREENS[route.page] as ComponentType<{ readonly at: HireRoute }> | undefined;
   const places = PLACES.filter(([p]) => has(p));
+  const row = useShown<HTMLElement>(route.page);
 
   return (
     <HireContext.Provider value={hire}>
       <div className="hire hr-app" ref={page}>
         {places.length < 2 ? null : (
-          <nav className="hr-places" aria-label="Hiring">
+          <nav className="hr-places" ref={row} aria-label="Hiring">
             {places.map(([p, name]) => (
               <To key={p} to={{ page: p }} aria-current={placeOf(route.page) === p ? "page" : undefined}>
                 {name}

@@ -182,7 +182,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       operator: new OperatorService({ identity, billing: new BillingStore(unusable), reports: new ReportStore(unusable), exams: service, operators: new Operators([]), now: () => 0 }),
       candidates: { signOutEverywhere: async () => 0, eraseFor: async () => undefined },
     }),
-    hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))) }),
+    hireInsight: new HireInsight({ jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), screenings: new HireScreeningStore(unusable), integrity: new HireIntegrityStore(unusable), reports: new HireReportStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), photo: async () => { throw new Error("not run"); } }),
     hireIntegrity: new HireIntegrity({ store: new HireIntegrityStore(unusable), jobs: new HireStore(unusable), pipeline: new HirePipelineStore(unusable), results, proctor: new ProctorStore(unusable, new DataKeys(Buffer.alloc(32))), identity, recordAudit: async () => undefined }),
     hireOffers: {
       offers: new HireOffers({
@@ -192,11 +192,11 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       mornings: new HireStaffMail({ store: new HireOfferStore(unusable), identity, mailer: null, consoleUrl: "https://example.invalid/console/" }),
     },
     liveVideo: new LiveVideoService({
-      store: new LiveVideoStore(unusable), provider: null, interviews: new InterviewStore(unusable), jobs: new HireStore(unusable), identity, blobs: null, keys: new DataKeys(Buffer.alloc(32)),
+      store: new LiveVideoStore(unusable), provider: null, managed: async () => new Set(), interviews: new InterviewStore(unusable), jobs: new HireStore(unusable), identity, blobs: null, keys: new DataKeys(Buffer.alloc(32)),
       booked: async () => { throw new Error("unused"); }, secret: "x".repeat(40), publicUrl: "https://example.invalid", recordAudit: async () => undefined,
     }),
     hireRooms: new HireRooms({
-      store: new HireRoomStore(unusable, new DataKeys(Buffer.alloc(32)).records("hire")), runner: null, interviews: new InterviewStore(unusable), identity,
+      store: new HireRoomStore(unusable, new DataKeys(Buffer.alloc(32)).records("hire")), runner: null, managed: async () => new Set(), interviews: new InterviewStore(unusable), identity,
       booked: async () => { throw new Error("unused"); }, writeCode: async () => undefined, mailLink: async () => undefined, publicUrl: "https://example.invalid",
     }),
     hireInterviews: new HireInterviews({

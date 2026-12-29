@@ -328,7 +328,7 @@ describe("the company, on the real API", () => {
       await hiring("?hire=offers");
       expect(await screen.findByRole("region", { name: "Hired" })).toHaveTextContent("Asha Rao");
       await hiring(`?hire=${j.id}&page=report`);
-      expect((await text("hired")).parentElement).toHaveTextContent("1");
+      expect(await screen.findByRole("region", { name: "Offers" })).toHaveTextContent("Hired1");
       expect(screen.getByRole("region", { name: "Where people stop" })).toHaveTextContent("Applied2");
 
       // Settings: a shorter time is asked first, then the server's own number.

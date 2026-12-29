@@ -16,6 +16,7 @@ import {
 } from "@parikshaa/store";
 import { HireRefused } from "./hire.js";
 import { overall } from "./hire-overall.js";
+import { takesInterviewsOf } from "./interview-reach.js";
 import type { ResultsService } from "./results.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
@@ -54,7 +55,7 @@ export interface FinalCheck {
   /** The test they are to have sat; null if there was none, or it is gone. */
   readonly test: {
     readonly attemptId: string;
-    /** By id: each is read at /attempts/{attemptId}/proctoring/photos/{id}. */
+    /** By id: each is read at /hire/applications/{applicationId}/final-check/photos/{id}. */
     readonly photos: { readonly selfie: string | null; readonly id: string | null; readonly during: readonly string[] };
     readonly code: readonly { readonly question: string; readonly language: string; readonly source: string; readonly score: number | null; readonly max: number }[];
     /** What they were asked about it in the test, and said. */
@@ -70,6 +71,8 @@ export interface HireInsightOptions {
   readonly reports: HireReportStore;
   readonly results: Pick<ResultsService, "reportFor">;
   readonly proctor: Pick<ProctorStore, "media">;
+  /** One photo of a test, opened and checked against its hash; who may see it is settled here. */
+  readonly photo: (orgId: OrgId, attemptId: AttemptId, mediaId: string) => Promise<{ readonly image: Buffer; readonly type: string }>;
 }
 
 export class HireInsight {
@@ -130,26 +133,47 @@ export class HireInsight {
     return this.#o.reports.report(actor.orgId, jobId);
   }
 
-  /** What to have in front of one in the final check (M2). The photos themselves are opened one by one, as the attempt's are. */
-  async finalCheck(actor: Actor, applicationId: string): Promise<FinalCheck> {
-    await this.#job(actor, await this.#o.pipeline.jobOf(actor.orgId, applicationId), ["hire:decide", "attempt:review"], "application");
+  /**
+   * The application, for whoever takes its final check, with the test handed in and the photos shown of it. A hiring
+   * manager has them once the applicant has come to that round, not before (B47).
+   */
+  async #papers(actor: Actor, applicationId: string) {
+    const job = await this.#job(actor, await this.#o.pipeline.jobOf(actor.orgId, applicationId), ["hire:decide"], "application");
+    if (!takesInterviewsOf(actor, job.managers)) throw new Forbidden("attempt:review");
     const [a, handed] = await Promise.all([this.#o.pipeline.application(actor.orgId, applicationId), this.#o.integrity.handedIn(actor.orgId, applicationId)]);
     if (a === null || a.erased) throw new HireRefused("not_found", "There is no such application");
-    if (handed === null) return { name: a.name, ref: a.ref, test: null };
+    if (!can(actor, "attempt:review") && !job.rounds.some((r) => r.kind === "final_check" && (a.roundId === r.id || a.results.some((x) => x.roundId === r.id)))) {
+      throw new HireRefused("conflict", "This opens once they reach the final check", ["not_in_final_check"]);
+    }
+    if (handed === null) return { a, test: null };
     const attemptId = handed.attemptId as AttemptId;
-    const [report, media] = await Promise.all([this.#o.results.reportFor(actor.orgId, attemptId), this.#o.proctor.media(staffScope(actor.orgId), attemptId)]);
+    const media = await this.#o.proctor.media(staffScope(actor.orgId), attemptId);
     const latest = (kind: string) => media.filter((m) => m.kind === kind).at(-1)?.id ?? null;
     const shots = media.filter((m) => m.kind === "snapshot");
     const during = shots.length <= FINAL_CHECK_PHOTOS ? shots : Array.from({ length: FINAL_CHECK_PHOTOS }, (_, i) => shots[Math.floor((i * shots.length) / FINAL_CHECK_PHOTOS)]!);
+    return { a, test: { attemptId, photos: { selfie: latest("selfie"), id: latest("id"), during: during.map((m) => m.id) } } };
+  }
+
+  /** What to have in front of one in the final check (M2). The photos themselves are opened one by one. */
+  async finalCheck(actor: Actor, applicationId: string): Promise<FinalCheck> {
+    const { a, test } = await this.#papers(actor, applicationId);
+    if (test === null) return { name: a.name, ref: a.ref, test: null };
+    const report = await this.#o.results.reportFor(actor.orgId, test.attemptId);
     return {
       name: a.name,
       ref: a.ref,
       test: {
-        attemptId,
-        photos: { selfie: latest("selfie"), id: latest("id"), during: during.map((m) => m.id) },
+        ...test,
         code: report.questions.filter((q) => q.kind === "code" && q.answer !== null).map((q) => ({ question: q.stem, language: q.language ?? "text", source: q.answer!, score: q.score, max: q.maxScore })),
         followUps: report.vivas.map((v) => ({ question: v.prompt, reply: v.reply })),
       },
     };
+  }
+
+  /** One of the photos the final check shows, and no other of the test's. */
+  async finalCheckPhoto(actor: Actor, applicationId: string, photoId: string): Promise<{ readonly image: Buffer; readonly type: string }> {
+    const { test } = await this.#papers(actor, applicationId);
+    if (test === null || ![test.photos.selfie, test.photos.id, ...test.photos.during].includes(photoId)) throw new HireRefused("not_found", "There is no such photo");
+    return this.#o.photo(actor.orgId, test.attemptId, photoId);
   }
 }

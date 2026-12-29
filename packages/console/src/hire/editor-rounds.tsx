@@ -75,6 +75,7 @@ export function RoundsEditor({ rounds, onRounds }: { rounds: readonly DraftRound
                   {r.kind === "offer" ? null : <IconBtn label={`Remove ${r.title}`} icon={X} onClick={() => onRounds(rounds.filter((x) => x.key !== r.key))} />}
                 </span>
               </div>
+              {typeof r.config["examId"] === "string" && r.kind === "assessment" ? <SafeBrowserNote examId={r.config["examId"]} watched={watchingOf(r)[0] !== ""} /> : null}
               {shown ? (
                 <div className="hr-round-more" role="group" aria-label={`Settings of ${r.title}`}>
                   <RoundSettings round={r} exams={exams.data?.filter((e) => e.archivedAt == null)} examsError={exams.error} onChange={(patch) => change(r.key, patch)} />
@@ -119,6 +120,25 @@ export function RoundsEditor({ rounds, onRounds }: { rounds: readonly DraftRound
         </p>
       </div>
     </>
+  );
+}
+
+/**
+ * Safe Exam Browser belongs to the test, not to the job (`PUT /exams/{id}/safe-browser`): said here because it cannot
+ * stand with a watching level. Each level has the candidate share the whole screen, which that browser does not let.
+ */
+function SafeBrowserNote({ examId, watched }: { examId: string; watched: boolean }) {
+  const { client } = useHire();
+  const setting = useQuery({ queryKey: ["safe-browser", examId], queryFn: () => client.safeBrowser(examId) });
+  if (setting.data?.required !== true) return null;
+  return (
+    <div className="hr-round-more">
+      {watched ? (
+        <Note tone="warn">This test opens only in Safe Exam Browser, which does not let a candidate share their screen, and this watching asks for it. Choose "As the test says", or turn Safe Exam Browser off in the test itself, under Exams.</Note>
+      ) : (
+        <Note>This test opens only in Safe Exam Browser. Candidates install it first, on a laptop. It is set in the test itself, under Exams.</Note>
+      )}
+    </div>
   );
 }
 

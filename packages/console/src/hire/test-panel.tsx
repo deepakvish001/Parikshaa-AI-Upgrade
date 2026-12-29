@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Play } from "lucide-react";
-import type { CandidateReport, CodePlayback, ProctoringView } from "../api.ts";
+import type { AttemptReview, CandidateReport, CodePlayback, ProctoringView } from "../api.ts";
 import type { PanelProps } from "./applicant-tabs.ts";
 import { NotYours, Nums } from "./decide-kit.tsx";
 import { Box, Btn, count, dayTime, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, type TagTone } from "./hire-kit.tsx";
@@ -178,12 +178,39 @@ function Answers({ r, attemptId, itself }: { r: CandidateReport; attemptId: stri
           </ul>
         </Box>
       )}
+      {r.aiUse === undefined || r.aiUse.length === 0 ? null : <Assistant attemptId={attemptId} r={r} />}
       {playing === null ? null : (
         <Suspense fallback={null}>
           <PlaybackDrawer playback={playing.playback} title={playing.title} onClose={() => setPlaying(null)} />
         </Suspense>
       )}
     </>
+  );
+}
+
+/** All they asked the assistant and what it answered, on the questions that allow it. */
+function Assistant({ attemptId, r }: { attemptId: string; r: CandidateReport }) {
+  const { client } = useHire();
+  const review = useQuery({ queryKey: ["hire", "test-review", attemptId], queryFn: () => client.review(attemptId) });
+  const nameOf = (id: string) => `Question ${r.questions.findIndex((q) => q.id === id) + 1}`;
+  return (
+    <Read query={review} what="Loading what they asked the assistant">
+      {({ assists = [] }: AttemptReview) =>
+        assists.length === 0 ? null : (
+          <Box title="How the assistant was used" sub={`${plural(assists.length, "question")} asked, and each answer`}>
+            <ul className="hr-talk hr-tall-talk" tabIndex={0} aria-label="What was asked and answered">
+              {assists.map((s, i) => (
+                <li key={i} className="hr-both">
+                  {assists[i - 1]?.questionId === s.questionId ? null : <span className="hr-mut">{nameOf(s.questionId)}</span>}
+                  <p className="hr-asked">{s.prompt}</p>
+                  <p>{s.reply}</p>
+                </li>
+              ))}
+            </ul>
+          </Box>
+        )
+      }
+    </Read>
   );
 }
 

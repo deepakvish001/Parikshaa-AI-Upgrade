@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  type OrgId,
   LARGE_PASTE,
   PROCTOR_EVENT_KINDS,
   SERVER_ONLY_EVENTS,
@@ -676,9 +677,14 @@ export class ProctorService {
   async photo(actor: Actor, attemptId: AttemptId, mediaId: string): Promise<{ image: Buffer; type: string }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     await this.#contestRule(actor, attemptId);
+    return this.photoFor(actor.orgId, attemptId, mediaId);
+  }
+
+  /** The same, for a page that has settled who may see this photo itself: a job's final check. */
+  async photoFor(orgId: OrgId, attemptId: AttemptId, mediaId: string): Promise<{ image: Buffer; type: string }> {
     let opened;
     try {
-      opened = await this.#o.proctor.open(staffScope(actor.orgId), attemptId, mediaId);
+      opened = await this.#o.proctor.open(staffScope(orgId), attemptId, mediaId);
     } catch (error) {
       if (error instanceof NoDataKey) throw new AttemptError("not_found", "This attempt's photos have been erased");
       throw error;

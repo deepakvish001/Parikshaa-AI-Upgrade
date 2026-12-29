@@ -396,6 +396,18 @@ export class HirePipelineStore {
     });
   }
 
+  /** Of these applications, or of all, the ones to jobs this staff member manages. */
+  async managed(orgId: OrgId, userId: string, applicationIds: readonly string[] | null): Promise<ReadonlySet<string>> {
+    return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ id: string }>(
+        `SELECT a.id FROM hire_applications a JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
+          WHERE a.org_id = $1 AND ($3::text[] IS NULL OR a.id = ANY($3)) AND $2 = ANY(j.managers) AND ${SEEN}`,
+        [orgId, userId, applicationIds === null ? null : [...applicationIds]],
+      );
+      return new Set(rows.map((r) => r.id));
+    });
+  }
+
   /** One application, everything opened: what the candidate gave, each round's result, the readings and the timeline. */
   async application(orgId: OrgId, applicationId: string): Promise<ApplicationDetail | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {

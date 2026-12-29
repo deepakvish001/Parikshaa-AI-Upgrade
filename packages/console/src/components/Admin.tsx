@@ -23,7 +23,7 @@ const ROLE_HELP: Record<StaffRole, string> = {
   reviewer: "Grades, reads follow-ups, and sets attempts aside",
   viewer: "Reads results",
   recruiter: "Runs hiring: jobs, applicants, tests and offers",
-  hiring_manager: "Reviews and decides on the jobs they manage, and nothing else",
+  hiring_manager: "Reviews, interviews and decides on the jobs they manage, and nothing else",
   content_editor: "Writes Learn content: uploads bundles and saves drafts, which learners see only once a reviewer publishes them",
   content_reviewer: "Reviews, publishes and takes down Learn content, with two-step sign-in; nothing of exams or hiring",
   finance: "Approves and sends the rewards learners claim on Learn, with two-step sign-in, and nothing else",
