@@ -1,7 +1,7 @@
-Film crew apna set square grid wali zameen par banati hai. Set ki fence ek polygon hai: `n` corners, sabke coordinates integer, jo kram me seedhi sides se jude hain, aur aakhri corner pehle se judta hai. Fence khud ko na kaatti hai na chhooti hai.
+Fence ek polygon hai jiske `n` corners integer coordinates par hain, order me seedhi sides se jude; aakhri corner pehle se judta hai. **Batao fence par kitne grid points ka `x + y` even hai.** Har aise point par ek lamp lagta hai.
 
-**Grid point** wo point hai jiske dono coordinates integer hon. Art director ko fence ke har us grid point par ek lamp chahiye jiska **`x + y` even** ho (corners bhi, aur har point sirf ek baar).
-
-**Batao kitne lamps chahiye.**
+- **Grid point** wo point hai jiske dono coordinates integer hon.
+- Corners bhi shaamil hain, aur har point sirf ek baar.
+- Fence khud ko na kaatti hai na chhooti hai.
 
 Function `evenLamps(points)` likho (Python aur C me: `even_lamps`).
