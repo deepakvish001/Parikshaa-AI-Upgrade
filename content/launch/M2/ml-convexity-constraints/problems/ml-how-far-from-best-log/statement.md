@@ -1,8 +1,10 @@
-A water board predicts the level of `n` tanks from `d` readings. The weights `w` should make this cost small:
+For each saved weight row, report its Lasso cost, the best lower bound so far and the gap between them.
+
+The cost of weights `w` is
 
 $$P(w) = \frac{1}{2}\|y - Xw\|^2 + \text{lam} \sum_j |w_j|$$
 
-A training run saved its weights `K` times. Nobody knows the best cost, but we want to say for sure how far each saved row can be from it. This fact helps: call a row `z` of `n` numbers **allowed** when for every column $x_j$ of `X`
+A row `z` of `n` numbers is **allowed** when for every column $x_j$ of `X`
 
 $$|x_j \cdot z| \le \text{lam}$$
 
@@ -10,12 +12,14 @@ For every allowed `z` and every `w`,
 
 $$D(z) = y \cdot z - \frac{1}{2}\|z\|^2 \le P(w)$$
 
-So each allowed `z` gives a floor under the best cost. A good `z` is close to the miss of good weights. For saved row `k`, let $r = y - Xw$ be its miss and look only at the multiples $z = s \cdot r$, where `s` is any real number, also a negative one. Among the allowed ones take the largest $D(z)$. This is the floor of row `k`.
+so $D(z)$ is a floor under the best cost. For saved row `k`, let $r = y - Xw$ and look only at multiples $z = s \cdot r$, with `s` any real number, also negative. The largest $D(z)$ among the allowed ones is the floor of row `k`.
 
-A floor once found stays true. So the log shows for row `k`:
+A floor once found stays true. So for row `k` report:
 
-1. the cost $P(w)$ of row `k`,
-2. the best floor among the rows `0` to `k`,
-3. the first number minus the second one: the best cost is at most this far away.
+1. the cost $P(w)$ of row `k`;
+2. the best floor among rows `0` to `k`;
+3. the first minus the second: the best cost is at most this far away.
 
-**Write `gap_log(X, y, lam, W)`.** `X` has shape `(n, d)`, `y` shape `(n,)`, `W` shape `(K, d)` with one saved row of weights in each row, and `lam` is above 0. Return a float array of shape `(K, 3)`. If $r$ is all 0, the only multiple is $z = 0$, with floor 0. Work out the best `s` by hand and code it. Do not change the inputs.
+**Write `gap_log(X, y, lam, W)`.** `X` has shape `(n, d)`, `y` `(n,)`, `W` `(K, d)`, one saved row each, and `lam` is above 0.
+
+**Return a float array of shape `(K, 3)`.** If $r$ is all 0, the only multiple is $z = 0$, with floor 0. Work out the best `s` by hand. Do not change the inputs.
