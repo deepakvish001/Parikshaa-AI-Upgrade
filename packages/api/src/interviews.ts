@@ -223,6 +223,13 @@ export class InterviewService {
     return found;
   }
 
+  /** One they may change: an applicant's only for who decides on them, as on the application's own page, or who sits on its panel. */
+  async #change(actor: Actor, id: string): Promise<Interview> {
+    const interview = await this.#reach(actor, id);
+    if (interview.hireApplication !== null && !can(actor, "hire:decide") && !interview.panel.includes(actor.id)) throw new Forbidden("hire:decide");
+    return interview;
+  }
+
   /** `by`: a staff member's id, or "candidate" or "system". */
   async #changed(orgId: OrgId, id: string, by: string): Promise<void> {
     for (const listener of this.#listeners) await listener(orgId, id, by).catch(() => undefined);
@@ -289,7 +296,7 @@ export class InterviewService {
 
   /** Hold it at another time (P10): the invite is replaced in every calendar it is in. */
   async reschedule(actor: Actor, id: string, to: { readonly scheduledAt: string; readonly minutes?: number | undefined; readonly unlessBusy?: boolean | undefined }) {
-    await this.#reach(actor, id);
+    await this.#change(actor, id);
     const interview = await this.move(actor.orgId, id, to, actor.id);
     await this.#exams.recordAudit(actor, "interview.rescheduled", id, { at: interview.scheduledAt });
     return (await this.#view(actor.orgId, [interview]))[0]!;
@@ -315,7 +322,7 @@ export class InterviewService {
 
   /** The candidate did not come (P10). Said once its time has begun. */
   async noShow(actor: Actor, id: string) {
-    const interview = await this.#reach(actor, id);
+    const interview = await this.#change(actor, id);
     if (Date.parse(interview.scheduledAt) > this.#now()) throw new AttemptError("invalid_state", "The interview's time has not come yet");
     const ended = await this.#store.end(actor.orgId, id, "no_show");
     if (ended === null) throw new AttemptError("invalid_state", "This interview is over already");
@@ -432,7 +439,7 @@ export class InterviewService {
 
   /** The interviewer changes the problem the candidate sees, or their own notes. */
   async edit(actor: Actor, id: string, patch: { readonly problem?: string | undefined; readonly notes?: string | undefined; readonly cancel?: boolean | undefined }) {
-    await this.#reach(actor, id);
+    await this.#change(actor, id);
     const updated = await this.#store.update(actor.orgId, id, {
       ...(patch.problem === undefined ? {} : { problem: patch.problem }),
       ...(patch.notes === undefined ? {} : { notes: patch.notes }),
@@ -453,7 +460,7 @@ export class InterviewService {
    * the average, and it closes once everyone on the panel has scored.
    */
   async score(actor: Actor, id: string, card: Scorecard) {
-    const interview = await this.#reach(actor, id);
+    const interview = await this.#change(actor, id);
     if (card.criteria.length === 0) throw new AttemptError("invalid_state", "Score at least one criterion");
     if (card.criteria.some((c) => !Number.isInteger(c.score) || c.score < 1 || c.score > 5 || c.name.trim() === "")) throw new AttemptError("invalid_state", "Each criterion has a name and a score from 1 to 5");
     if (interview.status === "cancelled") throw new AttemptError("invalid_state", "This interview was cancelled");

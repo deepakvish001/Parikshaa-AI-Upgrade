@@ -127,7 +127,7 @@ export function registerHirePeopleRoutes(
       schema: {
         tags: HIRING,
         summary: "Give the company its logo, or take it away",
-        description: "A square PNG, JPEG or WebP picture of at least 256 px a side and at most 100 KB, in base64; read from its bytes. Null takes it away. Needs hire:manage. Audited.",
+        description: "A square PNG, JPEG or WebP picture of 256 to 2048 px a side and at most 100 KB, in base64; read from its bytes, and kept without anything hidden in it. Null takes it away. Needs hire:manage. Audited.",
         security: SECURED,
         body: z.object({ logo: z.string().max(140_000).nullable() }).strict(),
         response: { 200: settings, ...hireRefusals },

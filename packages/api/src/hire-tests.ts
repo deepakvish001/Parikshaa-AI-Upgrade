@@ -190,7 +190,7 @@ export class HireTests {
       const out = await this.#o.invitations.inviteApplicants(
         actor,
         HireTests.#exam(round),
-        people.map((c) => ({ applicationId: c.id, ref: c.ref, name: c.name, email: c.email, phone: c.phone })),
+        people.map((c) => ({ applicationId: c.id, ref: c.ref, name: c.name })),
         window,
         asks,
       );
@@ -283,7 +283,7 @@ export class HireTests {
     // One invitation a person a test: another sitting is the same person under a marked reference.
     for (let n = 2; n <= 20; n++) {
       const ref = `${c.ref}~${n}`;
-      const out = await this.#o.invitations.inviteApplicants(actor, examId, [{ applicationId: c.id, ref, name: c.name, email: c.email, phone: c.phone }], this.#window(round), asks);
+      const out = await this.#o.invitations.inviteApplicants(actor, examId, [{ applicationId: c.id, ref, name: c.name }], this.#window(round), asks);
       const made = out.invited.get(ref);
       if (made === undefined) continue;
       await this.#o.store.sent(actor.orgId, [this.#sent(c.id, round, out.exam, made, "test_sent")], actor.id, now);
