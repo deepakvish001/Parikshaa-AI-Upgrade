@@ -1,4 +1,4 @@
-A bus company's desk answers the same questions again and again. It wants each answer worked out only once.
+Write a decorator that works out each answer only once.
 
 **Write the decorator `memo`.** The function it returns takes any number of positional arguments (all integers). If the decorated function has already **returned** a value for the same arguments, give that value back without running the function again. Otherwise run it and remember the value.
 

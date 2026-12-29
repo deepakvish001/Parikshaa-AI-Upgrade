@@ -1,4 +1,4 @@
-Ek dukaan shelf par zyada se zyada `k` alag items rakhti hai. Shelf **front** (pehle hatega) se **back** (sabse safe) tak ek line hai.
+Aisi shelf class likho jo zyada se zyada `k` alag items **front** (pehle hatega) se **back** (sabse safe) tak ki line me rakhe.
 
 **Class `Shelf` likho.** `Shelf(k)` ek khaali shelf banata hai.
 - `sold(item)`: item shelf par ho to back par chala jaata hai. Na ho to back par jud jaata hai; agar ab shelf par `k` se zyada items hain, to front wala hata diya jaata hai.

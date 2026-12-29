@@ -1,8 +1,8 @@
-At the gate of a hospital every patient gets one colour. The colours are fixed, from most urgent to least: `RED`, `YELLOW`, `GREEN`, `BLUE`, with the codes 1, 2, 3, 4.
+Write the patient colour codes of a hospital as an enumeration.
 
-**Write `Triage` as an enumeration** with these four members, in this order, with values 1 to 4.
+**Write `Triage` as an enumeration** with the members `RED`, `YELLOW`, `GREEN`, `BLUE`, in this order, with values 1 to 4 (the codes 1, 2, 3, 4). `RED` is the most urgent.
 
 - `CRITICAL` is a second name for `RED`, not a fifth colour.
 - `member.step_up()` returns the colour one step more urgent. `RED` stays `RED`.
 
-The program around it is written for you. It uses `Triage[name]`, `Triage(code)`, loops over `Triage`, and uses members as dictionary keys.
+The program around it uses `Triage[name]`, `Triage(code)`, loops over `Triage`, and uses members as dictionary keys.

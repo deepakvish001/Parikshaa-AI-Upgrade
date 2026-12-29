@@ -1,4 +1,4 @@
-A shop keeps at most `k` different items on a shelf. The shelf is a line from the **front** (leaves first) to the **back** (safest).
+Write a shelf class that keeps at most `k` different items in a line from the **front** (leaves first) to the **back** (safest).
 
 **Write the class `Shelf`.** `Shelf(k)` makes an empty shelf.
 - `sold(item)`: if the item is on the shelf, it moves to the back. If not, it is added at the back; if the shelf now holds more than `k` items, the front one is removed.

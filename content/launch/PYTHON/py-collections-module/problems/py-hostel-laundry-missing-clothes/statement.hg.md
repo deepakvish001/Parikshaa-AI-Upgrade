@@ -1,7 +1,9 @@
-Hostel laundry har liye gaye kapde aur har wapas kiye gaye kapde ko likhti hai, ek ek line mein: `G room item` matlab laundry ko diya, `R room item` matlab wapas aaya. Lines kisi bhi order mein aa sakti hain.
+Har room ke wo kapde dhoondho jo laundry gaye aur wapas nahi aaye.
 
-Kisi room ka item **gayab** hai agar usne uske jitne pieces diye, utne wapas nahi aaye. Zyada wapas aaye pieces ignore hote hain.
+**`missing_clothes(events)` likho**, `events` `(kind, room, item)` ki list hai, kisi bhi order me. Line `G room item` matlab diya (kind `G`), `R room item` matlab wapas aaya (kind `R`).
 
-**Function `missing_clothes(events)` likho**, jahan `events` `(kind, room, item)` ki list hai. Room se `(item, count)` pairs ki list tak ki mapping return karo, jisme `count` gayab pieces hain. Bada count pehle; barabar count wale items us order mein jisme us room ne unhe **pehli baar diya**. Jis room ka kuch gayab nahi wo mapping mein nahi hona chahiye.
+Room ka item **gayab** hai agar jitne pieces diye utne wapas nahi aaye. Zyada wapas aaye pieces ignore hote hain.
 
-Function ke aas paas ka program rooms ko chhote number se bade tak print karta hai.
+Room se `(item, count)` pairs ki list tak ki **mapping return karo**, `count` gayab pieces. Bada count pehle; barabar count us order me jisme room ne **pehli baar diya**. Jis room ka kuch gayab nahi wo mapping me na ho.
+
+Program rooms ko chhote number se bade tak print karta hai.
