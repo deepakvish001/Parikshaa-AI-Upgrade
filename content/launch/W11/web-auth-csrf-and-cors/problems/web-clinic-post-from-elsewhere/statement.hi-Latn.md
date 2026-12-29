@@ -1,6 +1,6 @@
 **`guard.js` me `ownPagesOnly` poora karo taaki badlaav (har badlaav `POST` ya `PUT` hai) sirf hamare apne pages se ho.** `https://news.clinic.example` ke form se ek appointment cancel ho gaya; wo page koi aur sambhalta hai. Browser ke liye wo hamari hi **site** hai, isliye `SameSite=Lax` login cookie saath chali gayi.
 
-`ownPagesOnly` sabse pehle chalta hai, `/login` se bhi. Ye request ko aage jaane deta hai, ya `403` aur `{"error": "..."}` deta hai, shabd tumhare; tab kuch nahi badalta.
+Ye sabse pehle chalta hai, `/login` se bhi. Ye request ko aage jaane deta hai, ya `403` aur `{"error": "..."}` deta hai, shabd tumhare; tab kuch nahi badalta.
 
 Niyam isi kram me dekho. Jo pehle lagu ho, wahi tay karta hai.
 
