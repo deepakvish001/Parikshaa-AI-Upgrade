@@ -1,8 +1,7 @@
-Post office ki ek machine alag alag cheezon ke liye label aur fee banati hai. Sab numbers ek jaise chalte hain, par haan ya na wale jawab aur naam ke apne rules hain.
+Class template `Parcel<T>` likho, `static string label(const T& v)` aur `static long long fee(const T& v)` ke saath:
 
-**Class template `Parcel<T>` likho** jisme do static functions hon, `static string label(const T& v)` aur `static long long fee(const T& v)`:
-- Number type ke liye (program `int` aur `long long` use karta hai): label `NUMBER v D` hai jahan `D` batata hai ki `v` mein kitne digits hain, minus sign ko chhod kar; `0` mein 1 digit hai. Fee `D` hai.
-- `bool` ke liye: `true` ka label `EXPRESS` aur `false` ka `ORDINARY`. Express ki fee `25` aur ordinary ki `5` hai.
-- `string` ke liye: label `NAME W L` hai jahan `W` capital letters mein word aur `L` uski length hai. Fee `2 * L` hai.
+- Number type (`int` aur `long long`): label `NUMBER v D`, jahan `D` minus sign chhod kar `v` ke digits hain (`0` mein 1 digit). Fee `D`.
+- `bool`: `true` par label `EXPRESS`, `false` par `ORDINARY`. Express fee `25`, ordinary `5`.
+- `string`: label `NAME W L`, jahan `W` capital letters mein word aur `L` uski length. Fee `2 * L`.
 
-Class ke aas paas ka program items padhta hai, aur ek type ke poore bag ki fees bhi jodta hai.
+Program items padhta hai aur ek type ke poore bags ki fees bhi jodta hai.
