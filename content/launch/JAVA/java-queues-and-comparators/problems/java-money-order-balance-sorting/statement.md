@@ -1,7 +1,5 @@
-A post office runs savings accounts. Each account has an `id` and a `balance`. A balance can be negative (money owed) and can be **very large** either way, up to the limits of `int`.
+Write `static Comparator<Account> byBalance()` in the class `Ledger`, which orders accounts **from the lowest balance to the highest**; equal balances by **smaller `id` first**.
 
-The postmaster wants the ledger **from the lowest balance to the highest**. Accounts with equal balance go by **smaller `id` first**.
+`Account` has the `int` fields `id` and `balance`. A balance can be negative and **very large** either way, up to the limits of `int`.
 
-**Write the method `static Comparator<Account> byBalance()`** in the class `Ledger`. `Account` has the `int` fields `id` and `balance`.
-
-The program around it is written for you. It reads the accounts, sorts them with your comparator and prints the ids. It also uses your comparator to print the account that comes first and the one that comes last.
+The program sorts with your comparator and prints the ids, and also uses it to print the first and the last account.
