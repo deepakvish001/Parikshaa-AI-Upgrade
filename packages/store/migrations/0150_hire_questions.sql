@@ -37,7 +37,7 @@ ALTER TABLE hire_events ADD CONSTRAINT hire_events_kind_check
                   'ai_interview_done', 'interview_slots', 'interview_asked', 'interview_scheduled', 'interview_moved',
                   'interview_cancelled', 'interview_no_show', 'interview_done', 'integrity_reviewed',
                   'question_asked', 'question_answered',
-                  'override', 'note', 'message', 'offer_sent', 'offer_accepted', 'offer_declined',
+                  'override', 'note', 'message', 'candidate_message', 'offer_sent', 'offer_accepted', 'offer_declined',
                   'offer_withdrawn', 'offer_expired', 'hired', 'joining_confirmed', 'joining_question', 'joined',
                   'did_not_join', 'mail_sent'));
 ALTER TABLE hire_events DROP CONSTRAINT hire_events_private_kinds;
