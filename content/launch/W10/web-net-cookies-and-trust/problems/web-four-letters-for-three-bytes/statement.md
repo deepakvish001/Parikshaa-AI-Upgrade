@@ -1,4 +1,4 @@
-A school bell can show a short notice, but its old cable carries only 64 plain letters and the sign `=`. A notice may hold spaces, `₹` or Hindi letters. So its bytes are written in another form first. This form is called **Base64**.
+**Write two functions, `toCode(bytes)` and `fromCode(code)`, which encode bytes as Base64 and decode them again.** Base64 writes any bytes (spaces, `₹`, Hindi letters) using only 64 plain letters and the sign `=`.
 
 A byte is a number from 0 to 255, so it is 8 bits. To write bytes as Base64:
 
@@ -17,6 +17,6 @@ A byte is a number from 0 to 255, so it is 8 bits. To write bytes as Base64:
 
 So a code always has a length that divides by 4, and no bytes make an empty code.
 
-**Write two functions.** `toCode(bytes)` gets an array of numbers from 0 to 255 and returns the code as a string. `fromCode(code)` gets a right code and returns the array of its bytes.
+`toCode(bytes)` gets an array of numbers from 0 to 255 and returns the code as a string. `fromCode(code)` gets a right code and returns the array of its bytes.
 
 The program around them turns texts into UTF-8 bytes and back, so you work only with numbers. It takes away `Buffer`, `btoa` and `atob`: build the code by hand.

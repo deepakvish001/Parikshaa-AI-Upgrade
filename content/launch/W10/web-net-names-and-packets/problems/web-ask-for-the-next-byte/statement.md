@@ -1,6 +1,4 @@
-An old film reel is copied in strips, and the strips reach the archive in any order. Some come twice, and some overlap a strip that is already there. After every strip the archive writes back one number: "from here on I still need the film."
-
-A **TCP** receiver does the same with data. Every byte has a number, and the bytes are counted up without a break. A **segment** `start length` brings the bytes `start`, `start + 1`, …, `start + length − 1`.
+**Write `askNext(first, segments)`: after each segment that arrives, give the next byte a TCP receiver still wants and how many bytes wait behind a gap.** Segments arrive in any order; some come twice or overlap. Every byte has a number, counted up without a break. A **segment** `start length` brings the bytes `start`, `start + 1`, …, `start + length − 1`.
 
 - The receiver already has every byte before the number `first`, and nothing else.
 - It keeps every byte that arrives, also one that lies behind a gap. A byte that comes again changes nothing.

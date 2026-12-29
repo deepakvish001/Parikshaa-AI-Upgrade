@@ -1,6 +1,6 @@
-A shop hangs a licence on its wall. It is signed by an office. You may not know that office, but it has a paper of its own, signed by a higher office, and so on, until you reach an office you already trust. When you open an `https` page, your browser checks the server in the same way. The papers are called **certificates**.
+**Write `checkShop(host, now, licence, papers, trusted)`, which checks a licence the way a browser checks a server's certificate chain on an `https` page.** The licence is signed by an office; that office has a paper signed by a higher office, and so on, until a trusted office.
 
-You get the name of the host you want to visit, today's day number `now`, the shop's licence, a pile of office papers and the names of the offices you trust.
+You get the name of the host, today's day number `now`, the licence, a pile of office papers and the names of the trusted offices.
 
 - The **licence** has a first and a last day, the name of the office that signed it, and a list of host names.
 - An **office paper** has the office's own name, the name of the office that signed it, a first and a last day, `yes` or `no` for "may this office sign others?", and a **limit**: a number, or `-` for no limit.
@@ -19,7 +19,7 @@ The pile is in no order. One office can have several papers, signed by different
 
 A trusted office needs no paper: it is trusted by its name alone. The length of a chain is the licence plus the office papers in it.
 
-**Write `checkShop(host, now, licence, papers, trusted)`.** Return the first of these texts that is true:
+Return the first of these texts that is true:
 
 1. `wrong name`: no name on the licence fits the host.
 2. `wrong date`: the licence is not valid today.

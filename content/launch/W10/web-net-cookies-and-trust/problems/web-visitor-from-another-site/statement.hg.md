@@ -1,4 +1,4 @@
-Meena apne bank mein logged in hai, isliye uske browser mein bank ki cookies hain. Doosre tab mein wo ek coupon site kholti hai, aur wo page chupke se bank ko ek request bhejta hai. Kya bank ki cookies saath jaani chahiye? Cookie khud bata sakti hai, `SameSite` naam ke attribute se.
+**`cookiesSent(endings, cookies, request)` likho, jo un cookies ko return kare jo browser request ke saath bhejta hai, unke `SameSite` attribute ke hisaab se.**
 
 **Ek site ya do?** Wo address dekho jahan **se** request aati hai aur wo jahan jaati hai. Wo ek hi site hain agar scheme (`http` ya `https`) aur **site name** dono barabar hain. Port se farq nahi padta.
 
@@ -19,6 +19,6 @@ Aapko **endings** ki ek list milti hai, jaise `example` aur `co.example`, jinke 
 - Doosri site ko `Strict` kabhi nahi jaati. `None` jaati hai. `Lax` sirf tab jaati hai jab request `move` hai **aur** uska method `GET`, `HEAD`, `OPTIONS` ya `TRACE` hai. `move` browser ke bar ka address badalta hai, jaise link par click; `part` page ke andar load hota hai, jaise image.
 - `SameSite` value mein capital aur small letters barabar hain. Value na ho (`-`) ya koi aur word ho to wo `Lax` gini jaati hai. (Is par browsers alag hain; Chrome aisa karta hai. Nayi cookies ke liye uski chhoti si chhoot humne chhod di hai.)
 
-**`cookiesSent(endings, cookies, request)` likho.** `endings` texts ka `Set` hai, `cookies` `{name, sameSite, secure}` ka array aur `request` `{method, kind, from, to}` hai. Jo cookies jaati hain unke naamon ka array return karo, diye hue kram mein.
+`endings` texts ka `Set` hai, `cookies` `{name, sameSite, secure}` ka array aur `request` `{method, kind, from, to}` hai. Jo cookies jaati hain unke naamon ka array return karo, diye hue kram me.
 
 Function ke aas paas ka program input padhta hai, har request ke liye use call karta hai aur print karta hai.
