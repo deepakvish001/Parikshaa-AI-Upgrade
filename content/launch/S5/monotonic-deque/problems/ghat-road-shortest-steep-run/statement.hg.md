@@ -1,7 +1,5 @@
-Maidaan se Mahabaleshwar tak ki ghat road par `n` marker stones hain, har 100 metre par ek, neeche se 1 se numbered. Marker `i` `h[i]` metre ki oonchaai par hai. Road sirf chadhti nahi: wo ghaatiyon me utarti hai aur phir chadhti hai.
+Ek road par `n` marker stones hain, har 100 metre par ek, neeche se 1 se numbered; marker `i` `h[i]` metre ki height par hai. Road upar bhi jaati hai aur neeche bhi. **Run** marker `l` se `r` tak ke lagaatar markers hain. Wo **steep** hai agar uske sabse unche aur sabse neeche marker me kam se kam `d` metre ka fark ho.
 
-State transport department bus drivers ko chhote, khatarnaak hisson ke baare me chetaana chahta hai. **Run** lagaataar markers ka ek group hai, marker `l` se marker `r` tak. Run **steep** hai agar usme sabse ooncha marker aur sabse neecha marker kam se kam `d` metre alag hon. Farak nahi padta ki run ke andar road chadhti hai ya utarti hai.
+**Sabse chhoti steep run me markers ki ginti print karo, ya koi run steep na ho to `-1`.**
 
-**Sabse chhote steep run me markers ki ginti print karo. Agar koi run steep nahi, to `-1` print karo.**
-
-Function `shortestSteep(h, d)` likho, jo wo lambai ya `-1` lautata hai. Python aur C me naam `shortest_steep` hai.
+`shortestSteep(h, d)` function likho (Python aur C me: `shortest_steep`) jo wo lambai ya `-1` lautaaye.
