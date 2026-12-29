@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cash-note-dispenser",
+  "version": 1,
+  "title": "Cash Machine That Never Loses a Note",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "machine-coding",
+      "oop",
+      "clean-code",
+      "cash-machine"
+    ],
+    "patterns": [
+      "transaction",
+      "dependency-injection",
+      "single-responsibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cash machine, limits, feeder and tests; the common idea of planning the notes first and changing the books only when they are out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Machines and lifts",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The first is always `new`.\n\n- `new room perSlip perDay`: a new machine with a new feeder\n- `load value count`\n- `take card amount`: `withdraw`\n- `jam value`, `fix value`: from now on the feeder jams, or no longer jams, on this value. The machine is not told\n- `notes value`, `total`, `left card`: ask the machine\n- `day`: `newDay`",
+  "output_format": "- `load`, `notes`, `total`, `left`: the number returned.\n- `take`: the word returned, then every call the feeder got: `500x2` for a push, `500x2!` for a push that jammed, `open` for `present()`, `back` for `pullBack()`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ room ≤ 100, 1 ≤ perSlip ≤ 5000, 1 ≤ perDay ≤ 50000`\n- `10 ≤ value ≤ 500`, a multiple of `10`; at most `5` different values loaded into one machine\n- `0 ≤ count ≤ 200, 1 ≤ amount ≤ 9999`\n- a card is a word of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "perSlip",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "rupees"
+    },
+    {
+      "name": "perDay",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "rupees"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 10,
+      "max": 500,
+      "note": "a multiple of 10"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 9999,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty machine has total 0 and answers `no-notes` to an amount within the limits. At least one command prints something.",
+    "ties": "Of several ways to pay, the one with more of the largest value, then with more of the next.",
+    "no_answer": "`no-notes` when the usable notes cannot make the exact amount."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-first-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes as many of the largest note as fit and never goes one back, so it refuses amounts that can be paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-books-before-notes.py"
+      },
+      "expect": "WA",
+      "why": "Lowers the notes before the feeder has moved them, so after a jam they are missing in the books."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-charges-the-card-first.py"
+      },
+      "expect": "WA",
+      "why": "Counts the amount for the card before the notes are out, so a jam eats the card's limit of the day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-jam.py"
+      },
+      "expect": "WA",
+      "why": "Does not remember which value jammed, so the next customer runs into the same jam."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nnew 10 2000 3000\nload 500 4\nload 100 12\ntake asha 1700\ntake asha 2500\ntake asha 1400\nleft asha\ntake ravi 750\nnotes 500\ntotal\nday\nleft asha\n",
+          "expected": "4\n10\npaid 500x3 100x2 open\nover-slip\nover-day\n1300\nno-notes\n1\n1300\n3000\n",
+          "explanation": "Only 10 of the twelve 100 notes fit. After 1700 the card has 1300 left for today, so 1400 is too much. 750 cannot be made without a 50, and the feeder is not touched. The next day the card starts afresh."
+        },
+        {
+          "input": "16\nnew 20 5000 5000\nload 500 1\nload 200 9\ntake ravi 600\njam 200\ntake ravi 700\nleft ravi\ntotal\ntake ravi 400\nfix 200\ntake ravi 400\nload 200 0\ntake ravi 400\nnotes 200\nleft ravi\ntotal\n",
+          "expected": "1\n9\npaid 200x3 open\njam 500x1 200x1! back\n4400\n1700\nno-notes\nno-notes\n0\npaid 200x2 open\n4\n4000\n1300\n",
+          "explanation": "600 needs three 200, because after a 500 nothing makes 100. Then the 200s jam: the tray is pulled back and the books stay as they were. The 200s stay blocked even when the feeder is repaired, until somebody loads that value."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nnew 1 100 100\ntake asha 100\ntotal\n",
+          "note": "an empty machine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nnew 5 1000 1500\nload 500 5\nload 500 1\nload 100 0\ntake asha 1000\ntake asha 1001\ntake asha 500\ntake asha 1\nleft asha\nnotes 500\nnotes 100\ntotal\n",
+          "note": "exactly the slip, the day and the room; one rupee more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nnew 20 5000 9000\nload 500 3\nload 300 4\nload 70 2\ntake asha 1340\ntake asha 1200\ntake asha 900\ntotal\n",
+          "note": "two steps back: the largest value must give way twice"
+        },
+        {
+          "input": "9\nnew 20 5000 9000\nload 500 4\nload 100 20\njam 500\ntake asha 1100\ntake asha 1100\nleft asha\nnotes 500\ntotal\n",
+          "note": "the first push jams: pullBack is still called, the other value goes on alone"
+        },
+        {
+          "input": "9\nnew 10 1000 1200\nload 50 4\ntake asha 1300\ntake asha 900\nload 500 4\ntake asha 1000\ntake asha 300\ntake ravi 750\ntake ravi 250\n",
+          "note": "the slip limit is checked before the day, the day before the notes"
+        },
+        {
+          "input": "12\nnew 9 3000 3000\nload 200 5\nload 50 9\njam 200\ntake asha 450\nload 200 2\ntake asha 450\ntake asha 450\nfix 200\nload 200 9\ntake asha 450\ntotal\n",
+          "note": "a value that jams again after a load"
+        },
+        {
+          "input": "11\nnew 9 1000 1000\nload 100 9\ntake asha 900\nleft asha\nnew 9 1000 1000\nleft asha\nload 100 9\ntake asha 900\nday\nleft asha\ntotal\n",
+          "note": "a second machine and a new day start clean"
+        },
+        {
+          "input": "8\nnew 30 5000 5000\nload 150 3\nload 90 2\nload 20 9\ntake asha 480\ntake asha 45\ntake asha 130\ntotal\n",
+          "note": "notes nobody expects, and an amount that ends in 5"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "jam"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "jam"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "jam"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three jobs are hiding in `withdraw`: may this card have it, which notes, and moving them. Which of the three may change anything?",
+    "Make a plan first, a list of value and count. Try the largest value with the highest count, ask whether the rest can be paid with the smaller values, and go one down if not.",
+    "Lower the notes and add to the card's day only after `present()`. A jam then has nothing to undo in the books, only a cassette to block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(v) for a withdrawal",
+      "space": "O(v)",
+      "summary": "Take as many of the largest note as fit, push them at once, and go on with what is left. It gets stuck at 600 with one 500 and three 200, and by then notes are in the tray."
+    },
+    {
+      "name": "optimal",
+      "time": "O(v · a · n) for a withdrawal, a the amount in tens, n the notes of a value",
+      "space": "O(v · a)",
+      "summary": "Plan without touching anything, then move the notes, then write the books; a jam ends before the books."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A machine must choose notes, move them with hardware that can fail, and keep its books. In which order, and why?",
+    "back": "Plan without changing anything, move the notes, then write the books. If the move fails, the books were never wrong and there is nothing to undo."
+  },
+  "related": [
+    "lld-one-lift-step-by-step",
+    "lld-lift-bank-dispatcher"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cash machine jo ek bhi note nahi khoti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Pehli hamesha `new` hai.\n\n- `new room perSlip perDay`: nayi machine, naye feeder ke saath\n- `load value count`\n- `take card amount`: `withdraw`\n- `jam value`, `fix value`: ab se feeder is value par jam hota hai, ya ab jam nahi hota. Machine ko bataya nahi jaata\n- `notes value`, `total`, `left card`: machine se poocho\n- `day`: `newDay`",
+      "output_format": "- `load`, `notes`, `total`, `left`: jo number return hua.\n- `take`: jo word return hua, phir feeder ko mili har call: push ke liye `500x2`, jam hue push ke liye `500x2!`, `present()` ke liye `open`, `pullBack()` ke liye `back`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ room ≤ 100, 1 ≤ perSlip ≤ 5000, 1 ≤ perDay ≤ 50000`\n- `10 ≤ value ≤ 500`, `10` ka multiple; ek machine mein zyada se zyada `5` alag values load hoti hain\n- `0 ≤ count ≤ 200, 1 ≤ amount ≤ 9999`\n- card ek shabd hai jisme `a-z`, `0-9`, `_` aur `-` hote hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali machine ka total 0 hai aur limits ke andar wale amount par jawab `no-notes` hai. Kam se kam ek command kuch print karti hai.",
+        "ties": "Dene ke kai tareeke hon to wo jisme sabse badi value ke notes zyada hon, phir agli value ke.",
+        "no_answer": "Istemal ho sakne wale notes se theek amount na bane to `no-notes`."
+      },
+      "hints": [
+        "`withdraw` mein teen kaam chhupe hain: is card ko mil sakta hai ya nahi, kaun se notes, aur unhe bahar bhejna. Teeno mein se kaun kuch badal sakta hai?",
+        "Pehle plan banao, value aur count ki list. Sabse badi value ko sabse zyada count ke saath aazmao, poocho ki baaki chhoti values se diya ja sakta hai ya nahi, aur nahi to ek kam karo.",
+        "Notes kam karna aur card ke din mein jodna `present()` ke baad hi karo. Tab jam par hisaab mein kuch wapas nahi karna padta, sirf ek cassette block karni hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse bade note jitne aate hain utne lo, turant push karo, aur jo bacha uske saath aage badho. Ek 500 aur teen 200 ke saath 600 par wo atak jaata hai, aur tab tak notes tray mein ja chuke hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bina kuch chhue plan banao, phir notes bhejo, phir hisaab likho; jam hisaab se pehle hi khatam ho jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "100 ke baarah notes mein se sirf 10 aate hain. 1700 ke baad card ke paas aaj 1300 bachte hain, isliye 1400 zyada hai. 50 ke bina 750 nahi banta, aur feeder ko chhua nahi jaata. Agle din card phir se shuru karta hai."
+            },
+            {
+              "explanation": "600 ke liye teen 200 chahiye, kyunki ek 500 ke baad 100 kisi se nahi banta. Phir 200 jam hota hai: tray wapas khinchi jaati hai aur hisaab waisa hi rehta hai. Feeder theek hone par bhi 200 blocked rehta hai, jab tak koi us value ko load na kare."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Machine ko notes chunne hain, aise hardware se bhejne hain jo fail ho sakta hai, aur hisaab rakhna hai. Kis kram mein, aur kyun?",
+        "back": "Bina kuch badle plan, phir notes bhejo, phir hisaab likho. Bhejna fail ho to hisaab kabhi galat hua hi nahi, aur kuch wapas nahi karna."
+      }
+    }
+  }
+}

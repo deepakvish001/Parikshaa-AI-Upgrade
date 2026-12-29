@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-music-catalogue-compilations",
+  "version": 1,
+  "title": "Music Catalogue with Compilation Albums",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "oop",
+      "aggregation",
+      "composition",
+      "clean-code"
+    ],
+    "patterns": [
+      "aggregation",
+      "composition",
+      "ownership"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own catalogue, deletion rules, commands and tests; the common question of what stays and what goes when one object is deleted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Aggregation",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `use k`: from now on work with catalogue `k`, `1` or `2`; it starts with `1`\n- `artist name`, `album title artist`, `comp title`, `track track album`, `guest track artist`, `include track compilation`\n- `delalbum title`, `delartist name`\n- `tracks title`, `artists track`, `albums artist`, `all`, `has title`",
+  "output_format": "One line for every command but `use`: `yes` for true, `no` for false; for a list the names with spaces between them, or `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ k ≤ 2`\n- names: 1 to 12 of `a-z 0-9 _ -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2,
+      "note": "catalogue"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list, also for a name that is not there, prints -. At least one line is printed.",
+    "no_answer": "A refused call prints no and changes nothing."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guest-takes-the-track.py"
+      },
+      "expect": "WA",
+      "why": "Deletes every track the artist sang on, also those where the artist was only a guest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-album-takes-its-tracks.py"
+      },
+      "expect": "WA",
+      "why": "Treats a track as a part of its first album, so it goes with the album although a compilation still has it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-compilation-stays.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a compilation goes when a deletion takes its last track."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-empty-one-goes.py"
+      },
+      "expect": "WA",
+      "why": "Throws out all empty compilations at a deletion, also one that was just opened and never had a track."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\nartist mira\nartist kabir\nalbum dawn mira\nalbum dusk kabir\ntrack rain dawn\ntrack moon dusk\ncomp best\ninclude rain best\ninclude moon best\nalbums mira\ndelartist mira\ntracks best\nhas dawn\nall\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\ndawn best\nyes\nmoon\nno\nmoon\n",
+          "explanation": "Deleting Mira deletes her album `dawn`. Rain has no artist left, so it goes and also leaves `best`. Moon is Kabir's and stays."
+        },
+        {
+          "input": "18\nartist mira\nartist kabir\nalbum dawn mira\ntrack rain dawn\ntrack moon dawn\nguest rain kabir\ncomp best\ncomp road\ncomp calm\ninclude rain best\ninclude moon road\ndelartist mira\nall\nartists rain\nhas road\nhas calm\ndelartist kabir\nhas best\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\nrain\nkabir\nno\nyes\nyes\nno\n",
+          "explanation": "Rain lives on: it still has Kabir and is on `best`. Moon has nobody left, so it goes, and `road` goes with its last track. `calm` was empty before and stays. When Kabir goes too, rain and `best` go."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nall\ntracks x\nartists x\nalbums x\ndelartist x\n",
+          "note": "an empty catalogue"
+        },
+        {
+          "input": "4\ncomp a\ntracks a\ndelalbum a\nhas a\n",
+          "note": "one empty compilation, deleted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nartist a\nartist b\nalbum x a\ntrack t x\nguest t b\ndelartist a\nall\nalbums b\n",
+          "note": "a track with a guest, but on no compilation, goes with its album"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nartist a\nalbum x a\ntrack t x\ntrack u x\ncomp c\ninclude t c\ndelalbum x\nall\nartists t\ndelalbum c\nall\n",
+          "note": "deleting an album keeps the track that a compilation has; deleting that one ends it"
+        },
+        {
+          "input": "9\nartist a\nartist b\nalbum x a\ntrack t x\nguest t b\ndelartist b\nartists t\ntracks x\nalbums b\n",
+          "note": "deleting a guest leaves the track and the albums in place"
+        },
+        {
+          "input": "8\nartist a\nalbum x a\ntrack t x\ncomp c\ninclude t c\ndelalbum c\ntracks x\nalbums a\n",
+          "note": "deleting a compilation does not touch tracks on own albums"
+        },
+        {
+          "input": "18\nartist a\nalbum x a\ntrack t x\ncomp c\ninclude t c\ndelartist a\nhas c\nartist a\nalbums a\nalbum c a\ntrack t c\ninclude t c\ncomp x\ninclude t x\nalbums a\nartists t\ntracks x\nall\n",
+          "note": "names used again are new things"
+        },
+        {
+          "input": "17\nartist a\nartist a\nalbum x b\nalbum x a\ncomp x\ncomp c\nalbum c a\ntrack t c\ntrack t x\ntrack t x\nguest t a\nguest t z\ninclude t x\ninclude t c\ninclude t c\ninclude z c\ndelalbum z\n",
+          "note": "every kind of refusal"
+        },
+        {
+          "input": "12\nartist a\nalbum x a\ntrack t x\nuse 2\nartist a\nall\nalbum x a\ndelartist a\nuse 1\nall\nhas x\nartists t\n",
+          "note": "two catalogues know nothing of each other"
+        },
+        {
+          "input": "20\nartist a\nartist b\nalbum x a\nalbum y b\ntrack t x\ntrack u y\ntrack v x\ntrack w y\ncomp c\ncomp d\ninclude t c\ninclude u c\ninclude v c\ninclude w c\ninclude v d\ndelartist a\ntracks c\nhas d\nall\nalbums b\n",
+          "note": "two compilations lose tracks, one is emptied; the order of the rest stays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "cuts"
+        ],
+        [
+          4,
+          120,
+          "cuts"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "large"
+        ],
+        [
+          12,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "cuts"
+        ],
+        [
+          22,
+          500,
+          "cuts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down for each thing what it cannot live without. An own album needs its artist; what does a track need, and what does a compilation need?",
+    "Do not delete tracks where you delete albums. First cut the links, then look once at which tracks may still live.",
+    "One private step after both deletions is enough: for each track, are there artists, and is there an album that holds it? Take the dead ones off the compilations and drop a compilation that this makes empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a · t) for a deletion",
+      "space": "O(a · t)",
+      "summary": "Write a long method for each deletion that removes albums, tracks and compilations by special cases. The cases soon disagree with each other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a · t) for a deletion",
+      "space": "O(a · t)",
+      "summary": "Albums and tracks only hold links; each deletion cuts links and then calls the same clean-up, which alone knows what a track and a compilation need to live."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An artist is deleted. How do you decide which tracks and compilations go with him?",
+    "back": "Cut the links first, then ask one rule: a track needs an artist and an album that holds it. A compilation goes only when this clean-up takes its last track."
+  },
+  "related": [
+    "lld-one-photo-many-albums",
+    "lld-college-departments-and-heads",
+    "lld-playlist-songs-live-on"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Compilation albums wala music catalogue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `use k`: ab se catalogue `k` ke saath kaam karo, `1` ya `2`; shuru `1` se hota hai\n- `artist name`, `album title artist`, `comp title`, `track track album`, `guest track artist`, `include track compilation`\n- `delalbum title`, `delartist name`\n- `tracks title`, `artists track`, `albums artist`, `all`, `has title`",
+      "output_format": "`use` ke alawa har command ke liye ek line: true ke liye `yes`, false ke liye `no`; list ke liye naam, beech mein space, ya khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ k ≤ 2`\n- naam: `a-z 0-9 _ -` mein se 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali list, us naam ke liye bhi jo hai hi nahi, - print karti hai. Kam se kam ek line print hoti hai.",
+        "no_answer": "Mana kiya hua call no print karta hai aur kuch nahi badalta."
+      },
+      "hints": [
+        "Har cheez ke liye likho ki wo kiske bina nahi reh sakti. Apne album ko uska artist chahiye; track ko kya chahiye, aur compilation ko?",
+        "Jahan albums delete karte ho wahan tracks delete mat karo. Pehle links kaato, phir ek baar dekho ki kaunse tracks ab bhi reh sakte hain.",
+        "Dono delete ke baad ek hi private step kaafi hai: har track ke liye, kya artists hain, aur kya koi album use rakhta hai? Jo nahi bache unhe compilations se hatao, aur jo compilation isse khaali ho use hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har delete ke liye ek lamba method likho jo special cases se albums, tracks aur compilations hataye. Jaldi hi cases aapas mein nahi milte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Albums aur tracks sirf links rakhte hain; har delete links kaatta hai aur phir wahi ek clean-up call karta hai, jo akela jaanta hai ki track aur compilation ko rehne ke liye kya chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mira ko delete karne se uska album `dawn` jaata hai. Rain ka koi artist nahi bacha, isliye wo jaata hai aur `best` se bhi nikalta hai. Moon Kabir ka hai aur rehta hai."
+            },
+            {
+              "explanation": "Rain rehta hai: uske paas ab bhi Kabir hai aur wo `best` par hai. Moon ka koi nahi bacha, isliye wo jaata hai, aur `road` apne aakhri track ke saath jaata hai. `calm` pehle se khaali tha aur rehta hai. Kabir bhi jaaye to rain aur `best` jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek artist delete hua. Kaise tay karoge ki kaunse tracks aur compilations uske saath jaayein?",
+        "back": "Pehle links kaato, phir ek niyam poocho: track ko ek artist aur use rakhne wala ek album chahiye. Compilation tabhi jaata hai jab ye clean-up uska aakhri track le jaaye."
+      }
+    }
+  }
+}

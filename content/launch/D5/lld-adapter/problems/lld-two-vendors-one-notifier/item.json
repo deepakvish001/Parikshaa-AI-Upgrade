@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-two-vendors-one-notifier",
+  "version": 1,
+  "title": "Two Message Vendors Behind One Notifier",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "adapter",
+      "error-handling"
+    ],
+    "patterns": [
+      "adapter",
+      "interface",
+      "exception-translation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own vendors, codes, errors and tests; the common idea of putting unlike services behind one interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Adapter",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: a new desk and two new vendors who know nobody (also so at the beginning)\n- `add kind`: adds a new notifier to the desk; `kind` is `sms`, `chat` or `letter` (the program's own, which sends texts of at most 10 characters and answers `failed` for longer ones)\n- `know vendor number`: `sms` or `chat` knows this 10-digit number from now on\n- `trouble vendor kind times`: the next `times` calls of `submit` or `push` fail; `kind` is `busy` or `broken`\n- `alert number text`: prints the answer of the desk\n- `log`: prints all calls the vendors and letter boxes got since the last `log`",
+  "output_format": "One line for every `alert` and `log`. A `log` line holds the calls in order, with spaces between them, or `-` when there were none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ times ≤ 5`, a desk gets at most `10` notifiers\n- `text` is one word of 1 to 20 characters from `[a-z0-9_-]`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "number",
+      "type": "string",
+      "min": 10,
+      "max": 10,
+      "note": "ten digits"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 20,
+      "note": "one word"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one alert or log is asked. A new trouble replaces what was left of the old one of that vendor, and new also empties the log."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-session-left-open.py"
+      },
+      "expect": "WA",
+      "why": "Closes the session only after a good push, so every failed push leaves one open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-desk-knows-its-vendors.py"
+      },
+      "expect": "WA",
+      "why": "The desk asks for the class of each notifier, so the program's letter box is never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-error-is-busy.py"
+      },
+      "expect": "WA",
+      "why": "Calls every chat error it does not know busy, so a cut line looks like a short wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-a-bad-address.py"
+      },
+      "expect": "WA",
+      "why": "Takes a bad address at one vendor as final, although the next vendor may know the person."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nknow chat 9000000001\nadd sms\ntrouble sms busy 1\nadd chat\nalert 9000000001 hi\nalert 9000000002 hi\nlog\n",
+          "expected": "sent\nbad-address\nsubmit:hi:+919000000001 open:9000000001 push:1:hi close:1 submit:hi:+919000000002 open:9000000002\n",
+          "explanation": "The SMS vendor is busy, so the desk goes on to chat, which knows the person. The second person is known to neither. There `open` throws, so there is no push and no close."
+        },
+        {
+          "input": "9\nknow chat 9000000001\nadd chat\ntrouble chat busy 1\nalert 9000000001 rain\ntrouble chat broken 1\nalert 9000000001 rain\nadd letter\nalert 9000000003 class-at-10\nlog\n",
+          "expected": "busy\nfailed\nfailed\nopen:9000000001 push:1:rain close:1 open:9000000001 push:2:rain close:2 open:9000000003 letter:9000000003:class-at-10\n",
+          "explanation": "Both sessions are closed although `push` threw. For the third person chat answers `bad-address`, and the letter box, tried last, refuses 11 characters. The last answer counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nalert 9000000001 hi\nlog\n",
+          "note": "an empty desk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd letter\nalert 9000000001 abcdefghij\nalert 9000000001 abcdefghijk\nlog\n",
+          "note": "a letter of 10 characters goes, one of 11 does not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nknow sms 9000000001\nknow chat 9000000001\nadd sms\nadd chat\nadd letter\nalert 9000000001 hi\nlog\n",
+          "note": "the first good answer ends the walk"
+        },
+        {
+          "input": "6\nknow sms 9000000002\nadd chat\nadd sms\nalert 9000000002 hi\nalert 9000000003 hi\nlog\n",
+          "note": "a bad address at the first vendor, known at the second"
+        },
+        {
+          "input": "9\nknow sms 9000000001\nknow chat 9000000001\nadd sms\ntrouble sms broken 1\nalert 9000000001 hi\nadd chat\ntrouble sms broken 1\ntrouble chat broken 1\nalert 9000000001 hi\n",
+          "note": "an unknown code from each vendor"
+        },
+        {
+          "input": "6\nknow chat 9000000001\nadd chat\nadd chat\ntrouble chat busy 1\nalert 9000000001 hi\nlog\n",
+          "note": "the same vendor twice: the second try goes through"
+        },
+        {
+          "input": "9\nknow sms 9000000001\nadd sms\nalert 9000000001 hi\nnew\nlog\nalert 9000000001 hi\nadd sms\nalert 9000000001 hi\nlog\n",
+          "note": "a new desk forgets notifiers, people and calls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "short"
+        ],
+        [
+          3,
+          80,
+          "chat"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "chat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "chat"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The desk should need nothing but the four words. Which class must know about `-2`, and which about `slow-down`?",
+    "In the chat class two things can go wrong at two places. A session exists only after `open` has come back.",
+    "Put `push` in an inner block that closes the session on every way out, and turn the error into a word outside of it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for an alert",
+      "space": "O(k)",
+      "summary": "One desk with an if for each vendor, its numbers and its errors. The third way of sending has no branch there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for an alert",
+      "space": "O(k)",
+      "summary": "One adapter for each vendor turns its calls and errors into four words; the desk only walks through a list of notifiers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One vendor answers with numbers, the other throws errors and needs sessions. How can one desk use both?",
+    "back": "Give each an adapter that turns its calls and its errors into the words of one interface. The adapter also closes what it opened, on every way out."
+  },
+  "related": [
+    "lld-old-gateway-clean-payments",
+    "lld-two-way-address-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek Notifier ke peeche do message vendors",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya desk aur do naye vendors jo kisi ko nahi jaante (shuru mein bhi aisa hi hai)\n- `add kind`: desk mein naya notifier jodta hai; `kind` `sms`, `chat` ya `letter` hai (program ka apna, jo zyada se zyada 10 characters ka text bhejta hai aur lambe par `failed` deta hai)\n- `know vendor number`: `sms` ya `chat` ab se is 10-digit number ko jaanta hai\n- `trouble vendor kind times`: `submit` ya `push` ke agle `times` calls fail hote hain; `kind` `busy` ya `broken` hai\n- `alert number text`: desk ka jawab print karta hai\n- `log`: pichhle `log` ke baad vendors aur letter boxes ko mile saare calls print karta hai",
+      "output_format": "Har `alert` aur `log` ke liye ek line. `log` ki line mein calls kram se hote hain, beech mein space, ya `-` jab koi call nahi tha.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ times ≤ 5`, ek desk ko zyada se zyada `10` notifiers milte hain\n- `text` ek shabd hai, 1 se 20 characters, `[a-z0-9_-]` mein se",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek alert ya log poochha jaata hai. Nayi trouble us vendor ki purani bachi hui ki jagah leti hai, aur new log ko bhi khaali karta hai."
+      },
+      "hints": [
+        "Desk ko chaar shabdon ke siva kuch nahi chahiye. `-2` ka pata kis class ko hona chahiye, aur `slow-down` ka kisko?",
+        "Chat class mein do jagah gadbad ho sakti hai. Session tabhi hai jab `open` laut aaya ho.",
+        "`push` ko ek andar wale block mein rakho jo har raaste par session close kare, aur error ko uske bahar shabd banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek desk jisme har vendor, uske numbers aur uske errors ka apna if ho. Bhejne ke teesre tareeke ki wahan koi branch nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har vendor ka ek adapter uske calls aur errors ko chaar shabdon mein badalta hai; desk sirf notifiers ki list par chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "SMS vendor busy hai, isliye desk chat par jaata hai, jo is insaan ko jaanta hai. Doosre insaan ko dono nahi jaante. Wahan `open` throw karta hai, isliye na push hai na close."
+            },
+            {
+              "explanation": "Dono session close hue, halaanki `push` ne throw kiya. Teesre insaan ke liye chat `bad-address` deta hai, aur sabse baad mein try kiya letter box 11 characters mana karta hai. Aakhri jawab ginta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek vendor numbers mein jawab deta hai, doosra errors throw karta hai aur sessions chahta hai. Ek desk dono ko kaise use kare?",
+        "back": "Har ek ko adapter do jo uske calls aur errors ko ek interface ke shabdon mein badle. Adapter jo kholta hai use har raaste par close bhi karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-airfield-tower-one-runway",
+  "version": 1,
+  "title": "Airfield Tower with One Runway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "scheduling"
+    ],
+    "patterns": [
+      "mediator",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own airfield, needs, drones and tests; the common idea of a tower that speaks to all planes so that they need not speak to each other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Mediator",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two towers, `north` and `south`. Each of the next `q` lines is one command:\n\n- `plane name fuel tower`: a new plane\n- `drone name need tower`: a new drone of the program; when it gets the runway it releases it at once\n- `land name`, `divert name`; for a drone the program calls `request` and `cancel` itself\n- `leave name`, `burn name minutes`, `state name`: only for planes\n- `raise name need`: gives a drone another need\n- `list tower`",
+  "output_format": "`land` prints the answer, `leave` and `divert` print `yes` or `no`, `state` the state. `list` prints the name on the runway, `|` and the waiting names, with `-` for nobody. A drone prints `name in and out` when it is cleared, before the line of the command. The other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 200 aircraft, all names different`\n- `0 ≤ fuel, need, minutes ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "fuel",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "minutes"
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty runway and an empty list are printed as -. At least one command prints something.",
+    "ties": "Of equal needs, the aircraft that asked first goes first."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-the-need-down.py"
+      },
+      "expect": "WA",
+      "why": "Puts each aircraft in its place by the need it had when it asked, so fuel burnt while waiting changes nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-before-it-writes.py"
+      },
+      "expect": "WA",
+      "why": "Calls the aircraft first and notes the runway after, so an aircraft that releases at once is not known and then blocks the runway."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-asked-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Prefers the aircraft that asked last when the needs are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-both-towers.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the waiting list in the class, so the south tower clears planes that wait in the north."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nplane ai1 90 north\nplane go2 60 north\nplane uk3 30 north\nland ai1\nland go2\nland uk3\nlist north\nleave ai1\nstate uk3\nstate ai1\n",
+          "expected": "cleared\nwait\nwait\nai1 | uk3 go2\nyes\nrunway\nparked\n",
+          "explanation": "ai1 finds the runway free. uk3 asked last, but its need is 70 and that of go2 is 40, so uk3 is next when ai1 leaves."
+        },
+        {
+          "input": "12\nplane ai1 100 north\nplane go2 80 north\ndrone eye 50 north\nland ai1\nland go2\nland eye\nburn go2 40\nlist north\nleave ai1\nlist north\nleave go2\nlist north\n",
+          "expected": "cleared\nwait\nwait\nai1 | go2 eye\nyes\ngo2 | eye\neye in and out\nyes\n- | -\n",
+          "explanation": "While waiting, go2 burns 40 and its need grows from 20 to 60, so it passes the drone. When go2 leaves, the drone gets the runway and gives it back at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlist north\n",
+          "note": "nobody has asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nplane a 200 north\nplane b 100 north\nplane c 10 north\nland a\nland b\nland c\nburn c 200\nburn c 5\nlist north\ndivert a\n",
+          "note": "need never below 0, fuel never below 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\nplane a 50 north\nplane b 50 north\nplane c 50 north\nplane d 50 north\nland a\nland b\nland c\nland d\ndivert b\nland b\nlist north\nleave a\nlist north\n",
+          "note": "equal needs: the first to ask goes first, also after a divert"
+        },
+        {
+          "input": "11\nplane a 50 north\ndrone x 10 north\ndrone y 90 north\ndrone z 40 north\nland a\nland x\nland y\nland z\nraise x 95\nleave a\nlist north\n",
+          "note": "three drones go through one after the other"
+        },
+        {
+          "input": "6\ndrone x 10 south\nplane a 50 south\nland x\nland a\nland x\nlist south\n",
+          "note": "a drone on a free runway leaves it free"
+        },
+        {
+          "input": "12\nplane a 50 north\nplane b 50 north\nleave a\ndivert a\nstate a\nland a\nland a\ndivert a\nland b\nleave b\nstate b\nstate a\n",
+          "note": "refused calls change no state"
+        },
+        {
+          "input": "9\nplane a 50 north\nplane b 90 north\nplane c 10 south\nland a\nland b\nland c\nleave c\nlist south\nlist north\n",
+          "note": "two towers do not share planes"
+        },
+        {
+          "input": "8\nplane a 50 north\nland a\nleave a\nstate a\nland a\nstate a\nleave a\nlist north\n",
+          "note": "a parked plane comes again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "drones"
+        ],
+        [
+          4,
+          90,
+          "drones"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "drones"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A plane burns fuel while it waits. So what may the tower keep about it: the number, or the plane?",
+    "Keep the waiting aircraft in order of asking, and look for the largest `need()` only when the runway becomes free.",
+    "In `release`, first take the next one off the list and write it down as the one on the runway. Call `onCleared()` last."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) for a landing",
+      "space": "O(w²)",
+      "summary": "Each plane knows all the others and asks each of them for its need before it lands. Every new plane must be made known to all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w log w) for a release",
+      "space": "O(w)",
+      "summary": "The tower holds the runway and the waiting aircraft and asks for the needs when it has to choose."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many planes, one runway, and their needs change while they wait. What does the tower keep?",
+    "back": "The planes themselves in order of asking, not their needs. It asks for the needs when the runway is free, writes the new state down, and only then calls the plane."
+  },
+  "related": [
+    "lld-form-fields-that-switch",
+    "lld-game-lobby-with-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek runway wale airfield ka tower",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Do towers hain, `north` aur `south`. Agli `q` lines mein har ek mein ek command hai:\n\n- `plane name fuel tower`: naya plane\n- `drone name need tower`: program ka naya drone; runway milte hi wo use release kar deta hai\n- `land name`, `divert name`; drone ke liye program khud `request` aur `cancel` call karta hai\n- `leave name`, `burn name minutes`, `state name`: sirf planes ke liye\n- `raise name need`: drone ko doosra need deta hai\n- `list tower`",
+      "output_format": "`land` jawab chhapta hai, `leave` aur `divert` `yes` ya `no`, `state` haalat. `list` runway wala naam, `|` aur waiting naam chhapta hai, koi na ho to `-`. Drone cleared hone par `name in and out` chhapta hai, us command ki line se pehle. Baaki commands kuch nahi chhapte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `at most 200 aircraft, all names different`\n- `0 ≤ fuel, need, minutes ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Khaali runway aur khaali list - chhapte hain. Kam se kam ek command kuch chhapti hai.",
+        "ties": "Need barabar ho to jisne pehle maanga wo pehle jaata hai."
+      },
+      "hints": [
+        "Wait karte hue plane fuel jalata hai. To tower uske baare mein kya rakhe: number, ya plane?",
+        "Waiting aircraft ko maangne ke kram mein rakho, aur sabse bada `need()` tabhi dhoondho jab runway khaali ho.",
+        "`release` mein pehle agle ko list se hatao aur runway par likho. `onCleared()` sabse aakhir mein call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plane baaki sabko jaanta ho aur utarne se pehle har ek se uska need pooche. Har naye plane ki khabar sabko deni padti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Runway aur waiting aircraft tower ke paas hain, aur chunte waqt wo unse need poochta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "ai1 ko runway khaali milta hai. uk3 ne sabse baad mein maanga, par uska need 70 hai aur go2 ka 40, isliye ai1 ke jaane par uk3 agla hai."
+            },
+            {
+              "explanation": "Wait karte hue go2 40 fuel jalata hai aur uska need 20 se 60 ho jaata hai, isliye wo drone se aage nikalta hai. go2 ke jaane par drone ko runway milta hai aur wo use turant lauta deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai planes, ek runway, aur wait karte hue unki zaroorat badalti hai. Tower kya rakhta hai?",
+        "back": "Khud planes ko, maangne ke kram mein, unke need ko nahi. Runway khaali hone par need poochta hai, nayi haalat likhta hai, aur uske baad hi plane ko call karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-drawing-tools-make-shapes",
+  "version": 1,
+  "title": "Drawing Tools That Make Their Own Shapes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "factory"
+    ],
+    "patterns": [
+      "factory-method",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own drawing app, rules, numbers and tests; the common idea of a base class whose subclasses decide which object is made.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Factory method",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open name`: work on the canvas with this name from now on; a name not seen before is a new canvas. At the beginning `main` is open\n- `use tool`: `rectangle`, `square` or `stamp`; `stamp` is the program's own\n- `drag x1 y1 x2 y2`\n- `labels`, `area`: ask the open canvas\n\nThe label of a stamp is `stamp-left-top-widthxheight`, like `stamp-2-3-4x5`, and its area is `1`.",
+  "output_format": "One line for every `drag`: `yes` if a shape was added, otherwise `no`. One line for every `labels`: the labels joined by spaces, or `-` when there are none. One line for every `area`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x1, y1, x2, y2 ≤ 1000`\n- `name`: 1 to 12 letters from `a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x1",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "y1",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "x2",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "y2",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A canvas without shapes has the labels \"-\" and the area 0. At least one drag, labels or area is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-canvas-asks-the-tool.py"
+      },
+      "expect": "WA",
+      "why": "The canvas looks at the class of the tool and makes the shape itself, so a tool it does not know draws nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-point-is-the-corner.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first point as the left top corner, so a drag from right to left puts the shape in the wrong place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-shape-is-drawn.py"
+      },
+      "expect": "WA",
+      "why": "Checks only for a drag that did not move at all, so a flat drag adds a shape without an area."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nuse rectangle\ndrag 1 1 5 4\nuse square\ndrag 9 9 3 2\nlabels\narea\n",
+          "expected": "yes\nyes\nrectangle square\n48\n",
+          "explanation": "The rectangle is 4 wide and 3 high, area 12. The second drag is 6 wide and 7 high, so the square has the side 6 and the area 36. Together 48."
+        },
+        {
+          "input": "9\ndrag 1 1 2 2\nuse stamp\ndrag 6 8 2 3\ndrag 4 1 4 9\nlabels\narea\nopen roof\nlabels\ndrag 0 0 1 1\n",
+          "expected": "no\nyes\nno\nstamp-2-3-4x5\n1\n-\nno\n",
+          "explanation": "Without a tool nothing is drawn. The stamp was dragged from the lower right corner, and it still gets the left 2 and the top 3. A drag of width 0 makes nothing. The canvas `roof` is new: no shapes and no tool."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlabels\n",
+          "note": "a new canvas"
+        },
+        {
+          "input": "2\ndrag 0 0 5 5\narea\n",
+          "note": "a drag without a tool"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nuse rectangle\ndrag 0 0 1000 1000\ndrag 7 7 8 8\nuse square\ndrag 1000 1000 0 999\narea\n",
+          "note": "the largest and the smallest shape"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nuse stamp\ndrag 2 3 6 8\ndrag 6 8 2 3\ndrag 2 8 6 3\ndrag 6 3 2 8\nlabels\n",
+          "note": "all four ways to drag the same shape"
+        },
+        {
+          "input": "6\nuse rectangle\ndrag 2 2 2 9\ndrag 2 2 9 2\ndrag 4 4 4 4\nlabels\narea\n",
+          "note": "flat drags and a drag that did not move"
+        },
+        {
+          "input": "7\nuse square\ndrag 0 0 2 5\nuse rectangle\ndrag 0 0 2 5\nuse square\nlabels\narea\n",
+          "note": "a new tool changes only the next shapes"
+        },
+        {
+          "input": "10\nuse rectangle\ndrag 0 0 3 3\nopen door\nuse stamp\ndrag 3 0 0 3\nopen main\ndrag 1 1 2 3\nlabels\nopen door\nlabels\n",
+          "note": "two canvases have their own tool and shapes"
+        },
+        {
+          "input": "4\nuse stamp\ndrag 5 1 5 6\nlabels\narea\n",
+          "note": "a flat drag with the program's tool"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "stamp"
+        ],
+        [
+          3,
+          50,
+          "notool"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          1500,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "stamp"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which part of a drag is the same for every tool, and which part is different? Only the different part belongs in a subclass.",
+    "`Tool.drag` puts the corners in order, stops at an empty drag, and then calls its own `makeShape`. It does not know which class answers.",
+    "`Canvas` needs the current tool and a list of shapes. It never needs the name of a tool or of a shape."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a drag",
+      "space": "O(n)",
+      "summary": "The canvas has an if for each tool and makes the shapes itself. A tool that comes from outside draws nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a drag, O(n) for a question",
+      "space": "O(n)",
+      "summary": "The base class does the common work of a drag and calls one open method, which each tool fills with its own shape."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every tool drags in the same way but makes another shape. Where does each part live?",
+    "back": "The drag is written once in the base class and calls an open method. Each subclass fills that method with its own shape. This is the factory method."
+  },
+  "related": [
+    "lld-ticket-factory-by-name",
+    "lld-dispatch-road-water-air"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Drawing tools jo apna shape khud banayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open name`: ab se is naam ke canvas par kaam karo; jo naam pehle nahi aaya wo naya canvas hai. Shuru mein `main` khula hai\n- `use tool`: `rectangle`, `square` ya `stamp`; `stamp` program ka apna hai\n- `drag x1 y1 x2 y2`\n- `labels`, `area`: khule canvas se poocho\n\nStamp ka label `stamp-left-top-widthxheight` hota hai, jaise `stamp-2-3-4x5`, aur uska area `1` hai.",
+      "output_format": "Har `drag` ke liye ek line: shape juda to `yes`, warna `no`. Har `labels` ke liye ek line: labels space se jude hue, ya `-` jab koi na ho. Har `area` ke liye ek line: number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x1, y1, x2, y2 ≤ 1000`\n- `name`: `a-z` mein se 1 se 12 letters",
+      "statement_rules": {
+        "output_when_empty": "Bina shapes wale canvas ke labels \"-\" aur area 0 hote hain. Kam se kam ek drag, labels ya area aata hai."
+      },
+      "hints": [
+        "Drag ka kaunsa hissa har tool mein same hai, aur kaunsa alag? Sirf alag wala hissa subclass mein jaata hai.",
+        "`Tool.drag` konon ko kram mein lagata hai, khaali drag par rukta hai, aur phir apna hi `makeShape` call karta hai. Use nahi pata kaunsi class jawab degi.",
+        "`Canvas` ko abhi ka tool aur shapes ki list chahiye. Tool ya shape ka naam use kabhi nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Canvas mein har tool ka if ho aur shapes wo khud banaye. Bahar se aaya tool kuch nahi banata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Base class drag ka common kaam karti hai aur ek khula method call karti hai, jise har tool apne shape se bharta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rectangle 4 chauda aur 3 ooncha hai, area 12. Doosra drag 6 chauda aur 7 ooncha hai, isliye square ki side 6 aur area 36 hai. Milakar 48."
+            },
+            {
+              "explanation": "Tool ke bina kuch nahi banta. Stamp neeche daayein kone se drag hua, phir bhi use left 2 aur top 3 milta hai. 0 width ke drag se kuch nahi banta. `roof` canvas naya hai: na shapes, na tool."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har tool ek hi tarah drag hota hai par alag shape banata hai. Kaunsa hissa kahan rahega?",
+        "back": "Drag ek baar base class mein likha hai aur ek khula method call karta hai. Har subclass us method mein apna shape banati hai. Yahi factory method hai."
+      }
+    }
+  }
+}

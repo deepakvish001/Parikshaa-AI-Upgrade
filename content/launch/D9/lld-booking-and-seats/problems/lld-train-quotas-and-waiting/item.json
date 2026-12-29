@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-train-quotas-and-waiting",
+  "version": 1,
+  "title": "Train Seats with Quotas and Waiting",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "design-patterns",
+      "queue"
+    ],
+    "patterns": [
+      "domain-model",
+      "observer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own train, quotas, numbers and tests; the common idea of a waiting list that moves up when a ticket is cancelled.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Booking and seats",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `quota name seats longest all`, or `women` or `from age` in place of `all`: a quota for everyone, for women, or from this age on\n- `book quota age w` or `book quota age m`: a woman or a man\n- `cancel ticket`, `status ticket`\n- `chart`, `seats`",
+  "output_format": "One line for every command: `yes` or `no` for true or false, the number or text returned, or the list with spaces between, `-` when it is empty. The program's notice prints `up ticket seat` at the moment it is called, so these lines stand before the `yes` of that command.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ seats ≤ 20, 0 ≤ longest ≤ 50`\n- `1 ≤ age ≤ 120`\n- `1 ≤ ticket ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "at most 10 quota commands"
+    },
+    {
+      "name": "longest",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "ticket",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints a line. A train without seats prints `-` for its seats."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tickets-stay-in-their-quota.py"
+      },
+      "expect": "WA",
+      "why": "Leaves every ticket with its old quota after the chart, so a freed seat does not reach the first of all who wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chart-goes-quota-by-quota.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the free seats quota by quota at the chart, so a later ticket passes an earlier one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-place-written-into-the-ticket.py"
+      },
+      "expect": "WA",
+      "why": "Writes the waiting place into the ticket when it is booked, so it stays the same when others move up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancelled-ticket-still-waits.py"
+      },
+      "expect": "WA",
+      "why": "Only marks a waiting ticket as cancelled and leaves it in the list, so a seat goes to somebody who has left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nquota general 2 2 all\nquota ladies 1 1 women\nbook general 30 m\nbook ladies 25 m\nbook general 41 w\nbook general 19 m\nstatus 3\ncancel 1\nstatus 3\nseats\n",
+          "expected": "yes\nyes\n1\n0\n2\n3\nwaiting 1\nup 3 1\nyes\nseat 1\n3 2 0\n",
+          "explanation": "The second booking is refused by the rule of its quota and uses no number. Ticket 3 waits. When ticket 1 is cancelled, its seat 1 goes to ticket 3. Seat 3 of the other quota stays free."
+        },
+        {
+          "input": "11\nquota general 1 2 all\nquota senior 2 1 from 60\nbook senior 64 w\nbook general 30 m\nbook general 31 m\nbook general 32 w\nchart\nstatus 4\ncancel 1\nbook general 40 m\nseats\n",
+          "expected": "yes\nyes\n1\n2\n3\n4\nup 3 3\nyes\nwaiting 1\nup 4 2\nyes\n0\n2 4 3\n",
+          "explanation": "With the chart, seat 3 is no longer kept for older people: ticket 3 gets it. Then ticket 1 is cancelled, and its seat 2 goes to ticket 4, which had booked in another quota. After the chart nobody can book."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nseats\nbook general 20 m\nstatus 1\ncancel 1\nchart\nchart\nquota general 1 1 all\n",
+          "note": "a train without seats"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nquota general 1 0 all\nquota senior 1 1 from 60\nbook general 20 m\nbook general 20 m\nbook senior 59 w\nbook senior 60 w\nbook senior 61 w\nbook senior 62 w\nquota general 5 5 all\nseats\n",
+          "note": "nobody may wait, and a list that is just full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nquota general 1 3 all\nbook general 20 m\nbook general 21 m\nbook general 22 m\nbook general 23 m\ncancel 2\ncancel 2\nstatus 3\nstatus 4\ncancel 1\nstatus 4\n",
+          "note": "a waiting ticket is cancelled: those behind it step forward"
+        },
+        {
+          "input": "14\nquota general 1 3 all\nquota ladies 1 3 women\nquota senior 2 1 from 60\nbook ladies 20 w\nbook general 20 m\nbook ladies 21 w\nbook general 21 m\nbook ladies 22 w\nstatus 5\nchart\nstatus 5\ncancel 2\ncancel 3\nseats\n",
+          "note": "at the chart the ticket number decides, not the quota"
+        },
+        {
+          "input": "9\nquota general 3 1 all\nbook general 20 m\nbook general 21 m\nbook general 22 m\ncancel 3\ncancel 1\nbook general 23 m\nbook general 24 m\nseats\n",
+          "note": "a freed seat with nobody waiting is sold again, the lowest first"
+        },
+        {
+          "input": "5\nquota general 2 1 all\nbook general 20 m\nseats\nseats\nstatus 1\n",
+          "note": "the program spoils the list of seats"
+        },
+        {
+          "input": "13\nquota ladies 1 2 women\nquota general 1 2 all\nbook ladies 30 w\nbook general 30 m\nbook general 31 m\nbook ladies 31 w\nchart\ncancel 3\nstatus 4\ncancel 2\ncancel 1\nseats\nchart\n",
+          "note": "after the chart: a waiting ticket leaves, and seats stay free when nobody waits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "two"
+        ],
+        [
+          3,
+          80,
+          "nochart"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          900,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A quota is some free seats and a line of waiting tickets. What is the whole train after the chart?",
+    "Do not write a waiting number into the ticket. Ask the list for the place when somebody wants to know it.",
+    "Write one method that gives free seats to waiting tickets as long as there are both. Cancelling needs it, and so does the chart, on one list made of all the others."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t) for a command, with t tickets",
+      "space": "O(t)",
+      "summary": "Keep one list of tickets and search it again after each command, with an if for before and after the chart in every method."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w + s) for a command, O(t log t) once for the chart, with w waiting tickets, s seats and t tickets",
+      "space": "O(t + s)",
+      "summary": "A pool holds free seats and waiting tickets and can fill itself. Each quota is a pool, and the chart joins all pools into one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Seats are sold by quota, and later the quotas end. How do you avoid two versions of every rule?",
+    "back": "Make a pool of free seats and waiting tickets that can fill itself. A quota is one pool. The chart joins the pools into one and points every ticket at it."
+  },
+  "related": [
+    "lld-hotel-rooms-by-night",
+    "lld-cab-trips-and-fees"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train ki seats, quota aur waiting ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `quota name seats longest all`, ya `all` ki jagah `women` ya `from age`: sabke liye, auraton ke liye, ya is umar se upar ka quota\n- `book quota age w` ya `book quota age m`: aurat ya mard\n- `cancel ticket`, `status ticket`\n- `chart`, `seats`",
+      "output_format": "Har command ke liye ek line: true ya false ke liye `yes` ya `no`, jo number ya text return hua, ya list beech mein space ke saath, khaali ho to `-`. Program ka notice call hote hi `up ticket seat` chhapta hai, isliye ye lines us command ke `yes` se pehle aati hain.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ seats ≤ 20, 0 ≤ longest ≤ 50`\n- `1 ≤ age ≤ 120`\n- `1 ≤ ticket ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line chhapta hai. Bina seats ki train apni seats ke liye `-` chhapti hai."
+      },
+      "hints": [
+        "Quota matlab kuch khaali seats aur wait karte tickets ki ek line. Chart ke baad poori train kya hai?",
+        "Ticket mein waiting number mat likho. Jab koi jagah pooche tab list se poocho.",
+        "Ek method likho jo khaali seats waiting tickets ko deta rahe jab tak dono hain. Cancel ko wahi chahiye, aur chart ko bhi, us ek list par jo baaki sab se bani hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tickets ki ek list rakho aur har command ke baad use phir se khojo, har method mein chart se pehle aur baad ka if lagakar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pool mein khaali seats aur waiting tickets hain aur wo khud ko bhar sakta hai. Har quota ek pool hai, aur chart sab pools ko ek mein jod deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri booking ko uske quota ka rule mana karta hai aur number kharch nahi hota. Ticket 3 wait karta hai. Ticket 1 cancel hota hai to uski seat 1 ticket 3 ko jaati hai. Doosre quota ki seat 3 khaali rehti hai."
+            },
+            {
+              "explanation": "Chart ke saath seat 3 ab bade umar walon ke liye nahi rakhi: ticket 3 ko milti hai. Phir ticket 1 cancel hota hai, aur uski seat 2 ticket 4 ko jaati hai, jisne doosre quota mein book kiya tha. Chart ke baad koi book nahi kar sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Seats quota se bikti hain, aur baad mein quota khatam ho jaate hain. Har niyam ke do version se kaise bachoge?",
+        "back": "Khaali seats aur waiting tickets ka ek pool banao jo khud ko bhar sake. Quota ek pool hai. Chart sab pools ko ek mein jodta hai aur har ticket ko uski taraf mod deta hai."
+      }
+    }
+  }
+}

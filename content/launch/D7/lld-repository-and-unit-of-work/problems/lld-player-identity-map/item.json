@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-player-identity-map",
+  "version": 1,
+  "title": "Player Repository with an Identity Map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "repository"
+    ],
+    "patterns": [
+      "identity-map",
+      "repository"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own kabaddi club story, table and tests; the common idea of an identity map that hands out one object for each record.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Repository and unit of work",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. There are two repositories on one table; repository 1 is in use at the beginning.\n\n- `put id team points`: another program writes a row into the table; a known id keeps its team and gets the new points\n- `use k`: from now on ask repository `k` (1 or 2)\n- `add id points`: get the player by id and add to its points\n- `show id`: get the player by id\n- `team name`: get the players of the team\n- `same id`: get the player by id, then find it again in the list of its team\n- `forget`: call `forget()`\n- `reads`: ask the table how often `rowById` was called",
+  "output_format": "- `add`, `show`: the points of the player now, or `none`.\n- `team`: `id:points` for each player, joined by spaces, or `-`.\n- `same`: `same` when both are one object, `different` when not, `none` when there is no such player.\n- `reads`: the number of calls.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ points ≤ 1000`\n- `id, team: 1 to 12 of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A team without players prints `-`, an unknown id prints `none`. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-team-makes-new-objects.py"
+      },
+      "expect": "WA",
+      "why": "Uses the map only in byId; the team finder makes a second object for a loaded player."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-overwrites-the-object.py"
+      },
+      "expect": "WA",
+      "why": "Refreshes a loaded player from the row, so the points the program has not written yet are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-a-missing-player.py"
+      },
+      "expect": "WA",
+      "why": "Keeps \"not found\" in the map, so a row that is added later is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the map on the class, so two repositories share their players and forget each other's."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nput p1 reds 5\nput p2 reds 7\nshow p1\nreads\nteam reds\nadd p1 3\nadd p1 2\nreads\n",
+          "expected": "5\n1\np1:5 p2:7\n8\n10\n1\n",
+          "explanation": "The first `show` reads the row of p1. After that p1 is loaded, so both `add` commands reach the same object and the table is not asked again."
+        },
+        {
+          "input": "9\nput p1 reds 5\nadd p1 4\nput p1 reds 1\nteam reds\nsame p1\nforget\nshow p1\nshow p7\nreads\n",
+          "expected": "9\np1:9\nsame\n1\nnone\n3\n",
+          "explanation": "The row now says 1, but the loaded player with 9 points wins, and both ways lead to one object. After `forget` the row is read again: 1. Player p7 is asked for once more in the table, so there are 3 reads."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nshow p1\nteam reds\nsame p1\nreads\n",
+          "note": "an empty table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nput p1 reds 0\nshow p1\nadd p1 0\nsame p1\nreads\n",
+          "note": "a player with 0 points is a player"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nshow p1\nshow p1\nput p1 reds 4\nshow p1\nreads\n",
+          "note": "a missing player is asked for again and found later"
+        },
+        {
+          "input": "6\nput p1 reds 4\nput p2 reds 6\nteam reds\nadd p2 1\nteam reds\nreads\n",
+          "note": "loaded by the team, then asked by id without a read"
+        },
+        {
+          "input": "9\nput p1 reds 4\nadd p1 5\nuse 2\nshow p1\nadd p1 1\nforget\nuse 1\nshow p1\nreads\n",
+          "note": "two repositories have their own objects"
+        },
+        {
+          "input": "7\nput p1 reds 4\nteam reds\nput p1 blues 9\nteam reds\nteam blues\nshow p1\nreads\n",
+          "note": "another program changes the row while the player is loaded"
+        },
+        {
+          "input": "7\nput p1 reds 4\nadd p1 9\nforget\nteam reds\nadd p1 1\nsame p1\nreads\n",
+          "note": "forget makes new objects for both ways"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "one"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "one"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "one"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two methods can meet the same record. What must they share so that they return the same object?",
+    "Keep a map from id to `Player`. Every row passes through one private method that looks there first.",
+    "That method takes a row: if its id is in the map, return that object untouched; otherwise make a player, keep it and return it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for byId, O(t) for a team of t players",
+      "space": "O(1)",
+      "summary": "Make a new player from the row on every call. Two parts of a program then hold two objects for one person, and a change in one is lost."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for byId, O(t) for a team of t players",
+      "space": "O(n) for n loaded players",
+      "summary": "A map from id to object, and one private method through which every row must pass, so no way in can make a twin."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two parts of a program load the same record. How do you keep one from losing the other's change?",
+    "back": "An identity map: the repository keeps one object for each id, and every row passes through it, so everybody holds the same object."
+  },
+  "related": [
+    "lld-notes-repository-finders",
+    "lld-one-contract-two-stores",
+    "lld-linked-pages-unit-of-work"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Identity map wali player repository",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Ek table par do repositories hain; shuru mein repository 1 chalti hai.\n\n- `put id team points`: doosra program table mein row likhta hai; jaani hui id apni team rakhti hai aur naye points leti hai\n- `use k`: ab se repository `k` (1 ya 2) se poocho\n- `add id points`: id se player lo aur uske points mein jodo\n- `show id`: id se player lo\n- `team name`: team ke players lo\n- `same id`: id se player lo, phir use uski team ki list mein dhoondho\n- `forget`: `forget()` call karo\n- `reads`: table se poocho ki `rowById` kitni baar call hua",
+      "output_format": "- `add`, `show`: player ke ab ke points, ya `none`.\n- `team`: har player ke liye `id:points`, spaces se jude, ya `-`.\n- `same`: `same` jab dono ek hi object hon, `different` jab na hon, `none` jab aisa player na ho.\n- `reads`: calls ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ points ≤ 1000`\n- `id, team: a-z, 0-9, _ aur - ke 1 se 12 akshar`",
+      "statement_rules": {
+        "output_when_empty": "Bina players wali team `-` chhapti hai, anjaan id `none`. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Do methods ko ek hi record mil sakta hai. Same object dene ke liye unke beech kya saanjha hona chahiye?",
+        "id se `Player` ka map rakho. Har row ek private method se guzre jo pehle wahan dekhe.",
+        "Wo method row leta hai: id map mein ho to wahi object bina chhue de do; warna player banao, rakho aur do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call par row se naya player banao. Tab program ke do hisson ke paas ek hi insaan ke do objects hote hain, aur ek ka badlaav kho jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "id se object ka map, aur ek private method jisse har row guzarti hai, isliye koi raasta judwaan nahi bana sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla `show` p1 ki row padhta hai. Uske baad p1 loaded hai, isliye dono `add` usi object tak pahunchte hain aur table se phir nahi poochha jaata."
+            },
+            {
+              "explanation": "Row ab 1 kehti hai, par 9 points wala loaded player upar hai, aur dono raaste ek hi object tak jaate hain. `forget` ke baad row phir padhi jaati hai: 1. p7 ke liye bhi table se poochha gaya, isliye 3 reads hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Program ke do hisse ek hi record load karte hain. Ek doosre ka badlaav kaise na khoye?",
+        "back": "Identity map: repository har id ke liye ek object rakhti hai aur har row usse guzarti hai, isliye sabke haath mein wahi object hota hai."
+      }
+    }
+  }
+}

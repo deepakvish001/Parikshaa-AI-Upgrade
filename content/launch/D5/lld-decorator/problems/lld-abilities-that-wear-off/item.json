@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-abilities-that-wear-off",
+  "version": 1,
+  "title": "Abilities That Wear Off in Any Order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "decorator"
+    ],
+    "patterns": [
+      "decorator",
+      "linked-list"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own game, rules, numbers and tests; the common idea of a chain of wrappers from which a middle one can be taken out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Decorator",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. There are two players, `a` and `b`; both bodies begin with power 10 and shield 10.\n\n- `strong x add`, `rage x`, `cap x limit`: make a free ability with the name `x`; the power of a `Cap` is the power inside, but at most `limit`\n- `gain who x`, `lose who x`: `who` is `a` or `b`\n- `train who p s`: the body of `who` gets `p` more power and `s` more shield\n- `power who`, `shield who`: ask the player\n- `at x`: ask the ability `x` itself for its power",
+  "output_format": "- `gain` and `lose`: `yes` for true, `no` for false.\n- `power` and `shield`: the number.\n- `at`: the number, or `free` when nothing is inside the ability.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ add, limit ≤ 1000, 0 ≤ p, s ≤ 1000`\n- `0 to 20 abilities in all, each name is made once`\n- `1 to 10 characters a-z in a name`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "add",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A player without abilities answers like his body. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-off-everything-above.py"
+      },
+      "expect": "WA",
+      "why": "Unwraps down to the lost ability and drops all that was put on after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-one-is-not-freed.py"
+      },
+      "expect": "WA",
+      "why": "Mends the chain but leaves the lost ability around its old fighter, so nobody can gain it again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-it-from-the-other-player.py"
+      },
+      "expect": "WA",
+      "why": "Looks only in its own chain, so an ability that the other player wears is wrapped a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-body-is-copied.py"
+      },
+      "expect": "WA",
+      "why": "Copies the numbers of the body at the start, so training the real body changes nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nstrong fire 5\nrage ice\ngain a fire\ngain a ice\npower a\nshield a\nlose a ice\npower a\n",
+          "expected": "yes\nyes\n30\n5\nyes\n15\n",
+          "explanation": "The rage is around the strength: 2 × (10 + 5) = 30, and half the shield is 5. Without the rage the power is 15."
+        },
+        {
+          "input": "17\nstrong fire 5\nrage ice\ncap wind 40\ngain a ice\ngain a fire\ngain a wind\ntrain a 10 0\npower a\nat fire\nlose a ice\npower a\ngain b ice\npower b\nshield b\nlose a ice\nat ice\ngain a fire\n",
+          "expected": "yes\nyes\nyes\n40\n45\nyes\n25\nyes\n20\n5\nno\n20\nno\n",
+          "explanation": "The trained body has 20: rage makes 40, fire 45, the cap 40. The rage is the innermost ability, and still only it goes: 20 + 5 = 25. Player `b` puts it on, so `a` cannot lose it. Fire is worn, so it cannot be gained again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\npower a\nshield b\n",
+          "note": "a player without abilities"
+        },
+        {
+          "input": "2\nrage ice\nat ice\n",
+          "note": "an ability that nobody wears"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\ncap one 10\ngain a one\npower a\nlose a one\ncap two 9\ngain a two\npower a\nlose a two\ncap three 11\ngain a three\npower a\n",
+          "note": "a cap at exactly the power, one under it, one over it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nstrong x 3\nrage y\nstrong z 4\ngain a x\ngain a y\ngain a z\nlose a x\npower a\nlose a y\npower a\n",
+          "note": "the innermost of three goes, then the new innermost"
+        },
+        {
+          "input": "9\nstrong x 3\nrage y\ngain a x\ngain a y\npower a\nlose a x\ngain a x\npower a\nat y\n",
+          "note": "a lost ability comes back on the outside"
+        },
+        {
+          "input": "9\nstrong x 3\ngain a x\ngain b x\npower b\nlose b x\nlose a x\nat x\ngain b x\npower b\n",
+          "note": "the other player may not take what is worn"
+        },
+        {
+          "input": "9\nrage x\nrage y\ntrain b 0 5\ngain b x\nshield b\ngain b y\nshield b\nlose b x\nshield b\n",
+          "note": "half of an odd shield, twice"
+        },
+        {
+          "input": "9\nstrong x 5\nstrong y 5\nrage z\ngain a x\ngain a z\ngain a y\nlose a y\npower a\nat x\n",
+          "note": "two abilities with the same number are two abilities"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "few"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "few"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "few"
+        ],
+        [
+          22,
+          800,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of a chain: the body is the innermost, each ability holds the one below it. Which single link changes when a middle one goes?",
+    "The ability that was directly above the lost one must now wrap what the lost one wrapped. If the lost one was the outermost, the player has a new outermost fighter.",
+    "A list that starts with the body, innermost first, tells you the neighbours. After a loss call `wrap` on the one above, and `wrap` with nothing on the lost one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a question, k abilities",
+      "space": "O(k)",
+      "summary": "Keep running numbers for power and shield, add on gain and take away on loss. Doubling and halving cannot be taken back that way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a question or a loss, k abilities",
+      "space": "O(k)",
+      "summary": "A chain of wrappers around the body. Losing one mends a single link, and the answers follow from the chain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Wrappers are stacked around an object, and one in the middle must go. What changes?",
+    "back": "One link. The wrapper above now holds what the lost one held. The others and the core stay, and the answer comes from the chain when somebody asks."
+  },
+  "related": [
+    "lld-dosa-toppings-wrapped",
+    "lld-retry-cache-timing-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Abilities jo kisi bhi kram mein utar jaayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Do players hain, `a` aur `b`; dono ki body power 10 aur shield 10 se shuru hoti hai.\n\n- `strong x add`, `rage x`, `cap x limit`: `x` naam ki ek free ability banao; `Cap` ki power andar ki power hai, par zyada se zyada `limit`\n- `gain who x`, `lose who x`: `who` matlab `a` ya `b`\n- `train who p s`: `who` ki body ko `p` power aur `s` shield aur milti hai\n- `power who`, `shield who`: player se poocho\n- `at x`: ability `x` se hi uski power poocho",
+      "output_format": "- `gain` aur `lose`: true ke liye `yes`, false ke liye `no`.\n- `power` aur `shield`: number.\n- `at`: number, ya `free` jab ability ke andar kuch na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ add, limit ≤ 1000, 0 ≤ p, s ≤ 1000`\n- `kul 0 se 20 abilities, har naam ek hi baar banta hai`\n- `naam mein 1 se 10 akshar a-z`",
+      "statement_rules": {
+        "output_when_empty": "Bina abilities ka player apni body jaisa jawab deta hai. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Ek chain socho: body sabse andar hai, har ability apne neeche wale ko pakde hai. Beech wali jaaye to kaunsi ek link badalti hai?",
+        "Jo ability nikli hui ke theek upar thi, wo ab use lapete jise nikli hui lapete thi. Nikli hui sabse bahar thi to player ka sabse bahar wala fighter naya hai.",
+        "Ek list jo body se shuru ho, sabse andar wala pehle, tumhe padosi batati hai. Nikalne ke baad upar wali par `wrap` call karo, aur nikli hui par khaali `wrap`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Power aur shield ke chalte numbers rakho, gain par jodo aur loss par ghatao. Do guna aur aadha is tarah wapas nahi hote."
+        },
+        {
+          "name": "optimal",
+          "summary": "Body ke upar wrappers ki chain. Ek ke jaane par sirf ek link judti hai, aur jawab chain se nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rage strength ke upar hai: 2 × (10 + 5) = 30, aur shield ki aadhi 5 hai. Rage ke bina power 15 hai."
+            },
+            {
+              "explanation": "Trained body 20 ki hai: rage 40 karta hai, fire 45, cap 40. Rage sabse andar wali ability hai, phir bhi sirf wahi jaati hai: 20 + 5 = 25. Player `b` use pehen leta hai, isliye `a` use kho nahi sakta. Fire pehni hui hai, isliye dobara nahi mil sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek object ke upar wrappers ek ke upar ek hain, aur beech wala jaana hai. Kya badalta hai?",
+        "back": "Ek link. Upar wala wrapper ab use pakadta hai jise nikla hua pakde tha. Baaki aur andar ka object waise hi rehte hain, aur jawab poochhne par chain se aata hai."
+      }
+    }
+  }
+}

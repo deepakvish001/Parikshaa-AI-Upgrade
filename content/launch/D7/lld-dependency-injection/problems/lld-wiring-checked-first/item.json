@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-wiring-checked-first",
+  "version": 1,
+  "title": "Wiring Checked Before the Start",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "dependency-injection",
+      "graphs"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "container",
+      "dependency-graph",
+      "object-lifetime"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own container, words for its reports, commands and tests; the common idea of checking the wiring of an application before it starts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Dependency injection",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `put name lifetime k need1 … needk`: the lifetime is `single`, `request` or `fresh`\n- `check`, `start`, `serve name`\n- `new`: go on with a new, empty container",
+  "output_format": "- `put`, `start`: `yes` for true, `no` for false\n- `check`: the words joined by spaces, `-` when there are none\n- `serve`: the part as `name#number`, with its needs in brackets, such as `page#3(user#2,db#1)`; `nothing` for null. The program numbers the parts from 1 as they are made, also across `new`",
+  "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 3`\n- At most 8 different part names appear in a test.\n- The needs of a part are all different.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command but `new` prints something. At least one is given. An empty container has nothing to report and starts."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-direct-captives.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the direct needs of a single part, so a request part held through a fresh one is not reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-everyone-on-the-way-to-a-circle.py"
+      },
+      "expect": "WA",
+      "why": "Counts a part as in the circle when it only leads there, although no part of the circle needs it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-singles-made-when-asked.py"
+      },
+      "expect": "WA",
+      "why": "Does not make the single parts at the start but at the first customer who needs them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-list-of-the-caller.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the caller's own list of needs, which the program empties and fills again for the next part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-request-part-for-each-asker.py"
+      },
+      "expect": "WA",
+      "why": "Opens a new request map for each need, so two parts of one request do not share their request part."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nput page request 2 user db\nput user request 0\ncheck\nstart\nput db single 0\nstart\nserve page\nserve page\n",
+          "expected": "yes\nyes\nmissing:page:db\nno\nyes\nyes\npage#3(user#2,db#1)\npage#5(user#4,db#1)\n",
+          "explanation": "The db is missing, so the start is refused and nothing is made. After db is put in, the start makes it as part 1. Each serve makes its own user and page and uses the same db."
+        },
+        {
+          "input": "8\nput api single 1 tool\nput tool fresh 2 user log\nput user request 0\nput log single 1 mail\nput mail fresh 1 log\nput cart request 1 log\ncheck\nstart\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\ncircle:log+mail captive:api:user\nno\n",
+          "explanation": "Log and mail need each other. Cart and tool only lead to that circle and are not in it. Api lives for ever and holds the user of one request through the fresh tool."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ncheck\nstart\nserve db\n",
+          "note": "an empty container starts"
+        },
+        {
+          "input": "2\nput db single 1 db\ncheck\n",
+          "note": "a part that needs itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput db single 0\nserve db\nstart\nput log single 0\nstart\nserve db\nserve log\n",
+          "note": "nothing is served before the start, nothing is put after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nput api single 1 b1\nput b1 fresh 1 b2\nput b2 fresh 1 user\nput user request 0\ncheck\n",
+          "note": "a request part held through two fresh ones"
+        },
+        {
+          "input": "4\nput api single 1 db\nput db single 1 user\nput user request 0\ncheck\n",
+          "note": "held by another single part: only that one is reported"
+        },
+        {
+          "input": "7\nput a1 fresh 1 a2\nput a2 fresh 2 a1 b1\nput b1 request 1 b2\nput b2 request 2 b1 zoo\nput c1 single 2 zoo a1\ncheck\nstart\n",
+          "note": "two circles joined by one need, and a missing part"
+        },
+        {
+          "input": "7\nput user request 0\nput stamp fresh 0\nput cart request 2 user stamp\nput page fresh 3 cart user stamp\nstart\nserve page\nserve page\n",
+          "note": "a request part shared inside one serve, a fresh one not"
+        },
+        {
+          "input": "7\nput api single 1 log\nput db single 0\nput log single 0\nstart\nserve db\nserve log\nserve api\n",
+          "note": "singles are made in alphabetical order, needs first"
+        },
+        {
+          "input": "5\nput db single 0\nput db request 1 log\ncheck\nstart\nserve db\n",
+          "note": "a name put twice keeps the first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "bad"
+        ],
+        [
+          5,
+          150,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          600,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The needs are data here, so the whole wiring can be looked at without running a maker.",
+    "One helper answers most of it: all parts that can be reached from a part. A circle is a part that reaches itself, together with those it reaches and that reach it.",
+    "For the captives use the same walk, but go on only through `fresh` parts. For the making, one function with a map for the current request is enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for a serve that makes m parts",
+      "space": "O(n)",
+      "summary": "Start at once and make parts as they are asked for. A missing part or a circle then breaks the program at the first customer, and a captive part is never noticed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · e) for a check, with n parts and e needs",
+      "space": "O(n + e)",
+      "summary": "The needs are kept as data, so one walk over them answers all three questions before the first maker runs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a container find missing parts, circles and captive parts without making anything?",
+    "back": "Each part tells its needs and its lifetime as data. The container walks over the needs first, and runs a maker only when there is nothing to report."
+  },
+  "related": [
+    "lld-tiny-named-makers",
+    "lld-three-lifetimes",
+    "lld-fare-wiring-replaced"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Start se pehle jaanchi gayi wiring",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `put name lifetime k need1 … needk`: lifetime `single`, `request` ya `fresh` hai\n- `check`, `start`, `serve name`\n- `new`: naye, khaali container ke saath aage badho",
+      "output_format": "- `put`, `start`: true par `yes`, false par `no`\n- `check`: words space se jude hue, koi nahi hai to `-`\n- `serve`: part `name#number` ki tarah, needs bracket mein, jaise `page#3(user#2,db#1)`; null par `nothing`. Program parts ko bante waqt 1 se number deta hai, `new` ke baad bhi aage se",
+      "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 3`\n- Ek test mein parts ke zyada se zyada 8 alag naam aate hain.\n- Ek part ki needs sab alag hain.",
+      "statement_rules": {
+        "output_when_empty": "`new` ke alawa har command kuch print karti hai. Kam se kam ek aisi hoti hai. Khaali container ke paas batane ko kuch nahi hota aur wo start ho jaata hai."
+      },
+      "hints": [
+        "Yahan needs data hain, isliye bina maker chalaye poori wiring dekhi ja sakti hai.",
+        "Ek helper zyada tar jawab deta hai: ek part se kin kin parts tak pahunch sakte hain. Circle wo part hai jo khud tak pahunchta hai, unke saath jin tak wo pahunchta hai aur jo us tak pahunchte hain.",
+        "Captive ke liye wahi chaal hai, par aage sirf `fresh` parts se jao. Banane ke liye ek function aur current request ka ek map kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Turant start karo aur maangne par parts banao. Phir missing part ya circle pehle customer par program tod deta hai, aur captive part ka kabhi pata nahi chalta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Needs data ki tarah rakhi jaati hain, isliye unpar ek hi chaal pehla maker chalne se pehle teeno sawaalon ka jawab deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "db missing hai, isliye start mana hota hai aur kuch nahi banta. db daalne ke baad start use part 1 banata hai. Har serve apna user aur page banata hai aur wahi db istemal karta hai."
+            },
+            {
+              "explanation": "Log aur mail ko ek doosre ki zaroorat hai. Cart aur tool sirf us circle tak le jaate hain, usme nahi hain. Api hamesha jeeta hai aur fresh tool ke zariye ek request ka user pakde hue hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Container bina kuch banaye missing parts, circles aur captive parts kaise dhoondh sakta hai?",
+        "back": "Har part apni needs aur lifetime data ki tarah batata hai. Container pehle needs par chalta hai, aur maker tabhi chalata hai jab batane ko kuch na ho."
+      }
+    }
+  }
+}

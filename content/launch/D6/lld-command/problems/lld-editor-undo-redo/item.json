@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-editor-undo-redo",
+  "version": 1,
+  "title": "Undo and Redo in a Text Editor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "undo-redo"
+    ],
+    "patterns": [
+      "command",
+      "undo-stack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small editor, rules, numbers and tests; the common idea of edits that know how to take themselves back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Command",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. At first an empty page is open on white paper, in an editor with limit 100. Each of the next `q` lines is one command:\n\n- `open limit`: a new empty page on white paper, in a new editor\n- `insert at text`, `erase at count`, `paint colour`: make a command and give it to `run`\n- `undo`, `redo`\n- `show`",
+  "output_format": "For `undo` and `redo`: `yes` when the method returned `true`, `no` when it returned `false`. For `show`: the text (`-` when it is empty), a space, and the colour.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ limit ≤ 100`\n- `0 ≤ at ≤ 10000, 1 ≤ count ≤ 10000`\n- `text` and `colour` have 1 to 8 letters or digits, `a` to `z`, `0` to `9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty page shows -. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-redo-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the commands that wait for a redo after a new edit, and later runs them on a text they do not fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undoes-at-the-asked-place.py"
+      },
+      "expect": "WA",
+      "why": "Takes the text out at the position it asked for, not at the one where the page put it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-of-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Keeps copies of the text and never calls undo on a command, so what lies outside the text does not come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "Never drops the oldest command, so more can be undone than the editor should remember."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\ninsert 0 namaste\ninsert 7 ji\nerase 0 2\nundo\nundo\nshow\nredo\nshow\n",
+          "expected": "yes\nyes\nnamaste white\nyes\nnamasteji white\n",
+          "explanation": "The two undos bring back \"na\" and take out \"ji\". The redo runs the command undone last, the insert of \"ji\"."
+        },
+        {
+          "input": "12\nopen 2\ninsert 50 tea\ninsert 50 time\npaint red\nundo\nundo\nshow\nundo\nredo\nerase 1 9\nredo\nshow\n",
+          "expected": "yes\nyes\ntea white\nno\nyes\nno\nt white\n",
+          "explanation": "Position 50 is past the end, so the words go to the end. Only two commands are remembered: \"tea\" stays and the third undo is refused. After the new edit nothing waits for a redo."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nundo\n",
+          "note": "nothing to undo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen 1\ninsert 0 a\ninsert 1 b\nundo\nundo\nredo\nshow\n",
+          "note": "limit 1: only the latest command"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ninsert 0 abc\ninsert 9 xyz\nundo\nshow\nredo\n",
+          "note": "an insert past the end is taken out where it went"
+        },
+        {
+          "input": "6\ninsert 0 abc\nerase 5 2\nundo\nshow\nundo\nshow\n",
+          "note": "an erase that removes nothing counts as a command"
+        },
+        {
+          "input": "5\ninsert 0 hello\nerase 3 100\nshow\nundo\nshow\n",
+          "note": "an erase longer than the rest of the text"
+        },
+        {
+          "input": "9\npaint red\ninsert 0 a\npaint blue\nundo\nshow\nundo\nundo\nshow\nredo\n",
+          "note": "the colour comes back step by step"
+        },
+        {
+          "input": "8\ninsert 0 one\ninsert 3 two\nundo\ninsert 0 x\nredo\nshow\nundo\nshow\n",
+          "note": "a new edit throws the waiting commands away"
+        },
+        {
+          "input": "9\ninsert 0 ab\ninsert 1 cd\nerase 0 3\nundo\nundo\nundo\nredo\nredo\nshow\n",
+          "note": "undo all, then redo all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "paint"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "paint"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "long"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "paint"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To take an edit back, what must it know that was not in its constructor? Look at what `insert` and `remove` return.",
+    "Two lists are enough: commands that can be undone, and commands that wait for a redo. Undo and redo move one command from the end of one list to the end of the other.",
+    "`run` clears the waiting list, and if the first list is now longer than `limit`, drops its oldest command without undoing it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for each edit, n letters on the page",
+      "space": "O(n · limit)",
+      "summary": "Keep a copy of the whole text before every edit. It costs a page for each edit, and it does not bring back the colour, which is not in the text."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for each edit, n letters on the page",
+      "space": "O(limit) commands",
+      "summary": "Each command remembers just what its own undo needs; the editor only moves commands between two lists."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must an edit remember so that it can be undone?",
+    "back": "Only what it learned while running: the text it removed, the place where its text went. Each command keeps its own; the editor just moves commands between a done list and an undone list."
+  },
+  "related": [
+    "lld-remote-any-button",
+    "lld-stage-light-macros",
+    "lld-store-transaction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text editor mein undo aur redo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Shuru mein safed (white) kaagaz par ek khaali page khula hai, limit 100 wale editor mein. Agli `q` lines mein har ek mein ek command hai:\n\n- `open limit`: safed kaagaz par naya khaali page, naye editor mein\n- `insert at text`, `erase at count`, `paint colour`: command banao aur use `run` ko do\n- `undo`, `redo`\n- `show`",
+      "output_format": "`undo` aur `redo` ke liye: `yes` jab method ne `true` return kiya, `no` jab `false`. `show` ke liye: text (`-` jab khaali ho), ek space, aur rang.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ limit ≤ 100`\n- `0 ≤ at ≤ 10000, 1 ≤ count ≤ 10000`\n- `text` aur `colour` mein 1 se 8 letters ya digits hain, `a` se `z`, `0` se `9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali page par - dikhta hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Edit ko wapas lene ke liye use kya pata hona chahiye jo constructor mein nahi tha? Dekho `insert` aur `remove` kya return karte hain.",
+        "Do list kaafi hain: jo commands undo ho sakti hain, aur jo redo ka intezaar kar rahi hain. Undo aur redo ek command ko ek list ke ant se doosri ke ant par le jaate hain.",
+        "`run` intezaar wali list khaali karta hai, aur pehli list `limit` se lambi ho jaaye to sabse purani command ko bina undo kiye hata deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har edit se pehle poore text ki copy rakho. Har edit par ek poora page kharch hota hai, aur rang wapas nahi aata, kyunki wo text mein nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har command sirf wo yaad rakhti hai jo uske apne undo ko chahiye; editor bas commands ko do lists ke beech ghumata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do undo \"na\" wapas laate hain aur \"ji\" hataate hain. Redo us command ko chalata hai jo sabse baad mein undo hui, yaani \"ji\" ka insert."
+            },
+            {
+              "explanation": "Position 50 ant se aage hai, isliye words ant mein jaate hain. Sirf do commands yaad rehti hain: \"tea\" bana rehta hai aur teesra undo mana hai. Naye edit ke baad redo ke intezaar mein kuch nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Edit ko undo karne ke liye kya yaad rakhna hota hai?",
+        "back": "Sirf wo jo chalte waqt pata chala: jo text hataya, jis jagah uska text gaya. Har command apna yaad rakhti hai; editor bas commands ko done aur undone lists ke beech ghumata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-tickets-numbered-per-counter",
+  "version": 1,
+  "title": "Bus Tickets Numbered by Their Counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "classes-and-objects",
+      "static-members"
+    ],
+    "patterns": [
+      "class-level-state",
+      "object-identity",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bus stand with booking windows, rules, numbers and tests; the common idea of a counter on the class beside counters on the objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Classes and objects",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `id` is the program's name for a counter, and `k` means the ticket that was issued as the `k`-th of all:\n\n- `open id code`: a new counter; each `id` comes once, before it is used\n- `issue id passenger`: sell a ticket\n- `cancel id k`: give ticket `k` to the `cancel` of counter `id`\n- `show k`: ask ticket `k`\n- `counts id`: ask for `issued()` and `active()`\n- `made`: ask for `Ticket.madeSoFar()`\n\nTicket `k` always exists already.",
+  "output_format": "One line for every command except `open`:\n\n- `issue`: the label and the number of the new ticket\n- `cancel`: `ok` for `true`, `refused` for `false`\n- `show`: passenger, label and number\n- `counts`: the two numbers\n- `made`: the number",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the k-th ticket of all"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new counter has 0 issued and 0 active tickets, and before the first ticket `made` prints 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-serial-for-all-counters.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the serial on the class BookingCounter, so a second window goes on where the first one stopped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-serial-by-code.py"
+      },
+      "expect": "WA",
+      "why": "Counts the serials under the code, so two windows with the same code share one row of numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-serial-from-the-active-ones.py"
+      },
+      "expect": "WA",
+      "why": "Takes the serial from the number of active tickets, so after a cancel an old label is given out again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancels-by-label.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the label and not for the object, so a window cancels its own ticket when it is shown one of another window."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nopen w1 a\nissue w1 asha\nissue w1 ravi\ncancel w1 1\ncounts w1\nshow 1\nmade\n",
+          "expected": "a-1 1\na-2 2\nok\n2 1\nasha a-1 1\n2\n",
+          "explanation": "One window sells two tickets. The first is cancelled, so 2 are issued and 1 is active. The cancelled ticket still knows its label and number."
+        },
+        {
+          "input": "11\nopen w1 a\nopen w2 a\nissue w1 asha\nissue w2 ravi\ncancel w1 2\ncancel w1 1\ncancel w1 1\nissue w1 meena\ncounts w1\ncounts w2\nmade\n",
+          "expected": "a-1 1\na-1 2\nrefused\nok\nrefused\na-2 3\n2 1\n1 1\n3\n",
+          "explanation": "Both windows have the code `a` and both sell an `a-1`. Window `w1` refuses the ticket of `w2`, though the labels are the same. After the cancel the next serial is 2, not 1 again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nmade\n",
+          "note": "nothing is made yet"
+        },
+        {
+          "input": "2\nopen w a\ncounts w\n",
+          "note": "a new window"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nopen w a\nissue w x\ncancel w 1\ncancel w 1\ncounts w\n",
+          "note": "one ticket, cancelled twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nopen w a\nissue w x\nissue w y\ncancel w 2\ncancel w 1\nissue w z\ncounts w\nmade\n",
+          "note": "serials go on after every ticket is cancelled"
+        },
+        {
+          "input": "7\nopen w a\nopen v b\nissue w x\nissue v x\nissue w x\nissue v x\nshow 4\n",
+          "note": "two windows with different codes"
+        },
+        {
+          "input": "6\nopen w a\nissue w x\nissue w y\nopen v a\nissue v z\nshow 3\n",
+          "note": "a window opened later starts from serial 1, the numbers go on"
+        },
+        {
+          "input": "7\nopen w a\nopen v a\nissue w x\nissue v x\ncancel v 1\ncounts w\ncounts v\n",
+          "note": "the same label from another window is refused"
+        },
+        {
+          "input": "6\nopen w a\nissue w x\nissue w x\ncancel w 1\ncancel w 2\ncounts w\n",
+          "note": "two tickets for one passenger are two tickets"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "same"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "same"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "same"
+        ],
+        [
+          22,
+          2000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two countings here. Which one belongs to one counter object, and which one to all tickets together?",
+    "Keep the serial in a field of the counter. Keep the count of all tickets on the class `Ticket` (`static`, or a class attribute in Python that you change through the class name).",
+    "Let the counter keep its active tickets, the objects themselves. `cancel` is then: was this object among them, and take it out. Never work a serial out from the active ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t) for a cancel among t tickets",
+      "space": "O(t)",
+      "summary": "Keep all tickets in one list in the program and count labels in it. Two windows with the same code then get mixed up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(t) for t tickets",
+      "summary": "The serial lives in each counter, the number on the class Ticket, and a counter knows its own tickets as objects."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Tickets need a serial for each window and one number for the whole bus stand. Where does each count live?",
+    "back": "The serial in a field of the window object, the common number on the class (`static`). Ask who owns the count: one object, or all of them."
+  },
+  "related": [
+    "lld-library-book-two-copies",
+    "lld-pocket-money-ledger",
+    "lld-routes-as-map-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus ticket jinka number unka counter deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `id` program ka diya hua counter ka naam hai, aur `k` matlab wo ticket jo sab mein `k`-th issue hua:\n\n- `open id code`: naya counter; har `id` ek hi baar aata hai, istemal se pehle\n- `issue id passenger`: ticket becho\n- `cancel id k`: ticket `k` ko counter `id` ke `cancel` ko do\n- `show k`: ticket `k` se poocho\n- `counts id`: `issued()` aur `active()` poocho\n- `made`: `Ticket.madeSoFar()` poocho\n\nTicket `k` hamesha pehle se bana hota hai.",
+      "output_format": "`open` ke alawa har command ke liye ek line:\n\n- `issue`: naye ticket ka label aur number\n- `cancel`: `true` par `ok`, `false` par `refused`\n- `show`: passenger, label aur number\n- `counts`: dono number\n- `made`: number",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Naye counter ke 0 issued aur 0 active tickets hain, aur pehle ticket se pehle `made` 0 print karta hai. Kam se kam ek command kuch print karti hai."
+      },
+      "hints": [
+        "Yahan do gintiyan hain. Kaunsi ek counter object ki hai, aur kaunsi saare tickets ki milkar?",
+        "Serial counter ke field mein rakho. Saare tickets ki ginti `Ticket` class par rakho (`static`, ya Python mein class attribute jise class ke naam se badlo).",
+        "Counter apne active tickets rakhe, wahi objects. Phir `cancel` bas itna hai: kya ye object unme tha, aur use nikaal do. Active tickets se serial kabhi mat nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare tickets program ki ek list mein rakho aur usme labels gino. Phir ek hi code wali do windows aapas mein mil jaati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Serial har counter mein rehta hai, number Ticket class par, aur counter apne tickets ko objects ki tarah pehchaanta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek window do ticket bechti hai. Pehla cancel hota hai, isliye 2 issued aur 1 active hai. Cancel hua ticket ab bhi apna label aur number jaanta hai."
+            },
+            {
+              "explanation": "Dono windows ka code `a` hai aur dono ek `a-1` bechti hain. `w1` window `w2` ka ticket mana kar deti hai, bhale label ek hai. Cancel ke baad agla serial 2 hai, phir se 1 nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tickets ko har window ka serial chahiye aur poore bus stand ka ek number. Kaunsi ginti kahan rahegi?",
+        "back": "Serial window object ke field mein, common number class par (`static`). Poocho ki ginti kiski hai: ek object ki, ya sabki."
+      }
+    }
+  }
+}

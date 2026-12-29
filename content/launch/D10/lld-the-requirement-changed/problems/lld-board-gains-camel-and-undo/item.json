@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-board-gains-camel-and-undo",
+  "version": 1,
+  "title": "Fort Board Gains a Camel, Undo and Redo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "polymorphism",
+      "command",
+      "immutable-objects"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board game, pieces, rules and tests; the common interview step of adding a piece and undo to a board that already works.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; the first one is a `board`.\n\n- `board size`: a new, empty board\n- `place row col side kind`: `side` is `white` or `black`; `kind` is `elephant`, `horse`, `camel`, or the program's own `runner`, letter `r`, which goes one square aslant, three times in its life\n- `move fromRow fromCol toRow toCol`, `undo`, `redo`\n- `taken side`, `show`",
+  "output_format": "`yes` or `no` for `place`, `undo` and `redo`, the word for `move`, the letters joined by spaces for `taken` (`-` when none). `show` prints the rows from 0 on, joined by `/`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `2 ≤ size ≤ 8`\n- `0 ≤ row, col < size`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`taken` prints `-` when the side has taken nothing. Every square named is on the board."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-camel-marks-itself.py"
+      },
+      "expect": "WA",
+      "why": "The camel notes its leap in itself, so an undo puts back a camel that can never leap again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-board-knows-the-kinds.py"
+      },
+      "expect": "WA",
+      "why": "The board asks for the letters it knows before it asks the piece, so a piece it has never seen cannot move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-move-ends-redo.py"
+      },
+      "expect": "WA",
+      "why": "Clears the undone moves as soon as a move is tried, so a refused move also ends redo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-redo-survives-a-new-move.py"
+      },
+      "expect": "WA",
+      "why": "Never clears the undone moves, so redo makes a move of a game that did not happen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nboard 4\nplace 0 0 white camel\nplace 0 1 black horse\nplace 3 0 black elephant\nmove 0 0 3 0\ntaken white\nshow\nundo\nshow\nredo\ntaken white\nmove 0 1 2 0\n",
+          "expected": "yes\nyes\nyes\ntook\ne\n.h../..../..../C...\nyes\nCh../..../..../e...\nyes\ne\nok\n",
+          "explanation": "The white camel leaps three squares down and takes the elephant. Undo puts both back, redo takes the elephant again. Then it is black's turn, and the horse moves."
+        },
+        {
+          "input": "14\nboard 4\nplace 0 0 white camel\nplace 3 3 black runner\nmove 0 0 0 3\nmove 3 3 2 2\nmove 0 3 0 0\nundo\nundo\nmove 0 1 0 2\nredo\nundo\nmove 0 0 0 3\nredo\nshow\n",
+          "expected": "yes\nyes\nok\nok\nno\nyes\nyes\nempty\nyes\nyes\nok\nno\n...C/..../..../...r\n",
+          "explanation": "The camel has leapt once, so its second leap is refused. After two undos its leap is free again. The refused `empty` move does not end redo, but the new leap does."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nboard 2\nundo\nredo\nshow\n",
+          "note": "nothing to undo on an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nboard 5\nplace 0 0 white camel\nplace 4 4 black horse\nmove 0 0 0 2\nmove 0 0 0 4\nmove 0 0 1 2\nmove 0 0 0 3\nundo\nmove 0 0 3 0\n",
+          "note": "a leap of two and of four squares is not a leap, three is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nboard 4\nplace 0 0 white elephant\nplace 0 1 white horse\nplace 3 3 black elephant\nmove 3 3 3 3\nmove 0 0 0 1\nmove 0 0 0 0\nmove 0 0 1 1\nmove 2 2 0 0\n",
+          "note": "the order of the words: turn before own, own before no, the same square is own"
+        },
+        {
+          "input": "8\nboard 4\nplace 0 0 white elephant\nplace 1 0 black horse\nplace 0 3 white camel\nplace 1 3 black horse\nmove 0 0 3 0\nmove 0 3 3 3\nshow\n",
+          "note": "an elephant is stopped by a piece between, a camel leaps over it"
+        },
+        {
+          "input": "14\nboard 4\nplace 0 0 white runner\nplace 3 3 black runner\nmove 0 0 1 1\nmove 3 3 2 2\nmove 1 1 0 0\nmove 2 2 3 3\nmove 0 0 1 1\nmove 3 3 2 2\nmove 1 1 0 0\nundo\nundo\nmove 1 1 2 2\nmove 0 0 1 1\n",
+          "note": "the runner gets its breath back with undo"
+        },
+        {
+          "input": "13\nboard 4\nplace 0 0 white elephant\nplace 0 3 black horse\nplace 3 3 black camel\nplace 3 0 black elephant\nmove 0 0 0 3\nmove 3 0 2 0\nmove 0 3 3 3\ntaken white\nundo\ntaken white\nundo\nundo\n",
+          "note": "taken pieces in their order, given back one by one"
+        },
+        {
+          "input": "12\nboard 5\nplace 0 0 white camel\nplace 0 4 black elephant\nplace 4 4 white horse\nmove 0 0 0 3\nmove 0 4 0 3\nundo\nredo\nundo\nmove 0 4 1 4\nmove 0 3 3 3\ntaken black\n",
+          "note": "a taken camel that has leapt comes back without its leap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "camel"
+        ],
+        [
+          4,
+          80,
+          "runner"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "runner"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "camel"
+        ],
+        [
+          22,
+          400,
+          "runner"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the board need to know about a piece to make a move? Everything else belongs in the piece's own class.",
+    "If a used camel is another object than a fresh one, the old object still knows that its leap is free.",
+    "Remember for each move both squares, the piece before, the piece after and the piece taken. Undo and redo only put these back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size²) for a move",
+      "space": "O(moves · size²)",
+      "summary": "Add a third `if` for the camel, and copy the whole grid before each move. The copy misses the camel's leap unless that is copied too, and the program's runner cannot move."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size) for a move, O(1) for undo and redo",
+      "space": "O(moves)",
+      "summary": "Each piece holds its own rule and never changes, and each move is an object that knows what stood where before and after."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A piece may do something once in its life. How can undo give it back without knowing about it?",
+    "back": "Let a move return a new piece object. The move keeps the piece before and the piece after, and undo only puts the old object back."
+  },
+  "related": [
+    "lld-expenses-gain-currencies-edits",
+    "lld-runner-gains-priorities-and-retry"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fort board mein camel, undo aur redo judte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; pehli command `board` hoti hai.\n\n- `board size`: naya, khaali board\n- `place row col side kind`: `side` hai `white` ya `black`; `kind` hai `elephant`, `horse`, `camel`, ya program ka apna `runner`, letter `r`, jo ek square tirchha jaata hai, zindagi mein teen baar\n- `move fromRow fromCol toRow toCol`, `undo`, `redo`\n- `taken side`, `show`",
+      "output_format": "`place`, `undo` aur `redo` ke liye `yes` ya `no`, `move` ke liye uska word, `taken` ke liye letters beech mein space ke saath (`-` jab koi na ho). `show` row 0 se saari rows print karta hai, beech mein `/`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `2 ≤ size ≤ 8`\n- `0 ≤ row, col < size`",
+      "statement_rules": {
+        "output_when_empty": "Jab side ne kuch nahi liya to `taken` `-` print karta hai. Har square board ke andar hota hai."
+      },
+      "hints": [
+        "Move karne ke liye board ko piece ke baare mein kya jaanna hai? Baaki sab piece ki apni class mein jaata hai.",
+        "Agar kood chuka camel naye camel se alag object ho, to purana object ab bhi jaanta hai ki uski kood baaki hai.",
+        "Har move ke liye dono squares, pehle ka piece, baad ka piece aur liya gaya piece yaad rakho. Undo aur redo bas inhe wapas rakhte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Camel ke liye teesra `if` jodo, aur har move se pehle poora grid copy karo. Copy mein camel ki kood chhoot jaati hai jab tak wo bhi copy na ho, aur program ka runner chal nahi paata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har piece apna niyam rakhta hai aur kabhi badalta nahi, aur har move ek object hai jo jaanta hai pehle aur baad mein kahan kya tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "White camel teen squares neeche koodta hai aur elephant ko leta hai. Undo dono ko wapas rakhta hai, redo elephant ko phir leta hai. Phir black ki baari hai, aur horse chalta hai."
+            },
+            {
+              "explanation": "Camel ek baar kood chuka hai, isliye doosri kood refuse hoti hai. Do undo ke baad kood phir baaki hai. Refuse hua `empty` move redo khatam nahi karta, par nayi kood karti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek piece zindagi mein ek baar kuch kar sakta hai. Undo use bina jaane kaise wapas de?",
+        "back": "Move ko naya piece object return karne do. Move pehle aur baad ka piece rakhta hai, aur undo bas purana object wapas rakh deta hai."
+      }
+    }
+  }
+}

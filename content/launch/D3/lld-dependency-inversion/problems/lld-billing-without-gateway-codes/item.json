@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-billing-without-gateway-codes",
+  "version": 1,
+  "title": "Billing That Knows No Gateway Codes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns",
+      "clean-code"
+    ],
+    "patterns": [
+      "dependency-inversion",
+      "adapter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own billing core, companies, codes, numbers and tests; the common idea of turning a vendor's codes into the core's own words at the border.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Dependency inversion",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The first command is a `use`. Each of the next `q` lines is one command:\n\n- `use kind`: a new `Billing` on a new gate; `kind` is `swift`, `bank` or `cash` (the program's own). Answers still waiting are dropped\n- `next k a1 ... ak`: the next `k` answers of the company or desk in use, after those still waiting: numbers for `swift`, words for `bank`, and `paid`, `later` or `refused` for `cash`. With no answer waiting, it says paid\n- `charge bill amount`, `collected`: ask the `Billing`",
+  "output_format": "The program's companies write one line for every call they get: `swift ref paise: code`, `bank rupees ref: word` or `cash bill amount: word`. After the calls of a `charge` comes the word it returned. For `collected` comes the number.",
+  "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 6`\n- `1 ≤ amount ≤ 100000`\n- `0 ≤ code ≤ 999`\n- `bill and the words of bank: 1 to 12 characters from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new Billing has collected 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-core-asks-which-gate.py"
+      },
+      "expect": "WA",
+      "why": "Billing still asks for the class of its gate and tries again only with the company it was written for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unknown-code-means-later.py"
+      },
+      "expect": "WA",
+      "why": "The gate class turns a code it does not know into try later, so a refused card is asked three times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-paid-before-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Marks the bill as paid before the gate has answered, so a refused bill can never be charged again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all-billings.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the paid bills in the class, so a new Billing believes that bills of the old one are paid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nuse swift\nnext 2 96 0\ncharge rent 50\ncharge rent 50\nnext 1 51\ncharge milk 8\ncollected\n",
+          "expected": "swift rent 5000: 96\nswift rent 5000: 0\npaid\nalready\nswift milk 800: 51\nrefused\n50\n",
+          "explanation": "SwiftPay counts in paise, so 50 rupees are 5000. Code 96 means try later and the second try is paid. The bill is not sent again, and milk is refused."
+        },
+        {
+          "input": "8\nuse bank\nnext 4 busy busy offline no-funds\ncharge rent 70\ncharge rent 70\ncharge rent 70\nuse cash\ncharge rent 20\ncollected\n",
+          "expected": "bank 70 rent: busy\nbank 70 rent: busy\nbank 70 rent: offline\nlater\nbank 70 rent: no-funds\nrefused\nbank 70 rent: done\npaid\ncash rent 20: paid\npaid\n20\n",
+          "explanation": "Three answers mean try later, so the first charge gives up. The next one is refused, the third is paid. The new Billing on the cash desk knows nothing of that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nuse bank\ncollected\n",
+          "note": "nothing charged yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nuse swift\nnext 5 91 96 0 96 91\nnext 2 91 0\ncharge rent 100000\ncharge milk 1\ncharge milk 1\n",
+          "note": "paid at the third try, and given up after the third"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nuse swift\nnext 4 910 9 1 999\ncharge rent 5\ncharge rent 5\ncharge rent 5\ncharge rent 5\n",
+          "note": "a number close to a known code is refused"
+        },
+        {
+          "input": "5\nuse bank\nnext 2 closed busy\ncharge rent 5\ncharge rent 5\ncharge rent 5\n",
+          "note": "a word the bank never used before is refused at once"
+        },
+        {
+          "input": "5\nuse cash\nnext 5 later later paid later refused\ncharge rent 9\ncharge milk 9\ncollected\n",
+          "note": "the program's own gate is tried again too"
+        },
+        {
+          "input": "6\nuse cash\nnext 1 refused\ncharge gas 40\ncharge gas 35\ncharge gas 35\ncollected\n",
+          "note": "a refused bill may be charged with another amount"
+        },
+        {
+          "input": "7\nuse swift\ncharge rent 10\nuse swift\ncharge rent 10\nuse bank\ncharge rent 10\ncollected\n",
+          "note": "a new billing starts with nothing paid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "own"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which lines of `Billing` would change if a company gave its codes new numbers? Those lines do not belong there.",
+    "Each gate class does two things: it calls its company the way the company wants, and it turns the answer into one of three.",
+    "`Billing` is then a loop of at most three turns over `gate.pay(bill, amount)`. Mark the bill as paid only after `PAID`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a charge",
+      "space": "O(b)",
+      "summary": "Billing asks which gate it has and reads that company's codes in an if of its own. Each new company opens the billing rules again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a charge",
+      "space": "O(b)",
+      "summary": "The core owns a small interface in its own words; one adapter for each company translates units, order of arguments and codes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A payment company gives its codes new numbers. How many classes should change?",
+    "back": "One: the adapter for this company. The core has an interface in its own words, and codes, units and argument order end at the adapter."
+  },
+  "related": [
+    "lld-attendance-store-handed-in",
+    "lld-search-box-two-engines",
+    "lld-reminder-parts-from-outside"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Billing jo gateway ke codes nahi jaanti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Pehla command `use` hota hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `use kind`: naye gate par nayi `Billing`; `kind` `swift`, `bank` ya `cash` (program ka apna) hai. Ruke hue jawab hata diye jaate hain\n- `next k a1 ... ak`: abhi wali company ya desk ke agle `k` jawab, pehle se ruke hue ke baad: `swift` ke liye numbers, `bank` ke liye words, aur `cash` ke liye `paid`, `later` ya `refused`. Koi jawab ruka na ho to wo paid bolti hai\n- `charge bill amount`, `collected`: `Billing` se poocho",
+      "output_format": "Program ki companies har call par ek line likhti hain: `swift ref paise: code`, `bank rupees ref: word` ya `cash bill amount: word`. `charge` ke calls ke baad wo word aata hai jo usne return kiya. `collected` ke liye number aata hai.",
+      "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 6`\n- `1 ≤ amount ≤ 100000`\n- `0 ≤ code ≤ 999`\n- `bill aur bank ke words: 1 se 12 characters, a-z, 0-9, _ aur - mein se`",
+      "statement_rules": {
+        "output_when_empty": "Nayi Billing ka collected 0 hota hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Agar company apne codes ke number badal de to `Billing` ki kaunsi lines badlengi? Wo lines wahan ki nahi hain.",
+        "Har gate class do kaam karti hai: company ko uske tareeke se call karti hai, aur jawab ko teen mein se ek mein badalti hai.",
+        "Phir `Billing` bas `gate.pay(bill, amount)` par zyada se zyada teen baar ka loop hai. Bill ko paid tabhi likho jab `PAID` aaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Billing poochti hai ki gate kaunsa hai aur us company ke codes apne if mein padhti hai. Har nayi company par billing ke niyam phir khulte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Core ke paas apne words ka chhota interface hai; har company ka ek adapter units, arguments ka kram aur codes badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "SwiftPay paise mein ginta hai, isliye 50 rupaye 5000 hain. Code 96 matlab baad mein, aur doosri koshish paid hai. Bill phir nahi bheja jaata, aur milk refused hai."
+            },
+            {
+              "explanation": "Teen jawab kehte hain baad mein, isliye pehla charge ruk jaata hai. Agla refused hai, teesra paid. Cash desk wali nayi Billing ko iska kuch pata nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Payment company apne codes ke number badal deti hai. Kitni classes badalni chahiye?",
+        "back": "Ek: us company ka adapter. Core ka interface uske apne words mein hai, aur codes, units aur arguments ka kram adapter par khatam ho jaate hain."
+      }
+    }
+  }
+}

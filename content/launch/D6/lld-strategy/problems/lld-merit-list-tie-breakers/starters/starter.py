@@ -1,6 +1,3 @@
-from functools import cmp_to_key
-
-
 class Student:
     def __init__(self, name, maths, science, age):
         self.name, self.age = name, age

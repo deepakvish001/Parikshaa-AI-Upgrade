@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-dashboard-asks-nearest-part",
+  "version": 1,
+  "title": "Project Dashboard That Asks for Summaries",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "law-of-demeter"
+    ],
+    "patterns": [
+      "law-of-demeter",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own project office, rules, numbers and tests; the common idea of asking the nearest object for a summary.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Law of Demeter",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `member name`, `team name`, `project name reserve`: a new empty part\n- `vendor name open hours day`: a new `Vendor` with these three answers\n- `deliver name`: this vendor has finished; it answers `0` three times from now on\n- `task id member hours day`: a new `Task`, added to this member\n- `work id hours`: work on this task\n- `add group part`: a member or vendor into a team, or a member, vendor or team into a project\n- `watch name`: watch this part under its own name\n- `line name`, `busiest`: ask the dashboard\n\nA name is made once, before it is used; only `line` may name anything. A part is never added twice to the same group.",
+  "output_format": "For every `watch` a line `yes` or `no`; for every `line` and `busiest` the text returned.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ reserve ≤ 1000`\n- `1 ≤ open ≤ 100, 1 ≤ hours ≤ 1000, 1 ≤ day ≤ 365`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "reserve",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "hours"
+    },
+    {
+      "name": "hours",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 365
+    }
+  ],
+  "statement_rules": {
+    "ties": "With equal hours the part watched first is the busiest.",
+    "no_answer": "A name that is not watched gives `unknown`; with no hours left anywhere the busiest is `-`.",
+    "output_when_empty": "At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-group-knows-its-parts.py"
+      },
+      "expect": "WA",
+      "why": "A group counts only the classes it knows, so the hours of a vendor are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-totals-kept-at-add.py"
+      },
+      "expect": "WA",
+      "why": "A group adds up the hours when a part comes in, so work and tasks that come later are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finished-task-keeps-its-day.py"
+      },
+      "expect": "WA",
+      "why": "A finished task still gives its day, so the last day of the group is too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reserve-added-outside.py"
+      },
+      "expect": "WA",
+      "why": "The dashboard adds the reserve itself in one place, and the busiest question forgets it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nmember isha\ntask k1 isha 5 12\ntask k2 isha 3 20\nteam web\nadd web isha\nwatch web\nline web\nline app\nbusiest\nwatch web\n",
+          "expected": "yes\nweb 2 open 8 h day 20\nunknown\nweb\nno\n",
+          "explanation": "The team asks Isha, who asks her two tasks: 5 + 3 = 8 hours, last day 20. Nobody watches `app`, and `web` is on the board already."
+        },
+        {
+          "input": "16\nproject shop 4\nteam web\nvendor paint 2 6 9\nmember om\nadd shop web\nadd web paint\nadd web om\nwatch shop\nwatch om\ntask k1 om 7 30\nline shop\nwork k1 9\nline shop\nbusiest\ndeliver paint\nline shop\n",
+          "expected": "yes\nyes\nshop 3 open 17 h day 30\nshop 2 open 10 h day 9\nshop\nshop done\n",
+          "explanation": "Vendor 6, Om 7 and the reserve 4 make 17 hours. When Om's task is finished, 6 + 4 = 10 is left and the last day is 9. After the delivery nothing is open, so the reserve is gone too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbusiest\nline a\n",
+          "note": "an empty board"
+        },
+        {
+          "input": "4\nproject p 50\nwatch p\nline p\nbusiest\n",
+          "note": "an empty project keeps no reserve"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nmember m\ntask k m 5 8\nwatch m\nwork k 4\nline m\nwork k 1\nline m\nwork k 3\nline m\n",
+          "note": "exactly finished, and more work than hours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nproject p 3\nteam t\nmember m\nadd p t\nadd t m\ntask k m 2 5\nwatch t\nwatch p\nbusiest\n",
+          "note": "the reserve makes a project the busiest"
+        },
+        {
+          "input": "8\nvendor b 1 4 2\nvendor a 1 4 2\nwatch b\nwatch a\nbusiest\ndeliver b\nbusiest\nline b\n",
+          "note": "equal hours: the first watched"
+        },
+        {
+          "input": "9\nproject p 0\nteam t\nwatch p\nadd p t\nmember m\nadd t m\ntask k m 6 11\nline p\nbusiest\n",
+          "note": "tasks and members that come after watching"
+        },
+        {
+          "input": "11\nproject p 1\nteam t\nteam u\nmember m\ntask k m 2 3\nadd t m\nadd u m\nadd p t\nadd p u\nwatch p\nline p\n",
+          "note": "a member in two teams counts in both"
+        },
+        {
+          "input": "8\nmember m\ntask a m 1 90\ntask b m 5 10\nwatch m\nline m\nwork a 1\nline m\nbusiest\n",
+          "note": "the latest day belongs to a finished task"
+        },
+        {
+          "input": "9\nproject p 2\nmember m\nvendor v 3 5 44\nadd p m\nadd p v\ntask k m 1 60\nwatch p\nline p\nbusiest\n",
+          "note": "member and vendor directly in a project"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          100,
+          "mix"
+        ],
+        [
+          4,
+          150,
+          "mix"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          700,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which three numbers does the dashboard print? Who is the nearest object that could simply answer them?",
+    "A team can ask each of its parts the same three questions and combine the answers. It need not know what a part is.",
+    "Write the asking once for member, team and project. Only the hours of a project need one more line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t) for a question over t tasks",
+      "space": "O(t)",
+      "summary": "The dashboard walks four levels of loops and knows the inside of every class on the way. A part of a new shape is simply not seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t) for a question over t tasks",
+      "space": "O(t)",
+      "summary": "Every part answers the same three questions, groups by asking their own parts; the dashboard asks only what it watches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A dashboard loops over teams, members and tasks to add up hours. A vendor shows no tasks. What is the way out?",
+    "back": "Ask the nearest object for the summary. Each group asks its own parts the same question, and a vendor just answers."
+  },
+  "related": [
+    "lld-order-finds-delivery-zone",
+    "lld-game-screen-one-view"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Project dashboard jo summary maange",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `member name`, `team name`, `project name reserve`: naya khaali part\n- `vendor name open hours day`: in teen jawabon wala naya `Vendor`\n- `deliver name`: is vendor ka kaam poora; ab se teeno jawab `0`\n- `task id member hours day`: naya `Task`, is member mein joda gaya\n- `work id hours`: is task par kaam\n- `add group part`: member ya vendor kisi team mein, ya member, vendor ya team kisi project mein\n- `watch name`: is part ko uske naam se dekho\n- `line name`, `busiest`: dashboard se poocho\n\nNaam ek hi baar banta hai, istemal se pehle; sirf `line` mein koi bhi naam aa sakta hai. Ek part ek hi group mein do baar nahi joda jaata.",
+      "output_format": "Har `watch` ke liye ek line `yes` ya `no`; har `line` aur `busiest` ke liye jo text return hua.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ reserve ≤ 1000`\n- `1 ≤ open ≤ 100, 1 ≤ hours ≤ 1000, 1 ≤ day ≤ 365`",
+      "statement_rules": {
+        "ties": "Ghante barabar hon to jo part pehle lagaya gaya wahi busiest hai.",
+        "no_answer": "Jo naam board par nahi uske liye `unknown`; kahin bhi ghante na bache hon to busiest `-` hai.",
+        "output_when_empty": "Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Dashboard kaun se teen number print karta hai? Sabse paas ka kaun sa object unka seedha jawab de sakta hai?",
+        "Team apne har part se wahi teen sawaal poochkar jawab jod sakti hai. Part kya hai, ye jaanna zaroori nahi.",
+        "Poochne ka kaam member, team aur project ke liye ek hi baar likho. Sirf project ke ghanton mein ek line aur lagti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dashboard chaar level ke loops chalta hai aur raaste ki har class ka andar jaanta hai. Naye dhaanche ka part use dikhta hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part wahi teen sawaalon ka jawab deta hai, groups apne parts se poochkar; dashboard sirf use poochta hai jise dekh raha hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Team Isha se poochti hai, aur Isha apne do tasks se: 5 + 3 = 8 ghante, aakhri din 20. `app` board par nahi hai, aur `web` pehle se board par hai."
+            },
+            {
+              "explanation": "Vendor ke 6, Om ke 7 aur reserve ke 4 milakar 17 ghante. Om ka task poora hone par 6 + 4 = 10 bachte hain aur aakhri din 9 hai. Deliver hone ke baad kuch khula nahi, isliye reserve bhi nahi ginta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dashboard ghante jodne ke liye teams, members aur tasks par loop chalata hai. Vendor tasks nahi dikhata. Raasta kya hai?",
+        "back": "Sabse paas wale object se summary maango. Har group apne parts se wahi sawaal poochta hai, aur vendor seedha jawab de deta hai."
+      }
+    }
+  }
+}

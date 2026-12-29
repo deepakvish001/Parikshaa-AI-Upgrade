@@ -1,0 +1,112 @@
+class Line:
+    def join(self, token, kind):
+        raise NotImplementedError
+
+    def next(self):
+        raise NotImplementedError
+
+
+class Board:
+    def show(self, counter, token):
+        raise NotImplementedError
+
+    def text(self):
+        raise NotImplementedError
+
+
+class Tally:
+    def add(self, counter):
+        raise NotImplementedError
+
+    def count(self, counter):
+        raise NotImplementedError
+
+
+class ArrivalLine(Line):
+    def join(self, token, kind):
+        pass  # TODO
+    def next(self):
+        return 0
+class LastCallsBoard(Board):
+    def __init__(self, size):
+        pass
+    def show(self, counter, token):
+        pass
+    def text(self):
+        return "-"
+class CounterTally(Tally):
+    def add(self, counter):
+        pass
+    def count(self, counter):
+        return 0
+# The old panel: it does the three jobs itself and does not use the parts yet.
+class CounterPanel:
+    def __init__(self, line, board, tally):
+        self._last = 0
+        self._waiting = []
+        self._calls = []
+        self._served = {}
+    def take(self, kind):
+        self._last += 1
+        self._waiting.append(self._last)
+        return self._last
+    def call(self, counter):
+        if not self._waiting:
+            return 0
+        token = self._waiting.pop(0)
+        self._calls = [c for c in self._calls if c[0] != counter]
+        self._calls.insert(0, (counter, token))
+        if len(self._calls) > 3:
+            self._calls.pop()
+        self._served[counter] = self._served.get(counter, 0) + 1
+        return token
+    def board(self):
+        return " ".join(f"{c}:{t}" for c, t in self._calls) or "-"
+    def served(self, counter):
+        return self._served.get(counter, 0)
+
+
+# ---- The program around your classes. ----
+class SeniorLine(Line):
+    def __init__(self):
+        self.seniors, self.others = [], []
+
+    def join(self, token, kind):
+        (self.seniors if kind == "senior" else self.others).append(token)
+
+    def next(self):
+        line = self.seniors or self.others
+        return line.pop(0) if line else 0
+
+
+class LoudBoard(Board):
+    def __init__(self):
+        self.shown = 0
+
+    def show(self, counter, token):
+        self.shown += 1
+        print("loud", counter, token)
+
+    def text(self):
+        return f"shown {self.shown}"
+
+
+def main():
+    panels = {}
+    for _ in range(int(input())):
+        name, who, *a = input().split()
+        if name == "panel":
+            line = SeniorLine() if a[0] == "senior" else ArrivalLine()
+            board = LastCallsBoard(int(a[1])) if a[1] != "0" else LoudBoard()
+            panels[who] = CounterPanel(line, board, CounterTally())
+        elif name == "take":
+            print(panels[who].take(a[0]))
+        elif name == "call":
+            print(panels[who].call(int(a[0])))
+        elif name == "board":
+            print(panels[who].board())
+        else:
+            print(panels[who].served(int(a[0])))
+
+
+main()

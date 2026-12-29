@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-bus-priority-stop-fail",
+  "version": 1,
+  "title": "Handlers in Order, One May Stop the Rest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "event-bus"
+    ],
+    "patterns": [
+      "observer",
+      "chain-of-responsibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own commands, rules and tests; the common idea of handlers with priority on an event bus.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Event bus and plug-ins",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The next `q` lines hold one command each:\n\n- `new`: start a new bus (one is there at the beginning)\n- `log name priority`: subscribe a handler that always returns `false`\n- `stop name priority word`: one that returns `true` when the event is `word`\n- `break name priority word`: one that throws when the event is `word`\n- `again priority`: subscribe the handler object that was made last once more (`log`, `stop` or `break` has come before)\n- `cancel id`\n- `emit word`: publish the event\n- `failures`: the program prints the list and then empties the list it got",
+  "output_format": "- `log`, `stop`, `break`, `again`: the number returned.\n- `cancel`: `ok` or `no`.\n- `emit`: each handler called prints its name on a line; then `called failed stopped`, the last as `yes` or `no`.\n- `failures`: the numbers with spaces between them, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ priority ≤ 9`\n- `1 ≤ id ≤ 1000`\n- `names and words: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 1,
+      "max": 9,
+      "note": "the higher one is called first"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A bus without handlers reports 0 0 no. At least one line is printed.",
+    "ties": "At the same priority the older subscription is called first."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-net-for-the-round.py"
+      },
+      "expect": "WA",
+      "why": "Puts the safety net around the whole loop, so the handlers after a failed one never hear the event."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-first-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Turns the whole order around for the priority, so at the same priority the newest one is called first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the bus's own list of failures, so a caller that empties it wipes the bus's memory."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failed-one-is-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts a handler only after it came back well, so a failed one is missing from the calls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nlog diary 2\nstop guard 5 rain\nlog bell 8\nemit tea\nemit rain\nfailures\n",
+          "expected": "1\n2\n3\nbell\nguard\ndiary\n3 0 no\nbell\nguard\n2 0 yes\n-\n",
+          "explanation": "The bell has the highest priority. For `tea` all three are called. For `rain` the guard says that it is done, so the diary does not hear of it."
+        },
+        {
+          "input": "7\nbreak fuse 5 rain\nlog lamp 5\nemit rain\nfailures\nemit rain\nfailures\ncancel 3\n",
+          "expected": "1\n2\nfuse\nlamp\n2 1 no\n1\nfuse\nlamp\n2 1 no\n1 1\nno\n",
+          "explanation": "The fuse throws at `rain`, and the lamp is called all the same. The program emptied the first list, yet the bus still knows both failures."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nemit tea\nfailures\n",
+          "note": "nobody is there"
+        },
+        {
+          "input": "2\nstop guard 1 tea\nemit tea\n",
+          "note": "one handler that stops, and it is the last one too"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nlog low 1\nlog mid 5\nlog high 9\nemit tea\n",
+          "note": "the lowest and the highest priority, asked for in the wrong order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nlog a 4\nlog b 4\nlog c 4\nagain 4\nemit tea\n",
+          "note": "all at the same priority: the order of subscribing"
+        },
+        {
+          "input": "6\nbreak a 3 tea\nbreak b 2 tea\nbreak c 1 tea\nemit tea\nemit bus\nfailures\n",
+          "note": "everybody fails"
+        },
+        {
+          "input": "5\nlog late 1\nstop guard 2 tea\nbreak fuse 3 tea\nemit tea\nfailures\n",
+          "note": "a failure before the stop"
+        },
+        {
+          "input": "7\nbreak a 3 tea\nemit tea\ncancel 1\ncancel 1\nemit tea\nlog b 3\nfailures\n",
+          "note": "cancelled twice, and the failure stays in the list"
+        },
+        {
+          "input": "7\nbreak a 3 tea\nemit tea\nnew\nfailures\nemit tea\nlog b 1\nemit tea\n",
+          "note": "a new bus starts at 1 and remembers nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "ties"
+        ],
+        [
+          3,
+          60,
+          "fail"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          100,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          1000,
+          "fail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "ties"
+        ],
+        [
+          22,
+          300,
+          "fail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the list is always in the right order, `publish` is a plain loop. When is the best moment to put it in order?",
+    "Put the safety net around one call, not around the whole loop, or one failure ends the round for everyone.",
+    "Three things can come out of a call: go on, stop, failed. Count first, then call, then look at which it was."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h log h) for a publish, h handlers",
+      "space": "O(h)",
+      "summary": "Sort a copy of all subscriptions at every publish, then call them one by one with a safety net around each call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h) for a publish, O(h log h) for a subscribe",
+      "space": "O(h + failures)",
+      "summary": "The list is put in order when somebody subscribes, so a publish only walks over it, with one safety net for each call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One handler on the bus throws an exception. Where does the safety net belong, and what must the others notice?",
+    "back": "Around each single call, inside the loop. The bus notes the failure and calls the next one; the others notice nothing."
+  },
+  "related": [
+    "lld-bus-parent-hears-children",
+    "lld-plugin-host-with-needs",
+    "lld-outbox-after-the-save"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kram mein handlers, ek baaki sab ko rok sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein ek-ek command hai:\n\n- `new`: naya bus shuru karo (shuru mein ek hota hai)\n- `log name priority`: aisa handler subscribe karo jo hamesha `false` return karta hai\n- `stop name priority word`: jo `true` return karta hai jab event `word` ho\n- `break name priority word`: jo throw karta hai jab event `word` ho\n- `again priority`: jo handler object sabse aakhir mein bana use ek baar aur subscribe karo (`log`, `stop` ya `break` pehle aa chuka hai)\n- `cancel id`\n- `emit word`: event publish karo\n- `failures`: program list print karta hai aur phir mili hui list ko khaali kar deta hai",
+      "output_format": "- `log`, `stop`, `break`, `again`: jo number return hua.\n- `cancel`: `ok` ya `no`.\n- `emit`: call hua har handler ek line par apna naam print karta hai; phir `called failed stopped`, aakhri `yes` ya `no` ke roop mein.\n- `failures`: numbers, beech mein space ke saath, `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ priority ≤ 9`\n- `1 ≤ id ≤ 1000`\n- `names and words: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+      "statement_rules": {
+        "output_when_empty": "Bina handler ka bus 0 0 no batata hai. Kam se kam ek line print hoti hai.",
+        "ties": "Barabar priority par purani subscription pehle call hoti hai."
+      },
+      "hints": [
+        "Agar list hamesha sahi kram mein ho, to `publish` ek seedha loop hai. Use kram mein lagane ka sabse achha waqt kaun sa hai?",
+        "Bachaav ek call ke aas paas lagao, poore loop ke aas paas nahi, warna ek failure sab ka round khatam kar dega.",
+        "Ek call se teen cheezein nikal sakti hain: aage badho, ruko, fail. Pehle gino, phir call karo, phir dekho kaun si hui."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har publish par saari subscriptions ki copy sort karo, phir ek-ek karke call karo, har call ke aas paas bachaav ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "List tab kram mein lagti hai jab koi subscribe karta hai, isliye publish bas us par chalta hai, har call ke liye ek bachaav ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bell ki priority sabse zyada hai. `tea` par teeno call hote hain. `rain` par guard kehta hai ki ho gaya, isliye diary ko pata nahi chalta."
+            },
+            {
+              "explanation": "`rain` par fuse throw karta hai, phir bhi lamp call hota hai. Program ne pehli list khaali kar di thi, tab bhi bus ko dono failures yaad hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bus par ek handler exception throw karta hai. Bachaav kahan lagna chahiye, aur baaki handlers ko kya pata chalna chahiye?",
+        "back": "Har ek call ke aas paas, loop ke andar. Bus failure likh leta hai aur agle ko call karta hai; baaki ko kuch pata nahi chalta."
+      }
+    }
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-order-saga-undo",
+  "version": 1,
+  "title": "An Order That Undoes Its Finished Steps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "transactions",
+      "saga"
+    ],
+    "patterns": [
+      "command",
+      "saga",
+      "decorator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own order, steps, words and tests; the common idea of a saga, where each step has a step that takes it back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Command",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are three new orders, `o1`, `o2` and `o3`, each with its own `Saga`. The program's steps write into a diary: `+name` when done, `!name` when `act` fails, `-name` when undone, `?name` when `undo` fails. Each of the next `q` lines is one command, where `o` is an order:\n\n- `new o`: a new `Saga` for this order; prints nothing\n- `step o name a u`: `add` a step whose first `a` calls of `act` and first `u` calls of `undo` fail\n- `patient o name a u tries`: the same step, inside a `Patient`\n- `run o`, `cancel o`, `retry o`, `state o`, `failed o`, `stuck o`\n- `diary`: what was written since the last `diary`",
+  "output_format": "For `step` and `patient`: `ok` when `add` returned `true`, otherwise `late`. For `run` and `state`: the state. For `cancel`: `yes` or `no`. For `retry`: the number. For `failed`: the name, or `-` when it is empty. For `stuck` and `diary`: the names or entries joined by spaces, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ a, u ≤ 5`\n- `1 ≤ tries ≤ 5`\n- `name` has 1 to 8 letters from `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An order without steps runs to done, and cancelling it makes it undone. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undoes-the-failed-step.py"
+      },
+      "expect": "WA",
+      "why": "Undoes the step that failed as well, although it never happened."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-a-failed-undo.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first undo that fails, so the steps before it stay done and nobody hears of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-every-step.py"
+      },
+      "expect": "WA",
+      "why": "Undoes all steps again in a retry, also those that were taken back already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the list it keeps, and the program that empties it wipes out the report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nstep o1 pay 0 1\nstep o1 pack 0 0\nstep o1 ship 1 0\nrun o1\nfailed o1\nstuck o1\nstate o1\n",
+          "expected": "ok\nok\nok\nstuck\nship\npay\nstuck\n",
+          "explanation": "Shipping fails, so pack and then pay are undone. The first undo of pay fails, so the order is stuck and names pay."
+        },
+        {
+          "input": "12\nstep o1 pay 0 1\nstep o1 pack 0 2\npatient o1 ship 1 0 2\nrun o1\ndiary\ncancel o1\nstuck o1\nretry o1\nstate o1\nretry o1\nstate o1\ndiary\n",
+          "expected": "ok\nok\nok\ndone\n+pay +pack !ship +ship\nyes\npack pay\n1\nstuck\n0\nundone\n-ship ?pack ?pay ?pack -pay -pack\n",
+          "explanation": "The patient step succeeds at its second try. After the cancel two undos fail, and pay is still tried after pack. The first retry frees pay, the second one pack."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrun o1\nstate o1\nfailed o1\ncancel o1\nstate o1\ndiary\n",
+          "note": "an order without steps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nstep o1 pay 0 0\npatient o1 ship 2 0 3\nrun o1\nstep o2 pay 0 0\npatient o2 ship 2 0 2\nrun o2\nfailed o2\nstate o1\ndiary\n",
+          "note": "a patient step with just enough tries, and with one too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nstep o1 pay 1 0\nstep o1 pack 0 0\nrun o1\nstuck o1\nfailed o1\ndiary\n",
+          "note": "the first step fails: nothing to undo"
+        },
+        {
+          "input": "10\nstep o1 pay 0 0\nstep o1 pack 1 0\nrun o1\ndiary\nrun o1\nstep o1 ship 0 0\ncancel o1\nretry o1\nstate o1\ndiary\n",
+          "note": "a second run, a late step and a cancel after a failure do nothing"
+        },
+        {
+          "input": "9\nstep o1 pay 0 5\nstep o1 pack 0 5\nstep o1 ship 5 0\nrun o1\nstuck o1\nstuck o1\nretry o1\nstuck o1\ndiary\n",
+          "note": "asked twice, the stuck list is the same"
+        },
+        {
+          "input": "9\nstep o1 mail 0 2\nstep o1 mail 0 1\nrun o1\ncancel o1\nstuck o1\nretry o1\nstuck o1\nretry o1\ndiary\n",
+          "note": "two steps with one name, one of them freed first"
+        },
+        {
+          "input": "12\npatient o1 pay 0 2 2\nstep o1 pack 0 0\nstep o2 pay 0 0\nrun o1\nrun o2\ncancel o1\nstuck o1\nstuck o2\nstate o2\nretry o1\nstate o1\ndiary\n",
+          "note": "a patient undo, and two orders side by side"
+        },
+        {
+          "input": "7\nstep o3 pay 0 0\ncancel o3\nrun o3\ncancel o3\ncancel o3\nfailed o3\ndiary\n",
+          "note": "a done order can be cancelled only once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "stuck"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "stuck"
+        ],
+        [
+          5,
+          200,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "long"
+        ],
+        [
+          12,
+          2000,
+          "stuck"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "stuck"
+        ],
+        [
+          22,
+          600,
+          "stuck"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`run` after a failure, `cancel` and `retry` all do one thing: undo a list of steps and keep those that fail. Write that once.",
+    "Keep the stuck steps themselves, not only their names: `retry` needs the objects, and two steps may share a name.",
+    "`Patient` holds a `Step` and is a `Step`. So the saga never needs to know how many times something was tried."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a run of k steps",
+      "space": "O(k)",
+      "summary": "Write one method per order with nested ifs: when step three fails, undo two and one. Every new step changes all the branches, and failed undos are easily lost."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a run, a cancel or a retry of k steps",
+      "space": "O(k)",
+      "summary": "Steps are objects that act and undo; the saga keeps the order, one small state and the list of steps still stuck."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Step four of an order fails and the undo of step two fails too. What should the order do?",
+    "back": "Undo the done steps from the last to the first, go on after a failed undo, and keep the steps that failed. It reports them and can try just those again."
+  },
+  "related": [
+    "lld-store-transaction",
+    "lld-stage-light-macros",
+    "lld-editor-undo-redo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Order jo apne ho chuke steps wapas leta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Teen naye orders hain, `o1`, `o2` aur `o3`, har ek ka apna `Saga`. Program ke steps diary mein likhte hain: `+name` jab ho gaya, `!name` jab `act` fail hua, `-name` jab undo hua, `?name` jab `undo` fail hua. Agli `q` lines mein har ek mein ek command hai, jahan `o` ek order hai:\n\n- `new o`: is order ke liye naya `Saga`; kuch print nahi hota\n- `step o name a u`: aisa step `add` karo jiske pehle `a` `act` call aur pehle `u` `undo` call fail hote hain\n- `patient o name a u tries`: wahi step, `Patient` ke andar\n- `run o`, `cancel o`, `retry o`, `state o`, `failed o`, `stuck o`\n- `diary`: pichhli `diary` ke baad kya kya likha gaya",
+      "output_format": "`step` aur `patient` ke liye: `ok` jab `add` ne `true` return kiya, warna `late`. `run` aur `state` ke liye: state. `cancel` ke liye: `yes` ya `no`. `retry` ke liye: number. `failed` ke liye: naam, ya `-` jab wo khaali ho. `stuck` aur `diary` ke liye: naam ya entries space se jude hue, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ a, u ≤ 5`\n- `1 ≤ tries ≤ 5`\n- `name` mein `a` se `z` tak ke 1 se 8 letters hain",
+      "statement_rules": {
+        "output_when_empty": "Bina steps wala order run par done hota hai, aur cancel karne par undone. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Fail ke baad ka `run`, `cancel` aur `retry` teeno ek hi kaam karte hain: steps ki ek list undo karo aur jo fail hon unhe rakho. Ise ek baar likho.",
+        "Atke hue steps ko hi rakho, sirf unke naam nahi: `retry` ko objects chahiye, aur do steps ka naam ek ho sakta hai.",
+        "`Patient` ek `Step` rakhta hai aur khud bhi ek `Step` hai. Isliye saga ko kabhi jaanna nahi padta ki koshish kitni baar hui."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye andar andar if wala ek method likho: teesra step fail ho to doosra aur pehla undo karo. Har naya step saari branches badalta hai, aur fail hue undo aasani se kho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Steps aise objects hain jo act aur undo karte hain; saga kram, ek chhoti state aur ab tak atke steps ki list rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ship fail hota hai, isliye pack aur phir pay undo hote hain. Pay ka pehla undo fail hota hai, isliye order atka hua hai aur pay ka naam batata hai."
+            },
+            {
+              "explanation": "Patient step doosri koshish mein ho jaata hai. Cancel ke baad do undo fail hote hain, aur pack ke baad bhi pay ki koshish hoti hai. Pehla retry pay ko chhudata hai, doosra pack ko."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Order ka chautha step fail hua, aur doosre step ka undo bhi. Order ko kya karna chahiye?",
+        "back": "Ho chuke steps ko aakhri se pehle tak undo karo, fail hue undo ke baad bhi aage badho, aur jo fail hue unhe rakho. Order unke naam batata hai aur sirf unhi ko phir try kar sakta hai."
+      }
+    }
+  }
+}

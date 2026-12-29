@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-order-finds-delivery-zone",
+  "version": 1,
+  "title": "Order That Finds Its Delivery Zone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "law-of-demeter"
+    ],
+    "patterns": [
+      "law-of-demeter",
+      "delegation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop, zones, fees, numbers and tests; the common idea of passing a question on to the nearest object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Law of Demeter",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `city name zone`: a new city\n- `rezone name zone`: `setZone` on this city\n- `customer name`: a new customer without a home\n- `home customer city`: the customer moves to a new `CityHome` in this city\n- `village customer zone`: the customer moves to a `Village` with this zone\n- `order id customer price`: a new order of this customer\n- `counter id price`: a new order of a `Counter`, whose zone is always `1`\n- `ask id`: ask the order for its zone and fee\n- `ship id`: ship the order\n\nCities, customers and orders are made once, before they are used.",
+  "output_format": "For every `ask` a line with the zone and the fee; for every `ship` a line `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ zone ≤ 9`\n- `1 ≤ price ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "zone",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "A buyer without a home has zone 0 and fee -1, and the order cannot be shipped.",
+    "output_when_empty": "At least one order is asked or shipped, so something is always printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-digs-to-the-city.py"
+      },
+      "expect": "WA",
+      "why": "Walks from the buyer to the home to the city, so a village or a counter has no zone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zone-copied-at-order-time.py"
+      },
+      "expect": "WA",
+      "why": "Copies the zone when the order is made, so a move of the customer before shipping is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-customer-keeps-a-number.py"
+      },
+      "expect": "WA",
+      "why": "The customer writes the zone down when moving in, so a city that gets a new zone is missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\ncustomer asha\norder o1 asha 500\nask o1\ncity pune 4\nhome asha pune\nask o1\nship o1\nship o1\nask o1\n",
+          "expected": "0 -1\n4 120\nyes\nno\n4 120\n",
+          "explanation": "Asha has no home at first, so zone 0 and fee -1. In Pune the zone is 4 and the fee 30 · 4 = 120. The order can be shipped only once."
+        },
+        {
+          "input": "12\ncity agra 5\ncustomer om\nhome om agra\norder o1 om 1200\nrezone agra 2\nask o1\nship o1\nvillage om 7\nask o1\norder o2 om 1200\nask o2\ncounter o3 40\n",
+          "expected": "2 0\nyes\n2 0\n7 210\n",
+          "explanation": "Agra now has zone 2, and 1200 rupees make it free. The shipped order keeps zone 2 when Om moves to a village. His new order sees zone 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncounter a 10\nask a\n",
+          "note": "a buyer at the counter"
+        },
+        {
+          "input": "3\ncustomer p\norder a p 5\nship a\n",
+          "note": "no home, no shipping"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\ncity c 2\ncustomer p\nhome p c\norder a p 999\norder b p 1000\nask a\nask b\nrezone c 3\nask a\nask b\nship b\nask b\n",
+          "note": "price 999 and 1000, zones 2 and 3"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ncity c 3\ncustomer p\nhome p c\norder a p 100\nask a\nrezone c 8\nask a\n",
+          "note": "a new zone of the city reaches an open order"
+        },
+        {
+          "input": "7\ncustomer p\norder a p 100\nship a\nvillage p 6\nask a\nship a\nask a\n",
+          "note": "a refused ship does not freeze the order"
+        },
+        {
+          "input": "4\ncounter a 2000\nship a\nship a\nask a\n",
+          "note": "shipped from the counter, asked again"
+        },
+        {
+          "input": "11\ncity c 1\ncity d 9\ncustomer p\nhome p c\norder a p 70\norder b p 70\nship a\nhome p d\nrezone c 5\nask a\nask b\n",
+          "note": "the shipped order stays, the open one follows"
+        },
+        {
+          "input": "9\ncity c 2\ncustomer p\ncustomer r\nhome p c\nhome r c\norder a r 5\nvillage p 9\nrezone c 4\nask a\n",
+          "note": "two customers in one city"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "near"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "near"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "own"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who stands right next to the order? Only the buyer. What is the one question it needs to answer?",
+    "Let each object pass the question to its own neighbour: order to buyer, customer to home, home to city.",
+    "Keep a number only where the rules freeze it: in `ship()`. Everywhere else ask again each time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(1) for an object",
+      "summary": "The order walks through customer, home and city by itself, with a check for each class on the way. Each new kind of home or buyer needs one more check."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(1) for an object",
+      "summary": "Every object answers zone by asking its nearest neighbour, and the order stores the zone only when it ships."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An order reads `customer → home → city → zone`. Which of these may it really know?",
+    "back": "Only the one next to it, the buyer. Each object passes the question on to its own neighbour, so a home without a city works too."
+  },
+  "related": [
+    "lld-cab-console-any-driver",
+    "lld-dashboard-asks-nearest-part"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Order jo apna delivery zone dhoondhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `city name zone`: nayi city\n- `rezone name zone`: is city par `setZone`\n- `customer name`: naya customer, bina ghar ke\n- `home customer city`: customer is city ke naye `CityHome` mein jaata hai\n- `village customer zone`: customer is zone wale `Village` mein jaata hai\n- `order id customer price`: is customer ka naya order\n- `counter id price`: `Counter` ka naya order, jiska zone hamesha `1` hai\n- `ask id`: order se zone aur fee poocho\n- `ship id`: order ship karo\n\nCity, customer aur order ek hi baar bante hain, istemal se pehle.",
+      "output_format": "Har `ask` ke liye ek line mein zone aur fee; har `ship` ke liye ek line `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ zone ≤ 9`\n- `1 ≤ price ≤ 100000`",
+      "statement_rules": {
+        "no_answer": "Bina ghar wale buyer ka zone 0 aur fee -1 hai, aur order ship nahi ho sakta.",
+        "output_when_empty": "Kam se kam ek order par ask ya ship hota hai, isliye kuch na kuch hamesha print hota hai."
+      },
+      "hints": [
+        "Order ke theek bagal mein kaun hai? Sirf buyer. Use kis ek sawaal ka jawab dena hai?",
+        "Har object sawaal apne padosi ko de: order buyer ko, customer ghar ko, ghar city ko.",
+        "Number sirf wahan rakho jahan niyam use rok deta hai: `ship()` mein. Baaki sab jagah har baar phir poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order khud customer, ghar aur city tak chalta hai, raaste mein har class ka check lagakar. Ghar ya buyer ki har nayi kism par ek aur check chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har object apne sabse paas wale se poochkar zone batata hai, aur order zone sirf ship hote waqt rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ka pehle koi ghar nahi, isliye zone 0 aur fee -1. Pune mein zone 4 hai aur fee 30 · 4 = 120. Order sirf ek baar ship ho sakta hai."
+            },
+            {
+              "explanation": "Agra ka zone ab 2 hai, aur 1200 rupaye par fee nahi lagti. Om village jaata hai to bhi shipped order ka zone 2 rehta hai. Uska naya order zone 7 dekhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Order `customer → home → city → zone` padhta hai. Inme se use sach mein kise jaanna chahiye?",
+        "back": "Sirf apne bagal wale ko, yaani buyer ko. Har object sawaal apne padosi ko deta hai, isliye bina city wala ghar bhi chalta hai."
+      }
+    }
+  }
+}

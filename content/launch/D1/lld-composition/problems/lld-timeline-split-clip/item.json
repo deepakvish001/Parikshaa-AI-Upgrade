@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-timeline-split-clip",
+  "version": 1,
+  "title": "Split a Video Clip and Its Effects",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "composition"
+    ],
+    "patterns": [
+      "composition",
+      "polymorphism",
+      "copy-of-parts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own effects, levels, commands and tests; the common idea of a video editor's row of clips that can be cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Composition",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The timeline `main` is open at the beginning.\n\nThe program makes effects and keeps them under a name `e` (an older one of that name is forgotten):\n\n- `steady e begin end level`, `fade e begin end level step`, `blink e begin end level`: `blink` has its level at `begin`, `begin + 2`, `begin + 4`, … and `0` between\n- `raise e by`: the program raises its own effect\n\nThe other commands call the open timeline:\n\n- `open t`: go on with timeline `t`; it is empty when it is opened for the first time\n- `clip name length`, `put name e`, `split name at second`, `boost name by`, `remove name`\n- `level second`, `clips`, `effects name`\n\nAn effect is made before it is used.",
+  "output_format": "- `clip`, `put`, `split`, `boost`, `remove`: `yes` or `no`\n- `level`: the number\n- `clips`, `effects`: the texts separated by spaces, or `-` when there is none\n\nThe other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length ≤ 1000, 0 ≤ begin < end ≤ 1000`\n- `0 ≤ at ≤ 1000, 0 ≤ second ≤ 1000000 in level`\n- `1 ≤ level, by ≤ 1000, 0 ≤ step ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "seconds"
+    },
+    {
+      "name": "begin",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty timeline has level 0 everywhere, and its clips are `-`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-effect.py"
+      },
+      "expect": "WA",
+      "why": "The clip keeps the object it was given, so clips with the same effect are boosted together, and the caller can raise it from outside."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fade-starts-again.py"
+      },
+      "expect": "WA",
+      "why": "The second piece of a fade starts with the level of the whole fade, as if no second had passed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-only-known-classes.py"
+      },
+      "expect": "WA",
+      "why": "Cuts only effects of its own classes and leaves any other one whole on the first clip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-puts-the-rest-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Adds the second half as a new last clip and not right behind the first half, so the film plays in another order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nclip intro 5\nclip talk 10\nsteady music 2 8 30\nput talk music\nput intro music\nsplit talk 4 rest\nclips\neffects talk\neffects rest\nlevel 10\nlevel 13\n",
+          "expected": "yes\nyes\nyes\nno\nyes\nintro:0-5 talk:5-9 rest:9-15\n2-4\n0-4\n30\n0\n",
+          "explanation": "The music ends at 8 and `intro` has only 5 seconds, so it is refused there. The split at 4 cuts 2-8 into 2-4 and, counted from the new start, 0-4. Second 10 is second 1 of `rest`, second 13 is second 4, where the music is over."
+        },
+        {
+          "input": "17\nclip a 10\nclip z 4\nfade f 1 9 10 5\nblink g 0 10 100\nput a f\nput a g\nsplit a 3 b\nlevel 2\nlevel 3\nlevel 4\nraise f 1000\nboost b 7\nlevel 2\nlevel 4\nclips\nremove a\nlevel 1\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\n115\n20\n125\nyes\n115\n139\na:0-3 b:3-10 z:10-14\nyes\n139\n",
+          "explanation": "At second 3 the fade is at 10 + 2 × 5 = 20 and the blink is dark; at 4 they give 25 + 100. The program raises only its own `f`. Boosting `b` adds 7 to both effects there (139) and leaves `a` alone. Without `a`, the clip `b` begins at 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nclips\nlevel 0\neffects a\n",
+          "note": "an empty timeline"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nclip a 5\nsplit a 0 b\nsplit a 5 b\nsplit a 4 b\nsplit a 1 c\nclips\nlevel 5\nsplit b 1 d\n",
+          "note": "a split at 0 and at the full length is refused, one second from each side is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nclip a 10\nsteady x 0 4 5\nsteady y 4 10 7\nput a x\nput a y\nsplit a 4 b\neffects a\neffects b\nlevel 4\n",
+          "note": "effects that lie wholly on one side of the cut"
+        },
+        {
+          "input": "10\nclip a 5\nclip b 5\nfade x 0 5 1 1\nput a x\nput b x\nboost a 100\nraise x 50\nlevel 4\nlevel 9\nlevel 5\n",
+          "note": "the same effect on two clips, then one is boosted"
+        },
+        {
+          "input": "9\nclip a 9\nblink x 1 9 10\nput a x\nsplit a 4 b\nsplit b 1 c\nlevel 4\nlevel 5\nlevel 7\neffects c\n",
+          "note": "the program's effect keeps its beat after an odd cut, twice"
+        },
+        {
+          "input": "6\nclip a 5\nclip b 5\nsplit a 2 b\nsplit a 2 a\nsplit c 2 d\nclips\n",
+          "note": "the new name is in use, also when it is the clip's own"
+        },
+        {
+          "input": "7\nclip a 5\nsteady x 0 5 3\nput a x\nremove a\nclip a 5\nlevel 0\neffects a\n",
+          "note": "a removed name is free and its effects are gone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "small"
+        ],
+        [
+          2,
+          60,
+          "small"
+        ],
+        [
+          3,
+          100,
+          "mix"
+        ],
+        [
+          4,
+          200,
+          "small"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "small"
+        ],
+        [
+          22,
+          800,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The timeline does not know how a `Blink` works. How can it still cut one in two? Look for a method of `Effect` that gives a new effect.",
+    "A clip counts its own seconds from 0. Where it stands on the timeline follows from the clips before it, so do not store it.",
+    "The second piece of a fade does not start with the old `level`: some steps are already behind it. And `piece(0, length)` is a copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c + e) for a command",
+      "space": "O(c + e)",
+      "summary": "One flat list of effects in seconds of the whole timeline. Every split, removal and boost then has to find and shift the right ones, and each kind is cut in its own if."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c + e) for a command",
+      "space": "O(c + e)",
+      "summary": "The timeline owns clips, a clip owns its effects and counts from 0, and each effect knows how to give a piece of itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A clip is split, and it carries effects of kinds you have never seen. Who cuts them?",
+    "back": "Each effect cuts itself: `piece(from, to)` gives a new one that counts from the cut. The clip only asks all its effects and keeps the pieces as its own."
+  },
+  "related": [
+    "lld-document-numbers-after-move",
+    "lld-copied-order-own-lines",
+    "lld-computer-parts-that-fit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Video clip aur uske effects ko do hisson mein kaato",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein timeline `main` khuli hai.\n\nProgram effects banata hai aur unhe naam `e` se rakhta hai (us naam ka purana bhula diya jaata hai):\n\n- `steady e begin end level`, `fade e begin end level step`, `blink e begin end level`: `blink` ka level `begin`, `begin + 2`, `begin + 4`, … par hota hai aur beech mein `0`\n- `raise e by`: program apne effect ko raise karta hai\n\nBaaki commands khuli timeline ko call karte hain:\n\n- `open t`: ab timeline `t` par kaam karo; pehli baar khulne par wo khaali hoti hai\n- `clip name length`, `put name e`, `split name at second`, `boost name by`, `remove name`\n- `level second`, `clips`, `effects name`\n\nEffect istemal se pehle banaya jaata hai.",
+      "output_format": "- `clip`, `put`, `split`, `boost`, `remove`: `yes` ya `no`\n- `level`: number\n- `clips`, `effects`: texts, beech mein space, ya `-` jab koi nahi hai\n\nBaaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length ≤ 1000, 0 ≤ begin < end ≤ 1000`\n- `0 ≤ at ≤ 1000, 0 ≤ second ≤ 1000000 in level`\n- `1 ≤ level, by ≤ 1000, 0 ≤ step ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Khaali timeline ka level har jagah 0 hai, aur uski clips `-` hain. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Timeline ko nahi pata ki `Blink` kaise chalta hai. Phir bhi wo use do hisson mein kaise kaate? `Effect` ka wo method dhoondo jo naya effect deta hai.",
+        "Clip apne seconds 0 se ginti hai. Timeline par wo kahan hai ye uske pehle ki clips se nikalta hai, isliye use mat rakho.",
+        "Fade ka doosra piece purane `level` se shuru nahi hota: kuch steps peeche reh chuke hain. Aur `piece(0, length)` ek copy hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare effects ki ek seedhi list, poori timeline ke seconds mein. Tab har split, remove aur boost ko sahi effects dhoondhkar khiskaane padte hain, aur har kind apne if mein kat-ta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Timeline clips ki maalik hai, clip apne effects ki maalik hai aur 0 se ginti hai, aur har effect apna piece dena khud jaanta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Music 8 par khatam hota hai aur `intro` mein sirf 5 seconds hain, isliye wahan mana hai. 4 par split 2-8 ko 2-4 aur, naye start se gin kar, 0-4 mein kaat-ta hai. Second 10, `rest` ka second 1 hai; second 13 uska second 4 hai, jahan music khatam ho chuka hai."
+            },
+            {
+              "explanation": "Second 3 par fade 10 + 2 × 5 = 20 par hai aur blink band hai; 4 par dono 25 + 100 dete hain. Program sirf apne `f` ko raise karta hai. `b` ko boost karne se wahan ke dono effects mein 7 judta hai (139) aur `a` waisa hi rehta hai. `a` ke bina clip `b` 0 se shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Clip kat-ti hai, aur uspar aise effects hain jo tumne kabhi nahi dekhe. Unhe kaun kaat-ta hai?",
+        "back": "Har effect khud ko kaat-ta hai: `piece(from, to)` naya effect deta hai jo cut se ginta hai. Clip bas apne sab effects se poochti hai aur pieces apne paas rakhti hai."
+      }
+    }
+  }
+}

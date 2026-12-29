@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-fare-wiring-replaced",
+  "version": 1,
+  "title": "Fare Wiring with Replaced Parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "decorator",
+      "prototype"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own taxi fares, wiring, commands and tests; the common idea of wrapping a part in the wiring and replacing one part for a test.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Dependency injection",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `w` is the name of a wiring; at the beginning there is only `main`.\n\n- `rate w part perKm`: provide a fare of `perKm` rupees for each kilometre\n- `sum w part k need1 … needk`: provide the sum of `k` other parts\n- `plus w part rupees`: wrap the part so that `rupees` are added\n- `cap w part rupees`: wrap the part so that it is never more than `rupees`\n- `fake w w2 part rupees`: replace the part in `w` by a fare that is always `rupees`, and call the new wiring `w2`; a name used before now means the new wiring\n- `ask w part km`: build the part and ask it for `km` kilometres",
+  "output_format": "For every `ask` a line with two numbers: the fare in rupees, and how many makers ran during this `build`.",
+  "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 3`\n- `1 ≤ perKm, rupees ≤ 1000, 1 ≤ km ≤ 100`\n- At most 8 different part names appear in a test, and `plus` and `cap` come at most 200 times.\n- The needs of a part are all different, come later in the alphabet than its own name, and already have makers in that wiring. Only parts with a maker are replaced or asked for.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one `ask` is given."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lists-of-wrappers-shared.py"
+      },
+      "expect": "WA",
+      "why": "Copies the map but not the lists in it, so a wrapper added to the test wiring also lands in the real one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replaces-in-place.py"
+      },
+      "expect": "WA",
+      "why": "Changes the wiring itself and returns it, so the real program works with the fake from then on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-part-for-each-asker.py"
+      },
+      "expect": "WA",
+      "why": "Makes a part again for everybody who asks within one build, so a shared part exists several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-wrapper-outermost.py"
+      },
+      "expect": "WA",
+      "why": "Puts the wrappers on from the last to the first, so a cap no longer covers what was added before it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nrate main meter 10\nrate main toll 2\nsum main all 2 meter toll\nplus main meter 5\nask main all 4\nfake main test meter 100\nask test all 4\n",
+          "expected": "53 3\n108 3\n",
+          "explanation": "The meter gives 40 and its wrapper adds 5, the toll gives 8: 53 from three makers. In the test wiring the meter is always 100, without the plus, and the toll is still 8."
+        },
+        {
+          "input": "8\nrate main road 3\nsum main day 1 road\nsum main night 1 road\nsum main all 2 day night\nplus main road 10\ncap main road 20\nask main all 5\nask main night 2\n",
+          "expected": "40 4\n16 2\n",
+          "explanation": "The road costs 15, with 10 more it is 25, and the cap makes it 20. Day and night both use this one road, so the sum is 40 and only 4 makers ran. The night alone needs 2 makers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrate main meter 7\nask main meter 100\n",
+          "note": "one part"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nrate main meter 10\ncap main meter 50\nask main meter 4\nask main meter 5\nask main meter 6\n",
+          "note": "a cap that is just reached, then passed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nrate main meter 10\nplus main meter 20\ncap main meter 50\nrate main wait 10\ncap main wait 50\nplus main wait 20\nask main meter 5\nask main wait 5\n",
+          "note": "the order of two wrappers counts"
+        },
+        {
+          "input": "4\nrate main wait 10\ncap main wait 50\nplus main wait 20\nask main wait 9\n",
+          "note": "the same two wrappers in the other order"
+        },
+        {
+          "input": "7\nrate main meter 10\nplus main meter 1\nrate main toll 3\nfake main test toll 9\nplus test meter 100\nask main meter 2\nask test meter 2\n",
+          "note": "a wrapper on the copy stays on the copy"
+        },
+        {
+          "input": "8\nrate main meter 10\nplus main meter 1\nrate main toll 3\nfake main test toll 9\nplus main meter 100\nrate main toll 4\nask test meter 2\nask test toll 1\n",
+          "note": "a wrapper on the old wiring stays there"
+        },
+        {
+          "input": "8\nrate main road 2\nsum main day 1 road\nsum main night 1 road\nsum main all 2 night day\nplus main road 5\nask main all 3\nask main day 3\nask main all 3\n",
+          "note": "a shared part is made once, and its wrapper counts in both places"
+        },
+        {
+          "input": "6\nplus main meter 7\nrate main meter 1\nask main meter 1\nrate main meter 2\nask main meter 1\nask main meter 2\n",
+          "note": "wrapped before it is provided, and provided again"
+        },
+        {
+          "input": "8\nrate main day 5\nrate main toll 5\nsum main all 2 day toll\nfake main t1 day 1\nfake t1 t2 toll 2\nask t2 all 9\nask t1 all 9\nask main all 9\n",
+          "note": "a copy of a copy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "few"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "few"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things belong to a part: one maker and a list of wrappers. Keep them apart, because `provide` changes only the first.",
+    "For a copy it is not enough to copy the map: the lists of wrappers inside it must be copied too.",
+    "`build` can make a small object with a `get` of its own and an empty map. A part goes into the map after it is wrapped."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p + w) for a build",
+      "space": "O(p + w)",
+      "summary": "Write the whole joining by hand once for the real program and once more for every test. Soon the copies differ, and the tests check a program that nobody runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + w) for a build or a replace, with p parts and w wrappers",
+      "space": "O(p + w)",
+      "summary": "Makers and wrappers are plain data; a build walks them with a fresh memory, and a replace copies them and changes one entry."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A test wants the real program with one part exchanged. What should the wiring offer?",
+    "back": "A replace that returns a new wiring: a full copy, lists of wrappers included, with one other maker. The real wiring never changes."
+  },
+  "related": [
+    "lld-shop-desks-wired",
+    "lld-three-lifetimes",
+    "lld-wiring-checked-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kiraye ki wiring jisme parts badle ja sakein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `w` ek wiring ka naam hai; shuru mein sirf `main` hai.\n\n- `rate w part perKm`: har kilometre ke `perKm` rupaye wala fare provide karo\n- `sum w part k need1 … needk`: `k` doosre parts ka jod provide karo\n- `plus w part rupees`: part ko aise wrap karo ki `rupees` jud jaayein\n- `cap w part rupees`: part ko aise wrap karo ki wo `rupees` se zyada kabhi na ho\n- `fake w w2 part rupees`: `w` mein part ko aise fare se replace karo jo hamesha `rupees` hai, aur nayi wiring ko `w2` kaho; pehle istemal hua naam ab nayi wiring ka hai\n- `ask w part km`: part build karo aur usse `km` kilometre ka kiraya poocho",
+      "output_format": "Har `ask` ke liye do numbers ki ek line: kiraya rupaye mein, aur is `build` mein kitne makers chale.",
+      "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ k ≤ 3`\n- `1 ≤ perKm, rupees ≤ 1000, 1 ≤ km ≤ 100`\n- Ek test mein parts ke zyada se zyada 8 alag naam aate hain, aur `plus` aur `cap` milakar zyada se zyada 200 baar.\n- Part ki zarooratein sab alag hain, alphabet mein uske apne naam ke baad aati hain, aur us wiring mein unke makers pehle se hain. Sirf maker wale parts replace hote hain ya maange jaate hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `ask` hota hai."
+      },
+      "hints": [
+        "Ek part ki do cheezein hain: ek maker aur wrappers ki list. Unhe alag rakho, kyunki `provide` sirf pehli ko badalta hai.",
+        "Copy ke liye sirf map copy karna kaafi nahi: uske andar wrappers ki lists bhi copy karni hongi.",
+        "`build` ek chhota object bana sakta hai jiska apna `get` aur khaali map ho. Part wrap hone ke baad map mein jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori wiring haath se ek baar asli program ke liye aur phir har test ke liye likho. Jaldi hi copies alag ho jaati hain, aur test aisa program jaanchte hain jo koi nahi chalata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Makers aur wrappers saada data hain; build unpar nayi yaaddasht ke saath chalta hai, aur replace unhe copy karke ek entry badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meter 40 deta hai aur uska wrapper 5 jodta hai, toll 8 deta hai: teen makers se 53. Test wiring mein meter hamesha 100 hai, bina plus ke, aur toll ab bhi 8 hai."
+            },
+            {
+              "explanation": "Road 15 ka hai, 10 judkar 25, aur cap use 20 kar deta hai. Day aur night dono yahi ek road istemal karte hain, isliye jod 40 hai aur sirf 4 makers chale. Akele night ko 2 makers chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Test ko asli program chahiye jisme ek part badla ho. Wiring ko kya dena chahiye?",
+        "back": "Aisa replace jo nayi wiring return kare: poori copy, wrappers ki lists ke saath, aur ek alag maker. Asli wiring kabhi nahi badalti."
+      }
+    }
+  }
+}

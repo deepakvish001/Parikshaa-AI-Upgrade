@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-online-exam-sections",
+  "version": 1,
+  "title": "Online Exam with Timed Sections",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "time-based-state"
+    ],
+    "patterns": [
+      "strategy",
+      "derived-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own exam, timing rules, marks and tests; the common idea of a test that runs on a clock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `exam name`: work on that exam from now on, a new one at its first use. `main` is open at the start. All exams share one clock.\n- `pass minutes`: the clock moves on. It starts at 0.\n- `section name minutes`\n- `add section id kind ...` and `replace id kind ...`, where `kind ...` is `choice right marks penalty`, `range low high marks` or `essay most` (the program's own)\n- `start student`, `answer student id text`, `next student`\n- `where student`, `report student`, `ranking`",
+  "output_format": "One line for every command except `exam` and `pass`. For `where`: the open section and the minutes left. For `report` and `ranking`: the list joined by spaces, `-` when it is empty. For the others: `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ minutes ≤ 1000`\n- `1 ≤ marks, most ≤ 100, 0 ≤ penalty ≤ 100`\n- `0 ≤ low ≤ high ≤ 100000`\n- `1 ≤ length of a name or an answer ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "marks",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "penalty",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty report or ranking is printed as `-`. At least one command prints a line.",
+    "ties": "Equal totals in the ranking go to the earlier finish, then to the alphabetical order."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-marks-kept-not-answers.py"
+      },
+      "expect": "WA",
+      "why": "Works out the marks when the answer comes and keeps only them, so a corrected question changes no result."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-section-waits-for-a-call.py"
+      },
+      "expect": "WA",
+      "why": "Opens the next section when somebody asks, not at the minute the old one ended, so silence gives extra time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-time-carried-over.py"
+      },
+      "expect": "WA",
+      "why": "Starts the next section at its planned minute, so leaving early gives the saved time to the next section."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-two-kinds-only.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of a question, so the program's own kind gives no marks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nsection maths 10\nsection words 5\nadd maths q1 choice b 4 1\nadd words q2 range 10 12 3\nstart mina\nanswer mina q1 b\nwhere mina\npass 10\nwhere mina\nanswer mina q2 11\nnext mina\nreport mina\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nmaths 10\nwords 5\nyes\nyes\n4 3 7\n",
+          "explanation": "At minute 10 `maths` is over and `words` opens by itself with its 5 minutes. Leaving the last section finishes the exam: 4 and 3 marks, 7 in all."
+        },
+        {
+          "input": "14\nsection quiz 10\nadd quiz q1 essay 5\nadd quiz q2 choice a 4 1\nstart ravi\nanswer ravi q1 rain\nanswer ravi q2 c\nstart asha\npass 3\nanswer asha q2 c\npass 7\nreport ravi\nreport asha\nreplace q2 choice c 4 1\nranking\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nyes\nyes\n3 3\n0 0\nyes\nravi asha\n",
+          "explanation": "The program's own question gives Ravi 4, the wrong choice takes 1. Asha's section is below 0 and counts as 0. After the correction Ravi has 8 and Asha 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nstart mina\nwhere mina\nranking\n",
+          "note": "an exam without sections"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nsection maths 5\nadd maths q1 choice a 2 1\nstart mina\npass 4\nanswer mina q1 a\npass 1\nanswer mina q1 b\nreport mina\n",
+          "note": "the last minute of a section and the first one after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nsection a 5\nsection b 5\nsection c 10\nstart mina\npass 13\nwhere mina\npass 7\nwhere mina\n",
+          "note": "silence over several sections: the third one began at its planned minute"
+        },
+        {
+          "input": "8\nsection a 10\nsection b 5\nstart mina\npass 2\nnext mina\nwhere mina\npass 5\nwhere mina\n",
+          "note": "leaving early gives the next section its own full time and no more"
+        },
+        {
+          "input": "12\nsection a 5\nadd a q1 choice a 4 2\nadd a q2 range 5 9 3\nstart mina\nanswer mina q1 b\nanswer mina q2 7\nnext mina\nreport mina\nreplace q1 choice b 4 2\nreport mina\nreplace q2 essay 1\nreport mina\n",
+          "note": "results after a correction, for one who finished long ago"
+        },
+        {
+          "input": "12\nsection a 5\nstart ravi\npass 1\nstart omar\nstart asha\nnext omar\nnext asha\nranking\npass 4\nranking\nstart ravi\nnext asha\n",
+          "note": "equal totals: the earlier finish, then the name"
+        },
+        {
+          "input": "14\nsection a 5\nsection a 6\nsection b 5\nadd a q1 essay 3\nadd b q1 essay 3\nadd c q2 essay 3\nadd b q2 essay 3\nstart mina\nsection c 5\nadd a q3 essay 3\nanswer mina q2 hello\nanswer ravi q1 hello\nreplace q9 essay 3\nreport mina\n",
+          "note": "refused: used names, late changes, a question of another section"
+        },
+        {
+          "input": "11\nsection a 5\nadd a q1 range 7 7 3\nadd a q2 range 1 9 3\nstart mina\nanswer mina q1 x7\nanswer mina q1 007\nanswer mina q2 5x\nreport mina\nnext mina\nnext mina\nreport mina\n",
+          "note": "digits only, zeros in front, and an answer given twice"
+        },
+        {
+          "input": "11\nsection a 5\nexam other\nsection b 9\nadd b q1 essay 2\nstart mina\nanswer mina q1 rain\nexam main\nwhere mina\nstart mina\npass 5\nranking\n",
+          "note": "two exams on one clock do not share students or questions"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          90,
+          "mix"
+        ],
+        [
+          3,
+          90,
+          "long"
+        ],
+        [
+          4,
+          120,
+          "two"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          "long"
+        ],
+        [
+          23,
+          150,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nobody calls you when a section's time is over. What can you work out from the clock when the next question comes?",
+    "Give each student an object with the place, the minute the open section began, and the raw answers. Bring it up to date first in every method, maybe over several sections.",
+    "Keep texts, not marks. Then a replaced question needs no repair: the report checks the texts again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(students) for each minute passed",
+      "space": "O(students · questions)",
+      "summary": "One class with a map for each fact, marks added as answers come, and a sweep over all students to close sections. A corrected question means repairing every sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(questions) for a report",
+      "space": "O(students · questions)",
+      "summary": "A question knows how to check, a sitting knows where one student stands on the clock, and the exam joins them; marks and finishing are worked out when asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Time runs out while nobody calls your object. How does it still answer correctly?",
+    "back": "It keeps the minute when things began, and every method first moves the state up to the present minute, over several steps if needed."
+  },
+  "related": [
+    "lld-shared-drive-rights",
+    "lld-social-feed-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Timed sections wala online exam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `exam name`: ab se us exam par kaam karo, pehli baar mein naya banta hai. Shuru mein `main` khula hai. Sab exams ki clock ek hai.\n- `pass minutes`: clock aage badhti hai. Wo 0 se shuru hoti hai.\n- `section name minutes`\n- `add section id kind ...` aur `replace id kind ...`, jahan `kind ...` hai `choice right marks penalty`, `range low high marks` ya `essay most` (program ka apna)\n- `start student`, `answer student id text`, `next student`\n- `where student`, `report student`, `ranking`",
+      "output_format": "`exam` aur `pass` ke siva har command ke liye ek line. `where` ke liye: khula section aur bache minute. `report` aur `ranking` ke liye: list space se judi, khaali ho to `-`. Baaki ke liye: `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ minutes ≤ 1000`\n- `1 ≤ marks, most ≤ 100, 0 ≤ penalty ≤ 100`\n- `0 ≤ low ≤ high ≤ 100000`\n- `1 ≤ naam ya jawab ki lambai ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali report ya ranking `-` chhapti hai. Kam se kam ek command line chhaapti hai.",
+        "ties": "Ranking mein total barabar ho to pehle khatam karne wala aage, phir alphabetical order."
+      },
+      "hints": [
+        "Section ka time khatam hone par koi tumhe call nahi karta. Agla sawaal aane par clock se tum kya nikaal sakte ho?",
+        "Har student ko ek object do jisme jagah, khula section shuru hone ka minute, aur kachche jawab hon. Har method mein pehle use aaj tak lao, shayad kai sections paar karke.",
+        "Text rakho, marks nahi. Phir badle hue question par kuch theek nahi karna: report text ko phir check karti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme har baat ka apna map ho, jawab aate hi marks jud jaayein, aur sections band karne ke liye sab students par chakkar lage. Sudhaare hue question par har jod theek karna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Question check karna jaanta hai, sitting jaanti hai ki ek student clock par kahan hai, aur exam dono ko jodta hai; marks aur khatam hona poochhne par nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 10 par `maths` khatam hai aur `words` apne 5 minute ke saath apne aap khulta hai. Aakhri section chhodne par exam khatam: 4 aur 3 marks, kul 7."
+            },
+            {
+              "explanation": "Program ka apna question Ravi ko 4 deta hai, galat choice 1 leta hai. Asha ka section 0 se neeche hai aur 0 gina jaata hai. Sudhaar ke baad Ravi ke 8 aur Asha ke 4 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Time nikal jaata hai aur koi tumhare object ko call nahi karta. Phir bhi wo sahi jawab kaise deta hai?",
+        "back": "Wo shuru hone ka minute rakhta hai, aur har method pehle state ko abhi ke minute tak laata hai, zaroorat ho to kai kadam mein."
+      }
+    }
+  }
+}

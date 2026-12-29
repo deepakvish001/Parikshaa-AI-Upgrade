@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-search-box-two-engines",
+  "version": 1,
+  "title": "One Search Box, Two Search Engines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns",
+      "clean-code"
+    ],
+    "patterns": [
+      "dependency-inversion",
+      "adapter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own search box, engines, numbers and tests; the common idea that an interface is shaped by the class that uses it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Dependency inversion",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. An engine is `index`, `server` or `house` (the program's own source).\n\n- `page title k w1 ... wk`: a new page with `k` words comes into all engines\n- `box engine limit`: a new box; the first one comes before any `type` or `switch`\n- `switch engine`, `type word`: use the box\n- `calls`: how many calls the engines got since the last `calls`\n\n`index` gives the oldest page first, `server` the newest first.",
+  "output_format": "For every `type` one line: the titles with spaces between them, `-` when there are none. For every `calls` one line: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000, at most 300 pages, every title only once`\n- `1 ≤ k ≤ 4, 1 ≤ limit ≤ 20`\n- `titles and words: 1 to 10 characters from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A word that is on no page gives an empty list, printed as \"-\". At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-all-and-cuts.py"
+      },
+      "expect": "WA",
+      "why": "The box asks for a thousand titles and cuts them itself, so the engines work for titles nobody sees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-list-away.py"
+      },
+      "expect": "WA",
+      "why": "Returns the remembered list itself, so when the program empties it the box forgets the titles."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-answer-of-old-engine.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the remembered answer after a switch, so the new engine is not asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-engines-it-knows.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of the source, so a source written by somebody else finds nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\npage chai 2 tea milk\npage kadak 1 tea\npage route9 1 bus\nbox index 3\ntype tea\ntype bus\ntype t\ncalls\n",
+          "expected": "chai kadak\nroute9\n-\n5\n",
+          "explanation": "The index answers in the order the pages came. That took 1 lookup and 2 titles, then 1 lookup and 1 title: 5 calls. The word of one letter costs nothing."
+        },
+        {
+          "input": "14\npage a1 1 tea\npage a2 1 tea\npage a3 1 tea\npage a4 1 tea\nbox server 3\ntype tea\ntype tea\ncalls\nswitch index\ntype tea\ncalls\nswitch house\ntype tea\ncalls\n",
+          "expected": "a4 a3 a2\na4 a3 a2\n1\na1 a2 a3\n4\na1 a2 a3\n1\n",
+          "explanation": "The server gives the newest three in one group, and the second time the box remembers them. After the switch the index is asked: 1 lookup and 3 titles. The program's own source is asked once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbox server 5\ntype tea\ncalls\n",
+          "note": "no pages at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\npage a 1 tea\npage b 1 tea\npage c 1 tea\nbox server 3\ntype tea\ncalls\nbox server 4\ntype tea\ncalls\ntype t\ncalls\n",
+          "note": "three hits: limit 3 needs one group, limit 4 a second, empty one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\npage a 1 tea\nbox index 5\ntype tea\ntype x\npage b 1 tea\ntype tea\ncalls\ntype bus\ntype tea\n",
+          "note": "the same word after a short one and after a new page: still remembered"
+        },
+        {
+          "input": "6\nbox index 2\ntype tea\npage a 1 tea\ntype tea\ntype tea\ncalls\n",
+          "note": "an empty answer is remembered too"
+        },
+        {
+          "input": "9\npage a 1 tea\npage b 1 tea\npage c 1 tea\npage d 1 tea\npage e 1 tea\npage f 1 tea\nbox server 4\ntype tea\ncalls\n",
+          "note": "the limit cuts inside the second group"
+        },
+        {
+          "input": "7\npage a 1 tea\nbox index 2\ntype tea\npage b 1 tea\nswitch index\ntype tea\ncalls\n",
+          "note": "switching to a new source of the same kind forgets as well"
+        },
+        {
+          "input": "7\npage zebra 1 tea\npage apple 2 bus tea\nbox house 1\ntype tea\ntype tea\ntype bus\ncalls\n",
+          "note": "only the program's source, one title wanted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          90,
+          "few"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          400,
+          "own"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Whose question is `titles(word, limit)`? The box asks it, so the limit must travel to the engine's class and not stay in the box.",
+    "`ServerTitles` runs a loop: ask for a group, add its titles, stop when the group was short or there are enough. Cut at the end.",
+    "The box has four fields: source, limit, last word and last answer. Return a copy of the answer, and clear the last word in `switchTo`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h) calls for a word with h hits",
+      "space": "O(h)",
+      "summary": "The box takes everything the engine has and cuts the list itself. The titles are right, but a common word costs hundreds of calls."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit) calls for a new word",
+      "space": "O(limit)",
+      "summary": "The interface says exactly what the box needs, limit included, and each engine gets one small class that answers this in its own cheapest way."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A search box must work with two engines of different shape. Who decides how the interface looks?",
+    "back": "The box, because it is the user. It asks for a few titles for a word. Each engine gets an adapter that answers this in its own way."
+  },
+  "related": [
+    "lld-billing-without-gateway-codes",
+    "lld-reminder-parts-from-outside",
+    "lld-wire-app-in-one-place"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek search box, do search engines",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Engine `index`, `server` ya `house` (program ka apna source) hai.\n\n- `page title k w1 ... wk`: `k` words wala naya page sab engines mein aata hai\n- `box engine limit`: naya box; pehla box kisi bhi `type` ya `switch` se pehle aata hai\n- `switch engine`, `type word`: box istemal karo\n- `calls`: pichhle `calls` ke baad engines ko kitne calls mile\n\n`index` sabse purana page pehle deta hai, `server` sabse naya pehle.",
+      "output_format": "Har `type` ke liye ek line: titles, beech mein space, koi na ho to `-`. Har `calls` ke liye ek line: number.",
+      "constraints": "- `1 ≤ q ≤ 2000, zyada se zyada 300 pages, har title ek hi baar`\n- `1 ≤ k ≤ 4, 1 ≤ limit ≤ 20`\n- `titles aur words: 1 se 10 characters, a-z, 0-9, _ aur - mein se`",
+      "statement_rules": {
+        "output_when_empty": "Jo word kisi page par nahi, uske liye khaali list aati hai, \"-\" chhapta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "`titles(word, limit)` kiska sawaal hai? Box poochta hai, isliye limit engine ki class tak jaani chahiye, box mein nahi rukni.",
+        "`ServerTitles` mein loop hai: group maango, titles jodo, group chhota ho ya kaafi titles hon to ruko. Ant mein kaato.",
+        "Box ke chaar fields hain: source, limit, aakhri word aur aakhri jawab. Jawab ki copy return karo, aur `switchTo` mein aakhri word saaf karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Box engine ka sab kuch le leta hai aur list khud kaatta hai. Titles sahi hain, par aam word par sainkdon calls lagte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Interface wahi kehta hai jo box ko chahiye, limit ke saath, aur har engine ki ek chhoti class iska jawab apne sabse saste tareeke se deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Index usi kram mein jawab deta hai jisme pages aaye. Isme 1 lookup aur 2 titles, phir 1 lookup aur 1 title lage: 5 calls. Ek letter ka word muft hai."
+            },
+            {
+              "explanation": "Server sabse naye teen ek group mein deta hai, aur doosri baar box ko yaad hai. Switch ke baad index se poochte hain: 1 lookup aur 3 titles. Program ke apne source se ek baar poochte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek search box ko alag shape ke do engines ke saath chalna hai. Interface kaisa ho, ye kaun tay karta hai?",
+        "back": "Box, kyunki istemal wahi karta hai. Wo ek word ke kuch titles maangta hai. Har engine ka adapter iska jawab apne tareeke se deta hai."
+      }
+    }
+  }
+}

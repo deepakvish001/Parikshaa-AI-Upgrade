@@ -1,0 +1,359 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-group-booking-all-or-none",
+  "version": 1,
+  "title": "Group Booking, All Seats or None",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "thread-safety"
+    ],
+    "patterns": [
+      "lock-ordering",
+      "raii"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own seats, cashier, commands and tests; the common idea of taking several locks in one fixed order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Two people, one seat",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `hall seats...`: a new hall with these seats, all free\n- `poor person`: from now on the cashier returns `false` for this person\n- `broken person`: from now on the cashier throws for this person\n- `book person seats...`: call `book`\n- `show`: ask for the holders\n- `rush seats... / seats... / ...`: each group between the `/` is booked by a guest in a thread of its own, all at the same time, in a new hall that has just these seats. Either no two groups share a seat, or every two groups do.",
+  "output_format": "- `book`: the word returned, or `error` when it threw. The word `broken` is added when a seat was touched without its lock or is still locked.\n- `show`: the holders in the order of `hall`, `-` for a free seat\n- `rush`: `ok x taken y whole w paying z`. `w` is `yes` when every seat of an `ok` group has that guest and all others are free; `z` is how many guests were at the cashier at the same time.\n\nA run that is stuck prints `STUCK`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 to 12 seats in a hall, 1 to 12 names in one book`\n- `2 to 5 groups of 1 to 6 different seats in one rush`\n- `at most 10 rush commands`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "groups",
+      "type": "int",
+      "min": 2,
+      "max": 5,
+      "note": "threads in one rush"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A free seat is shown as `-`. At least one command prints something."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-locks-in-the-asked-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the locks in the order of the list, so two groups with the same seats wait for each other for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-lock-for-the-hall.cpp"
+      },
+      "expect": "WA",
+      "why": "Holds one lock for the whole desk while paying, so groups with nothing in common wait for each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-unlocks-by-hand.cpp"
+      },
+      "expect": "WA",
+      "why": "Unlocks before each return, but not when the cashier throws, so those seats stay locked for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gives-as-it-goes.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives each seat as soon as it is seen free, so a group that is refused later keeps some of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nhall a1 a2 a3\nbook meera a3 a1\nbook ravi a1 a2\nshow\nbook tara a9\nbook tara a2\n",
+          "expected": "ok\ntaken\nmeera - meera\nunknown\nok\n",
+          "explanation": "Meera gets both of her seats. Ravi also needs `a1`, so he gets nothing and `a2` stays free for tara. There is no seat `a9`."
+        },
+        {
+          "input": "8\nhall a1 a2 a3\nbroken anu\nbook anu a2 a1\nbook ravi a2 a2\nbook meera a1 a2 a3\nshow\nrush b1 b2 / b2 b1\nrush b1 b2 / c1 / c2 c3\n",
+          "expected": "error\nok\ntaken\n- ravi -\nok 1 taken 1 whole yes paying 1\nok 3 taken 0 whole yes paying 3\n",
+          "explanation": "The cashier throws for anu, and her seats are free and unlocked again. Ravi's double name counts once. Meera misses one seat, so she gets none. In the first rush two groups want the same pair in opposite order and one wins. In the second nobody shares a seat, so all three pay at the same time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrush a1 / a1\n",
+          "note": "one seat, wanted by two groups"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrush a1 a2 a3 a4 a5 a6 / a2 a3 a4 a5 a6 a1 / a3 a4 a5 a6 a1 a2 / a4 a5 a6 a1 a2 a3 / a6 a5 a4 a3 a2 a1\nrush a1 / a2 / a3 / a4 / a5\n",
+          "note": "five groups that want the same six seats, each in another order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhall a1 a2 a3\nbook meera a3\nbook ravi a1 a2 a3\nshow\nbook ravi a2 a1\n",
+          "note": "the last seat of the list is taken"
+        },
+        {
+          "input": "6\nhall a1 a2\nbroken anu\nbook anu a1 a2\nbook anu a2\nbook ravi a1 a2\nshow\n",
+          "note": "seats are unlocked after an exception"
+        },
+        {
+          "input": "5\nhall a1 a2\npoor zoya\nbook zoya a1 a2\nshow\nbook tara a2\n",
+          "note": "nothing changes after a payment that failed"
+        },
+        {
+          "input": "7\nhall a1 a2\nbroken anu\npoor zoya\nbook meera a1\nbook anu a1 a9\nbook zoya a2 a1\nshow\n",
+          "note": "unknown is checked before taken, and taken before the cashier"
+        },
+        {
+          "input": "4\nhall b2 a1\nbook meera a1 a1 b2 a1\nbook ravi b2 b2\nshow\n",
+          "note": "the same seat named several times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "cross"
+        ],
+        [
+          3,
+          30,
+          "apart"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          "cross"
+        ],
+        [
+          22,
+          40,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One group has `a1` and waits for `a2`, the other has `a2` and waits for `a1`. What would they have to agree on beforehand?",
+    "Take the locks of all wanted seats in one fixed order, the same for every group, whatever the order of `wanted`. A set of names also removes the doubles.",
+    "Keep the locks in a `vector<unique_lock<Seat>>`. They open by themselves at every `return` and when an exception passes through."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k log s) for k seats",
+      "space": "O(k)",
+      "summary": "One big lock around the whole of `book`. It is right and never stuck, but every group waits while one of them pays."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log s) for k seats",
+      "space": "O(k)",
+      "summary": "Lock only the wanted seats, always in the order of their names, look at all of them, pay, and then write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two groups lock several seats each. How do you make sure that they never wait for each other in a circle?",
+    "back": "Everybody takes the locks in the same fixed order, for example by name. Then nobody holds a later lock while waiting for an earlier one."
+  },
+  "related": [
+    "lld-seat-map-one-winner",
+    "lld-seat-holds-run-out",
+    "lld-one-key-one-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Group booking: saari seats ya ek bhi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `hall seats...`: in seats ke saath naya hall, sab khaali\n- `poor person`: ab se cashier is insaan ke liye `false` return karta hai\n- `broken person`: ab se cashier is insaan ke liye throw karta hai\n- `book person seats...`: `book` call karo\n- `show`: holders poocho\n- `rush seats... / seats... / ...`: `/` ke beech ka har group ek guest apne thread mein book karta hai, sab ek saath, ek naye hall mein jisme bas yahi seats hain. Ya to kinhi do groups ki seat common nahi, ya har do groups ki hai.",
+      "output_format": "- `book`: return hua shabd, ya throw hone par `error`. `broken` tab judta hai jab kisi seat ko bina lock chhua gaya ho ya wo abhi bhi locked ho.\n- `show`: `hall` ke kram mein holders, khaali seat ke liye `-`\n- `rush`: `ok x taken y whole w paying z`. `w` tab `yes` hai jab `ok` group ki har seat us guest ke paas ho aur baaki sab khaali hon; `z` hai kitne guests ek saath cashier ke paas the.\n\nAtka hua run `STUCK` chhapta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 to 12 seats in a hall, 1 to 12 names in one book`\n- `2 to 5 groups of 1 to 6 different seats in one rush`\n- `at most 10 rush commands`",
+      "statement_rules": {
+        "output_when_empty": "Khaali seat `-` dikhti hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Ek group ke paas `a1` hai aur wo `a2` ka intezaar karta hai, doosre ke paas `a2` hai aur wo `a1` ka. Unhe pehle se kis baat par raazi hona chahiye tha?",
+        "Saari wanted seats ke lock ek tay kram mein lo, jo har group ke liye wahi ho, `wanted` ka kram kuch bhi ho. Naamon ka set double naam bhi hata deta hai.",
+        "Locks ko `vector<unique_lock<Seat>>` mein rakho. Wo har `return` par aur exception guzarne par khud khul jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore `book` ke charon taraf ek bada lock. Sahi hai aur kabhi atakta nahi, par ek ke pay karte waqt har group intezaar karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf wanted seats lock karo, hamesha naam ke kram mein, sabko dekho, pay karo, aur tab likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meera ko dono seats milti hain. Ravi ko bhi `a1` chahiye, isliye use kuch nahi milta aur `a2` tara ke liye khaali rehti hai. `a9` naam ki seat nahi hai."
+            },
+            {
+              "explanation": "Cashier anu ke liye throw karta hai, aur uski seats phir khaali aur unlocked hain. Ravi ka double naam ek baar ginta hai. Meera ko ek seat nahi milti, isliye koi nahi milti. Pehle rush mein do groups wahi jodi ulte kram mein chahte hain aur ek jeetta hai. Doosre mein koi seat common nahi, isliye teeno ek saath pay karte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do groups kai kai seats lock karte hain. Kaise pakka karoge ki wo gol ghere mein ek doosre ka intezaar na karein?",
+        "back": "Sab ek hi tay kram mein lock lete hain, jaise naam se. Phir koi baad wala lock pakde hue pehle wale ka intezaar nahi karta."
+      }
+    }
+  }
+}

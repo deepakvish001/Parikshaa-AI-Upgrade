@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-reader-always-closes",
+  "version": 1,
+  "title": "File Reader That Always Closes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "coupling"
+    ],
+    "patterns": [
+      "temporal-coupling",
+      "execute-around"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own store, files, rules and tests; the common idea of one method that opens, runs a task and closes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Coupling and cohesion",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; a line of a file is one word.\n\n- `file name word ...`: put a file into the store, also an empty one; it replaces a file of that name\n- `count name`, `first name n`: call the method\n- `find name word`: `each` with a task that stops at `word`; prints its place, counted from 1, or `0`\n- `check name word`: `each` with a task that throws an error at `word`\n- `pairs a b`: `each` over `a`, whose task runs `each` over `b`; prints how many pairs of equal lines there are\n- `state`: ask the store",
+  "output_format": "The store prints `open name` and `close name`, or `missing name`, as it is called; a wrong use of a handle prints `misuse`. After them comes the answer: a number, the lines (`-` for none), or for `check` one of `error word`, `clean` and `no file`. `state` prints how many times `next` was called and how many files are open.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- a file has 0 to 12 lines, `1 ≤ n ≤ 20`\n- names and words are made of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "lines asked for"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty file has count 0 and gives an empty list, printed as `-`. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-handle-in-a-field.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the handle in the object, so a task that opens a second file makes the reader lose the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-skips-the-close.py"
+      },
+      "expect": "WA",
+      "why": "Closes after the loop without `finally`, so an error in the task leaves the file open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-all-lines-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads the whole file and closes it before the task sees a line, so it reads lines that nobody wanted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nfile gate open shut open\ncount gate\nfirst gate 5\ncount tank\nstate\n",
+          "expected": "open gate\nclose gate\n3\nopen gate\nclose gate\nopen shut open\nmissing tank\n-1\nreads 8 open 0\n",
+          "explanation": "Reading three lines to the end takes four calls of `next`, here twice. The file `tank` does not exist, so nothing is opened or closed."
+        },
+        {
+          "input": "7\nfile gate open shut\nfile day shut rain shut\nfirst day 1\ncheck day rain\nfind day shut\npairs gate day\nstate\n",
+          "expected": "open day\nclose day\nshut\nopen day\nclose day\nerror rain\nopen day\nclose day\n1\nopen gate\nopen day\nclose day\nopen day\nclose day\nclose gate\n2\nreads 15 open 0\n",
+          "explanation": "`first` reads one line, `check` two, `find` one. In `pairs` the file `day` is opened once for each line of `gate`, while `gate` stays open: 3 and 4 and 4 more reads."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nfile gate\ncount gate\nfirst gate 1\ncheck gate low\nstate\n",
+          "note": "an empty file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nfile gate low high\nfirst gate 2\nstate\nfirst gate 3\nstate\n",
+          "note": "as many lines as asked for, and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nfile gate low high\ncheck gate low\nstate\ncount gate\nstate\n",
+          "note": "an error at the first line, then a normal read"
+        },
+        {
+          "input": "5\nfile gate low high ok\ncheck gate ok\ncheck gate off\ncheck tank ok\nstate\n",
+          "note": "an error at the last line, and no error"
+        },
+        {
+          "input": "3\nfile gate low high low\npairs gate gate\nstate\n",
+          "note": "the same file open twice"
+        },
+        {
+          "input": "4\nfile gate low high\npairs gate tank\npairs tank gate\nstate\n",
+          "note": "the second file does not exist"
+        },
+        {
+          "input": "6\nfile gate low high ok\nfind gate low\nfind gate high\nfind gate off\nfind tank low\nstate\n",
+          "note": "enough at once, in the middle and never"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "nest"
+        ],
+        [
+          4,
+          40,
+          "throw"
+        ],
+        [
+          5,
+          80,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          1500,
+          "throw"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "nest"
+        ],
+        [
+          22,
+          300,
+          "throw"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If only one method of your class ever calls `open`, only one place has to remember the `close`.",
+    "Keep the handle in a variable of `each`, not in a field: a task may open a second file while the first is open.",
+    "Close in `finally`, or in C++ in the destructor of a small object, and build `count` and `first` on `each`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l) for a file of l lines",
+      "space": "O(1)",
+      "summary": "Let every method open, read and close by itself. Each new method, each early return and each error is one more chance to miss the close."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l) for a file of l lines",
+      "space": "O(1) besides the answer",
+      "summary": "One method owns the whole order: it opens, runs the task and closes on every way out. The rest is built on it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class works only if its methods are called in one order. How do you take that burden from its callers?",
+    "back": "Give them one method that owns the order. It opens, runs the caller's task and closes on every way out, also on an error."
+  },
+  "related": [
+    "lld-terminal-many-banks",
+    "lld-two-restaurants-at-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "File reader jo hamesha band karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; file ki ek line ek shabd hai.\n\n- `file name word ...`: store mein file rakho, khaali bhi ho sakti hai; us naam ki purani file ki jagah leti hai\n- `count name`, `first name n`: method call karo\n- `find name word`: `each` ek task ke saath jo `word` par rukta hai; uski jagah 1 se ginkar chhapti hai, ya `0`\n- `check name word`: `each` ek task ke saath jo `word` par error throw karta hai\n- `pairs a b`: `a` par `each`, jiska task `b` par `each` chalata hai; barabar lines ke jode kitne hain, ye chhapta hai\n- `state`: store se poocho",
+      "output_format": "Store call hone par `open name` aur `close name`, ya `missing name` chhapta hai; handle ka galat istemal `misuse` chhapta hai. Unke baad jawab aata hai: ek number, lines (koi na ho to `-`), ya `check` ke liye `error word`, `clean` aur `no file` mein se ek. `state` chhapta hai ki `next` kitni baar call hua aur kitni files khuli hain.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- file mein 0 se 12 lines hain, `1 ≤ n ≤ 20`\n- naam aur shabd `a-z`, `0-9`, `_` aur `-` se bante hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali file ka count 0 hai aur list khaali, jo `-` chhapti hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Agar tumhari class ka sirf ek method `open` call kare, to `close` ek hi jagah yaad rakhna padta hai.",
+        "Handle ko `each` ke variable mein rakho, field mein nahi: pehli file khuli hote hue task doosri khol sakta hai.",
+        "`finally` mein band karo, ya C++ mein ek chhote object ke destructor mein, aur `count` aur `first` ko `each` par banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har method khud open, read aur close kare. Har naya method, har jaldi return aur har error close chhootne ka ek aur mauka hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poora kram ek method ka hai: wo kholta hai, task chalata hai aur har raaste par band karta hai. Baaki sab uspar bana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen lines ko aakhir tak padhne mein `next` ki chaar calls lagti hain, yahan do baar. `tank` file hai hi nahi, isliye na kuch khula na band hua."
+            },
+            {
+              "explanation": "`first` ek line padhta hai, `check` do, `find` ek. `pairs` mein `gate` khuli rehti hai aur uski har line ke liye `day` ek baar khulti hai: 3 aur 4 aur 4 reads aur."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek class tabhi chalti hai jab uske methods ek hi kram mein call hon. Callers se ye bojh kaise hatao?",
+        "back": "Unhe ek method do jo kram khud sambhale. Wo kholta hai, caller ka task chalata hai aur har raaste par band karta hai, error par bhi."
+      }
+    }
+  }
+}

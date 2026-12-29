@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-charts-and-formats-apart",
+  "version": 1,
+  "title": "Chart Exporter Open in Two Directions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns"
+    ],
+    "patterns": [
+      "open-closed",
+      "bridge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own charts, output forms, numbers and tests; the common idea of two families of classes that meet only at an interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Open/closed",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `bar name title`, `share name title`: make one of your charts and give it to `addChart`\n- `running name title`: the same with the program's own chart, whose sizes are the sums of the values so far\n- `row name label value`: add a row to the chart of this name (it exists)\n- `line name`, `csv name`: give one of your formats to `addFormat`\n- `tag name`, `peak name`: the same with the program's own formats: `tag` gives `<sales>[a|3][b|4]`, `peak` gives `sales^b`, the first label with the largest size, or `sales^` without marks\n- `export chart format`, `all chart`: ask the exporter",
+  "output_format": "One line for every command except `row`: `yes` or `no` for an added or refused chart or format, the text for `export`, the texts joined by single spaces for `all`, or `-` when the list is empty.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ value ≤ 1000000`\n- `name, title, label: 1 to 10 letters a-z`\n- `at most 50 rows in a chart`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A chart without rows still gives its title. exportAll gives an empty list, printed as a dash, for an unknown chart or without formats.",
+    "no_answer": "An unknown chart or format gives the word unknown."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-canvas-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one canvas in the format, so the marks of the last export are still on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-chart.py"
+      },
+      "expect": "WA",
+      "why": "Exports only the charts whose class it knows, so a chart from outside is called unknown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-first-export.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the text of a chart and a format after the first export, so rows added later are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-taken-name-is-replaced.py"
+      },
+      "expect": "WA",
+      "why": "Puts a chart with a taken name in the place of the old one and only then returns false."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nbar north sales\nshare south visits\nrow north a 3\nrow north b 4\nrow south a 1\nrow south b 2\nline paper\ncsv screen\nexport north paper\nexport south screen\n",
+          "expected": "yes\nyes\nyes\nyes\nsales:a=3,b=4\nvisits;a;33;b;66\n",
+          "explanation": "The bar chart gives its values as sizes. The shares of 1 and 2 in the sum 3 are 33 and 66 percent, rounded down."
+        },
+        {
+          "input": "12\nrunning north runs\nrow north a 5\nline paper\npeak board\nall north\nrow north b 2\nall north\ntag paper\nbar north sales\nexport north mail\nrow north c 0\nexport north board\n",
+          "expected": "yes\nyes\nyes\nruns:a=5 runs^a\nruns:a=5,b=7 runs^b\nno\nno\nunknown\nruns^b\n",
+          "explanation": "The program's chart sums up: 5, then 7. The second `all` shows the new row and nothing twice. Both taken names are refused, and there is no format `mail`. With `c` the sum stays 7, and the first label with 7 is `b`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nexport north paper\nall north\n",
+          "note": "nothing is there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nbar north sales\nshare south visits\nline paper\ncsv screen\ntag mail\npeak board\nall north\nall south\n",
+          "note": "charts without rows in every format"
+        },
+        {
+          "input": "7\nshare north sales\ncsv screen\nrow north a 0\nrow north b 0\nexport north screen\nrow north c 1000000\nexport north screen\n",
+          "note": "a sum of zero and a share of everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nbar north sales\nrow north a 1\nline paper\nexport north paper\nexport north paper\nall north\n",
+          "note": "the same export twice gives the same text"
+        },
+        {
+          "input": "8\nbar north sales\nbar south visits\nrow north a 1\nrow south b 2\ncsv screen\nexport north screen\nexport south screen\nexport north screen\n",
+          "note": "two charts one after the other in one format"
+        },
+        {
+          "input": "5\nbar north sales\ntag north\nrow north a 7\nexport north north\nexport paper north\n",
+          "note": "a chart and a format with one name"
+        },
+        {
+          "input": "6\nshare north sales\nrow north a 1\nrow north a 1\nrow north a 1\nline paper\nexport north paper\n",
+          "note": "equal labels stay two rows"
+        },
+        {
+          "input": "7\nrunning north runs\nline screen\ncsv board\nline mail\nrow north a 2\nrow north b 2\nall north\n",
+          "note": "two formats of one kind, and the order of adding"
+        },
+        {
+          "input": "7\nbar north sales\nrow north a 4\nshare north visits\nrow north b 6\npeak board\ntag mail\nall north\n",
+          "note": "rows after a refused chart go to the first one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "own"
+        ],
+        [
+          3,
+          60,
+          "zero"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          500,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two charts and two formats make four methods in the starter. How many would five charts and five formats make?",
+    "A chart should know only `Canvas`: it tells the canvas a title and marks. A canvas should know only what it is told, never which chart speaks.",
+    "An export is three steps: take a new canvas from the format, let the chart draw on it, return `finish()`. Each format needs a small canvas class of its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for an export of m marks",
+      "space": "O(m)",
+      "summary": "One method for each pair of chart and format, chosen by the classes of both. Two and two make four methods; every new chart needs one for each format."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) for an export of m marks",
+      "space": "O(m)",
+      "summary": "Charts turn rows into marks and formats turn marks into text; they meet only at Canvas, so each side grows alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Charts and output formats both keep growing. How do you avoid a method for every pair?",
+    "back": "Put a small interface between them. A chart tells a canvas its title and marks, a format supplies the canvas. New charts and new formats then fit without knowing each other."
+  },
+  "related": [
+    "lld-text-steps-by-number",
+    "lld-tax-rules-that-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chart exporter jo do taraf se khula hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `bar name title`, `share name title`: apna ek chart banao aur `addChart` ko do\n- `running name title`: wahi, program ke apne chart ke saath, jiske size ab tak ki values ke jod hain\n- `row name label value`: is naam ke chart mein ek row jodo (chart maujood hai)\n- `line name`, `csv name`: apna ek format `addFormat` ko do\n- `tag name`, `peak name`: wahi, program ke apne formats ke saath: `tag` `<sales>[a|3][b|4]` deta hai, `peak` `sales^b` deta hai, yaani sabse bade size wala pehla label, ya bina marks ke `sales^`\n- `export chart format`, `all chart`: exporter se poocho",
+      "output_format": "`row` ko chhodkar har command ke liye ek line: chart ya format juda to `yes`, mana hua to `no`; `export` ke liye text; `all` ke liye saare texts ek ek space ke saath, ya `-` jab list khaali ho.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ value ≤ 1000000`\n- `name, title, label: 1 to 10 letters a-z`\n- `at most 50 rows in a chart`",
+      "statement_rules": {
+        "output_when_empty": "Bina rows wala chart bhi apna title deta hai. Anjaan chart par, ya formats na hon to, exportAll khaali list deta hai, jo dash ki tarah print hoti hai.",
+        "no_answer": "Anjaan chart ya format par unknown word milta hai."
+      },
+      "hints": [
+        "Do charts aur do formats se starter mein chaar methods bante hain. Paanch charts aur paanch formats se kitne banenge?",
+        "Chart sirf `Canvas` ko jaane: wo canvas ko title aur marks batata hai. Canvas sirf wo jaane jo use bataya gaya, ye kabhi nahi ki kaun sa chart bol raha hai.",
+        "Export teen kadam hai: format se naya canvas lo, chart ko us par draw karne do, `finish()` do. Har format ko apni ek chhoti canvas class chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chart aur format ke har jode ke liye ek method, dono ki class dekhkar chuna hua. Do aur do se chaar methods bante hain; har naye chart ko har format ke liye ek chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Charts rows ko marks banate hain aur formats marks ko text; dono sirf Canvas par milte hain, isliye har taraf akele badhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bar chart apni values ko hi size deta hai. Jod 3 mein 1 aur 2 ka hissa 33 aur 66 percent hai, neeche round karke."
+            },
+            {
+              "explanation": "Program ka chart jod dikhata hai: 5, phir 7. Doosra `all` nayi row dikhata hai aur kuch bhi do baar nahi. Dono liye hue naam mana hote hain, aur `mail` naam ka format nahi hai. `c` ke saath jod 7 hi rehta hai, aur 7 wala pehla label `b` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Charts aur output formats dono badhte rehte hain. Har jode ke liye ek method se kaise bachoge?",
+        "back": "Dono ke beech ek chhota interface rakho. Chart canvas ko title aur marks batata hai, format canvas deta hai. Phir naye charts aur naye formats ek doosre ko jaane bina jud jaate hain."
+      }
+    }
+  }
+}

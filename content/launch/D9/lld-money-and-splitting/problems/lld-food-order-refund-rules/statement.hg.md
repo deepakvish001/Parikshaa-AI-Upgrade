@@ -17,7 +17,7 @@ Do interfaces diye hue hain: `DeliveryFee` jisme `fee(food, km)` hai, aur `Refun
 - `clearCart(customer)` use khaali karta hai.
 - `place(customer)`: order ka number `1`, `2`, `3`, … deta hai aur cart khaali karta hai. Cart khaali ho ya uski koi dish menu se hat gayi ho to `0` deta hai aur kuch nahi badalta.
 - `cook(id)`: `placed` se `cooking`. `deliver(id)`: `onway` se `delivered`. Kisi aur stage mein: `false`.
-- `pickUp(id)`: `cooking` se `onway`, us khaali rider ke saath jo sabse der se ruka hai. Uska naam deta hai, ya `-` agar stage galat ho ya koi khaali na ho. `deliver` ya cancel ke baad wo khaali hai aur line ke end mein jaata hai.
+- `pickUp(id)`: `cooking` se `onway`, us khaali rider ke saath jo sabse der se ruka hai. Uska naam deta hai, ya `-` agar stage galat ho ya koi khaali na ho. `deliver` ya `cancel` ke baad wo line ke end mein jaata hai.
 - `cancel(id)`: `placed`, `cooking` ya `onway` se `cancelled`. Order ke rule ka refund deta hai, par bill se zyada kabhi nahi; cancel na ho sake to `-1`.
 - `status(id)`: stage, ya `unknown`. `bill(id)`: `food + fee`, anjaan ho to `0`.
 - `earned()`: saare bills minus saare refunds.

@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-rule-book-with-helpers",
+  "version": 1,
+  "title": "A Rule Book with Helpers and Error Places",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "parsing",
+      "errors"
+    ],
+    "patterns": [
+      "interpreter",
+      "recursive-descent",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rule language, helpers, error words and tests; the common idea of reading an expression into a tree and evaluating it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Interpreter",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `helper b name kind`: add a helper to the book `b`. The kinds are `max` (the larger of 2 values), `twice` (2 times its 1 value), `mid` (the middle one of 3 values) and `tick` (no values; a new `tick` gives `1`, then `2`, then `3` and so on)\n- `set name number`: give a variable a value; `drop name`: take it away\n- `rule r b text`: let the book `b` read the text; if it is right, keep the rule under the name `r`\n- `value r`: work out the rule `r` with the variables as they are now\n\nThere are two books, `a` and `b`, both without helpers at the beginning.",
+  "output_format": "One line for every `rule`: `ok`, or the place and the reason of the error; then the name keeps its old rule, if it had one. One line for every `value`: the number, or the place and the reason, or `none` if there is no rule of this name.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ number ≤ 100000`\n- `a text has 1 to 40 words: numbers, names, ( ) , + - < > = and or`\n- `a name is 1 to 10 letters a-z, never \"and\" or \"or\"`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "place",
+      "type": "int",
+      "min": 1,
+      "max": 41
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`value` of a name without a rule prints `none`. At least one `rule` or `value` is there.",
+    "ties": "When several things are wrong in a text, only the first one noticed from left to right is reported."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-works-out-both-sides.py"
+      },
+      "expect": "WA",
+      "why": "Works out both sides of `and` and `or` first, so a variable that is not needed still gives an error and `tick` counts too often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-of-helpers.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the helpers in the class, so both books share them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-the-helper-up-late.py"
+      },
+      "expect": "FAIL",
+      "why": "Remembers only the name of the helper, so a helper replaced later changes the rules that were read before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-side-first.py"
+      },
+      "expect": "WA",
+      "why": "Lets the right side read on at the same level, so `9 - 3 - 2` becomes `9 - ( 3 - 2 )`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nhelper a max max\nset age 20\nrule adult a age > 17 and max ( age , 3 ) < limit\nvalue adult\nset limit 21\nvalue adult\nrule bad a age > > 3\nvalue bad\n",
+          "expected": "ok\n12 variable\n1\n3 unexpected\nnone\n",
+          "explanation": "The rule needs `limit`, its word number 12, and it is not set at first. With 21, 20 > 17 and 20 < 21 give 1. In `age > > 3` the third word cannot stand there, so nothing is kept as `bad`."
+        },
+        {
+          "input": "14\nhelper a tick tick\nrule lazy a 0 and tick ( ) or 1 or tick ( )\nvalue lazy\nrule now a tick ( ) - 5 - 1\nvalue now\nhelper a tick twice\nvalue now\nrule now a tick ( )\nrule other b tick ( )\nrule other a tick ( 4 ) + age\nvalue other\nrule open a ( 1 + 2\nrule more a max ( 1 , 2 )\nvalue now\n",
+          "expected": "ok\n1\nok\n-5\n-4\n1 inputs\n1 helper\nok\n6 variable\n5 unexpected\n1 helper\n-3\n",
+          "explanation": "`lazy` never asks `tick`, so the first `value now` gets 1 and gives 1 - 5 - 1 = -5. The replaced helper does not touch `now`. A new `tick ( )` has too few values, so `now` keeps its old rule. `( 1 + 2` misses its bracket after word 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrule r a 7\nvalue r\n",
+          "note": "one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nrule r a 1 +\nrule r a 1 2\nrule r a )\nrule r a and\nrule r a ( )\nrule r a ( 1 ) )\nrule r a ( 1 , 2 )\nvalue r\n",
+          "note": "too short, too long, and a lonely sign"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nrule r a 9 - 3 - 2\nvalue r\nrule s a 1 + 1 > 1 and 0 or 5 > 2 + 2\nvalue s\nrule t a 3 > 2 > 1\nvalue t\nrule u a 2 = 2 = 2\nvalue u\nvalue v\n",
+          "note": "the levels, and one level from left to right"
+        },
+        {
+          "input": "9\nhelper a tick tick\nrule r a 5 and 7\nvalue r\nrule s a 0 or 7 or age\nvalue s\nrule t a 0 and age or 4 - 4\nvalue t\nrule u a tick ( ) and tick ( ) and 0 and tick ( )\nvalue u\n",
+          "note": "and and or answer 1 or 0, and leave out the right side"
+        },
+        {
+          "input": "11\nhelper a max max\nrule r a best ( + )\nrule r a max ( best ( 1 ) )\nrule r a max ( 1 ) )\nrule r a max ( 1 , )\nrule r a max ( 1 , 2 , 3 ) +\nrule r a max ( 1 , 2\nrule r a max ( )\nrule r a max ( 1 2 )\nrule r a 4 ( 1 )\nrule r a max + 1\n",
+          "note": "the first thing noticed counts: the name, then the inside, then the bracket"
+        },
+        {
+          "input": "12\nhelper a tick tick\nhelper b tick tick\nset tick 50\nrule r a tick ( ) + tick\nrule s b tick ( ) + tick ( )\nvalue r\nvalue r\nvalue s\nvalue r\nhelper b tick tick\nvalue s\nvalue r\n",
+          "note": "two books, two ticks, one name for a helper and a variable"
+        },
+        {
+          "input": "10\nhelper a mid mid\nrule r a mid ( age , days , ( limit ) )\nvalue r\nset age 3\nvalue r\nset days 9\nset limit 5\nvalue r\ndrop days\nvalue r\n",
+          "note": "the places of variables, and a variable taken away again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "broken"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          800,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two jobs: a reader that goes through the words once with a position, and small rule classes for a number, a variable, a helper call and two joined sides.",
+    "The four levels differ only in their words. One method that takes the number of the level can read them all; below the last level comes a single piece.",
+    "Only the position knows where an error is. Every failure of the form goes through one method that throws at the current position; a variable must keep its own place for later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(words) for each value",
+      "space": "O(words)",
+      "summary": "Keep the text and read it again for every value. An error in the form is then found only when the rule is used, and a changed helper changes old rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(words) to read, O(parts) for a value",
+      "space": "O(parts)",
+      "summary": "Read once into a tree. Errors of the form come out while reading; the tree holds the helpers themselves and the places of the variables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A rule may name a wrong word or miss a variable. Which error is found while reading, which only when the rule is used?",
+    "back": "The form, unknown helpers and the number of values are found while reading, at the reader's position. A variable is missing only in use, so its object keeps its own place."
+  },
+  "related": [
+    "lld-photo-search-filters",
+    "lld-discount-condition-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpers aur error ki jagah wali rule book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `helper b name kind`: book `b` mein ek helper jodo. Kinds hain `max` (2 values mein se badi), `twice` (apni 1 value ka 2 guna), `mid` (3 values mein beech wali) aur `tick` (koi value nahi; naya `tick` `1` deta hai, phir `2`, phir `3` aur aage)\n- `set name number`: variable ko value do; `drop name`: use hata do\n- `rule r b text`: book `b` se text padhwao; sahi ho to rule ko `r` naam se rakho\n- `value r`: rule `r` ko abhi ke variables ke saath nikalo\n\nDo books hain, `a` aur `b`, dono shuru mein bina helpers ke.",
+      "output_format": "Har `rule` ke liye ek line: `ok`, ya error ki place aur reason; tab naam apna purana rule rakhta hai, agar tha. Har `value` ke liye ek line: number, ya place aur reason, ya `none` agar is naam ka koi rule nahi hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ number ≤ 100000`\n- `a text has 1 to 40 words: numbers, names, ( ) , + - < > = and or`\n- `a name is 1 to 10 letters a-z, never \"and\" or \"or\"`",
+      "statement_rules": {
+        "output_when_empty": "Jis naam ka rule nahi hai uska `value` `none` print karta hai. Kam se kam ek `rule` ya `value` hota hai.",
+        "ties": "Text mein kai cheezein galat hon to sirf left se right pehle pata chalne wali batayi jaati hai."
+      },
+      "hints": [
+        "Do kaam hain: ek reader jo position ke saath words par ek baar chalta hai, aur chhoti rule classes number, variable, helper call aur do judi hui sides ke liye.",
+        "Chaar levels mein farak sirf unke words ka hai. Level ka number lene wala ek method sabko padh sakta hai; aakhri level ke neeche ek akela tukda aata hai.",
+        "Error kahan hai, ye sirf position jaanti hai. Form ki har galti ek hi method se jaati hai jo abhi ki position par throw karta hai; variable ko apni place baad ke liye rakhni padti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text rakho aur har value par use phir se padho. Tab form ki galti rule use hone par hi pata chalti hai, aur badla hua helper purane rules ko bhi badal deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar tree mein padho. Form ki galtiyan padhte waqt hi nikal aati hain; tree khud helpers ko aur variables ki places ko rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rule ko `limit` chahiye, jo uska 12va word hai, aur shuru mein set nahi hai. 21 ke saath 20 > 17 aur 20 < 21 se 1 aata hai. `age > > 3` mein teesra word wahan nahi aa sakta, isliye `bad` naam se kuch nahi rakha jaata."
+            },
+            {
+              "explanation": "`lazy` `tick` ko kabhi nahi poochta, isliye pehle `value now` ko 1 milta hai aur 1 - 5 - 1 = -5 aata hai. Badla hua helper `now` ko nahi chhuta. Naye `tick ( )` mein values kam hain, isliye `now` apna purana rule rakhta hai. `( 1 + 2` mein word 4 ke baad bracket nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rule mein galat word ho sakta hai ya variable missing. Kaunsi error padhte waqt milti hai aur kaunsi sirf use karte waqt?",
+        "back": "Form, anjaan helpers aur values ki ginti padhte waqt mil jaati hai, reader ki position par. Variable sirf use mein missing hota hai, isliye uska object apni place khud rakhta hai."
+      }
+    }
+  }
+}

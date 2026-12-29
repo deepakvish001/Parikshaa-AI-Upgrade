@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-quiz-in-two-languages",
+  "version": 1,
+  "title": "Quiz That Speaks Two Languages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "separation-of-concerns"
+    ],
+    "patterns": [
+      "separation-of-concerns",
+      "presenter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own quiz, rules, words and tests; the common idea of keeping the rules apart from the words on the screen.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Separation of concerns",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `quiz key lives`: makes a new quiz. Quizzes are numbered 1, 2, 3 and so on\n- `say en`, `say hi`, `say code`: chooses the presenter; `code` is the program's own; at the start it is `en`\n- `try i letter`: answers in quiz `i` and shows the result with the chosen presenter\n- `all i letter`: answers once in quiz `i` and shows that one result with `en`, `hi` and `code`\n- `again i`: shows the first result of quiz `i` again with the chosen presenter",
+  "output_format": "One line for `try` and `again`, three lines for `all`. `again` prints `-` when the quiz has no answer yet. The program's own presenter prints kind, gained, score, lives and `yes` or `no` for over, like `right 10 25 2 no`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- A key has `1` to `30` letters from `a` to `d`; every answer is one of these letters\n- `1 ≤ lives ≤ 9`\n- `1 ≤ i`, and quiz `i` has been made before it is used",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "min": 1,
+      "max": 30,
+      "note": "letters a to d"
+    },
+    {
+      "name": "lives",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line is printed. A key always has at least one letter."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-presenter-keeps-the-score.py"
+      },
+      "expect": "WA",
+      "why": "The English presenter adds up the score itself, so it is wrong with a second quiz or after a change of language."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-result-for-all-answers.py"
+      },
+      "expect": "WA",
+      "why": "The quiz fills one result object again and again, so an old result changes with the next answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-answer-shared-by-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last answer on the class, so a right answer in one quiz gives extra points in another."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nquiz abca 2\ntry 1 a\ntry 1 b\ntry 1 d\ntry 1 a\ntry 1 a\n",
+          "expected": "right, 10 points, score 10\nright, 15 points, score 25\nwrong, 1 life left\nright, 10 points, score 35 - the end, score 35\nthe quiz is over, score 35\n",
+          "explanation": "The second answer follows a right one and gains 15. The fourth follows a wrong one and gains 10. It was the last question, so the quiz is over."
+        },
+        {
+          "input": "9\nquiz ab 1\nquiz cd 3\nagain 1\ntry 1 a\nall 2 c\ntry 1 d\nsay hi\nagain 1\ntry 2 a\n",
+          "expected": "-\nright, 10 points, score 10\nright, 10 points, score 10\nsahi, 10 ank, score 10\nright 10 10 3 no\nwrong, 0 lives left - the end, score 10\nsahi, 10 ank, score 10\ngalat, 2 jaan baaki - samaapt, score 10\n",
+          "explanation": "Quiz 2 starts its own score, and its first right answer gains 10. The first result of quiz 1 is shown again in Hinglish and has not changed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nquiz a 1\nall 1 a\n",
+          "note": "one question, right at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nquiz ab 1\ntry 1 b\ntry 1 b\nquiz ab 2\ntry 2 c\nall 2 c\n",
+          "note": "the last life and the last question fall together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nquiz aa 1\ntry 1 a\ntry 1 b\ntry 1 a\nall 1 b\nagain 1\nsay code\n",
+          "note": "a closed quiz changes nothing"
+        },
+        {
+          "input": "9\nquiz abcd 3\ntry 1 a\nsay hi\ntry 1 b\nsay en\ntry 1 c\nsay code\ntry 1 a\nagain 1\n",
+          "note": "the presenter is changed between two answers"
+        },
+        {
+          "input": "7\nquiz aaa 2\nquiz bbb 2\ntry 1 a\ntry 2 b\ntry 1 a\ntry 2 b\ntry 2 a\n",
+          "note": "two quizzes in turn, both on a run of right answers"
+        },
+        {
+          "input": "6\nquiz abcab 5\ntry 1 a\ntry 1 a\ntry 1 c\ntry 1 a\ntry 1 b\n",
+          "note": "points after a wrong answer start at 10 again"
+        },
+        {
+          "input": "8\nquiz dddd 4\nagain 1\ntry 1 a\ntry 1 b\nagain 1\ntry 1 d\ntry 1 d\nagain 1\n",
+          "note": "a quiz without an answer, and an old result after many answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "one"
+        ],
+        [
+          4,
+          80,
+          "long"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "long"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the old quiz read in its last sentence? One bit: was the last answer right. Keep that bit by itself.",
+    "`answer` ends in one place where a new `Result` is made from the numbers of this moment.",
+    "A presenter needs no field at all. Everything it says stands in the result it is given."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for an answer",
+      "space": "O(k)",
+      "summary": "A second quiz class with Hinglish sentences. The rules stand twice, and the check on the word \"right\" breaks as soon as the word is another one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for an answer",
+      "space": "O(k)",
+      "summary": "The quiz returns facts in a result object. Each presenter has only words and keeps nothing, so any result can be shown in any language at any time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The rules of a quiz look at the sentence on the screen to give extra points. What is wrong, and what helps?",
+    "back": "A new word on the screen would break a rule. Let the rules return a result with facts, and let a presenter without memory turn it into words."
+  },
+  "related": [
+    "lld-mark-sheet-three-parts",
+    "lld-expense-import-stages",
+    "lld-booking-with-new-storage"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do zubaanon mein bolne wala quiz",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `quiz key lives`: naya quiz banata hai. Quiz ke number 1, 2, 3 aise chalte hain\n- `say en`, `say hi`, `say code`: presenter chunta hai; `code` program ka apna hai; shuru mein `en` hai\n- `try i letter`: quiz `i` mein jawab deta hai aur result chune hue presenter se dikhata hai\n- `all i letter`: quiz `i` mein ek baar jawab deta hai aur wahi ek result `en`, `hi` aur `code` se dikhata hai\n- `again i`: quiz `i` ka pehla result chune hue presenter se phir dikhata hai",
+      "output_format": "`try` aur `again` ke liye ek line, `all` ke liye teen lines. Quiz mein abhi koi jawab na ho to `again` `-` print karta hai. Program ka apna presenter kind, gained, score, lives aur over ke liye `yes` ya `no` print karta hai, jaise `right 10 25 2 no`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Key mein `1` se `30` letters hain, `a` se `d` tak; har jawab inhi mein se ek letter hai\n- `1 ≤ lives ≤ 9`\n- `1 ≤ i`, aur quiz `i` istemal se pehle ban chuka hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line print hoti hai. Key mein kam se kam ek letter hamesha hota hai."
+      },
+      "hints": [
+        "Purana quiz apne pichhle sentence mein kya padhta hai? Ek bit: pichhla jawab sahi tha ya nahi. Us bit ko alag se rakho.",
+        "`answer` ek hi jagah khatam ho, jahan is waqt ke numbers se naya `Result` banta hai.",
+        "Presenter ko ek bhi field nahi chahiye. Wo jo bhi kehta hai, sab diye hue result mein hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hinglish sentences wali doosri quiz class. Niyam do jagah hain, aur \"right\" word wala check word badalte hi toot jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Quiz result object mein facts return karta hai. Har presenter ke paas sirf words hain aur wo kuch nahi rakhta, isliye koi bhi result kabhi bhi kisi bhi zubaan mein dikh sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra jawab ek sahi jawab ke baad aata hai, isliye 15 milte hain. Chautha galat ke baad aata hai, isliye 10. Wo aakhri question tha, isliye quiz khatam hai."
+            },
+            {
+              "explanation": "Quiz 2 ka score apna hai, aur uske pehle sahi jawab par 10 milte hain. Quiz 1 ka pehla result Hinglish mein phir dikhta hai aur badla nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Quiz ke niyam extra points dene ke liye screen ka sentence dekhte hain. Galat kya hai, aur kya karein?",
+        "back": "Screen par naya word aate hi niyam toot jaayega. Niyam facts wala result return karein, aur bina yaaddaasht wala presenter use words mein badle."
+      }
+    }
+  }
+}

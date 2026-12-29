@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-chess-king-stays-safe",
+  "version": 1,
+  "title": "Chess Moves That Keep the King Safe",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "board-rules"
+    ],
+    "patterns": [
+      "polymorphism",
+      "open-closed",
+      "try-and-restore"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small piece set, contract, answers and tests; the common rules of chess for a king under attack.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Boards and games",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two boards of size 8 at the beginning, and the first is in use. Each of the next `q` lines is one command:\n\n- `new size`: put a new board in place of the one in use\n- `other`: use the other board\n- `place kind side row col`: `kind` is `king`, `rook`, `bishop`, `knight` or `scout`, and `side` is `white` or `black`. A `scout` goes exactly two squares along a row or column, over an empty square.\n- `move side row col toRow toCol`, `moves row col`, `state side`",
+  "output_format": "One line for each `place` (`placed` or `refused`), `move` (the word), `moves` (the squares joined by spaces, `-` when there are none) and `state` (the word).",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `3 ≤ size ≤ 8`\n- `0 ≤ row, col, toRow, toCol ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 3,
+      "max": 8
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "col",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A square without a piece has no moves and prints `-`. A side without pieces is `stuck`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-known-pieces-attack.py"
+      },
+      "expect": "WA",
+      "why": "Looks for attacks only from the four classes it knows, so the program's own piece never gives check."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-king-moves-checked.py"
+      },
+      "expect": "WA",
+      "why": "Tests the king's safety only when the king itself moves, so a piece that shields the king may walk away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-king-shields-himself.py"
+      },
+      "expect": "WA",
+      "why": "Asks about the new square while the king still stands on the old one, so he hides behind himself when he steps back along a rook's line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-taken-piece-not-put-back.py"
+      },
+      "expect": "WA",
+      "why": "After trying a move it puts the mover back but forgets the piece that was taken off."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nnew 4\nplace king white 0 0\nplace rook black 3 1\nmove white 0 0 0 1\nmoves 0 0\nstate white\nmove black 3 1 3 0\nstate white\n",
+          "expected": "placed\nplaced\nking-open\n1.0\nsafe\nmoved\ncheck\n",
+          "explanation": "The rook watches column 1, so the king may go only to 1.0. When the rook moves to column 0, the king is under attack but can still step aside."
+        },
+        {
+          "input": "11\nnew 4\nplace king white 0 0\nplace rook white 0 1\nplace rook black 0 3\nmove white 0 1 1 1\nmoves 0 1\nother\nplace king white 0 0\nplace scout black 2 0\nstate white\nmoves 2 0\n",
+          "expected": "placed\nplaced\nplaced\nking-open\n0.2 0.3\nplaced\nplaced\ncheck\n2.2 4.0\n",
+          "explanation": "The white rook stands between its king and the black rook: it may only stay on row 0. On the other board the program's scout reaches the king, whom it may not take."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nmoves 0 0\nstate black\nmove white 3 3 3 4\n",
+          "note": "an empty board: no moves, stuck, nothing to move"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nnew 3\nplace knight white 2 2\nplace knight white 3 0\nmove white 2 2 3 0\nmove white 2 2 2 2\nmove white 2 2 0 1\nmoves 0 1\n",
+          "note": "the last square of the board, and one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nnew 3\nplace king white 0 0\nplace rook black 0 2\nplace rook black 1 2\nstate white\nnew 3\nplace king white 0 0\nplace rook black 1 2\nstate white\n",
+          "note": "mate and stuck in a corner, by two rooks"
+        },
+        {
+          "input": "6\nnew 3\nplace king white 0 0\nplace rook black 1 2\nplace rook black 2 1\nstate white\nmoves 0 0\n",
+          "note": "no move at all, but no attack either"
+        },
+        {
+          "input": "7\nnew 5\nplace king white 2 2\nplace rook black 2 0\nstate white\nmove white 2 2 2 3\nmove white 2 2 2 1\nmoves 2 2\n",
+          "note": "the king may not step back along the rook's line"
+        },
+        {
+          "input": "9\nnew 5\nplace king white 0 0\nplace rook white 0 2\nplace rook black 0 4\nplace knight black 2 2\nmove white 0 2 2 2\nmoves 2 2\nmove black 2 2 0 3\nmoves 0 2\n",
+          "note": "a refused taking leaves the other piece on the board"
+        },
+        {
+          "input": "12\nnew 5\nplace king white 0 0\nplace king white 4 4\nplace king black 4 0\nplace rook black 3 0\nplace rook white 1 0\nmove white 1 0 4 0\nmove white 1 0 3 0\nplace bishop white 2 2\nmove white 2 2 4 0\nstate black\nstate white\n",
+          "note": "a second king is refused, a king is never taken, a pinned rook still attacks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "pin"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "pin"
+        ],
+        [
+          6,
+          120,
+          "own"
+        ],
+        [
+          7,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "large"
+        ],
+        [
+          12,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "pin"
+        ],
+        [
+          22,
+          400,
+          "own"
+        ],
+        [
+          23,
+          300,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions are mixed here: how a piece moves, and whether a king is safe afterwards. Which class should know which?",
+    "An attack is the same `reaches` asked by the other side's pieces. Then a piece you have never seen can give check too.",
+    "To know whether a move opens the king, make it on the board, look, and put both squares back exactly as they were."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) branches for each question, k kinds of piece",
+      "space": "O(p)",
+      "summary": "One board method with a branch for each kind of piece, and a second copy of those branches to look for attacks on the king."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p · size) to test one move, p pieces on the board",
+      "space": "O(p)",
+      "summary": "Pieces answer only how they reach a square; the board tries the move, asks the other side's pieces about the king, and restores."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find out whether a chess move leaves your own king under attack?",
+    "back": "Make the move on the board, ask every piece of the other side whether it reaches the king, then put both squares back, the taken piece too."
+  },
+  "related": [
+    "lld-cricket-score-with-undo",
+    "lld-minefield-reveal-and-flags"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chess ki chaal jisme king surakshit rahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Shuru mein size 8 ke do boards hain, aur pehla istemal mein hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `new size`: istemal wale board ki jagah naya board\n- `other`: doosra board istemal karo\n- `place kind side row col`: `kind` hai `king`, `rook`, `bishop`, `knight` ya `scout`, aur `side` hai `white` ya `black`. `scout` row ya column mein theek do square jaata hai, beech ka square khaali ho tab.\n- `move side row col toRow toCol`, `moves row col`, `state side`",
+      "output_format": "Har `place` (`placed` ya `refused`), `move` (word), `moves` (squares beech mein space ke saath, koi na ho to `-`) aur `state` (word) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `3 ≤ size ≤ 8`\n- `0 ≤ row, col, toRow, toCol ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Bina piece wale square ki koi chaal nahi, `-` chhapta hai. Bina pieces wali side `stuck` hai. Kam se kam ek line chhapti hai."
+      },
+      "hints": [
+        "Yahan do sawaal mile hue hain: piece kaise chalta hai, aur uske baad king surakshit hai ya nahi. Kaunsi class ko kya pata hona chahiye?",
+        "Attack wahi `reaches` hai jo doosri side ke pieces se poocha jaaye. Tab wo piece bhi check de sakta hai jo tumne kabhi dekha nahi.",
+        "Chaal se king khulta hai ya nahi, ye jaanne ke liye use board par chalo, dekho, aur dono squares bilkul pehle jaise kar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board ka ek method jisme har tarah ke piece ki apni branch ho, aur king par attack dekhne ke liye unhi branches ki doosri copy."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pieces sirf batate hain ki wo square tak kaise pahunchte hain; board chaal aazmata hai, doosri side ke pieces se king ke baare mein poochta hai, aur wapas kar deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rook column 1 par nazar rakhta hai, isliye king sirf 1.0 ja sakta hai. Rook column 0 mein aata hai to king attack mein hai, par ab bhi hat sakta hai."
+            },
+            {
+              "explanation": "White rook apne king aur black rook ke beech khada hai: wo sirf row 0 par reh sakta hai. Doosre board par program ka scout king tak pahunchta hai, par use hata nahi sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata karoge ki chess ki chaal ke baad tumhara apna king attack mein to nahi?",
+        "back": "Board par chaal chalo, doosri side ke har piece se poocho ki wo king tak pahunchta hai ya nahi, phir dono squares wapas karo, hataya hua piece bhi."
+      }
+    }
+  }
+}

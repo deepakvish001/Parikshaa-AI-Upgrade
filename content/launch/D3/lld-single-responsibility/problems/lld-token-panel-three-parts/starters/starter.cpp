@@ -1,0 +1,128 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Line {
+    virtual ~Line() = default;
+    virtual void join(int token, const string& kind) = 0;
+    virtual int next() = 0;
+};
+
+struct Board {
+    virtual ~Board() = default;
+    virtual void show(int counter, int token) = 0;
+    virtual string text() const = 0;
+};
+
+struct Tally {
+    virtual ~Tally() = default;
+    virtual void add(int counter) = 0;
+    virtual int count(int counter) const = 0;
+};
+
+class ArrivalLine : public Line {
+public:
+    void join(int token, const string& kind) override {} // TODO
+    int next() override { return 0; }
+};
+class LastCallsBoard : public Board {
+public:
+    explicit LastCallsBoard(int size) {}
+    void show(int counter, int token) override {}
+    string text() const override { return "-"; }
+};
+class CounterTally : public Tally {
+public:
+    void add(int counter) override {}
+    int count(int counter) const override { return 0; }
+};
+// The old panel: it does the three jobs itself and does not use the parts yet.
+class CounterPanel {
+    int last = 0;
+    deque<int> waiting;
+    vector<pair<int, int>> calls;
+    map<int, int> counts;
+public:
+    CounterPanel(unique_ptr<Line> line, unique_ptr<Board> board, unique_ptr<Tally> tally) {}
+    int take(const string& kind) {
+        waiting.push_back(++last);
+        return last;
+    }
+    int call(int counter) {
+        if (waiting.empty()) return 0;
+        int token = waiting.front();
+        waiting.pop_front();
+        for (size_t i = 0; i < calls.size(); i++)
+            if (calls[i].first == counter) { calls.erase(calls.begin() + i); break; }
+        calls.insert(calls.begin(), {counter, token});
+        if (calls.size() > 3) calls.pop_back();
+        counts[counter]++;
+        return token;
+    }
+    string board() const {
+        string s;
+        for (auto& [c, t] : calls) s += (s.empty() ? "" : " ") + to_string(c) + ":" + to_string(t);
+        return s.empty() ? "-" : s;
+    }
+    int served(int counter) const {
+        auto it = counts.find(counter);
+        return it == counts.end() ? 0 : it->second;
+    }
+};
+
+// ---- The program around your classes. ----
+class SeniorLine : public Line {
+    deque<int> seniors, others;
+
+public:
+    void join(int token, const string& kind) override { (kind == "senior" ? seniors : others).push_back(token); }
+    int next() override {
+        auto& line = seniors.empty() ? others : seniors;
+        if (line.empty()) return 0;
+        int token = line.front();
+        line.pop_front();
+        return token;
+    }
+};
+
+class LoudBoard : public Board {
+    int shown = 0;
+
+public:
+    void show(int counter, int token) override {
+        shown++;
+        cout << "loud " << counter << " " << token << "\n";
+    }
+    string text() const override { return "shown " + to_string(shown); }
+};
+
+int main() {
+    int q, number;
+    cin >> q;
+    map<string, unique_ptr<CounterPanel>> panels;
+    while (q--) {
+        string name, who, word;
+        cin >> name >> who;
+        if (name == "panel") {
+            cin >> word >> number;
+            unique_ptr<Line> line;
+            unique_ptr<Board> board;
+            if (word == "senior") line = make_unique<SeniorLine>();
+            else line = make_unique<ArrivalLine>();
+            if (number > 0) board = make_unique<LastCallsBoard>(number);
+            else board = make_unique<LoudBoard>();
+            panels[who] = make_unique<CounterPanel>(move(line), move(board), make_unique<CounterTally>());
+        } else if (name == "take") {
+            cin >> word;
+            cout << panels[who]->take(word) << "\n";
+        } else if (name == "call") {
+            cin >> number;
+            int token = panels[who]->call(number);
+            cout << token << "\n";
+        } else if (name == "board") {
+            cout << panels[who]->board() << "\n";
+        } else {
+            cin >> number;
+            cout << panels[who]->served(number) << "\n";
+        }
+    }
+}

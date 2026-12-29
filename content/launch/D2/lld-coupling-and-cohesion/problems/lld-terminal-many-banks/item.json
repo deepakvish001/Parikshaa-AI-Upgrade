@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-terminal-many-banks",
+  "version": 1,
+  "title": "Card Terminal for More Than One Bank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "coupling"
+    ],
+    "patterns": [
+      "adapter",
+      "low-coupling",
+      "dependency-inversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own terminal, banks, codes and tests; the common idea of a small neutral interface between a program and an outside service.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Coupling and cohesion",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `north code ...` and `south word ...`: the next answers of that line, added behind those still waiting; with none waiting it answers `0` or `done`\n- `slip n`: the program's own gateway is busy for `n` more questions; else it takes amounts up to 500 and declines larger ones\n- `open name bank tries`: a new terminal under this name; `bank` is `north`, `south` or `slip`\n- `use name bank`, `pay name card rupees`, `takings name`",
+  "output_format": "Every call that reaches a bank prints a line: `north card paise`, `south rupees card` or `slip card rupees`. After them `pay` prints the word returned. `takings` prints a number.",
+  "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ tries ≤ 5`\n- `1 ≤ rupees ≤ 100000, 0 ≤ code ≤ 99, 0 ≤ n ≤ 10`\n- 1 to 6 answers in one `north` or `south` line\n- names, cards and words are made of `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new terminal has takings 0. At least one payment or question is made."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-terminal-knows-two-banks.py"
+      },
+      "expect": "WA",
+      "why": "The terminal asks which gateway it has and refuses for a third one, so the program's own gateway never sells."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strange-code-is-busy.py"
+      },
+      "expect": "WA",
+      "why": "Lists the refusals it knows and calls the rest busy, so a code nobody listed is asked again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takings-lost-at-the-change.py"
+      },
+      "expect": "WA",
+      "why": "Starts the terminal afresh when the gateway changes, so what was taken before is forgotten."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nopen gate north 3\nnorth 91 0 51\npay gate c1 250\npay gate c2 80\npay gate c2 40\ntakings gate\n",
+          "expected": "north c1 25000\nnorth c1 25000\npaid\nnorth c2 8000\ndeclined\nnorth c2 4000\npaid\n290\n",
+          "explanation": "North is busy once and then takes 250 rupees, which are 25000 paise. Code 51 refuses 80. With no answer waiting, the last 40 are paid."
+        },
+        {
+          "input": "11\nopen shop south 2\nsouth done wait wait old\npay shop c1 30\npay shop c1 600\npay shop c3 70\nuse shop slip\npay shop c3 500\npay shop c3 501\ntakings shop\nopen cafe slip 1\ntakings cafe\n",
+          "expected": "south 30 c1\npaid\nsouth 600 c1\nsouth 600 c1\nbusy\nsouth 70 c3\ndeclined\nslip c3 500\npaid\nslip c3 501\ndeclined\n530\n0\n",
+          "explanation": "Two tries both meet `wait`, so the terminal gives up with `busy`. After the change to the program's gateway the 30 from before still count. The second terminal has its own takings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen gate south 1\ntakings gate\n",
+          "note": "a terminal that has taken nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen gate north 3\nnorth 91 96 0 96 91 96 0\npay gate c1 10\npay gate c1 20\npay gate c1 40\ntakings gate\n",
+          "note": "paid at the last try, and one busy answer too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen gate north 4\nnorth 90 97 1 99\npay gate c1 10\npay gate c1 20\npay gate c1 30\ntakings gate\n",
+          "note": "codes that nobody listed are refusals"
+        },
+        {
+          "input": "5\nopen gate south 5\nsouth paid busy 0\npay gate c1 10\npay gate c1 20\npay gate c1 30\n",
+          "note": "a south word that nobody listed"
+        },
+        {
+          "input": "6\nopen gate slip 3\nslip 4\npay gate c1 10\npay gate c1 10\npay gate c1 501\ntakings gate\n",
+          "note": "the program's gateway is busy at first"
+        },
+        {
+          "input": "9\nopen gate north 2\nopen shop north 1\nnorth 91\npay shop c1 5\npay gate c2 7\nuse gate south\npay gate c2 11\ntakings gate\ntakings shop\n",
+          "note": "two terminals on one line, asked in turn"
+        },
+        {
+          "input": "8\nopen gate north 2\npay gate c1 100\nuse gate south\npay gate c1 100\ntakings gate\nopen gate south 2\npay gate c1 7\ntakings gate\n",
+          "note": "a terminal opened again starts from nothing, a changed one does not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mark every place in `OldTerminal` that would change if North Bank changed. None of it belongs in a terminal.",
+    "Each gateway translates two ways: rupees and card into the bank's call, and the bank's answer into one of the three words.",
+    "The terminal keeps a gateway, the number of tries and the takings. It loops while the word is `busy`, and adds the rupees only on `paid`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t) for a payment with t tries",
+      "space": "O(1)",
+      "summary": "Add an if for the bank at the call and another at the answer. Two banks fit, but the terminal has to learn the codes of each new one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t) for a payment with t tries",
+      "space": "O(1) for a terminal",
+      "summary": "One gateway for each bank turns its codes into three words; the terminal speaks only these words."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Your class compares the answers of an outside service with that service's code numbers. What do you put between them?",
+    "back": "A small interface in your own words, such as paid, declined, busy. One class for each service translates its codes; your class speaks only your words."
+  },
+  "related": [
+    "lld-alerts-any-channel",
+    "lld-reader-always-closes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek se zyada banks ke liye card terminal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `north code ...` aur `south word ...`: us line ke agle jawab, jo bache hain unke peeche; koi na bacha ho to wo `0` ya `done` bolti hai\n- `slip n`: program ka apna gateway `n` aur sawaalon tak busy hai; warna 500 tak ki rakam leta hai aur badi ko mana karta hai\n- `open name bank tries`: is naam ka naya terminal; `bank` `north`, `south` ya `slip` hai\n- `use name bank`, `pay name card rupees`, `takings name`",
+      "output_format": "Bank tak pahunchi har call ek line chhapti hai: `north card paise`, `south rupees card` ya `slip card rupees`. Unke baad `pay` return hua shabd chhapta hai. `takings` ek number chhapta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000, 1 ≤ tries ≤ 5`\n- `1 ≤ rupees ≤ 100000, 0 ≤ code ≤ 99, 0 ≤ n ≤ 10`\n- ek `north` ya `south` line mein 1 se 6 jawab\n- naam, card aur shabd `a-z`, `0-9`, `_` aur `-` se bante hain",
+      "statement_rules": {
+        "output_when_empty": "Naye terminal ki takings 0 hoti hai. Kam se kam ek payment ya sawaal hota hai."
+      },
+      "hints": [
+        "`OldTerminal` mein har wo jagah dekho jo North Bank ke badalne par badlegi. Unme se kuch bhi terminal ka nahi hai.",
+        "Har gateway do taraf translate karta hai: rupees aur card ko bank ki call mein, aur bank ke jawab ko teen shabdon mein se ek mein.",
+        "Terminal ke paas gateway, tries ki ginti aur takings hain. Wo `busy` rehne tak loop karta hai, aur rupees sirf `paid` par jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Call par bank ka ek if jodo aur jawab par doosra. Do bank aa jaate hain, par terminal ko har naye bank ke codes seekhne padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har bank ka ek gateway uske codes ko teen shabdon mein badalta hai; terminal sirf yahi shabd bolta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "North ek baar busy hai aur phir 250 rupees leta hai, jo 25000 paise hain. Code 51 se 80 ka inkaar hota hai. Koi jawab bacha nahi, isliye aakhri 40 paid hain."
+            },
+            {
+              "explanation": "Do koshishon mein dono baar `wait` mila, isliye terminal `busy` kehkar ruk jaata hai. Program ke gateway par jaane ke baad bhi pehle ke 30 gine jaate hain. Doosre terminal ki apni takings hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhari class bahar ki service ke jawab uske code numbers se milati hai. Dono ke beech kya rakhoge?",
+        "back": "Apne shabdon ka ek chhota interface, jaise paid, declined, busy. Har service ki ek class uske codes translate karti hai; tumhari class sirf tumhare shabd bolti hai."
+      }
+    }
+  }
+}

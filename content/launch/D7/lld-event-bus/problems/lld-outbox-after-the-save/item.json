@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-outbox-after-the-save",
+  "version": 1,
+  "title": "Events That Wait for the Save",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "outbox"
+    ],
+    "patterns": [
+      "outbox",
+      "unit-of-work",
+      "idempotent-receiver"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own commands, rules and tests; the common idea of an outbox that is written together with the data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Event bus and plug-ins",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two stores, `1` and `2`, each with its own line and its own inbox at the other end. The next `q` lines hold one command each:\n\n- `use s`: work with store `s` from now on (at the start it is `1`)\n- `begin`, `save`, `cancel`, `deliver`, `waiting`\n- `set key value`, `note text`, `get key`\n- `line kind k`: the line of this store lets `k` more events through; after them it is `down` (nothing arrives, no answer) or `lost` (the event arrives, but the answer does not). With `up` the number `k` means nothing: all go through, as at the start\n- `direct id text`: hand an event straight to the inbox of this store",
+  "output_format": "- `begin`, `save`, `cancel`, `set`, `note`: `ok` for true, `no` for false.\n- `get`: the number.\n- `deliver`: the line prints `try id text` at each `send`, the listener prints `got text`; then comes the number returned.\n- `direct`: perhaps `got text`, then `new` for true or `seen` for false.\n- `waiting`: the numbers with spaces between them, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ value ≤ 1000000`\n- `0 ≤ k ≤ 1000, 1 ≤ id ≤ 2000`\n- `keys and texts: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "events that still go through"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Delivering an empty outbox sends nothing and gives 0. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-the-events.py"
+      },
+      "expect": "WA",
+      "why": "Cancelling drops the values but lets the events go to the outbox, so the world hears of a change that never was."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-out-before-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Takes the event out of the outbox before it knows the answer, so an event that did not arrive is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-after-a-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Keeps sending the later events after one got no answer, so they overtake it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-the-highest.py"
+      },
+      "expect": "WA",
+      "why": "The inbox keeps just the highest number, so an event that arrives out of order is taken for an old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-values-count-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Writes values into the store before the save, so they can be read early and survive a cancel."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nbegin\nset stock 9\nnote sold\nsave\nget stock\ndeliver\ndeliver\nwaiting\n",
+          "expected": "ok\nok\nok\nok\n9\ntry 1 sold\ngot sold\n1\n0\n-\n",
+          "explanation": "The save makes 9 the stock and puts the event into the outbox as number 1. It leaves with the first delivery, so the second one has nothing to send."
+        },
+        {
+          "input": "14\nbegin\nset stock 5\nnote wrong\ncancel\nget stock\nbegin\nnote paid\nnote packed\nsave\nline lost 0\ndeliver\nwaiting\nline up 0\ndeliver\n",
+          "expected": "ok\nok\nok\nok\n0\nok\nok\nok\nok\ntry 1 paid\ngot paid\n0\n1 2\ntry 1 paid\ntry 2 packed\ngot packed\n2\n",
+          "explanation": "The cancelled change leaves nothing behind, not even a number. Event 1 arrives, but its answer is lost, so it is sent again; the inbox knows number 1 and stays quiet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ndeliver\nwaiting\nget stock\n",
+          "note": "nothing to deliver and nothing saved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nbegin\nnote a\nnote b\nnote c\nsave\nline down 2\ndeliver\nwaiting\ndeliver\n",
+          "note": "exactly two go through, the third waits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nset stock 1\nnote a\nsave\ncancel\nbegin\nbegin\nsave\nsave\n",
+          "note": "everything is refused while no change is open, and a second begin too"
+        },
+        {
+          "input": "10\nbegin\nset stock 4\nset stock 7\nnote a\nget stock\ndeliver\nwaiting\nsave\nget stock\ndeliver\n",
+          "note": "an open change is not seen and not sent"
+        },
+        {
+          "input": "11\nbegin\nset stock 4\nsave\nbegin\nset stock 8\nnote a\ncancel\nget stock\nbegin\nnote b\ncancel\n",
+          "note": "a cancelled change after a saved one: the old value stays"
+        },
+        {
+          "input": "6\ndirect 5 five\ndirect 3 three\ndirect 5 again\ndirect 4 four\ndirect 3 again\ndirect 6 six\n",
+          "note": "numbers in any order at the inbox"
+        },
+        {
+          "input": "13\nbegin\nnote a\nset stock 3\nsave\ndeliver\nuse 2\nget stock\nwaiting\nbegin\nnote b\nsave\ndeliver\ndirect 1 b\n",
+          "note": "two stores have their own values, numbers and inboxes"
+        },
+        {
+          "input": "6\ndirect 1 early\nbegin\nnote a\nsave\ndeliver\nwaiting\n",
+          "note": "the inbox knew the number already, the event still leaves the outbox"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "lost"
+        ],
+        [
+          4,
+          80,
+          "cancel"
+        ],
+        [
+          5,
+          100,
+          "lost"
+        ],
+        [
+          6,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "lost"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "cancel"
+        ],
+        [
+          22,
+          400,
+          "lost"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An open change is a thing of its own, with new values and new events. Saving moves both, cancelling throws both away.",
+    "In `deliver` look at the first event, send it, and only take it out when the answer is `true`.",
+    "No answer means that the same event may arrive twice. The other side can notice only by the number, so it has to remember which numbers it has had."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a note, O(e) for a deliver",
+      "space": "O(events)",
+      "summary": "Send each event the moment it is noted. It is short, but a cancelled change has already told the world about itself."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each event and value, O(e) for a deliver",
+      "space": "O(values + events + numbers seen)",
+      "summary": "The change collects, the save moves values and events together, the outbox sends until an answer is missing, and the inbox skips numbers it knows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An order is saved and an event must go out. Why does the event not leave at once, and why may it still arrive twice?",
+    "back": "The change could be cancelled, so the event waits in an outbox that is written with the save. A lost answer means sending again, so the receiver remembers the numbers it has had."
+  },
+  "related": [
+    "lld-bus-parent-hears-children",
+    "lld-bus-priority-stop-fail",
+    "lld-plugin-host-with-needs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Event jo save hone ka intezaar karte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Do store hain, `1` aur `2`, har ek ki apni line aur doosre sire par apna inbox. Agli `q` lines mein ek-ek command hai:\n\n- `use s`: ab se store `s` ke saath kaam karo (shuru mein `1` hai)\n- `begin`, `save`, `cancel`, `deliver`, `waiting`\n- `set key value`, `note text`, `get key`\n- `line kind k`: is store ki line `k` aur event jaane deti hai; unke baad wo `down` hai (kuch nahi pahunchta, jawab nahi) ya `lost` (event pahunchta hai, par jawab nahi). `up` ke saath `k` ka koi matlab nahi: sab jaate hain, jaisa shuru mein\n- `direct id text`: event seedha is store ke inbox ko do",
+      "output_format": "- `begin`, `save`, `cancel`, `set`, `note`: true par `ok`, false par `no`.\n- `get`: number.\n- `deliver`: line har `send` par `try id text` print karti hai, listener `got text` print karta hai; phir return hua number.\n- `direct`: shaayad `got text`, phir true par `new` ya false par `seen`.\n- `waiting`: numbers, beech mein space ke saath, `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ value ≤ 1000000`\n- `0 ≤ k ≤ 1000, 1 ≤ id ≤ 2000`\n- `keys and texts: 1 to 12 of a-z, 0-9, _ and -, a letter first`",
+      "statement_rules": {
+        "output_when_empty": "Khaali outbox ko deliver karne par kuch nahi jaata aur jawab 0 hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Khula change apne aap mein ek cheez hai, nayi values aur naye events ke saath. Save dono ko aage le jaata hai, cancel dono ko phenk deta hai.",
+        "`deliver` mein pehla event dekho, bhejo, aur tabhi nikaalo jab jawab `true` ho.",
+        "Jawab na aane ka matlab hai ki wahi event do baar pahunch sakta hai. Doosri taraf ko ye sirf number se pata chalega, isliye use yaad rakhna hoga ki kaun se number aa chuke hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event ko note hote hi bhej do. Chhota hai, par cancel hua change tab tak duniya ko apne baare mein bata chuka hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Change jama karta hai, save values aur events ko saath le jaata hai, outbox jawab na aane tak bhejta hai, aur inbox jaane hue numbers chhod deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Save se stock 9 ho jaata hai aur event number 1 ke roop mein outbox mein jaata hai. Pehli delivery mein wo nikal jaata hai, isliye doosri ke paas bhejne ko kuch nahi."
+            },
+            {
+              "explanation": "Cancel hua change kuch nahi chhodta, number bhi nahi. Event 1 pahunchta hai, par jawab kho jaata hai, isliye wo dobara jaata hai; inbox number 1 ko jaanta hai aur chup rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Order save hota hai aur event bhejna hai. Event turant kyun nahi nikalta, aur phir bhi do baar kyun pahunch sakta hai?",
+        "back": "Change cancel ho sakta tha, isliye event outbox mein rukta hai, jo save ke saath likha jaata hai. Jawab khone par dobara bhejna padta hai, isliye receiver aaye hue numbers yaad rakhta hai."
+      }
+    }
+  }
+}

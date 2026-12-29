@@ -1,0 +1,353 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-camera-pool-lend-return",
+  "version": 1,
+  "title": "Camera Pool That Lends and Takes Back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "object-pool"
+    ],
+    "patterns": [
+      "object-pool",
+      "context-manager",
+      "condition-variable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own photo club, commands and tests; the common idea of a pool of things that are lent and returned.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Queues and pools",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the second the names of the cameras. Each of the next `q` lines is one call:\n\n- `lend person`\n- `back person camera`: calls `give_back`\n- `shoot person good` or `shoot person bad`: uses `lent` in a `with`; at `bad` the block raises an exception of the program\n- `free`",
+  "output_format": "One line for each call. `free` prints the names, or `-` if there is none. The others print every call that ended because of this one, in the order of ending, or `-` if none did: `person:camera` for `lend`, `yes` or `no` for `back`, `person:camera:good` or `person:camera:bad` for `shoot`.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- 1 to 10 cameras\n- a name is 1 to 10 of a-z and 0-9",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A call that only makes its thread sleep prints `-`. Calls that still sleep at the end print nothing more."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-every-return.py"
+      },
+      "expect": "WA",
+      "why": "Takes back a camera without asking who holds it, so the same camera is free twice and two people get it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-when-the-block-raises.py"
+      },
+      "expect": "WA",
+      "why": "Gives the camera back only after a good end, so one blurred photo takes a camera out of the pool for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-its-own-line.py"
+      },
+      "expect": "WA",
+      "why": "Gives the program its own line of free cameras, and the program empties it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ncam1 cam2\nlend asha\nlend ravi\nlend meena\nshoot kabir good\nback ravi cam2\nfree\nback meena cam2\n",
+          "expected": "asha:cam1\nravi:cam2\n-\n-\nyes meena:cam2\n-\nyes kabir:cam2:good\n",
+          "explanation": "Meena and Kabir sleep, because both cameras are out. `cam2` comes back and goes to Meena, who asked first. When she returns it, Kabir shoots with it."
+        },
+        {
+          "input": "7\ncam1 cam2\nlend asha\nback ravi cam1\nback asha cam1\nback asha cam1\nfree\nshoot ravi bad\nfree\n",
+          "expected": "asha:cam1\nno\nyes\nno\ncam2 cam1\nravi:cam2:bad\ncam1 cam2\n",
+          "explanation": "Ravi does not hold `cam1`, and Asha can return it only once. The blurred photo raises, but `cam2` is back in the line, now behind `cam1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncam1\nshoot asha bad\nfree\n",
+          "note": "one camera, one photo that raises"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncam1 cam2 cam3\nshoot asha good\nfree\nlend asha\nfree\n",
+          "note": "the last free camera, and one person more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ncam1\nlend asha\nback asha cam1\nback asha cam1\nlend ravi\nlend meena\nfree\n",
+          "note": "a camera returned twice must not be lent twice"
+        },
+        {
+          "input": "5\ncam1 cam2\nlend asha\nlend ravi\nback asha cam2\nback ravi cam9\nfree\n",
+          "note": "returned by somebody else"
+        },
+        {
+          "input": "6\ncam1\nlend asha\nshoot ravi bad\nshoot meena good\nshoot tara bad\nback asha cam1\nfree\n",
+          "note": "three sleeping photos run through one camera, two of them raise"
+        },
+        {
+          "input": "5\ncam1 cam2\nfree\nfree\nlend asha\nfree\nlend ravi\n",
+          "note": "the program empties every list it gets"
+        },
+        {
+          "input": "7\na1 b2\nlend asha\nlend asha\nlend ravi\nback asha b2\nback asha b2\nback asha a1\nfree\n",
+          "note": "one person holds two cameras and gives back the second first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          2,
+          "wrongback"
+        ],
+        [
+          3,
+          40,
+          1,
+          "bad"
+        ],
+        [
+          4,
+          60,
+          3,
+          "calm"
+        ],
+        [
+          5,
+          60,
+          2,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          10,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "wrongback"
+        ],
+        [
+          22,
+          200,
+          3,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pool has to know two things: which cameras are free, in order, and who holds each of the others.",
+    "`lent` can be built from `lend` and `give_back`. What in Python runs at the end of a block even when the block raises?",
+    "Use `contextlib.contextmanager`: lend, then `yield` the camera inside `try`, and give it back in `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²) for all calls",
+      "space": "O(q)",
+      "summary": "No threads: one loop keeps a list of the sleeping people and serves the first of them whenever a camera comes back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call, O(c) for the list of c free cameras",
+      "space": "O(c)",
+      "summary": "The pool alone keeps the free line and the holders; lending in a with block is built on the same two methods and gives back in finally."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a pool make sure that a lent thing comes back even when the work with it fails?",
+    "back": "It offers a context manager: lend, yield inside try, give back in finally. The caller cannot forget it, and the exception still goes on."
+  },
+  "related": [
+    "lld-kitchen-queue-clean-close",
+    "lld-worker-pool-keeps-order",
+    "lld-delayed-jobs-given-clock"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Camera pool jo udhaar de aur wapas le",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, doosri mein cameras ke naam. Agli `q` lines mein har ek mein ek call hai:\n\n- `lend person`\n- `back person camera`: `give_back` call karta hai\n- `shoot person good` ya `shoot person bad`: `with` mein `lent` istemal karta hai; `bad` par block program ki ek exception deta hai\n- `free`",
+      "output_format": "Har call ke liye ek line. `free` naam print karta hai, koi na ho to `-`. Baaki us wajah se khatam hui saari calls print karte hain, khatam hone ke kram mein, koi na ho to `-`: `lend` ke liye `person:camera`, `back` ke liye `yes` ya `no`, `shoot` ke liye `person:camera:good` ya `person:camera:bad`.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- 1 se 10 camera\n- naam mein a-z aur 0-9 ke 1 se 10 akshar",
+      "statement_rules": {
+        "output_when_empty": "Jo call sirf apne thread ko sula deti hai uski line `-` hai. Jo calls aakhir tak soti hain wo aur kuch print nahi karti."
+      },
+      "hints": [
+        "Pool ko do baatein pata honi chahiye: kaunse camera free hain, kram mein, aur baaki har camera kiske paas hai.",
+        "`lent` ko `lend` aur `give_back` se bana sakte ho. Python mein block ke ant mein kya chalta hai, chahe block exception de?",
+        "`contextlib.contextmanager` lo: lend karo, `try` ke andar camera `yield` karo, aur `finally` mein wapas do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi thread nahi: ek loop soye hue logon ki list rakhta hai aur camera wapas aate hi pehle wale ko deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Free line aur kiske paas kya hai, ye sirf pool rakhta hai; with block wala udhaar unhi do methods se bana hai aur finally mein wapas deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono camera bahar hain, isliye Meena aur Kabir sote hain. `cam2` wapas aakar Meena ko milta hai, usne pehle maanga tha. Wo lautati hai to Kabir usse shoot karta hai."
+            },
+            {
+              "explanation": "`cam1` Ravi ke paas nahi hai, aur Asha use ek hi baar lauta sakti hai. Kharab photo exception deta hai, par `cam2` line mein wapas hai, ab `cam1` ke peeche."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pool kaise pakka karta hai ki udhaar di hui cheez wapas aaye, chahe kaam fail ho jaaye?",
+        "back": "Wo context manager deta hai: lend karo, try mein yield, finally mein wapas. Caller bhool nahi sakta, aur exception phir bhi aage jaati hai."
+      }
+    }
+  }
+}

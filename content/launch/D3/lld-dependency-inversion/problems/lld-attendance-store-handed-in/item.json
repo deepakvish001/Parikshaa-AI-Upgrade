@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-attendance-store-handed-in",
+  "version": 1,
+  "title": "Attendance App on Any Store",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code"
+    ],
+    "patterns": [
+      "dependency-inversion",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school, rules, numbers and tests; the common idea of handing a class its storage behind an interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Dependency inversion",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. An app is always opened before it is used.\n\n- `open app kind`: open an app on a new store; `kind` is `memory` (yours) or `book` (the program's)\n- `share app other`: open an app on the store of the app `other`\n- `mark app day roll`, `present app day`, `absent app day size`: ask the app\n- `put app day roll`: the scanner writes into the store of that app, if the row is not there yet\n\nOpening a name again replaces the old app of that name.",
+  "output_format": "One line for every `mark` (`yes` or `no`), `present` (the number) and `absent` (the roll numbers with spaces between them, `-` when there are none).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ day ≤ 31, 1 ≤ roll, size ≤ 200`\n- `app and other: 1 to 10 characters from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 31
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day without rows has 0 present and every roll absent. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-makes-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Takes the store and then makes its own, so nothing is shared and the scanner's rows are never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-marks-itself.py"
+      },
+      "expect": "WA",
+      "why": "Remembers in the app who was marked, so a roll saved by another app or the scanner is saved twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-table-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rows in one table of the class, so two memory stores show each other's rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nopen gate memory\nmark gate 1 3\nmark gate 1 3\nmark gate 1 1\npresent gate 1\nabsent gate 1 4\npresent gate 2\n",
+          "expected": "yes\nno\nyes\n2\n2 4\n0\n",
+          "explanation": "Roll 3 is saved once, the second mark is refused. Rolls 1 and 3 are present, so 2 and 4 are absent out of 4. Nobody came on day 2."
+        },
+        {
+          "input": "7\nopen office book\nshare gate office\nmark gate 5 2\nmark office 5 2\nput office 5 4\nmark gate 5 4\nabsent office 5 5\n",
+          "expected": "yes\nno\nno\n1 3 5\n",
+          "explanation": "The gate and the office stand on one book. What the gate saved, the office finds, and the scanner's roll 4 is seen by both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen a memory\nabsent a 1 1\n",
+          "note": "one question to an empty store"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen a book\nmark a 31 3\nabsent a 31 2\nabsent a 31 3\nabsent a 31 4\nmark a 31 200\npresent a 31\n",
+          "note": "size exactly at, under and over the largest roll present"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen a memory\nopen b memory\nmark a 1 1\nmark b 1 1\nmark b 1 2\npresent a 1\npresent b 1\n",
+          "note": "two memory stores stay apart"
+        },
+        {
+          "input": "6\nopen a memory\nput a 2 7\nmark a 2 7\nput a 2 7\npresent a 2\nabsent a 2 8\n",
+          "note": "the scanner writes first, the app must refuse"
+        },
+        {
+          "input": "6\nopen a book\nmark a 1 5\nmark a 1 2\nmark a 1 4\nabsent a 1 5\npresent a 1\n",
+          "note": "the book gives its rolls newest first"
+        },
+        {
+          "input": "4\nopen a memory\nmark a 3 2\nmark a 3 1\nabsent a 3 2\n",
+          "note": "everybody is present"
+        },
+        {
+          "input": "8\nopen a memory\nshare b a\nmark a 1 1\nopen a memory\npresent a 1\npresent b 1\nmark a 1 1\nmark b 1 1\n",
+          "note": "a name opened again leaves the shared store alive"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "share"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "share"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "share"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "wide"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "share"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the app need from a store? The three methods of the interface, and nothing else.",
+    "Move the rows out of the app. The app has one field, the store from its constructor.",
+    "`mark` asks `has` first. `absent` puts `rolls(day)` in a set and walks from 1 to `size`, so the store's order does not matter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a question",
+      "space": "O(r)",
+      "summary": "The app keeps the rows in a field of its own. It is right for one app alone, and blind to everything that another app or the scanner writes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r + size) for a question",
+      "space": "O(r)",
+      "summary": "The app holds only the rules and asks the store it was handed for every row; any class with the three methods can be that store."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An app makes its own database inside its constructor. What does it lose, and what is the way out?",
+    "back": "It cannot share the data, change the store or be tested alone. Let it take a store interface in the constructor and keep only its rules."
+  },
+  "related": [
+    "lld-reminder-parts-from-outside",
+    "lld-billing-without-gateway-codes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi store par chalne wali attendance app",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. App hamesha istemal se pehle khuli hoti hai.\n\n- `open app kind`: naye store par app kholo; `kind` ya `memory` (tumhara) hai ya `book` (program ka)\n- `share app other`: app ko `other` app ke store par kholo\n- `mark app day roll`, `present app day`, `absent app day size`: app se poocho\n- `put app day roll`: scanner us app ke store mein likhta hai, agar row abhi nahi hai\n\nWahi naam dobara kholne par us naam ki purani app badal jaati hai.",
+      "output_format": "Har `mark` (`yes` ya `no`), `present` (number) aur `absent` (roll numbers, beech mein space, koi na ho to `-`) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ day ≤ 31, 1 ≤ roll, size ≤ 200`\n- `app and other: 1 to 10 characters from a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Jis din ki koi row nahi, us din 0 present aur har roll absent hota hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "App ko store se kya chahiye? Interface ke teen methods, aur kuch nahi.",
+        "Rows ko app se bahar nikaalo. App ka ek hi field hai, constructor se mila store.",
+        "`mark` pehle `has` poochta hai. `absent` `rolls(day)` ko set mein daalta hai aur 1 se `size` tak chalta hai, isliye store ka kram matter nahi karta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "App rows apne hi field mein rakhti hai. Akeli app ke liye sahi hai, par doosri app ya scanner jo likhe wo use dikhta nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "App ke paas sirf niyam hain aur har row ke liye wo diye hue store se poochti hai; teen methods wali koi bhi class wo store ban sakti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Roll 3 ek baar save hota hai, doosra mark mana ho jaata hai. Rolls 1 aur 3 present hain, isliye 4 mein se 2 aur 4 absent hain. Din 2 ko koi nahi aaya."
+            },
+            {
+              "explanation": "Gate aur office ek hi book par hain. Gate ne jo save kiya wo office ko milta hai, aur scanner ka roll 4 dono ko dikhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek app apne constructor mein khud database banati hai. Wo kya khoti hai, aur raasta kya hai?",
+        "back": "Wo data baant nahi sakti, store badal nahi sakti, akele test nahi ho sakti. Constructor mein store ka interface lo aur app mein sirf niyam rakho."
+      }
+    }
+  }
+}

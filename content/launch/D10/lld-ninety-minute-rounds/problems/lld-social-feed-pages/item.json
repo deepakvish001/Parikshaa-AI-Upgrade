@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-social-feed-pages",
+  "version": 1,
+  "title": "Social Feed with Hiding and Pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "pagination"
+    ],
+    "patterns": [
+      "strategy",
+      "derived-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own network, rules, words and tests; the common idea of a feed made from the people one follows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `net name`: work on that network from now on, a new one at its first use. `main` is open at the start.\n- `join name`, `follow name other`, `unfollow name other`, `block name other`, `unblock name other`\n- `post name text`, `edit name id text`, `delete name id`, `hide name id`; a `text` is one word\n- `noword name word`, `noauthor name other`: add a filter of the program that stops texts holding `word`, or posts of `other`\n- `page name before size`, `newer name after`",
+  "output_format": "One line for every command except `net`. For `post` and `newer`: the number. For `page`: the numbers of the posts, or `-` when there are none, then the word `next` and its number. For the others: `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ id ≤ 1000, 0 ≤ before, after ≤ 1000`\n- `1 ≤ size ≤ 50`\n- `1 ≤ length of a name or a text ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "before",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "after",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty page is printed as `- next 0`. At least one command prints a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-readers-fixed-at-posting.py"
+      },
+      "expect": "WA",
+      "why": "Writes down the readers when a post is made, so following or leaving somebody later does not change the feed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-page-by-position.py"
+      },
+      "expect": "WA",
+      "why": "Looks up the place of `before` in the feed, so a deleted or hidden post there sends the reader back to the top."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-first-filter-later.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the page out of all followed posts and hides afterwards, so pages come out short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-works-one-way.py"
+      },
+      "expect": "WA",
+      "why": "Only the member who blocks stops following, so the blocked one still reads the posts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\njoin asha\njoin ravi\nfollow asha ravi\npost ravi rain\npost asha tea\npost ravi match\npage asha 0 2\npage asha 2 2\nhide asha 1\npage asha 2 2\n",
+          "expected": "yes\nyes\nyes\n1\n2\n3\n3 2 next 2\n1 next 0\nyes\n- next 0\n",
+          "explanation": "Asha's feed is 3, 2, 1. The first page ends at 2 and there is more below, so `next` is 2. After hiding post 1 nothing is left below 2."
+        },
+        {
+          "input": "18\njoin asha\njoin ravi\njoin mina\nfollow asha ravi\nfollow asha mina\npost ravi exam-over\npost mina lunch\npost ravi exam-day\nnoword asha exam\npage asha 0 1\nedit ravi 3 holiday\npage asha 0 1\ndelete ravi 3\npage asha 3 1\nnewer asha 1\nblock mina asha\npage asha 0 5\nfollow asha mina\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\n1\n2\n3\nyes\n2 next 0\nyes\n3 next 3\nyes\n2 next 0\n1\nyes\n- next 0\nno\n",
+          "explanation": "The filter stops posts 1 and 3 until 3 is edited. Post 3 is gone later, but reading on below 3 still works. When Mina blocks Asha, Asha no longer follows Mina."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npage asha 0 5\nnewer asha 0\npost asha rain\nhide asha 1\n",
+          "note": "nobody is there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\njoin asha\npost asha a\npost asha b\npage asha 0 2\npage asha 0 1\npage asha 2 1\npage asha 1 1\n",
+          "note": "a page exactly as long as the feed has no next"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\njoin asha\njoin ravi\npost ravi a\npost ravi b\npage asha 0 5\nfollow asha ravi\npage asha 0 5\nunfollow asha ravi\nnewer asha 0\n",
+          "note": "following later shows old posts, leaving takes them away"
+        },
+        {
+          "input": "12\njoin asha\npost asha a\npost asha b\npost asha c\npost asha d\npage asha 0 2\ndelete asha 3\npage asha 3 1\nhide asha 2\npage asha 2 1\npage asha 900 2\npost asha e\n",
+          "note": "the post the reader stopped at is deleted or hidden: the next page goes on below it"
+        },
+        {
+          "input": "9\njoin asha\npost asha a\npost asha b\npost asha c\npage asha 0 2\npost asha d\npost asha e\npage asha 2 2\nnewer asha 3\n",
+          "note": "new posts on top do not shift the next page"
+        },
+        {
+          "input": "9\njoin asha\npost asha a\npost asha b\npost asha c\npost asha d\nhide asha 4\nhide asha 2\npage asha 0 2\nhide asha 2\n",
+          "note": "hidden posts do not make the page shorter"
+        },
+        {
+          "input": "13\njoin asha\njoin ravi\nfollow asha ravi\nfollow ravi asha\npost asha a\nblock asha ravi\nblock ravi asha\nnewer ravi 0\nunblock asha ravi\nfollow ravi asha\nunblock ravi asha\nnewer ravi 0\nfollow ravi asha\n",
+          "note": "both have blocked: one unblock is not enough, and follows do not come back"
+        },
+        {
+          "input": "12\njoin asha\njoin asha\nfollow asha asha\nfollow asha ravi\nblock asha asha\njoin ravi\nunfollow asha ravi\nunblock asha ravi\npost asha a\nedit ravi 1 b\ndelete ravi 1\ndelete asha 1\n",
+          "note": "refused calls"
+        },
+        {
+          "input": "14\njoin asha\njoin ravi\nfollow asha ravi\nfollow ravi asha\npost ravi rain-now\npost asha exam\npost ravi tea\nnoword asha exam\nnoword asha tea\npage asha 0 5\npage ravi 0 5\nnet side\njoin asha\npost asha rain\n",
+          "note": "two filters of one member, none for the other; a second network"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          50,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          120,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "blocks"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "blocks"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After a follow, an unfollow, an edit or a block the feed is different at once. Which facts do you have to keep so that nothing needs repair?",
+    "Write one place that decides whether a member sees a post. `page` and `newer` both use it.",
+    "Walk the posts from the highest number down, pick the visible ones below `before`, and look for one more than `size`: that one tells you whether `next` is 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(members · posts) to repair the lists",
+      "space": "O(members · posts)",
+      "summary": "Give each member a ready list of posts and add to it at every post. Each follow, unfollow, block, edit and delete must then repair the lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(posts) for a page",
+      "space": "O(members + posts)",
+      "summary": "Members keep their choices, the network keeps the posts once, and one rule decides at reading what a member sees; a page starts below a number, not at a position."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "New posts keep coming and old ones are deleted while somebody pages through a feed. How should a page be asked for?",
+    "back": "By the last number seen, never by a position: \"the next posts below this number\". Nothing is repeated or skipped, even if that post is gone."
+  },
+  "related": [
+    "lld-shared-drive-rights",
+    "lld-online-exam-sections"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hide aur pages wali social feed",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `net name`: ab se us network par kaam karo, pehli baar mein naya banta hai. Shuru mein `main` khula hai.\n- `join name`, `follow name other`, `unfollow name other`, `block name other`, `unblock name other`\n- `post name text`, `edit name id text`, `delete name id`, `hide name id`; `text` ek shabd hai\n- `noword name word`, `noauthor name other`: program ka filter lagao jo `word` wale text, ya `other` ki posts rokta hai\n- `page name before size`, `newer name after`",
+      "output_format": "`net` ke siva har command ke liye ek line. `post` aur `newer` ke liye: number. `page` ke liye: posts ke numbers, ya koi na ho to `-`, phir shabd `next` aur uska number. Baaki ke liye: `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ id ≤ 1000, 0 ≤ before, after ≤ 1000`\n- `1 ≤ size ≤ 50`\n- `1 ≤ naam ya text ki lambai ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Khaali page `- next 0` chhapta hai. Kam se kam ek command line chhaapti hai."
+      },
+      "hints": [
+        "Follow, unfollow, edit ya block ke baad feed turant alag hoti hai. Kaunsi baatein rakhni hain taaki kuch theek na karna pade?",
+        "Ek hi jagah likho jo tay kare ki member post dekhta hai ya nahi. `page` aur `newer` dono use istemal karein.",
+        "Posts par sabse bade number se neeche chalo, `before` se neeche ki dikhne wali chuno, aur `size` se ek zyada dhoondho: wahi batata hai ki `next` 0 hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har member ko posts ki taiyaar list do aur har post par usme jodo. Phir har follow, unfollow, block, edit aur delete ko lists theek karni padti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Members apni pasand rakhte hain, network har post ek baar rakhta hai, aur padhte waqt ek niyam tay karta hai ki member kya dekhta hai; page ek number ke neeche se shuru hota hai, position se nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ki feed 3, 2, 1 hai. Pehla page 2 par khatam hota hai aur neeche aur bhi hai, isliye `next` 2 hai. Post 1 hide karne ke baad 2 ke neeche kuch nahi bachta."
+            },
+            {
+              "explanation": "Filter posts 1 aur 3 ko rokta hai, jab tak 3 edit nahi hoti. Baad mein post 3 nahi rehti, par 3 ke neeche padhna phir bhi chalta hai. Mina ke Asha ko block karne par Asha ab Mina ko follow nahi karti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Koi feed ke pages padh raha hai, nayi posts aa rahi hain aur purani delete ho rahi hain. Page kaise maangna chahiye?",
+        "back": "Aakhri dekhe hue number se, position se kabhi nahi: \"is number ke neeche ki agli posts\". Kuch dobara nahi aata, kuch chhoot-ta nahi, chahe wo post ja chuki ho."
+      }
+    }
+  }
+}

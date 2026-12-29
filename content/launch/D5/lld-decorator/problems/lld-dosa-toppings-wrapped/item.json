@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-dosa-toppings-wrapped",
+  "version": 1,
+  "title": "Dosa with Toppings Wrapped Around",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "decorator"
+    ],
+    "patterns": [
+      "decorator",
+      "composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own dosa counter, rules, numbers and tests; the common idea of an object that wraps another one of the same interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Decorator",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `x` and `y` are names of dishes:\n\n- `dosa x kind cost`: the name `x` now means a new `Dosa`\n- `special x`: `x` now means the program's own dish; its label is `special`\n- `board cost`: the special costs this much from now on (`50` at the beginning)\n- `top x y word cost`: `x` now means a new `Topping` around the dish that `y` means\n- `family x y`: `x` now means a new `Family` around the dish that `y` means\n- `price x`, `label x`: ask a dish\n\nA name can be used again, also as `top x x cheese 20`: then `x` means the new dish, and the old one lives on inside it.",
+  "output_format": "One line for every `price` and `label`: what the dish returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ cost ≤ 1000`\n- `1 to 10 characters a-z in a name, kind or word`\n- `0 to 20 wrappers around one another in a dish`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one question is asked, and a dish is always made before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-taken-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the inner price once, when wrapping, so a later change on the board is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-through-the-toppings.py"
+      },
+      "expect": "WA",
+      "why": "Digs through the toppings to the dosa and doubles only that, instead of asking the dish it holds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ndosa a plain 40\ntop b a cheese 20\ntop c b onion 10\nprice c\nlabel c\nprice a\nlabel b\n",
+          "expected": "70\nplain+cheese+onion\n40\nplain+cheese\n",
+          "explanation": "Dish `c` is an onion topping around `b`, and `b` is a cheese topping around the plain dosa: 40 + 20 + 10. The dosa itself still costs 40."
+        },
+        {
+          "input": "9\nspecial s\ntop t s podi 5\nfamily f t\ntop f f butter 8\nprice f\nlabel f\nboard 60\nprice f\nprice s\n",
+          "expected": "118\nfamily(special+podi)+butter\n138\n60\n",
+          "explanation": "The special costs 50, with podi 55, the family size 110, and butter on top 118. When the board says 60, the same dish costs 2 × 65 + 8 = 138."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ndosa a plain 1\nprice a\n",
+          "note": "one plain dosa"
+        },
+        {
+          "input": "2\nspecial a\nlabel a\n",
+          "note": "the special with nothing around it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "23\ndosa a set 1000\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nfamily a a\nprice a\nlabel a\n",
+          "note": "twenty wrappers, all of them doubling the largest cost"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ndosa a plain 30\ntop b a onion 10\nfamily c b\nfamily d a\ntop d d onion 10\nprice c\nprice d\n",
+          "note": "a topping before and after the doubling"
+        },
+        {
+          "input": "6\nspecial a\ntop b a cheese 20\nprice b\nboard 7\nprice b\nlabel b\n",
+          "note": "the board changes under a topping"
+        },
+        {
+          "input": "8\ndosa a rava 45\ntop b a podi 5\ntop c a podi 5\ntop b b podi 5\nprice a\nprice b\nprice c\nlabel c\n",
+          "note": "one dish inside two others, nothing is shared"
+        },
+        {
+          "input": "6\ndosa a plain 40\ntop b a cheese 20\ndosa a rava 90\nprice b\nlabel b\nlabel a\n",
+          "note": "a name is used again while the old dish lives inside another"
+        },
+        {
+          "input": "5\ndosa a plain 25\nfamily b a\nfamily c b\nprice c\nlabel c\n",
+          "note": "a family of a family"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "special"
+        ],
+        [
+          4,
+          60,
+          "deep"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "special"
+        ],
+        [
+          22,
+          600,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a `Topping` need to know about the dish inside it? Only that it can answer `price()` and `label()`.",
+    "Keep the dish itself in the wrapper, not its price: the board may change later.",
+    "`price()` of a wrapper first asks `inside.price()`, then does its own small part. `label()` works the same way."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a question, k wrappers",
+      "space": "O(k)",
+      "summary": "One class with a list of toppings and a flag for the family size. It cannot say which toppings came before the doubling."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a question, k wrappers",
+      "space": "O(1) for a wrapper",
+      "summary": "Every wrapper is a dish that holds a dish: it asks the inner one and adds its own part."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can an object get more behaviour while its own class stays as it is?",
+    "back": "Put it inside a wrapper with the same interface. The wrapper asks the inner object, then adds its own part. As it is the same kind of thing, it can be wrapped again."
+  },
+  "related": [
+    "lld-trim-mask-count-source",
+    "lld-abilities-that-wear-off"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dosa aur uske upar lipti toppings",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `x` aur `y` dishes ke naam hain:\n\n- `dosa x kind cost`: naam `x` ab ek nayi `Dosa` hai\n- `special x`: `x` ab program ki apni dish hai; uska label `special` hai\n- `board cost`: ab se special itne ka hai (shuru mein `50`)\n- `top x y word cost`: `x` ab ek nayi `Topping` hai, us dish ke upar jo `y` hai\n- `family x y`: `x` ab ek nayi `Family` hai, us dish ke upar jo `y` hai\n- `price x`, `label x`: dish se poocho\n\nNaam dobara istemal ho sakta hai, jaise `top x x cheese 20`: tab `x` nayi dish hai, aur purani uske andar rehti hai.",
+      "output_format": "Har `price` aur `label` ke liye ek line: jo dish ne return kiya.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ cost ≤ 1000`\n- `name, kind ya word mein 1 se 10 akshar a-z`\n- `ek dish mein ek doosre par 0 se 20 wrappers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal poochha jaata hai, aur dish istemal se pehle hamesha ban chuki hoti hai."
+      },
+      "hints": [
+        "`Topping` ko andar wali dish ke baare mein kya jaanna hai? Sirf itna ki wo `price()` aur `label()` ka jawab deti hai.",
+        "Wrapper mein dish khud rakho, uska price nahi: board baad mein badal sakta hai.",
+        "Wrapper ka `price()` pehle `inside.price()` poochhta hai, phir apna chhota hissa karta hai. `label()` bhi waise hi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi class jisme toppings ki list aur family size ka flag ho. Wo ye nahi bata sakti ki double hone se pehle kaunsi toppings thi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har wrapper ek dish hai jiske andar ek dish hai: wo andar wali se poochhta hai aur apna hissa jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dish `c` pyaaz ki topping hai `b` ke upar, aur `b` cheese ki topping hai plain dosa ke upar: 40 + 20 + 10. Dosa khud ab bhi 40 ka hai."
+            },
+            {
+              "explanation": "Special 50 ka hai, podi ke saath 55, family size 110, aur upar butter se 118. Board par 60 hote hi wahi dish 2 × 65 + 8 = 138 ki hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi object ko aur behaviour kaise mile jabki uski apni class waisi hi rahe?",
+        "back": "Use same interface wale wrapper ke andar rakho. Wrapper andar wale object se poochhta hai, phir apna hissa jodta hai. Wo khud bhi wahi cheez hai, isliye use phir lapeta ja sakta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-importer-picks-file-parser",
+  "version": 1,
+  "title": "Importer That Picks a Parser by File Name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "factory"
+    ],
+    "patterns": [
+      "factory-method",
+      "template-method",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school office, file rules, numbers and tests; the common idea of a base class whose way of making a helper is changed by a subclass.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Factory method",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Three importers exist from the beginning: `plain` is an `Importer`, `office` an `OfficeImporter`, `audit` the program's `AuditImporter`. Its default parser returns one field, the length of the text, and for the ending `log` it takes a `WholeParser`.\n\nThe first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `load who file content`\n- `fields who file`: ask for the fields. The program then adds a word to the list it got\n- `defaults`: how often `defaultParser` of `audit` was called so far",
+  "output_format": "One line for every command: the number of fields for `load`, the fields joined by spaces for `fields`, or `-` when there are none, and the number for `defaults`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `file`: 1 to 20 characters from `a-z`, `0-9`, `_`, `-` and `.`\n- `content`: 1 to 40 characters from `a-z`, `0-9`, `,` and `;`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line. A file without fields, or never loaded, prints \"-\"."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-is-fixed.py"
+      },
+      "expect": "WA",
+      "why": "Makes the default parser inside create_parser instead of asking the method, so no subclass can change it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-made-in-constructor.py"
+      },
+      "expect": "WA",
+      "why": "Calls the overridable method in the constructor and keeps the result, so it runs when nobody needs it and never again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-dot.py"
+      },
+      "expect": "WA",
+      "why": "Takes the part after the first dot, so a name with two dots gets the wrong parser."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-with-the-letters.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the last letters of the name, so a file called mycsv without a dot is cut at commas."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nload plain marks.csv 40,,35,\nfields plain marks.csv\nload plain notes.txt a,b;c\nfields plain notes.txt\nload office team.list ravi;asha\nfields office team.list\n",
+          "expected": "2\n40 35\n1\na,b;c\n2\nravi asha\n",
+          "explanation": "The ending `csv` cuts at commas and leaves out the empty fields. `txt` is not known, so the plain importer keeps the whole text. `list` cuts at semicolons."
+        },
+        {
+          "input": "9\nload office notes.txt a,b;c\nfields office notes.txt\nload audit notes.txt a,b;c\nfields audit notes.txt\nload audit day.log a;b\nfields audit day.log\nload audit old.csv.txt a,b\nfields audit old.csv.txt\ndefaults\n",
+          "expected": "2\na,b c\n1\n5\n1\na;b\n1\n3\n2\n",
+          "explanation": "The office default cuts at semicolons. The audit default returns the length, 5. The ending `log` is the program's own rule. `old.csv.txt` ends with `txt`, so it needs the default too, which makes two calls."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfields plain marks.csv\n",
+          "note": "a file that was never loaded"
+        },
+        {
+          "input": "1\ndefaults\n",
+          "note": "nothing loaded, so the default was never asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nload plain a.csv ,\nfields plain a.csv\nload plain b.csv x\nfields plain b.csv\nload office c ;;;\nfields office c\n",
+          "note": "one character, and a text of separators only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nload plain mycsv a,b\nload plain csv a,b\nload plain .csv a,b\nload plain a.csv. a,b\nload plain x.mylist a;b\nload plain x.list a;b\nfields plain .csv\nfields plain csv\n",
+          "note": "endings that only look right"
+        },
+        {
+          "input": "8\ndefaults\nload audit a.csv 1,2\ndefaults\nload audit a.txt 1,2\nload audit a.txt 1,2,3\ndefaults\nfields audit a.txt\ndefaults\n",
+          "note": "the default is asked once for each load that needs it"
+        },
+        {
+          "input": "4\nload office a.csv 1,2,3\nload office a.csv 9\nfields office a.csv\nfields plain a.csv\n",
+          "note": "a second load takes the place of the first"
+        },
+        {
+          "input": "5\nload plain a.csv x,y\nfields plain a.csv\nfields plain a.csv\nfields plain b.csv\nfields plain b.csv\n",
+          "note": "the caller changes the list it got"
+        },
+        {
+          "input": "7\nload plain memo a;b,c\nload office memo a;b,c\nload audit memo a;b,c\nfields plain memo\nfields office memo\nfields audit memo\ndefaults\n",
+          "note": "three importers, one name"
+        },
+        {
+          "input": "5\nload audit x.log a,b\nfields audit x.log\nload office x.log a;b\nfields office x.log\ndefaults\n",
+          "note": "the program's own ending"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "dots"
+        ],
+        [
+          3,
+          50,
+          "audit"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "dots"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "long"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "audit"
+        ],
+        [
+          22,
+          400,
+          "dots"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`load` is the same for every importer. Which single line in it depends on the kind of importer?",
+    "Let `load` ask its own `createParser`, and let `createParser` ask its own `defaultParser` at the end. A subclass then changes one step and gets the rest for free.",
+    "Find the last dot, not the first, and check that there is one. Call `defaultParser` only when no ending fits, not in the constructor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length) for a load",
+      "space": "O(all fields)",
+      "summary": "Copy the whole load method into each importer and change one line. Three copies then have to learn every new ending."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length) for a load",
+      "space": "O(all fields)",
+      "summary": "One load in the base class calls two methods that make the parser, and a subclass overrides only the one it wants to change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A base class needs a helper object, and subclasses may want another one. How does it get the helper?",
+    "back": "It calls an overridable method of its own that makes the helper, at the moment of need. Not a constructor call in the middle, and not in its own constructor."
+  },
+  "related": [
+    "lld-plugin-registry-of-makers",
+    "lld-dispatch-road-water-air"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Importer jo file ke naam se parser chune",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Teen importers shuru se hain: `plain` ek `Importer` hai, `office` ek `OfficeImporter`, `audit` program ka `AuditImporter`. Uska default parser ek field deta hai, text ki lambai, aur `log` ending par wo `WholeParser` leta hai.\n\nPehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `load who file content`\n- `fields who file`: fields maango. Program phir mili hui list mein ek word jodta hai\n- `defaults`: `audit` ka `defaultParser` ab tak kitni baar call hua",
+      "output_format": "Har command ke liye ek line: `load` ke liye fields ki ginti, `fields` ke liye fields space se jude hue, ya `-` jab koi na ho, aur `defaults` ke liye number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `file`: `a-z`, `0-9`, `_`, `-` aur `.` mein se 1 se 20 characters\n- `content`: `a-z`, `0-9`, `,` aur `;` mein se 1 se 40 characters",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karti hai. Jis file mein fields na hon, ya jo kabhi load na hui, wo \"-\" print karti hai."
+      },
+      "hints": [
+        "`load` har importer mein same hai. Uski kaunsi ek line importer ki kism par tiki hai?",
+        "`load` apne hi `createParser` se pooche, aur `createParser` ant mein apne hi `defaultParser` se. Tab subclass ek kadam badalti hai aur baaki muft mein paati hai.",
+        "Aakhri dot dhoondho, pehla nahi, aur dekho ki dot hai bhi. `defaultParser` tabhi call karo jab koi ending na mile, constructor mein nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora load method har importer mein copy karo aur ek line badlo. Phir har nayi ending teen copies ko sikhani padti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Base class ka ek load do methods call karta hai jo parser banate hain, aur subclass sirf wahi override karti hai jo use badalna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`csv` ending comma par kaatti hai aur khaali fields chhod deti hai. `txt` pata nahi, isliye plain importer poora text rakhta hai. `list` semicolon par kaatti hai."
+            },
+            {
+              "explanation": "Office ka default semicolon par kaatta hai. Audit ka default lambai deta hai, 5. `log` ending program ka apna niyam hai. `old.csv.txt` ki ending `txt` hai, isliye use bhi default chahiye, yaani do calls."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Base class ko ek helper object chahiye, aur subclasses ko shayad doosra. Helper use kaise mile?",
+        "back": "Wo zaroorat ke waqt apna hi override hone wala method call karti hai jo helper banata hai. Beech mein seedha constructor nahi, aur apne constructor mein bhi nahi."
+      }
+    }
+  }
+}

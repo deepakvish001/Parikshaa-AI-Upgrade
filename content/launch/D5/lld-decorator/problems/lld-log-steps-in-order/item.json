@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-log-steps-in-order",
+  "version": 1,
+  "title": "Log Line Steps in the Right Order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "decorator"
+    ],
+    "patterns": [
+      "decorator",
+      "builder"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own log, rules, words and tests; the common idea of wrapping a writer and of an order that changes the result.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Decorator",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `tag word`, `number`, `short limit`, `skip word`, `twice`: add a step to the plan\n- `clear`: go on with a new, empty plan\n- `build x`: build a log from the plan, with a new screen, and call it `x`; a name can be used again\n- `write x text`: write `text` to the log `x`",
+  "output_format": "One line for every `write`: the texts that reached the screen because of it, in their order, joined by ` | `, or `-` when nothing arrived.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 30`\n- `0 to 8 steps in a plan, at most 2 of them twice`\n- `1 to 10 characters a-z in a tag, word or name; 1 to 30 characters a-z, 0-9, _ or - in a text`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When a text is skipped, the line is `-`. At least one text is written, and a log is always built before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-step-put-on-first.py"
+      },
+      "expect": "WA",
+      "why": "Wraps the screen in the order of the list, so the last step sees the text first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Turns the plan's own list around, so every second build has the steps the wrong way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-number-for-all-logs.py"
+      },
+      "expect": "WA",
+      "why": "Counts on the class, so all logs share one running number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nskip debug\ntag shop\nbuild main\nwrite main door-open\nwrite main debug-door\nwrite main door-shut\n",
+          "expected": "shop:door-open\n-\nshop:door-shut\n",
+          "explanation": "The first step lets through every text without the word `debug`, the second one puts the tag in front. The second text never reaches the screen."
+        },
+        {
+          "input": "14\nnumber\ntag bus\nshort 9\nbuild a\nwrite a ticket\ntwice\nbuild b\nwrite b go\nwrite a bell\nclear\ntwice\nnumber\nbuild c\nwrite c hi\n",
+          "expected": "bus:1.tic\nbus:1.go | bus:1.go\nbus:2.bel\n1.hi | 2.hi\n",
+          "explanation": "The number comes first, then the tag, then the cut to 9 characters. Log `b` also writes twice and has its own numbers, `a` goes on with 2 and does not write twice. In `c` the text is doubled before it is numbered."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbuild a\nwrite a late\n",
+          "note": "an empty plan is the screen itself"
+        },
+        {
+          "input": "3\nskip a\nbuild a\nwrite a late\n",
+          "note": "one step that lets nothing through"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nshort 4\nbuild a\nwrite a late\nwrite a bells\nwrite a go\nwrite a a-b_c\n",
+          "note": "exactly the limit, one over it, under it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntag bus\nskip bus\nbuild a\nwrite a gate\nwrite a bus\n",
+          "note": "the tag holds the word that is skipped after it"
+        },
+        {
+          "input": "10\nnumber\nskip bus\nnumber\nbuild a\nwrite a gate\nwrite a bus\nwrite a bell\nbuild b\nwrite b bell\nwrite a late\n",
+          "note": "numbers before and after a skip"
+        },
+        {
+          "input": "8\ntag bell\nnumber\nbuild a\nbuild b\nbuild c\nwrite a go\nwrite b go\nwrite c go\n",
+          "note": "three builds from one plan"
+        },
+        {
+          "input": "7\ntag bus\ntwice\nnumber\ntwice\nbuild a\nwrite a go\nwrite a go\n",
+          "note": "a tag, then the program's own step, then numbers"
+        },
+        {
+          "input": "8\nshort 3\nbuild a\ntag gate\nwrite a shop\nbuild b\nwrite b shop\nwrite a gate\nclear\n",
+          "note": "a later step does not change a log that is there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "number"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "number"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "number"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each log changes the text and hands it on. So who sees the text first: the log that was made first or the one made last?",
+    "`build` starts with `screen` and puts one log after another in front of it. The first step of the plan must be put on last.",
+    "Walk over the steps backwards without changing the list, because the next `build` needs it as it was."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a text, s steps",
+      "space": "O(s)",
+      "summary": "One big write method that looks at the kind of each step in the plan. It must hold all numbers for all logs and does not know the program's own step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for a text or a build, s steps",
+      "space": "O(s) for a log",
+      "summary": "One small log class for one step; `build` wraps the screen from the last step to the first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Steps are given as first, second, third. In which order do you wrap the target?",
+    "back": "From the last to the first. The wrapper that is put on last is the outermost and sees the call first."
+  },
+  "related": [
+    "lld-trim-mask-count-source",
+    "lld-retry-cache-timing-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log line ke steps sahi kram mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `tag word`, `number`, `short limit`, `skip word`, `twice`: plan mein ek step jodo\n- `clear`: naye, khaali plan ke saath aage badho\n- `build x`: plan se ek log banao, naye screen ke saath, aur use `x` kaho; naam dobara istemal ho sakta hai\n- `write x text`: log `x` mein `text` likho",
+      "output_format": "Har `write` ke liye ek line: uski wajah se jo texts screen tak pahunche, apne kram mein, ` | ` se jude hue, ya `-` jab kuch na pahuncha.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 30`\n- `ek plan mein 0 se 8 steps, unme se zyada se zyada 2 twice`\n- `tag, word ya naam mein 1 se 10 akshar a-z; text mein 1 se 30 characters a-z, 0-9, _ ya -`",
+      "statement_rules": {
+        "output_when_empty": "Text skip ho to line `-` hoti hai. Kam se kam ek text likha jaata hai, aur log istemal se pehle hamesha ban chuka hota hai."
+      },
+      "hints": [
+        "Har log text ko badalta hai aur aage de deta hai. To text pehle kaun dekhta hai: jo log pehle bana ya jo ant mein bana?",
+        "`build` `screen` se shuru hota hai aur ek ke baad ek log uske aage rakhta hai. Plan ka pehla step sabse ant mein lagna chahiye.",
+        "Steps par ulta chalo par list mat badlo, kyunki agle `build` ko wo waisi hi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek badi write method jo plan ke har step ki kism dekhti hai. Use saare logs ke saare numbers rakhne padte hain, aur program ka apna step wo jaanti hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek step ke liye ek chhoti log class; `build` screen ko aakhri step se pehle step tak lapetta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla step har wo text jaane deta hai jisme `debug` nahi, doosra aage tag lagata hai. Doosra text screen tak pahunchta hi nahi."
+            },
+            {
+              "explanation": "Pehle number, phir tag, phir 9 characters tak kaatna. Log `b` do baar bhi likhta hai aur uske apne numbers hain, `a` 2 se aage badhta hai aur do baar nahi likhta. `c` mein text number lagne se pehle double hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Steps pehla, doosra, teesra diye hain. Target ko kis kram mein lapetoge?",
+        "back": "Aakhri se pehle ki taraf. Jo wrapper sabse ant mein lagta hai wo sabse bahar hota hai aur call ko pehle dekhta hai."
+      }
+    }
+  }
+}

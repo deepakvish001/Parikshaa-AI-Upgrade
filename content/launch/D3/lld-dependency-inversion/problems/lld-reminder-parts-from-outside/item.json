@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-reminder-parts-from-outside",
+  "version": 1,
+  "title": "Reminders with Clock, Sender and Store Outside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "test-doubles"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own reminder service, rules, numbers and tests; the common idea of handing a service its clock and its outside world.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Dependency inversion",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The clock starts at `0` and every phone is on. Each of the next `q` lines is one command:\n\n- `wait m`: the clock goes on by `m` minutes\n- `remind who minutes text`, `cancel id`, `tick`: ask the service\n- `off who`, `on who`: nothing arrives at a phone that is off\n- `slow m`: from now on every try to send takes `m` minutes\n- `restart`: a new service with the same clock, sender and store",
+  "output_format": "- For `remind` the id, for `cancel` `yes` or `no`.\n- For `tick` the program's sender writes one line for each try: `who text ok` or `who text failed`. Then comes the number that `tick()` returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ m, minutes ≤ 1000`\n- `1 ≤ id ≤ 2000`\n- `who, text: one word, 1 to 12 characters from a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "minutes"
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tick with nothing due sends nothing and prints 0. At least one question is asked.",
+    "ties": "Reminders with the same due minute go by the smaller id."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-only-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Sends only the reminders this very object took, so after a restart the old ones wait for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-clock-again.py"
+      },
+      "expect": "WA",
+      "why": "Asks the clock again for each reminder, so slow sending makes later ones due in the same tick."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-out-before-sent.py"
+      },
+      "expect": "WA",
+      "why": "Takes the reminder out before it knows the answer, so one that did not arrive is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leans-on-store-order.py"
+      },
+      "expect": "WA",
+      "why": "Sends in the order the store gives, which is by id and not by due minute."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nremind ravi 5 tea\nremind meena 10 fees\nwait 5\ntick\ntick\ncancel 2\ncancel 1\n",
+          "expected": "1\n2\nravi tea ok\n1\n0\nyes\nno\n",
+          "explanation": "At minute 5 the tea reminder is due and arrives, so the next tick has nothing. Reminder 2 still waits and can be cancelled. Reminder 1 is already sent."
+        },
+        {
+          "input": "10\nslow 3\nremind tara 4 bus\nremind asif 2 call\noff asif\nwait 2\ntick\nrestart\non asif\ntick\ntick\n",
+          "expected": "1\n2\nasif call failed\n0\nasif call ok\ntara bus ok\n2\n0\n",
+          "explanation": "The first try fails and takes 3 minutes, so reminder 2 stays and the clock shows 5. The new service sends it now, because it was due at 2, and then reminder 1, due at 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntick\n",
+          "note": "nothing to send"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nremind ravi 3 tea\nwait 2\ntick\nwait 1\ntick\nremind ravi 0 bus\ntick\n",
+          "note": "due exactly now, one minute early, and at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nremind ravi 9 tea\nremind meena 4 fees\nremind asif 4 bus\nremind tara 1 call\nwait 9\ntick\n",
+          "note": "the earlier due goes first although its id is larger, equal ones by id"
+        },
+        {
+          "input": "6\nslow 10\nremind ravi 1 tea\nremind meena 5 fees\nwait 1\ntick\ntick\n",
+          "note": "a slow send does not make the next reminder due in the same tick"
+        },
+        {
+          "input": "8\noff ravi\nremind ravi 0 tea\ntick\ntick\non ravi\ntick\ntick\ncancel 1\n",
+          "note": "a phone that is off is tried once in every tick"
+        },
+        {
+          "input": "6\nremind ravi 2 tea\nrestart\nremind meena 1 fees\nwait 2\ntick\ncancel 2\n",
+          "note": "a restart keeps the reminders and the ids go on"
+        },
+        {
+          "input": "5\nremind ravi 2 tea\ncancel 1\ncancel 1\ncancel 7\ntick\n",
+          "note": "cancel twice, and an id that never was"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "slow"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "slow"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "slow"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which fields does the service still need when time, sending and storing all live outside?",
+    "In `tick()` put `now()` in a variable first. Then pick the due ones from `waiting()` and sort them.",
+    "Send first and look at the answer. Call `remove` only when it was true."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a tick",
+      "space": "O(r)",
+      "summary": "The service keeps a counter of minutes and a list of its own. It works until the first restart, and a test has to wait for real minutes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r log r) for a tick",
+      "space": "O(r)",
+      "summary": "Three fields, the three parts it was handed; the service holds only the rule of who gets a message and when."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why should a reminder service not read the time by itself?",
+    "back": "Then no test can choose the time. Hand it a clock with `now()`: the real one in the app, one you set by hand in a test."
+  },
+  "related": [
+    "lld-attendance-store-handed-in",
+    "lld-search-box-two-engines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reminder service, ghadi, sender aur store bahar se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Clock `0` se shuru hoti hai aur har phone on hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `wait m`: clock `m` minute aage badhti hai\n- `remind who minutes text`, `cancel id`, `tick`: service se kaho\n- `off who`, `on who`: jo phone off hai us par kuch nahi pahunchta\n- `slow m`: ab se bhejne ki har koshish `m` minute leti hai\n- `restart`: usi clock, sender aur store ke saath nayi service",
+      "output_format": "- `remind` par id, `cancel` par `yes` ya `no`.\n- `tick` par program ka sender har koshish ki ek line likhta hai: `who text ok` ya `who text failed`. Phir wo number aata hai jo `tick()` ne return kiya.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ m, minutes ≤ 1000`\n- `1 ≤ id ≤ 2000`\n- `who, text: one word, 1 to 12 characters from a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch due nahi to tick kuch nahi bhejta aur 0 chhapta hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Ek hi due minute wale reminders mein chhoti id pehle jaati hai."
+      },
+      "hints": [
+        "Jab time, bhejna aur rakhna teeno bahar hain, to service ko kaunse fields chahiye?",
+        "`tick()` mein pehle `now()` ko variable mein rakho. Phir `waiting()` se due wale chuno aur sort karo.",
+        "Pehle bhejo aur jawab dekho. `remove` tabhi call karo jab jawab true ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Service minute ka counter aur list apne paas rakhti hai. Pehle restart tak chalti hai, aur test ko asli minute ruk kar dekhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen fields, wahi teen cheezein jo use di gayi; service ke paas sirf ye niyam hai ki kise aur kab message jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 5 par chai wala reminder due hai aur pahunch jaata hai, isliye agle tick mein kuch nahi. Reminder 2 abhi waiting hai aur cancel ho jaata hai. Reminder 1 ja chuka hai."
+            },
+            {
+              "explanation": "Pehli koshish fail hoti hai aur 3 minute leti hai, isliye reminder 2 rehta hai aur clock par 5 hai. Nayi service ab use bhejti hai, kyunki wo 2 par due tha, aur phir reminder 1, jo 4 par due tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Reminder service ko time khud kyun nahi padhna chahiye?",
+        "back": "Phir koi test time chun nahi sakta. Use `now()` wali clock do: app mein asli, test mein haath se set ki hui."
+      }
+    }
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-delayed-jobs-given-clock",
+  "version": 1,
+  "title": "Scheduler of Delayed Jobs on a Given Clock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "scheduler"
+    ],
+    "patterns": [
+      "priority-queue",
+      "dependency-injection",
+      "short-critical-section"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own commands, job kinds and tests; the common idea of a scheduler that runs jobs by their due time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Queues and pools",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The clock starts at `0`. The first line holds `q`. Each of the next `q` lines is one command. Every job writes its name into the log when it starts; some do more, always through a call from another thread, and add a word in brackets when that call has answered:\n\n- `after d name`, `every p name`: a plain job\n- `bad d name`: the job raises an exception\n- `chain d e name`: the job plans a plain job `name-next` with delay `e` and adds its ticket\n- `stop d t name`: the job cancels ticket `t` and adds `yes` or `no`\n- `nudge d name`: a second thread calls `run_due()` while the job runs; the job then writes its name once more, with the number returned\n- `cancel t`, `next`\n- `tick s`: moves the clock by `s` seconds and calls `run_due()`",
+  "output_format": "One line for each command: the ticket for a command that plans a job, `yes` or `no` for `cancel`, the time or `-` for `next`. For `tick` the number returned by `run_due()`, a colon, and the log of this tick, or `-` if the log is empty.",
+  "constraints": "- `1 ≤ q ≤ 200`, at most 5 times `every`\n- `0 ≤ d, e, s ≤ 50, 1 ≤ p ≤ 50`\n- `1 ≤ t ≤ 400`\n- a name is 1 to 8 of a-z",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 50,
+      "note": "e and s too"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tick with nothing due prints `0: -`, and `next` with nothing planned prints `-`.",
+    "ties": "Jobs with equal due times run in the order of their tickets."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-under-the-lock.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the lock while a job runs, so another thread that calls the scheduler waits for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-run-time.py"
+      },
+      "expect": "WA",
+      "why": "Plans the next time of a repeated job from the moment it ran, so after a jump of the clock some runs are missing and the rest come late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-collects-all-due-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes all due jobs out before running the first, so a job cancelled by an earlier one still runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-job-after-its-run.py"
+      },
+      "expect": "WA",
+      "why": "Removes a single job only after it has run, so cancelling a job that is already running answers yes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-may-be-cancelled.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the top of the heap without asking whether that job was cancelled, so next_due names a time at which nothing happens."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nafter 5 chai\nevery 3 bell\nnext\ntick 3\ntick 3\nnext\ncancel 1\n",
+          "expected": "1\n2\n3\n1: bell\n2: chai bell\n9\nno\n",
+          "explanation": "The bell is due at 3, 6, 9, and so on. At time 6 chai (due at 5) comes before the bell (due at 6). Ticket 1 has already run, so it cannot be cancelled."
+        },
+        {
+          "input": "6\nchain 2 0 dosa\nstop 2 3 lock\nafter 2 idli\nnudge 2 dal\nafter 2 vada\ntick 2\n",
+          "expected": "1\n2\n3\n4\n5\n3: dosa(6) lock(yes) dal vada dosa-next dal(2)\n",
+          "explanation": "Dosa plans ticket 6 for now, lock cancels idli. While dal runs, the second thread runs the two jobs that are left, vada and dosa-next. The first call started 3 jobs, the second one 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nnext\ntick 5\ncancel 1\n",
+          "note": "nothing planned"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nafter 3 milk\ntick 2\ntick 1\nnext\n",
+          "note": "one second before the due time, and exactly on it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nevery 2 bell\nevery 3 tap\ntick 7\nnext\ntick 1\n",
+          "note": "the clock jumps over several times of two repeated jobs"
+        },
+        {
+          "input": "5\nevery 2 bell\nstop 5 1 lamp\ntick 9\nnext\ncancel 1\n",
+          "note": "a repeated job is cancelled by a job in the middle of a jump"
+        },
+        {
+          "input": "4\nstop 1 1 lamp\ntick 1\ncancel 1\nnext\n",
+          "note": "a job cancels itself: a single one has already started"
+        },
+        {
+          "input": "6\nafter 2 milk\nafter 4 news\ncancel 1\ncancel 1\nnext\ntick 3\n",
+          "note": "the earliest job is cancelled, the next one counts"
+        },
+        {
+          "input": "5\nbad 1 milk\nbad 1 milk\nafter 1 news\ntick 1\ntick 1\n",
+          "note": "raising jobs do not stop the others"
+        },
+        {
+          "input": "4\nafter 6 chai\nafter 2 dosa\nafter 6 milk\ntick 10\n",
+          "note": "a late job was due before one with a smaller ticket"
+        },
+        {
+          "input": "6\nnudge 0 chai\nnudge 0 dosa\nnudge 0 milk\nchain 0 1 lamp\ntick 0\nnext\n",
+          "note": "three second threads inside each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "cancel"
+        ],
+        [
+          3,
+          40,
+          "every"
+        ],
+        [
+          4,
+          40,
+          "nested"
+        ],
+        [
+          5,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          "every"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "cancel"
+        ],
+        [
+          22,
+          160,
+          "nested"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must be protected by a lock: the plan, or the running of a job? How long does each of them take?",
+    "Take one due job out of the plan under the lock, let go of the lock, run the job, and look again. Never collect all due jobs beforehand.",
+    "A heap of `(due, ticket)` and a map from ticket to job are enough. When a job is taken, a single one leaves the map and a repeated one goes back with `due + period`, both before it runs. Skip heap entries whose ticket is no longer in the map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) to find the next job",
+      "space": "O(n)",
+      "summary": "A plain list of planned jobs without any lock; the earliest one is searched again before every run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) for a job planned or taken",
+      "space": "O(n)",
+      "summary": "The lock guards only the plan. A job is taken out under the lock and run without it, so a slow job blocks nobody."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which part of a scheduler's `run_due()` stands under the lock, and which does not?",
+    "back": "Taking one due job out of the plan (and planning its next time) stands under the lock. Running the job does not, so other threads can plan and cancel meanwhile."
+  },
+  "related": [
+    "lld-kitchen-queue-clean-close",
+    "lld-worker-pool-keeps-order",
+    "lld-pipeline-errors-passed-on"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Di hui clock par delayed jobs ka scheduler",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Clock `0` se shuru hoti hai. Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Har job shuru hote hi apna naam log mein likhti hai; kuch jobs aur bhi karti hain, hamesha doosre thread se call karke, aur jawab aane par bracket mein ek shabd jodti hain:\n\n- `after d name`, `every p name`: seedhi job\n- `bad d name`: job exception deti hai\n- `chain d e name`: job `e` delay se seedhi job `name-next` plan karti hai aur uska ticket jodti hai\n- `stop d t name`: job ticket `t` cancel karti hai aur `yes` ya `no` jodti hai\n- `nudge d name`: job chalte waqt doosra thread `run_due()` call karta hai; phir job apna naam ek baar aur likhti hai, jo number mila uske saath\n- `cancel t`, `next`\n- `tick s`: clock ko `s` second aage badhata hai aur `run_due()` call karta hai",
+      "output_format": "Har command ke liye ek line: job plan karne wali command ke liye ticket, `cancel` ke liye `yes` ya `no`, `next` ke liye time ya `-`. `tick` ke liye `run_due()` ka number, colon, aur is tick ka log, log khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 200`, zyada se zyada 5 baar `every`\n- `0 ≤ d, e, s ≤ 50, 1 ≤ p ≤ 50`\n- `1 ≤ t ≤ 400`\n- naam mein a-z ke 1 se 8 akshar",
+      "statement_rules": {
+        "output_when_empty": "Jis tick mein kuch due nahi wo `0: -` print karta hai, aur kuch planned na ho to `next` `-` print karta hai.",
+        "ties": "Barabar due time wali jobs ticket ke kram mein chalti hain."
+      },
+      "hints": [
+        "Lock se kya bachana hai: plan ko, ya job ke chalne ko? Dono mein kitna waqt lagta hai?",
+        "Lock ke andar plan se ek due job nikaalo, lock chhodo, job chalao, aur phir se dekho. Saari due jobs pehle se kabhi mat jama karo.",
+        "`(due, ticket)` ka heap aur ticket se job ka map kaafi hai. Job nikaalte waqt ek baar wali map se hat jaati hai aur baar baar wali `due + period` ke saath wapas jaati hai, dono chalne se pehle. Jin heap entries ka ticket map mein nahi unhe chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Planned jobs ki seedhi list, bina lock ke; har baar chalane se pehle sabse pehli job phir se dhoondhi jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lock sirf plan ko bachata hai. Job lock ke andar nikaali jaati hai aur bina lock ke chalti hai, isliye slow job kisi ko nahi rokti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bell 3, 6, 9 par due hai, aur aage bhi. Time 6 par chai (5 par due) bell (6 par due) se pehle aati hai. Ticket 1 chal chuka hai, isliye cancel nahi hota."
+            },
+            {
+              "explanation": "Dosa ticket 6 ko abhi ke liye plan karta hai, lock idli ko cancel karta hai. Dal chalte waqt doosra thread bache hue do jobs chalata hai, vada aur dosa-next. Pehli call ne 3 jobs shuru ki, doosri ne 2."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Scheduler ke `run_due()` ka kaunsa hissa lock ke andar hai aur kaunsa nahi?",
+        "back": "Plan se ek due job nikaalna (aur uska agla waqt plan karna) lock ke andar hai. Job chalana nahi, taaki doosre threads us dauraan plan aur cancel kar sakein."
+      }
+    }
+  }
+}

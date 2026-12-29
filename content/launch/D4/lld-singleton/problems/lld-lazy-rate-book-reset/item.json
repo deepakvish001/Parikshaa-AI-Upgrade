@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-lazy-rate-book-reset",
+  "version": 1,
+  "title": "A Lazy Rate Book with a Reset",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "testability"
+    ],
+    "patterns": [
+      "singleton",
+      "lazy-initialization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own canteen, rules, numbers and tests; the common idea of a single object that is made at its first use.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Singleton",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `disk item rate`: the program changes a rate on the disk\n- `ask item`, `change item rate`: call `rate` or `change` on `RateBook.getInstance()`\n- `made`, `reset`: call `isMade` or `resetForTests`\n- `reads`: how often the disk was read so far\n- `keep`: the program calls `getInstance()` and holds on to that book, in place of the one it held\n- `kept item`: ask the held book for a rate; `same`: is the held book the one that `getInstance()` returns now? Both come only after a `keep`.",
+  "output_format": "One line for every `ask`, `kept` and `reads`: the number. One line for every `made` and `same`: `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rate ≤ 10000`\n- `item: 1 to 12 characters of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty disk the book is made all the same, and every rate is 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reset-makes-a-new-one.py"
+      },
+      "expect": "WA",
+      "why": "Makes the new book inside the reset, so the disk is read although nobody has asked yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reset-refills-the-old-book.py"
+      },
+      "expect": "WA",
+      "why": "Refills the same object at a reset, so whoever kept the old book sees its rates change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-disks-map.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the map that the disk handed out instead of a copy, so book and disk change each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-means-not-made.py"
+      },
+      "expect": "WA",
+      "why": "Takes a book without rates for a missing book, so an empty disk is read again at every ask."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ndisk tea 10\nmade\nreads\nask tea\nask milk\nreads\nmade\n",
+          "expected": "no\n0\n10\n0\n1\nyes\n",
+          "explanation": "Nobody has asked for the book at first, so there is none and the disk is unread. The first `ask` makes it. The second uses the same one, so there is one read. Milk is not in the book."
+        },
+        {
+          "input": "11\ndisk tea 10\nkeep\nchange tea 12\nreset\nmade\ndisk tea 15\nask tea\nkept tea\nsame\nchange tea 20\nreads\n",
+          "expected": "no\n15\n12\nno\n2\n",
+          "explanation": "The program keeps the first book, where tea costs 12. After the reset there is no book. The new one is made at `ask` and reads 15 from the disk; the kept one still says 12. Two books were made, so there are two reads."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nmade\n",
+          "note": "nothing was ever used"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nreset\nmade\nreads\nask tea\nreads\n",
+          "note": "a reset without an object does nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nask tea\nask tea\nkeep\nsame\nreads\nmade\n",
+          "note": "an empty disk is read once only"
+        },
+        {
+          "input": "6\ndisk tea 10\nchange tea 25\nask tea\nreset\nask tea\nreads\n",
+          "note": "a change in the book must not reach the disk"
+        },
+        {
+          "input": "5\ndisk tea 10\nask tea\ndisk tea 11\nask tea\nask tea\n",
+          "note": "a change on the disk must not reach the book"
+        },
+        {
+          "input": "7\ndisk tea 10\nask tea\nreset\ndisk tea 30\nreads\nask tea\nreads\n",
+          "note": "the disk changes between the reset and the next use"
+        },
+        {
+          "input": "8\ndisk tea 5\nkeep\nreset\nchange tea 9\nkept tea\nask tea\nsame\nreads\n",
+          "note": "the kept book can not be touched through the new one"
+        },
+        {
+          "input": "5\nmade\nmade\nreads\nask tea\nmade\n",
+          "note": "isMade does not make a book, however often it is asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "bare"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "bare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "bare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How does the class know whether the book exists? \"It has no rates\" is not the same as \"it does not exist\".",
+    "Let a reset change only what the class remembers. The object itself may still be in somebody's hands.",
+    "The constructor is the place that reads the disk, and it fills a map of its own from the map it gets. The reset only empties the static field."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for r rates at the start of the program",
+      "space": "O(r)",
+      "summary": "Make the book when the program starts. The disk is read even when nobody asks, and every test after the first one sees what the tests before it changed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a question, O(r) when a book is made",
+      "space": "O(r) for a book",
+      "summary": "A static field that may be empty holds the book; the constructor copies the rates once, and a reset only empties the field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A lazy singleton gets a reset for tests. What does the reset do, and what does it leave alone?",
+    "back": "It only empties the static field. The next ask makes a new object, and an object that somebody still holds stays as it was."
+  },
+  "related": [
+    "lld-one-app-config",
+    "lld-one-printer-per-floor",
+    "lld-two-schools-no-singleton"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lazy rate book jise reset kar sako",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `disk item rate`: program disk par rate badalta hai\n- `ask item`, `change item rate`: `RateBook.getInstance()` par `rate` ya `change` call karo\n- `made`, `reset`: `isMade` ya `resetForTests` call karo\n- `reads`: ab tak disk kitni baar padhi gayi\n- `keep`: program `getInstance()` call karta hai aur us book ko pakde rakhta hai, pehle wali ki jagah\n- `kept item`: pakdi hui book se rate poocho; `same`: kya pakdi hui book wahi hai jo `getInstance()` ab return karta hai? Dono sirf kisi `keep` ke baad aate hain.",
+      "output_format": "Har `ask`, `kept` aur `reads` ke liye ek line: number. Har `made` aur `same` ke liye ek line: `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ rate ≤ 10000`\n- `item: 1 to 12 characters of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Disk khaali ho tab bhi book banti hai, aur har rate 0 hota hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Class ko kaise pata ki book hai ya nahi? \"Usme koi rate nahi\" aur \"wo hai hi nahi\" ek baat nahi.",
+        "Reset sirf wo badle jo class yaad rakhti hai. Object khud ab bhi kisi ke haath mein ho sakta hai.",
+        "Disk constructor padhta hai, aur mile hue map se apna alag map bharta hai. Reset sirf static field khaali karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Program shuru hote hi book bana lo. Koi na poochhe tab bhi disk padhi jaati hai, aur pehle test ke baad har test ko pichhle tests ke badlaav dikhte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek static field, jo khaali ho sakta hai, book ko rakhta hai; constructor rates ek baar copy karta hai, aur reset sirf field khaali karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle kisi ne book nahi maangi, isliye wo hai hi nahi aur disk padhi nahi gayi. Pehla `ask` use banata hai. Doosra wahi istemal karta hai, isliye ek hi read hai. Milk book mein nahi hai."
+            },
+            {
+              "explanation": "Program pehli book pakde rakhta hai, jisme tea 12 ka hai. Reset ke baad koi book nahi. Nayi `ask` par banti hai aur disk se 15 padhti hai; pakdi hui ab bhi 12 kehti hai. Do book bani, isliye do reads."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lazy singleton mein tests ke liye reset hai. Reset kya karta hai, aur kise nahi chhedta?",
+        "back": "Wo sirf static field khaali karta hai. Agli baar maangne par naya object banta hai, aur jo object kisi ke paas ab bhi hai wo waisa hi rehta hai."
+      }
+    }
+  }
+}

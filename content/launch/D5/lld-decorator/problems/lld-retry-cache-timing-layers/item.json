@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-retry-cache-timing-layers",
+  "version": 1,
+  "title": "Retry, Cache and Timing as Layers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "decorator"
+    ],
+    "patterns": [
+      "decorator",
+      "composition",
+      "cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own service, rules, numbers and tests; the common idea of putting retry, cache and timing around a service, each as a wrapper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Decorator",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `set key value`: from now on the service answers `value` for `key`; for a key without a value it answers `-1`\n- `slow ms`: each call of the service takes this long from now on (`0` at the beginning)\n- `fail n`: the next `n` calls of the service answer `-1`, whatever was left before\n- `pass ms`: time goes by\n- `client x tries wait life`: `x` is a new `Client` with new counts\n- `stack x order tries wait life`: `x` is a stack that the program builds, with new counts; `order` has one letter for a layer, the innermost first: `r` retry, `c` cache, `t` timing\n- `ask x key`: call `x`\n- `counts x`: show the counts of `x`\n- `visits`: how often the service was called since the program began",
+  "output_format": "- `ask`: the number returned.\n- `counts`: seven numbers in this order: `calls hits misses stale retries gaveup ms`.\n- `visits`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 1000000, 0 ≤ n ≤ 100`\n- `0 ≤ ms, wait, life ≤ 1000`\n- `1 ≤ tries ≤ 4`\n- `1 to 3 letters in an order, 1 to 10 characters a-z in a name or key`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "ms"
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "ms"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A count to which nothing was added is 0. At least one line is printed, and a client or stack is made before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retry-around-the-cache.py"
+      },
+      "expect": "WA",
+      "why": "Puts the retry outside the cache, so each try is a miss of its own and an old answer hides the failure from the retry."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-cache-for-all-clients.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the answers on the class, so a new client finds what another one has asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-age-from-the-question.py"
+      },
+      "expect": "WA",
+      "why": "Notes the time before the call, so an answer that was slow to come is already old when it arrives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failure-is-kept.py"
+      },
+      "expect": "WA",
+      "why": "Puts the failure into the cache like an answer, so the key stays broken after the service is well again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nset rice 40\nslow 20\nclient shop 2 5 100\nask shop rice\nask shop rice\ncounts shop\n",
+          "expected": "40\n40\n2 1 1 0 0 0 20\n",
+          "explanation": "The first call goes to the service and takes 20 ms. The second one is answered from the cache in no time. Both are in `calls`: one hit, one miss, 20 ms."
+        },
+        {
+          "input": "16\nset rice 40\nslow 10\nclient shop 3 5 50\nfail 2\nask shop rice\ncounts shop\npass 49\nset rice 45\nask shop rice\npass 1\nask shop rice\npass 50\nfail 3\nask shop rice\ncounts shop\nvisits\n",
+          "expected": "40\n1 0 1 0 2 0 40\n40\n45\n45\n4 1 3 1 4 1 90\n7\n",
+          "explanation": "The first call needs three tries: 10 + 5 + 10 + 5 + 10 = 40 ms, and still one miss. After 49 ms the answer is young enough, after 50 it is not. The last call fails three times and gives the old 45."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nclient shop 1 5 10\nask shop rice\ncounts shop\n",
+          "note": "a key that the service does not know"
+        },
+        {
+          "input": "3\nclient shop 2 5 10\ncounts shop\nvisits\n",
+          "note": "nothing was asked yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nset rice 7\nclient shop 1 9 0\nask shop rice\nask shop rice\nfail 1\nask shop rice\ncounts shop\nvisits\n",
+          "note": "a life of 0 keeps nothing young, but the old answer still helps"
+        },
+        {
+          "input": "9\nset rice 7\nslow 3\nclient shop 4 10 5\nfail 4\nask shop rice\ncounts shop\nfail 3\nask shop rice\ncounts shop\n",
+          "note": "exactly as many failures as tries, and one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nclient shop 1 0 100\nask shop rice\nset rice 5\nask shop rice\nask shop rice\ncounts shop\nvisits\n",
+          "note": "a failure is not kept"
+        },
+        {
+          "input": "9\nset rice 5\nclient shop 1 0 100\nclient home 1 0 100\nask shop rice\nset rice 6\nask home rice\nask shop rice\ncounts shop\ncounts home\n",
+          "note": "two clients with one service, each with its own cache"
+        },
+        {
+          "input": "8\nset rice 5\nslow 30\nclient shop 1 0 20\nask shop rice\npass 19\nask shop rice\ncounts shop\nvisits\n",
+          "note": "the answer is as old as its arrival, not its question"
+        },
+        {
+          "input": "9\nset rice 5\nslow 4\nstack app crt 3 2 100\nfail 2\nask app rice\ncounts app\nask app rice\ncounts app\nvisits\n",
+          "note": "the program puts the retry around the cache"
+        },
+        {
+          "input": "14\nset rice 5\nslow 4\nstack shop t 3 2 100\nstack home r 3 2 100\nstack app rr 2 1 100\nfail 1\nask shop rice\nfail 2\nask home rice\nfail 3\nask app rice\ncounts shop\ncounts home\ncounts app\n",
+          "note": "each layer alone, and two of one kind"
+        },
+        {
+          "input": "12\nset rice 5\nclient shop 2 3 10\nask shop rice\npass 10\nfail 4\nask shop rice\nask shop rice\nset rice 8\nask shop rice\nask shop rice\ncounts shop\nvisits\nask shop milk\n",
+          "note": "old answer given twice, it does not become young again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "fail"
+        ],
+        [
+          3,
+          60,
+          "stack"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "fail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "stack"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "fail"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write each layer alone first. None of them needs to know what `inner` is; `-1` tells it all it must know.",
+    "For `Client`, ask who must see every call: that layer is the outermost. Then ask whose many tries must stay hidden from the cache.",
+    "In `Cache` read the clock two times: before the call to find the age of the kept answer, after it to note when the new one arrived."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t) for a call, t tries",
+      "space": "O(k) for k keys",
+      "summary": "One client class whose single method caches, retries and measures. It can meet the rules of the client, but no other order can be built from it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t) for a call, t tries",
+      "space": "O(k) for k keys",
+      "summary": "Three independent layers with one interface, and a client that only fixes their order: timing outside, cache in the middle, retry inside."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Timing, cache and retry go around a service. Which order, and why?",
+    "back": "Timing outside, so it sees every call. Cache next, so a hit costs nothing. Retry inside, so the cache sees one answer and not the many tries."
+  },
+  "related": [
+    "lld-abilities-that-wear-off",
+    "lld-log-steps-in-order",
+    "lld-trim-mask-count-source"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Retry, cache aur timing layers ki tarah",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `set key value`: ab se service `key` ke liye `value` deti hai; jis key ki value nahi uske liye `-1`\n- `slow ms`: ab se service ki har call itna time leti hai (shuru mein `0`)\n- `fail n`: service ki agli `n` calls `-1` dengi, pehle jo bacha tha wo hat jaata hai\n- `pass ms`: time guzarta hai\n- `client x tries wait life`: `x` naya `Client` hai, naye counts ke saath\n- `stack x order tries wait life`: `x` wo stack hai jo program khud banata hai, naye counts ke saath; `order` mein har layer ka ek letter hai, sabse andar wali pehle: `r` retry, `c` cache, `t` timing\n- `ask x key`: `x` ko call karo\n- `counts x`: `x` ke counts dikhao\n- `visits`: program shuru hone se ab tak service kitni baar call hui",
+      "output_format": "- `ask`: jo number return hua.\n- `counts`: saat numbers is kram mein: `calls hits misses stale retries gaveup ms`.\n- `visits`: number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 1000000, 0 ≤ n ≤ 100`\n- `0 ≤ ms, wait, life ≤ 1000`\n- `1 ≤ tries ≤ 4`\n- `order mein 1 se 3 letters, naam ya key mein 1 se 10 akshar a-z`",
+      "statement_rules": {
+        "output_when_empty": "Jis count mein kuch nahi juda wo 0 hai. Kam se kam ek line chhapti hai, aur client ya stack istemal se pehle ban chuka hota hai."
+      },
+      "hints": [
+        "Pehle har layer akeli likho. Kisi ko ye jaanna zaroori nahi ki `inner` kya hai; `-1` hi sab bata deta hai.",
+        "`Client` ke liye socho kaunsi layer ko har call dikhni chahiye: wo sabse bahar hai. Phir socho kiski kai tries cache se chhupi rehni chahiye.",
+        "`Cache` mein clock do baar dekho: call se pehle, rakhe jawab ki umar nikalne ke liye, aur baad mein, naya jawab kab pahuncha ye likhne ke liye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek client class jiska ek hi method cache, retry aur naap sab karta hai. Client ke niyam pure ho sakte hain, par usse koi doosra kram nahi ban sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek interface ki teen alag layers, aur ek client jo sirf unka kram tay karta hai: timing bahar, cache beech mein, retry andar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call service tak jaati hai aur 20 ms leti hai. Doosri ka jawab cache se turant aata hai. Dono `calls` mein hain: ek hit, ek miss, 20 ms."
+            },
+            {
+              "explanation": "Pehli call ko teen tries lagti hain: 10 + 5 + 10 + 5 + 10 = 40 ms, phir bhi ek hi miss. 49 ms baad jawab abhi naya hai, 50 par nahi. Aakhri call teen baar fail hoti hai aur purana 45 deti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Service ke upar timing, cache aur retry lagte hain. Kaunsa kram, aur kyun?",
+        "back": "Timing bahar, taaki use har call dikhe. Phir cache, taaki hit mein kuch na lage. Retry andar, taaki cache ko ek jawab dikhe, kai tries nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-ticket-stock-never-oversold",
+  "version": 1,
+  "title": "Ticket Stock That Is Never Oversold",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "thread-safety"
+    ],
+    "patterns": [
+      "mutex",
+      "invariant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own price list, numbers and tests; the common idea of a shared count that must not go below zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Two people, one seat",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `add show count`, `sell show count`, `left show`, `taken`: call the method\n- `crowd show people tries count`: `people` threads run at the same time, and each calls `sell(show, count)` `tries` times\n\nThe program's price list asks `max(10, 500 - left)` rupees for a ticket.",
+  "output_format": "For `sell`, `left` and `taken` the number returned. For `crowd`: `sold s refused r money m`: the calls that sold, the calls that got `-1`, and the sum of the money returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ count ≤ 1000`\n- `2 ≤ people ≤ 6, 1 ≤ tries ≤ 50`\n- `at most 10 crowd commands`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "tickets"
+    },
+    {
+      "name": "people",
+      "type": "int",
+      "min": 2,
+      "max": 6,
+      "note": "threads"
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nothing added, `left` and `taken` are 0. At least one command prints something."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-locks-only-the-change.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks and asks the price before it takes the lock, so a crowd uses one old count for many sales."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sells-what-is-left.cpp"
+      },
+      "expect": "WA",
+      "why": "Sells the rest when fewer tickets are left than were asked for, though a sale is all or none."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-price-after-the-sale.cpp"
+      },
+      "expect": "WA",
+      "why": "Asks the price when the tickets have already left the stock, so every sale is too dear."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd late 1000\nsell late 4\nsell late 100\nsell noon 1\nleft late\nleft noon\ntaken\n",
+          "expected": "40\n1000\n-1\n896\n0\n1040\n",
+          "explanation": "With so many left a ticket costs 10, so the sales bring 40 and 1000, and 896 tickets are left. Nobody added tickets for `noon`."
+        },
+        {
+          "input": "5\nadd late 5\ncrowd late 3 1 2\nleft late\nsell late 1\ntaken\n",
+          "expected": "sold 2 refused 1 money 1984\n1\n499\n2483\n",
+          "explanation": "Three people want 2 tickets each at the same time, and 5 are there. The first sale is at 495, the second at 497: 990 + 994 = 1984. The third is refused. The last ticket costs 499."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ntaken\nleft late\n",
+          "note": "nothing was added"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd late 6\ncrowd late 6 1 1\nleft late\nsell late 1\ntaken\n",
+          "note": "a crowd for exactly the tickets there are, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd late 2\ncrowd late 6 1 2\nleft late\ntaken\n",
+          "note": "the last pair of tickets, wanted by six"
+        },
+        {
+          "input": "5\nadd late 3\nsell late 4\nleft late\nsell late 3\ntaken\n",
+          "note": "asked for one more than there is"
+        },
+        {
+          "input": "7\nadd noon 4\nadd late 9\nsell noon 4\nsell late 4\nleft noon\nleft late\ntaken\n",
+          "note": "two shows do not share their tickets"
+        },
+        {
+          "input": "6\nadd late 1000\nsell late 500\nsell late 11\nsell late 1\nleft late\ntaken\n",
+          "note": "the lowest price holds from 490 tickets on"
+        },
+        {
+          "input": "3\ncrowd noon 4 5 1\nleft noon\ntaken\n",
+          "note": "a crowd at a show nobody knows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "crowd"
+        ],
+        [
+          3,
+          50,
+          "crowd"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "crowd"
+        ],
+        [
+          22,
+          200,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What may never happen between reading `left` and writing the new `left`?",
+    "The stock, the price and the takings change together in one sale. One `mutex` can guard all three.",
+    "In `sell`, lock first, then look, price, take off, add the money, and only then return."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(log s) for a sale",
+      "space": "O(s)",
+      "summary": "Look at the count, ask the price and take off without a lock. A crowd then buys at one old price, and more than there is."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log s) for a sale",
+      "space": "O(s)",
+      "summary": "One mutex guards the counts and the takings, and a sale is one closed step from the look to the last write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A sale reads the count, works out a price and writes the new count. What must the lock cover?",
+    "back": "All of it. The price rests on the count that was read, so nobody may change the count before the sale is written."
+  },
+  "related": [
+    "lld-seat-map-one-winner",
+    "lld-one-key-one-booking",
+    "lld-seat-holds-run-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket stock jo kabhi zyada na bike",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `add show count`, `sell show count`, `left show`, `taken`: method call karo\n- `crowd show people tries count`: `people` threads ek saath chalte hain, aur har ek `sell(show, count)` ko `tries` baar call karta hai\n\nProgram ki price list ek ticket ke `max(10, 500 - left)` rupaye maangti hai.",
+      "output_format": "`sell`, `left` aur `taken` ke liye return hua number. `crowd` ke liye `sold s refused r money m`: jin calls ne becha, jin calls ko `-1` mila, aur return hue paise ka jod.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ count ≤ 1000`\n- `2 ≤ people ≤ 6, 1 ≤ tries ≤ 50`\n- `at most 10 crowd commands`",
+      "statement_rules": {
+        "output_when_empty": "Kuch na joda ho to `left` aur `taken` 0 hain. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "`left` padhne aur naya `left` likhne ke beech mein kya kabhi nahi hona chahiye?",
+        "Ek sale mein stock, daam aur kamaai saath badalte hain. Ek `mutex` teeno ko bacha sakta hai.",
+        "`sell` mein pehle lock lo, phir dekho, daam nikalo, ghatao, paisa jodo, aur tab return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina lock ke ginti dekho, daam poocho aur ghatao. Tab bheed ek hi purane daam par kharidti hai, aur jitna hai usse zyada."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek mutex ginti aur kamaai dono ko bachata hai, aur sale dekhne se aakhri likhne tak ek band step hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Itne tickets bache hon to ek 10 ka hai, isliye sales se 40 aur 1000 aate hain, aur 896 tickets bachte hain. `noon` ke tickets kisi ne jode hi nahi."
+            },
+            {
+              "explanation": "Teen log ek saath 2-2 tickets chahte hain, aur 5 hain. Pehli sale 495 par, doosri 497 par: 990 + 994 = 1984. Teesre ko mana hota hai. Aakhri ticket 499 ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sale ginti padhti hai, daam nikaalti hai aur nayi ginti likhti hai. Lock mein kya kya hona chahiye?",
+        "back": "Sab kuch. Daam usi padhi hui ginti par tika hai, isliye sale likhe jaane tak koi ginti na badle."
+      }
+    }
+  }
+}

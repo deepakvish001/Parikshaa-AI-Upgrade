@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-kitchen-queue-clean-close",
+  "version": 1,
+  "title": "Bounded Kitchen Queue with a Clean Close",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "bounded-queue"
+    ],
+    "patterns": [
+      "producer-consumer",
+      "condition-variable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own kitchen, commands and tests; the common idea of a bounded blocking queue that can be closed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Queues and pools",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `limit`. Each of the next `q` lines is one call, `put order`, `take` or `close`. The calls are numbered `1, 2, 3, …` by their lines.",
+  "output_format": "One line for each call: every call that ended because of it, in the order of ending, as `number:result`. The result is `in` or `refused` for a `put`, the order or `none` for a `take`, `closed` for a `close`. If no call ended, print `-`.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ limit ≤ 20`\n- `0 ≤ order ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A call that only makes its thread sleep prints a line with `-`. Calls that still sleep at the end print nothing more."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-orders-on-close.py"
+      },
+      "expect": "WA",
+      "why": "A closed queue answers None at once, so the orders that were still inside are never cooked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-closed-only-first.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether the queue is closed only before the sleep, so a waiter who slept through the closing still adds an order later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wakes-one-on-close.py"
+      },
+      "expect": "WA",
+      "why": "Closing wakes only one thread, and all the others sleep for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Uses if in place of while, so a woken cook takes from a queue that another cook has just emptied."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\ntake\nput 11\nput 12\nput 13\nput 14\ntake\n",
+          "expected": "-\n2:in 1:11\n3:in\n4:in\n-\n6:12 5:in\n",
+          "explanation": "Call 1 sleeps, because the queue is empty. Call 2 adds 11 and wakes it. Later 12 and 13 fill the queue, so call 5 sleeps until call 6 takes 12."
+        },
+        {
+          "input": "8 1\nput 21\nput 22\nput 23\nclose\ntake\ntake\nput 24\nclose\n",
+          "expected": "1:in\n-\n-\n4:closed 2:refused 3:refused\n5:21\n6:none\n7:refused\n8:closed\n",
+          "explanation": "Closing wakes both sleeping waiters, and their orders are refused. Order 21 was inside, so it can still be taken. Then the queue is closed and empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nclose\n",
+          "note": "only a close"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\nput 1\nput 2\nput 3\ntake\ntake\n",
+          "note": "exactly full, and one order more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\ntake\ntake\ntake\nput 7\nput 8\n",
+          "note": "three cooks sleep, one order comes"
+        },
+        {
+          "input": "5 3\ntake\ntake\ntake\nclose\ntake\n",
+          "note": "three cooks sleep when the queue closes"
+        },
+        {
+          "input": "4 2\nput 0\ntake\ntake\nput 0\n",
+          "note": "order 0 is an order"
+        },
+        {
+          "input": "6 1\nput 5\nput 6\nclose\ntake\ntake\ntake\n",
+          "note": "a waiter sleeps through the closing, then a cook makes room"
+        },
+        {
+          "input": "8 4\nput 1\nput 2\nput 3\nclose\ntake\ntake\ntake\ntake\n",
+          "note": "several orders are left at the closing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          2,
+          "full"
+        ],
+        [
+          3,
+          40,
+          2,
+          "empty"
+        ],
+        [
+          4,
+          60,
+          3,
+          "waves"
+        ],
+        [
+          5,
+          60,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          5,
+          "waves"
+        ],
+        [
+          12,
+          200,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          160,
+          2,
+          "empty"
+        ],
+        [
+          22,
+          160,
+          1,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down, for `put` and for `take`, the exact condition under which the caller has to sleep. Closing is part of both.",
+    "A woken thread knows only that something changed. It has to look again, so the sleep stands in a `while`.",
+    "After the sleep of `put` ask first whether the queue is closed. In `take` ask first whether an order is there. In `close` wake everybody."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²) for all calls",
+      "space": "O(q)",
+      "summary": "No threads: one loop keeps a list of the sleeping calls and tries each of them again after every change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call, and one look for each thread that is woken",
+      "space": "O(limit)",
+      "summary": "One lock, one list and one flag; each method sleeps in a loop on its own condition, and closing is a part of both conditions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may a sleeping `take()` of a closable queue return, and with what?",
+    "back": "When an order is there, with that order, also after closing. When the queue is closed and empty, with None. It asks this again in a loop each time it wakes."
+  },
+  "related": [
+    "lld-camera-pool-lend-return",
+    "lld-worker-pool-keeps-order",
+    "lld-pipeline-errors-passed-on"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitchen ki bounded queue jo saaf band ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `limit` hain. Agli `q` lines mein har ek mein ek call hai, `put order`, `take` ya `close`. Calls ka number unki line se hai: `1, 2, 3, …`",
+      "output_format": "Har call ke liye ek line: us wajah se jo bhi calls khatam hui, khatam hone ke kram mein, `number:result` ki tarah. `put` ka result `in` ya `refused` hai, `take` ka order ya `none`, `close` ka `closed`. Koi call khatam na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ limit ≤ 20`\n- `0 ≤ order ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Jo call sirf apne thread ko sula deti hai uski line `-` hai. Jo calls aakhir tak soti hain wo aur kuch print nahi karti."
+      },
+      "hints": [
+        "`put` aur `take` dono ke liye likho ki caller ko theek kab sona hai. Band hona dono shart ka hissa hai.",
+        "Jaage hue thread ko sirf itna pata hai ki kuch badla. Use phir se dekhna hai, isliye sona `while` ke andar hai.",
+        "`put` mein jaagne ke baad pehle dekho ki queue band to nahi. `take` mein pehle dekho ki order hai ya nahi. `close` mein sabko jagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi thread nahi: ek loop soti hui calls ki list rakhta hai aur har badlaav ke baad har ek ko phir try karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek lock, ek list aur ek flag; har method apni shart par loop mein sota hai, aur band hona dono sharton ka hissa hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Call 1 sota hai kyunki queue khaali hai. Call 2 order 11 jodta hai aur use jagata hai. Phir 12 aur 13 se queue bhar jaati hai, isliye call 5 tab tak sota hai jab tak call 6 order 12 na le."
+            },
+            {
+              "explanation": "Band karne par dono soye hue waiter jaagte hain aur unke order refuse hote hain. Order 21 andar tha, isliye wo ab bhi milta hai. Uske baad queue band aur khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Band ho sakne wali queue ka soya hua `take()` kab laut sakta hai, aur kya lekar?",
+        "back": "Order ho to wahi order lekar, band hone ke baad bhi. Queue band aur khaali ho to None lekar. Har baar jaagne par loop mein yahi phir poochta hai."
+      }
+    }
+  }
+}

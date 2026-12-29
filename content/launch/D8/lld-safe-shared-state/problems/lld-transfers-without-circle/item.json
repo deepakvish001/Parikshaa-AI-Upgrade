@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-transfers-without-circle",
+  "version": 1,
+  "title": "Money Transfers That Never Get Stuck",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "clean-code",
+      "deadlock"
+    ],
+    "patterns": [
+      "lock-ordering",
+      "all-or-nothing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own transfer desk, commands and tests; the common idea of taking several locks in one fixed order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Safe shared state",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Accounts are named by their number. Each of the next `q` lines is one command:\n\n- `open number balance`: a new account\n- `move a b x`: `transfer` of `x` from `a` to `b`\n- `settle k a1 b1 x1 a2 b2 x2 ...`: `settle` with `k` moves\n- `show a`: its balance\n- `total`: `total` of all accounts, with the first one in the list twice\n- `cross a b x y`: two threads at once, `transfer` `x` from `a` to `b` and `y` from `b` to `a`\n- `ring x`: one thread for each account; it settles one move of `x` to the account opened after it, the last one to the first\n- `pair a b c d x`: two threads at once move `x`, from `a` to `b` and from `c` to `d`\n- `audit a b x`: `total` of `a` and `b`; as soon as it lets go of an account, a second thread transfers `x` from `b` to `a`",
+  "output_format": "One line for every command but `open`. `move` and `settle`: `yes` or `no`. `show`, `total`: the number. `cross`: both answers. `ring`: how many said yes. For these two the program prints `skip` and starts nothing when an account has less than it is to give. `pair`: `together` when both held their accounts at the same time, else `in turn`, then both answers. `audit`: the total and the answer of the transfer. If threads wait in a circle the program prints `STUCK` and ends; if an account is still held after a command, `left locked`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `at most 8 accounts, 1 ≤ number ≤ 99, 0 ≤ balance ≤ 1000000`\n- `1 ≤ x, y ≤ 1000000, 0 ≤ k ≤ 6`\n- `cross: a and b differ; pair: a, b, c, d all differ; audit: a and b differ`\n- `total and ring come after two accounts are open`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 6,
+      "note": "moves"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints a line. settle with no moves prints yes."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-locks-in-the-order-given.java"
+      },
+      "expect": "WA",
+      "why": "Locks the giver first and the taker second, so two transfers in opposite directions each hold what the other wants."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-big-lock.java"
+      },
+      "expect": "WA",
+      "why": "Puts the whole desk under one lock; nothing gets stuck, but transfers that share no account wait for each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-writes-as-it-goes.java"
+      },
+      "expect": "WA",
+      "why": "Writes each move to the accounts at once, so the moves before an impossible one stay done."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-locks-on-refusal.java"
+      },
+      "expect": "WA",
+      "why": "Unlocks only at the end of a settlement that worked, so a refused one leaves its accounts locked."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-adds-one-account-at-a-time.java"
+      },
+      "expect": "WA",
+      "why": "Locks and lets go of the accounts one by one while adding, so money that moves meanwhile is missed or counted twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nopen 7 100\nopen 3 20\nopen 5 0\nmove 7 3 30\nsettle 2 7 5 70 5 3 60\nshow 7\nshow 3\ntotal\n",
+          "expected": "yes\nyes\n0\n110\n120\n",
+          "explanation": "After the first transfer 7 has 70 and 3 has 50. The settlement brings 70 to account 5, which can then give 60 to 3. The total stays 120."
+        },
+        {
+          "input": "11\nopen 7 50\nopen 3 50\nopen 9 10\nopen 4 0\nsettle 2 7 9 40 9 3 60\nshow 7\ncross 7 3 5 20\nshow 7\nring 1\npair 7 4 3 9 10\naudit 9 7 5\n",
+          "expected": "no\n50\nyes yes\n65\nskip\ntogether yes yes\n75 yes\n",
+          "explanation": "Account 9 would have 50 and cannot give 60, so the first move is not done either. cross leaves 7 with 50 - 5 + 20. ring skips, because account 4 is empty. In pair no account is shared. audit adds 20 and 55 before the 5 rupees move."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nopen 1 10\nmove 1 1 5\nshow 1\n",
+          "note": "one account, a transfer to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen 2 10\nopen 1 0\nmove 2 1 11\nmove 2 1 10\nshow 2\nsettle 0\nshow 1\n",
+          "note": "exactly the balance, one rupee more, and no moves at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nopen 9 10\nopen 2 10\ncross 9 2 10 10\ncross 2 9 3 4\nshow 9\nshow 2\ntotal\n",
+          "note": "opposite transfers, both ways round"
+        },
+        {
+          "input": "12\nopen 5 3\nopen 1 3\nopen 8 3\nopen 2 3\nopen 7 3\nopen 3 3\nopen 6 3\nopen 4 3\nring 1\nring 3\nring 4\ntotal\n",
+          "note": "a ring of eight"
+        },
+        {
+          "input": "7\nopen 1 10\nopen 2 10\nopen 3 0\nsettle 3 1 3 10 2 3 10 3 3 1\ncross 1 2 10 10\nshow 3\ntotal\n",
+          "note": "an impossible move at the end of a settlement, then a transfer by another thread"
+        },
+        {
+          "input": "6\nopen 4 5\nopen 6 0\nsettle 4 4 6 5 6 4 5 4 6 5 6 4 2\nshow 4\nshow 6\ntotal\n",
+          "note": "the same account many times in one settlement"
+        },
+        {
+          "input": "8\nopen 8 100\nopen 1 100\nopen 9 100\nopen 2 100\naudit 1 8 60\naudit 8 1 100\npair 9 2 8 1 101\ntotal\n",
+          "note": "totals while money moves, and transfers that share nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "race"
+        ],
+        [
+          4,
+          40,
+          "calm"
+        ],
+        [
+          5,
+          50,
+          "race"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          70,
+          "race"
+        ],
+        [
+          22,
+          90,
+          "race"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One thread holds 3 and wants 7, another holds 7 and wants 3. What rule for the order of locking makes this impossible?",
+    "Collect every account that a call touches first, each one once, and lock them by their number. A transfer is then a settlement with one move.",
+    "Work the moves out on a map of balances of your own while you hold all the locks. Write to the accounts only when every move was possible, and unlock in a `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m log m) for a call",
+      "space": "O(m)",
+      "summary": "One big lock for the whole desk. Nobody can be stuck, but transfers that have nothing to do with each other wait in one line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m) for a call",
+      "space": "O(m)",
+      "summary": "Every call locks all its accounts first, in the order of their numbers, works on its own copy of the balances, and writes at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every account has its own lock and a call needs several. How do you rule out a deadlock?",
+    "back": "Lock all the accounts of the call first, each once, in one fixed order such as the account number. Then a circle of waiting threads cannot form. Work on a copy, write at the end, unlock in finally."
+  },
+  "related": [
+    "lld-counter-board-many-threads",
+    "lld-price-catalogue-many-readers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paise ke transfer jo kabhi atakte nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Accounts apne number se pehchaane jaate hain. Agli `q` lines mein har ek mein ek command hai:\n\n- `open number balance`: naya account\n- `move a b x`: `a` se `b` ko `x` ka `transfer`\n- `settle k a1 b1 x1 a2 b2 x2 ...`: `k` moves ke saath `settle`\n- `show a`: uska balance\n- `total`: saare accounts ka `total`, pehla wala list mein do baar\n- `cross a b x y`: do threads ek saath, `a` se `b` ko `x` aur `b` se `a` ko `y` ka `transfer`\n- `ring x`: har account ka ek thread; wo `x` ka ek move settle karta hai, uske baad khule account ko, aakhri wala pehle ko\n- `pair a b c d x`: do threads ek saath `x` bhejte hain, `a` se `b` ko aur `c` se `d` ko\n- `audit a b x`: `a` aur `b` ka `total`; jaise hi wo koi account chhodta hai, doosra thread `b` se `a` ko `x` ka transfer karta hai",
+      "output_format": "`open` ke alawa har command ke liye ek line. `move` aur `settle`: `yes` ya `no`. `show`, `total`: number. `cross`: dono jawab. `ring`: kitnon ne yes kaha. In do ke liye, agar kisi account mein dene se kam paise hain to program `skip` likhta hai aur kuch shuru nahi karta. `pair`: dono ne ek hi waqt apne accounts pakde the to `together`, warna `in turn`, phir dono jawab. `audit`: total aur transfer ka jawab. Threads gol chakkar mein wait karein to program `STUCK` likhkar ruk jaata hai; command ke baad koi account pakda reh jaaye to `left locked`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `at most 8 accounts, 1 ≤ number ≤ 99, 0 ≤ balance ≤ 1000000`\n- `1 ≤ x, y ≤ 1000000, 0 ≤ k ≤ 6`\n- `cross: a and b differ; pair: a, b, c, d all differ; audit: a and b differ`\n- `total and ring come after two accounts are open`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command line print karti hai. Bina moves ka settle yes print karta hai."
+      },
+      "hints": [
+        "Ek thread 3 pakde hai aur use 7 chahiye, doosra 7 pakde hai aur use 3 chahiye. Lock lene ke kram ka kaunsa niyam ise namumkin banata hai?",
+        "Pehle call ke saare accounts ikatthe karo, har ek ek baar, aur unhe number ke kram mein lock karo. Tab transfer bas ek move wala settlement hai.",
+        "Saare lock pakdkar moves ko balances ke apne map par nikalo. Accounts mein tabhi likho jab har move ho sakta tha, aur unlock `finally` mein karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore desk ka ek bada lock. Koi atak nahi sakta, par jin transfers ka aapas mein kuch lena dena nahi wo bhi ek line mein lagte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har call pehle apne saare accounts number ke kram mein lock karti hai, balances ki apni copy par kaam karti hai, aur ant mein likhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle transfer ke baad 7 ke paas 70 aur 3 ke paas 50 hain. Settlement account 5 ko 70 deta hai, jo phir 3 ko 60 de sakta hai. Total 120 hi rehta hai."
+            },
+            {
+              "explanation": "Account 9 ke paas 50 hote aur wo 60 nahi de sakta, isliye pehla move bhi nahi hota. cross ke baad 7 ke paas 50 - 5 + 20 hain. ring skip hota hai, kyunki account 4 khaali hai. pair mein koi account saanjha nahi. audit 5 rupaye hilne se pehle 20 aur 55 jodta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har account ka apna lock hai aur ek call ko kai chahiye. Deadlock ko namumkin kaise banate ho?",
+        "back": "Call ke saare accounts pehle lock karo, har ek ek baar, ek tay kram mein jaise account number. Tab wait karte threads ka chakkar ban hi nahi sakta. Copy par kaam karo, ant mein likho, finally mein unlock karo."
+      }
+    }
+  }
+}

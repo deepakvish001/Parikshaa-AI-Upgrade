@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-space-objects-collide",
+  "version": 1,
+  "title": "When Two Space Objects Collide",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "polymorphism",
+      "design-patterns"
+    ],
+    "patterns": [
+      "double-dispatch",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own space objects, collision rules, numbers and tests; the common idea of double dispatch, where the kinds of two objects together choose the rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Polymorphism",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `rock name size`, `ship name shield`, `mine name power`, `cloud name`: make an object; a name used again now means the new object\n- `meet a b`: two different names. When both lives are above `0` the program calls `a.meet(b)`; otherwise it calls nothing.\n- `life a`: ask one object\n\nA cloud has life `1` for ever. The one who runs into it with `meet` gets the cloud's word `soak` (rock, loses `2`), `hide` (ship) or `fizzle` (mine, loses all its life). When the cloud itself is asked, the other loses `1` and the word is `fog`.",
+  "output_format": "For `meet`: the word, the life of `a` and the life of `b`, with single spaces, or `gone` when nothing was called. For `life`: the life.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ size, shield, power ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "shield",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "power",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one meet or life is asked, so there is always a line to print."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rock-asks-the-class.py"
+      },
+      "expect": "WA",
+      "why": "The rock looks up the class of the other object, so it has no answer when it meets a cloud."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-a-changed-life.py"
+      },
+      "expect": "WA",
+      "why": "The second rock loses what the first has left after the crash, not what it had before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rule-written-twice.py"
+      },
+      "expect": "WA",
+      "why": "The rule for ship and mine stands in both classes, and the copy in `Mine` forgot to double."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calls-the-same-method-back.py"
+      },
+      "expect": "WA",
+      "why": "The ship uses its own rules for whatever it runs into, as if every other object were a ship."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nrock r1 6\nship asha 20\nmine m1 5\nmeet r1 asha\nmeet asha m1\nmeet m1 asha\nlife asha\n",
+          "expected": "hit 0 14\nboom 4 0\ngone\n4\n",
+          "explanation": "The rock takes 6 from the ship and is gone. The mine takes twice its 5, so 4 is left. The mine has no life any more, so the third collision does not happen."
+        },
+        {
+          "input": "9\nrock big 9\nrock small 4\ncloud c\nship asha 3\nmeet small big\nmeet big c\nmeet c big\nmeet asha c\nmeet asha big\n",
+          "expected": "crash 0 5\nsoak 3 1\nfog 1 2\nhide 3 1\nhit 1 0\n",
+          "explanation": "Both rocks use the lives from before the crash, so 5 is left of the big one. The cloud is told by the rock that a rock is coming, and by the ship that a ship is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nmine a 3\nmine b 9\nmeet a b\n",
+          "note": "two mines pass each other"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nship s1 6\nship s2 7\nmine m1 3\nmine m2 3\nmeet m1 s1\nmeet m2 s2\nrock r 1\nmeet s2 r\nlife s2\n",
+          "note": "exactly enough life, one less and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrock a 7\nrock b 7\nmeet a b\nmeet b a\n",
+          "note": "equal rocks both break"
+        },
+        {
+          "input": "8\nrock a 10\nmine b 4\nmeet a b\nmine b 4\nmeet b a\nmine b 4\nmeet b a\nlife a\n",
+          "note": "rock and mine, asked from both sides"
+        },
+        {
+          "input": "6\nship a 2\nship b 3\nmeet a b\nmeet b a\nmeet a b\nlife b\n",
+          "note": "ships bump until one is gone"
+        },
+        {
+          "input": "10\ncloud c\nrock r 5\nship s 5\nmine m 5\nmeet r c\nmeet s c\nmeet m c\nmeet c r\nmeet c s\nlife c\n",
+          "note": "every kind runs into the cloud"
+        },
+        {
+          "input": "8\nrock a 2\nship b 9\nmeet a b\nrock a 3\nmeet b a\ncloud a\ncloud b\nmeet a b\n",
+          "note": "a name used again is a new object, and two clouds meet"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "tiny"
+        ],
+        [
+          4,
+          100,
+          "cloud"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "cloud"
+        ],
+        [
+          22,
+          500,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Inside `Rock` one half of the question is already answered: this object is a rock. Who can answer the other half?",
+    "`Rock.meet(other)` can say to the other: a rock is meeting you. That is one of the three special methods.",
+    "Write each of the six rules once. The second object of a pair can hand the call back: `Rock.meetShip(ship)` is `ship.meetRock(this)`. For two rocks remember one life before you change anything."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a collision",
+      "space": "O(1)",
+      "summary": "One function with a branch for each pair of classes. Three kinds need nine branches, a fourth makes sixteen, and an unknown kind has none."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a collision",
+      "space": "O(1)",
+      "summary": "Two calls find the rule: `meet` picks the class of the first object, `meetRock` and its sisters pick the class of the second."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens depends on the classes of two objects. How do you find the rule without asking for a class?",
+    "back": "Double dispatch. rock.meet(x) calls x.meetRock(rock): the first call picks the class of one object, the second call the class of the other."
+  },
+  "related": [
+    "lld-pieces-list-own-moves",
+    "lld-electricity-tariff-kinds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab do space objects takraate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `rock name size`, `ship name shield`, `mine name power`, `cloud name`: object banao; naam dobara aaye to ab wo naya object hai\n- `meet a b`: do alag naam. Jab dono ki life `0` se upar ho to program `a.meet(b)` call karta hai; warna kuch call nahi hota.\n- `life a`: ek object se poocho\n\nCloud ki life hamesha `1` rehti hai. Jo `meet` se usme jaata hai use cloud ka shabd milta hai: `soak` (rock, `2` khota hai), `hide` (ship) ya `fizzle` (mine, saari life khoti hai). Jab khud cloud se poocha jaaye, to doosra `1` khota hai aur shabd `fog` hai.",
+      "output_format": "`meet` ke liye: shabd, `a` ki life aur `b` ki life, ek ek space ke saath, ya `gone` jab kuch call nahi hua. `life` ke liye: life.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ size, shield, power ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek meet ya life poochha jaata hai, isliye print karne ko hamesha ek line hoti hai."
+      },
+      "hints": [
+        "`Rock` ke andar aadhe sawaal ka jawab pehle se hai: ye object rock hai. Baaki aadhe ka jawab kaun de sakta hai?",
+        "`Rock.meet(other)` doosre se keh sakta hai: tumse ek rock mil raha hai. Teen khaas methods mein se ek yahi hai.",
+        "Chhahon niyam ek ek baar likho. Jodi ka doosra object call lauta sakta hai: `Rock.meetShip(ship)` matlab `ship.meetRock(this)`. Do rocks ke liye kuch badalne se pehle ek life yaad rakh lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek function jisme classes ki har jodi ki ek branch ho. Teen kismon ko nau branches chahiye, chauthi se solah, aur anjaan kism ki koi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do calls niyam dhoondti hain: `meet` pehle object ki class chunta hai, `meetRock` aur uske saathi doosre ki."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rock ship se 6 leta hai aur khatam ho jaata hai. Mine apne 5 ka dugna leti hai, isliye 4 bachta hai. Mine ki life ab nahi hai, isliye teesri takkar hoti hi nahi."
+            },
+            {
+              "explanation": "Dono rocks takkar se pehle ki life lete hain, isliye bade ki 5 bachti hai. Rock cloud ko batata hai ki rock aa raha hai, aur ship batata hai ki ship aa raha hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya hoga, ye do objects ki class par nirbhar hai. Class pooche bina niyam kaise milega?",
+        "back": "Double dispatch. rock.meet(x) call karta hai x.meetRock(rock): pehli call ek object ki class chunti hai, doosri call doosre ki."
+      }
+    }
+  }
+}

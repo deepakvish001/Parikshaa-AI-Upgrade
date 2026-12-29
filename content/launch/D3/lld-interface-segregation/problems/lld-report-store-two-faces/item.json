@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-report-store-two-faces",
+  "version": 1,
+  "title": "One Report Store with Two Faces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "solid",
+      "oop",
+      "encapsulation"
+    ],
+    "patterns": [
+      "interface-segregation",
+      "read-write-split",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own report office, rules, names and tests; the common idea of handing out a read side and a write side.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Interface segregation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The store `main` is open at the beginning.\n\n- `use store`: work with this store from now on; a new name makes a new store\n- `write author title line`, `erase author title`\n- `titles`, `lines title`, `by title`: ask the reader; `by` calls `authorOf`\n- `spoil title`: the program asks for `titles()` and `lines(title)` and adds the word `junk` to both lists\n- `faces author`: what can the reader and this author's writer do?\n\nThe program takes the reader of a store once, when it makes the store, and the writer of an author once for each store.",
+  "output_format": "`use` and `spoil` print nothing. Every other command prints one line:\n\n- `write`, `erase`: `ok` for `true`, `no` for `false`\n- `titles`, `lines`: the list with spaces between, or `-` when it is empty\n- `by`: the author returned\n- `faces`: `reader read writer write` when both faces are clean. A face that can do both shows `both` in the place of its word.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `store, author, title, line: 1 to 12 characters of a-z, 0-9`\n- `at most 20 stores`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "store",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a dash. At least one command prints a line.",
+    "no_answer": "The author of a report that does not exist is a dash."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writer-can-read-too.py"
+      },
+      "expect": "WA",
+      "why": "Builds the writer on top of the reader to save a few lines, so a writer's face shows everything."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the list of the report itself, so a reader can write into it without any writer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-writer-is-everyone.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one author for the whole store, so an older writer suddenly works under a new name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anyone-may-erase.py"
+      },
+      "expect": "WA",
+      "why": "Checks the owner when writing but forgets it when erasing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nwrite asha sales good\nwrite ravi stock low\nwrite asha sales better\ntitles\nlines sales\nby stock\nerase ravi stock\n",
+          "expected": "ok\nok\nok\nsales stock\ngood better\nravi\nok\n",
+          "explanation": "`asha` and `ravi` each own one report. The reader was taken before anything was written, and still it shows both. `ravi` may erase his own report."
+        },
+        {
+          "input": "12\nwrite asha sales good\nwrite ravi sales bad\nerase ravi sales\nspoil sales\nlines sales\nfaces ravi\nwrite asha stock low\nerase asha sales\nwrite ravi sales new\nwrite asha sales old\ntitles\nby sales\n",
+          "expected": "ok\nno\nno\ngood\nreader read writer write\nok\nok\nok\nno\nstock sales\nravi\n",
+          "explanation": "`ravi` can neither change nor erase a report of `asha`. Junk added to the lists does not reach the store. After `asha` erases `sales`, `ravi` makes it anew, so it is his and comes last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ntitles\nfaces a\n",
+          "note": "an empty store"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nlines t\nby t\nerase a t\nspoil t\ntitles\nlines t\n",
+          "note": "nothing is there: lines, author, erase, spoil"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nwrite asha plan one\nuse north\ntitles\nwrite ravi plan two\nby plan\nuse main\nby plan\nlines plan\nerase ravi plan\n",
+          "note": "two stores with the same title"
+        },
+        {
+          "input": "7\nwrite a x 1\nwrite b y 1\nwrite a x 2\nwrite b x 3\nwrite a y 2\nlines x\nlines y\n",
+          "note": "old writers keep their own names"
+        },
+        {
+          "input": "6\nwrite a x 1\nspoil x\nspoil x\nwrite a x 2\nlines x\ntitles\n",
+          "note": "junk in the lists of the reader"
+        },
+        {
+          "input": "7\nwrite a x 1\nwrite a y 1\nerase a x\nlines x\nwrite a x 2\nlines x\ntitles\n",
+          "note": "an erased report comes back empty and last"
+        },
+        {
+          "input": "6\nwrite a x 1\nwrite b x 2\nby x\nlines x\ntitles\nfaces b\n",
+          "note": "a refused write leaves no trace"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          "leak"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "leak"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The store should not be a reader or a writer at all. What if it only makes them?",
+    "Write two small classes that hold the same collection of reports. The writer also keeps the name of its author.",
+    "Pass the collection itself to both faces, so that they see each change. Copy only where a list leaves the reader."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a write, O(n) for a list",
+      "space": "O(n)",
+      "summary": "One class that implements both interfaces and returns itself for both. It is short, but every reader can write, and there is no place for the author of each writer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a write, O(n) for a list",
+      "space": "O(n)",
+      "summary": "Two small face classes share one collection; the writer also carries its author, and the reader gives out copies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Readers and writers use the same reports. How do you make sure that a reader cannot write, even by a cast?",
+    "back": "Give each side its own small object. Both hold the same reports, but the reader's object has no method for writing at all."
+  },
+  "related": [
+    "lld-smart-home-small-roles",
+    "lld-small-roles-behind-old-desk",
+    "lld-plugin-only-needed-hooks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek report store, do chehre",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein `main` store khula hota hai.\n\n- `use store`: ab se is store ke saath kaam karo; naya naam naya store banata hai\n- `write author title line`, `erase author title`\n- `titles`, `lines title`, `by title`: reader se poocho; `by` `authorOf` call karta hai\n- `spoil title`: program `titles()` aur `lines(title)` maangta hai aur dono lists mein `junk` shabd jodta hai\n- `faces author`: reader aur is author ka writer kya kar sakte hain?\n\nProgram store ka reader ek hi baar leta hai, store banate waqt, aur har store mein ek author ka writer bhi ek hi baar.",
+      "output_format": "`use` aur `spoil` kuch nahi chhapte. Baaki har command ek line chhapti hai:\n\n- `write`, `erase`: `true` ke liye `ok`, `false` ke liye `no`\n- `titles`, `lines`: list, beech mein space ke saath, ya khaali ho to `-`\n- `by`: jo author return hua\n- `faces`: dono chehre saaf hon to `reader read writer write`. Jo chehra dono kar sakta hai, uske shabd ki jagah `both` aata hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `store, author, title, line: 1 to 12 characters of a-z, 0-9`\n- `at most 20 stores`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list dash ke roop mein chhapti hai. Kam se kam ek command line chhapti hai.",
+        "no_answer": "Jo report hai hi nahi, uska author dash hai."
+      },
+      "hints": [
+        "Store ko khud reader ya writer hona hi nahi chahiye. Agar wo unhe sirf banaye to?",
+        "Do chhoti classes likho jo reports ka ek hi collection pakadti hain. Writer apne author ka naam bhi rakhta hai.",
+        "Dono chehron ko wahi collection do, taaki unhe har badlaav dikhe. Copy sirf wahan karo jahan list reader se bahar jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jo dono interface implement karti hai aur dono ke liye khud ko return karti hai. Chhoti hai, par har reader likh sakta hai, aur har writer ke author ke liye jagah hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do chhoti face classes ek hi collection saanjha karti hain; writer apna author bhi rakhta hai, aur reader copies deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` aur `ravi` ki ek ek report hai. Reader kuch likhe jaane se pehle liya gaya tha, phir bhi wo dono dikhata hai. `ravi` apni report hata sakta hai."
+            },
+            {
+              "explanation": "`ravi` `asha` ki report na badal sakta hai na hata sakta hai. Lists mein joda gaya junk store tak nahi pahunchta. `asha` ke `sales` hatane ke baad `ravi` use naya banata hai, isliye wo uski hai aur aakhir mein aati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Readers aur writers ek hi reports istemal karte hain. Kaise pakka karoge ki reader likh hi na sake, cast karke bhi nahi?",
+        "back": "Har taraf ko apna chhota object do. Dono wahi reports pakadte hain, par reader ke object mein likhne ka koi method hai hi nahi."
+      }
+    }
+  }
+}

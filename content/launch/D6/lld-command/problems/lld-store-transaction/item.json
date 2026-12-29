@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-store-transaction",
+  "version": 1,
+  "title": "A Small Database Transaction",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "transactions"
+    ],
+    "patterns": [
+      "command",
+      "all-or-nothing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own little store, changes, rules and tests; the common idea that a group of changes happens as a whole or not at all.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Command",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There is one empty store and three open transactions, `a`, `b` and `c`. Each of the next `q` lines is one command, where `t` is a transaction:\n\n- `put t key value`, `take t key amount`: `add` a `Put` or `Take`\n- `note t word yes`, `note t word no`: `add` the program's own change. With `yes` its `apply` writes `word` and returns `true`; with `no` it writes `no-word` and returns `false`. Its `undo` writes `back-word`.\n- `commit t`, `rollback t`, `state t`\n- `begin t`: `t` is now a new transaction; prints nothing\n- `get key`\n- `diary`: what was written since the last `diary`",
+  "output_format": "For `put`, `take` and `note`: `queued` when `add` returned `true`, otherwise `closed`. For `commit` and `rollback`: `yes` or `no`. For `state`: the state. For `get`: the number, or `none` when the key is missing. For `diary`: the entries joined by spaces, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 100000, 1 ≤ amount ≤ 100000`\n- `key` and `word` have 1 to 8 letters from `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Committing an empty transaction succeeds and changes nothing. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-for-a-missing-key.py"
+      },
+      "expect": "WA",
+      "why": "Puts 0 back for a key that was not there, so the key exists after a failed commit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undoes-the-refused-one.py"
+      },
+      "expect": "WA",
+      "why": "Undoes the refused change as well, although it never happened."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undoes-first-to-last.py"
+      },
+      "expect": "WA",
+      "why": "Undoes the made changes in the order of making, so a key changed twice keeps a value from the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-and-leaves-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Stops at a refusal but leaves the changes made before it in the store."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nput a asha 100\ncommit a\ntake b asha 30\nput b ravi 30\nget asha\ncommit b\nget asha\ntake c asha 500\ncommit c\nstate c\n",
+          "expected": "queued\nyes\nqueued\nqueued\n100\nyes\n70\nqueued\nno\nfailed\n",
+          "explanation": "Queued changes do not touch the store, so asha still has 100 before the commit of b. Transaction c asks for more than there is and fails."
+        },
+        {
+          "input": "11\nput a box 5\nput a box 9\nnote a stamp yes\nnote a seal no\nnote a post yes\ncommit a\ndiary\nget box\nput a box 1\nbegin a\nstate a\n",
+          "expected": "queued\nqueued\nqueued\nqueued\nqueued\nno\nstamp no-seal back-stamp\nnone\nclosed\nopen\n",
+          "explanation": "The seal is refused, so stamp and both puts are undone, the last one first. The post is never tried and the seal is not undone. The box was missing before, so it is missing again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ncommit a\nstate a\ncommit a\n",
+          "note": "an empty commit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nput a box 10\ntake a box 10\ncommit a\nget box\nput b box 10\ntake b box 11\ncommit b\nget box\n",
+          "note": "take exactly all, then one more than there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nput a box 3\ncommit a\nput b box 5\nput b box 7\ntake b jar 1\ncommit b\nget box\nstate b\n",
+          "note": "a key set twice in a failing transaction goes back to its first value"
+        },
+        {
+          "input": "5\nput a jar 8\ntake a tin 1\ncommit a\nget jar\nget tin\n",
+          "note": "a missing key is missing again, not 0"
+        },
+        {
+          "input": "9\nput a box 4\nrollback a\nstate a\ncommit a\nrollback a\nput a box 6\nget box\nnote a post yes\ndiary\n",
+          "note": "a cancelled transaction takes nothing and touches nothing"
+        },
+        {
+          "input": "9\nput a box 10\ncommit a\ntake b box 8\ntake c box 8\ncommit c\nget box\ncommit b\nget box\nstate b\n",
+          "note": "another transaction changes the store between add and commit"
+        },
+        {
+          "input": "6\nput a box 1\ncommit a\nrollback a\nstate a\nget box\ndiary\n",
+          "note": "no rollback after a commit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "fail"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "fail"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "wide"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "fail"
+        ],
+        [
+          22,
+          600,
+          "fail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When can `Take` know whether it is allowed? Another transaction may change the store between `add` and `commit`.",
+    "`Put` must keep two facts in `apply`: was the key there, and which value did it have.",
+    "In `commit()` keep a second list of the changes that returned `true`. At a refusal go through that list backwards and call `undo`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s + k) for a commit, s keys in the store",
+      "space": "O(s)",
+      "summary": "Copy the whole store before a commit and put the copy back at a refusal. It costs the whole store each time and does not take back what a change did elsewhere."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a commit of k changes",
+      "space": "O(k)",
+      "summary": "Each change can apply and undo itself; the transaction keeps the order, the state and the list of what was made."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Five changes, and the fourth is refused. How does the store get back to where it was?",
+    "back": "The transaction keeps a list of the changes that were made and undoes them from the last to the first. The refused one and those after it never happened, so they are left alone."
+  },
+  "related": [
+    "lld-stage-light-macros",
+    "lld-order-saga-undo",
+    "lld-editor-undo-redo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chhota database transaction",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Ek khaali store hai aur teen open transactions, `a`, `b` aur `c`. Agli `q` lines mein har ek mein ek command hai, jahan `t` ek transaction hai:\n\n- `put t key value`, `take t key amount`: ek `Put` ya `Take` ko `add` karo\n- `note t word yes`, `note t word no`: program ka apna badlav `add` karo. `yes` par uska `apply` `word` likhta hai aur `true` return karta hai; `no` par `no-word` likhta hai aur `false` return karta hai. Uska `undo` `back-word` likhta hai.\n- `commit t`, `rollback t`, `state t`\n- `begin t`: `t` ab ek naya transaction hai; kuch print nahi hota\n- `get key`\n- `diary`: pichhli `diary` ke baad kya kya likha gaya",
+      "output_format": "`put`, `take` aur `note` ke liye: `queued` jab `add` ne `true` return kiya, warna `closed`. `commit` aur `rollback` ke liye: `yes` ya `no`. `state` ke liye: state. `get` ke liye: number, ya `none` jab key na ho. `diary` ke liye: entries space se judi hui, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 100000, 1 ≤ amount ≤ 100000`\n- `key` aur `word` mein `a` se `z` tak ke 1 se 8 letters hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali transaction ka commit ho jaata hai aur kuch nahi badalta. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "`Take` ko kab pata chal sakta hai ki wo ho sakta hai ya nahi? `add` aur `commit` ke beech doosra transaction store badal sakta hai.",
+        "`Put` ko `apply` mein do baatein rakhni hain: key thi ya nahi, aur uski value kya thi.",
+        "`commit()` mein un badlavon ki doosri list rakho jinhone `true` return kiya. Manahi par us list mein ulta chalo aur `undo` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Commit se pehle poora store copy karo aur manahi par copy wapas rakho. Har baar poora store kharch hota hai, aur badlav ne kahin aur jo kiya wo wapas nahi hota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har badlav khud ko apply aur undo kar sakta hai; transaction kram, state aur ho chuke badlavon ki list rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Queue mein rakhe badlav store ko nahi chhute, isliye b ke commit se pehle asha ke paas 100 hi hain. Transaction c jitna hai usse zyada maangta hai aur fail hota hai."
+            },
+            {
+              "explanation": "Seal mana hoti hai, isliye stamp aur dono put undo hote hain, aakhri wala pehle. Post ki baari nahi aati aur seal undo nahi hoti. Box pehle nahi tha, isliye phir nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Paanch badlav, aur chautha mana ho gaya. Store pehle jaisa kaise hota hai?",
+        "back": "Transaction ho chuke badlavon ki list rakhta hai aur unhe aakhri se pehle tak undo karta hai. Mana hua aur uske baad wale hue hi nahi, isliye unhe nahi chhedta."
+      }
+    }
+  }
+}
