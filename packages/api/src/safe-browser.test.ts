@@ -99,7 +99,7 @@ const wayIn = async () => {
   expect(r.statusCode, r.payload).toBe(200);
   return load(r.json());
 };
-const openIn = (seb: Seb, headers = seb.header("/safe-browser/open")) => call(null, "POST", "/safe-browser/open", { entry: seb.entry }, headers);
+const openIn = (seb: Seb, headers: Record<string, string> = seb.header("/safe-browser/open")) => call(null, "POST", "/safe-browser/open", { entry: seb.entry }, headers);
 
 beforeEach(async () => {
   clock = T0;

@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type TouchEvent } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type TouchEvent } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CandidateQuestion } from "@parikshaa/core/browser";
@@ -144,7 +144,14 @@ function rememberToken(token: string | null): void {
 const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(".").length === 3;
 
 
-export function App(props: { client?: ParikshaaClient } = {}) {
+/** `onExpired`, `onward`: for a page that opened the test itself (an applicant's, hire-rooms/TestDoor.tsx): the token ran out; where to go once it is over. */
+export interface AppProps {
+  readonly client?: ParikshaaClient;
+  readonly onExpired?: () => void;
+  readonly onward?: ReactNode;
+}
+
+export function App(props: AppProps = {}) {
   useLook();
   usePageTheme(true);
   const query = props.client === undefined ? new URLSearchParams(window.location.search) : null;
@@ -199,7 +206,7 @@ export function App(props: { client?: ParikshaaClient } = {}) {
   );
 }
 
-function Screens({ client: injected }: { client?: ParikshaaClient }) {
+function Screens({ client: injected, onExpired: reopen, onward }: AppProps) {
   const [invite, setInvite] = useState<string | null>(() =>
     injected === undefined ? takeFromUrl("invite", INVITE_KEY) : null,
   );
@@ -253,16 +260,16 @@ function Screens({ client: injected }: { client?: ParikshaaClient }) {
   }
   // A token that ran out, with the invitation still in hand: open it again.
   // Without one, the candidate is asked for a code once more.
-  const onExpired = invite !== null ? expired : injected === undefined ? refuse : undefined;
-  const expiry = onExpired === undefined ? {} : { onExpired };
+  const onExpired = reopen ?? (invite !== null ? expired : injected === undefined ? refuse : undefined);
+  const rest = { onward, ...(onExpired === undefined ? {} : { onExpired }) };
   if (injected === undefined && token !== null && isStrict(token)) {
     return (
       <Suspense fallback={null}>
-        <StrictTest token={token}>{(own: ParikshaaClient, watch: TestWatch) => <Attempt client={own} watch={watch} {...expiry} />}</StrictTest>
+        <StrictTest token={token}>{(own: ParikshaaClient, watch: TestWatch) => <Attempt client={own} watch={watch} {...rest} />}</StrictTest>
       </Suspense>
     );
   }
-  return <Attempt client={client} {...expiry} />;
+  return <Attempt client={client} {...rest} />;
 }
 
 /** Where a question's unsent text stands. */
@@ -284,7 +291,7 @@ function useOnline(): boolean {
 }
 
 /** `watch`: a job's stricter test, watched by what is around this page (strict/StrictTest.tsx) rather than by the page. */
-function Attempt({ client, onExpired, watch }: { client: ParikshaaClient; onExpired?: () => void; watch?: TestWatch }) {
+function Attempt({ client, onExpired, onward, watch }: { client: ParikshaaClient; onExpired?: () => void; onward?: ReactNode; watch?: TestWatch }) {
   const queryClient = useQueryClient();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Record<string, DraftStatus>>({});
@@ -969,6 +976,7 @@ function Attempt({ client, onExpired, watch }: { client: ParikshaaClient; onExpi
               </p>
             </section>
           ) : null}
+          {onward}
           {ledger.data !== undefined ? (
             <Receipt
               ledger={ledger.data}

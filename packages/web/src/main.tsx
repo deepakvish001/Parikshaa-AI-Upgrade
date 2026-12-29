@@ -1,9 +1,10 @@
-import { StrictMode, Suspense } from "react";
+import { StrictMode, Suspense, useState, type ComponentProps } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
 import { Broken } from "./Broken.tsx";
+import { ExamPage } from "./exam-page.ts";
 import { PracticeRoot } from "./PracticeRoot.tsx";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { deviceStore, learnV2On } from "./learn/flag.ts";
@@ -45,6 +46,16 @@ const Apart =
         ? lazy(() => import("./hire/HireApp.tsx"))
         : null;
 
+// The exam page as Hire opens it, with a memory of its own: its names for what it reads are not the portal's.
+function Exam(props: ComponentProps<typeof App>) {
+  const [queries] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  return (
+    <QueryClientProvider client={queries}>
+      <App {...props} />
+    </QueryClientProvider>
+  );
+}
+
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
@@ -55,7 +66,9 @@ const draw = () =>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           {Apart !== null ? (
             <Suspense fallback={<p role="status">Loading…</p>}>
-              <Apart />
+              <ExamPage value={Exam}>
+                <Apart />
+              </ExamPage>
             </Suspense>
           ) : practiceSite === null ? (
             <App />
