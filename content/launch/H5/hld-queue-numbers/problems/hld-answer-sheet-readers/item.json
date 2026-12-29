@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-answer-sheet-readers",
+  "version": 1,
+  "title": "Enough workers for the answer sheets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-queue-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "capacity"
+    ],
+    "patterns": [
+      "queue",
+      "throughput"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue numbers",
+      "position": 1
+    }
+  ],
+  "kind": "numeric",
+  "stem": "An exam board scans 2,592,000 answer sheets a day, evenly through all 24 hours. Each scan is one message in a first in, first out queue. A worker takes one message at a time, spends 450 ms on it, and then takes the next at once. How many workers are needed, at least, so that the queue does not keep growing? (1 day = 86,400 s.)",
+  "answer": 14,
+  "tolerance": 0,
+  "unit": "workers",
+  "explanation": "**Arrivals:** 2,592,000 ÷ 86,400 = 30 messages a second.\n\n**Work that arrives:** each message needs 0.45 s of a worker, so every second brings 30 × 0.45 = 13.5 seconds of work. One worker does 1 second of work in a second. So 13.5 workers would be needed, and half a worker does not exist: **14**.\n\n**Check by the day:** one worker finishes 86,400 ÷ 0.45 = 192,000 sheets. 13 workers finish 2,496,000, which is too few. 14 finish 2,688,000, which is enough.\n\nWith 13 workers the queue would grow by 96,000 sheets every day. Always round up here. In real life one adds a few more, because arrivals are never perfectly even.\n\n**If you got another number**\n\n- 13: rounded 13.5 down; 13 workers finish only 2,496,000 sheets a day\n- 30: took one worker for each message that arrives in a second, though a worker is free again after 450 ms\n- 67: divided 30 by 0.45 instead of multiplying",
+  "time_target_sec": 90,
+  "solver": "import heapq, json\n# Play the queue: a sheet every 100 ticks (a tick is 1/3 ms), 1350 ticks of work each.\ndef last_wait(workers, sheets=20000):\n    free = [0] * workers\n    for i in range(sheets):\n        start = max(i * 100, heapq.heappop(free))\n        heapq.heappush(free, start + 1350)\n    return start - (sheets - 1) * 100\nn = 1\nwhile last_wait(n) > 1350:\n    n += 1\nprint(json.dumps({\"answer\": n}))\n",
+  "revision_card": {
+    "front": "How many workers keep up with a queue?",
+    "back": "Messages a second × seconds of work for each, rounded up."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Answer sheets ke liye kaafi workers",
+      "stem": "Ek exam board din me 2,592,000 answer sheets scan karta hai, poore 24 ghante ek jaisi raftaar se. Har scan ek first in, first out queue me ek message hai. Worker ek baar me ek message leta hai, us par 450 ms lagata hai, aur turant agla le leta hai. Kam se kam kitne workers chahiye, taaki queue badhti na jaaye? (1 din = 86,400 s.)",
+      "unit": "workers",
+      "explanation": "**Aana:** 2,592,000 ÷ 86,400 = 30 messages har second.\n\n**Kitna kaam aata hai:** har message worker ke 0.45 s leta hai, isliye har second 30 × 0.45 = 13.5 second ka kaam aata hai. Worker ek second me 1 second ka kaam karta hai. Yaani 13.5 workers chahiye, aur aadha worker hota nahi: **14**.\n\n**Din se jaanch:** ek worker 86,400 ÷ 0.45 = 192,000 sheets niptata hai. 13 workers 2,496,000 niptate hain, jo kam hai. 14 workers 2,688,000 niptate hain, jo kaafi hai.\n\n13 workers ke saath queue har din 96,000 sheets badhti. Yahan hamesha upar round karo. Asli duniya me kuch workers aur rakhte hain, kyunki messages kabhi bilkul barabar nahi aate.\n\n**Agar tumhara number alag aaya**\n\n- 13: 13.5 ko neeche round kiya; 13 workers din me sirf 2,496,000 sheets nipta paate hain\n- 30: ek second me aane wale har message ke liye ek worker liya, jabki worker 450 ms baad phir khaali hota hai\n- 67: 30 ko 0.45 se guna karne ke bajay bhaag diya",
+      "revision_card": {
+        "front": "Queue ke saath chalne ko kitne workers?",
+        "back": "Har second ke messages × har message ke kaam ke seconds, upar round karke."
+      }
+    }
+  }
+}

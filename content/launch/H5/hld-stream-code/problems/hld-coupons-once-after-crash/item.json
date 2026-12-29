@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-coupons-once-after-crash",
+  "version": 1,
+  "title": "Mess Coupons Counted Once Despite Crashes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "stream-processing",
+      "idempotency"
+    ],
+    "patterns": [
+      "atomic-commit",
+      "deduplication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of saving the consumer's offset together with its result.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Stream pieces in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Then one of these in each line:\n\n- `msg <desk> <number> add <student> <n>` or `msg <desk> <number> give <giver> <taker> <n>` puts a message at the end of the log.\n- `work <crashes>` makes a new worker and calls `run()` until it returns without a crash. There may be no crashes, or some words that say when they come: `b3` just before the save number 3 is done, so nothing of it is saved; `a3` just after it; `r3` just after the read number 3. Saves and reads of the log are counted separately, each from 1 in each `work` line, over all its workers, also a save that crashed. A crash whose moment never comes is dropped.\n- `show` prints the store.",
+  "output_format": "For each `show` one line: each student whose balance is not 0, in alphabetical order, as name and balance, then `refused` and its number. A save with more than 4 names prints `save too large` and ends the program.",
+  "constraints": "- `1 ≤ q ≤ 2000`, `1 ≤ n ≤ 1000`\n- at most 20 crashes in one `work` line\n- desks and students: 1 to 8 lower-case letters or digits; giver and taker differ\n- a repeat has the same words as the first message with this desk and number",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "coupons in one message"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a `show` line the output is empty.",
+    "ties": "Messages are handled in the order of their offsets."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-effect-first-offset-after.py"
+      },
+      "expect": "WA",
+      "why": "Saves the balances first and the offset in a second save, so a crash between the two makes the next worker do the message again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-offset-first-effect-after.py"
+      },
+      "expect": "WA",
+      "why": "Saves the offset before the balances, so a crash between the two loses the message for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-known-in-memory-only.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the numbers of the desks only in the worker, so after a crash or in the next run a repeat takes effect again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-giver-and-taker-apart.py"
+      },
+      "expect": "WA",
+      "why": "Takes the coupons from the giver together with the offset, and gives them to the taker in a save of its own, so a crash makes coupons vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-offset-alone.py"
+      },
+      "expect": "WA",
+      "why": "Relies on the offset only, but a message that a desk wrote twice has two offsets and is counted twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nmsg d1 1 add asha 10\nmsg d2 1 give asha ravi 4\nmsg d1 2 give ravi asha 9\nwork b1\nshow\nmsg d2 1 give asha ravi 4\nmsg d2 2 give asha ravi 1\nwork\nshow\n",
+          "expected": "asha 6 ravi 4 refused 1\nasha 5 ravi 5 refused 1\n",
+          "explanation": "The first save never happens, so the next worker starts again at offset 0. `ravi` has only 4 and cannot give 9: refused. Later `d2` writes its message 1 again, which changes nothing; its message 2 does."
+        },
+        {
+          "input": "6\nmsg d1 1 add meera 6\nmsg d1 2 give meera tara 5\nmsg d1 2 give meera tara 5\nmsg d1 3 give meera tara 3\nwork a1 a2 a3 r4\nshow\n",
+          "expected": "meera 1 tara 5 refused 1\n",
+          "explanation": "However often the worker crashes, 6 coupons come in and 5 of them change hands once. The repeat at offset 2 does nothing, and message 3 is refused, for `meera` has only 1 left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nwork\nshow\n",
+          "note": "nothing in the log"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmsg d1 1 add asha 5\nmsg d1 2 give asha ravi 5\nmsg d1 3 add asha 4\nmsg d1 4 give asha ravi 5\nwork a1 b3 a5 r7\nshow\n",
+          "note": "the giver has exactly enough, and then 1 too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmsg d1 1 add asha 9\nmsg d1 2 give asha ravi 2\nmsg d1 3 give asha ravi 2\nmsg d1 4 give ravi asha 1\nwork a1 a2 a3 a4 a5 a6 a7 a8\nshow\n",
+          "note": "a crash after every save"
+        },
+        {
+          "input": "7\nmsg d1 1 add asha 9\nmsg d1 2 give asha ravi 2\nwork b1 b2 b3 b5 b6\nshow\nmsg d1 3 give ravi asha 1\nwork b1 b2 r1 r4\nshow\n",
+          "note": "a crash before every save, again and again"
+        },
+        {
+          "input": "8\nmsg d1 1 give asha ravi 2\nmsg d1 2 give ravi asha 3\nmsg d2 1 add asha 2\nwork a1 a2 b4\nshow\nmsg d1 1 give asha ravi 2\nwork a1\nshow\n",
+          "note": "refused messages are counted once"
+        },
+        {
+          "input": "10\nmsg d1 1 add asha 3\nmsg d1 2 add ravi 3\nmsg d2 1 add asha 1\nwork\nmsg d1 1 add asha 3\nmsg d2 1 add asha 1\nmsg d1 2 add ravi 3\nshow\nwork\nshow\n",
+          "note": "an old repeat after newer messages, in a later run"
+        },
+        {
+          "input": "7\nmsg d1 1 add asha 7\nmsg d1 1 add asha 7\nmsg d1 2 give asha ravi 7\nmsg d1 2 give asha ravi 7\nmsg d1 1 add asha 7\nwork a1 a3 a5\nshow\n",
+          "note": "a repeat right after a crash"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          3,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          200,
+          20,
+          "long"
+        ],
+        [
+          7,
+          2000,
+          8,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          9,
+          1500,
+          5,
+          40,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each message, write down all the numbers in the store that must change because of it. Then think of a crash between any 2 of them.",
+    "What must a new worker know to go on at the right place, and to know a repeat when it sees one?",
+    "One message, one save: the balances or `#refused`, the next offset, and the last number of this desk. That is never more than 4 names."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(messages) for each `show`",
+      "space": "O(messages)",
+      "summary": "Leave out the crashes, which must not show, and work out all balances from the first message for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per message",
+      "space": "O(students + desks) in the store",
+      "summary": "Every message ends in one single save that holds its effect and the proof that it was handled. No crash can come between the two."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A consumer may crash at any moment. How does each message still take effect once?",
+    "back": "Save the result, the new offset and the last number of the sender in one atomic save. All of it counts, or none."
+  },
+  "related": [
+    "hld-parcel-scans-two-readers",
+    "hld-meter-areas-fewest-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Crash ke baad bhi mess coupons ek hi baar gino",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Phir har line me inme se ek:\n\n- `msg <desk> <number> add <student> <n>` ya `msg <desk> <number> give <giver> <taker> <n>` log ke ant me ek message rakhta hai.\n- `work <crashes>` naya worker banata hai aur `run()` tab tak call karta hai jab tak wo bina crash ke na laute. Ho sakta hai koi crash na ho, ya kuch words hon jo batate hain ki crash kab aayenge: `b3` save number 3 hone se theek pehle, yaani uska kuch bhi save nahi hota; `a3` uske theek baad; `r3` read number 3 ke theek baad. Saves aur log ke reads alag-alag gine jaate hain, har `work` line me 1 se, us line ke saare workers milakar, crash hui save bhi. Jis crash ka pal kabhi nahi aata, wo chhod diya jaata hai.\n- `show` store print karta hai.",
+      "output_format": "Har `show` ke liye ek line: har student jiska balance 0 nahi hai, alphabetical kram me, naam aur balance, phir `refused` aur uska number. 4 se zyada naamon wali save `save too large` print karke program khatam kar deti hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`, `1 ≤ n ≤ 1000`\n- ek `work` line me zyada se zyada 20 crash\n- desks aur students: 1 se 8 chhote letters ya digits; giver aur taker alag hain\n- repeat ke words wahi hain jo us desk aur number ke pehle message ke the",
+      "statement_rules": {
+        "output_when_empty": "`show` line na ho to output khaali hai.",
+        "ties": "Messages apne offsets ke kram me nipte hain."
+      },
+      "hints": [
+        "Har message ke liye store ke wo saare numbers likho jo uski wajah se badalne hain. Phir socho ki unme se kisi bhi 2 ke beech crash ho jaaye.",
+        "Naye worker ko kya pata hona chahiye taaki wo sahi jagah se aage badhe, aur repeat ko dekhte hi pehchaan le?",
+        "Ek message, ek save: balance ya `#refused`, agla offset, aur is desk ka aakhri number. Ye kabhi 4 naamon se zyada nahi hota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Crash ko chhod do, kyunki unka asar dikhna hi nahi chahiye, aur har sawaal par pehle message se saare balance nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har message ek hi save par khatam hota hai, jisme uska asar aur uske nipte hone ka saboot dono hain. Unke beech koi crash aa hi nahi sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli save hoti hi nahi, isliye agla worker offset 0 se phir shuru karta hai. `ravi` ke paas sirf 4 hain, wo 9 nahi de sakta: refused. Baad me `d2` apna message 1 dobara likhta hai, jisse kuch nahi badalta; uska message 2 asar karta hai."
+            },
+            {
+              "explanation": "Worker kitni bhi baar crash ho, 6 coupons aate hain aur unme se 5 ek hi baar haath badalte hain. Offset 2 ka repeat kuch nahi karta, aur message 3 refused hai, kyunki `meera` ke paas sirf 1 bacha hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Consumer kisi bhi pal crash ho sakta hai. Phir bhi har message ka asar ek hi baar kaise ho?",
+        "back": "Result, naya offset aur bhejne wale ka aakhri number ek hi atomic save me rakho. Ya sab maana jaata hai, ya kuch nahi."
+      }
+    }
+  }
+}
