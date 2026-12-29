@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-monthly-crane-rent",
+  "version": 1,
+  "title": "The monthly rent of a crane",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "add-months-clamped",
+      "anchor-date",
+      "proration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, contracts, numbers and tests; the common practice of billing by months counted from the first day of a contract.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `start`, `last` and `rates`. The oldest rate is not after `start`, and no two rates have the same `from`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `2000-01-01 ≤ start ≤ last ≤ 2050-12-31`, and at most `120` months are billed\n- `1 ≤ len(rates) ≤ 20`\n- `1 ≤ paise ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "paise",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one month, because last is not before start.",
+    "floating": "The cut month is rounded to whole paise, exactly half goes up. Work with whole numbers, not with floats."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-the-month-before.py"
+      },
+      "expect": "WA",
+      "why": "Adds one month to the previous first day, so after a short February the contract stays on the 28th for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-day-rule.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the day number, so a contract from 30 April goes on with 30 May and not with 31 May."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-month-has-thirty-days.py"
+      },
+      "expect": "WA",
+      "why": "Divides the cut month by 30, whatever its real length is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-rate-in-a-running-month.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the rate at the end of the month, so a new rate changes a month that has already begun."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2026-04-10\", \"last\": \"2026-06-24\", \"rates\": [{\"from\": \"2026-04-01\", \"paise\": 9000000}]}\n",
+          "expected": "[{\"from\": \"2026-04-10\", \"paise\": 9000000, \"to\": \"2026-05-09\"}, {\"from\": \"2026-05-10\", \"paise\": 9000000, \"to\": \"2026-06-09\"}, {\"from\": \"2026-06-10\", \"paise\": 4500000, \"to\": \"2026-06-24\"}]\n",
+          "explanation": "The third month would have run to 9 July, 30 days. The crane is rented for 15 of them, so half the rate is due."
+        },
+        {
+          "input": "2\n{\"start\": \"2026-01-30\", \"last\": \"2026-04-10\", \"rates\": [{\"from\": \"2026-03-15\", \"paise\": 3100000}, {\"from\": \"2026-01-01\", \"paise\": 3000000}]}\n{\"start\": \"2026-04-30\", \"last\": \"2026-06-29\", \"rates\": [{\"from\": \"2026-04-30\", \"paise\": 100000}]}\n",
+          "expected": "[{\"from\": \"2026-01-30\", \"paise\": 3000000, \"to\": \"2026-02-27\"}, {\"from\": \"2026-02-28\", \"paise\": 3000000, \"to\": \"2026-03-29\"}, {\"from\": \"2026-03-30\", \"paise\": 1200000, \"to\": \"2026-04-10\"}]\n[{\"from\": \"2026-04-30\", \"paise\": 100000, \"to\": \"2026-05-30\"}, {\"from\": \"2026-05-31\", \"paise\": 100000, \"to\": \"2026-06-29\"}]\n",
+          "explanation": "Case 1: February has no 30th, but March has, so the third month begins on the 30th again. The new rate of 15 March starts with that month, and 12 of its 31 days cost 1200000. Case 2: 30 April is a last day, so the next month begins on 31 May, and it ends whole on 29 June."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2026-02-01\", \"last\": \"2026-02-01\", \"rates\": [{\"from\": \"2026-02-01\", \"paise\": 28}]}\n",
+          "note": "rented for a single day"
+        },
+        {
+          "input": "1\n{\"start\": \"2026-07-01\", \"last\": \"2026-07-31\", \"rates\": [{\"from\": \"2020-01-01\", \"paise\": 777}]}\n",
+          "note": "exactly one month"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"start\": \"2026-05-15\", \"last\": \"2026-06-13\", \"rates\": [{\"from\": \"2026-05-15\", \"paise\": 310000}]}\n{\"start\": \"2026-05-15\", \"last\": \"2026-06-14\", \"rates\": [{\"from\": \"2026-05-15\", \"paise\": 310000}]}\n{\"start\": \"2026-05-15\", \"last\": \"2026-06-15\", \"rates\": [{\"from\": \"2026-05-15\", \"paise\": 310000}]}\n",
+          "note": "one day before, on, and one day after the end of a month"
+        },
+        {
+          "input": "2\n{\"start\": \"2026-05-15\", \"last\": \"2026-07-14\", \"rates\": [{\"from\": \"2026-05-15\", \"paise\": 100}, {\"from\": \"2026-06-15\", \"paise\": 200}]}\n{\"start\": \"2026-05-15\", \"last\": \"2026-07-14\", \"rates\": [{\"from\": \"2026-05-15\", \"paise\": 100}, {\"from\": \"2026-06-16\", \"paise\": 200}]}\n",
+          "note": "a new rate on the first day of a month, and one day later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": \"2028-01-31\", \"last\": \"2028-07-15\", \"rates\": [{\"from\": \"2028-01-01\", \"paise\": 5000000}]}\n",
+          "note": "from 31 January through a year with 29 February"
+        },
+        {
+          "input": "2\n{\"start\": \"2027-02-28\", \"last\": \"2027-05-30\", \"rates\": [{\"from\": \"2027-01-01\", \"paise\": 5000000}]}\n{\"start\": \"2028-02-28\", \"last\": \"2028-05-30\", \"rates\": [{\"from\": \"2027-01-01\", \"paise\": 5000000}]}\n",
+          "note": "from 28 February, once the last day of the month and once not"
+        },
+        {
+          "input": "1\n{\"start\": \"2028-02-29\", \"last\": \"2030-03-01\", \"rates\": [{\"from\": \"2028-02-29\", \"paise\": 100}]}\n",
+          "note": "from 29 February to the same month of the next years"
+        },
+        {
+          "input": "2\n{\"start\": \"2026-06-01\", \"last\": \"2026-06-15\", \"rates\": [{\"from\": \"2026-06-01\", \"paise\": 5}]}\n{\"start\": \"2026-06-01\", \"last\": \"2026-06-15\", \"rates\": [{\"from\": \"2026-06-01\", \"paise\": 7}]}\n",
+          "note": "exactly half a paisa goes up"
+        },
+        {
+          "input": "1\n{\"start\": \"2026-11-29\", \"last\": \"2027-03-10\", \"rates\": [{\"from\": \"2026-12-10\", \"paise\": 200}, {\"from\": \"2026-11-01\", \"paise\": 100}, {\"from\": \"2026-12-20\", \"paise\": 300}]}\n",
+          "note": "two new rates inside one month: only the later one is ever used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "ends"
+        ],
+        [
+          3,
+          40,
+          5,
+          "feb"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          14,
+          "ends"
+        ],
+        [
+          6,
+          40,
+          14,
+          "feb"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          110,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          110,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          30,
+          "ends"
+        ],
+        [
+          22,
+          80,
+          30,
+          "feb"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the first days of five months for a contract from 30 January, and of three for one from 30 April. From which date did you count each time?",
+    "Write a helper that gives the first day of month number `i`, always counted from `start` and never from the month before.",
+    "The end of a month, whole or cut, is the smaller of `last` and the day before the helper's next answer. The length of the whole month comes from the helper too. Half up in whole numbers is `(2 * x + d) // (2 * d)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) per case, for d rented days",
+      "space": "O(m) for m months",
+      "summary": "Walk through the contract day by day and begin a new month whenever the calendar says that this day is a first one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · r) per case, for m months and r rates",
+      "space": "O(m)",
+      "summary": "Work out every first day from the contract's own start, then price the days up to the next first day or the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A contract begins on 30 January. Why must the third month be counted from January and not from February?",
+    "back": "Because February cuts the date to the 28th, and that loss would stay. Counted from the start, each month is cut only for itself: 30 January, 28 February, 30 March."
+  },
+  "related": [
+    "fde-crane-bills-by-april-year",
+    "fde-hire-slips-for-one-crane",
+    "sql-first-instalment-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Crane ka monthly kiraya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `start`, `last` aur `rates`. Sabse purana rate `start` ke baad ka nahi hota, aur do rates ka `from` ek jaisa nahi hota.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `2000-01-01 ≤ start ≤ last ≤ 2050-12-31`, aur zyada se zyada `120` mahinon ka bill banta hai\n- `1 ≤ len(rates) ≤ 20`\n- `1 ≤ paise ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek mahina hamesha hota hai, kyunki last start se pehle nahi hota.",
+        "floating": "Kata hua mahina poore paise tak round hota hai, theek aadha upar. Poore numbers se kaam karo, float se nahi."
+      },
+      "hints": [
+        "30 January ke contract ke paanch mahinon ke pehle din likho, aur 30 April wale ke teen. Har baar kis date se gina?",
+        "Ek helper likho jo mahina number `i` ka pehla din de, hamesha `start` se ginkar, pichhle mahine se kabhi nahi.",
+        "Mahine ka ant, poora ho ya kata, `last` aur helper ke agle jawab se ek din pehle mein se jo pehle ho. Poore mahine ki lambaai bhi helper se aati hai. Poore numbers mein aadha upar: `(2 * x + d) // (2 * d)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Contract mein ek ek din chalo, aur jab calendar kahe ki ye pehla din hai tab naya mahina shuru karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pehla din contract ke apne start se nikalo, phir agle pehle din ya ant tak ke dinon ka daam lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra mahina 9 July tak chalta, yaani 30 din. Crane unme se 15 din kiraye par hai, isliye aadha rate lagta hai."
+            },
+            {
+              "explanation": "Case 1: February mein 30 tareekh nahi hoti, par March mein hoti hai, isliye teesra mahina phir 30 ko shuru hota hai. 15 March ka naya rate usi mahine se lagta hai, aur uske 31 mein se 12 din 1200000 ke hain. Case 2: 30 April aakhri din hai, isliye agla mahina 31 May ko shuru hota hai aur 29 June ko poora khatam hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Contract 30 January ko shuru hota hai. Teesra mahina January se kyun ginna chahiye, February se kyun nahi?",
+        "back": "Kyunki February date ko 28 par kaat deta hai, aur wo nuksaan aage bhi rehta. Start se gino to har mahina sirf apne liye katta hai: 30 January, 28 February, 30 March."
+      }
+    }
+  }
+}

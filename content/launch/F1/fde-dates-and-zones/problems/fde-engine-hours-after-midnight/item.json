@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-engine-hours-after-midnight",
+  "version": 1,
+  "title": "Engine hours after midnight",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "utc-to-local",
+      "split-at-midnight"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sites, numbers and tests; the common work of moving times from UTC to a site's own day.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `offsets`, `runs` and `now`. No run ends before it starts, and none starts after `now`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(offsets) ≤ 6, 0 ≤ offset ≤ 840`\n- `0 ≤ len(runs) ≤ 200`\n- `0 ≤ end - start ≤ 14400` minutes",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "offset",
+      "type": "int",
+      "min": 0,
+      "max": 840,
+      "note": "minutes ahead of UTC"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No runs give an empty list.",
+    "ties": "Midnight itself belongs to the new day, so a run that ends exactly at midnight gives the new day nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-to-the-first-day.py"
+      },
+      "expect": "WA",
+      "why": "Gives the whole run to the day on which it began, so one day can get more than 24 hours for one crane."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-hours-only.py"
+      },
+      "expect": "WA",
+      "why": "Moves the clock by whole hours, so the site in Pune gets its midnight 30 minutes too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at the first midnight and gives all the rest to the second day, which fails for a run of three days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330, \"Dubai\": 240}, \"now\": \"2026-03-05T00:00Z\", \"runs\": [{\"site\": \"Pune\", \"start\": \"2026-03-01T20:00Z\", \"end\": \"2026-03-01T21:30Z\"}, {\"site\": \"Dubai\", \"start\": \"2026-03-01T08:00Z\", \"end\": \"2026-03-01T09:00Z\"}, {\"site\": \"Pune\", \"start\": \"2026-03-01T06:00Z\", \"end\": \"2026-03-01T06:45Z\"}]}\n",
+          "expected": "[{\"day\": \"2026-03-01\", \"minutes\": 60, \"site\": \"Dubai\"}, {\"day\": \"2026-03-01\", \"minutes\": 45, \"site\": \"Pune\"}, {\"day\": \"2026-03-02\", \"minutes\": 90, \"site\": \"Pune\"}]\n",
+          "explanation": "20:00 UTC on 1 March is 01:30 on 2 March in Pune, so its 90 minutes belong to 2 March there. The run at 06:00 UTC is at 11:30 on 1 March."
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330, \"Singapore\": 480}, \"now\": \"2026-03-02T17:00Z\", \"runs\": [{\"site\": \"Pune\", \"start\": \"2026-03-01T18:00Z\", \"end\": \"2026-03-01T19:30Z\"}, {\"site\": \"Singapore\", \"start\": \"2026-02-28T15:00Z\", \"end\": null}]}\n",
+          "expected": "[{\"day\": \"2026-03-01\", \"minutes\": 30, \"site\": \"Pune\"}, {\"day\": \"2026-03-02\", \"minutes\": 60, \"site\": \"Pune\"}, {\"day\": \"2026-02-28\", \"minutes\": 60, \"site\": \"Singapore\"}, {\"day\": \"2026-03-01\", \"minutes\": 1440, \"site\": \"Singapore\"}, {\"day\": \"2026-03-02\", \"minutes\": 1440, \"site\": \"Singapore\"}, {\"day\": \"2026-03-03\", \"minutes\": 60, \"site\": \"Singapore\"}]\n",
+          "explanation": "In Pune the run goes from 23:30 to 01:00, 30 minutes before midnight and 60 after. In Singapore the engine runs from 23:00 on 28 February until now, 01:00 on 3 March there, with two whole days between."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"offsets\": {\"Dubai\": 240}, \"runs\": [], \"now\": \"2026-01-01T00:00Z\"}\n",
+          "note": "no runs"
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Dubai\": 240}, \"runs\": [{\"site\": \"Dubai\", \"start\": \"2026-01-01T00:00Z\", \"end\": \"2026-01-01T00:00Z\"}], \"now\": \"2026-01-01T00:00Z\"}\n",
+          "note": "a run of zero minutes gives no row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330}, \"runs\": [{\"site\": \"Pune\", \"start\": \"2026-03-01T17:30Z\", \"end\": \"2026-03-01T18:30Z\"}, {\"site\": \"Pune\", \"start\": \"2026-03-02T18:30Z\", \"end\": \"2026-03-02T18:31Z\"}], \"now\": \"2026-03-05T00:00Z\"}\n",
+          "note": "a run that ends exactly at the site's midnight, and one that begins there"
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330}, \"runs\": [{\"site\": \"Pune\", \"start\": \"2026-03-01T17:30Z\", \"end\": \"2026-03-01T18:31Z\"}], \"now\": \"2026-03-05T00:00Z\"}\n",
+          "note": "one minute past the site's midnight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330, \"Dubai\": 240, \"Singapore\": 480}, \"runs\": [{\"site\": \"Pune\", \"start\": \"2026-06-30T17:00Z\", \"end\": \"2026-06-30T19:00Z\"}, {\"site\": \"Dubai\", \"start\": \"2026-06-30T17:00Z\", \"end\": \"2026-06-30T19:00Z\"}, {\"site\": \"Singapore\", \"start\": \"2026-06-30T17:00Z\", \"end\": \"2026-06-30T19:00Z\"}], \"now\": \"2026-07-01T00:00Z\"}\n",
+          "note": "the same run at three sites falls on different days"
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Singapore\": 480}, \"runs\": [{\"site\": \"Singapore\", \"start\": \"2026-12-31T15:00Z\", \"end\": \"2026-12-31T17:00Z\"}], \"now\": \"2027-01-01T00:00Z\"}\n",
+          "note": "the new year comes earlier on the site"
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Dubai\": 240}, \"runs\": [{\"site\": \"Dubai\", \"start\": \"2026-05-10T22:00Z\", \"end\": \"2026-05-11T03:00Z\"}], \"now\": \"2026-05-12T00:00Z\"}\n",
+          "note": "a run past UTC midnight stays in one day in Dubai"
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330}, \"runs\": [{\"site\": \"Pune\", \"start\": \"2028-02-22T10:00Z\", \"end\": \"2028-03-03T10:00Z\"}], \"now\": \"2028-03-04T00:00Z\"}\n",
+          "note": "ten days without a stop, over 29 February"
+        },
+        {
+          "input": "1\n{\"offsets\": {\"Pune\": 330}, \"runs\": [{\"site\": \"Pune\", \"start\": \"2026-05-10T18:00Z\", \"end\": \"2026-05-10T19:00Z\"}, {\"site\": \"Pune\", \"start\": \"2026-05-10T18:00Z\", \"end\": null}], \"now\": \"2026-05-10T19:30Z\"}\n",
+          "note": "two cranes at one site at the same time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "midnight"
+        ],
+        [
+          3,
+          40,
+          5,
+          "long"
+        ],
+        [
+          4,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "midnight"
+        ],
+        [
+          6,
+          60,
+          8,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          200,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          80,
+          "midnight"
+        ],
+        [
+          22,
+          60,
+          60,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A run starts at 20:00 UTC. What do the clocks in Pune, Dubai and Singapore show, and which day is it there?",
+    "Add the offset to the start and the end first. After that the run lives on the site's clock, and UTC is not needed any more.",
+    "In a loop, take the next midnight after the start. Give the minutes up to there, or up to the end if that comes first, to the day, and go on from there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d) per case, for the d days that a run may touch",
+      "space": "O(n)",
+      "summary": "Look at each local day around a run and measure how much of the run lies between its two midnights."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d + k log k) per case, for runs of d days and k rows",
+      "space": "O(k)",
+      "summary": "Move both ends to the site's clock, then cut the run at each midnight and add the pieces under site and day."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One engine run on a line of hours. Choose a site: its midnights move, and the run is cut into days at other places.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"site","kind":"choice","label":{"en":"Site","hi-Latn":"Site"},"values":[{"en":"Pune","hi-Latn":"Pune"},{"en":"Dubai","hi-Latn":"Dubai"},{"en":"Singapore","hi-Latn":"Singapore"}],"start":0}],"marks":[{"type":"words","at":[24,3.35],"text":{"en":"10 May | 11 May, UTC","hi-Latn":"10 May | 11 May, UTC"},"tone":"mute"},{"type":"segments","pairs":[[24,0.2,24,3.2]],"tone":"mute"},{"type":"rects","boxes":[[16,2.1,43,2.8]],"tone":"second","labels":["run"]},{"type":"segments","pairs":[[18.5,0.2,18.5,2.95],[42.5,0.2,42.5,2.95]],"tone":"main","dashed":true},{"type":"rects","boxes":[[16,1,18.5,1.7]],"tone":"good","labels":["10 May"]},{"type":"rects","boxes":[[16,1,18.5,1.7],[18.5,1,42.5,1.7]],"tone":"good","labels":["10 May","11 May"]},{"type":"rects","boxes":[[16,1,18.5,1.7],[18.5,1,42.5,1.7],[42.5,1,43,1.7]],"tone":"good","labels":["10 May","11 May","12 May"]},{"type":"segments","pairs":[[20,0.2,20,2.95],[44,0.2,44,2.95]],"tone":"main","dashed":true},{"type":"rects","boxes":[[16,1,20,1.7]],"tone":"good","labels":["10 May"]},{"type":"rects","boxes":[[16,1,20,1.7],[20,1,43,1.7]],"tone":"good","labels":["10 May","11 May"]},{"type":"segments","pairs":[[16,0.2,16,2.95],[40,0.2,40,2.95]],"tone":"main","dashed":true},{"type":"rects","boxes":[[16,1,40,1.7]],"tone":"good","labels":["11 May"]},{"type":"rects","boxes":[[16,1,40,1.7],[40,1,43,1.7]],"tone":"good","labels":["11 May","12 May"]}],"scenes":[{"frames":[{"caption":{"en":"One run, from 16:00 UTC on 10 May to 19:00 UTC on 11 May: 27 hours.","hi-Latn":"Ek run, 10 May 16:00 UTC se 11 May 19:00 UTC tak: 27 ghante."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Pune"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"0"}]},{"caption":{"en":"The clock in Pune is 330 minutes ahead. A new day begins there at 18:30 UTC.","hi-Latn":"Pune ki ghadi 330 minute aage hai. Wahan naya din 18:30 UTC par shuru hota hai."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,3],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Pune"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"0"}]},{"caption":{"en":"10 May in Pune: from 21:30 to 24:00 on the site's clock, 150 minutes.","hi-Latn":"Pune mein 10 May: site ki ghadi par 21:30 se 24:00 tak, 150 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,3,4],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Pune"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"150","tone":"good"}]},{"caption":{"en":"11 May in Pune: from 00:00 to 24:00 on the site's clock, 1440 minutes.","hi-Latn":"Pune mein 11 May: site ki ghadi par 00:00 se 24:00 tak, 1440 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,3,5],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Pune"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"1590","tone":"good"}]},{"caption":{"en":"12 May in Pune: from 00:00 to 00:30 on the site's clock, 30 minutes.","hi-Latn":"Pune mein 12 May: site ki ghadi par 00:00 se 00:30 tak, 30 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,3,6],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Pune"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"1620","tone":"good"}]}]},{"frames":[{"caption":{"en":"One run, from 16:00 UTC on 10 May to 19:00 UTC on 11 May: 27 hours.","hi-Latn":"Ek run, 10 May 16:00 UTC se 11 May 19:00 UTC tak: 27 ghante."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Dubai"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"0"}]},{"caption":{"en":"The clock in Dubai is 240 minutes ahead. A new day begins there at 20:00 UTC.","hi-Latn":"Dubai ki ghadi 240 minute aage hai. Wahan naya din 20:00 UTC par shuru hota hai."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,7],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Dubai"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"0"}]},{"caption":{"en":"10 May in Dubai: from 20:00 to 24:00 on the site's clock, 240 minutes.","hi-Latn":"Dubai mein 10 May: site ki ghadi par 20:00 se 24:00 tak, 240 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,7,8],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Dubai"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"240","tone":"good"}]},{"caption":{"en":"11 May in Dubai: from 00:00 to 23:00 on the site's clock, 1380 minutes.","hi-Latn":"Dubai mein 11 May: site ki ghadi par 00:00 se 23:00 tak, 1380 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,7,9],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Dubai"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"1620","tone":"good"}]}]},{"frames":[{"caption":{"en":"One run, from 16:00 UTC on 10 May to 19:00 UTC on 11 May: 27 hours.","hi-Latn":"Ek run, 10 May 16:00 UTC se 11 May 19:00 UTC tak: 27 ghante."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Singapore"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"0"}]},{"caption":{"en":"The clock in Singapore is 480 minutes ahead. A new day begins there at 16:00 UTC.","hi-Latn":"Singapore ki ghadi 480 minute aage hai. Wahan naya din 16:00 UTC par shuru hota hai."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,10],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Singapore"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"0"}]},{"caption":{"en":"11 May in Singapore: from 00:00 to 24:00 on the site's clock, 1440 minutes.","hi-Latn":"Singapore mein 11 May: site ki ghadi par 00:00 se 24:00 tak, 1440 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,10,11],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Singapore"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"1440","tone":"good"}]},{"caption":{"en":"12 May in Singapore: from 00:00 to 03:00 on the site's clock, 180 minutes.","hi-Latn":"Singapore mein 12 May: site ki ghadi par 00:00 se 03:00 tak, 180 minute."},"panels":[{"type":"plot","x":[12,48],"y":[0,3.7],"marks":[0,1,2,10,12],"xLabel":{"en":"hours after 10 May 00:00 UTC","hi-Latn":"10 May 00:00 UTC ke baad ke ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"site","hi-Latn":"site"},"value":"Singapore"},{"label":{"en":"minutes shared out","hi-Latn":"baante hue minute"},"value":"1620","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A run is stored in UTC and must be billed by the site's day. What are the two steps?",
+    "back": "Move start and end to the site's clock, minutes included. Then cut the run at every midnight of that clock and give each piece to its day."
+  },
+  "related": [
+    "fde-cranes-last-heard-from",
+    "fde-alarms-that-arrive-late",
+    "py-halt-times-on-demand"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhi raat ke baad ke engine hours",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `offsets`, `runs` aur `now`. Koi run shuru hone se pehle khatam nahi hota, aur koi `now` ke baad shuru nahi hota.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ len(offsets) ≤ 6, 0 ≤ offset ≤ 840`\n- `0 ≤ len(runs) ≤ 200`\n- `0 ≤ end - start ≤ 14400` minutes",
+      "statement_rules": {
+        "output_when_empty": "Koi run na ho to khaali list.",
+        "ties": "Aadhi raat naye din ki hoti hai, isliye jo run theek aadhi raat par khatam ho wo naye din ko kuch nahi deta."
+      },
+      "hints": [
+        "Ek run 20:00 UTC par shuru hota hai. Pune, Dubai aur Singapore ki ghadiyan kya dikhati hain, aur wahan kaunsa din hai?",
+        "Pehle start aur end mein offset jodo. Uske baad run site ki ghadi par hai, aur UTC ki zaroorat nahi rehti.",
+        "Loop mein start ke baad ki agli aadhi raat lo. Wahan tak ke minutes, ya end pehle aaye to end tak ke, us din ko do, aur wahin se aage badho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Run ke aas paas ke har local din ko dekho aur naapo ki run ka kitna hissa uski do aadhi raaton ke beech hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono siron ko site ki ghadi par lao, phir run ko har aadhi raat par kaato aur tukde site aur din ke neeche jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 March ka 20:00 UTC Pune mein 2 March ka 01:30 hai, isliye uske 90 minute wahan 2 March ke hain. 06:00 UTC wala run 1 March ke 11:30 par hai."
+            },
+            {
+              "explanation": "Pune mein run 23:30 se 01:00 tak hai, aadhi raat se pehle 30 minute aur baad mein 60. Singapore mein engine 28 February ke 23:00 se ab tak chal raha hai, wahan 3 March ka 01:00, beech mein do poore din."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ghanton ki line par ek engine run. Site chuno: uski aadhi raatein khisakti hain, aur run alag jagah par dinon mein kat jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Run UTC mein rakha hai aur site ke din ke hisaab se bill banana hai. Do kadam kaunse hain?",
+        "back": "Start aur end ko site ki ghadi par lao, minute samet. Phir run ko us ghadi ki har aadhi raat par kaato aur har tukda uske din ko do."
+      }
+    }
+  }
+}

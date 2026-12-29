@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-promised-crane-day",
+  "version": 1,
+  "title": "The day the crane was promised",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "business-days",
+      "holiday-calendar"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sites, numbers and tests; the common practice of counting working days with a list of holidays.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `site`, `weekend`, `holidays`, `cutoff` and `orders`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(weekend) ≤ 3`\n- `0 ≤ len(holidays) ≤ 60`\n- `0 ≤ len(orders) ≤ 50`\n- `0 ≤ days ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No orders give an empty list.",
+    "ties": "An order exactly at the cutoff still counts for its day."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-days-then-slide.py"
+      },
+      "expect": "WA",
+      "why": "Adds plain days and only moves the last one off a weekend, so the free days on the way are counted as work."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-on-a-free-day.py"
+      },
+      "expect": "WA",
+      "why": "Moves to the next working day first and then once more for the late hour, although nobody worked on the day of the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-holidays-of-every-country.py"
+      },
+      "expect": "WA",
+      "why": "Uses the whole holiday list, so the yard in Dubai rests on a holiday in India."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"site\": \"Pune\", \"weekend\": [\"Sun\"], \"holidays\": [{\"on\": \"2026-11-10\", \"site\": \"Pune\"}], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"O-1\", \"at\": \"2026-11-02 14:20\", \"days\": 3}, {\"id\": \"O-2\", \"at\": \"2026-11-02 15:01\", \"days\": 3}, {\"id\": \"O-3\", \"at\": \"2026-11-07 09:00\", \"days\": 1}]}\n",
+          "expected": "[\"2026-11-05\", \"2026-11-06\", \"2026-11-09\"]\n",
+          "explanation": "2 November 2026 is a Monday. The first order counts from Monday and the second, one minute late, from Tuesday. The third came on a Saturday, a working day in Pune, and Sunday is skipped."
+        },
+        {
+          "input": "1\n{\"site\": \"Dubai\", \"weekend\": [\"Sat\", \"Sun\"], \"holidays\": [{\"on\": \"2026-11-09\", \"site\": \"Pune\"}, {\"on\": \"2026-12-02\", \"site\": \"Dubai\"}, {\"on\": \"2026-12-03\", \"site\": \"Dubai\"}, {\"on\": \"2027-01-01\", \"site\": \"all\"}], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"O-7\", \"at\": \"2026-11-06 10:00\", \"days\": 1}, {\"id\": \"O-8\", \"at\": \"2026-11-28 18:00\", \"days\": 0}, {\"id\": \"O-9\", \"at\": \"2026-12-01 11:00\", \"days\": 4}]}\n",
+          "expected": "[\"2026-11-09\", \"2026-11-30\", \"2026-12-09\"]\n",
+          "explanation": "O-7: from Friday the next working day is Monday 9 November, a holiday in Pune only. O-8 came on a Saturday evening, so day 0 is Monday. O-9: after Tuesday 1 December come two holidays, then 4, 7, 8 and 9 December."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"site\": \"Pune\", \"weekend\": [\"Sun\"], \"holidays\": [], \"cutoff\": \"15:00\", \"orders\": []}\n",
+          "note": "no orders"
+        },
+        {
+          "input": "1\n{\"site\": \"Pune\", \"weekend\": [], \"holidays\": [], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-05-04 09:00\", \"days\": 0}]}\n",
+          "note": "the same day, nothing to skip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"site\": \"Dubai\", \"weekend\": [\"Sat\", \"Sun\"], \"holidays\": [], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-05-08 15:00\", \"days\": 0}, {\"id\": \"b\", \"at\": \"2026-05-08 15:01\", \"days\": 0}]}\n",
+          "note": "exactly at the cutoff, and one minute later"
+        },
+        {
+          "input": "1\n{\"site\": \"Dubai\", \"weekend\": [\"Sat\", \"Sun\"], \"holidays\": [{\"on\": \"2026-05-11\", \"site\": \"all\"}, {\"on\": \"2026-05-12\", \"site\": \"Dubai\"}], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-05-08 12:00\", \"days\": 1}, {\"id\": \"b\", \"at\": \"2026-05-08 16:00\", \"days\": 1}]}\n",
+          "note": "ordered on the last working day before a long break"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"site\": \"Singapore\", \"weekend\": [\"Sat\", \"Sun\"], \"holidays\": [{\"on\": \"2026-08-09\", \"site\": \"Singapore\"}, {\"on\": \"2026-08-09\", \"site\": \"Singapore\"}, {\"on\": \"2026-08-10\", \"site\": \"Singapore\"}], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-08-07 10:00\", \"days\": 1}, {\"id\": \"b\", \"at\": \"2026-08-07 10:00\", \"days\": 6}]}\n",
+          "note": "a holiday on a weekend, named twice, takes nothing away"
+        },
+        {
+          "input": "1\n{\"site\": \"Pune\", \"weekend\": [\"Sun\"], \"holidays\": [{\"on\": \"2026-01-26\", \"site\": \"Pune\"}], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-01-26 20:00\", \"days\": 0}, {\"id\": \"b\", \"at\": \"2026-01-26 20:00\", \"days\": 2}]}\n",
+          "note": "ordered late in the evening of a holiday in the middle of the week"
+        },
+        {
+          "input": "1\n{\"site\": \"Dubai\", \"weekend\": [\"Sat\", \"Sun\"], \"holidays\": [{\"on\": \"2027-01-01\", \"site\": \"all\"}], \"cutoff\": \"12:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-12-31 11:59\", \"days\": 1}, {\"id\": \"b\", \"at\": \"2026-12-31 12:01\", \"days\": 1}]}\n",
+          "note": "across the new year"
+        },
+        {
+          "input": "1\n{\"site\": \"Pune\", \"weekend\": [\"Sun\"], \"holidays\": [{\"on\": \"2026-03-04\", \"site\": \"Pune\"}, {\"on\": \"2026-03-20\", \"site\": \"all\"}, {\"on\": \"2026-03-21\", \"site\": \"Dubai\"}], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-02-27 09:30\", \"days\": 60}]}\n",
+          "note": "sixty working days"
+        },
+        {
+          "input": "1\n{\"site\": \"Muscat\", \"weekend\": [\"Fri\", \"Sat\"], \"holidays\": [], \"cutoff\": \"15:00\", \"orders\": [{\"id\": \"a\", \"at\": \"2026-05-07 10:00\", \"days\": 1}, {\"id\": \"b\", \"at\": \"2026-05-10 10:00\", \"days\": 1}]}\n",
+          "note": "a weekend on Friday and Saturday"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "free"
+        ],
+        [
+          3,
+          40,
+          4,
+          "long"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          6,
+          "free"
+        ],
+        [
+          6,
+          60,
+          6,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          50,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          30,
+          "free"
+        ],
+        [
+          22,
+          40,
+          30,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An order comes on a Sunday at 16:00 and Sunday is the weekend. Which day is day 0? Does the late hour change anything?",
+    "Write one small helper that says whether a date is a working day. Everything else is walking forward and asking it.",
+    "First find day 0. Then repeat `days` times: go one day on, and further while the day is not a working day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · c) per case, for a calendar of c days after each order",
+      "space": "O(c)",
+      "summary": "For each order write a list of the working days from its date on, take away the first when the order is late on it, and read off the entry number `days`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h + n · d) per case, for h holidays and d days walked for an order",
+      "space": "O(h)",
+      "summary": "Put this site's holidays in a set, find day 0, and walk one working day at a time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you need from a customer before you can count \"within 3 working days\"?",
+    "back": "The weekend of that site, the holiday list and for whom each holiday counts, the hour until which an order counts for the day, and whether the day of the order is day 0."
+  },
+  "related": [
+    "fde-engine-hours-after-midnight",
+    "fde-monthly-crane-rent",
+    "py-mess-coupon-register-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jis din ka crane ka vaada tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `site`, `weekend`, `holidays`, `cutoff` aur `orders`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(weekend) ≤ 3`\n- `0 ≤ len(holidays) ≤ 60`\n- `0 ≤ len(orders) ≤ 50`\n- `0 ≤ days ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Koi order na ho to khaali list.",
+        "ties": "Theek cutoff par aaya order usi din ka maana jaata hai."
+      },
+      "hints": [
+        "Order Sunday ko 16:00 par aata hai aur Sunday weekend hai. Day 0 kaunsa din hai? Kya der ka time kuch badalta hai?",
+        "Ek chhota helper likho jo bataaye ki date working day hai ya nahi. Baaki sab bas aage chalna aur usse poochna hai.",
+        "Pehle day 0 nikalo. Phir `days` baar dohrao: ek din aage jao, aur jab tak working day na ho, aur aage."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye uski date se working days ki list likho, order us din late ho to pehla hatao, aur number `days` wali entry padh lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Is site ki holidays set mein rakho, day 0 nikalo, aur ek ek working day aage chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 November 2026 Monday hai. Pehla order Monday se gina jaata hai aur doosra, ek minute late, Tuesday se. Teesra Saturday ko aaya, jo Pune mein working day hai, aur Sunday chhod diya jaata hai."
+            },
+            {
+              "explanation": "O-7: Friday ke baad agla working day Monday 9 November hai, jo sirf Pune mein holiday hai. O-8 Saturday shaam ko aaya, isliye day 0 Monday hai. O-9: Tuesday 1 December ke baad do holiday, phir 4, 7, 8 aur 9 December."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"3 working days ke andar\" ginne se pehle customer se kya kya chahiye?",
+        "back": "Us site ka weekend, holiday list aur kaunsi holiday kiske liye hai, kis time tak order usi din ka maana jaata hai, aur order ka din day 0 hai ya nahi."
+      }
+    }
+  }
+}

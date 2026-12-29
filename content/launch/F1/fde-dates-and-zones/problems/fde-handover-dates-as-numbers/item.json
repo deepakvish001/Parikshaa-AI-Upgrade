@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-handover-dates-as-numbers",
+  "version": 1,
+  "title": "The handover dates that became numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates"
+    ],
+    "patterns": [
+      "spreadsheet-serial-date",
+      "rounding-carry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sheet, numbers and tests; the common fact that spreadsheets keep a date as a count of days.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `cells`, the column from top to bottom.",
+  "output_format": "For every case one line of JSON: the list you returned, `None` printed as `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(cells) ≤ 200`\n- `20000 ≤ number ≤ 60000`, with at most 6 digits after the point",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": 20000,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No cells give an empty list.",
+    "floating": "Times are given to the nearest minute; no time is half way between two minutes."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-minute-off.py"
+      },
+      "expect": "WA",
+      "why": "Cuts instead of rounding, so 17:45 is stored as 0.739583 and comes out as 17:44."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-minute-stays-on-the-day.py"
+      },
+      "expect": "WA",
+      "why": "Takes the day before rounding, so a time just before midnight becomes 00:00 of the day that is ending."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-is-never-a-number.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the type of the cell, so numbers that the export wrote as text stay as they are."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": [45292, 45293, 45292.75, \"2026-03-04\", null]}\n",
+          "expected": "[\"2024-01-01\", \"2024-01-02\", \"2024-01-01 18:00\", \"2026-03-04\", null]\n",
+          "explanation": "Three quarters of a day are 18 hours. The fourth cell is a text that is not a number, so it stays."
+        },
+        {
+          "input": "2\n{\"cells\": [\"45351\", 45352.739583, \"not yet\", \" \"]}\n{\"cells\": [45291.9999, 45292.0001]}\n",
+          "expected": "[\"2024-02-29\", \"2024-03-01 17:45\", \"not yet\", null]\n[\"2024-01-01\", \"2024-01-01\"]\n",
+          "explanation": "`0.739583` of a day is 1064.9995 minutes, so 1065 minutes, 17:45. In case 2 both times are nearest to midnight, and the first one moves to the next day."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": []}\n",
+          "note": "an empty column"
+        },
+        {
+          "input": "1\n{\"cells\": [\"\"]}\n",
+          "note": "one empty cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": [45999.999306, 46000.000694]}\n",
+          "note": "one minute before and one minute after midnight"
+        },
+        {
+          "input": "1\n{\"cells\": [45999.99965, 45999.999656]}\n",
+          "note": "just more and just less than half a minute before midnight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cells\": [45657.99999, \"46022.99999\"]}\n",
+          "note": "the last day of a year rounds into the next year"
+        },
+        {
+          "input": "1\n{\"cells\": [45350, 45351, 45352, 45716, 45717]}\n",
+          "note": "the leap day of 2024, and 2025 without one"
+        },
+        {
+          "input": "1\n{\"cells\": [\"45292?\", \"2024-01-01 18:00\", \"TC-45292\", \"kal\"]}\n",
+          "note": "texts that hold more than a number stay as they are"
+        },
+        {
+          "input": "1\n{\"cells\": [\"45292\", \"45292.5\", \"45292.0\", 45292.0]}\n",
+          "note": "numbers as text, with and without a time"
+        },
+        {
+          "input": "1\n{\"cells\": [20000, 25569, 36585.25]}\n",
+          "note": "dates long before the known one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "night"
+        ],
+        [
+          3,
+          40,
+          6,
+          "text"
+        ],
+        [
+          4,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          8,
+          "night"
+        ],
+        [
+          6,
+          60,
+          10,
+          "text"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          200,
+          "text"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          100,
+          "night"
+        ],
+        [
+          22,
+          100,
+          100,
+          "text"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many days after 1 January 2024 is `45300`? That difference is all you need from the calendar.",
+    "Which day and time is `45292.9999`? Work it out on paper before you write code.",
+    "Count everything in minutes: round the number times 1440 to a whole number once, and only then split it into days and minutes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Work with exact fractions: walk from the known day to the wanted one, turn the rest of the day into seconds, and add half a minute before cutting."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Round the whole cell to minutes first, split that count into days and minutes, and count the days from the one known date."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An export shows 45292 where a date should be. What is it, and what do you ask the customer?",
+    "back": "It is the spreadsheet's count of days. Ask which date one such cell shows on the screen; every other number is that date plus or minus the difference."
+  },
+  "related": [
+    "fde-cranes-last-heard-from",
+    "fde-old-machine-register",
+    "fde-crane-bills-by-april-year"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Handover ki dates jo number ban gayin",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `cells`, yaani column upar se neeche.",
+      "output_format": "Har case ke liye JSON ki ek line: jo list tumne return ki, `None` ki jagah `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(cells) ≤ 200`\n- `20000 ≤ number ≤ 60000`, point ke baad zyada se zyada 6 digit",
+      "statement_rules": {
+        "output_when_empty": "Koi cell na ho to khaali list.",
+        "floating": "Time sabse paas ke minute tak diya jaata hai; koi time do minute ke theek beech mein nahi hota."
+      },
+      "hints": [
+        "`45300` 1 January 2024 se kitne din baad hai? Calendar se tumhe bas itna hi farq chahiye.",
+        "`45292.9999` kaunsa din aur kaunsa time hai? Code likhne se pehle kaagaz par nikalo.",
+        "Sab kuch minutes mein gino: number guna 1440 ko ek baar poore number tak round karo, aur uske baad hi din aur minute alag karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore fraction ke saath kaam karo: jaane hue din se chahiye wale din tak jao, din ke bache hisse ko seconds mein badlo, aur kaatne se pehle aadha minute jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle poore cell ko minutes tak round karo, us ginti ko din aur minute mein baanto, aur din us ek jaani hui date se gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen chauthai din 18 ghante hote hain. Chautha cell aisa text hai jo number nahi, isliye waisa hi rehta hai."
+            },
+            {
+              "explanation": "Din ka `0.739583` hissa 1064.9995 minute hai, yaani 1065 minute, 17:45. Case 2 mein dono time aadhi raat ke sabse paas hain, aur pehla agle din mein chala jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Export mein date ki jagah 45292 dikhta hai. Ye kya hai, aur customer se kya poochoge?",
+        "back": "Ye spreadsheet ki dinon ki ginti hai. Poocho ki aisa ek cell screen par kaunsi date dikhata hai; baaki har number usi date se farq jodkar ya ghatakar nikalta hai."
+      }
+    }
+  }
+}

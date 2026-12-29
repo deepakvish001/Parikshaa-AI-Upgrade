@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-alarms-that-arrive-late",
+  "version": 1,
+  "title": "Alarms from cranes with a wrong clock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "dates",
+      "logs"
+    ],
+    "patterns": [
+      "clock-offset",
+      "minimum-gap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, cranes, numbers and tests; the common idea of finding a device's clock error from the times at which its messages arrive.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f1",
+      "module": "Dates and time zones",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `alarms` and `limit`. The file is in no special order.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(alarms) ≤ 200`\n- `0 ≤ limit ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No alarms give an empty dict and two empty lists.",
+    "ties": "An alarm that waited exactly limit seconds is not late."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-first-alarm.py"
+      },
+      "expect": "WA",
+      "why": "Takes the gap of a crane's first alarm as its clock error, although that very alarm may have waited in a tunnel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-error-for-all-cranes.py"
+      },
+      "expect": "WA",
+      "why": "Uses the smallest gap of the whole file for each crane, as if they all shared one clock."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clocks-are-never-fast.py"
+      },
+      "expect": "WA",
+      "why": "Does not let the error go below zero, so a fast clock is taken for a right one and its alarms stay in the future."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-by-the-wrong-clock.py"
+      },
+      "expect": "WA",
+      "why": "Finds the late alarms with the uncorrected times, so each alarm of a very slow clock looks late."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 600, \"alarms\": [{\"id\": \"A1\", \"crane\": \"TC-04\", \"made\": \"2026-05-04 23:55:00\", \"arrived\": \"2026-05-05 00:00:00\"}, {\"id\": \"A2\", \"crane\": \"TC-04\", \"made\": \"2026-05-05 01:00:00\", \"arrived\": \"2026-05-05 01:35:00\"}]}\n",
+          "expected": "{\"late\": [\"A2\"], \"slow\": {\"TC-04\": 300}, \"times\": [\"2026-05-05 00:00:00\", \"2026-05-05 01:05:00\"]}\n",
+          "explanation": "The gaps are 5 and 35 minutes. One alarm did not wait, so the clock is 5 minutes slow. A1 was really made at midnight, and A2 waited 30 minutes, more than 600 seconds."
+        },
+        {
+          "input": "1\n{\"limit\": 60, \"alarms\": [{\"id\": \"A1\", \"crane\": \"MC-2\", \"made\": \"2026-05-04 10:04:30\", \"arrived\": \"2026-05-04 10:01:30\"}, {\"id\": \"A2\", \"crane\": \"TC-04\", \"made\": \"2026-05-04 09:00:00\", \"arrived\": \"2026-05-04 09:02:00\"}, {\"id\": \"A3\", \"crane\": \"MC-2\", \"made\": \"2026-05-04 11:04:00\", \"arrived\": \"2026-05-04 11:00:00\"}]}\n",
+          "expected": "{\"late\": [], \"slow\": {\"MC-2\": -240, \"TC-04\": 120}, \"times\": [\"2026-05-04 10:00:30\", \"2026-05-04 09:02:00\", \"2026-05-04 11:00:00\"]}\n",
+          "explanation": "MC-2 has gaps of -180 and -240 seconds. If its clock were only 180 fast, A3 would arrive before it was made, so it is 240 fast. A1 then waited exactly 60 seconds, which is not late."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"alarms\": [], \"limit\": 60}\n",
+          "note": "no alarms"
+        },
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"TC-04\", \"made\": \"2026-01-01 00:00:00\", \"arrived\": \"2026-01-01 00:07:00\"}], \"limit\": 0}\n",
+          "note": "one alarm shows the clock's error alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2026-01-01 10:00:00\", \"arrived\": \"2026-01-01 10:10:00\"}, {\"id\": \"A2\", \"crane\": \"a\", \"made\": \"2026-01-01 10:00:00\", \"arrived\": \"2026-01-01 10:10:01\"}, {\"id\": \"A3\", \"crane\": \"a\", \"made\": \"2026-01-01 10:00:00\", \"arrived\": \"2026-01-01 10:00:00\"}], \"limit\": 600}\n",
+          "note": "waited exactly the limit, and one second more"
+        },
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2026-01-01 10:00:05\", \"arrived\": \"2026-01-01 10:00:00\"}, {\"id\": \"A2\", \"crane\": \"a\", \"made\": \"2026-01-01 10:00:05\", \"arrived\": \"2026-01-01 10:00:01\"}], \"limit\": 0}\n",
+          "note": "with a limit of zero any waiting is late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2028-02-28 10:00:00\", \"arrived\": \"2028-02-29 10:00:00\"}, {\"id\": \"A2\", \"crane\": \"a\", \"made\": \"2028-02-29 09:00:00\", \"arrived\": \"2028-03-01 10:00:00\"}], \"limit\": 600}\n",
+          "note": "the clock is a whole day behind"
+        },
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2027-01-01 00:01:00\", \"arrived\": \"2026-12-31 23:58:00\"}, {\"id\": \"A2\", \"crane\": \"a\", \"made\": \"2027-01-01 00:01:00\", \"arrived\": \"2026-12-31 23:59:00\"}], \"limit\": 30}\n",
+          "note": "a fast clock is already in the next year"
+        },
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2026-01-01 08:00:00\", \"arrived\": \"2026-01-01 11:00:00\"}, {\"id\": \"A2\", \"crane\": \"a\", \"made\": \"2026-01-01 09:00:00\", \"arrived\": \"2026-01-01 11:00:00\"}, {\"id\": \"A3\", \"crane\": \"a\", \"made\": \"2026-01-01 11:30:00\", \"arrived\": \"2026-01-01 11:32:00\"}], \"limit\": 3600}\n",
+          "note": "the first two alarms waited, only the last came at once"
+        },
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2026-01-01 08:00:00\", \"arrived\": \"2026-01-01 08:15:00\"}, {\"id\": \"A2\", \"crane\": \"b\", \"made\": \"2026-01-01 08:30:00\", \"arrived\": \"2026-01-01 08:15:00\"}, {\"id\": \"A3\", \"crane\": \"a\", \"made\": \"2026-01-01 09:00:00\", \"arrived\": \"2026-01-01 09:40:00\"}, {\"id\": \"A4\", \"crane\": \"b\", \"made\": \"2026-01-01 09:30:00\", \"arrived\": \"2026-01-01 09:40:00\"}], \"limit\": 1200}\n",
+          "note": "two cranes, one slow and one fast, mixed in one file"
+        },
+        {
+          "input": "1\n{\"alarms\": [{\"id\": \"A1\", \"crane\": \"a\", \"made\": \"2026-01-01 08:00:00\", \"arrived\": \"2026-01-01 08:00:00\"}, {\"id\": \"A2\", \"crane\": \"b\", \"made\": \"2026-01-01 08:30:00\", \"arrived\": \"2026-01-01 08:30:00\"}], \"limit\": 0}\n",
+          "note": "clocks that are right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "tunnel"
+        ],
+        [
+          3,
+          40,
+          6,
+          "fast"
+        ],
+        [
+          4,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          9,
+          "tunnel"
+        ],
+        [
+          6,
+          60,
+          9,
+          "fast"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          200,
+          "tunnel"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          60,
+          "tunnel"
+        ],
+        [
+          22,
+          80,
+          60,
+          "fast"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one crane write down `arrived` minus `made` for each alarm. What two things are hidden in that number?",
+    "The part from the wrong clock is the same in all of them, and the waiting time is never below zero. Which alarm shows the clock's part alone?",
+    "Work crane by crane: find its clock's part first, over the whole file. Then go over the alarms again to mend the times and to see who waited."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Try each gap of a crane as its clock error, and keep the one with which no alarm of that crane arrives before it was made."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "The smallest gap of a crane is its clock error alone. Find it in one pass, and use it in a second one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Messages carry the device's own time and the time they arrived. How do you find how wrong the device's clock is?",
+    "back": "Arrived minus made is the clock's error plus the waiting time. Waiting is never below zero, so the smallest gap is nearest to the error, and equal to it if one message came at once."
+  },
+  "related": [
+    "fde-cranes-last-heard-from",
+    "fde-engine-hours-after-midnight",
+    "fde-courier-says-wait"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat ghadi wali cranes ke alarm",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `alarms` aur `limit`. File kisi khaas kram mein nahi hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ len(alarms) ≤ 200`\n- `0 ≤ limit ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi alarm na ho to khaali dict aur do khaali lists.",
+        "ties": "Jo alarm theek limit second ruka, wo late nahi hai."
+      },
+      "hints": [
+        "Ek crane ke har alarm ke liye `arrived` minus `made` likho. Us number mein kaunsi do cheezein chhupi hain?",
+        "Galat ghadi wala hissa sab mein ek jaisa hai, aur rukne ka time zero se kam kabhi nahi. Kaunsa alarm sirf ghadi ka hissa dikhata hai?",
+        "Crane crane karke kaam karo: pehle poori file se uski ghadi ka hissa nikalo. Phir alarms par dobara jao, time theek karo aur dekho kaun ruka."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Crane ke har gap ko uski ghadi ki galti maankar aazmao, aur wo rakho jisse us crane ka koi alarm banne se pehle na pahunche."
+        },
+        {
+          "name": "optimal",
+          "summary": "Crane ka sabse chhota gap sirf uski ghadi ki galti hai. Ek pass mein use nikalo, doosre mein use karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gap 5 aur 35 minute hain. Ek alarm bilkul nahi ruka, isliye ghadi 5 minute slow hai. A1 asal mein aadhi raat ko bana, aur A2 30 minute ruka, 600 second se zyada."
+            },
+            {
+              "explanation": "MC-2 ke gap -180 aur -240 second hain. Ghadi sirf 180 fast hoti to A3 banne se pehle pahunchta, isliye wo 240 fast hai. Tab A1 theek 60 second ruka, jo late nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Messages mein device ka apna time aur pahunchne ka time hai. Device ki ghadi kitni galat hai, kaise nikaloge?",
+        "back": "Arrived minus made matlab ghadi ki galti plus rukne ka time. Rukna zero se kam nahi hota, isliye sabse chhota gap galti ke sabse paas hai, aur ek message turant aaya ho to uske barabar."
+      }
+    }
+  }
+}
