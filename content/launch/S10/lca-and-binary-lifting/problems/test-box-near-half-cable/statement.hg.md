@@ -1,5 +1,7 @@
-Ek electricity board ke `n` poles hain. Pole `1` substation par hai. Baaki har pole `i` se ek cable, `length[i]` metre ka, pole `parent[i]` tak jaata hai, jo substation ke ek kadam paas hai.
+Har query ke liye `u` se `v` ke raaste ka wo pole nikaalo jo cable length ke hisaab se beech ke sabse paas ho.
 
-Pole `u` se pole `v` wale route par kahin fault ki report aayi hai. Test box sirf **isi route ke kisi pole** par lag sakta hai (ends `u` aur `v` bhi ginte hain). **Wo pole batao jahan se `u` tak ki cable doori aur `v` tak ki cable doori ek doosre ke sabse kareeb ho.** Agar do poles barabar achhe hon, to jo `u` ke paas hai wo lo.
+`n` poles hain. Pole `1` substation par hai. Har doosre pole `i` ki `length[i]` metre ki ek cable pole `parent[i]` tak hai, jo pole `1` ke ek kadam paas hai.
 
-Aisi `q` reports ka jawab do. Function `testPoles(n, parent, length, queries)` likho (Python aur C me: `test_poles`) jo har report ke liye ek pole lautaye.
+Jawab **route ka pole** hona chahiye (`u` aur `v` bhi ginte hain). **Wo pole chuno jahan se `u` tak aur `v` tak ki cable doori jitni ho sake barabar ho.** Do poles barabar achhe hon to `u` ke paas wala lo.
+
+`q` queries hain. Function `testPoles(n, parent, length, queries)` likho (Python aur C me: `test_poles`) jo har query ka ek pole lautaye.

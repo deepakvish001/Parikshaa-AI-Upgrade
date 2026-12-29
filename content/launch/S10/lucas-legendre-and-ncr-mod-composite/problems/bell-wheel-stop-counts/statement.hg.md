@@ -1,5 +1,7 @@
-Mandir ke ek pahiye me `p` teeliyan hain, `0` se `p − 1` tak, jahan `p` prime hai. Ghanti bajane wale ke paas `n` chhoti ghantiyan hain. `0` se `n` tak har `k` ke liye wo pahiya ek baar ghumata hai, aur pahiya teeli `C(n, k) mod p` par rukta hai. Yahan `C(n, k)` matlab `n` ghantiyon me se `k` chunne ke tareeke.
+Har remainder mod `p` ke liye gino ki kitne numbers `C(n, k)` wo chhodte hain.
 
-**Har teeli ke liye gino ki `n + 1` me se kitni baar pahiya wahan rukta hai.**
+`p` prime hai, aur `C(n, k)` `n` me se `k` cheezein chunne ke tareeke hain. Ek pahiye me `p` spokes hain, `0` se `p − 1`. `0` se `n` tak har `k` ke liye wo spoke `C(n, k) mod p` par rukta hai.
 
-Function `stopCounts(n, p)` likho (Python aur C me: `stop_counts`) jo teeliyon `0, 1, …, p − 1` ke `p` counts lautaye.
+**Har spoke ke liye gino ki `n + 1` me se kitni baar wahan rukta hai.**
+
+Function `stopCounts(n, p)` likho (Python aur C me: `stop_counts`) jo spokes `0, 1, …, p − 1` ki `p` gintiyan lautaye.
