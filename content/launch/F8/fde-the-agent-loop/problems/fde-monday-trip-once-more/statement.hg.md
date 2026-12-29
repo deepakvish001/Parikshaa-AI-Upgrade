@@ -1,13 +1,20 @@
-Monday ko ek houseboat operator ke agent ne customer ko galat price bataya. Uske baad agent badla gaya, aur maalik poochhta hai: "Monday ki chat par kya wo ab bhi galti karega?" Suppliers ko phir call nahi kar sakte: prices badal gaye hain, aur doosra hold paise lega. Par Monday ki har tool call record hui thi.
+Badle hue agent ko recorded tool calls par chalao, aur batao ki wo poora karta hai ya record se alag ho jaata hai.
 
-**`replay(trace, agent, changing, ignore)` likho.** `trace` record hai, kram se, har call `{"tool": ..., "args": {...}, "answer": ...}`. `agent.next(None)` agent ko shuru karta hai; wo `{"tool": ..., "args": {...}}` lautata hai, aur tum `agent.next(answer)` se use answer dete ho, jab tak wo `{"done": text}` na lautaye.
+Agent ne Monday ko houseboat ke customer ko galat price bataya, phir wo badla gaya. Kya wo ab bhi galti karega? Suppliers ko phir call nahi karna hai.
 
-Do calls **same** hain agar tool aur args JSON ki tarah barabar hon (yaani `1` aur `true` alag hain), fields ka kram kuch bhi ho. Jin fields ka naam `ignore` mein hai, jaise request number, wo kisi bhi gehrai par nahi gini jaati.
+**`replay(trace, agent, changing, ignore)` likho.**
 
-`changing` wale tools duniya badalte hain. Wo record ko **sections** mein kaat-te hain: hold kisi section mein nahi hota, usse pehle ka hissa ek section hai aur baad ka agla. Hold ke baad poochhi price wo nahi jo pehle thi.
+- `trace`: record, kram se, har call `{"tool": ..., "args": {...}, "answer": ...}`.
+- `agent.next(None)` agent ko shuru karta hai. Wo `{"tool": ..., "args": {...}}` lautata hai. `agent.next(answer)` se use answer do, jab tak wo `{"done": text}` na lautaye.
+- `changing`: wo tools jo duniya badalte hain, jaise hold.
+- `ignore`: un fields ke naam jo kisi bhi gehrai par nahi gini jaati, jaise request number.
 
-- **Changing call** record ki **agli** changing call jaisi honi chahiye. Tab uska answer do, aur ab se tum agle section mein ho.
-- **Koi bhi aur call** apna answer us section ki same calls se paati hai jisme tum ho, doosri calls ke saath kisi bhi kram mein. Pehli baar pehli wali ka answer, doosri baar doosri wali ka, aur aise hi; khatam ho jaayein to phir aakhri wali ka.
-- Aisa answer na ho to agent Monday ke raaste se **left** ho gaya. Turant ruko: koi nahi jaanta ki supplier kya kehta.
+Do calls **same** hain agar tool aur args JSON ki tarah barabar hon (yaani `1` aur `true` alag hain), fields ka kram kuch bhi ho.
 
-`{"end": "done", "text": text, "not_asked": n}` return karo, jisme `n` un recorded calls ki ginti hai jinka answer kabhi nahi diya gaya. Ya `{"end": "left", "call": the agent's call as it made it, "recorded": r}` return karo, jisme `r` record ki agli changing call `{"tool": ..., "args": ...}` hai, ya `None` agar koi nahi bachi.
+Changing calls record ko **sections** mein kaat-ti hain: hold se pehle ka hissa ek section hai, baad ka agla. Hold khud kisi section mein nahi hota.
+
+1. **Changing call** record ki **agli** changing call jaisi honi chahiye. Uska answer do; ab tum agle section mein ho.
+2. **Koi bhi aur call** apna answer us section ki same calls se paati hai jisme tum ho, doosri calls ke saath kisi bhi kram mein. Pehli baar pehli wali ka answer, doosri baar doosri wali ka, aur aise hi. Khatam ho jaayein to phir aakhri wali ka.
+3. Aisa answer na ho to agent record se **left** ho gaya. Turant ruko.
+
+`{"end": "done", "text": text, "not_asked": n}` **return karo**, jisme `n` un recorded calls ki ginti hai jinka answer kabhi nahi diya gaya. Ya `{"end": "left", "call": the agent's call as it made it, "recorded": r}` **return karo**, jisme `r` record ki agli changing call `{"tool": ..., "args": ...}` hai, ya `None` agar koi nahi bachi.

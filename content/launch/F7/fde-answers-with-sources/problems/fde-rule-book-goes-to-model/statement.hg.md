@@ -1,18 +1,14 @@
-Sarvodaya University ko ek helper chahiye jo students ko uski apni rule books se jawab de. Search passages dhoondhta hai, aur language model jawab likhta hai. Model ko batana hai ki usne kaunsa passage liya, isliye prompt mein har passage ko number milta hai.
+**`number_sources(question, passages, limit)` likho: search ke passages se numbered sources wala prompt banao.**
 
-Registrar ne pehla version chala kar dekha. Ek hi rule do baar aaya, kyunki wo do files mein hai. Ek purane rule ke text mein footnote `[2]` tha, aur model ne use source 2 samajh liya.
+University ke helper ko batana hai ki usne kaunsa passage liya. Pehle version mein ek rule do files se do baar aaya. Ek aur ke text mein footnote `[2]` tha, aur model ne use source 2 samajh liya.
 
-**`number_sources(question, passages, limit)` likho.** Har passage ek dict hai: `id`, `title`, `page` aur `text`; sabse achha passage pehle aata hai.
+Har passage ek dict hai: `id`, `title`, `page` aur `text`; sabse achha pehle aata hai.
 
-Pehle question, har title aur har text ko ek hi tarah se **saaf** karo: spaces aur line breaks ki har kataar ek space ban jaati hai, dono siron par kuch nahi bachta, `[` ki jagah `(` aur `]` ki jagah `)`.
+1. Question, har title aur har text ko **saaf** karo: spaces aur line breaks ki har kataar ek space ban jaati hai, dono siron par kuch nahi bachta, `[` ki jagah `(` aur `]` ki jagah `)`.
+2. Passages ko kram se dekho. Jiska saaf text khaali ho, ya kisi liye hue passage ke saaf text jaisa hi ho, use chhodo, title chahe jo ho. Baaki ko lo, jab tak `limit` na ho jaayein.
+3. Liye hue passages ko 1, 2, 3, … number do.
 
-Phir passages ko kram se dekho:
-
-- jiska saaf text khaali ho, use chhodo;
-- jiska saaf text kisi liye hue passage ke saaf text jaisa hi ho, use chhodo, title chahe jo ho;
-- baaki har ek ko lo, jab tak `limit` passages na ho jaayein.
-
-Liye hue passages ka number 1, 2, 3, … hai, beech mein koi number nahi chhoot-ta. `{"prompt": prompt, "sources": ids}` return karo; `ids` mein source 1 ka `id`, phir source 2 ka, aur aage bhi aise hi. Prompt mein ye lines hain, `\n` se judi hui, aur question se pehle ek khaali line:
+Prompt mein ye lines hain, `\n` se judi hui, aur question se pehle ek khaali line:
 
 ```
 Sources:
@@ -22,4 +18,4 @@ Sources:
 Question: When do the gates close?
 ```
 
-Ek bhi passage na mile to `{"prompt": None, "sources": []}` return karo: padhne ko kuch nahi hai, to model se poocha hi nahi jaata.
+**`{"prompt": prompt, "sources": ids}` return karo**; `ids` mein har source ka `id` hai, numbers ke kram mein. Ek bhi passage na liya ho to **`{"prompt": None, "sources": []}` return karo**.

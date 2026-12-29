@@ -1,15 +1,15 @@
-Every hospital has two servers: a **trial** server, where a new version is tested, and a **live** server, which the wards use. In Tirunelveli lab reports came through on the trial server and not on the live one, and two people read both settings files for an hour. A week later it was worse: the trial server had the live text message account, and 212 real patients got a test message.
+List every suspicious difference, and every suspicious match, between the settings of two servers.
 
-Mr. Lobo wants a comparison before each release.
+Every hospital has a **trial** server for testing and a **live** server for the wards. Once the lab reports failed only on the live one. Once the trial server held the live text message account, and real patients got test messages.
 
 **Write `compare(trial, live, may_differ, must_differ)`.** `trial` and `live` are dicts. A value can be a dict again, a *section*; everything else (number, text, `true`, `false`, `null`, a list) is a *setting*. A setting's path is its names joined with `.`, such as `lab.wait_seconds`.
 
-`may_differ` and `must_differ` are lists of paths. An entry **covers** the setting with that path and all settings below it: `lab` covers `lab.host`, but it does not cover `label.size`.
+`may_differ` and `must_differ` are lists of paths. An entry **covers** the setting with that path and all settings below it: `lab` covers `lab.host`, but not `label.size`.
 
-Report, as `{"at": path, "what": …}`:
+**Return a list** of `{"at": path, "what": …}`, where `what` is:
 
-- `only_trial` or `only_live`: a setting that one side has and the other does not. **Always** reported, whatever the two lists say.
+- `only_trial` or `only_live`: only one side has the setting. **Always** reported, whatever the two lists say.
 - `differs`: both have it with different values, and neither list covers it.
 - `same`: both have it with the same value, although `must_differ` covers it.
 
-Two values are the same only if they are of the same type too: `5` and `"5"` differ, and so do `1` and `true`. Lists are the same when they hold the same values in the same order.
+Two values are the same only if their type is the same too: `5` and `"5"` differ, and so do `1` and `true`. Lists are the same when they hold the same values in the same order.

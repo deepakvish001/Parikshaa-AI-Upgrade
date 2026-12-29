@@ -1,12 +1,18 @@
-Pahaadi sheher ka ek tour operator apna planner office ke ek hi computer par chalata hai, aur bijli har dopahar jaati hai. Lambi trip raat dar raat plan hoti hai, aur har raat ek paid model ki call hai. Ek baar bijli theek **us waqt** gayi jab plan save ho raha tha. File mein aadhi line thi, aur nau raatein dobara plan karni padi.
+Trip ko raat dar raat plan karo aur aise save karo ki bijli jaane par zyada se zyada ek raat khoye.
 
-**`plan_nights(agent, disk)` likho** aur raaton ki poori list return karo.
+Har raat ek paid model ki call hai. Ek baar bijli theek **us waqt** gayi jab plan save ho raha tha: file mein aadhi line thi, aur nau raatein dobara plan karni padi.
 
-- `agent.next_night(nights)` ab tak plan hui raaton ki list leta hai aur agli raat ek dict mein lautata hai, ya `None` jab trip poori ho.
+**`plan_nights(agent, disk)` likho.**
+
+- `agent.next_night(nights)` ab tak plan hui raaton ki list leta hai. Wo agli raat ek dict mein lautata hai, ya `None` jab trip poori ho.
 - `disk.read(name)` file ka text lautata hai, ya `None` agar aisi file nahi hai.
-- `disk.write(name, text)` poori file naye sire se likhta hai. Is dauraan bijli jaaye to file mein `text` ka sirf pehla hissa hota hai; jo pehle tha wo chala jaata hai.
-- `disk.rename(old, new)` file ko naya naam deta hai; jis file ka ye naam tha wo badal jaati hai. Ye ya to poora hota hai ya bilkul nahi.
+- `disk.write(name, text)` poori file naye sire se likhta hai. Is dauraan bijli jaaye to file mein `text` ka sirf pehla hissa hota hai, aur jo pehle tha wo chala jaata hai.
+- `disk.rename(old, new)` file ko naya naam deta hai, aur jis file ka ye naam tha uski jagah le leta hai. Ye ya to poora hota hai ya bilkul nahi.
 
-Bijli jaane par tumhara function beech mein hi chhoot jaata hai (`PowerCut` raise hota hai; use catch mat karo). Baad mein office program phir shuru karta hai, aur `plan_nights` naye sire se call hota hai. Uske paas sirf disk hai; bilkul shuru mein disk khaali hai.
+Niyam:
 
-**Har** raat ke baad save karo, theek ek `write` se. Jo raat save ho gayi use dobara kabhi mat maango. Sirf wahi raat kho sakti hai jo bijli jaate waqt plan ho rahi thi ya likhi ja rahi thi.
+1. Bijli jaane par `PowerCut` raise hota hai; use catch mat karo. Baad mein `plan_nights` naye sire se call hota hai aur uske paas sirf disk hai. Bilkul shuru mein disk khaali hai.
+2. **Har** raat ke baad save karo, theek ek `write` se.
+3. Jo raat save ho gayi use dobara kabhi mat maango. Sirf wahi raat kho sakti hai jo bijli jaate waqt plan ho rahi thi ya likhi ja rahi thi.
+
+**Raaton ki poori list return karo.**

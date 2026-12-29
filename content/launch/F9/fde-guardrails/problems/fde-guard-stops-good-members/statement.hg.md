@@ -1,15 +1,17 @@
-Akhbaar mein ek buri khabar ke baad ek health insurance company ne apni chat ke aage gyarah rules laga diye. Tab se kuch bura nahi nikla. Par call centre bhara hua hai: imaandaar sawaal wale members bhi ruk jaate hain. Desk ki head poochhti hai: "Sabse pehle kaunsa **ek** rule band karein, agar koi karna hai?"
+Chat ke guard rules ki galtiyan gino, aur wo **ek** rule dhoondho jise band karne se sabse zyada bachat ho.
 
-Do logon ne pichhle hafte ke messages padhe aur har ek par nishaan lagaya. `messages` dicts ki list hai:
+Ek health insurance company ne apni chat ke aage sakht rules lagaye. Ab kuch bura nahi nikalta, par imaandaar sawaal wale members bhi ruk jaate hain, aur call centre bhar jaata hai.
+
+**`review_guard(messages, rules, good_cost, bad_cost)` likho.** `rules` mein saare rules ke naam hain. `messages` dicts ki list hai:
 
 - `good`: `True` agar imaandaar member ne likha tha aur jawab milna chahiye tha, `False` agar use rokna chahiye tha.
-- `stopped_by`: un rules ke naam jo uspar chale. Message rokne ke liye **ek** kaafi hai. Jo rule ek hi message par do baar chala, wo list mein do baar hai.
+- `stopped_by`: un rules ke naam jo uspar chale. Message rokne ke liye **ek** kaafi hai. Jo rule uspar do baar chala, wo do baar likha hai.
 
-Achha message ruk gaya to ye galti hai aur `good_cost` rupaye lagte hain (desk ko ek call). Bura message nahi ruka to ye bhi galti hai aur `bad_cost` rupaye lagte hain.
+Achha message ruk gaya to `good_cost` rupaye lagte hain. Bura message nahi ruka to `bad_cost` rupaye lagte hain.
 
-**`review_guard(messages, rules, good_cost, bad_cost)` likho.** `rules` mein saare rules ke naam hain. Ek dict return karo jisme
+**Ek dict return karo** jisme ho:
 
-- `good_stopped`: kitne achhe messages ruke,
-- `bad_missed`: kitne bure messages nahi ruke,
-- `switch_off`: wo rule jise band karne se saari galtiyon ka kharcha **sabse zyada** ghatta hai. Sirf ek rule band hota hai; baaki sab rehte hain. Bachat barabar ho to alphabet mein pehle aane wala naam lo (Python ka strings ka kram). Koi rule kharcha na ghataye to ye `None` hai.
+- `good_stopped`: kitne achhe messages ruke.
+- `bad_missed`: kitne bure messages nahi ruke.
+- `switch_off`: wo rule jise band karne se kul kharcha **sabse zyada** ghatta hai, jabki baaki sab rehte hain. Bachat barabar ho to Python ke strings ke kram mein pehla naam lo. Koi rule kharcha na ghataye to ye `None` hai.
 - `saving`: tab kharcha kitne rupaye ghatta hai, ya `0`.

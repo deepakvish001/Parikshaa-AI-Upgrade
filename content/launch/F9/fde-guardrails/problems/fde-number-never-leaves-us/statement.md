@@ -1,10 +1,10 @@
-A health insurance company uses a model that runs at another company. Its data officer says: "No phone, no email, no PAN of a member leaves our house." But the reply must still be useful: "We will call you on 98765 43210."
+Replace personal details with tags before a text goes to a model, and put the real values back into its reply.
 
-So your code stands in between. It puts a **tag** in place of each detail, sends the text, and puts the real values back into the reply.
+A health insurance company's model runs at another company. No phone, email or PAN of a member may go there, but the replies must stay useful.
 
 **Write the class `Desk`.** `Desk(model)` serves one chat from its beginning. `reply(text)` gets the member's next message, calls `model.ask(...)` **once**, and returns what the member sees.
 
-`find_personal(text)` is given. It returns the details in a text, in order and never overlapping, as tuples `(start, end, kind)`; `text[start:end]` is the detail and `kind` is `"PHONE"`, `"EMAIL"` or `"PAN"`.
+`find_personal(text)` is given. It returns the details in a text, in order and never overlapping, as tuples `(start, end, kind)`. `text[start:end]` is the detail and `kind` is `"PHONE"`, `"EMAIL"` or `"PAN"`.
 
 **On the way out**
 
@@ -13,5 +13,5 @@ So your code stands in between. It puts a **tag** in place of each detail, sends
 
 **On the way back**
 
-3. In the model's reply, every detail that `find_personal` finds becomes `[hidden]`. The model has never seen one, so it is made up or belongs to someone else.
-4. A tag in the reply is `[`, then `PHONE`, `EMAIL` or `PAN`, `_`, digits and `]`, in capital or small letters. If a detail of this chat has that tag, put the detail back **as the member wrote it the first time**. Any other tag becomes `[hidden]`.
+3. Every detail that `find_personal` finds in the model's reply becomes `[hidden]`: the model never saw one, so it is made up or somebody else's.
+4. A tag in the reply is `[`, then `PHONE`, `EMAIL` or `PAN`, `_`, digits and `]`, in capital or small letters. If a detail of this chat has that tag, put it back **as the member wrote it the first time**. Any other tag becomes `[hidden]`.

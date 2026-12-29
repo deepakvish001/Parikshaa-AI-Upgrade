@@ -1,8 +1,8 @@
-An office gives back 40 rented chairs. The agent's plan: count the chairs, pay the deposit back, book a van, take the chairs off the bill. The deposit was paid first. Then no van was free, and the office moved to another city. The money cannot be called back, and the chairs are still there.
+Put the steps of an agent's plan into a safer order: what cannot be taken back runs as late as possible.
 
-**Write `safe_order(steps)`.** It puts the model's plan into a safer order before anything runs.
+An office gives rented chairs back. The agent paid the deposit back first. Then no van was free, and the chairs are still there.
 
-`steps` is the plan as a list of dicts:
+**Write `safe_order(steps)`.** `steps` is the plan as a list of dicts:
 
 - `"name"`: every name is there once.
 - `"undo"`: the tool that takes the step back, or `None` if nothing can.
@@ -13,10 +13,10 @@ Choose the steps one after the other. A step is **ready** when all its `needs` a
 1. If ready steps with an undo are there, take the first of them, in the order of the plan.
 2. Only if there is none, take the first ready step **without** an undo.
 
-Return a dict with three lists of names:
+**Return a dict with three lists of names:**
 
 - `"order"`: all steps in the new order.
-- `"watch"`: the steps that come after the first step without an undo. If one of them fails, not everything can be taken back any more, so a person must watch them.
-- `"stuck"`: the steps that can never become ready, in the order of the plan. The model sometimes writes two steps that wait for each other, or a `needs` that is not in the plan.
+- `"watch"`: the steps that come after the first step without an undo. If one of these fails, a person must help.
+- `"stuck"`: the steps that can never become ready, in the order of the plan. Two steps may wait for each other, or a `needs` may not be in the plan.
 
 If `stuck` is not empty, nothing may run: `order` and `watch` are then empty.

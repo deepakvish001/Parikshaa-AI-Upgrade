@@ -1,18 +1,20 @@
-A recruitment desk fills posts in schools. The vendor's report says: "The reader is right for 90 percent of the resumes." But Nafisa at the desk gets the phone calls: "Every day I mend the resumes that people photograph with their phones!" The test set held mostly neat PDF files. In real life most resumes come as photos.
+Work out how often an AI resume reader is right for each kind of file, and for the mix of files that really comes in.
+
+A recruitment desk's test set held mostly neat PDF files, so the report looks good. Real resumes are mostly phone photos.
 
 **Write `score_by_kind(results, real, least, gap)`.**
 
-- `results`: the test set, a list of dicts with `kind` (such as `"pdf"` or `"photo"`) and `right` (`True` or `False`).
-- `real`: how many resumes of each kind came last month, a dict from kind to a number.
-- `least`: a kind with fewer results than this cannot be judged.
+- `results`: the test set, dicts with `kind` (such as `"pdf"` or `"photo"`) and `right` (`True` or `False`).
+- `real`: a dict from kind to how many came last month.
+- `least`: a kind with fewer results cannot be judged.
 - `gap`: how many percent points below the whole test set are too many.
 
-Return a dict with:
+**Return a dict** with:
 
 - `all`: the percent of right results in the whole test set.
-- `kinds`: a dict from each kind in `results` to its own percent.
-- `too_few`: the kinds that are in `results` or in `real` and have fewer than `least` results, also those with none at all.
-- `weak`: the kinds that have at least `least` results, and whose percent is lower than `all` by `gap` points **or more**.
-- `real_life`: the percent of right results that we expect with last month's resumes. Each kind has its share of right results from the test set, weighted by its number in `real`. Leave out the kinds in `real` that have no result at all, both above and below the line. A kind that is not in `real` weighs nothing.
+- `kinds`: a dict from each kind in `results` to its percent.
+- `too_few`: the kinds in `results` or `real` with fewer than `least` results, also with none.
+- `weak`: the kinds with at least `least` results and a percent lower than `all` by `gap` points **or more**.
+- `real_life`: the average of the kinds' percents, weighted by their numbers in `real`. Leave a kind without results out of both the sum and the weights. A kind not in `real` weighs nothing.
 
-The lists `too_few` and `weak` are in the order of `sorted`. All percents in the answer are whole numbers and a half goes up, but **compare and add with exact values** and round only at the very end. A percent with a `0` below the line is `None`.
+`too_few` and `weak` are in the order of `sorted`. Percents are whole numbers and a half goes up, but **compare and add exact values** and round only at the end. A percent with a `0` below the line is `None`.

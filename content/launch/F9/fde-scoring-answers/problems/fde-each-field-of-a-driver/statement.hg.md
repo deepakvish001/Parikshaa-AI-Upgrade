@@ -1,10 +1,15 @@
-Ek recruitment desk bus aur cab companies ko drivers bhejta hai. Ek reader har resume se chhota form bharta hai: `licence`, `accidents`, `night_shift` wagairah. Desk ke maalik Balwinder kehte hain: "78 percent se mujhe kuch pata nahi chalta. Kaunsi field mujhe ab bhi haath se dekhni hai? Aur ye field khaali chhodta hai, ya kuch bana deta hai?"
+Har field ke liye gino ki AI reader kitni baar sahi tha, galat tha, use kuch nahi mila, ya usne kuch bana diya.
 
-**`field_report(fields, resumes)` likho.** `fields` mein un fields ke naam hain jinhe score karna hai. Har resume ek dict hai jisme `key` (insaan ko kya mila, ek dict) aur `read` (reader ko kya mila, ek dict, ya `None` jab usne haar maan li) hain.
+Reader ek recruitment desk ke liye drivers ke resumes se form bharta hai. Desk poochhta hai ki kaunsi field ab bhi haath se dekhni hai.
 
-Field mein **kuch nahi** hai jab wo dict mein hai hi nahi, ya `None` hai, ya khaali text `""` hai. Jab poora `read` `None` ho, to uski har field mein kuch nahi hai. Baaki sab value hai, `0` aur `False` bhi: jis driver ke `0` accidents hain wo achhi khabar hai. Do values tabhi ek hain jab JSON unhe ek hi tarah likhe, isliye `5` aur `"5"` alag hain, aur `1` aur `true` bhi.
+**`field_report(fields, resumes)` likho.**
 
-Har resume aur `fields` ki har field ke liye in mein se ek gino:
+- `fields`: jin naamon ko score karna hai. Baaki fields chhod do.
+- `resumes`: dicts jinme `key` (insaan ko kya mila, ek dict) aur `read` (reader ko kya mila, ek dict, ya `None` jab usne haar maan li) hain.
+
+Field mein **kuch nahi** hai jab wo dict mein nahi hai, `None` hai ya `""` hai. Poora `read` `None` ho to uski har field mein kuch nahi hai. Baaki sab value hai, `0` aur `False` bhi.
+
+Do values tabhi ek hain jab JSON unhe ek hi tarah likhe: `5` aur `"5"` alag hain, aur `1` aur `true` bhi.
 
 | `key` mein | `read` mein | Ginti |
 |---|---|---|
@@ -14,6 +19,7 @@ Har resume aur `fields` ki har field ke liye in mein se ek gino:
 | kuch nahi | value | `invented` |
 | kuch nahi | kuch nahi | nahi ginte |
 
-Jo fields `fields` mein nahi hain, wo report mein nahi aati.
+**Ek dict return karo** jisme ho:
 
-Ek dict return karo jisme `fields` ho, jo `fields` ke har naam ke liye chaar ginti wala dict deta hai, aur `check_first`, wo naam jiska `wrong`, `missing` aur `invented` milakar sabse zyada hai. Kai naam barabar hon to wo lo jo `fields` mein pehle aata hai. Wo ginti `0` ho to `check_first` `None` hai.
+- `fields`: `fields` ke har naam ke liye chaar ginti wala dict.
+- `check_first`: jiska `wrong`, `missing` aur `invented` milakar sabse zyada ho; barabar hon to `fields` mein pehla. Wo ginti `0` ho to `None`.

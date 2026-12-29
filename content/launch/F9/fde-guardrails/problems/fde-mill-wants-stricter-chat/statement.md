@@ -1,20 +1,22 @@
-Companies buy group cover for their workers, and each wants the insurance chat a little different. A cotton mill wants every question about wages stopped. A software firm wants the rule about rude words gone. Two things must never happen: that a customer switches off a rule which the law asks for, and that the mill's wish shows up at the software firm. Last month both did.
+Build one customer's guard rules from our base rules and the customer's wishes.
 
-`base` is a dict of our own rules: the name, and a dict with
+An insurance chat serves many companies. A cotton mill wants questions about wages stopped; others do not. No customer may switch off a rule that the law asks for, and no wish may show up at another customer.
 
-- `level`: `"off"`, `"warn"` or `"stop"`, from weak to strict,
-- `locked`: `True` if the law asks for this rule,
+**Write `rules_for(base, layers)`.** `base` is a dict from a rule's name to a dict with:
+
+- `level`: `"off"`, `"warn"` or `"stop"`, from weak to strict.
+- `locked`: `True` if the law asks for this rule.
 - `words`: the list of words that it looks for.
 
-A customer has a list of **layers**, for example first the plan, then the company. A layer is a dict with `name` and `rules`; `rules` maps the name of a rule to its wishes, any of `level`, `drop` and `add`.
+`layers` is the customer's list, for example first the plan, then the company. A layer is a dict with `name` and `rules`; `rules` maps a rule's name to its wishes, any of `level`, `drop` and `add`.
 
-**Write `rules_for(base, layers)`.** Start from the base. Go through the layers in order, and inside a layer through its rules in the order of the dict. For each rule:
+Start from the base. Take the layers in order, and the rules of a layer in the order of the dict:
 
-1. If `base` does not have the rule, refuse it with the reason `"unknown"` and go on with the next rule.
-2. `level`, if the key is there: a level sets it. `None` means **back to the level in the base**, not "off". A **locked** rule may never go below its level **in the base**: refuse that with the reason `"level"` and keep the level as it is. (Being less strict than an earlier layer is fine.)
-3. `drop`, a list of words to take out. A word that is not there is ignored. For a **locked** rule a word that stands in the base cannot be dropped: refuse it with the reason `"word"`, once for each such word.
-4. `add`, a list of words to put in, after the dropping. A word that is there already is not put in twice.
+1. If `base` does not have the rule, refuse it with the reason `"unknown"` and go on with the next.
+2. `level`, if the key is there, sets the level. `None` means **back to the level in the base**, not "off". A **locked** rule may never go below its level **in the base**: refuse that with the reason `"level"` and keep the present level. Being less strict than an earlier layer is fine.
+3. `drop` lists words to take out. Ignore a word that is not there. For a **locked** rule a word of the base cannot be dropped: refuse it with the reason `"word"`, once for each such word.
+4. `add` lists words to put in, after the dropping. Never put a word in twice.
 
-Return a pair: the finished rules (a dict of all base rules, each with `level` and `words`), and the list of refusals, each a list of three texts (the name of the layer, the rule, the reason), in the order in which they happened.
+**Return a pair**: a dict of all base rules, each with `level` and `words`, and the list of refusals in the order in which they happened. A refusal is a list of three texts: the layer's name, the rule, the reason.
 
-The same `base` is used for the next customer. **Leave it exactly as it was.**
+The same `base` serves the next customer. **Leave it exactly as it was.**

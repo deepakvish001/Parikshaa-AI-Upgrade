@@ -1,13 +1,20 @@
-On Monday the agent of a houseboat operator told a customer a wrong price. The agent has been changed since, and the owner asks: "Would it still go wrong on Monday's chat?" The suppliers must not be called again: prices have changed, and a second hold would cost money. But every tool call of Monday was recorded.
+Run a changed agent on recorded tool calls, and tell whether it finishes or leaves the record.
 
-**Write `replay(trace, agent, changing, ignore)`.** `trace` is the record in order, each call `{"tool": ..., "args": {...}, "answer": ...}`. `agent.next(None)` starts the agent; it returns `{"tool": ..., "args": {...}}`, and you give it an answer with `agent.next(answer)`, until it returns `{"done": text}`.
+The agent told a houseboat customer a wrong price on Monday and was changed since. Would it still go wrong? The suppliers must not be called again.
 
-Two calls are **the same** if tool and args are equal as JSON (so `1` and `true` differ), whatever the order of fields. Fields whose name is in `ignore`, such as a request number, do not count, at any depth.
+**Write `replay(trace, agent, changing, ignore)`.**
 
-Tools in `changing` change the world. They cut the record into **sections**: a hold belongs to no section, what stands before it is one section and what follows it the next. A price asked after the hold is not the price before it.
+- `trace`: the record in order, each call `{"tool": ..., "args": {...}, "answer": ...}`.
+- `agent.next(None)` starts the agent. It returns `{"tool": ..., "args": {...}}`. Give it the answer with `agent.next(answer)`, until it returns `{"done": text}`.
+- `changing`: the tools that change the world, such as a hold.
+- `ignore`: field names that do not count, at any depth, such as a request number.
 
-- **A changing call** must be the same as the **next** changing call of the record. Then give its answer, and from now on you are in the next section.
-- **Any other call** gets its answer from the same calls in the section you are in, in any order with other calls. The first time it gets the first one's answer, the second time the second one's, and so on; when they are used up, the last one's again.
-- If there is no such answer, the agent has **left** Monday's road. Stop at once: nobody knows what the supplier would have said.
+Two calls are **the same** if tool and args are equal as JSON (so `1` and `true` differ), whatever the order of fields.
 
-Return `{"end": "done", "text": text, "not_asked": n}`, where `n` counts the recorded calls whose answer was never given. Or return `{"end": "left", "call": the agent's call as it made it, "recorded": r}`, where `r` is the next changing call of the record as `{"tool": ..., "args": ...}`, or `None` if there is none left.
+The changing calls cut the record into **sections**: what stands before a hold is one section, what follows it the next. The hold itself is in no section.
+
+1. **A changing call** must be the same as the **next** changing call of the record. Give its answer; you are now in the next section.
+2. **Any other call** gets its answer from the same calls in the section you are in, in any order with other calls. The first time it gets the first one's answer, then the second one's, and so on; when they are used up, the last one's again.
+3. If there is no such answer, the agent has **left** the record. Stop at once.
+
+**Return** `{"end": "done", "text": text, "not_asked": n}`, where `n` counts the recorded calls whose answer was never given. Or **return** `{"end": "left", "call": the agent's call as it made it, "recorded": r}`, where `r` is the next changing call of the record as `{"tool": ..., "args": ...}`, or `None` if there is none left.

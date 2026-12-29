@@ -1,10 +1,10 @@
-Ek health insurance company aisa model use karti hai jo doosri company mein chalta hai. Uske data officer kehte hain: "Member ka phone, email ya PAN hamare ghar se bahar nahi jaayega." Par reply phir bhi kaam ka hona chahiye: "We will call you on 98765 43210."
+Text model ke paas jaane se pehle personal details ki jagah tags rakho, aur uske reply mein asli values wapas rakho.
 
-Isliye tumhara code beech mein khada hai. Wo har detail ki jagah ek **tag** rakhta hai, text bhejta hai, aur reply mein asli values wapas rakh deta hai.
+Ek health insurance company ka model doosri company mein chalta hai. Member ka phone, email ya PAN wahan nahi ja sakta, par replies kaam ke rehne chahiye.
 
 **Class `Desk` likho.** `Desk(model)` ek chat ko shuru se sambhalta hai. `reply(text)` ko member ka agla message milta hai, wo `model.ask(...)` ko **ek baar** call karta hai, aur wo lautata hai jo member ko dikhega.
 
-`find_personal(text)` diya gaya hai. Wo text ki details kram se lautata hai, jo ek doosre par kabhi nahi chadhti, `(start, end, kind)` tuples mein; `text[start:end]` detail hai aur `kind` `"PHONE"`, `"EMAIL"` ya `"PAN"` hai.
+`find_personal(text)` diya gaya hai. Wo text ki details kram se lautata hai, jo ek doosre par kabhi nahi chadhti, `(start, end, kind)` tuples mein. `text[start:end]` detail hai aur `kind` `"PHONE"`, `"EMAIL"` ya `"PAN"` hai.
 
 **Jaate waqt**
 
@@ -13,5 +13,5 @@ Isliye tumhara code beech mein khada hai. Wo har detail ki jagah ek **tag** rakh
 
 **Wapas aate waqt**
 
-3. Model ke reply mein `find_personal` ko mili har detail `[hidden]` ban jaati hai. Model ne koi detail dekhi hi nahi, isliye wo banayi hui hai ya kisi aur ki hai.
-4. Reply mein tag matlab `[`, phir `PHONE`, `EMAIL` ya `PAN`, `_`, digits aur `]`, bade ya chhote letters mein. Is chat ki kisi detail ke paas wo tag ho to detail wapas rakho, **jaise member ne pehli baar likhi thi**. Koi aur tag `[hidden]` ban jaata hai.
+3. Model ke reply mein `find_personal` ko mili har detail `[hidden]` ban jaati hai: model ne koi detail dekhi hi nahi, isliye wo banayi hui hai ya kisi aur ki hai.
+4. Reply mein tag matlab `[`, phir `PHONE`, `EMAIL` ya `PAN`, `_`, digits aur `]`, bade ya chhote letters mein. Is chat ki kisi detail ke paas wo tag ho to use wapas rakho, **jaise member ne pehli baar likhi thi**. Koi aur tag `[hidden]` ban jaata hai.
