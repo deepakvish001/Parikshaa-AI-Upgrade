@@ -174,7 +174,7 @@ export const PYTHON_PACK: QuestionPack = {
     },
     {
       id: "py-seen-set",
-      topic: "Speed",
+      topic: "Large lists",
       level: "medium",
       ask: "This takes minutes on a file of two lakh order numbers, nearly all different. Which one change helps the most?\n\n```python\nseen = []\nfor order in orders:\n    if order not in seen:\n        seen.append(order)\n```",
       right: 3,

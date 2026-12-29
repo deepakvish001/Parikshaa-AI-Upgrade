@@ -37,6 +37,8 @@ export interface Compared {
   readonly ref: string;
   readonly status: string;
   readonly roundId: string | null;
+  /** As the applicant wrote it in their profile when they applied. Never the AI's reading. */
+  readonly experienceYears: number | null;
   readonly overall: number | null;
   readonly rounds: readonly { readonly id: string; readonly title: string; readonly kind: RoundKind; readonly status: RoundResultStatus | null; readonly score: number | null; readonly rating: number | null; readonly recommendation: string | null }[];
   /** The test's parts, by title. */
@@ -98,12 +100,14 @@ export class HireInsight {
     const resultOf = new Map(a.results.map((r) => [r.roundId, r]));
     const test = a.results.filter((r) => job.rounds.find((x) => x.id === r.roundId)?.kind === "assessment").at(-1);
     const sections = test?.detail["sections"];
+    const years = (a.profile as { readonly experienceYears?: unknown } | null)?.experienceYears;
     return {
       id: a.id,
       name: a.name,
       ref: a.ref,
       status: a.status,
       roundId: a.roundId,
+      experienceYears: typeof years === "number" ? years : null,
       overall: overall(job.rounds, (round) => resultOf.get(round)?.score, a.screening?.score ?? null),
       rounds: job.rounds.map((r) => {
         const x = resultOf.get(r.id);

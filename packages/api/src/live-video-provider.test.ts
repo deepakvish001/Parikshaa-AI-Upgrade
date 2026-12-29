@@ -4,7 +4,7 @@ import { FakeLiveVideo, LiveKitVideo, liveVideoFromEnv, LiveVideoError, type Rec
 
 /** LiveKit as its server SDK speaks to it (livekit-server-sdk 2.21.0): the tokens and the calls, against a server stood in for. */
 
-const SECRET = "a-secret-that-is-long-enough-for-hs256";
+const SECRET = "test ".repeat(8);
 interface Asked {
   readonly url: string;
   readonly grant: Record<string, unknown>;
