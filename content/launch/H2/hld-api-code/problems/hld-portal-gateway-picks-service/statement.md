@@ -13,4 +13,4 @@ The program makes one `Gateway(routes)`. `routes` is a list of `(prefix, methods
 3. If one of these routes lists the method, return `to <service>`.
 4. If none does, return `405` and then all methods these routes list, in alphabetical order, with spaces between: `405 GET PUT`. Do not fall back to a shorter prefix, even if that one lists the method.
 
-The same prefix never lists the same method twice.
+Over all routes with the same prefix, a method is listed at most once.

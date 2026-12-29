@@ -10,7 +10,7 @@
 
 Return a pair `(ids, next_cursor)`:
 
-- `ids` is the list of the ids on the page, in order. It can be empty.
+- `ids` is the list of the ids on the page, in order. It has `size` ids, or fewer only when no more rows are left; it can be empty.
 - `next_cursor` is `None` when no row of `rows` comes after this page. Otherwise it is a string of at most 40 characters, and you choose what is in it.
 
 The function must remember nothing between two calls: many readers use it at the same time.

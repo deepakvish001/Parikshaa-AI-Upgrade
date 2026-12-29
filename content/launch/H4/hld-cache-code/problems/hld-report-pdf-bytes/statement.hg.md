@@ -1,4 +1,4 @@
-**Ek class `PdfShelf` likho jo school ke report PDFs memory me rakhe, kabhi `budget` bytes se zyada na le, aur jise sabse lambe samay se kisi ne use nahi kiya use pehle jaane de.**
+**Ek class `PdfShelf` likho jo school ke report PDFs memory me rakhe, kabhi `budget` bytes se zyada na le, aur jo PDF sabse lambe samay se use nahi hui, usko pehle jaane de.**
 
 Program ek `PdfShelf(budget)` banata hai. Har PDF ka ek naam, bytes me size aur ek copy hoti hai (chhota text jo uske content ki jagah hai).
 
@@ -9,4 +9,4 @@ Program ek `PdfShelf(budget)` banata hai. Har PDF ka ek naam, bytes me size aur 
   3. Warna PDFs evict hote hain, har baar wo jiska aakhri use sabse purana hai, jab tak naya fit na ho jaaye. Fit hote hi ruk jao. Phir naya rakha jaata hai.
 - `used()` abhi rakhe hue sizes ka jod lautata hai. Ye kisi PDF ka use nahi hai.
 
-Shelf theek `budget` bytes tak bhari ho, to theek hai.
+Shelf poore `budget` bytes tak bhar sakti hai.

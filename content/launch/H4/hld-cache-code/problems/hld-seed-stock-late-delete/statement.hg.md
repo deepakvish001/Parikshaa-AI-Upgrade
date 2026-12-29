@@ -8,7 +8,7 @@ Program kai `StockServer(shared, life)` banata hai. Har ek ka apna **local** cac
 
 - `read(now, seed)` `(packets, version)` lautata hai:
   1. `t` par rakhi local copy, agar `now < t + life` aur wo old nahi hai; tab shared cache ko dekha nahi jaata;
-  2. warna shared copy, agar wo hai aur old nahi hai. Use local cache me bhi rakho, `now` se;
+  2. warna shared copy, agar wo hai aur old nahi hai. Use local cache me bhi rakho, aur uski age `now` se gino;
   3. warna `None`, aur old shared copy wahin rehti hai. Tab program database se poochta hai.
-- `answer(now, seed, packets, version)` database ka jawab laata hai. Pehle shared copy dekho; uska version bhi dekha hua gina jaata hai. Jawab old hai to use kahin mat rakho. Warna use dono caches me rakho, local me `now` se.
-- `message(now, seed, version)`: shared copy ko bhi dekho, aur wo old ho to use delete karo.
+- `answer(now, seed, packets, version)` database ka jawab laata hai. Pehle shared copy dekho; uska version bhi dekha hua gina jaata hai. Jawab old hai to caches me kuch mat badlo. Warna use dono caches me rakho, aur local copy ki age `now` se gino.
+- `message(now, seed, version)`: ye version ab dekha hua hai. Shared copy ko bhi dekho, aur wo old ho to use delete karo.

@@ -10,5 +10,5 @@ Niyam:
 
 - Load apne start se tab tak open hai jab tak uska jawab na aaye ya uske din ki booking na ho, jo bhi pehle ho.
 - Agar load ko open rehte hue second `t` par number mila, to wo number us din ke liye rakha jaata hai. Use tab tak use kar sakte ho jab tak `now < t + keep`, aur sirf us din ki booking hone tak.
-- Agar load raaste me tha aur us din ki booking ho gayi, to uske callers ko tab bhi uska jawab milta hai, par wo number rakha nahi jaata aur koi naya is load se nahi judta.
+- Agar load raaste me tha aur us din ki booking ho gayi, to uske callers ko tab bhi uska jawab milta hai, par wo number rakha nahi jaata, aur koi naya caller is load se nahi judta.
 - Failure rakha nahi jaata, aur uske callers ke liye tum naya load start nahi karte. Agla `ask` load start karta hai.

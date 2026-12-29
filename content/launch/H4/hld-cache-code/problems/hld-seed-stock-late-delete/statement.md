@@ -10,5 +10,5 @@ The program makes several `StockServer(shared, life)`. Each has its own **local*
   1. the local copy, stored at `t`, if `now < t + life` and it is not old; do not look at the shared cache then;
   2. else the shared copy, if there is one and it is not old. Store it in the local cache too, from `now`;
   3. else `None`, and an old shared copy stays where it is. The program then asks the database.
-- `answer(now, seed, packets, version)` brings the database's answer. Look at the shared copy first; its version counts as seen. If the answer is old, store it nowhere. Otherwise store it in both caches, locally from `now`.
-- `message(now, seed, version)`: look at the shared copy too, and delete it if it is old.
+- `answer(now, seed, packets, version)` brings the database's answer. Look at the shared copy first; its version counts as seen. If the answer is old, change nothing in the caches. Otherwise store it in both caches, locally from `now`.
+- `message(now, seed, version)`: this version counts as seen. Look at the shared copy too, and delete it if it is old.

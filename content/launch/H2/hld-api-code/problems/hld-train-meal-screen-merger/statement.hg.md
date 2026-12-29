@@ -4,13 +4,13 @@
 - `needs` ek dict hai. `{"kitchen": "trip.station"}` kehta hai ki `kitchen` ko tabhi call karte hain jab `trip.station` ki value haath me ho. Baaki services ko kuch nahi chahiye. Needs ki chain ban sakti hai, gol chakkar kabhi nahi.
 - `call(service, names, given)` service se poochta hai aur turant `(ms, data)` lautata hai: `ms` (kam se kam 1) jawab me lagne wala samay hai, aur `data` har naam ki value wali dict hai, ya service fail hui to `None`. `given` zaroori value hai, ya `None`.
 
-**Calls.** Har service ko zyada se zyada ek baar call karo, usse chahiye saare naamon ke saath, kisi bhi kram me. Chahiye wo naam jo screen par hain, aur jo service chahiye uski zaroorat wala field bhi. Kisi aur service ko call mat karo. Services saath-saath kaam karti hain: jiski koi zaroorat nahi wo samay 0 par shuru hoti hai, baaki tab jab uski zaroori value aaye.
+**Calls.** Har service ko zyada se zyada ek baar call karo, aur usse jo naam chahiye un sab ki list usi call me do, har naam ek baar, kisi bhi kram me. Screen par dikhne wale naam chahiye, aur jis service ko call karna hai uske liye zaroori field bhi. Kisi aur service ko call mat karo. Services saath-saath kaam karti hain: jis service ko kisi value ki zaroorat nahi wo samay 0 par shuru hoti hai, baaki har service tab jab uski zaroori value aa jaaye.
 
-**Kaaran.** Theek deadline par aaya jawab bhi maana jaata hai. Uske baad aaya jawab ya failure `late` hai. Deadline tak aayi failure `failed` hai. Agar zaroori value nahi aati, ya theek deadline par aati hai, to service ko call mat karo: wo `skipped` hai.
+**Kaaran.** Theek deadline par aaya jawab bhi maana jaata hai. Uske baad aaya jawab ya failure `late` hai. Deadline tak aayi failure `failed` hai. Agar zaroori value deadline se pehle nahi aati (theek deadline par aana bhi der hai), to service ko call mat karo: wo `skipped` hai.
 
 **Ek dict lautao:**
 
 - `data`: sirf `fields` ke fields, usi kram me, har ek apni value ya `None` ke saath.
 - `why`: bina value wale har field ke liye `late`, `failed` ya `skipped`.
 - `partial`: `why` me koi entry ho to `True`, warna `False`.
-- `ms`: jab aakhri call ka jawab ya failure aa jaaye; koi call late ho to `deadline`.
+- `ms`: wo samay jab tak har call ka jawab ya failure aa chuka ho; koi call late ho to `deadline`.

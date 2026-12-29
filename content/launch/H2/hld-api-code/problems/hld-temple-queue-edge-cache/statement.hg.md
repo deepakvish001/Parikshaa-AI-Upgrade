@@ -6,14 +6,14 @@ Program ek `Edge(fetch, refresh)` banata hai aur `get(now, path, headers)` call 
 
 **Response** ek dict hai: `body`, `max_age`, `swr` (dono seconds me), `vary` (header ke naamon ki list) aur `no_store` (true ya false).
 
-**Kaunsi copy chalegi.** Copy usi path ki us request ka jawab deti hai jisme `vary` ke har header ki value wahi ho; jo header nahi hai wo sirf na hone ke barabar hai. Ek path ke saare responses ka `vary` ek hi hota hai.
+**Kaunsi copy chalegi.** Copy usi path ki us request ka jawab deti hai jisme `vary` ke har header ki value wahi ho; jo header copy wali request me nahi tha, wo nayi request me bhi nahi hona chahiye. Naam aur values theek waise hi milaye jaate hain jaise likhe hain. Ek path ke saare responses ka `vary` ek hi hota hai.
 
 **`get`** copy ki umar dekhta hai, yaani `now` minus uske store hone ka samay:
 
 - umar `< max_age`: `hit` aur uski body lautao.
-- warna, umar `< max_age + swr`: `stale` aur uski body lautao. Saath me is request ke saath `refresh` call karo, agar is copy ka koi refresh abhi raaste me nahi hai.
+- warna, umar `< max_age + swr`: `stale` aur uski body lautao. Agar is copy ka koi refresh abhi raaste me nahi hai, to isi request ke liye `refresh` bhi call karo.
 - warna, ya copy na ho: purani copy hatao, `fetch` call karo, response ko `now` par store karo, aur `miss` aur uski body lautao.
 
-**Jab `done` aaye:** agar is beech kisi miss ne wo copy hata di hai, to response ko chhod do. Agar wo `None` hai, to copy waisi hi rehti hai, aur agla stale jawab naya refresh shuru karta hai. Warna response copy ki jagah leta hai, isi `now` par store hokar.
+**Jab `done` aaye:** agar is beech kisi miss ne wo copy hata di hai, to response ko chhod do. Agar wo `None` hai, to copy waisi hi rehti hai, aur agla stale jawab naya refresh shuru karta hai. Warna response copy ki jagah leta hai, aur `done` ke saath aaye `now` par store hota hai.
 
 **`no_store`:** aisa response kabhi store mat karo. Refresh se aaye to bhi wo purani copy ko hata deta hai.
