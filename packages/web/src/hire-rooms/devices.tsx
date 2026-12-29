@@ -80,7 +80,10 @@ export function CameraStep({ wantsCamera, wantsMic, camera, onCamera, mic, onMic
     <div className="hj-g2 hr-see">
       <figure className="hr-shot">
         {camera === null ? <Mark name="camera" /> : <video ref={video} muted playsInline aria-label="Your camera's picture" />}
-        <figcaption>{camera === null ? "Off" : "Your camera"}</figcaption>
+        <figcaption>
+            <Mark name="camera" />
+            {camera === null ? "Off" : "Your camera"}
+          </figcaption>
       </figure>
       <div className="hr-say">
         <h2>{done ? (wantsCamera ? "We can see you" : "Your mic works") : `Turn on your ${what}`}</h2>
