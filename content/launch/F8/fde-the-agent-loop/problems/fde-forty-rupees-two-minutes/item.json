@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-forty-rupees-two-minutes",
+  "version": 1,
+  "title": "Forty rupees and two minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "budget-reserve",
+      "worst-case-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own Rajasthan planner story, prices and tests; the common practice of a money and time budget with a reserve for the last answer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `budget`, `deadline`, `closing`, `start` (the clock when your function begins) and `steps`. Here a step also has `paise` (charged, or null) and `seconds` (how long it takes); your function does not see these two.",
+  "output_format": "For every case one line of JSON: `did`, the names of the steps done, in order; `closed`, the clock at each `close`; `returned`, your dict.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of steps ≤ 60`\n- `0 ≤ budget ≤ 100000, 0 ≤ deadline ≤ 1000, 0 ≤ start ≤ 1000`\n- `0 ≤ paise ≤ most_paise ≤ 20000, 0 ≤ seconds ≤ most_seconds ≤ 300, all whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "paise"
+    },
+    {
+      "name": "deadline",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without steps you only close and return `spent` 0 and an empty `left_out`.",
+    "no_answer": "When the closing itself no longer fits, no step fits either; close all the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-after-the-money-is-gone.py"
+      },
+      "expect": "WA",
+      "why": "Asks only whether money and time are left now, so the last step can use up what the closing needs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-books-the-most.py"
+      },
+      "expect": "WA",
+      "why": "Counts the most of every step and not what it cost, so half of the budget stays unused and good steps are left out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-bill-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Takes a bill that did not come for zero, so the operator pays more than the budget at the end of the month."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-big-one.py"
+      },
+      "expect": "WA",
+      "why": "Ends at the first step that does not fit, although cheaper steps behind it would."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 4000, \"deadline\": 120, \"closing\": {\"most_paise\": 500, \"most_seconds\": 20}, \"start\": 0, \"steps\": [{\"name\": \"hotel prices\", \"most_paise\": 2500, \"most_seconds\": 40, \"paise\": 1200, \"seconds\": 25}, {\"name\": \"train times\", \"most_paise\": 2300, \"most_seconds\": 30, \"paise\": 2300, \"seconds\": 30}]}\n",
+          "expected": "{\"closed\": [55], \"did\": [\"hotel prices\", \"train times\"], \"returned\": {\"left_out\": [], \"spent\": 3500}}\n",
+          "explanation": "The first step costs 1200 and not 2500. So for the second 1200 + 2300 + 500 = 4000 is exactly the budget, and the time ends at 25 + 30 + 20 = 75 at the latest."
+        },
+        {
+          "input": "2\n{\"budget\": 1000, \"deadline\": 60, \"closing\": {\"most_paise\": 300, \"most_seconds\": 10}, \"start\": 5, \"steps\": [{\"name\": \"fort tickets\", \"most_paise\": 400, \"most_seconds\": 20, \"paise\": null, \"seconds\": 20}, {\"name\": \"camel ride\", \"most_paise\": 350, \"most_seconds\": 30, \"paise\": 100, \"seconds\": 5}, {\"name\": \"weather\", \"most_paise\": 50, \"most_seconds\": 5, \"paise\": 50, \"seconds\": 2}]}\n{\"budget\": 200, \"deadline\": 30, \"closing\": {\"most_paise\": 300, \"most_seconds\": 10}, \"start\": 0, \"steps\": [{\"name\": \"map\", \"most_paise\": 0, \"most_seconds\": 5, \"paise\": 0, \"seconds\": 5}]}\n",
+          "expected": "{\"closed\": [27], \"did\": [\"fort tickets\", \"weather\"], \"returned\": {\"left_out\": [{\"for\": [\"money\", \"time\"], \"name\": \"camel ride\"}], \"spent\": 450}}\n{\"closed\": [0], \"did\": [], \"returned\": {\"left_out\": [{\"for\": [\"money\"], \"name\": \"map\"}], \"spent\": 0}}\n",
+          "explanation": "Case 1: no bill came for the tickets, so 400 count. The camel ride could reach 400 + 350 + 300 = 1050 paise and end at 25 + 30 + 10 = 65. The small weather step still fits. Case 2: not even the closing fits into 200 paise, but the visitor still gets it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 4000, \"deadline\": 120, \"closing\": {\"most_paise\": 500, \"most_seconds\": 20}, \"start\": 0, \"steps\": []}\n",
+          "note": "no steps"
+        },
+        {
+          "input": "1\n{\"budget\": 0, \"deadline\": 0, \"closing\": {\"most_paise\": 0, \"most_seconds\": 0}, \"start\": 0, \"steps\": [{\"name\": \"map\", \"most_paise\": 0, \"most_seconds\": 0, \"paise\": 0, \"seconds\": 0}]}\n",
+          "note": "one free step that takes no time, and no budget"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 800, \"deadline\": 50, \"closing\": {\"most_paise\": 300, \"most_seconds\": 10}, \"start\": 10, \"steps\": [{\"name\": \"map\", \"most_paise\": 500, \"most_seconds\": 30, \"paise\": 10, \"seconds\": 1}]}\n",
+          "note": "exactly the budget and exactly the deadline"
+        },
+        {
+          "input": "1\n{\"budget\": 799, \"deadline\": 49, \"closing\": {\"most_paise\": 300, \"most_seconds\": 10}, \"start\": 10, \"steps\": [{\"name\": \"map\", \"most_paise\": 500, \"most_seconds\": 30, \"paise\": 10, \"seconds\": 1}]}\n",
+          "note": "one paisa and one second too much"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"budget\": 900, \"deadline\": 100, \"closing\": {\"most_paise\": 100, \"most_seconds\": 10}, \"start\": 0, \"steps\": [{\"name\": \"map\", \"most_paise\": 500, \"most_seconds\": 10, \"paise\": 0, \"seconds\": 2}, {\"name\": \"menu\", \"most_paise\": 800, \"most_seconds\": 10, \"paise\": 700, \"seconds\": 2}]}\n",
+          "note": "a charge of zero is a bill"
+        },
+        {
+          "input": "1\n{\"budget\": 900, \"deadline\": 60, \"closing\": {\"most_paise\": 100, \"most_seconds\": 10}, \"start\": 0, \"steps\": [{\"name\": \"map\", \"most_paise\": 801, \"most_seconds\": 10, \"paise\": 0, \"seconds\": 2}, {\"name\": \"menu\", \"most_paise\": 10, \"most_seconds\": 51, \"paise\": 10, \"seconds\": 2}, {\"name\": \"photo\", \"most_paise\": 800, \"most_seconds\": 50, \"paise\": 700, \"seconds\": 2}]}\n",
+          "note": "too dear, then too slow, then one that fits"
+        },
+        {
+          "input": "1\n{\"budget\": 900, \"deadline\": 60, \"closing\": {\"most_paise\": 100, \"most_seconds\": 10}, \"start\": 80, \"steps\": [{\"name\": \"map\", \"most_paise\": 10, \"most_seconds\": 1, \"paise\": 0, \"seconds\": 1}]}\n",
+          "note": "the visitor waited too long before we began"
+        },
+        {
+          "input": "1\n{\"budget\": 1000, \"deadline\": 60, \"closing\": {\"most_paise\": 100, \"most_seconds\": 10}, \"start\": 0, \"steps\": [{\"name\": \"map\", \"most_paise\": 400, \"most_seconds\": 1, \"paise\": null, \"seconds\": 1}, {\"name\": \"menu\", \"most_paise\": 400, \"most_seconds\": 1, \"paise\": null, \"seconds\": 0}, {\"name\": \"मौसम\", \"most_paise\": 101, \"most_seconds\": 1, \"paise\": 0, \"seconds\": 0}]}\n",
+          "note": "two steps without a bill"
+        },
+        {
+          "input": "1\n{\"budget\": 1000, \"deadline\": 60, \"closing\": {\"most_paise\": 100, \"most_seconds\": 10}, \"start\": 0, \"steps\": [{\"name\": \"map\", \"most_paise\": 0, \"most_seconds\": 50, \"paise\": 0, \"seconds\": 5}, {\"name\": \"menu\", \"most_paise\": 0, \"most_seconds\": 45, \"paise\": 0, \"seconds\": 45}, {\"name\": \"photo\", \"most_paise\": 0, \"most_seconds\": 1, \"paise\": 0, \"seconds\": 1}]}\n",
+          "note": "a slow step ends early and leaves time for the next"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          7,
+          "exact"
+        ],
+        [
+          4,
+          40,
+          7,
+          "nobill"
+        ],
+        [
+          5,
+          40,
+          7,
+          "tight"
+        ],
+        [
+          6,
+          60,
+          10,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "nobill"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "tight"
+        ],
+        [
+          22,
+          200,
+          12,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down three amounts for the first step: spent so far, its most, the closing's most. Which sum do you compare with `budget`?",
+    "After a step the real charge counts and no longer its most. The money that was not used is free for the next step.",
+    "For time you need no counting of your own: ask `desk.now()` fresh before each step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For each step add up again everything done before it from the list, money and seconds, and check the two sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(1) beside the answer",
+      "summary": "One pass that takes the closing off both limits first, checks each step at its most, and then books what it really cost."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent has a budget of money and time. When may it take the next step?",
+    "back": "When the step at its most, plus the last answer at its most, still fits into both. Afterwards book what it really cost; with no bill, its most."
+  },
+  "related": [
+    "fde-trip-agent-up-all-night",
+    "fde-jeep-nobody-had-booked",
+    "fde-permit-before-the-jeep"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaalis rupaye aur do minute",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `budget`, `deadline`, `closing`, `start` (function shuru hote waqt ghadi) aur `steps`. Yahan step mein `paise` (kitna kata, ya null) aur `seconds` (kitna time laga) bhi hain; ye do tumhare function ko nahi dikhte.",
+      "output_format": "Har case ke liye JSON ki ek line: `did`, kiye gaye steps ke naam, kram se; `closed`, har `close` par ghadi; `returned`, tumhara dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of steps ≤ 60`\n- `0 ≤ budget ≤ 100000, 0 ≤ deadline ≤ 1000, 0 ≤ start ≤ 1000`\n- `0 ≤ paise ≤ most_paise ≤ 20000, 0 ≤ seconds ≤ most_seconds ≤ 300, all whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Steps na hon to sirf close karo aur `spent` 0 aur khaali `left_out` return karo.",
+        "no_answer": "Jab khud closing hi nahi aati, to koi step bhi nahi aata; phir bhi close karo."
+      },
+      "hints": [
+        "Pehle step ke liye teen amounts likho: ab tak ka kharcha, uska sabse zyada, closing ka sabse zyada. `budget` se kaunsa jod milaoge?",
+        "Step ke baad asli charge gina jaata hai, uska sabse zyada nahi. Jo paisa nahi laga wo agle step ke liye khula hai.",
+        "Time ke liye khud ginne ki zaroorat nahi: har step se pehle `desk.now()` se naya time poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke liye list se usse pehle kiya sab kuch phir se jodo, paise aur seconds, aur dono jod check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi pass jo pehle dono limits se closing hata deta hai, har step ko uske sabse zyada par check karta hai, aur phir asli kharcha likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle step mein 2500 nahi, 1200 lagte hain. Isliye doosre ke liye 1200 + 2300 + 500 = 4000 theek budget hai, aur time zyada se zyada 25 + 30 + 20 = 75 par khatam hota hai."
+            },
+            {
+              "explanation": "Case 1: tickets ka bill nahi aaya, isliye 400 gine jaate hain. Camel ride 400 + 350 + 300 = 1050 paise tak ja sakti thi aur 25 + 30 + 10 = 65 par khatam hoti. Chhota weather step ab bhi aa jaata hai. Case 2: 200 paise mein closing bhi nahi aati, par visitor ko wo phir bhi milti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ke paas paise aur time ka budget hai. Wo agla step kab le sakta hai?",
+        "back": "Jab step apne sabse zyada par, aur aakhri answer apne sabse zyada par, dono budget mein aa jaayein. Baad mein asli kharcha likho; bill na aaye to sabse zyada."
+      }
+    }
+  }
+}

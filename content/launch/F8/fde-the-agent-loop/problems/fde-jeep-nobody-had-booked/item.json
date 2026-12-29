@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-jeep-nobody-had-booked",
+  "version": 1,
+  "title": "The jeep nobody had booked",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "state-from-events",
+      "honest-ending"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own Spiti trip story, traces and tests; the common practice of ending an unfinished agent run with what its tools really did.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `parts` (different names) and `trace`. Every tool result names one of the parts.",
+  "output_format": "For every case one line of JSON: your list of lines.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of parts ≤ 12`\n- `0 ≤ length of trace ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty trace every part is `not started`.",
+    "ties": "The newest good result of a part wins, for example a hold after a cancel."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-failure-wipes-the-hold.py"
+      },
+      "expect": "WA",
+      "why": "Lets every failed try set the part to failed, so the family is told that a jeep still held for them is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-tells-of-the-cancel.py"
+      },
+      "expect": "WA",
+      "why": "Skips cancels, so a part that was given back is still shown as booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-first-error.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first error of a part and not the last, so the operator looks for the wrong cause."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"Bus to Kaza\", \"Jeep to Chandratal\", \"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Bus to Kaza\", \"did\": \"book\", \"ok\": true, \"ref\": \"B-31\"}, {\"from\": \"tool\", \"part\": \"Jeep to Chandratal\", \"did\": \"search\", \"ok\": true}, {\"from\": \"model\", \"text\": \"Now I will book the jeep to Chandratal.\"}]}\n",
+          "expected": "[\"I could not finish this plan. 1 of 3 parts are booked.\", \"Bus to Kaza: booked, reference B-31.\", \"Jeep to Chandratal: only looked at, not booked.\", \"Camp: not started.\"]\n",
+          "explanation": "Only the bus has a good `book`. For the jeep there is a search and a sentence of the model, and the sentence proves nothing."
+        },
+        {
+          "input": "2\n{\"parts\": [\"Jeep\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Jeep\", \"did\": \"hold\", \"ok\": true, \"ref\": \"J-12\", \"until\": \"18:00\"}, {\"from\": \"tool\", \"part\": \"Jeep\", \"did\": \"book\", \"ok\": false, \"error\": \"card refused\"}]}\n{\"parts\": [\"Jeep\", \"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Jeep\", \"did\": \"book\", \"ok\": true, \"ref\": \"J-13\"}, {\"from\": \"tool\", \"part\": \"Jeep\", \"did\": \"cancel\", \"ok\": true}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"hold\", \"ok\": false, \"error\": \"sold out\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"search\", \"ok\": true}]}\n",
+          "expected": "[\"I could not finish this plan. 0 of 1 parts are booked.\", \"Jeep: held until 18:00, not booked, reference J-12.\"]\n[\"I could not finish this plan. 0 of 2 parts are booked.\", \"Jeep: cancelled.\", \"Camp: not booked, the last try failed: sold out.\"]\n",
+          "explanation": "Case 1: the booking failed, but the hold is still there, and the family can pay until 18:00. Case 2: the jeep was given back. The search after the failed hold does not hide the failure."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": []}\n",
+          "note": "nothing happened"
+        },
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": [{\"from\": \"model\", \"text\": \"I have booked the Camp!\"}]}\n",
+          "note": "the model says it is booked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"Camp\", \"Guide\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Guide\", \"did\": \"book\", \"ok\": true, \"ref\": \"G-1\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"book\", \"ok\": true, \"ref\": \"C-1\"}]}\n",
+          "note": "every part is booked"
+        },
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"search\", \"ok\": false, \"error\": \"no answer\"}]}\n",
+          "note": "a failed search is still a look"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"book\", \"ok\": true, \"ref\": \"C-1\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"cancel\", \"ok\": false, \"error\": \"too late\"}]}\n",
+          "note": "a cancel that failed leaves the booking"
+        },
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"hold\", \"ok\": false, \"error\": \"sold out\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"book\", \"ok\": false, \"error\": \"road closed\"}]}\n",
+          "note": "two failures: the last one is told"
+        },
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"hold\", \"ok\": true, \"ref\": \"C-1\", \"until\": \"12:00\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"cancel\", \"ok\": true}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"book\", \"ok\": false, \"error\": \"sold out\"}]}\n",
+          "note": "a failed try after a cancel"
+        },
+        {
+          "input": "1\n{\"parts\": [\"Camp\"], \"trace\": [{\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"hold\", \"ok\": true, \"ref\": \"C-1\", \"until\": \"12:00\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"cancel\", \"ok\": true}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"hold\", \"ok\": true, \"ref\": \"C-2\", \"until\": \"20:00\"}, {\"from\": \"tool\", \"part\": \"Camp\", \"did\": \"search\", \"ok\": true}]}\n",
+          "note": "held twice, the newer hold counts"
+        },
+        {
+          "input": "1\n{\"parts\": [\"घर वापसी बस\"], \"trace\": [{\"from\": \"tool\", \"part\": \"घर वापसी बस\", \"did\": \"hold\", \"ok\": true, \"ref\": \"B-1\", \"until\": \"12:00\"}, {\"from\": \"tool\", \"part\": \"घर वापसी बस\", \"did\": \"book\", \"ok\": true, \"ref\": \"B-2\"}, {\"from\": \"tool\", \"part\": \"घर वापसी बस\", \"did\": \"book\", \"ok\": false, \"error\": \"already booked\"}]}\n",
+          "note": "booked out of a hold, then another try fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "failing"
+        ],
+        [
+          4,
+          40,
+          10,
+          "failing"
+        ],
+        [
+          5,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          100,
+          "failing"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "failing"
+        ],
+        [
+          22,
+          200,
+          9,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep a dict from the name of a part to its state. Which entries of the trace may touch this dict?",
+    "A state needs more than a word: the reference, the time or the error belongs to it. The finished line itself can be the state.",
+    "For a failed `hold` or `book`, first ask whether the part is held or booked now. If yes, the family still has it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · n) per case",
+      "space": "O(n)",
+      "summary": "For each part take out its own results and read them from the end: the last good change decides, and a failure after it counts only if nothing is held or booked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + n) per case",
+      "space": "O(p)",
+      "summary": "Read the trace once and keep for each part its state and its line; only tool results may change them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent ran out of steps. What may its last message to the customer be made of?",
+    "back": "Only of what the tools confirmed: booked, held until when, failed and why, not started. Never of what the model said it would do."
+  },
+  "related": [
+    "fde-trip-agent-up-all-night",
+    "fde-forty-rupees-two-minutes",
+    "fde-charge-on-unknown-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jeep jo kisi ne book hi nahi ki thi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `parts` (alag alag naam) aur `trace`. Har tool result inhi parts mein se ek ka naam leta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhari lines ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of parts ≤ 12`\n- `0 ≤ length of trace ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Khaali trace mein har part `not started` hai.",
+        "ties": "Part ka sabse naya achha result jeetta hai, jaise cancel ke baad ka hold."
+      },
+      "hints": [
+        "Part ke naam se uski state tak ek dict rakho. Trace ki kaunsi entries is dict ko chhoo sakti hain?",
+        "State mein ek word se zyada chahiye: reference, time ya error bhi uska hissa hai. Poori line khud state ho sakti hai.",
+        "Fail hue `hold` ya `book` par pehle dekho ki part abhi held ya booked hai ya nahi. Agar hai, to wo parivaar ke paas ab bhi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har part ke apne results nikaalo aur unhe ant se padho: aakhri achha badlaav faisla karta hai, aur uske baad ka failure tabhi gina jaata hai jab kuch held ya booked na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trace ek baar padho aur har part ki state aur line rakho; inhe sirf tool results badal sakte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf bus ka achha `book` hai. Jeep ke liye ek search hai aur model ka ek sentence, aur sentence se kuch saabit nahi hota."
+            },
+            {
+              "explanation": "Case 1: booking fail hui, par hold ab bhi hai, aur parivaar 18:00 tak pay kar sakta hai. Case 2: jeep wapas kar di gayi. Fail hue hold ke baad ki search failure ko chhupati nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ke steps khatam ho gaye. Customer ko uska aakhri message kis cheez se banna chahiye?",
+        "back": "Sirf us se jo tools ne pakka kiya: booked, kab tak held, kyun fail, shuru hi nahi. Us se kabhi nahi jo model ne kaha ki wo karega."
+      }
+    }
+  }
+}

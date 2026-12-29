@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-festival-rates-went-up",
+  "version": 1,
+  "title": "Oil goes up two percent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "agents",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "dry-run",
+      "compare-before-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its rate sheet and tests; the common practice of showing a dry run and then writing exactly what was shown.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rows`; `rule`; and `between`, what other people do after the dry run: `[\"set\", sku, group, price]` changes a row or adds it, `[\"drop\", sku]` takes it away.",
+  "output_format": "For every case one line of JSON: `dry` and `real`, what your functions returned; `early`, how many writes the dry run made; `sheet`, the prices at the end by `sku`. The program sorts the lists.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 60, 0 ≤ number of steps in between ≤ 20`\n- `1 ≤ price ≤ 10000000, −90 ≤ percent ≤ 100, 1 ≤ step ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": -90,
+      "max": 100
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "paise"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no price would change, `changes` is empty and `biggest` is `None`.",
+    "ties": "For equal differences `biggest` is the first `sku` in the alphabet."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-over-a-new-price.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new price without a look, so a rate that a colleague has corrected in the meantime is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lists-what-stays.py"
+      },
+      "expect": "WA",
+      "why": "Shows every row of the group, also those whose price stays as it is, and the owner cannot see what really changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-rise-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest rise and forgets that a price may also fall far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-of-zero.py"
+      },
+      "expect": "WA",
+      "why": "Lets a very cheap item round down to a price of 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"OIL-1\", \"group\": \"oil\", \"price\": 220000}, {\"sku\": \"OIL-2\", \"group\": \"oil\", \"price\": 13500}, {\"sku\": \"DAL-1\", \"group\": \"dal\", \"price\": 14000}], \"rule\": {\"group\": \"oil\", \"percent\": 2, \"step\": 50}, \"between\": [[\"set\", \"OIL-9\", \"oil\", 50000]]}\n",
+          "expected": "{\"dry\": {\"biggest\": \"OIL-1\", \"changes\": [{\"new\": 224400, \"old\": 220000, \"sku\": \"OIL-1\"}, {\"new\": 13750, \"old\": 13500, \"sku\": \"OIL-2\"}]}, \"early\": 0, \"real\": {\"skipped\": [], \"written\": [\"OIL-1\", \"OIL-2\"]}, \"sheet\": {\"DAL-1\": 14000, \"OIL-1\": 224400, \"OIL-2\": 13750, \"OIL-9\": 50000}}\n",
+          "explanation": "13500 and 2 percent make 13770, and the nearest multiple of 50 is 13750. After Meenakshi has looked, a colleague adds OIL-9. She never saw it, so its price stays."
+        },
+        {
+          "input": "2\n{\"rows\": [{\"sku\": \"OIL-2\", \"group\": \"oil\", \"price\": 13500}, {\"sku\": \"OIL-3\", \"group\": \"oil\", \"price\": 1000}], \"rule\": {\"group\": \"oil\", \"percent\": 2, \"step\": 50}, \"between\": [[\"set\", \"OIL-2\", \"oil\", 14000]]}\n{\"rows\": [{\"sku\": \"B\", \"group\": \"oil\", \"price\": 150}, {\"sku\": \"A\", \"group\": \"oil\", \"price\": 250}, {\"sku\": \"C\", \"group\": \"oil\", \"price\": 20}], \"rule\": {\"group\": \"oil\", \"percent\": -50, \"step\": 50}, \"between\": [[\"drop\", \"B\"]]}\n",
+          "expected": "{\"dry\": {\"biggest\": \"OIL-2\", \"changes\": [{\"new\": 13750, \"old\": 13500, \"sku\": \"OIL-2\"}]}, \"early\": 0, \"real\": {\"skipped\": [\"OIL-2\"], \"written\": []}, \"sheet\": {\"OIL-2\": 14000, \"OIL-3\": 1000}}\n{\"dry\": {\"biggest\": \"A\", \"changes\": [{\"new\": 150, \"old\": 250, \"sku\": \"A\"}, {\"new\": 100, \"old\": 150, \"sku\": \"B\"}, {\"new\": 50, \"old\": 20, \"sku\": \"C\"}]}, \"early\": 0, \"real\": {\"skipped\": [\"B\"], \"written\": [\"A\", \"C\"]}, \"sheet\": {\"A\": 150, \"C\": 50}}\n",
+          "explanation": "Case 1: 1020 rounds back to 1000, so OIL-3 is no change. A colleague sets OIL-2 to 14000, so the real run leaves it alone. Case 2: 125 is exactly between 100 and 150 and goes up. 75 goes to 100. 10 would be 0, so it becomes one step, 50. B is gone before the real run."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [], \"rule\": {\"group\": \"oil\", \"percent\": 2, \"step\": 50}, \"between\": []}\n",
+          "note": "an empty sheet"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oil\", \"price\": 100}], \"rule\": {\"group\": \"oil\", \"percent\": 10, \"step\": 1}, \"between\": []}\n",
+          "note": "one row, one change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oil\", \"price\": 50}, {\"sku\": \"B\", \"group\": \"oil\", \"price\": 49}], \"rule\": {\"group\": \"oil\", \"percent\": 50, \"step\": 50}, \"between\": []}\n",
+          "note": "exactly half a step goes up"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oil\", \"price\": 10000000}], \"rule\": {\"group\": \"oil\", \"percent\": 100, \"step\": 1000}, \"between\": []}\n",
+          "note": "the largest price doubled"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oil\", \"price\": 1024}, {\"sku\": \"B\", \"group\": \"oil\", \"price\": 1050}], \"rule\": {\"group\": \"oil\", \"percent\": 0, \"step\": 50}, \"between\": []}\n",
+          "note": "zero percent still rounds to the step"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"M\", \"group\": \"oil\", \"price\": 80}, {\"sku\": \"K\", \"group\": \"oil\", \"price\": 120}], \"rule\": {\"group\": \"oil\", \"percent\": 0, \"step\": 100}, \"between\": []}\n",
+          "note": "two differences of the same size, one up and one down"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oil\", \"price\": 1000}], \"rule\": {\"group\": \"oil\", \"percent\": 10, \"step\": 50}, \"between\": [[\"set\", \"A\", \"oil\", 1100]]}\n",
+          "note": "a colleague has already written the new price"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oils\", \"price\": 1000}, {\"sku\": \"B\", \"group\": \"Oil\", \"price\": 1000}, {\"sku\": \"C\", \"group\": \"oil\", \"price\": 1000}], \"rule\": {\"group\": \"oil\", \"percent\": 10, \"step\": 50}, \"between\": []}\n",
+          "note": "a group with nearly the same name is another group"
+        },
+        {
+          "input": "1\n{\"rows\": [{\"sku\": \"A\", \"group\": \"oil\", \"price\": 1000}], \"rule\": {\"group\": \"oil\", \"percent\": 10, \"step\": 50}, \"between\": [[\"set\", \"A\", \"oil\", 900], [\"set\", \"A\", \"oil\", 1000]]}\n",
+          "note": "changed and changed back: the price is still what she saw"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "half"
+        ],
+        [
+          4,
+          40,
+          6,
+          "same"
+        ],
+        [
+          5,
+          50,
+          10,
+          "half"
+        ],
+        [
+          6,
+          50,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "half"
+        ],
+        [
+          22,
+          200,
+          12,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose somebody adds a new tin of oil after Meenakshi has looked. Which of your two functions could touch it?",
+    "The real run needs neither the rule nor the rows. The list that she saw is the whole order of work.",
+    "Round with whole numbers: with `x = price * (100 + percent)` the price is `(2 * x + 100 * step) // (200 * step) * step`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n) per case",
+      "space": "O(n)",
+      "summary": "Take the two multiples of the step around the exact price and keep the nearer one, and find the biggest change by comparing each with all others."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "The dry run works out old and new for each row; the real run writes only from that list, after a look at the price."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A person has agreed to a dry run. What does the real run do?",
+    "back": "Exactly the changes that were shown, each only if the old value is still there. It does not work out the rule again."
+  },
+  "related": [
+    "fde-last-nights-sugar-rate",
+    "fde-eighty-bags-on-the-card",
+    "fde-housekeeping-list-too-long"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tel do percent mehnga",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rows`; `rule`; aur `between`, yaani dry run ke baad doosre log kya karte hain: `[\"set\", sku, group, price]` row badalta ya jodta hai, `[\"drop\", sku]` use hata deta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `dry` aur `real`, jo tumhare functions ne return kiya; `early`, dry run ne kitni baar likha; `sheet`, ant mein `sku` ke hisaab se prices. Lists ko program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of rows ≤ 60, 0 ≤ number of steps in between ≤ 20`\n- `1 ≤ price ≤ 10000000, −90 ≤ percent ≤ 100, 1 ≤ step ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi price na badle to `changes` khaali hai aur `biggest` `None` hai.",
+        "ties": "Fark barabar ho to `biggest` alphabet mein pehla `sku` hai."
+      },
+      "hints": [
+        "Socho Meenakshi ke dekhne ke baad koi tel ka naya tin jod deta hai. Tumhare do functions mein se kaunsa use chhu sakta hai?",
+        "Real run ko na rule chahiye na rows. Jo list usne dekhi wahi poora kaam hai.",
+        "Poore numbers se round karo: `x = price * (100 + percent)` ho to price `(2 * x + 100 * step) // (200 * step) * step` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Exact price ke dono taraf ke step ke multiples lo aur paas wala rakho, aur sabse bada badlaav har ek ko baaki sab se milakar dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dry run har row ka old aur new nikalta hai; real run sirf usi list se likhta hai, price dekhne ke baad."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "13500 aur 2 percent milkar 13770 banta hai, aur 50 ka sabse paas wala multiple 13750 hai. Meenakshi ke dekhne ke baad ek saathi OIL-9 jodta hai. Usne wo row nahi dekhi, isliye uska price wahi rehta hai."
+            },
+            {
+              "explanation": "Case 1: 1020 round hokar wapas 1000 hota hai, isliye OIL-3 badlaav nahi hai. Ek saathi OIL-2 ko 14000 karta hai, isliye real run use nahi chhuta. Case 2: 125 theek 100 aur 150 ke beech hai aur upar jaata hai. 75 se 100 banta hai. 10 se 0 banta, isliye ek step yaani 50. B real run se pehle hi ja chuki hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi ne dry run dekhkar haan kar di. Real run kya karta hai?",
+        "back": "Theek wahi badlaav jo dikhaye gaye, aur har ek tabhi jab purani value abhi bhi wahan ho. Wo rule dobara nahi lagata."
+      }
+    }
+  }
+}

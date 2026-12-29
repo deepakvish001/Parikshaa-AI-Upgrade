@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-advance-for-the-dal-mill",
+  "version": 1,
+  "title": "The advance for the dal mill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "agents",
+      "security"
+    ],
+    "patterns": [
+      "four-eyes",
+      "last-word-wins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer's family business, its people and tests; the common practice that a large payment needs two different people.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `step`, `people` and `events`. A login belongs to at most one person. `asked_by` need not be in `people`.",
+  "output_format": "For every case one line of JSON: the dict that you returned. The program sorts `by`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of people ≤ 10, 0 ≤ number of events ≤ 60`\n- `1 ≤ amount, two_from ≤ 10^9, 0 ≤ up_to ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without events the state is `wait` and `by` is empty.",
+    "no_answer": "When nobody said no and the yeses are not enough, the state is `wait`.",
+    "ties": "An amount equal to `two_from` needs two people, and an `up_to` equal to the amount covers it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-asker-counts-too.py"
+      },
+      "expect": "WA",
+      "why": "Lets the person who asked for the payment be one of the two who approve it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-yes-outlives-the-edit.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the yeses when the step is changed, so people have approved an amount that they never saw."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-small-make-a-big.py"
+      },
+      "expect": "WA",
+      "why": "Counts heads only and forgets that at least one of them must be allowed to approve this amount."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asker-cannot-stop.py"
+      },
+      "expect": "WA",
+      "why": "Throws away every tap of the person who asked, also the no with which he wants to stop his own request."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"step\": {\"amount\": 600000, \"asked_by\": \"Ravi\", \"two_from\": 100000}, \"people\": {\"Suresh\": {\"logins\": [\"suresh-phone\", \"suresh-office\"], \"up_to\": 1000000}, \"Meena\": {\"logins\": [\"meena\"], \"up_to\": 50000}}, \"events\": [{\"login\": \"suresh-phone\", \"say\": \"yes\"}, {\"login\": \"suresh-office\", \"say\": \"yes\"}]}\n{\"step\": {\"amount\": 600000, \"asked_by\": \"Ravi\", \"two_from\": 100000}, \"people\": {\"Suresh\": {\"logins\": [\"suresh-phone\", \"suresh-office\"], \"up_to\": 1000000}, \"Meena\": {\"logins\": [\"meena\"], \"up_to\": 50000}}, \"events\": [{\"login\": \"suresh-phone\", \"say\": \"yes\"}, {\"login\": \"meena\", \"say\": \"yes\"}]}\n",
+          "expected": "{\"by\": [\"Suresh\"], \"state\": \"wait\"}\n{\"by\": [\"Meena\", \"Suresh\"], \"state\": \"go\"}\n",
+          "explanation": "Case 1: two taps, one person. Case 2: two people, and Suresh may approve up to 1000000, so it is enough that Meena may approve only 50000."
+        },
+        {
+          "input": "2\n{\"step\": {\"amount\": 40000, \"asked_by\": \"Suresh\", \"two_from\": 100000}, \"people\": {\"Suresh\": {\"logins\": [\"suresh\"], \"up_to\": 1000000}, \"Lata\": {\"logins\": [\"lata\"], \"up_to\": 40000}}, \"events\": [{\"login\": \"lata\", \"say\": \"yes\"}, {\"edit\": true}, {\"login\": \"suresh\", \"say\": \"yes\"}]}\n{\"step\": {\"amount\": 40000, \"asked_by\": \"Suresh\", \"two_from\": 100000}, \"people\": {\"Suresh\": {\"logins\": [\"suresh\"], \"up_to\": 1000000}, \"Lata\": {\"logins\": [\"lata\"], \"up_to\": 40000}}, \"events\": [{\"login\": \"lata\", \"say\": \"yes\"}, {\"login\": \"suresh\", \"say\": \"no\"}]}\n",
+          "expected": "{\"by\": [], \"state\": \"wait\"}\n{\"by\": [\"Suresh\"], \"state\": \"stopped\"}\n",
+          "explanation": "Case 1: Lata said yes before the change, and Suresh asked for the step himself. Case 2: Suresh's yes would not count, but his no does."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"step\": {\"amount\": 1, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {}, \"events\": []}\n",
+          "note": "nobody and nothing"
+        },
+        {
+          "input": "1\n{\"step\": {\"amount\": 99, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m\"], \"up_to\": 99}}, \"events\": [{\"login\": \"m\", \"say\": \"yes\"}]}\n",
+          "note": "one yes for a small step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"step\": {\"amount\": 100, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m\"], \"up_to\": 100}, \"Lata\": {\"logins\": [\"l\"], \"up_to\": 100}}, \"events\": [{\"login\": \"m\", \"say\": \"yes\"}]}\n",
+          "note": "exactly the amount from which two are needed"
+        },
+        {
+          "input": "1\n{\"step\": {\"amount\": 100, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m\"], \"up_to\": 99}, \"Lata\": {\"logins\": [\"l\"], \"up_to\": 99}}, \"events\": [{\"login\": \"m\", \"say\": \"yes\"}, {\"login\": \"l\", \"say\": \"yes\"}]}\n",
+          "note": "two people, each one rupee short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"step\": {\"amount\": 10, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m1\", \"m2\"], \"up_to\": 100}}, \"events\": [{\"login\": \"m1\", \"say\": \"no\"}, {\"login\": \"m2\", \"say\": \"yes\"}]}\n",
+          "note": "no on one device, then yes on the other"
+        },
+        {
+          "input": "1\n{\"step\": {\"amount\": 10, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m1\", \"m2\"], \"up_to\": 100}}, \"events\": [{\"login\": \"m1\", \"say\": \"yes\"}, {\"login\": \"m2\", \"say\": \"back\"}]}\n",
+          "note": "a yes taken back on the other device"
+        },
+        {
+          "input": "1\n{\"step\": {\"amount\": 10, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m\"], \"up_to\": 100}}, \"events\": [{\"login\": \"old-clerk\", \"say\": \"no\"}, {\"login\": \"old-clerk\", \"say\": \"yes\"}]}\n",
+          "note": "the login of somebody who has left, both yes and no"
+        },
+        {
+          "input": "1\n{\"step\": {\"amount\": 10, \"asked_by\": \"Ravi\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m\"], \"up_to\": 100}, \"Lata\": {\"logins\": [\"l\"], \"up_to\": 5}}, \"events\": [{\"login\": \"l\", \"say\": \"no\"}, {\"edit\": true}, {\"login\": \"m\", \"say\": \"yes\"}]}\n",
+          "note": "an edit wipes out a no as well"
+        },
+        {
+          "input": "1\n{\"step\": {\"amount\": 500, \"asked_by\": \"Meena\", \"two_from\": 100}, \"people\": {\"Meena\": {\"logins\": [\"m\"], \"up_to\": 1000}, \"Lata\": {\"logins\": [\"l\"], \"up_to\": 1000}}, \"events\": [{\"login\": \"m\", \"say\": \"yes\"}, {\"login\": \"l\", \"say\": \"yes\"}]}\n",
+          "note": "the asker and one other: only one counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "edits"
+        ],
+        [
+          4,
+          40,
+          6,
+          "yes"
+        ],
+        [
+          5,
+          50,
+          10,
+          "yes"
+        ],
+        [
+          6,
+          50,
+          12,
+          "edits"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "yes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "yes"
+        ],
+        [
+          22,
+          200,
+          12,
+          "edits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you count: taps, logins or people?",
+    "First turn `people` around into a dict from login to person. Then keep one dict from person to the last word.",
+    "An `edit` empties the dict of words and `\"back\"` removes one name. The rules are looked at only once, after the last event."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p * e) per case",
+      "space": "O(e)",
+      "summary": "For each person walk back from the newest event to the first tap of one of his logins, and stop at an edit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + e) per case",
+      "space": "O(p)",
+      "summary": "Map each login to its person, keep the last word of each person, clear all words at an edit, and apply the rules at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must be true of the two approvals of a big payment?",
+    "back": "They come from two different people, not two logins; none is the one who asked; both saw the step as it is now; and one of them is allowed that amount."
+  },
+  "related": [
+    "fde-four-small-orders-one-mill",
+    "fde-eighty-bags-on-the-card",
+    "fde-owner-away-for-a-week"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dal mill ka advance",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `step`, `people` aur `events`. Ek login zyada se zyada ek insaan ka hai. `asked_by` ka `people` mein hona zaroori nahi.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya. `by` ko program sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of people ≤ 10, 0 ≤ number of events ≤ 60`\n- `1 ≤ amount, two_from ≤ 10^9, 0 ≤ up_to ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Bina events ke state `wait` hai aur `by` khaali.",
+        "no_answer": "Jab kisi ne no nahi kaha aur yes kaafi nahi hain, state `wait` hai.",
+        "ties": "`two_from` ke barabar amount ko do log chahiye, aur amount ke barabar `up_to` use cover karta hai."
+      },
+      "hints": [
+        "Tum kya ginte ho: taps, logins ya log?",
+        "Pehle `people` ko ulta karke login se insaan tak ka dict banao. Phir insaan se aakhri baat tak ek dict rakho.",
+        "`edit` baaton ka dict khaali kar deta hai aur `\"back\"` ek naam hata deta hai. Rules sirf ek baar dekhe jaate hain, aakhri event ke baad."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har insaan ke liye sabse naye event se peeche chalo, uske kisi login ke pehle tap tak, aur edit par ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har login ko uske insaan se jodo, har insaan ki aakhri baat rakho, edit par sab baatein mitao, aur ant mein rules lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: do taps, ek hi insaan. Case 2: do log, aur Suresh 1000000 tak approve kar sakta hai, isliye Meena ka sirf 50000 tak hona chalta hai."
+            },
+            {
+              "explanation": "Case 1: Lata ne badlaav se pehle yes kaha tha, aur Suresh ne step khud maanga hai. Case 2: Suresh ka yes nahi ginta, par uska no ginta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bade payment ke do approvals ke baare mein kya sach hona chahiye?",
+        "back": "Wo do alag logon ke hain, do logins ke nahi; koi maangne wala khud nahi hai; dono ne step ko abhi wali shakal mein dekha; aur ek ko itne amount ki ijaazat hai."
+      }
+    }
+  }
+}

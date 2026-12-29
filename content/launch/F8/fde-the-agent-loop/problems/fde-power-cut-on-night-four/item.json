@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-power-cut-on-night-four",
+  "version": 1,
+  "title": "The power went on night four",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "checkpoint",
+      "atomic-replace"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small office story, trips and tests; the common practice of saving to a second file and renaming it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `towns`, the town of each night in order, and `cuts`. A cut is `{\"night\": k, \"when\": \"thinking\" or \"writing\", \"kept\": p}`: the power goes once while night `k` is planned, or in the first `write` after it was planned; then `p` percent of the text are kept.",
+  "output_format": "For every case one line of JSON: `nights`, what you returned in the end; `asked`, the numbers of the nights that the model was asked for, in order; `starts`, how often the program was started.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of towns ≤ 30`\n- `0 ≤ number of cuts ≤ 15`\n- `0 ≤ kept ≤ 99`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "kept",
+      "type": "int",
+      "min": 0,
+      "max": 99,
+      "note": "percent of the text"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A trip without nights returns an empty list.",
+    "ties": "Several cuts may hit the same night, one after the other."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-over-the-good-file.py"
+      },
+      "expect": "RE",
+      "why": "Writes straight over the good file, so a power cut leaves half a text that cannot even be read at the next start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-file-means-new-trip.py"
+      },
+      "expect": "WA",
+      "why": "Writes over the good file and begins at night 1 when it cannot be read, so all nights are paid for again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-new-file.py"
+      },
+      "expect": "WA",
+      "why": "Prefers the second file when there is one, although it is there only because the power went while it was written."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"towns\": [\"Almora\", \"Binsar\", \"Kausani\"], \"cuts\": [{\"night\": 3, \"when\": \"thinking\"}]}\n",
+          "expected": "{\"asked\": [1, 2, 3, 3], \"nights\": [{\"from\": \"home\", \"night\": 1, \"town\": \"Almora\"}, {\"from\": \"Almora\", \"night\": 2, \"town\": \"Binsar\"}, {\"from\": \"Binsar\", \"night\": 3, \"town\": \"Kausani\"}], \"starts\": 2}\n",
+          "explanation": "The power goes while night 3 is planned. After the second start nights 1 and 2 come from the disk, and only night 3 is asked for again."
+        },
+        {
+          "input": "2\n{\"towns\": [\"Almora\", \"Munsiyari\"], \"cuts\": [{\"night\": 2, \"when\": \"writing\", \"kept\": 50}]}\n{\"towns\": [\"Almora\"], \"cuts\": []}\n",
+          "expected": "{\"asked\": [1, 2, 2], \"nights\": [{\"from\": \"home\", \"night\": 1, \"town\": \"Almora\"}, {\"from\": \"Almora\", \"night\": 2, \"town\": \"Munsiyari\"}], \"starts\": 2}\n{\"asked\": [1], \"nights\": [{\"from\": \"home\", \"night\": 1, \"town\": \"Almora\"}], \"starts\": 1}\n",
+          "explanation": "Case 1: the power goes while the list with two nights is written, and half of the text is lost. Night 1 had been saved before, so it must still be there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"towns\": [], \"cuts\": []}\n",
+          "note": "a trip without nights"
+        },
+        {
+          "input": "1\n{\"towns\": [\"Binsar\"], \"cuts\": []}\n",
+          "note": "one night, no cut"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"towns\": [\"Binsar\", \"Almora\"], \"cuts\": [{\"night\": 1, \"when\": \"writing\", \"kept\": 0}]}\n",
+          "note": "the power goes in the very first save, nothing is kept"
+        },
+        {
+          "input": "1\n{\"towns\": [\"Binsar\", \"Almora\", \"Kausani\"], \"cuts\": [{\"night\": 3, \"when\": \"writing\", \"kept\": 99}]}\n",
+          "note": "the last save, almost everything is kept"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"towns\": [\"Binsar\", \"Almora\", \"Kausani\"], \"cuts\": [{\"night\": 2, \"when\": \"writing\", \"kept\": 60}, {\"night\": 2, \"when\": \"thinking\"}, {\"night\": 2, \"when\": \"writing\", \"kept\": 10}]}\n",
+          "note": "the same night is hit three times"
+        },
+        {
+          "input": "1\n{\"towns\": [\"Binsar\", \"Almora\", \"Kausani\"], \"cuts\": [{\"night\": 2, \"when\": \"writing\", \"kept\": 90}, {\"night\": 3, \"when\": \"thinking\"}]}\n",
+          "note": "a half written file is left, then a cut while thinking"
+        },
+        {
+          "input": "1\n{\"towns\": [\"Binsar\", \"Almora\", \"Kausani\"], \"cuts\": [{\"night\": 1, \"when\": \"thinking\"}, {\"night\": 2, \"when\": \"writing\", \"kept\": 30}, {\"night\": 3, \"when\": \"writing\", \"kept\": 95}]}\n",
+          "note": "a cut in every night"
+        },
+        {
+          "input": "1\n{\"towns\": [\"रानीखेत\", \"अल्मोड़ा\"], \"cuts\": [{\"night\": 2, \"when\": \"writing\", \"kept\": 77}]}\n",
+          "note": "towns written in Hindi"
+        },
+        {
+          "input": "1\n{\"towns\": [\"Binsar\", \"Binsar\", \"Binsar\"], \"cuts\": [{\"night\": 3, \"when\": \"writing\", \"kept\": 40}]}\n",
+          "note": "the same town for two nights"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "writing"
+        ],
+        [
+          4,
+          40,
+          8,
+          "late"
+        ],
+        [
+          5,
+          40,
+          5,
+          "stormy"
+        ],
+        [
+          6,
+          60,
+          8,
+          "writing"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "stormy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "writing"
+        ],
+        [
+          22,
+          200,
+          30,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Imagine the power goes in the middle of `disk.write(\"plan\", ...)`. What does the disk hold now, and what did it hold a moment before?",
+    "So the good file must never be the one that is being written. Which of the disk's methods changes the good file in one go?",
+    "At the start read only the good file. The other one may be cut off, so its text is of no use."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + c) per case",
+      "space": "O(n)",
+      "summary": "Say on paper what must happen: every cut at a night makes the model plan this night once more and starts the program once more; nothing else is repeated."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n²) per case, for the whole list is written after each night",
+      "space": "O(n)",
+      "summary": "Write the new list to a second file and rename it over the good one; after a start read only the good one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you save an agent's state so that a power cut during the save cannot hurt?",
+    "back": "Write the whole new state to a second file, then rename it over the good one. Read only the good file at the start. At most the step in hand is lost."
+  },
+  "related": [
+    "fde-two-cabs-for-one-family",
+    "fde-trip-agent-up-all-night",
+    "fde-housekeeping-list-too-long"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chauthi raat par bijli gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `towns`, kram se har raat ka town, aur `cuts`. Ek cut `{\"night\": k, \"when\": \"thinking\" or \"writing\", \"kept\": p}` hai: bijli ek baar jaati hai jab raat `k` plan ho rahi hai, ya uske plan hone ke baad ke pehle `write` mein; tab text ka `p` percent bachta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `nights`, jo tumne ant mein return kiya; `asked`, un raaton ke number jo model se maangi gayi, kram se; `starts`, program kitni baar shuru hua.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of towns ≤ 30`\n- `0 ≤ number of cuts ≤ 15`\n- `0 ≤ kept ≤ 99`",
+      "statement_rules": {
+        "output_when_empty": "Bina raaton ki trip khaali list lautati hai.",
+        "ties": "Kai cuts ek hi raat par aa sakte hain, ek ke baad ek."
+      },
+      "hints": [
+        "Socho ki bijli `disk.write(\"plan\", ...)` ke beech mein gayi. Ab disk par kya hai, aur ek pal pehle kya tha?",
+        "Isliye achhi file kabhi wo nahi honi chahiye jo abhi likhi ja rahi hai. Disk ka kaunsa method achhi file ko ek hi jhatke mein badalta hai?",
+        "Shuru mein sirf achhi file padho. Doosri beech se kati ho sakti hai, uska text kisi kaam ka nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kaagaz par likho ki kya hona chahiye: kisi raat ka har cut model se wo raat ek baar aur maangta hai aur program ek baar aur shuru karta hai; aur kuch dohraaya nahi jaata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nayi list doosri file mein likho aur use achhi file ke naam par rename karo; start hone par sirf achhi file padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bijli tab jaati hai jab raat 3 plan ho rahi hai. Doosre start ke baad raat 1 aur 2 disk se aati hain, aur sirf raat 3 dobara maangi jaati hai."
+            },
+            {
+              "explanation": "Case 1: bijli tab jaati hai jab do raaton wali list likhi ja rahi hai, aur aadha text kho jaata hai. Raat 1 pehle save ho chuki thi, isliye wo ab bhi milni chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ki state aise kaise save karein ki save ke beech bijli jaane se nuksaan na ho?",
+        "back": "Poori nayi state doosri file mein likho, phir use achhi file ke naam par rename karo. Start par sirf achhi file padho. Zyada se zyada haath wala step khota hai."
+      }
+    }
+  }
+}

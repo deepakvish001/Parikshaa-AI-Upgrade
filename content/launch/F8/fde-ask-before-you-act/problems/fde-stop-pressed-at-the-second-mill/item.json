@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-stop-pressed-at-the-second-mill",
+  "version": 1,
+  "title": "Stop, said the owner at the second mill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "agents",
+      "apis"
+    ],
+    "patterns": [
+      "cancellation",
+      "cleanup-on-exit",
+      "unknown-outcome"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its mills, clock and tests; the common practice of a stop signal that is checked before each write, with a clean state left behind.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `stop`, the second at which the button is pressed, or null; `takes`, the seconds for each `open`, `add` and `confirm`; and `mills`. A mill also has `busy`, the waits of its first answers to `open` (after them it is free), and `sends`, what happens to its first confirms: `\"ok\"`, `\"lost\"` (a timeout, the mill has nothing) or `\"late\"` (a timeout, but the mill has the order). After them it is `\"ok\"`. The button counts as pressed from the second `stop` on.",
+  "output_format": "For every case one line of JSON: `report`, the dict that you returned; `yard`, the truth at each mill (`confirmed`, `open` for a cart left open, `free`, or what went wrong); `late`, the writes that began after the stop; `slept_on`, the seconds of all pieces of sleep that began after the stop.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of mills ≤ 15, 0 ≤ number of lines ≤ 8`\n- `1 ≤ takes ≤ 20, 0 ≤ stop ≤ 5000`\n- `0 ≤ number of busy waits ≤ 4, 1 ≤ wait ≤ 60, 0 ≤ number of sends ≤ 4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without mills, return an empty dict.",
+    "no_answer": "Mills that come after the stop are in the dict too, as `not started`.",
+    "ties": "An action that would begin exactly at the second `stop` may not begin."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-button-between-mills.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the button only before a new mill, so the lines and the confirm of the mill in hand still go out after the stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sleeps-through-the-stop.py"
+      },
+      "expect": "WA",
+      "why": "Waits the whole time that the mill asked for, and the owner sees an agent that does not react to the button."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-timeout-means-no.py"
+      },
+      "expect": "WA",
+      "why": "Takes a timeout for a failed order and does not look, so an order that did arrive is sent twice or cancelled."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-away.py"
+      },
+      "expect": "WA",
+      "why": "Stops at once and leaves the cart open, so the mill keeps the bags locked for an order that never comes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stop-beats-the-answer.py"
+      },
+      "expect": "WA",
+      "why": "Releases the cart when the stop came during the confirm, although the mill has already accepted the order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"stop\": null, \"takes\": 2, \"mills\": [{\"name\": \"Kisan Sugar\", \"lines\": [\"sugar 80\"], \"busy\": [7], \"sends\": []}, {\"name\": \"Shree Dal\", \"lines\": [\"toor dal 20\", \"moong 10\"], \"busy\": [], \"sends\": [\"lost\", \"ok\"]}, {\"name\": \"Godavari Oil\", \"lines\": [\"oil 40\"], \"busy\": [5, 5, 5], \"sends\": []}]}\n",
+          "expected": "{\"late\": [], \"report\": {\"Godavari Oil\": \"busy\", \"Kisan Sugar\": \"confirmed\", \"Shree Dal\": \"confirmed\"}, \"slept_on\": 0, \"yard\": {\"Godavari Oil\": \"free\", \"Kisan Sugar\": \"confirmed\", \"Shree Dal\": \"confirmed\"}}\n",
+          "explanation": "Nobody presses the button. The first mill is busy once: sleep 5 and 2, then open again. At the second mill the first confirm is lost, the cart is still open, so confirm again. The third mill is busy three times."
+        },
+        {
+          "input": "3\n{\"stop\": 9, \"takes\": 2, \"mills\": [{\"name\": \"Kisan Sugar\", \"lines\": [\"sugar 80\"], \"busy\": [], \"sends\": []}, {\"name\": \"Shree Dal\", \"lines\": [\"toor dal 20\", \"moong 10\"], \"busy\": [], \"sends\": []}, {\"name\": \"Godavari Oil\", \"lines\": [\"oil 40\"], \"busy\": [], \"sends\": []}]}\n{\"stop\": 5, \"takes\": 2, \"mills\": [{\"name\": \"Kisan Sugar\", \"lines\": [\"sugar 80\"], \"busy\": [], \"sends\": [\"late\"]}, {\"name\": \"Shree Dal\", \"lines\": [], \"busy\": [], \"sends\": []}]}\n{\"stop\": 6, \"takes\": 2, \"mills\": [{\"name\": \"Kisan Sugar\", \"lines\": [\"sugar 80\"], \"busy\": [30], \"sends\": []}]}\n",
+          "expected": "{\"late\": [], \"report\": {\"Godavari Oil\": \"not started\", \"Kisan Sugar\": \"confirmed\", \"Shree Dal\": \"released\"}, \"slept_on\": 0, \"yard\": {\"Godavari Oil\": \"free\", \"Kisan Sugar\": \"confirmed\", \"Shree Dal\": \"free\"}}\n{\"late\": [], \"report\": {\"Kisan Sugar\": \"confirmed\", \"Shree Dal\": \"not started\"}, \"slept_on\": 0, \"yard\": {\"Kisan Sugar\": \"confirmed\", \"Shree Dal\": \"free\"}}\n{\"late\": [], \"report\": {\"Kisan Sugar\": \"not started\"}, \"slept_on\": 0, \"yard\": {\"Kisan Sugar\": \"free\"}}\n",
+          "explanation": "Case 1: the first mill is done at 6, the second cart opens at 6, its first line begins at 8 and ends at 10. The stop came at 9, so the second line may not begin, and the cart is released. Case 2: the stop comes while the confirm runs from 4 to 6. It is a timeout, but the look says that the order is there. Case 3: the stop comes during the first piece of sleep, from 2 to 7, and no other piece begins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stop\": 0, \"takes\": 1, \"mills\": []}\n",
+          "note": "no mills"
+        },
+        {
+          "input": "1\n{\"stop\": 0, \"takes\": 1, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [], \"sends\": []}]}\n",
+          "note": "stopped before anything began"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stop\": 4, \"takes\": 2, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [], \"sends\": []}]}\n",
+          "note": "the stop falls exactly on the beginning of the confirm"
+        },
+        {
+          "input": "1\n{\"stop\": 5, \"takes\": 2, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [], \"sends\": []}]}\n",
+          "note": "one second later the confirm is already running"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stop\": null, \"takes\": 1, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [], \"sends\": [\"lost\", \"lost\", \"lost\"]}, {\"name\": \"B\", \"lines\": [\"oil 1\"], \"busy\": [], \"sends\": []}]}\n",
+          "note": "three lost confirms: give the cart back and go on"
+        },
+        {
+          "input": "1\n{\"stop\": 3, \"takes\": 2, \"mills\": [{\"name\": \"A\", \"lines\": [], \"busy\": [], \"sends\": [\"lost\", \"ok\"]}]}\n",
+          "note": "lost, then the stop: no second confirm, but a release"
+        },
+        {
+          "input": "1\n{\"stop\": 9, \"takes\": 2, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [2, 2, 2], \"sends\": []}, {\"name\": \"B\", \"lines\": [], \"busy\": [], \"sends\": []}]}\n",
+          "note": "the stop comes while the third busy answer is on its way: the mill was busy"
+        },
+        {
+          "input": "1\n{\"stop\": 1, \"takes\": 2, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [], \"sends\": []}]}\n",
+          "note": "the stop comes while the cart is being opened"
+        },
+        {
+          "input": "1\n{\"stop\": null, \"takes\": 1, \"mills\": [{\"name\": \"A\", \"lines\": [\"rice 1\"], \"busy\": [6, 1], \"sends\": [\"lost\", \"lost\", \"late\"]}]}\n",
+          "note": "the third confirm is late: the order is there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "busy"
+        ],
+        [
+          4,
+          40,
+          3,
+          "lost"
+        ],
+        [
+          5,
+          50,
+          5,
+          "busy"
+        ],
+        [
+          6,
+          50,
+          5,
+          "lost"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          15,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          2,
+          "lost"
+        ],
+        [
+          22,
+          200,
+          2,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Mark in your code every line that starts something new at a mill. Is the button looked at directly before each of them?",
+    "Three small helpers keep it readable: wait in pieces (and say whether the stop came), open a cart, handle one mill. Each returns early when the button is pressed.",
+    "A confirm that was running when the stop came has an answer. Take it, and look after a timeout, **before** you think of releasing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all actions) per case",
+      "space": "O(m)",
+      "summary": "Play each mill as a small machine that is knocking, filling or sealing, with the clock and the truth in plain variables."
+    },
+    {
+      "name": "optimal",
+      "time": "O(all actions) per case",
+      "space": "O(1)",
+      "summary": "Look at the button directly before each write and each piece of sleep, believe the answer of a write that was already running, and give back what is still open."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line of three mills. Each action is a box in the row of its mill. The red line is the stop button. The box \"send\" is the confirm. Move the button and see which box is the last one, and what happens to the open cart.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stop","kind":"slider","label":{"en":"Stop pressed at second","hi-Latn":"Stop kis second par"},"values":["8","13","19","28","41",{"en":"never","hi-Latn":"kabhi nahi"}],"start":3}],"marks":[{"type":"rects","boxes":[[0,2.15,3,2.65]],"tone":"main","labels":["open"]},{"type":"line","points":[[8,0],[8,3]],"tone":"bad","dashed":true},{"type":"words","at":[1.4,2.86],"text":{"en":"sugar","hi-Latn":"cheeni"},"tone":"mute"},{"type":"words","at":[1.4,1.86],"text":{"en":"dal","hi-Latn":"dal"},"tone":"mute"},{"type":"words","at":[1.4,0.86],"text":{"en":"oil","hi-Latn":"tel"},"tone":"mute"},{"type":"rects","boxes":[[0,2.15,3,2.65],[3,2.15,6,2.65]],"tone":"main","labels":["open","line"]},{"type":"rects","boxes":[[0,2.15,3,2.65],[3,2.15,6,2.65],[6,2.15,9,2.65]],"tone":"main","labels":["open","line","line"]},{"type":"rects","boxes":[[9,2.15,12,2.65]],"tone":"bad","labels":["free"]},{"type":"line","points":[[13,0],[13,3]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[9,2.15,12,2.65]],"tone":"good","labels":["send"]},{"type":"rects","boxes":[[12,1.15,15,1.65]],"tone":"second","labels":["busy"]},{"type":"line","points":[[19,0],[19,3]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[15,1.15,20,1.65]],"tone":"mute","labels":["wait"]},{"type":"line","points":[[28,0],[28,3]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[15,1.15,20,1.65],[20,1.15,24,1.65]],"tone":"mute","labels":["wait","wait"]},{"type":"rects","boxes":[[0,2.15,3,2.65],[3,2.15,6,2.65],[6,2.15,9,2.65],[24,1.15,27,1.65]],"tone":"main","labels":["open","line","line","open"]},{"type":"rects","boxes":[[0,2.15,3,2.65],[3,2.15,6,2.65],[6,2.15,9,2.65],[24,1.15,27,1.65],[27,1.15,30,1.65]],"tone":"main","labels":["open","line","line","open","line"]},{"type":"rects","boxes":[[30,1.15,33,1.65]],"tone":"bad","labels":["free"]},{"type":"line","points":[[41,0],[41,3]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[9,2.15,12,2.65],[30,1.15,33,1.65]],"tone":"good","labels":["send","send"]},{"type":"rects","boxes":[[0,2.15,3,2.65],[3,2.15,6,2.65],[6,2.15,9,2.65],[24,1.15,27,1.65],[27,1.15,30,1.65],[33,0.15,36,0.65]],"tone":"main","labels":["open","line","line","open","line","open"]},{"type":"rects","boxes":[[0,2.15,3,2.65],[3,2.15,6,2.65],[6,2.15,9,2.65],[24,1.15,27,1.65],[27,1.15,30,1.65],[33,0.15,36,0.65],[36,0.15,39,0.65]],"tone":"main","labels":["open","line","line","open","line","open","line"]},{"type":"rects","boxes":[[9,2.15,12,2.65],[30,1.15,33,1.65],[39,0.15,42,0.65]],"tone":"good","labels":["send","send","send"]}],"scenes":[{"frames":[{"caption":{"en":"Second 3: open at sugar is done.","hi-Latn":"Second 3: cheeni par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[0,1,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 6: add at sugar is done.","hi-Latn":"Second 6: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[5,1,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The stop comes at 8, while add is running at sugar. It ends at 9, and its answer counts.","hi-Latn":"Stop 8 par aata hai, jab cheeni par add chal raha hai. Wo 9 par khatam hota hai, aur jawab ginta hai."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,1,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 9: the button is pressed, so confirm may not begin. The open cart goes back.","hi-Latn":"Second 9: button dab chuka hai, isliye confirm shuru nahi ho sakta. Khula cart wapas jaata hai."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,7,1,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"released"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The button is pressed. At dal nothing begins.","hi-Latn":"Button dab chuka hai. dal par kuch shuru nahi hota."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,7,1,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"released"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not started"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The button is pressed. At oil nothing begins.","hi-Latn":"Button dab chuka hai. tel par kuch shuru nahi hota."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,7,1,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"released"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not started"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not started"}]}]},{"frames":[{"caption":{"en":"Second 3: open at sugar is done.","hi-Latn":"Second 3: cheeni par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[0,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 6: add at sugar is done.","hi-Latn":"Second 6: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[5,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 9: add at sugar is done.","hi-Latn":"Second 9: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 12: confirm at sugar is done.","hi-Latn":"Second 12: cheeni par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,9,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 15: dal is busy, come back in 9 seconds.","hi-Latn":"Second 15: dal busy hai, 9 second baad aao."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The stop came during the wait. No cart is open at dal, so there is nothing to give back.","hi-Latn":"Stop wait ke beech aaya. dal par koi cart khula nahi, isliye wapas dene ko kuch nahi."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not started"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The button is pressed. At oil nothing begins.","hi-Latn":"Button dab chuka hai. tel par kuch shuru nahi hota."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,8,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not started"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not started"}]}]},{"frames":[{"caption":{"en":"Second 3: open at sugar is done.","hi-Latn":"Second 3: cheeni par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[0,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 6: add at sugar is done.","hi-Latn":"Second 6: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[5,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 9: add at sugar is done.","hi-Latn":"Second 9: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 12: confirm at sugar is done.","hi-Latn":"Second 12: cheeni par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,9,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 15: dal is busy, come back in 9 seconds.","hi-Latn":"Second 15: dal busy hai, 9 second baad aao."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 20. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 20 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,12,9,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The stop came during the wait. No cart is open at dal, so there is nothing to give back.","hi-Latn":"Stop wait ke beech aaya. dal par koi cart khula nahi, isliye wapas dene ko kuch nahi."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,12,9,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not started"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The button is pressed. At oil nothing begins.","hi-Latn":"Button dab chuka hai. tel par kuch shuru nahi hota."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,12,9,11,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not started"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not started"}]}]},{"frames":[{"caption":{"en":"Second 3: open at sugar is done.","hi-Latn":"Second 3: cheeni par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[0,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 6: add at sugar is done.","hi-Latn":"Second 6: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[5,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 9: add at sugar is done.","hi-Latn":"Second 9: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 12: confirm at sugar is done.","hi-Latn":"Second 12: cheeni par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,9,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 15: dal is busy, come back in 9 seconds.","hi-Latn":"Second 15: dal busy hai, 9 second baad aao."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 20. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 20 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,12,9,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 24. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 24 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,14,9,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 27: open at dal is done.","hi-Latn":"Second 27: dal par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[15,10,14,9,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"open"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The stop comes at 28, while add is running at dal. It ends at 30, and its answer counts.","hi-Latn":"Stop 28 par aata hai, jab dal par add chal raha hai. Wo 30 par khatam hota hai, aur jawab ginta hai."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,9,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"open"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 30: the button is pressed, so confirm may not begin. The open cart goes back.","hi-Latn":"Second 30: button dab chuka hai, isliye confirm shuru nahi ho sakta. Khula cart wapas jaata hai."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,9,17,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"released"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"The button is pressed. At oil nothing begins.","hi-Latn":"Button dab chuka hai. tel par kuch shuru nahi hota."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,9,17,13,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"released"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not started"}]}]},{"frames":[{"caption":{"en":"Second 3: open at sugar is done.","hi-Latn":"Second 3: cheeni par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[0,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 6: add at sugar is done.","hi-Latn":"Second 6: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[5,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 9: add at sugar is done.","hi-Latn":"Second 9: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 12: confirm at sugar is done.","hi-Latn":"Second 12: cheeni par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,9,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 15: dal is busy, come back in 9 seconds.","hi-Latn":"Second 15: dal busy hai, 9 second baad aao."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 20. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 20 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,12,9,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 24. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 24 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,14,9,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 27: open at dal is done.","hi-Latn":"Second 27: dal par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[15,10,14,9,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"open"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 30: add at dal is done.","hi-Latn":"Second 30: dal par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,9,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"open"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 33: confirm at dal is done.","hi-Latn":"Second 33: dal par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,19,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 36: open at oil is done.","hi-Latn":"Second 36: tel par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[20,10,14,19,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"open"}]},{"caption":{"en":"Second 39: add at oil is done.","hi-Latn":"Second 39: tel par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[21,10,14,19,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"open"}]},{"caption":{"en":"Second 42: confirm at oil timed out. The look says: the order is there. It counts.","hi-Latn":"Second 42: tel par confirm time out hua. Look kehta hai: order wahan hai. Wo ginta hai."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[21,10,14,22,18,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"confirmed","tone":"good"}]}]},{"frames":[{"caption":{"en":"Second 3: open at sugar is done.","hi-Latn":"Second 3: cheeni par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[0,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 6: add at sugar is done.","hi-Latn":"Second 6: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[5,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 9: add at sugar is done.","hi-Latn":"Second 9: cheeni par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"open"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 12: confirm at sugar is done.","hi-Latn":"Second 12: cheeni par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,9,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 15: dal is busy, come back in 9 seconds.","hi-Latn":"Second 15: dal busy hai, 9 second baad aao."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,9,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 20. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 20 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,12,9,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"A piece of sleep ends at second 24. Now look at the button before the next step.","hi-Latn":"Sleep ka ek tukda second 24 par khatam. Agle kadam se pehle button dekho."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[6,10,14,9,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"not yet"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 27: open at dal is done.","hi-Latn":"Second 27: dal par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[15,10,14,9,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"open"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 30: add at dal is done.","hi-Latn":"Second 30: dal par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,9,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"open"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 33: confirm at dal is done.","hi-Latn":"Second 33: dal par confirm ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[16,10,14,19,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"not yet"}]},{"caption":{"en":"Second 36: open at oil is done.","hi-Latn":"Second 36: tel par open ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[20,10,14,19,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"open"}]},{"caption":{"en":"Second 39: add at oil is done.","hi-Latn":"Second 39: tel par add ho gaya."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[21,10,14,19,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"open"}]},{"caption":{"en":"Second 42: confirm at oil timed out. The look says: the order is there. It counts.","hi-Latn":"Second 42: tel par confirm time out hua. Look kehta hai: order wahan hai. Wo ginta hai."},"panels":[{"type":"plot","x":[0,48],"y":[0,3],"marks":[21,10,14,22,2,3,4],"xLabel":{"en":"seconds","hi-Latn":"seconds"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sugar","hi-Latn":"cheeni"},"value":"confirmed","tone":"good"},{"label":{"en":"dal","hi-Latn":"dal"},"value":"confirmed","tone":"good"},{"label":{"en":"oil","hi-Latn":"tel"},"value":"confirmed","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent is told to stop in the middle. What must it do before it is really finished?",
+    "back": "Begin no new write and no new wait, take the answer of the one that is running (look, if it is unknown), give back what is open, and report the truth for every item."
+  },
+  "related": [
+    "fde-owner-away-for-a-week",
+    "fde-last-nights-sugar-rate",
+    "ml-ticket-booked-only-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosri mill par owner ne kaha ruko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `stop`, wo second jab button dabta hai, ya null; `takes`, har `open`, `add` aur `confirm` ke seconds; aur `mills`. Mill mein `busy` bhi hai, `open` ke uske pehle jawabon ke waits (unke baad wo free hai), aur `sends`, uske pehle confirms ka kya hota hai: `\"ok\"`, `\"lost\"` (timeout, mill ke paas kuch nahi) ya `\"late\"` (timeout, par order mill ke paas hai). Unke baad `\"ok\"` hai. Button second `stop` se dabaa hua gina jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `report`, wo dict jo tumne return kiya; `yard`, har mill par sach (`confirmed`, khule chhode cart ke liye `open`, `free`, ya jo galat hua); `late`, wo writes jo stop ke baad shuru hue; `slept_on`, sleep ke un sab tukdon ke seconds jo stop ke baad shuru hue.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of mills ≤ 15, 0 ≤ number of lines ≤ 8`\n- `1 ≤ takes ≤ 20, 0 ≤ stop ≤ 5000`\n- `0 ≤ number of busy waits ≤ 4, 1 ≤ wait ≤ 60, 0 ≤ number of sends ≤ 4`",
+      "statement_rules": {
+        "output_when_empty": "Koi mill na ho to khaali dict return karo.",
+        "no_answer": "Stop ke baad aane wali mills bhi dict mein hain, `not started` ke roop mein.",
+        "ties": "Jo kaam theek second `stop` par shuru hota wo shuru nahi ho sakta."
+      },
+      "hints": [
+        "Apne code mein har wo line dhoondho jo mill par kuch naya shuru karti hai. Kya har ek se theek pehle button dekha jaata hai?",
+        "Teen chhote helpers se code saaf rehta hai: tukdon mein ruko (aur batao ki stop aaya ya nahi), cart kholo, ek mill sambhalo. Button dabte hi har ek jaldi laut aata hai.",
+        "Stop ke waqt jo confirm chal raha tha uska jawab hai. Use lo, aur timeout ke baad look karo, release ke baare mein sochne se **pehle**."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mill ko ek chhoti machine ki tarah chalao jo khatkhata rahi hai, bhar rahi hai ya band kar rahi hai, ghadi aur sach seedhe variables mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har write aur sleep ke har tukde se theek pehle button dekho, jo write pehle se chal raha tha uske jawab ko maano, aur jo abhi khula hai use wapas do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Button koi nahi dabata. Pehli mill ek baar busy hai: 5 aur 2 second sleep, phir dobara open. Doosri mill par pehla confirm kho jaata hai, cart abhi khula hai, isliye dobara confirm. Teesri mill teen baar busy hai."
+            },
+            {
+              "explanation": "Case 1: pehli mill 6 par poori, doosra cart 6 par khulta hai, uski pehli line 8 par shuru aur 10 par khatam. Stop 9 par aaya, isliye doosri line shuru nahi ho sakti, aur cart release hota hai. Case 2: stop tab aata hai jab confirm 4 se 6 tak chal raha hai. Wo timeout hai, par look kehta hai ki order wahan hai. Case 3: stop sleep ke pehle tukde ke beech aata hai, 2 se 7, aur koi doosra tukda shuru nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen mills ki time line. Har kaam apni mill ki row mein ek box hai. Laal line stop button hai. \"send\" wala box confirm hai. Button ko khiskao aur dekho ki aakhri box kaunsa hai, aur khule cart ka kya hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ko beech mein rukne ko kaha jaata hai. Sach mein rukne se pehle use kya karna hai?",
+        "back": "Na naya write shuru karo na naya wait, jo chal raha hai uska jawab lo (pata na chale to look karo), jo khula hai wapas do, aur har item ka sach batao."
+      }
+    }
+  }
+}

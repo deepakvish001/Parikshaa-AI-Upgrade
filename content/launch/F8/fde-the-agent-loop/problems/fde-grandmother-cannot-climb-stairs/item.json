@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-grandmother-cannot-climb-stairs",
+  "version": 1,
+  "title": "Grandmother cannot climb stairs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "history-compaction",
+      "keep-the-facts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own family trip story, chats and tests; the common practice of replacing the old part of an agent's chat by a summary.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `chat`, `limit`, `keep` and `words`. The program's `write_summary` returns `Earlier:` and then the first `words` words of every message it gets.",
+  "output_format": "For every case one line of JSON: `chat`, the list that you returned; `summaries`, how often you called `write_summary`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 80`\n- `0 ≤ limit ≤ 2000`\n- `1 ≤ keep ≤ 80`\n- `0 ≤ words ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "words"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "words",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one message. An old part without messages means nothing to summarise.",
+    "no_answer": "The new chat may still be longer than `limit`; return it all the same.",
+    "ties": "Exactly `limit` words are still short enough.",
+    "case": "`ht-4821` in small letters is no booking code."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-customer-summarised-too.py"
+      },
+      "expect": "WA",
+      "why": "Gives the customer's messages to the summary as well, and the sentence about the stairs is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-an-answer-without-its-call.py"
+      },
+      "expect": "WA",
+      "why": "Cuts exactly at keep messages, so the recent part can begin with a tool's answer that nobody asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-pieces-of-codes.py"
+      },
+      "expect": "WA",
+      "why": "Takes every two letters and four digits as a code, so a longer ticket number becomes a booking that does not exist."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-summary-of-a-summary.py"
+      },
+      "expect": "WA",
+      "why": "Leaves an older summary out of the new one, so everything that happened before it is forgotten."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"customer\", \"text\": \"My grandmother cannot climb stairs\"}, {\"from\": \"model\", \"text\": \"I look for hotels with a lift\"}, {\"from\": \"tool\", \"text\": \"ground floor room held as HT-4821\"}, {\"from\": \"model\", \"text\": \"The room is held\"}, {\"from\": \"customer\", \"text\": \"Good, now a taxi please\"}], \"limit\": 20, \"keep\": 2, \"words\": 3}\n",
+          "expected": "{\"chat\": [{\"from\": \"customer\", \"text\": \"My grandmother cannot climb stairs\"}, {\"from\": \"summary\", \"text\": \"Earlier: I look for ground floor room Refs: HT-4821.\"}, {\"from\": \"model\", \"text\": \"The room is held\"}, {\"from\": \"customer\", \"text\": \"Good, now a taxi please\"}], \"summaries\": 1}\n",
+          "explanation": "There are 27 words, more than 20. The last 2 messages stay. Of the old ones the customer's sentence stays as it is, and two go to the summary. It lost `HT-4821`, so the code is added."
+        },
+        {
+          "input": "2\n{\"chat\": [{\"from\": \"customer\", \"text\": \"Two rooms in Ooty\"}, {\"from\": \"summary\", \"text\": \"Earlier: BT-1001 held\"}, {\"from\": \"model\", \"text\": \"Asking two hotels\"}, {\"from\": \"tool\", \"text\": \"HT-4822 held\"}, {\"from\": \"tool\", \"text\": \"no room\"}], \"limit\": 5, \"keep\": 1, \"words\": 10}\n{\"chat\": [{\"from\": \"customer\", \"text\": \"Two rooms in Ooty\"}, {\"from\": \"model\", \"text\": \"Asking two hotels\"}, {\"from\": \"tool\", \"text\": \"HT-4822 held\"}, {\"from\": \"model\", \"text\": \"Held\"}], \"limit\": 5, \"keep\": 1, \"words\": 2}\n",
+          "expected": "{\"chat\": [{\"from\": \"customer\", \"text\": \"Two rooms in Ooty\"}, {\"from\": \"summary\", \"text\": \"Earlier: BT-1001 held\"}, {\"from\": \"model\", \"text\": \"Asking two hotels\"}, {\"from\": \"tool\", \"text\": \"HT-4822 held\"}, {\"from\": \"tool\", \"text\": \"no room\"}], \"summaries\": 0}\n{\"chat\": [{\"from\": \"customer\", \"text\": \"Two rooms in Ooty\"}, {\"from\": \"summary\", \"text\": \"Earlier: Asking two HT-4822 held\"}, {\"from\": \"model\", \"text\": \"Held\"}], \"summaries\": 1}\n",
+          "explanation": "Case 1: the last message is a tool's answer, so the recent part begins at the model message two places earlier. Only an old summary is left before it, and that is not summarised again. Case 2: the summary itself holds `HT-4822`, so nothing is added."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"customer\", \"text\": \"Hello from Pune\"}], \"limit\": 0, \"keep\": 1, \"words\": 3}\n",
+          "note": "one message, over the limit"
+        },
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"model\", \"text\": \"Welcome\"}, {\"from\": \"customer\", \"text\": \"Hello from Pune\"}], \"limit\": 0, \"keep\": 1, \"words\": 0}\n",
+          "note": "two messages, one goes to the summary"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"model\", \"text\": \"Room HT-4821\"}, {\"from\": \"customer\", \"text\": \"Fine\"}], \"limit\": 3, \"keep\": 1, \"words\": 1}\n",
+          "note": "exactly the limit"
+        },
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"model\", \"text\": \"Room HT-4821\"}, {\"from\": \"customer\", \"text\": \"Fine\"}], \"limit\": 2, \"keep\": 1, \"words\": 1}\n",
+          "note": "one word more than the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"customer\", \"text\": \"We are six\"}, {\"from\": \"customer\", \"text\": \"No flights\"}, {\"from\": \"model\", \"text\": \"Fine\"}], \"limit\": 1, \"keep\": 1, \"words\": 5}\n",
+          "note": "only the customer spoke in the old part"
+        },
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"model\", \"text\": \"Ticket HT-48219 and AHT-4821 and ht-4821\"}, {\"from\": \"tool\", \"text\": \"BT-1001 held\"}, {\"from\": \"model\", \"text\": \"It is (BT-1001), not HT-4821.\"}, {\"from\": \"customer\", \"text\": \"ok\"}], \"limit\": 1, \"keep\": 1, \"words\": 1}\n",
+          "note": "a longer ticket number is no code, the same code comes twice"
+        },
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"customer\", \"text\": \"We are six\"}, {\"from\": \"model\", \"text\": \"Fine then\"}], \"limit\": 1, \"keep\": 9, \"words\": 1}\n",
+          "note": "keep is larger than the chat"
+        },
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"customer\", \"text\": \"We are six\"}, {\"from\": \"summary\", \"text\": \"Earlier: two rooms. Refs: HT-4821.\"}, {\"from\": \"model\", \"text\": \"Now the bus\"}, {\"from\": \"customer\", \"text\": \"Yes\"}], \"limit\": 4, \"keep\": 1, \"words\": 3}\n",
+          "note": "an old summary and one more message are summarised together"
+        },
+        {
+          "input": "1\n{\"chat\": [{\"from\": \"model\", \"text\": \"Asking three hotels\"}, {\"from\": \"tool\", \"text\": \"HT-4821 held\"}, {\"from\": \"tool\", \"text\": \"no room\"}, {\"from\": \"tool\", \"text\": \"no answer\"}], \"limit\": 1, \"keep\": 2, \"words\": 3}\n",
+          "note": "the recent part goes back to the very first message"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          9,
+          "codes"
+        ],
+        [
+          4,
+          40,
+          10,
+          "again"
+        ],
+        [
+          5,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          12,
+          "codes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          80,
+          "codes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "again"
+        ],
+        [
+          22,
+          200,
+          14,
+          "codes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find one number: the index at which the recent part begins. Everything else follows from it.",
+    "`max(0, len(chat) - keep)` is where it begins at first. Move it back while the message there comes from a tool.",
+    "Look for the codes with one regular expression in both places: in the summarised messages and in the summary's text. Then compare whole codes and not pieces of text."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size of the chat · number of codes)",
+      "space": "O(size of the chat)",
+      "summary": "Give every message a mark (stays, goes to the summary) by walking from the end, and find codes by looking at every place of a text by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size of the chat)",
+      "space": "O(size of the chat)",
+      "summary": "Find where the recent part begins, split the old part into the customer's words and the rest, summarise the rest and add the codes that the summary lost."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The old part of an agent's chat becomes a summary. What must not be left to the summary?",
+    "back": "The customer's own words, the codes that later calls need, and the pair of a tool call and its answer. Everything else may be told shorter."
+  },
+  "related": [
+    "fde-power-cut-on-night-four",
+    "fde-housekeeping-list-too-long",
+    "fde-charge-on-unknown-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dadi seedhiyan nahi chadh sakti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `chat`, `limit`, `keep` aur `words`. Program ka `write_summary` `Earlier:` aur phir mile hue har message ke pehle `words` words lautata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `chat`, jo list tumne return ki; `summaries`, tumne `write_summary` kitni baar call kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of messages ≤ 80`\n- `0 ≤ limit ≤ 2000`\n- `1 ≤ keep ≤ 80`\n- `0 ≤ words ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek message hamesha hota hai. Old part mein message na ho to summarise karne ko kuch nahi.",
+        "no_answer": "Nayi chat phir bhi `limit` se lambi ho sakti hai; use waise hi return karo.",
+        "ties": "Theek `limit` words abhi bhi theek hain.",
+        "case": "Chhote letters mein `ht-4821` booking code nahi hai."
+      },
+      "hints": [
+        "Pehle ek number dhoondho: wo index jahan se recent part shuru hota hai. Baaki sab usi se nikalta hai.",
+        "Shuru mein wo `max(0, len(chat) - keep)` hai. Jab tak wahan ka message tool ka hai, peeche jao.",
+        "Codes ko ek hi regular expression se dono jagah dhoondho: summarise kiye messages mein aur summary ke text mein. Phir poore codes milao, text ke tukde nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ant se chal kar har message par nishaan lagao (rahega, summary mein jaayega), aur codes ke liye text ki har jagah ko haath se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dhoondho ki recent part kahan se shuru hota hai, old part ko customer ki baaton aur baaki mein baanto, baaki ki summary banao aur jo codes summary ne khoye wo jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "27 words hain, 20 se zyada. Aakhri 2 messages rehte hain. Purane messages mein customer ka sentence waisa hi rehta hai, aur do summary mein jaate hain. Usne `HT-4821` kho diya, isliye code joda jaata hai."
+            },
+            {
+              "explanation": "Case 1: aakhri message tool ka answer hai, isliye recent part do jagah pehle wale model message se shuru hota hai. Usse pehle sirf ek purani summary bachti hai, aur uski summary dobara nahi banti. Case 2: summary mein `HT-4822` pehle se hai, isliye kuch joda nahi jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ki chat ka purana hissa summary ban jaata hai. Summary ke bharose kya nahi chhodna chahiye?",
+        "back": "Customer ke apne words, wo codes jo aage ki calls ko chahiye, aur tool call aur uske answer ki jodi. Baaki sab chhote mein bataya ja sakta hai."
+      }
+    }
+  }
+}

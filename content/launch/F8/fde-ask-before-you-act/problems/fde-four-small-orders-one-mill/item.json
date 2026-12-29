@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-four-small-orders-one-mill",
+  "version": 1,
+  "title": "Four small orders in one day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "agents",
+      "llm"
+    ],
+    "patterns": [
+      "spending-limit",
+      "running-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wholesale grocer, its limits, orders and tests; the common practice of a spending limit that an agent may use without a person.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Ask before you act",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `usual`, `limits` and `orders`. The days are texts such as `\"2026-10-05\"`.",
+  "output_format": "For every case one line: the list that you returned, as JSON.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of orders ≤ 60, 1 ≤ lines of an order ≤ 6`\n- `1 ≤ bags ≤ 1000, 1 ≤ rate ≤ 1000000, 0 ≤ freight ≤ 5000000`\n- `0 ≤ gst ≤ 28, 0 ≤ any limit ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no orders, return an empty list.",
+    "ties": "A sum that is exactly the limit is still the agent's."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-order-alone.py"
+      },
+      "expect": "WA",
+      "why": "Compares each order alone with the limit, so four small orders pass where one big one would not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-usual.py"
+      },
+      "expect": "WA",
+      "why": "Uses `or`, so a mill with the limit 0, where the owner wants to see everything, gets the usual limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-owner-orders-use-it-up.py"
+      },
+      "expect": "WA",
+      "why": "Adds the orders that the owner decided to the agent's sum, so after one big order the agent may do nothing that day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-before-tax.py"
+      },
+      "expect": "WA",
+      "why": "Compares the price without tax with the limit, although the grocer pays the tax too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 2500000, \"limits\": {\"Godavari Oil\": 5000000}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 10, \"rate\": 200000}], \"gst\": 5}, {\"day\": \"2026-10-05\", \"mill\": \"New Rice Mill\", \"lines\": [{\"bags\": 20, \"rate\": 150000}], \"gst\": 0, \"freight\": 80000}, {\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 20, \"rate\": 150000}, {\"bags\": 5, \"rate\": 100000}], \"gst\": 5}]}\n",
+          "expected": "[\"agent\", \"owner\", \"agent\"]\n",
+          "explanation": "The first order costs 2000000 and 100000 tax, below the usual limit of 2500000. The second costs 3080000 with its freight, too much. The third costs 3675000, but this mill has a limit of 5000000."
+        },
+        {
+          "input": "3\n{\"usual\": 2500000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 10, \"rate\": 200000}], \"gst\": 5}, {\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 5, \"rate\": 200000}], \"gst\": 5}, {\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 300000}], \"gst\": 5, \"freight\": 80000}, {\"day\": \"2026-10-06\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 5, \"rate\": 200000}], \"gst\": 5}]}\n{\"usual\": 2500000, \"limits\": {\"New Rice Mill\": 0}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"New Rice Mill\", \"lines\": [{\"bags\": 1, \"rate\": 90000}], \"gst\": 0}]}\n{\"usual\": 100, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Shree Dal Mill\", \"lines\": [{\"bags\": 1, \"rate\": 90}], \"gst\": 5}, {\"day\": \"2026-10-05\", \"mill\": \"Shree Dal Mill\", \"lines\": [{\"bags\": 1, \"rate\": 5}], \"gst\": 5}]}\n",
+          "expected": "[\"agent\", \"owner\", \"agent\", \"agent\"]\n[\"owner\"]\n[\"agent\", \"agent\"]\n",
+          "explanation": "Case 1: 2100000, then 1050000 more would make 3150000. The owner decides that one, so the third, 399000, makes only 2499000. The next day starts from zero. Case 2: a limit of 0. Case 3: the tax on 90 is 4.5, rounded to 5, and on 5 it is 0.25, rounded to 0. The sum is exactly 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 2500000, \"limits\": {}, \"orders\": []}\n",
+          "note": "no orders"
+        },
+        {
+          "input": "1\n{\"usual\": 2500000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 1, \"rate\": 1}], \"gst\": 0}]}\n",
+          "note": "one small order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 1000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 1, \"rate\": 1000}], \"gst\": 0}, {\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 1, \"rate\": 1}], \"gst\": 0}]}\n",
+          "note": "one paisa over the limit"
+        },
+        {
+          "input": "1\n{\"usual\": 1000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 1, \"rate\": 1000}], \"gst\": 0, \"freight\": 1}, {\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 1, \"rate\": 1000}], \"gst\": 0, \"freight\": 0}]}\n",
+          "note": "the freight alone goes over it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"usual\": 2500000, \"limits\": {\"New Rice Mill\": 0}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"New Rice Mill\", \"lines\": [{\"bags\": 1, \"rate\": 1}], \"gst\": 0}]}\n",
+          "note": "a limit of zero is a limit"
+        },
+        {
+          "input": "1\n{\"usual\": 1000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 100, \"rate\": 1000}], \"gst\": 5}, {\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 900}], \"gst\": 0}]}\n",
+          "note": "a big order seen by the owner leaves the agent's limit free"
+        },
+        {
+          "input": "1\n{\"usual\": 1000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 800}], \"gst\": 0}, {\"day\": \"2026-10-06\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 800}], \"gst\": 0}, {\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 1, \"rate\": 800}], \"gst\": 0}, {\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 300}], \"gst\": 0}]}\n",
+          "note": "the orders of two mills and two days come mixed"
+        },
+        {
+          "input": "1\n{\"usual\": 1000, \"limits\": {}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 990}], \"gst\": 5}]}\n",
+          "note": "the tax takes the order over the limit"
+        },
+        {
+          "input": "1\n{\"usual\": 1000, \"limits\": {\"Kisan Sugar\": 5000}, \"orders\": [{\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 2, \"rate\": 2000}], \"gst\": 0}, {\"day\": \"2026-10-05\", \"mill\": \"Kisan Sugar\", \"lines\": [{\"bags\": 1, \"rate\": 1000}], \"gst\": 0}, {\"day\": \"2026-10-05\", \"mill\": \"Godavari Oil\", \"lines\": [{\"bags\": 2, \"rate\": 2000}], \"gst\": 0}]}\n",
+          "note": "a mill with a higher limit of its own"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "split"
+        ],
+        [
+          4,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          5,
+          50,
+          10,
+          "split"
+        ],
+        [
+          6,
+          50,
+          12,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "split"
+        ],
+        [
+          22,
+          200,
+          20,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which two things of an order say which running sum it belongs to?",
+    "Keep a dict from `(mill, day)` to the money that the agent has spent alone. Read it before the decision and change it after.",
+    "`limits.get(mill) or usual` turns a limit of `0` into the usual one. `limits.get(mill, usual)` does not."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n) per case",
+      "space": "O(n)",
+      "summary": "For each order look back over all earlier orders and add up those of the same mill and day that the agent decided."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Keep one running sum for each pair of mill and day, and add to it only when the agent decides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is a limit for each order not enough for an agent that spends money?",
+    "back": "Many small orders pass one by one. Limit the running sum, for example for one supplier on one day, and count only what no person has seen."
+  },
+  "related": [
+    "fde-fresh-quote-went-out",
+    "fde-advance-for-the-dal-mill",
+    "ml-desk-loop-knows-when-to-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek din mein chaar chhote order",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `usual`, `limits` aur `orders`. Din `\"2026-10-05\"` jaise text hain.",
+      "output_format": "Har case ke liye ek line: wo list jo tumne return ki, JSON mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of orders ≤ 60, 1 ≤ lines of an order ≤ 6`\n- `1 ≤ bags ≤ 1000, 1 ≤ rate ≤ 1000000, 0 ≤ freight ≤ 5000000`\n- `0 ≤ gst ≤ 28, 0 ≤ any limit ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi order na ho to khaali list return karo.",
+        "ties": "Jod theek limit ke barabar ho to faisla agent ka hi hai."
+      },
+      "hints": [
+        "Order ki kaunsi do baatein batati hain ki wo kis chalte jod mein aata hai?",
+        "`(mill, day)` se us paise tak ek dict rakho jo agent ne akele kharch kiya. Faisle se pehle use padho aur baad mein badlo.",
+        "`limits.get(mill) or usual` limit `0` ko usual limit bana deta hai. `limits.get(mill, usual)` aisa nahi karta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye pichhle saare orders dobara dekho aur usi mill aur din ke wo order jodo jo agent ne tay kiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mill aur din ke har jode ke liye ek chalta jod rakho, aur usme tabhi jodo jab faisla agent kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla order 2000000 aur 100000 tax ka hai, usual limit 2500000 se kam. Doosra freight ke saath 3080000 ka hai, zyada hai. Teesra 3675000 ka hai, par is mill ki limit 5000000 hai."
+            },
+            {
+              "explanation": "Case 1: 2100000, phir 1050000 aur milkar 3150000 banta. Use owner tay karta hai, isliye teesra, 399000, sirf 2499000 banata hai. Agla din zero se shuru hota hai. Case 2: limit 0. Case 3: 90 par tax 4.5 hai, round hokar 5, aur 5 par 0.25, round hokar 0. Jod theek 100 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Paisa kharch karne wale agent ke liye har order ki alag limit kaafi kyun nahi?",
+        "back": "Bahut se chhote order ek ek karke nikal jaate hain. Chalte jod par limit lagao, jaise ek supplier ka ek din, aur sirf wahi gino jo kisi insaan ne nahi dekha."
+      }
+    }
+  }
+}

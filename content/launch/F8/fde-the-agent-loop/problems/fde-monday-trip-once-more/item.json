@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-monday-trip-once-more",
+  "version": 1,
+  "title": "Monday's trip once more",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "agents",
+      "evals",
+      "llm"
+    ],
+    "patterns": [
+      "trace-replay",
+      "epochs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own houseboat complaint, traces and tests; the common practice of running a new agent against the recorded tool answers of an old run.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "The loop and its state",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `trace`, `changing`, `ignore`, `calls` (what the new agent asks, in order) and `text` (what it says after its last call).",
+  "output_format": "For every case one line of JSON: `given`, the answers that the agent got, in order; `returned`, your dict.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of trace ≤ 60`\n- `0 ≤ number of calls ≤ 80`\n- `an answer is any JSON value, null too`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty trace the first call already leaves the road. An agent that is done at once leaves every recorded call not asked.",
+    "ties": "A recorded answer given several times counts once as asked.",
+    "no_answer": "`null` is an answer like any other and not a missing one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-price-before-the-hold.py"
+      },
+      "expect": "WA",
+      "why": "Looks an answer up in the whole record, so after the hold the agent is given the price from before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-first-answer.py"
+      },
+      "expect": "WA",
+      "why": "Gives the first recorded answer each time, so a price that moved between two questions never moves in the replay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-only-outside.py"
+      },
+      "expect": "WA",
+      "why": "Takes ignored fields out only at the top of the args, so a request number deep inside makes every call look new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-no-answer.py"
+      },
+      "expect": "WA",
+      "why": "Takes a recorded null for a missing answer and stops, although the supplier had really said nothing on Monday."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-hold-will-do.py"
+      },
+      "expect": "WA",
+      "why": "Accepts the next changing call by its tool alone, so the agent holds another boat and is told that it worked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"price\", \"args\": {\"boat\": \"B-7\", \"request\": 11}, \"answer\": 9000}, {\"tool\": \"hold\", \"args\": {\"boat\": \"B-7\", \"request\": 12}, \"answer\": \"held\"}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\", \"request\": 13}, \"answer\": 9500}], \"changing\": [\"hold\"], \"ignore\": [\"request\"], \"calls\": [{\"tool\": \"price\", \"args\": {\"request\": 71, \"boat\": \"B-7\"}}, {\"tool\": \"hold\", \"args\": {\"request\": 72, \"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {\"request\": 73, \"boat\": \"B-7\"}}], \"text\": \"It costs 9500.\"}\n",
+          "expected": "{\"given\": [9000, \"held\", 9500], \"returned\": {\"end\": \"done\", \"not_asked\": 0, \"text\": \"It costs 9500.\"}}\n",
+          "explanation": "The request numbers are others, but they are ignored. The price before the hold is 9000 and after it 9500, as on Monday."
+        },
+        {
+          "input": "2\n{\"trace\": [{\"tool\": \"free\", \"args\": {\"day\": 3}, \"answer\": [\"B-7\"]}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}, \"answer\": 9000}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}, \"answer\": 9200}, {\"tool\": \"hold\", \"args\": {\"boat\": \"B-7\"}, \"answer\": \"held\"}], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}, {\"tool\": \"price\", \"args\": {\"boat\": \"B-7\"}}], \"text\": \"Ask the owner.\"}\n{\"trace\": [{\"tool\": \"free\", \"args\": {\"day\": 3}, \"answer\": [\"B-7\", \"B-8\"]}, {\"tool\": \"hold\", \"args\": {\"boat\": \"B-7\"}, \"answer\": \"held\"}], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"free\", \"args\": {\"day\": 3}}, {\"tool\": \"hold\", \"args\": {\"boat\": \"B-8\"}}], \"text\": \"B-8 is held.\"}\n",
+          "expected": "{\"given\": [9000, 9200, 9200], \"returned\": {\"end\": \"done\", \"not_asked\": 2, \"text\": \"Ask the owner.\"}}\n{\"given\": [[\"B-7\", \"B-8\"]], \"returned\": {\"call\": {\"args\": {\"boat\": \"B-8\"}, \"tool\": \"hold\"}, \"end\": \"left\", \"recorded\": {\"args\": {\"boat\": \"B-7\"}, \"tool\": \"hold\"}}}\n",
+          "explanation": "Case 1: the third question gets the last answer again. The search for free boats and the hold were never asked for, so 2 are left. Case 2: on Monday `B-7` was held and not `B-8`, and nobody knows whether `B-8` could have been."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"trace\": [], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [], \"text\": \"Hello.\"}\n",
+          "note": "nothing recorded and nothing asked"
+        },
+        {
+          "input": "1\n{\"trace\": [], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"price\", \"args\": {}}], \"text\": \"Hello.\"}\n",
+          "note": "nothing recorded, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"price\", \"args\": {}, \"answer\": 1}, {\"tool\": \"hold\", \"args\": {}, \"answer\": \"held\"}], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"price\", \"args\": {}}, {\"tool\": \"hold\", \"args\": {}}, {\"tool\": \"price\", \"args\": {}}], \"text\": \"ok\"}\n",
+          "note": "the last recorded call is a hold, and a price is asked after it"
+        },
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"hold\", \"args\": {}, \"answer\": \"held\"}], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"hold\", \"args\": {}}, {\"tool\": \"hold\", \"args\": {}}], \"text\": \"ok\"}\n",
+          "note": "one more hold than recorded"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"weather\", \"args\": {\"place\": \"कुमारकोम\"}, \"answer\": null}], \"changing\": [], \"ignore\": [], \"calls\": [{\"tool\": \"weather\", \"args\": {\"place\": \"कुमारकोम\"}}], \"text\": \"No forecast.\"}\n",
+          "note": "a recorded null is given"
+        },
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"price\", \"args\": {\"nights\": 1}, \"answer\": 9000}], \"changing\": [], \"ignore\": [], \"calls\": [{\"tool\": \"price\", \"args\": {\"nights\": true}}], \"text\": \"ok\"}\n",
+          "note": "1 and true are two calls"
+        },
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"price\", \"args\": {\"boats\": [{\"id\": \"B-7\", \"request\": 1}]}, \"answer\": 9000}], \"changing\": [], \"ignore\": [\"request\"], \"calls\": [{\"tool\": \"price\", \"args\": {\"boats\": [{\"request\": 2, \"id\": \"B-7\"}]}}], \"text\": \"ok\"}\n",
+          "note": "an ignored field deep inside a list"
+        },
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"hold\", \"args\": {\"boat\": \"B-7\"}, \"answer\": \"held\"}, {\"tool\": \"hold\", \"args\": {\"boat\": \"B-8\"}, \"answer\": \"held\"}], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"hold\", \"args\": {\"boat\": \"B-8\"}}], \"text\": \"ok\"}\n",
+          "note": "an earlier hold that was skipped, then the later one"
+        },
+        {
+          "input": "1\n{\"trace\": [{\"tool\": \"free\", \"args\": {}, \"answer\": []}, {\"tool\": \"hold\", \"args\": {}, \"answer\": \"held\"}, {\"tool\": \"price\", \"args\": {}, \"answer\": 9500}], \"changing\": [\"hold\"], \"ignore\": [], \"calls\": [{\"tool\": \"price\", \"args\": {}}], \"text\": \"ok\"}\n",
+          "note": "the price of the next section is asked too early"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "holds"
+        ],
+        [
+          4,
+          40,
+          6,
+          "strict"
+        ],
+        [
+          5,
+          40,
+          10,
+          "holds"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          60,
+          "long"
+        ],
+        [
+          12,
+          200,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          9,
+          "holds"
+        ],
+        [
+          22,
+          200,
+          7,
+          "strict"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn a call into a text that is equal exactly for the same calls: take the ignored fields out at every depth, then write it with sorted fields.",
+    "Cut the record once, before the agent starts: a list of changing calls, and for each section a dict from the text to the list of its answers.",
+    "During the replay you need the number of the section and, for each text in it, how often it was asked. Both start anew after a changing call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · n) per case, for c calls and n recorded calls",
+      "space": "O(n)",
+      "summary": "For each call of the agent go through the record again, find the borders of the present section and collect the same calls in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size of the trace and the calls)",
+      "space": "O(size of the trace)",
+      "summary": "Cut the record into sections once, each a dict from a call's text to its answers, and walk with a section number and a count for each text."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A new agent is run against the recorded tool answers of an old run. Which answer may it get?",
+    "back": "The one recorded for the same call in the same state of the world: since the same change, and for the same time of asking. If there is none, stop and show where it left the old road."
+  },
+  "related": [
+    "fde-two-cabs-for-one-family",
+    "fde-same-houseboat-asked-again",
+    "fde-housekeeping-list-too-long"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Monday ki trip ek baar phir",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `trace`, `changing`, `ignore`, `calls` (naya agent kram se kya maangta hai) aur `text` (aakhri call ke baad wo kya kehta hai).",
+      "output_format": "Har case ke liye JSON ki ek line: `given`, agent ko mile answers, kram se; `returned`, tumhara dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ length of trace ≤ 60`\n- `0 ≤ number of calls ≤ 80`\n- `an answer is any JSON value, null too`",
+      "statement_rules": {
+        "output_when_empty": "Khaali trace mein pehli call hi raaste se hat jaati hai. Jo agent turant done ho, uske liye har recorded call not asked hai.",
+        "ties": "Kai baar diya gaya recorded answer ek hi baar poochha hua gina jaata hai.",
+        "no_answer": "`null` bhi ek answer hai, gayab answer nahi."
+      },
+      "hints": [
+        "Pehle call ko aise text mein badlo jo theek same calls ke liye barabar ho: ignore wali fields har gehrai se hatao, phir sorted fields ke saath likho.",
+        "Agent shuru hone se pehle record ko ek baar kaato: changing calls ki list, aur har section ke liye text se answers ki list tak ek dict.",
+        "Replay ke dauraan section ka number chahiye, aur usme har text kitni baar poochha gaya. Changing call ke baad dono naye sire se shuru hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Agent ki har call par record dobara dekho, abhi ke section ki seemaayein dhoondho aur usme same calls jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Record ko ek baar sections mein kaato, har ek call ke text se uske answers tak ek dict, aur section number aur har text ki ginti ke saath chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Request numbers alag hain, par unhe ignore kiya jaata hai. Hold se pehle price 9000 hai aur baad mein 9500, jaisa Monday ko tha."
+            },
+            {
+              "explanation": "Case 1: teesre sawaal ko phir aakhri answer milta hai. Free boats ki search aur hold kabhi maange nahi gaye, isliye 2 bachte hain. Case 2: Monday ko `B-7` hold hui thi, `B-8` nahi, aur koi nahi jaanta ki `B-8` ho paati ya nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Naya agent purane run ke recorded tool answers par chalaya jaata hai. Use kaunsa answer mil sakta hai?",
+        "back": "Wo jo isi call ke liye duniya ki isi haalat mein record hua: usi badlaav ke baad, aur utni hi baar poochhne par. Na ho to ruko aur dikhao ki wo purane raaste se kahan hata."
+      }
+    }
+  }
+}
