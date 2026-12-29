@@ -32,7 +32,8 @@ export function FindCandidate({ client }: { client: ConsoleClient }) {
       try {
         return { ...asked, who: await api.lookUp(asked.email, asked.reason) };
       } catch (error) {
-        if (error instanceof ConsoleError && error.status === 404) return { ...asked, who: null };
+        // A bare "not found" is what a network these pages are closed to is told: that is no word on the address.
+        if (error instanceof ConsoleError && error.code === "nobody") return { ...asked, who: null };
         throw error;
       }
     },

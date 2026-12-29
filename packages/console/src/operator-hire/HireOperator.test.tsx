@@ -272,7 +272,7 @@ describe("one candidate", () => {
   });
 
   it("says when nobody has that address, and when it may not look", async () => {
-    let answer = refused(404, "not_found");
+    let answer = refused(404, "nobody", "Nobody has an account with that address");
     const { user } = await open("Find a candidate", { "POST /operator/hire/candidates/look-up": () => answer });
     await screen.findByRole("form", { name: "Find a candidate" });
     await look(user);
@@ -280,6 +280,11 @@ describe("one candidate", () => {
     answer = refused(403, "operator_needs_2fa", "Set up a second factor on your account first");
     await user.click(screen.getByRole("button", { name: "Look up" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Set up a second factor on your account first. Turn it on under Account.");
+    expect(screen.queryByText("Nobody has an account with that address.")).toBeNull();
+    // Closed to this network: nothing is said of the address.
+    answer = refused(404, "not_found");
+    await user.click(screen.getByRole("button", { name: "Look up" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("these pages are not open from this network"));
     expect(screen.queryByText("Nobody has an account with that address.")).toBeNull();
   });
 });
