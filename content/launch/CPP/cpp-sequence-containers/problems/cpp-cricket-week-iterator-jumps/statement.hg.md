@@ -1,9 +1,7 @@
-Ek cricket club apne `n` matches ke runs scorebook mein kram se likhta hai. Coach uska ek hissa, match `l` se match `r` tak, ek step `k` ke saath dekhta hai.
+Match runs ke ek hisse par `jumpReport(first, last, k)` likho. `first` aur `last` hisse ke iterators hain (`last` ant ke theek baad; hissa kabhi khaali nahi). `std::array<long long, 3>` lautaao:
 
-**Function `jumpReport(first, last, k)` likho.** `first` aur `last` iterators hain jo hisse ko dikhate hain (`last` uske ant ke theek baad hai, aur hissa kabhi khali nahi hota). Ye `std::array<long long, 3>` return karta hai:
+1. hisse ke 1st match aur uske baad har `k`-th match ke runs ka sum (places `0, k, 2k, ...`, jab tak andar hon);
+2. aakhri jode gaye match ke **baad** hisse mein kitne matches bache;
+3. hisse ke ant se gin kar `k`-th match ke runs (`k = 1` aakhri match), ya hissa `k` se chhota ho to `-1`.
 
-1. hisse ke 1st match ke runs, phir uske baad har `k`-ve match ke runs ka sum (hisse ke places `0, k, 2k, ...`, jab tak wo andar hain);
-2. jo aakhri match joda, uske **baad** hisse mein kitne matches bache;
-3. hisse ke ant se ginne par `k`-ve match ke runs (`k = 1` matlab aakhri match), ya `-1` agar hissa `k` se chhota hai.
-
-`k` scorebook se bahut bada ho sakta hai. Function ke aas paas ka program input padhta hai aur teeno numbers print karta hai.
+`k` scorebook se bahut bada ho sakta hai. Program `n` matches padhta hai aur har hisse `l` se `r` ke teen numbers print karta hai.
