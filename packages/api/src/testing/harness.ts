@@ -358,6 +358,7 @@ export async function wire(
   });
   const aiInterviewStore = new AiInterviewStore(sql, records.records("ai-interviews"));
   const aiInterviews = new AiInterviewService({
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     listeners: aiInterviewListeners,
     store: aiInterviewStore,
     exams: service,
@@ -720,7 +721,7 @@ export async function wire(
     reporters: new DataKeys(DATA_KEY).blind("hire-report"),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }), photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id) });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(sql), results, proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }), evidence: { photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id), watched: (org, attempt) => proctorService.viewFor(org, attempt), playback: (org, attempt) => proctorService.playbackFor(org, attempt), assists: (org, attempt) => service.assistsFor(org, attempt) } });
   const hireOfferStore = new HireOfferStore(sql, new DataKeys(DATA_KEY).records("hire"));
   const hireOffers = new HireOffers({
     store: hireOfferStore,

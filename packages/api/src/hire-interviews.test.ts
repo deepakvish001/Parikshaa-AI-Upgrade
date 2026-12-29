@@ -104,12 +104,15 @@ beforeEach(async () => {
   ids["reviewer"] = await addStaff(wiring.identity, acme, "reviewer@acme.test", "reviewer", "Ravi Reviewer");
   ids["viewer"] = await addStaff(wiring.identity, acme, "viewer@acme.test", "viewer", "Vani Viewer");
   ids["manager"] = await addStaff(wiring.identity, acme, "manager@acme.test", "hiring_manager", "Manu Manager");
+  await addStaff(wiring.identity, acme, "other@acme.test", "hiring_manager");
   await addStaff(wiring.identity, beta, "owner@beta.test", "owner");
   await db.exec("SET ROLE parikshaa_app");
   staff["owner"] = await signIn(app, "owner@acme.test");
   staff["reviewer"] = await signIn(app, "reviewer@acme.test");
   staff["viewer"] = await signIn(app, "viewer@acme.test");
   staff["beta"] = await signIn(app, "owner@beta.test");
+  staff["manager"] = await signIn(app, "manager@acme.test");
+  staff["other"] = await signIn(app, "other@acme.test");
   company = (await wiring.identity.getOrganisation(acme))!.publicId;
   await asOwner(`UPDATE organisations SET verified_at = now(), verified_by = 'test' WHERE id = 'acme'`);
 });
@@ -150,7 +153,7 @@ describe("a job's AI interview", () => {
     await hold(asha, id);
     const seen = await drawer(id);
     // (4 + 3 + 3 + 4) / 4 = 3.5 of 5.
-    expect(seen.results[0]).toMatchObject({ status: "done", score: 70, detail: { rating: 3.5, ratedBy: "ai" } });
+    expect(seen.results[0]).toMatchObject({ status: "done", score: null, detail: { rating: 3.5, ratedBy: "ai" } });
     expect(await kinds(id)).toEqual(["applied", "ai_interview_sent", "ai_interview_done"]);
     expect(JSON.stringify(await mine(asha, id))).not.toMatch(/rating|3\.5|"score"/);
     // The model was told neither who they are nor where a tag ends.
@@ -167,6 +170,40 @@ describe("a job's AI interview", () => {
     // The transcript is theirs to read again; answering is over.
     expect((await theirs(asha, id, "ai-interview")).json().status).toBe("done");
     expect((await theirs(asha, id, "ai-interview/answer", { text: "More" })).json().problems).toEqual(["no_interview"]);
+  });
+
+  it("counts its marks once a person has given or agreed to them, whoever may decide on the applicant (B49)", async () => {
+    const j = await job([AI], { managers: [ids["manager"]!] });
+    const asha = await candidate("asha@example.com");
+    const id = await apply(asha, j.publicCode);
+    await act(j.id, "send-ai-interview", { ids: [id] });
+    await hold(asha, id);
+
+    // The AI's reading is there, named as the AI's, and counts for nothing.
+    const before = await drawer(id);
+    expect(before).toMatchObject({ overall: null, results: [{ status: "done", score: null, detail: { rating: 3.5, ratedBy: "ai" } }] });
+    const row = async () => (await call(staff["owner"]!, "GET", `/hire/jobs/${j.id}/applications`)).json().rows[0];
+    expect(await row()).toMatchObject({ overall: null, current: { status: "done", score: null, aiScore: 70 } });
+
+    const ai = before.results[0].aiInterviewId as string;
+    const mark = (who: string, over: object = {}) => call(staff[who]!, "POST", `/ai-interviews/${ai}/scorecard`, card({ Depth: 4 }, over));
+    for (const [who, status] of [["viewer", 403], ["other", 404], ["beta", 404]] as const) {
+      expect((await mark(who)).statusCode, who).toBe(status);
+      expect((await call(staff[who]!, "POST", `/ai-interviews/${ai}/assess`)).statusCode, who).toBe(status);
+    }
+    expect((await call(staff["other"]!, "GET", `/ai-interviews/${ai}`)).statusCode).toBe(404);
+    expect((await call(staff["other"]!, "GET", "/ai-interviews")).json().interviews).toEqual([]);
+    expect(await drawer(id)).toMatchObject({ overall: null });
+
+    // The job's own hiring manager reads it, and their marks count.
+    expect((await call(staff["manager"]!, "GET", `/ai-interviews/${ai}`)).json()).toMatchObject({ id: ai, resume: null });
+    expect((await call(staff["manager"]!, "GET", "/ai-interviews")).json().interviews).toHaveLength(1);
+    expect((await mark("manager")).statusCode).toBe(200);
+    expect(await drawer(id)).toMatchObject({ overall: 80, results: [{ status: "done", score: 80, detail: { ratedBy: "person" } }] });
+    expect((await row()).current).toEqual({ status: "done", score: 80 });
+    // Read again by the AI, a person's marks stand.
+    expect((await call(staff["owner"]!, "POST", `/ai-interviews/${ai}/assess`)).statusCode).toBe(200);
+    expect((await drawer(id)).overall).toBe(80);
   });
 
   it("opens for nobody but the applicant, and shows a viewer no resume", async () => {

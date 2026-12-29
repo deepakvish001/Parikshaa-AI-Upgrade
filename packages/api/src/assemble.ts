@@ -291,6 +291,7 @@ export function assemble(o: AssembleOptions): {
   });
   const aiInterviewStore = new AiInterviewStore(o.sql, keys.records("ai-interviews"));
   const aiInterviews = new AiInterviewService({
+    managed: (org, user, applications) => hirePipelineStore.managed(org, user, applications),
     listeners: aiInterviewListeners,
     store: aiInterviewStore,
     exams: service,
@@ -569,7 +570,7 @@ export function assemble(o: AssembleOptions): {
     exams: service,
     reporters: keys.blind("hire-report"),
   });
-  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore, photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id) });
+  const hireInsight = new HireInsight({ jobs: hireStore, pipeline: hirePipelineStore, screenings: hireScreeningStore, integrity: hireIntegrityStore, reports: new HireReportStore(o.sql), results, proctor: proctorStore, evidence: { photo: (org, attempt, id) => proctorService.photoFor(org, attempt, id), watched: (org, attempt) => proctorService.viewFor(org, attempt), playback: (org, attempt) => proctorService.playbackFor(org, attempt), assists: (org, attempt) => service.assistsFor(org, attempt) } });
   const hireQuestionStore = new HireQuestionStore(o.sql, keys.records("hire"));
   const hireQuestions = new HireQuestions({
     store: hireQuestionStore,

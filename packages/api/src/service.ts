@@ -651,6 +651,13 @@ export class ExamService {
     return context.projection;
   }
 
+  /** What a candidate asked the AI assistant, for a page that has settled who may read this attempt itself. Never a contest's. */
+  async assistsFor(orgId: OrgId, id: AttemptId): Promise<AttemptProjection["assists"]> {
+    const context = await this.#context(staffScope(orgId), id);
+    if (context.definition.policy.mode === "contest") throw new AttemptError("not_found", "No such attempt");
+    return context.projection.assists;
+  }
+
   /** Load, find the exam, and fold — or fail loudly if the chain does not make sense. */
   async #context(scope: Scope, id: AttemptId): Promise<AttemptContext> {
     const { opened: entries, record } = await this.#store.loadBoth(scope, id);

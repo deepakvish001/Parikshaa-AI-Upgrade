@@ -73,9 +73,20 @@ export interface ApplyNotice {
   readonly contacts: { readonly company: HireContact | null; readonly parikshaa: HireContact };
 }
 
+/** A company, as anyone may see it. */
+export interface PublicCompany {
+  readonly name: string;
+  readonly publicId: string;
+  readonly verified: boolean;
+  /** Its own line for candidates; empty without one, or until it is verified. */
+  readonly line: string;
+  /** The logo's address under the API, moving on when the logo does; null without one. */
+  readonly logo: string | null;
+}
+
 /** A job as its public page shows it. */
 export interface PublicJob {
-  readonly company: { readonly name: string; readonly publicId: string; readonly verified: boolean };
+  readonly company: PublicCompany;
   readonly code: string;
   readonly title: string;
   readonly department: string;
@@ -104,7 +115,7 @@ export interface PublicJob {
 }
 
 export interface CareersPage {
-  readonly company: { readonly name: string; readonly publicId: string; readonly verified: boolean };
+  readonly company: PublicCompany;
   readonly noindex: boolean;
   readonly jobs: readonly {
     readonly code: string;
@@ -174,7 +185,7 @@ export interface HireApplicationsOptions {
   readonly identity: IdentityStore;
   readonly privacy: PrivacyStore;
   /** The company's own period for applications (F4). */
-  readonly retention: Pick<HirePrivacyStore, "keepDays">;
+  readonly retention: Pick<HirePrivacyStore, "keepDays" | "company" | "logo">;
   readonly keys: DataKeys;
   /** Parikshaa's grievance officer, named in every notice (S8). Null: this server takes no applications. */
   readonly grievance: HireContact | null;
@@ -272,6 +283,19 @@ export class HireApplications {
     return org;
   }
 
+  /** Its own words and logo are shown once Parikshaa has verified it, as its words in mails are (S18). */
+  async #publicCompany(org: Organisation): Promise<PublicCompany> {
+    const said = org.verified === null ? null : await this.#o.retention.company(org.id);
+    return { name: org.name, publicId: org.publicId, verified: org.verified !== null, line: said?.line ?? "", logo: said?.logoAt == null ? null : `/hire/public/careers/${org.publicId}/logo?v=${Date.parse(said.logoAt)}` };
+  }
+
+  async logo(publicId: string): Promise<{ readonly mime: string; readonly bytes: Uint8Array }> {
+    const org = await this.#company(publicId);
+    const logo = org.verified === null ? null : await this.#o.retention.logo(org.id);
+    if (logo === null) throw new HireRefused("not_found", "There is no such logo");
+    return logo;
+  }
+
   async #publishedJob(publicId: string, code: string): Promise<{ readonly org: Organisation; readonly job: Job }> {
     const org = await this.#company(publicId);
     const upper = code.trim().toUpperCase();
@@ -331,7 +355,7 @@ export class HireApplications {
     const { org, job } = await this.#publishedJob(publicId, code);
     const [notAccepting, notice] = await Promise.all([this.#notAccepting(org, job), this.notice(org)]);
     return {
-      company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
+      company: await this.#publicCompany(org),
       code: job.publicCode!,
       title: job.title,
       department: job.department,
@@ -380,7 +404,7 @@ export class HireApplications {
     const org = await this.#company(publicId);
     const jobs = await this.#o.jobs.openJobList(org.id);
     return {
-      company: { name: org.name, publicId: org.publicId, verified: org.verified !== null },
+      company: await this.#publicCompany(org),
       noindex: org.verified === null,
       jobs: jobs
         .filter((j) => j.applyBy === null || this.#now() <= applyByEnds(j.applyBy))
