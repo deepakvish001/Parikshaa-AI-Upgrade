@@ -13,7 +13,8 @@ import { PAIR_SOLUTION, seedLearnDay, type LearnDay } from "./learn-day.js";
  * settings, a like); a choice problem is answered in the
  * same panes; a 10,000-word editorial's page on a 320 px phone and at a
  * laptop's width ("On this page" following the reading, nothing spilling
- * sideways); axe finding nothing serious or critical at a laptop's width
+ * sideways); an editorial whose code tabs hold their place while the code's
+ * colours are still to come; axe finding nothing serious or critical at a laptop's width
  * (dark) and a phone's (on paper).
  */
 
@@ -206,6 +207,55 @@ test.describe("a long editorial", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(await seriousOrCritical(page)).toEqual([]);
   });
+});
+
+/** One answer in three languages, a set of tabs, then a block alone and words below them. */
+const TABBED_EDITORIAL = [
+  "## The code",
+  "```cpp\nint main() {\n  int a = 1;\n  int b = 2;\n  return a + b;\n}\n```\n\n```java\nint a = 1;\nint b = 2;\nreturn a + b;\n```\n\n```python\nreturn 1 + 2\n```",
+  "The same in one line:",
+  "```python\nprint(1 + 2)\n```",
+  "## After it",
+  "What stands below the code.",
+].join("\n\n");
+
+test.describe("an editorial whose code's colours come late", () => {
+  // The site's worker would ask for the held file itself, past `page.route`.
+  test.use({ serviceWorkers: "block" });
+  for (const [name, width, height, theme] of [["a laptop, light", 1440, 900, "light"], ["a laptop, dark", 1440, 900, "dark"], ["a phone", 360, 740, "light"]] as const) {
+    test(`has its code tabs from the first, and nothing moves when the colours come: ${name}`, async ({ page, request }) => {
+      const { site, day } = await seeded(page, request, theme);
+      await page.route(new RegExp(`/api/practice/${site}/problems/${day.code.slug}(\\?.*)?$`), async (route) => {
+        const response = await route.fetch();
+        const body = (await response.json()) as Record<string, unknown>;
+        await route.fulfill({ response, json: { ...body, editorial: TABBED_EDITORIAL, editorialLocked: false } });
+      });
+      const held: (() => void)[] = [];
+      let free = false;
+      await page.route(/\/assets\/code-view-[^/]*\.js/, async (route) => {
+        if (!free) await new Promise<void>((resolve) => held.push(resolve));
+        await route.continue();
+      });
+      await page.setViewportSize({ width, height });
+      await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+      const article = page.getByRole("article");
+      await expect(article.getByRole("tab")).toHaveText(["C++", "Java", "Python"]);
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      await expect(article.locator(".md-kw")).toHaveCount(0);
+      // A tab can be chosen already, and stays chosen.
+      await article.getByRole("tab", { name: "Java" }).click();
+      await expect(article.getByRole("tabpanel")).toContainText("return a + b;");
+      await page.evaluate(() => document.fonts.ready);
+      const places = () => article.evaluate((el) => [...el.querySelectorAll("h2, p, .md-tabs, .md-tab, .md-copy, pre")].map((x) => { const { top, left, width: w, height: h } = x.getBoundingClientRect(); return [x.className || x.tagName, ...[top + scrollY, left, w, h].map(Math.round)]; }));
+      const before = await places();
+      expect(before.length).toBeGreaterThanOrEqual(12);
+      free = true;
+      for (const go of held) go();
+      await expect(article.getByRole("tabpanel").locator(".md-kw").first()).toBeVisible();
+      expect(await places()).toEqual(before);
+      await expect(article.getByRole("tab", { name: "Java" })).toHaveAttribute("aria-selected", "true");
+    });
+  }
 });
 
 test("on a phone, on paper: the panes are tabs, a choice problem is answered, and nothing spills sideways", async ({ page, request }) => {
