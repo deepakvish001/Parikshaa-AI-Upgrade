@@ -1,6 +1,6 @@
-Ek college library purani kitaabein scan karti hai. Har scan ki pehchaan bas uska path hai, jaise `history/old.pages/indus_valley.v2.pdf`, aur kabhi kabhi author ka naam.
+**Function `card` likho** jo scan ke path se catalogue card banaye.
 
-**Function `card` likho.** Use path `$1` mein aur author `$2` mein milta hai, aur wo ek line `folder|title|type|author|length` print karta hai.
+Use path `$1` mein milta hai, jaise `history/old.pages/indus_valley.v2.pdf`, aur author `$2` mein. Wo ek line `folder|title|type|author|length` print karta hai.
 
 - `folder`: path ka pehla folder, ya `-` agar path mein koi `/` nahi hai.
 - `title`: file name (aakhri `/` ke baad wala hissa) bina aakhri extension ke, har `_` ko space banakar.

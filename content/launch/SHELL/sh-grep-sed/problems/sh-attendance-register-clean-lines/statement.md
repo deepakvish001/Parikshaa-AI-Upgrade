@@ -1,6 +1,4 @@
-A class teacher types attendance in a text file. She also leaves notes for herself and empty gaps.
-
-**Write the function `real_lines`.** It reads the file on standard input and prints only the real lines, in the same order and unchanged.
+**Write the function `real_lines`.** It reads a file on standard input and prints only the real lines, in the same order and unchanged.
 
 A line is **not** real if:
 
