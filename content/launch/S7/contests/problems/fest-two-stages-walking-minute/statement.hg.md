@@ -1,10 +1,10 @@
-College fest me do stage hain, **music stage** aur **comedy stage**, dono saath saath `n` minute chalte hain. Minute `i` music stage par dekhoge to `a[i]` points ka maza milega. Comedy stage par `b[i]` points.
+`n` minute do stage dekho aur sabse zyada maza jama karo.
 
-Tum kisi bhi stage se shuru kar sakte ho. Har minute me do me se ek kaam karte ho:
+- Minute `i` me **music stage** par `a[i]` points aur **comedy stage** par `b[i]` points.
+- Kisi bhi stage se shuru kar sakte ho.
+- Har minute ya to **ruko** aur us stage ka maza lo, ya doosre stage tak **chalo**.
+- Chalne me poora minute jaata hai, kuch nahi milta. Agle minute se doosre stage par ho.
 
-- jahan ho wahin **ruko** aur us stage ka is minute ka maza lo;
-- doosre stage tak **chalo**. Chalne me ye poora minute lagta hai, to kuch nahi milta, aur agle minute se tum doosre stage par ho.
-
-**Zyada se zyada total maza batao.**
+**Sabse zyada total maza lautao.**
 
 Function `mostFun(a, b)` likho (Python aur C me: `most_fun`) jo ye number lautaye.

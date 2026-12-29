@@ -1,9 +1,11 @@
-Tum chai ka flask lekar college fest ground paar kar rahe ho, jo `r` rows aur `c` columns wali grid hai. Tum upar-baayen cell se shuru karte ho aur neeche-daayen cell tak pahunchna hai. Har kadam ek cell **daayen ya neeche** jaata hai.
+Grid ke upar-baayen se neeche-daayen cell tak chalo aur ant me chai ki sabse zyada garmi batao.
 
-Chai shuru me `s` garam hai. Jis bhi cell me tum ghuste ho, pehle aur aakhri cell me bhi, wahan ka number `d` garmi badalta hai: garam stall garmi badhata hai, hawa wali jagah kam karti hai. Garmi `h` se upar kabhi nahi ja sakti: extra garmi kho jaati hai. Agar garmi `0` ya usse kam ho jaye, to chai kharab aur walk fail.
+- Grid me `r` rows aur `c` columns hain. Har kadam ek cell **daayen ya neeche**.
+- Chai `s` garmi se shuru hoti hai. Jis cell me ghuste ho, pehle aur aakhri bhi, uska number `d` garmi badalta hai.
+- Garmi `h` se upar nahi ja sakti; extra kho jaati hai.
+- Garmi `0` ya kam ho jaaye to walk fail.
+- **Zyada se zyada ek baar** ek cell ke liye dhakkan band kar sakte ho, tab wo cell kuch nahi badalta.
 
-Tumhare paas ek dhakkan hai. **Zyada se zyada ek baar** tum use kisi ek cell ke liye band kar sakte ho, aur tab wo cell kuch nahi badalta.
-
-**Aakhri cell ke baad chai ki sabse zyada garmi nikaalo.** Agar har walk fail ho, to jawab `-1` hai.
+**Aakhri cell ke baad sabse zyada garmi lautao. Har walk fail ho to `-1`.**
 
 Function `bestHeat(grid, s, h)` likho (Python aur C me: `best_heat`) jo ye lautaye.

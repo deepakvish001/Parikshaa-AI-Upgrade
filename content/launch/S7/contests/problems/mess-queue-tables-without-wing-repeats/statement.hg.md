@@ -1,10 +1,11 @@
-Hostel mess ke bahar `n` students line me khade hain. Student `i` wing `w[i]` me rehta hai. Mess manager line ke aage se tables bharta hai: har table par **agle kuch students** baithte hain, aur har student ko jagah milti hai.
+Line ko tables par bithane ke tareeke gino, modulo `1000000007`.
 
-Table tabhi allowed hai jab:
+- `n` students line me hain. Student `i` wing `w[i]` me rehta hai.
+- Har table **agle kuch students** leti hai, aur har student ko jagah milti hai.
+- Table me **kam se kam 2** students.
+- **Ek table par koi do ek wing ke nahi**.
+- Do plans alag hain agar koi table line me alag jagah se shuru ho.
 
-- usme **kam se kam 2** students hon, taaki koi akela na khaye; aur
-- **koi do students ek hi wing ke na hon**, taaki log naye dost banayein.
-
-**Alag-alag seating plans gino.** Do plans alag hain agar koi table line me alag jagah se shuru hoti hai. Ginti bahut badi ho sakti hai, to ise modulo `1000000007` do.
+**Seating plans ki ginti modulo `1000000007` lautao.**
 
 Function `seatingPlans(w)` likho (Python aur C me: `seating_plans`) jo ye ginti lautaye.

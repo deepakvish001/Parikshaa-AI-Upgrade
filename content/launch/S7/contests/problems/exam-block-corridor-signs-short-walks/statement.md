@@ -1,7 +1,10 @@
-An exam block has `n` halls and `n - 1` corridors. You can go from any hall to any other hall through the corridors, ignoring arrows. Every corridor has a painted **arrow**: during the exam you may walk it only in that direction.
+Repaint the fewest corridor arrows so that no walk is longer than `k` corridors.
 
-A **walk** follows arrows from hall to hall. Its length is the number of corridors in it. The warden wants every walk to be short, so that nobody wanders far: **no walk may be longer than `k` corridors.**
+- There are `n` halls and `n - 1` corridors. Ignoring arrows, every hall can reach every other.
+- Every corridor has an **arrow**, and you may walk it only that way.
+- A **walk** follows arrows from hall to hall. Its length is the number of corridors in it.
+- Repainting one arrow turns it the opposite way.
 
-You may repaint arrows, and repainting one arrow turns it the opposite way. **Find the fewest arrows you must repaint.**
+**Return the fewest arrows to repaint.**
 
 Write the function `fewestTurns(n, k, arrows)` (in Python and C: `fewest_turns`) that returns this number.

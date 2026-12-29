@@ -1,7 +1,8 @@
-It is Diwali night in the hostel. There are `n` wings, and each wing brings **exactly one tray** of laddoos. Wing `i` brings either its small tray with `a[i]` laddoos or its big tray with `b[i]` laddoos.
+Each wing brings one tray of laddoos. Find the smallest total that can be shared equally among `k` rooms.
 
-All the laddoos are then shared among `k` rooms. Every room must get the **same number**, and **no laddoo may be left over**.
+- There are `n` wings. Wing `i` brings **exactly one tray**: either `a[i]` laddoos or `b[i]` laddoos.
+- Every room must get the **same number**, and **no laddoo may be left over**.
 
-**Find the smallest total number of laddoos that makes this possible.** If no choice of trays works, the answer is `-1`.
+**Return the smallest total number of laddoos that makes this possible. If no choice works, the answer is `-1`.**
 
 Write the function `fewestLaddoos(a, b, k)` (in Python and C: `fewest_laddoos`) that returns it.
