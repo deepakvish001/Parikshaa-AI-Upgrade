@@ -14,7 +14,7 @@ describe("how the test went", () => {
     const c = client();
     render(<Feedback client={c} />);
     expect(await screen.findByRole("heading", { name: "How was the test?" })).toBeInTheDocument();
-    expect(screen.getByText("Optional. Your answer is read without your name.")).toBeInTheDocument();
+    expect(screen.getByText("Optional. Your institution reads your answer without your name.")).toBeInTheDocument();
 
     const send = screen.getByRole("button", { name: "Send" });
     expect(send).toBeDisabled();
@@ -23,7 +23,7 @@ describe("how the test went", () => {
     await userEvent.click(send);
 
     expect(c.giveFeedback).toHaveBeenCalledWith(2, "The page froze on my phone.");
-    expect(await screen.findByRole("status")).toHaveTextContent("Thank you. What you said will be read.");
+    expect(await screen.findByRole("status")).toHaveTextContent("Thank you. Your institution will read what you said.");
     expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
   });
 

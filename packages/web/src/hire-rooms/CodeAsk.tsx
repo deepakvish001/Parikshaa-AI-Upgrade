@@ -15,6 +15,7 @@ const FORM = "hr-code-form";
 
 export function CodeAsk({
   title,
+  keep = "Not now",
   children,
   confirm,
   look,
@@ -24,6 +25,8 @@ export function CodeAsk({
   onClose,
 }: {
   readonly title: string;
+  /** The button that changes nothing. */
+  readonly keep?: string;
   readonly children: ReactNode;
   readonly confirm: string;
   readonly look: "go" | "danger";
@@ -92,7 +95,7 @@ export function CodeAsk({
       foot={
         <>
           <Button disabled={busy} onClick={onClose}>
-            Not now
+            {keep}
           </Button>
           <Button type="submit" form={FORM} look={look} busy={busy} disabled={!busy && (code.length !== 6 || !ready)}>
             {busy ? "One moment…" : confirm}

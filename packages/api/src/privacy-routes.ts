@@ -138,6 +138,7 @@ export function registerPrivacyRoutes(routes: Routes, deps: PrivacyRouteDeps): v
             you: z.object({ reference: z.string(), name: z.string(), email: z.string().nullable(), phone: z.string().nullable() }).nullable(),
             consent: z.object({ noticeVersion: z.number(), noticeHash: z.string(), at: z.number() }).nullable(),
             erased: z.boolean(),
+            note: z.string().optional().describe("In a job's test: what is not here, and whose it is."),
             answers: z.array(z.object({ questionId: z.string(), answer: z.string(), at: z.number() })).readonly(),
             followUps: z.array(z.object({ questionId: z.string(), question: z.string(), reply: z.string().nullable(), at: z.number() })).readonly(),
             assists: z.array(z.object({ questionId: z.string(), prompt: z.string(), reply: z.string(), at: z.number() })).readonly().describe("What was asked of the AI assistant on AI-fluency questions, and its answers."),

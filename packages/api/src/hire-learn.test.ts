@@ -252,6 +252,12 @@ describe("signing out", () => {
     const inLearn = await ok(candidate, "POST", "/candidate/learn/session", { name: "Asha" });
     expect(Date.parse(inLearn.expiresAt)).toBeLessThanOrEqual(T0 + 12 * 3_600_000);
   });
+
+  it("does not open Jobs again from the Learn left behind there, once the tab of Jobs is closed", async () => {
+    const inLearn = await ok(await jobs("asha@example.com", false), "POST", "/candidate/learn/session", { name: "Asha" });
+    const back = await call(inLearn.token, "POST", "/candidate/from-learn", {});
+    expect([back.statusCode, back.json().error]).toEqual([403, "code_needed"]);
+  });
 });
 
 describe("what a company sees of the Learn record", () => {

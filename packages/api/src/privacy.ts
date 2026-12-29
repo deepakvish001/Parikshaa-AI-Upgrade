@@ -1,3 +1,4 @@
+import { COMPANYS, isTheirs } from "./job-record.js";
 import { createHash } from "node:crypto";
 import { canonicalize, orgId as toOrgId, type AttemptId, type ContestChecks, type ExamEvent, type OrgId, type ProctoringPolicy, type Timestamp } from "@parikshaa/core";
 import {
@@ -448,6 +449,8 @@ export interface RetainedRecords {
 
 /** A candidate's own data, as they may download it (DPDP s.11). */
 export interface CandidateData {
+  /** In a job's test: what is not here, and whose it is. */
+  readonly note?: string;
   readonly generatedAt: string;
   readonly organisation: string;
   readonly exam: { readonly id: string; readonly title: string };
@@ -589,7 +592,9 @@ export class PrivacyService {
       if (event.type === "consent_given") consent = { noticeVersion: event.noticeVersion, noticeHash: event.noticeHash, at: timestamp };
     }
 
+    const jobTest = await this.#o.invitations.ofJob(scope, access.attemptId);
     return {
+      ...(jobTest ? { note: COMPANYS } : {}),
       generatedAt: new Date(this.#o.now()).toISOString(),
       organisation: org?.name ?? access.orgId,
       exam: { id: first.examId, title: exam?.title ?? first.examId },
@@ -603,7 +608,7 @@ export class PrivacyService {
       followUps: followUps.map(({ probeId: _, ...f }) => f),
       assists,
       // What happened when, in the words a receipt uses — no scores or verdicts.
-      timeline: opened.filter((e) => TIMELINE.has(e.event.type)).map((e) => ({ at: e.timestamp, event: e.event.type })),
+      timeline: opened.filter((e) => TIMELINE.has(e.event.type) && (!jobTest || isTheirs(e.event.type))).map((e) => ({ at: e.timestamp, event: e.event.type })),
       proctoring:
         exam?.policy.proctoring === undefined || this.#o.proctor === null
           ? null

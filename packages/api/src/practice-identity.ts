@@ -239,7 +239,7 @@ export class PracticeIdentity {
     site: PracticeSite,
     who: { readonly email: string; readonly name: string | null },
     from?: SignInFrom,
-    how: Pick<SessionHow, "root" | "until"> = {},
+    how: Pick<SessionHow, "root" | "until" | "proved"> = {},
   ): Promise<LearnerSession & { readonly created: boolean }> {
     const existing = await this.#store.learnerByEmail(site.orgId, who.email);
     let learner: Learner;
@@ -253,7 +253,7 @@ export class PracticeIdentity {
       learner = { ...rest, emailVerified: true };
     }
     await this.#onVerified(site.orgId, learner);
-    return { ...(await this.#practice.sessionFor(learner, from, { ...how, proved: true })), created: existing === null };
+    return { ...(await this.#practice.sessionFor(learner, from, { proved: true, ...how })), created: existing === null };
   }
 }
 
