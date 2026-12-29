@@ -4,7 +4,7 @@ Har weight apne gradients ka average $m$ aur unke squares ka $v$ rakhta hai, don
 
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t \qquad v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 
-Shuru mein dono chhote hote hain, isliye har ek ko uske rakhe hisse se divide karte hain:
+0 se shuru hone ke kaaran dono pehle chhote hote hain, isliye har ek ko uske rakhe hisse se divide karte hain:
 
 $$w_t = w_{t-1} - \eta \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon} \qquad \hat m_t = \frac{m_t}{1 - \beta_1^t} \qquad \hat v_t = \frac{v_t}{1 - \beta_2^t}$$
 

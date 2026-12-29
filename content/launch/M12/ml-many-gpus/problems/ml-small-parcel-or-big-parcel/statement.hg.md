@@ -2,7 +2,7 @@
 
 Har shed ke paas `S` MB ki apni table hai, sabki shape same. Ant me har shed ke paas sabka **sum** hona chahiye.
 
-`x` MB ka parcel ek shed se doosre me `a + x / B` ms leta hai: `a` belt shuru karne me, phir har ms `B` MB. `x` MB ka parcel shed ke paas wale me jodne me `c · x` ms aur. Sheds ke alag pairs ek saath kaam kar sakte hain. Round tab khatam hota hai jab saare parcels aa jaayein aur jahan zaroorat ho jud jaayein.
+`x` MB ka parcel ek shed se doosre me `a + x / B` ms leta hai. `x` MB ka parcel shed ke paas wale me jodne me `c · x` ms aur. Sheds ke alag pairs ek saath kaam kar sakte hain. Round tab khatam hota hai jab saare parcels aa jaayein aur jahan zaroorat ho jud jaayein.
 
 **Knock-out tareeka.** Har round me khel me bache sheds jodiyan banate hain. Jodi ka ek apna sab, `S` MB, doosre ko bhejta hai, jo jodta hai; bhejne wala bahar. Ginti odd ho to ek shed wait karke andar rehta hai. Ye tab tak jab tak ek shed ke paas poora sum ho. Phir sum wapas jaata hai: har round me jiske paas hai wo saare `S` MB ek aise shed ko bhejta hai jiske paas nahi, jab tak sabke paas ho. Wapsi me kuch nahi judta.
 

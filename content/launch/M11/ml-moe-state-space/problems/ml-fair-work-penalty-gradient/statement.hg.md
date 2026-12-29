@@ -12,6 +12,6 @@ Router har score ke saapeksh $L$ ke gradient se seekhta hai. Shares $f_e$ ginti 
 
 $$G_{ie} = \frac{\partial L}{\partial S_{ie}}, \quad f \text{ held fixed}$$
 
-**`fair_work(S, real, weight)` likho.** `S` ki shape (n, E) hai, `real` ki (n,) jisme 0 aur 1. **$L$ aur `G` return karo**, `G` ki shape (n, E). Bharti wali jagahon par `G` ki rows 0 hain. Koi asli sawaal hi na ho to $L$ 0 hai aur poora `G` bhi.
+**`fair_work(S, real, weight)` likho.** `S` ki shape (n, E) hai, `real` ki (n,) jisme 0 aur 1. **$L$ aur `G` (shape (n, E)) return karo.** Bharti wali jagahon par `G` ki rows 0 hain. Koi asli sawaal hi na ho to $L$ 0 hai aur poora `G` bhi.
 
 Scores hazaaron me ho sakte hain. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.

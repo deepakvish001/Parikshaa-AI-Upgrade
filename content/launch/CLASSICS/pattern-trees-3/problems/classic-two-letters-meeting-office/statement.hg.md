@@ -1,4 +1,4 @@
-Sirf kuch variables se pata karo ki do chitthiyon ke raaste pehli baar kahan milte hain. `n` post offices hain. Office `i` daak aage ek office `up[i]` ko bhejta hai. **Head office** aage nahi bhejta, tab `up[i]` `0` hota hai. Head office ek se zyada ho sakte hain. Kisi bhi office se `up` follow karo to aakhir me head office aata hai.
+Sirf kuch variables se pata karo ki do chitthiyon ke raaste pehli baar kahan milte hain. `n` post offices hain. Office `i` daak aage ek office `up[i]` ko bhejta hai. **Head office** aage nahi bhejta, tab wo `0` hota hai. Head office ek se zyada ho sakte hain. Kisi bhi office se `up` follow karo to aakhir me head office aata hai.
 
 Chitthi ka **raasta** hai: wo office jahan use daala gaya, phir agla office, aur aise hi head office tak.
 

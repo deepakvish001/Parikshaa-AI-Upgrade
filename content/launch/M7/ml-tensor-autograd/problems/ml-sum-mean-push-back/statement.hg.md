@@ -6,7 +6,7 @@ Yahan use hone wale engine parts:
 - `push` koi argument nahi leta. Jab wo call hota hai, nayi sheet ka slope final hota hai, aur wo har parent ka hissa us parent ke `slope` mein **jodta** hai.
 - `settle(seed)` end sheet par `seed` ko slope rakhta hai aur har `push` call karta hai, aakhri sheet pehle.
 
-**`squeeze(x, how, axis, keepdims)` likho.** `how` `"sum"` ya `"mean"` hai. `axis` `None` (saare axes) ya ek ya zyada alag axes ka tuple hai; negative axis end se gina jaata hai, to `-1` aakhri hai. `keepdims` true ho to reduced axes size 1 ke saath result mein rehte hain, false ho to gaayab. Value, parents `(x,)` aur sahi `push` wala naya `Sheet` return karo.
+**`squeeze(x, how, axis, keepdims)` likho.** `how` `"sum"` ya `"mean"` hai. `axis` `None` (saare axes) ya ek ya zyada alag axes ka tuple hai; negative axis end se gina jaata hai, to `-1` aakhri hai. `keepdims` true ho to reduced axes size 1 ke saath result mein rehte hain, `keepdims` false ho to gaayab. Value, parents `(x,)` aur sahi `push` wala naya `Sheet` return karo.
 
 Mean utne cells se divide karta hai jitne **ek** result mein gaye:
 

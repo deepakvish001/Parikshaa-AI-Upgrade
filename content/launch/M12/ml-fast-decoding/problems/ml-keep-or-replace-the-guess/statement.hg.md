@@ -5,7 +5,7 @@ Chhote model ke guesses bade model se check karo taaki text me theek bade model 
 - $p_i$ bade model ki chances hain, whole-number **weights** `P[b, i]` me; row ke sum se bhaag do. Aisi `k + 1` rows hain.
 - $q_i$ chhote model ki chances hain, `Q[b, i]` se usi tarah. `k` rows hain.
 - `guess[b, i]` $q_i$ se draw hua token $x_i$ hai; `Q` me uska weight kabhi 0 nahi.
-- `u[b, i]` 0 se 1 tak (1 nahi) ka random number hai.
+- `u[b, i]` 0 se shuru, 1 se chhota random number hai.
 
 Positions order me dekho. Guess $x_i$ **rakha** jaata hai jab
 

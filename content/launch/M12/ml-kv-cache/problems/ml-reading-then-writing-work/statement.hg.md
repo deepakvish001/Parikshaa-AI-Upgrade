@@ -6,7 +6,7 @@ Model ko `P` tokens ka prompt milta hai aur `G` naye tokens likhne hain. Jab `n`
 
 **Bina notes.** Har naye token ke liye ab tak sab kuch (prompt aur likhe naye tokens) shuru se dobara guzarta hai, aur saare scores dobara bante hain.
 
-Chhota example: `P = 2`, `G = 2`. Notes ke saath 2 tokens guzar kar 1 + 2 = 3 scores, phir 1 token 3 scores: 3 tokens, 6 scores. Bina notes 2 tokens phir 3 tokens: 5 tokens, 3 + 6 = 9 scores.
+Chhota example: `P = 2`, `G = 2`. Notes ke saath: 3 tokens, 6 scores (1 + 2 = 3, phir 3). Bina notes: 5 tokens, 3 + 6 = 9 scores.
 
 **`count_work(P, G)` likho.** `P` aur `G` same length `q` ke 1-D `int64` arrays hain, har request ki ek jagah. `(q, 4)` shape ka integer array return karo, columns
 

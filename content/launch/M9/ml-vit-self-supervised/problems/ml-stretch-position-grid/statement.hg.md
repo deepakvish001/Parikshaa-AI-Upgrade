@@ -6,7 +6,7 @@ Dono grids same photo dhakte hain, har position apni tile ke **centre** par. Nay
 
 $$u = \left(i + \frac{1}{2}\right) \cdot \frac{gh}{nh} - \frac{1}{2}$$
 
-0 … `gh - 1` mein clamp. Naye column `j` ke liye `v` `gw`, `nw` se waise hi. `(u, v)` par nayi position aas paas ki chaar purani positions ko milati hai.
+0 se neeche ki value 0, aur `gh - 1` se upar ki `gh - 1` ban jaati hai. Naye column `j` ke liye `v` `gw`, `nw` se waise hi. `(u, v)` par nayi position aas paas ki chaar purani positions ko milati hai.
 
 $a$ = `u` neeche round, $f = u - a$, $b$ = `v` neeche round, $g = v - b$ lekar:
 

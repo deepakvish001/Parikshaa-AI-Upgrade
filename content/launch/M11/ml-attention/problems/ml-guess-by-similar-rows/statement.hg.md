@@ -10,7 +10,7 @@ Data (weather notebook: din ke kuch measurements, aur uske baad kaisi shaam hui)
 
 - Columns alag units me hain: koi 4 se 6 tak, koi 1000 se 3000 tak. Kisi column ki har row me ek hi number bhi ho sakta hai.
 - Lambi notebooks me lagbhag paanch me se ek label galat copy hua tha.
-- `T` diya nahi hai. Har notebook ka best `T` alag hai.
+- `T` diya nahi hai. Har notebook me sabse accha wala alag hota hai.
 
 **`guess(rows, labels, classes, new_rows)` likho.** `rows` `(n, d)` shape ka float array hai, `labels` `(n,)` shape ka integer array jisme values `0` se `classes - 1` tak hain, aur `new_rows` `(m, d)` shape ka float array. `m` whole numbers return karo, andaaza ki gayi classes. Inputs ko mat badalna.
 
