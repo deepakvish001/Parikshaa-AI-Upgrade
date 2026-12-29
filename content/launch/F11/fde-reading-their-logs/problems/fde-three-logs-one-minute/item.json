@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-three-logs-one-minute",
+  "version": 1,
+  "title": "Three logs, one bad minute",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "logs",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "timestamp-normalise",
+      "multi-line-records",
+      "stable-merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, line formats and tests; the common practice of bringing logs of several formats onto one time line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `logs`, `start` and `end`.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ number of lines in one log ≤ 2500`\n- `all times are between 2020-01-01 and 2035-12-31`\n- `start < end`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "ts",
+      "type": "int64",
+      "min": 1577836800000,
+      "max": 2082758400000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no entry lies between start and end, the list is empty.",
+    "ties": "At the same millisecond the order is gateway, risk, link, and inside one log the order of the file."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-while-reading.py"
+      },
+      "expect": "WA",
+      "why": "Throws away risk entries outside the window while reading, so the stack trace of a thrown-away entry sticks to the last one that was kept."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-text.py"
+      },
+      "expect": "WA",
+      "why": "Sorts whole entries, so at the same millisecond the text decides and the order inside one file is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-is-included.py"
+      },
+      "expect": "WA",
+      "why": "Takes the entry at exactly `end` too, so two windows that touch both show it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trace-starts-with-a-space.py"
+      },
+      "expect": "WA",
+      "why": "Knows a stack trace only by the space in front, and drops the lines like \"Caused by\" that begin at the margin."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [\"{\\\"ts\\\": 1791603901250, \\\"msg\\\": \\\"order 8841 accepted\\\"}\", \"{\\\"ts\\\": 1791603905000, \\\"msg\\\": \\\"order 8841 lost\\\"}\"], \"risk\": [\"10-10-2026 09:15:01,300 WARN margin low for 8841\", \"10-10-2026 09:15:03,007 ERROR no limit file\", \" at Margin.check(line 41)\", \" at Rules.load(line 9)\"], \"link\": [\"2026-10-10T03:45:02Z sent 8841\"]}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "expected": "[{\"at\": \"2026-10-10 09:15:01.250\", \"from\": \"gateway\", \"more\": 0, \"text\": \"order 8841 accepted\"}, {\"at\": \"2026-10-10 09:15:01.300\", \"from\": \"risk\", \"more\": 0, \"text\": \"WARN margin low for 8841\"}, {\"at\": \"2026-10-10 09:15:02.000\", \"from\": \"link\", \"more\": 0, \"text\": \"sent 8841\"}, {\"at\": \"2026-10-10 09:15:03.007\", \"from\": \"risk\", \"more\": 2, \"text\": \"ERROR no limit file\"}, {\"at\": \"2026-10-10 09:15:05.000\", \"from\": \"gateway\", \"more\": 0, \"text\": \"order 8841 lost\"}]\n",
+          "explanation": "03:45:02 in UTC is 09:15:02 in India, so the link's line stands third. The error of the risk engine has two more lines, and it came two seconds before the gateway lost the order."
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [\"{\\\"ts\\\": 1798741800000, \\\"msg\\\": \\\"b\\\"}\", \"{\\\"ts\\\": 1798741800000, \\\"msg\\\": \\\"a\\\"}\"], \"risk\": [\" at Rules.load(line 9)\", \"31-12-2026 23:59:58,900 ERROR early\", \"01-01-2027 00:00:00,000 ERROR no new day file\", \"Caused by: disk full\", \"01-01-2027 00:00:02,000 INFO too late\", \" at Margin.check(line 41)\"], \"link\": [\"2026-12-31T18:30:00Z c\", \"2026-12-31T18:29:59Z d\"]}, \"start\": \"2026-12-31 23:59:59\", \"end\": \"2027-01-01 00:00:02\"}\n",
+          "expected": "[{\"at\": \"2026-12-31 23:59:59.000\", \"from\": \"link\", \"more\": 0, \"text\": \"d\"}, {\"at\": \"2027-01-01 00:00:00.000\", \"from\": \"gateway\", \"more\": 0, \"text\": \"b\"}, {\"at\": \"2027-01-01 00:00:00.000\", \"from\": \"gateway\", \"more\": 0, \"text\": \"a\"}, {\"at\": \"2027-01-01 00:00:00.000\", \"from\": \"risk\", \"more\": 1, \"text\": \"ERROR no new day file\"}, {\"at\": \"2027-01-01 00:00:00.000\", \"from\": \"link\", \"more\": 0, \"text\": \"c\"}]\n",
+          "explanation": "Four entries fall on Indian midnight: the gateway's two in file order, then risk with one more line, then link. The entry at `end` is out, and its extra line goes with it. The first risk line has no entry above it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [], \"link\": []}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "note": "three empty logs"
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [\"10-10-2026 09:15:00,000 INFO up\"], \"link\": []}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:15:01\"}\n",
+          "note": "one line in one log"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [\"10-10-2026 09:14:59,999 INFO a\", \"10-10-2026 09:15:00,000 INFO b\", \"10-10-2026 09:15:59,999 INFO c\", \"10-10-2026 09:16:00,000 INFO d\"], \"link\": [\"2026-10-10T03:45:00Z e\", \"2026-10-10T03:46:00Z f\"]}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "note": "one millisecond before start, at start, one before end, at end"
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [], \"link\": [\"2028-02-28T18:29:59Z a\", \"2028-02-28T18:30:00Z b\", \"2028-02-29T18:30:00Z c\"]}, \"start\": \"2028-02-28 00:00:00\", \"end\": \"2028-03-02 00:00:00\"}\n",
+          "note": "29 February, 18:30 UTC and one second before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [\" at A\", \"Caused by: B\", \"\"], \"link\": []}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "note": "the risk file holds nothing but a cut-off stack trace"
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [\"10-10-2026 09:15:00,000 ERROR x\", \"10-10-2026 limits loaded\", \" 10-10-2026 09:15:01,000 indented\", \"2026-10-10 09:15:02,000 other order\", \"10-10-2026 09:15:03 no millis\", \"10-10-2026 09:15:04,000 INFO y\"], \"link\": []}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "note": "lines of a trace that nearly look like entries"
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [\"{\\\"ts\\\": 1796442300000, \\\"msg\\\": \\\"december\\\"}\"], \"risk\": [\"05-12-2026 09:15:00,000 INFO december\", \"12-05-2026 09:15:00,000 INFO may\"], \"link\": []}, \"start\": \"2026-12-05 09:00:00\", \"end\": \"2026-12-05 10:00:00\"}\n",
+          "note": "day and month: the 5th of December is not the 12th of May"
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [\"10-10-2026 09:15:05,000 ERROR five\", \" at five\", \"10-10-2026 09:15:04,000 ERROR four\", \" at four\", \" at four\"], \"link\": [\"2026-10-10T03:45:05Z e\", \"2026-10-10T03:45:04Z d\"]}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "note": "a line out of order in the file, its trace moves with it"
+        },
+        {
+          "input": "1\n{\"logs\": {\"gateway\": [], \"risk\": [\"10-10-2026 09:15:00,500 INFO in\", \"10-10-2026 09:16:30,000 ERROR out\", \" at 1\", \" at 2\", \" at 3\"], \"link\": []}, \"start\": \"2026-10-10 09:15:00\", \"end\": \"2026-10-10 09:16:00\"}\n",
+          "note": "an entry before the window with a long trace, then one inside"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "night"
+        ],
+        [
+          4,
+          40,
+          8,
+          "same"
+        ],
+        [
+          5,
+          40,
+          6,
+          "trace"
+        ],
+        [
+          6,
+          30,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          2500,
+          "mix"
+        ],
+        [
+          12,
+          1,
+          2000,
+          "trace"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          20,
+          "same"
+        ],
+        [
+          22,
+          60,
+          12,
+          "trace"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which single form of time can all three be changed into, so that you can compare them as numbers?",
+    "Read each file completely into entries first, with the extra lines counted. Look at `start` and `end` only after that.",
+    "Milliseconds since 1970 in UTC for everything: the risk times minus 5 hours 30 minutes. If you add the entries in the order gateway, risk, link, a stable sort by time alone settles the ties."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Write every time as Indian text of the same length, by hand with a calendar, and pull out the smallest entry again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Turn every entry into milliseconds in UTC, count the extra lines while reading, then cut the window and sort stably by time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Three logs write time in three ways. What is the order of work?",
+    "back": "Read each file whole into entries, give every line without a time to the entry above it, turn all times into one form in one zone, and only then cut the window and sort stably."
+  },
+  "related": [
+    "fde-one-order-nobody-finds",
+    "fde-order-before-the-cut-off",
+    "py-farm-tank-level-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen logs, ek kharab minute",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `logs`, `start` aur `end`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ number of lines in one log ≤ 2500`\n- `all times are between 2020-01-01 and 2035-12-31`\n- `start < end`",
+      "statement_rules": {
+        "output_when_empty": "Agar start aur end ke beech koi entry nahi, to list khaali hai.",
+        "ties": "Ek hi millisecond par kram gateway, risk, link hai, aur ek log ke andar file ka kram."
+      },
+      "hints": [
+        "Teeno ko time ke kis ek roop mein badal sakte ho, taaki numbers ki tarah compare ho sakein?",
+        "Pehle har file ko poora entries mein padho, extra lines ginkar. `start` aur `end` uske baad hi dekho.",
+        "Sab kuch UTC mein 1970 se milliseconds: risk ke time minus 5 ghante 30 minute. Entries gateway, risk, link ke kram mein jodo, to sirf time par stable sort barabari khud suljha deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har time ko ek jaisi lambai ke Indian text mein likho, haath se calendar ke saath, aur baar-baar sabse chhoti entry nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har entry ko UTC milliseconds mein badlo, padhte hue extra lines gino, phir window kaato aur time par stable sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "UTC ka 03:45:02 India mein 09:15:02 hai, isliye link ki line teesri hai. Risk engine ke error ki do aur lines hain, aur wo gateway ke order khone se do second pehle aaya."
+            },
+            {
+              "explanation": "Chaar entries Indian aadhi raat par hain: gateway ki do file ke kram mein, phir risk ek aur line ke saath, phir link. `end` wali entry bahar hai, aur uski extra line bhi. Risk ki pehli line ke upar koi entry nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Teen logs time teen tarah se likhte hain. Kaam ka kram kya hai?",
+        "back": "Har file ko poora entries mein padho, bina time wali har line upar ki entry ko do, saare time ek zone ke ek roop mein badlo, aur tabhi window kaato aur stable sort karo."
+      }
+    }
+  }
+}

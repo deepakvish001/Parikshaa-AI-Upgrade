@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-number-that-told-of-a-merger",
+  "version": 1,
+  "title": "The number that told of a merger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "security"
+    ],
+    "patterns": [
+      "no-leak-by-count",
+      "cursor-of-visible-rows",
+      "look-ahead"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, search page and tests; the common practice of deriving counts, next links and cursors only from the rows that the reader may see.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `person`, `size`, `cap`, `files` (the engine's hits in any order) and `between`, a list: `between[i]` holds the changes after page `i + 1` was shown, each `{\"id\", \"readers\"}`. When `readers` is `null`, the file is deleted. The program asks for the first page, follows `next`, and stops when it is `null` or after `len(between) + 1` pages.",
+  "output_format": "For every case one line of JSON: the list of the pages you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 200, 1 ≤ score ≤ 100`\n- `1 ≤ size ≤ 20`\n- `1 ≤ cap ≤ 100`\n- `0 ≤ len(between) ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the person may open nothing, the page is `{\"hits\": [], \"count\": 0, \"next\": None}`, just as when nothing exists.",
+    "ties": "With equal scores the smaller id (as text) comes first; `after` is a place in this order, not a file that must be found."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-from-the-engine.py"
+      },
+      "expect": "WA",
+      "why": "Shows the engine's total as the count: the very number that told the trainees of the merger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-when-anything-follows.py"
+      },
+      "expect": "WA",
+      "why": "Offers a next page as soon as the engine has more hits, and the empty page behind it says that closed files exist."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-the-last-file.py"
+      },
+      "expect": "WA",
+      "why": "Skips ahead until it meets the file named in after; when that file was deleted or closed in the meantime, the rest of the list is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-what-is-left.py"
+      },
+      "expect": "WA",
+      "why": "Counts only from this page on, so the number above the list shrinks with every page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-batch-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the best ten hits of the firm; when partners own them all, the trainee is told that there is nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 2, \"cap\": 100, \"files\": [{\"id\": \"F-3\", \"score\": 8, \"readers\": [\"@trainees\"]}, {\"id\": \"F-1\", \"score\": 5, \"readers\": [\"omar\"]}], \"between\": []}\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 2, \"cap\": 1, \"files\": [{\"id\": \"F-3\", \"score\": 8, \"readers\": [\"@trainees\"]}, {\"id\": \"F-2\", \"score\": 8, \"readers\": [\"@trainees\"]}, {\"id\": \"F-1\", \"score\": 5, \"readers\": [\"omar\"]}], \"between\": []}\n",
+          "expected": "[{\"count\": 2, \"hits\": [[\"F-3\", 8], [\"F-1\", 5]], \"next\": null}]\n[{\"count\": 1, \"hits\": [[\"F-2\", 8], [\"F-3\", 8]], \"next\": [\"F-3\", 8]}]\n",
+          "explanation": "Case 1: both files fit on the page and nothing follows. Case 2: one more file follows, so `next` names the last hit shown. There are 3 files, but `cap` is 1, so the page only says \"1 or more\"."
+        },
+        {
+          "input": "2\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 1, \"cap\": 100, \"files\": [{\"id\": \"F-90\", \"score\": 9, \"readers\": [\"@steel-deal\"]}, {\"id\": \"F-12\", \"score\": 4, \"readers\": [\"@trainees\", \"@partners\"]}, {\"id\": \"F-91\", \"score\": 3, \"readers\": [\"@steel-deal\"]}], \"between\": [[]]}\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 1, \"cap\": 100, \"files\": [{\"id\": \"F-5\", \"score\": 7, \"readers\": [\"@trainees\"]}, {\"id\": \"F-6\", \"score\": 7, \"readers\": [\"@trainees\"]}, {\"id\": \"F-7\", \"score\": 2, \"readers\": [\"@trainees\"]}], \"between\": [[{\"id\": \"F-5\", \"readers\": null}], []]}\n",
+          "expected": "[{\"count\": 1, \"hits\": [[\"F-12\", 4]], \"next\": null}]\n[{\"count\": 3, \"hits\": [[\"F-5\", 7]], \"next\": [\"F-5\", 7]}, {\"count\": 2, \"hits\": [[\"F-6\", 7]], \"next\": [\"F-6\", 7]}, {\"count\": 2, \"hits\": [[\"F-7\", 2]], \"next\": null}]\n",
+          "explanation": "Case 1: the page looks exactly as if the two files of the deal did not exist: one file, no next page. Case 2: `F-5` is deleted after the first page. The second page still goes on after its place."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": []}, \"size\": 1, \"cap\": 1, \"files\": [], \"between\": []}\n",
+          "note": "nothing is found"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": []}, \"size\": 1, \"cap\": 1, \"files\": [{\"id\": \"F-1\", \"score\": 1, \"readers\": [\"@partners\"]}], \"between\": [[]]}\n",
+          "note": "something is found, but nothing for this person"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": []}, \"size\": 1, \"cap\": 2, \"files\": [{\"id\": \"F-0\", \"score\": 9, \"readers\": []}, {\"id\": \"F-1\", \"score\": 9, \"readers\": []}, {\"id\": \"F-2\", \"score\": 9, \"readers\": []}, {\"id\": \"F-3\", \"score\": 9, \"readers\": []}, {\"id\": \"F-4\", \"score\": 9, \"readers\": []}, {\"id\": \"F-5\", \"score\": 9, \"readers\": []}, {\"id\": \"F-6\", \"score\": 9, \"readers\": []}, {\"id\": \"F-7\", \"score\": 9, \"readers\": []}, {\"id\": \"F-8\", \"score\": 9, \"readers\": []}, {\"id\": \"F-9\", \"score\": 9, \"readers\": [\"omar\"]}], \"between\": []}\n",
+          "note": "exactly ten hits in the firm, the last one is his"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": []}, \"size\": 1, \"cap\": 2, \"files\": [{\"id\": \"F-0\", \"score\": 9, \"readers\": []}, {\"id\": \"F-1\", \"score\": 9, \"readers\": []}, {\"id\": \"F-2\", \"score\": 9, \"readers\": []}, {\"id\": \"F-3\", \"score\": 9, \"readers\": []}, {\"id\": \"F-4\", \"score\": 9, \"readers\": []}, {\"id\": \"F-5\", \"score\": 9, \"readers\": []}, {\"id\": \"F-6\", \"score\": 9, \"readers\": []}, {\"id\": \"F-7\", \"score\": 9, \"readers\": []}, {\"id\": \"F-8\", \"score\": 9, \"readers\": []}, {\"id\": \"F-9\", \"score\": 9, \"readers\": []}, {\"id\": \"G-1\", \"score\": 9, \"readers\": [\"omar\"]}], \"between\": []}\n",
+          "note": "the eleventh hit is his"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 1, \"cap\": 9, \"files\": [{\"id\": \"F-5\", \"score\": 7, \"readers\": [\"@trainees\"]}, {\"id\": \"F-6\", \"score\": 5, \"readers\": [\"@trainees\"]}, {\"id\": \"F-7\", \"score\": 2, \"readers\": [\"@partners\"]}], \"between\": [[{\"id\": \"F-5\", \"readers\": [\"@partners\"]}], []]}\n",
+          "note": "the last file shown is closed before the next page"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 1, \"cap\": 9, \"files\": [{\"id\": \"F-5\", \"score\": 7, \"readers\": [\"@trainees\"]}, {\"id\": \"F-6\", \"score\": 5, \"readers\": [\"@trainees\"]}], \"between\": [[{\"id\": \"F-6\", \"readers\": []}], []]}\n",
+          "note": "a next page was promised, and its only file is closed in the meantime"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 1, \"cap\": 9, \"files\": [{\"id\": \"F-9\", \"score\": 7, \"readers\": [\"omar\"]}, {\"id\": \"F-10\", \"score\": 7, \"readers\": [\"omar\"]}, {\"id\": \"F-100\", \"score\": 7, \"readers\": [\"omar\"]}], \"between\": [[], [], []]}\n",
+          "note": "IDs with the same score are compared as text"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 1, \"cap\": 9, \"files\": [{\"id\": \"F-1\", \"score\": 9, \"readers\": [\"@partners\"]}, {\"id\": \"F-2\", \"score\": 7, \"readers\": [\"omar\"]}, {\"id\": \"F-3\", \"score\": 5, \"readers\": [\"omar\"]}], \"between\": [[{\"id\": \"F-1\", \"readers\": [\"@trainees\"]}], []]}\n",
+          "note": "a file above the place opens for him: it is in the count, but not on a later page"
+        },
+        {
+          "input": "1\n{\"person\": {\"name\": \"omar\", \"groups\": [\"@trainees\"]}, \"size\": 5, \"cap\": 2, \"files\": [{\"id\": \"F-1\", \"score\": 9, \"readers\": [\"omar\"]}, {\"id\": \"F-2\", \"score\": 7, \"readers\": [\"omar\"]}, {\"id\": \"F-3\", \"score\": 5, \"readers\": []}], \"between\": []}\n",
+          "note": "exactly cap files"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          25,
+          "secret"
+        ],
+        [
+          4,
+          40,
+          12,
+          "moving"
+        ],
+        [
+          5,
+          40,
+          20,
+          "moving"
+        ],
+        [
+          6,
+          40,
+          12,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          200,
+          "secret"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "secret"
+        ],
+        [
+          22,
+          25,
+          200,
+          "moving"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Imagine two firms, one with the closed files and one without them. Both pages must be the same to the letter. Which of the three values breaks this first?",
+    "Read the engine's batches to the end and keep only what may be opened. From this list alone make all three values.",
+    "A place in the order is the pair `(-score, id)`. A file comes after the place when its pair is greater, whether the named file still exists or not. Take one more than `size` to know whether `next` is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · f · log f) per case",
+      "space": "O(f)",
+      "summary": "Build a second firm that never had the closed files, and make the plain page there: whole list, plain count, plain cut."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) per page",
+      "space": "O(cap + size)",
+      "summary": "Walk once through the batches; for each file that may be opened raise the count up to cap, and collect those after the place until one more than a page is found."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Closed files are filtered out of the results. Through what can a search page still tell of them?",
+    "back": "Through its numbers: the total, a next link that leads to an empty page, an offset with gaps in it. Make count, next and cursor only from rows that this person may see."
+  },
+  "related": [
+    "fde-intern-finds-almost-nothing",
+    "fde-two-clients-one-annexure",
+    "sql-library-second-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo number jisne merger bata diya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `person`, `size`, `cap`, `files` (engine ke hits kisi bhi kram mein) aur `between`, ek list: `between[i]` mein page `i + 1` dikhne ke baad ke badlaav hain, har ek `{\"id\", \"readers\"}`. `readers` `null` ho to file delete hoti hai. Program pehla page maangta hai, `next` par chalta hai, aur `null` par ya `len(between) + 1` pages ke baad rukta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare return kiye pages ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 200, 1 ≤ score ≤ 100`\n- `1 ≤ size ≤ 20`\n- `1 ≤ cap ≤ 100`\n- `0 ≤ len(between) ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Person kuch na khol sake to page `{\"hits\": [], \"count\": 0, \"next\": None}` hai, theek waisa jaisa kuch na hone par.",
+        "ties": "Score barabar ho to chhoti id (text ki tarah) pehle; `after` is kram mein ek jagah hai, koi file nahi jise dhoondhna zaroori ho."
+      },
+      "hints": [
+        "Do firms socho, ek band files ke saath aur ek unke bina. Dono pages akshar tak ek jaise hone chahiye. Teen values mein se kaunsi ise pehle todti hai?",
+        "Engine ke batches ant tak padho aur sirf wo rakho jo khula hai. Teeno values sirf isi list se banao.",
+        "Kram mein jagah `(-score, id)` ka joda hai. File us jagah ke baad hai jab uska joda bada ho, chahe naam wali file ab ho ya na ho. `size` se ek zyada lo, taaki pata chale ki `next` chahiye ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek doosri firm banao jisme band files kabhi thi hi nahi, aur wahan seedha page banao: poori list, seedhi ginti, seedha cut."
+        },
+        {
+          "name": "optimal",
+          "summary": "Batches par ek baar chalo; har khulne laayak file par count ko cap tak badhao, aur jagah ke baad wali files tab tak jodo jab tak page se ek zyada na mil jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: dono files page par aa jaati hain aur aage kuch nahi. Case 2: ek aur file aage hai, isliye `next` dikhaye gaye aakhri hit ka naam leta hai. Files 3 hain, par `cap` 1 hai, isliye page sirf \"1 or more\" kehta hai."
+            },
+            {
+              "explanation": "Case 1: page theek aisa dikhta hai jaise deal ki do files hain hi nahi: ek file, next page nahi. Case 2: pehle page ke baad `F-5` delete ho jaati hai. Doosra page phir bhi uski jagah ke baad se chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Band files results se hata di gayi hain. Search page phir bhi unke baare mein kaise bata sakta hai?",
+        "back": "Apne numbers se: total, khaali page par le jaane wala next link, aisi offset jisme khaali jagah dikhe. Count, next aur cursor sirf un rows se banao jo ye person dekh sakta hai."
+      }
+    }
+  }
+}

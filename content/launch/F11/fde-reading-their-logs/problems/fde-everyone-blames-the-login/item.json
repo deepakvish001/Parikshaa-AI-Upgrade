@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-everyone-blames-the-login",
+  "version": 1,
+  "title": "Everyone blames the login",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "logs"
+    ],
+    "patterns": [
+      "causal-chain",
+      "reachability",
+      "noise-filter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, rules and tests; the common practice of walking from the loudest error back to the first one along the calls between services.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `calls`, `usual`, `lines` and `reach`.",
+  "output_format": "For every case one line of JSON: the dict you returned, or `null`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines in a case ≤ 600`\n- `0 ≤ reach ≤ 3600`\n- `at most 12 services; they may call each other in a circle`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "reach",
+      "type": "int",
+      "min": 0,
+      "max": 3600,
+      "note": "seconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without lines, or with usual errors only, print null.",
+    "ties": "Loudest: the pair whose first line stands earlier. First: at the same time the line that stands earlier in the list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-of-the-morning.py"
+      },
+      "expect": "WA",
+      "why": "Takes the earliest new error of the whole morning, also when its service has nothing to do with the loudest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-back.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the services the loudest one calls directly and stops there, one service before the real cause."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reach-from-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Measures the reach from the loudest error for the whole chain, so a cause that worked its way up slowly is out of sight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-lines-above.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at lines higher in the list, although lines of the same second can stand in any order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": {\"gateway\": [\"login\", \"vault\"], \"login\": [\"vault\"]}, \"usual\": [[\"login\", \"slow answer\"]], \"lines\": [{\"at\": \"09:14:40\", \"service\": \"vault\", \"text\": \"disk full\"}, {\"at\": \"09:14:50\", \"service\": \"login\", \"text\": \"no key from vault\"}, {\"at\": \"09:14:55\", \"service\": \"login\", \"text\": \"slow answer\"}, {\"at\": \"09:15:02\", \"service\": \"gateway\", \"text\": \"login refused\"}, {\"at\": \"09:15:03\", \"service\": \"gateway\", \"text\": \"login refused\"}, {\"at\": \"09:15:03\", \"service\": \"login\", \"text\": \"no key from vault\"}, {\"at\": \"09:15:04\", \"service\": \"gateway\", \"text\": \"login refused\"}], \"reach\": 30}\n",
+          "expected": "{\"first\": {\"at\": \"09:14:40\", \"service\": \"vault\", \"text\": \"disk full\"}, \"loudest\": {\"lines\": 3, \"service\": \"gateway\", \"text\": \"login refused\"}}\n",
+          "explanation": "The gateway's first line can come from the login's of 09:14:50 and from the vault's of 09:14:40, which is 22 seconds earlier. The disk of the vault is full."
+        },
+        {
+          "input": "3\n{\"calls\": {\"gateway\": [\"login\"], \"login\": [\"vault\"]}, \"usual\": [], \"lines\": [{\"at\": \"08:50:00\", \"service\": \"mail\", \"text\": \"no printer\"}, {\"at\": \"09:14:00\", \"service\": \"vault\", \"text\": \"no answer\"}, {\"at\": \"09:14:20\", \"service\": \"login\", \"text\": \"no key\"}, {\"at\": \"09:14:40\", \"service\": \"gateway\", \"text\": \"refused\"}, {\"at\": \"09:14:41\", \"service\": \"gateway\", \"text\": \"refused\"}], \"reach\": 20}\n{\"calls\": {}, \"usual\": [], \"lines\": [{\"at\": \"09:14:00\", \"service\": \"vault\", \"text\": \"no answer\"}, {\"at\": \"09:14:00\", \"service\": \"gateway\", \"text\": \"refused\"}, {\"at\": \"09:14:00\", \"service\": \"gateway\", \"text\": \"refused\"}], \"reach\": 20}\n{\"calls\": {}, \"usual\": [[\"mail\", \"no printer\"]], \"lines\": [{\"at\": \"08:50:00\", \"service\": \"mail\", \"text\": \"no printer\"}], \"reach\": 20}\n",
+          "expected": "{\"first\": {\"at\": \"09:14:00\", \"service\": \"vault\", \"text\": \"no answer\"}, \"loudest\": {\"lines\": 2, \"service\": \"gateway\", \"text\": \"refused\"}}\n{\"first\": {\"at\": \"09:14:00\", \"service\": \"gateway\", \"text\": \"refused\"}, \"loudest\": {\"lines\": 2, \"service\": \"gateway\", \"text\": \"refused\"}}\nnull\n",
+          "explanation": "Case 1: two steps of exactly 20 seconds; the whole way is 40, which is allowed. No service calls `mail`. Case 2: the gateway does not call the vault, so it stays with its own first line. Case 3: only a usual error."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": {\"gateway\": [\"login\"]}, \"usual\": [], \"lines\": [], \"reach\": 10}\n",
+          "note": "no lines"
+        },
+        {
+          "input": "1\n{\"calls\": {}, \"usual\": [], \"lines\": [{\"at\": \"09:15:00\", \"service\": \"gateway\", \"text\": \"refused\"}], \"reach\": 0}\n",
+          "note": "one line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"calls\": {\"gateway\": [\"login\"]}, \"usual\": [], \"lines\": [{\"at\": \"09:15:00\", \"service\": \"login\", \"text\": \"x\"}, {\"at\": \"09:15:10\", \"service\": \"gateway\", \"text\": \"y\"}, {\"at\": \"09:15:10\", \"service\": \"gateway\", \"text\": \"y\"}], \"reach\": 10}\n{\"calls\": {\"gateway\": [\"login\"]}, \"usual\": [], \"lines\": [{\"at\": \"09:15:00\", \"service\": \"login\", \"text\": \"x\"}, {\"at\": \"09:15:11\", \"service\": \"gateway\", \"text\": \"y\"}, {\"at\": \"09:15:11\", \"service\": \"gateway\", \"text\": \"y\"}], \"reach\": 10}\n",
+          "note": "exactly reach seconds, and one more"
+        },
+        {
+          "input": "1\n{\"calls\": {\"gateway\": [\"login\"], \"login\": [\"vault\"]}, \"usual\": [], \"lines\": [{\"at\": \"09:15:00\", \"service\": \"gateway\", \"text\": \"y\"}, {\"at\": \"09:15:00\", \"service\": \"login\", \"text\": \"x\"}, {\"at\": \"09:15:00\", \"service\": \"vault\", \"text\": \"z\"}, {\"at\": \"09:15:01\", \"service\": \"gateway\", \"text\": \"y\"}], \"reach\": 0}\n",
+          "note": "reach 0: only the same second, wherever the line stands"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"calls\": {\"gateway\": [\"login\"], \"login\": [\"vault\"]}, \"usual\": [], \"lines\": [{\"at\": \"09:14:55\", \"service\": \"vault\", \"text\": \"z\"}, {\"at\": \"09:15:00\", \"service\": \"gateway\", \"text\": \"y\"}, {\"at\": \"09:15:00\", \"service\": \"login\", \"text\": \"x\"}, {\"at\": \"09:15:01\", \"service\": \"gateway\", \"text\": \"y\"}], \"reach\": 5}\n",
+          "note": "the way to the cause goes through a line further down in the same second"
+        },
+        {
+          "input": "1\n{\"calls\": {\"gateway\": [\"login\"], \"login\": [\"vault\"]}, \"usual\": [[\"login\", \"retry\"]], \"lines\": [{\"at\": \"09:15:00\", \"service\": \"vault\", \"text\": \"z\"}, {\"at\": \"09:15:01\", \"service\": \"login\", \"text\": \"retry\"}, {\"at\": \"09:15:02\", \"service\": \"login\", \"text\": \"retry\"}, {\"at\": \"09:15:03\", \"service\": \"gateway\", \"text\": \"y\"}], \"reach\": 60}\n",
+          "note": "the usual error is the loudest and stands on the way: it is no step"
+        },
+        {
+          "input": "1\n{\"calls\": {\"a\": [\"b\"], \"b\": [\"c\"], \"c\": [\"a\"]}, \"usual\": [], \"lines\": [{\"at\": \"09:15:00\", \"service\": \"b\", \"text\": \"x\"}, {\"at\": \"09:15:04\", \"service\": \"c\", \"text\": \"x\"}, {\"at\": \"09:15:08\", \"service\": \"b\", \"text\": \"x\"}, {\"at\": \"09:15:12\", \"service\": \"a\", \"text\": \"x\"}, {\"at\": \"09:15:12\", \"service\": \"a\", \"text\": \"x\"}, {\"at\": \"09:15:12\", \"service\": \"a\", \"text\": \"x\"}], \"reach\": 4}\n",
+          "note": "services in a circle"
+        },
+        {
+          "input": "1\n{\"calls\": {}, \"usual\": [], \"lines\": [{\"at\": \"09:14:00\", \"service\": \"gateway\", \"text\": \"cannot read settings\"}, {\"at\": \"09:14:05\", \"service\": \"gateway\", \"text\": \"no route\"}, {\"at\": \"09:14:09\", \"service\": \"gateway\", \"text\": \"refused\"}, {\"at\": \"09:14:10\", \"service\": \"gateway\", \"text\": \"refused\"}], \"reach\": 5}\n",
+          "note": "an earlier error of the same service, another text"
+        },
+        {
+          "input": "1\n{\"calls\": {\"x\": [\"y\"]}, \"usual\": [], \"lines\": [{\"at\": \"09:14:00\", \"service\": \"y\", \"text\": \"down\"}, {\"at\": \"09:14:01\", \"service\": \"x\", \"text\": \"down\"}, {\"at\": \"09:14:02\", \"service\": \"x\", \"text\": \"down\"}, {\"at\": \"09:14:03\", \"service\": \"y\", \"text\": \"down\"}, {\"at\": \"09:14:04\", \"service\": \"z\", \"text\": \"down\"}], \"reach\": 9}\n",
+          "note": "equally loud: the one whose first line stands earlier; the same text in two services is two errors"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          80,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          16,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          16,
+          "circle"
+        ],
+        [
+          4,
+          60,
+          14,
+          "chain"
+        ],
+        [
+          5,
+          60,
+          16,
+          "noise"
+        ],
+        [
+          6,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          600,
+          "chain"
+        ],
+        [
+          12,
+          2,
+          600,
+          "circle"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          14,
+          "chain"
+        ],
+        [
+          22,
+          100,
+          25,
+          "circle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the services of sample 1 with arrows for their calls, and write the times next to them. How do you walk from the loudest error?",
+    "Take out the usual lines first, then find the loudest. After that you have lines as places and \"can come from\" as roads: which places can you get to?",
+    "Keep a list of lines still to look at and a set of lines already seen. The set matters: with equal times two lines can come from each other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³) per case at worst",
+      "space": "O(n)",
+      "summary": "Mark the first line of the loudest error, and go over all pairs of lines again and again, marking what a marked line can come from, until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Count the errors that are not usual, then walk from the first line of the loudest with a list of lines to look at and a set of lines seen; the smallest position reached is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One error fills the log. Where do you look for its cause?",
+    "back": "Not in the loudest line. Take out the everyday noise, start at the first line of the loudest error, and walk back along the calls to earlier errors until no earlier one explains it."
+  },
+  "related": [
+    "fde-one-order-nobody-finds",
+    "fde-three-logs-one-minute",
+    "web-guest-register-upload"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sab login ko dosh dete hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `calls`, `usual`, `lines` aur `reach`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya, ya `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of lines in a case ≤ 600`\n- `0 ≤ reach ≤ 3600`\n- `at most 12 services; they may call each other in a circle`",
+      "statement_rules": {
+        "output_when_empty": "Lines na hon, ya sirf usual errors hon, to null chhapta hai.",
+        "ties": "Loudest: wo jodi jiski pehli line pehle hai. First: time barabar ho to wo line jo list mein pehle hai."
+      },
+      "hints": [
+        "Sample 1 ki services banao, calls ke liye teer lagao, aur paas mein time likho. Loudest error se kaise chaloge?",
+        "Pehle usual lines hatao, phir loudest dhoondo. Uske baad lines jagah hain aur \"aa sakti hai\" raaste: kin jagahon tak pahunch sakte ho?",
+        "Jin lines ko abhi dekhna hai unki list rakho, aur dekhi hui lines ka set. Set zaroori hai: barabar time par do lines ek doosre se aa sakti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loudest error ki pehli line par nishaan lagao, aur lines ki saari jodiyon par baar-baar jao, nishaan wali line jisse aa sakti hai us par bhi nishaan, jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo errors usual nahi hain unhe gino, phir loudest ki pehli line se chalo, dekhne wali lines ki list aur dekhi hui lines ke set ke saath; sabse chhoti position jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gateway ki pehli line login ki 09:14:50 wali line se aa sakti hai aur vault ki 09:14:40 wali line se bhi, jo 22 second pehle ki hai. Vault ki disk bhar gayi hai."
+            },
+            {
+              "explanation": "Case 1: theek 20 second ke do kadam; poora raasta 40 ka hai, jo chalega. `mail` ko koi service call nahi karti. Case 2: gateway vault ko call nahi karta, isliye wo apni hi pehli line par rehta hai. Case 3: sirf ek usual error."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek error se log bhara hua hai. Uski wajah kahan dhoondoge?",
+        "back": "Sabse loud line mein nahi. Roz ka shor hatao, loudest error ki pehli line se shuru karo, aur calls ke saath peeche pehle wale errors tak chalo, jab tak usse pehle koi wajah na bache."
+      }
+    }
+  }
+}

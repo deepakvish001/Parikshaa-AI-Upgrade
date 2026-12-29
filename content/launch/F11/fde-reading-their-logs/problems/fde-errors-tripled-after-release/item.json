@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-errors-tripled-after-release",
+  "version": 1,
+  "title": "\"Errors tripled after your release\"",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "logs"
+    ],
+    "patterns": [
+      "rate-comparison",
+      "cross-multiplication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of comparing error shares before and after a rolling release.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `servers`, `requests` and `least`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of servers ≤ 8`\n- `0 ≤ number of requests in a case ≤ 6000`\n- `1 ≤ least ≤ 100`\n- `every server in requests is in servers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without requests, before and after are 0 and worse is an empty list.",
+    "ties": "Worse codes with the same count after are in string order of the code."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-counts.py"
+      },
+      "expect": "WA",
+      "why": "Compares the counts themselves, so every ordinary error looks worse as soon as the market opens and orders multiply."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-time-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first server's start as the moment of the release for all servers, so old-version requests count as new ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-errors.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the errors of each side instead of by all its requests, so one code's growth hides that all codes grew."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-twice-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a share of exactly twice as much worse, which the rule does not."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"servers\": {\"gw1\": \"09:20:00\"}, \"requests\": [{\"at\": \"09:16:00\", \"server\": \"gw1\", \"code\": null}, {\"at\": \"09:17:00\", \"server\": \"gw1\", \"code\": \"PRICE\"}, {\"at\": \"09:18:00\", \"server\": \"gw1\", \"code\": null}, {\"at\": \"09:19:00\", \"server\": \"gw1\", \"code\": null}, {\"at\": \"09:20:00\", \"server\": \"gw1\", \"code\": \"E42\"}, {\"at\": \"09:21:00\", \"server\": \"gw1\", \"code\": null}, {\"at\": \"09:21:10\", \"server\": \"gw1\", \"code\": \"E42\"}, {\"at\": \"09:21:20\", \"server\": \"gw1\", \"code\": \"PRICE\"}, {\"at\": \"09:21:30\", \"server\": \"gw1\", \"code\": null}], \"least\": 2}\n",
+          "expected": "{\"after\": 5, \"before\": 4, \"worse\": [{\"after\": 2, \"before\": 0, \"code\": \"E42\"}]}\n",
+          "explanation": "Four requests before, five after; the one of 09:20:00 is already after. E42 is new and appears twice. PRICE has one error on each side."
+        },
+        {
+          "input": "2\n{\"servers\": {\"gw1\": \"09:20:00\", \"gw2\": \"09:30:00\", \"gw3\": null}, \"requests\": [{\"at\": \"09:25:00\", \"server\": \"gw1\", \"code\": \"E7\"}, {\"at\": \"09:25:00\", \"server\": \"gw2\", \"code\": \"E7\"}, {\"at\": \"09:25:00\", \"server\": \"gw3\", \"code\": null}, {\"at\": \"09:35:00\", \"server\": \"gw2\", \"code\": null}, {\"at\": \"09:35:00\", \"server\": \"gw3\", \"code\": null}, {\"at\": \"09:35:00\", \"server\": \"gw1\", \"code\": null}], \"least\": 1}\n{\"servers\": {\"gw1\": \"09:00:00\"}, \"requests\": [{\"at\": \"09:25:00\", \"server\": \"gw1\", \"code\": \"E7\"}], \"least\": 1}\n",
+          "expected": "{\"after\": 3, \"before\": 3, \"worse\": []}\n{\"after\": 1, \"before\": 0, \"worse\": []}\n",
+          "explanation": "Case 1: at 09:25:00 only gw1 has version 2, and gw3 never gets it. E7 is one of three on both sides. Case 2: there is nothing before, so nothing can be compared."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"servers\": {\"gw1\": \"09:20:00\"}, \"requests\": [], \"least\": 1}\n",
+          "note": "no requests"
+        },
+        {
+          "input": "1\n{\"servers\": {\"gw1\": \"09:20:00\"}, \"requests\": [{\"at\": \"09:19:59\", \"server\": \"gw1\", \"code\": null}, {\"at\": \"09:20:00\", \"server\": \"gw1\", \"code\": null}], \"least\": 1}\n",
+          "note": "one good request on each side"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"09:00:02\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:02\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:03\", \"server\": \"a\", \"code\": null}], \"least\": 1}\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"09:00:02\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:02\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:03\", \"server\": \"a\", \"code\": \"X\"}], \"least\": 1}\n",
+          "note": "exactly twice the share, then a little more"
+        },
+        {
+          "input": "1\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:00\", \"server\": \"a\", \"code\": \"P\"}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"Q\"}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"Q\"}], \"least\": 2}\n",
+          "note": "a new code with one error less than least, and one with exactly least"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:02\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:03\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:04\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:05\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"10:00:06\", \"server\": \"a\", \"code\": null}], \"least\": 1}\n",
+          "note": "three times the errors in three times the requests"
+        },
+        {
+          "input": "1\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": \"Y\"}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"09:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"Y\"}, {\"at\": \"10:00:02\", \"server\": \"a\", \"code\": \"X\"}], \"least\": 1}\n",
+          "note": "all codes grow together: each is worse"
+        },
+        {
+          "input": "1\n{\"servers\": {\"a\": null, \"b\": null}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": \"X\"}, {\"at\": \"11:00:00\", \"server\": \"b\", \"code\": \"X\"}], \"least\": 1}\n",
+          "note": "no server has the new version"
+        },
+        {
+          "input": "1\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"10:00:01\", \"server\": \"a\", \"code\": null}, {\"at\": \"09:00:00\", \"server\": \"a\", \"code\": \"X\"}], \"least\": 1}\n",
+          "note": "the new version makes an old error disappear"
+        },
+        {
+          "input": "1\n{\"servers\": {\"a\": \"10:00:00\"}, \"requests\": [{\"at\": \"09:00:00\", \"server\": \"a\", \"code\": null}, {\"at\": \"10:00:01\", \"server\": \"a\", \"code\": \"E9\"}, {\"at\": \"10:00:02\", \"server\": \"a\", \"code\": \"E10\"}, {\"at\": \"10:00:03\", \"server\": \"a\", \"code\": \"A\"}, {\"at\": \"10:00:04\", \"server\": \"a\", \"code\": \"E11\"}, {\"at\": \"10:00:04\", \"server\": \"a\", \"code\": \"E11\"}], \"least\": 1}\n",
+          "note": "equal counts after: string order of the code"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          30,
+          "new"
+        ],
+        [
+          3,
+          60,
+          20,
+          "twice"
+        ],
+        [
+          4,
+          40,
+          10,
+          "none"
+        ],
+        [
+          5,
+          60,
+          60,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          60,
+          "new"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          6000,
+          "new"
+        ],
+        [
+          12,
+          2,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "twice"
+        ],
+        [
+          22,
+          80,
+          50,
+          "rush"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 100 requests with 2 errors before and 300 with 6 after. The errors tripled. Did anything get worse?",
+    "Decide the side of each request with the time of its own server. Count all requests of each side, and the codes of each side.",
+    "`a / A > 2 * b / B` says the same as `a * B > 2 * b * A` when `A` and `B` are above 0, and whole numbers never round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c · n) per case, c the number of codes",
+      "space": "O(n)",
+      "summary": "Split the requests into two lists server by server, then count every code in both lists and compare exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + c log c) per case",
+      "space": "O(c)",
+      "summary": "One pass puts each request on its side by its own server's start and counts; the shares are compared by multiplying crosswise."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "\"Errors tripled after the release.\" What do you compare before you believe it?",
+    "back": "The share of failed requests on the new version with the share on the old one, server by server start time, for each error code. Counts alone also grow with the traffic."
+  },
+  "related": [
+    "fde-forty-thousand-red-lines",
+    "fde-orders-slow-at-opening",
+    "web-november-report-short"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "\"Tumhari release ke baad errors teen guna ho gaye\"",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `servers`, `requests` aur `least`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of servers ≤ 8`\n- `0 ≤ number of requests in a case ≤ 6000`\n- `1 ≤ least ≤ 100`\n- `every server in requests is in servers`",
+      "statement_rules": {
+        "output_when_empty": "Requests na hon to before aur after 0 hain aur worse khaali list hai.",
+        "ties": "Jin worse codes ki after ginti barabar hai wo code ke string order mein aate hain."
+      },
+      "hints": [
+        "Maano before mein 100 requests aur 2 errors, after mein 300 aur 6. Errors teen guna hue. Kya kuch bigda?",
+        "Har request ki taraf uske apne server ke time se tay karo. Dono taraf ki saari requests gino, aur dono taraf ke codes bhi.",
+        "Jab `A` aur `B` 0 se bade hon to `a / A > 2 * b / B` aur `a * B > 2 * b * A` ek hi baat hai, aur poore numbers kabhi round nahi hote."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Server-server karke requests ko do lists mein baanto, phir har code dono lists mein gino aur exact fractions milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass har request ko uske server ke start se sahi taraf rakhta aur ginta hai; hisse cross multiply karke milaye jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Before mein chaar requests, after mein paanch; 09:20:00 wali after mein aa chuki hai. E42 naya hai aur do baar aata hai. PRICE ka dono taraf ek-ek error hai."
+            },
+            {
+              "explanation": "Case 1: 09:25:00 par sirf gw1 par version 2 hai, aur gw3 par kabhi nahi aata. E7 dono taraf teen mein se ek hai. Case 2: before mein kuch nahi hai, isliye kuch milaya nahi ja sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"Release ke baad errors teen guna ho gaye.\" Maanne se pehle kya milaoge?",
+        "back": "Naye version par fail requests ka hissa aur purane version par hissa, har server ke apne start time se, har error code ke liye. Sirf ginti to traffic ke saath bhi badhti hai."
+      }
+    }
+  }
+}

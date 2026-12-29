@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-who-saw-the-sealed-page",
+  "version": 1,
+  "title": "Who saw the sealed page?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "logs",
+      "security",
+      "llm"
+    ],
+    "patterns": [
+      "audit-trail",
+      "reachability",
+      "unknown-is-not-no"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, trail and tests; the common practice of keeping the sources of each answer and of following them through later answers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `file`, `rev` and `trail`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lines of a trail ≤ 300`\n- `1 ≤ rev ≤ 20`\n- `an answer has at most one answer line, not counting copies of it`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rev",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty trail both lists are empty.",
+    "ties": "At the same first moment \"file\" comes before any answer, then the smallest ID as text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-direct-sources-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the sources of each answer, and misses all who read a summary written from another answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-revision.py"
+      },
+      "expect": "WA",
+      "why": "Names people who opened the file before the sealed page was put in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-means-clean.py"
+      },
+      "expect": "WA",
+      "why": "Takes an answer without a line as harmless, and so swears to the judge what nobody knows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-found-is-seen.py"
+      },
+      "expect": "WA",
+      "why": "Counts what the search found as if it had been read, and accuses people who were never shown the page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-line-is-first-time.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first line that comes along for each person, but the lines of three servers are in no order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 3, \"trail\": [{\"kind\": \"answer\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N1\", \"found\": [\"F-88\", \"F-12\"], \"sources\": [[\"F-88\", 3]], \"used\": []}, {\"kind\": \"open\", \"at\": \"2026-03-02T11:30\", \"who\": \"bala\", \"file\": \"F-88\", \"rev\": 4}, {\"kind\": \"pass\", \"at\": \"2026-03-02T12:15\", \"who\": \"chitra\", \"id\": \"N1\"}, {\"kind\": \"answer\", \"at\": \"2026-03-02T13:00\", \"who\": \"dev\", \"id\": \"N2\", \"found\": [\"F-12\"], \"sources\": [[\"F-12\", 1]], \"used\": []}]}\n",
+          "expected": "{\"saw\": [{\"at\": \"2026-03-02T10:00\", \"how\": \"N1\", \"who\": \"ira\"}, {\"at\": \"2026-03-02T11:30\", \"how\": \"file\", \"who\": \"bala\"}, {\"at\": \"2026-03-02T12:15\", \"how\": \"N1\", \"who\": \"chitra\"}], \"unclear\": []}\n",
+          "explanation": "Ira read an answer written from revision 3, Bala opened revision 4, and Ira's answer was passed on to Chitra. Dev's answer came from another file."
+        },
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 3, \"trail\": [{\"kind\": \"pass\", \"at\": \"2026-03-04T09:00\", \"who\": \"dev\", \"id\": \"N5\"}, {\"kind\": \"answer\", \"at\": \"2026-03-03T16:00\", \"who\": \"chitra\", \"id\": \"N5\", \"found\": [], \"sources\": [], \"used\": [\"N2\", \"N4\"]}, {\"kind\": \"answer\", \"at\": \"2026-03-02T15:00\", \"who\": \"bala\", \"id\": \"N4\", \"found\": [\"F-88\"], \"sources\": [[\"F-88\", 5]], \"used\": []}, {\"kind\": \"open\", \"at\": \"2026-03-01T10:00\", \"who\": \"esha\", \"file\": \"F-88\", \"rev\": 2}, {\"kind\": \"answer\", \"at\": \"2026-03-03T11:00\", \"who\": \"esha\", \"id\": \"N3\", \"found\": [\"F-88\"], \"sources\": [[\"F-12\", 1]], \"used\": [\"N2\"]}, {\"kind\": \"open\", \"at\": \"2026-03-02T09:00\", \"who\": \"bala\", \"file\": \"F-88\", \"rev\": 3}, {\"kind\": \"answer\", \"at\": \"2026-03-04T10:00\", \"who\": \"gopal\", \"id\": \"N6\", \"found\": [\"F-88\"], \"sources\": [[\"F-88\", 2]], \"used\": []}]}\n",
+          "expected": "{\"saw\": [{\"at\": \"2026-03-02T09:00\", \"how\": \"file\", \"who\": \"bala\"}, {\"at\": \"2026-03-03T16:00\", \"how\": \"N5\", \"who\": \"chitra\"}, {\"at\": \"2026-03-04T09:00\", \"how\": \"N5\", \"who\": \"dev\"}], \"unclear\": [\"esha\"]}\n",
+          "explanation": "`N5` was written from `N4` and carries the page to Chitra and Dev. The lost `N2` does not make `N5` unclear, because `N4` settles it. Esha opened revision 2 only, but `N3` used `N2`, and nobody knows what stood there. Gopal's answer came from revision 2: he saw nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 1, \"trail\": []}\n",
+          "note": "an empty trail"
+        },
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 1, \"trail\": [{\"kind\": \"open\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"file\": \"F-88\", \"rev\": 1}]}\n",
+          "note": "one person opened the file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 3, \"trail\": [{\"kind\": \"answer\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N1\", \"found\": [], \"sources\": [[\"F-88\", 2]], \"used\": []}, {\"kind\": \"answer\", \"at\": \"2026-03-02T10:00\", \"who\": \"bala\", \"id\": \"N2\", \"found\": [], \"sources\": [[\"F-88\", 3]], \"used\": []}]}\n",
+          "note": "the revision just before the page came in, and the one with it"
+        },
+        {
+          "input": "1\n{\"file\": \"F-8\", \"rev\": 1, \"trail\": [{\"kind\": \"open\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"file\": \"F-88\", \"rev\": 3}, {\"kind\": \"open\", \"at\": \"2026-03-02T10:00\", \"who\": \"bala\", \"file\": \"F-8\", \"rev\": 1}]}\n",
+          "note": "a file whose name only begins alike"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 1, \"trail\": [{\"kind\": \"answer\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"A1\", \"found\": [], \"sources\": [[\"F-88\", 1]], \"used\": []}, {\"kind\": \"open\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"file\": \"F-88\", \"rev\": 1}, {\"kind\": \"pass\", \"at\": \"2026-03-02T09:00\", \"who\": \"bala\", \"id\": \"N9\"}, {\"kind\": \"pass\", \"at\": \"2026-03-02T09:00\", \"who\": \"bala\", \"id\": \"N10\"}, {\"kind\": \"answer\", \"at\": \"2026-03-01T10:00\", \"who\": \"dev\", \"id\": \"N9\", \"found\": [], \"sources\": [[\"F-88\", 1]], \"used\": []}, {\"kind\": \"answer\", \"at\": \"2026-03-01T10:00\", \"who\": \"dev\", \"id\": \"N10\", \"found\": [], \"sources\": [[\"F-88\", 1]], \"used\": []}]}\n",
+          "note": "the file and two answers in the same minute"
+        },
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 1, \"trail\": [{\"kind\": \"pass\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N7\"}, {\"kind\": \"pass\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N7\"}]}\n",
+          "note": "a lost answer that was passed on"
+        },
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 1, \"trail\": [{\"kind\": \"pass\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N7\"}, {\"kind\": \"open\", \"at\": \"2026-03-03T10:00\", \"who\": \"ira\", \"file\": \"F-88\", \"rev\": 2}]}\n",
+          "note": "unclear on Monday, certain on Tuesday"
+        },
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 2, \"trail\": [{\"kind\": \"answer\", \"at\": \"2026-03-05T10:00\", \"who\": \"dev\", \"id\": \"N4\", \"found\": [], \"sources\": [], \"used\": [\"N3\"]}, {\"kind\": \"answer\", \"at\": \"2026-03-04T10:00\", \"who\": \"chitra\", \"id\": \"N3\", \"found\": [], \"sources\": [[\"F-12\", 9]], \"used\": [\"N2\"]}, {\"kind\": \"answer\", \"at\": \"2026-03-03T10:00\", \"who\": \"bala\", \"id\": \"N2\", \"found\": [], \"sources\": [], \"used\": [\"N1\"]}, {\"kind\": \"answer\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N1\", \"found\": [], \"sources\": [[\"F-88\", 7]], \"used\": []}]}\n",
+          "note": "three answers deep, with the lines turned around"
+        },
+        {
+          "input": "1\n{\"file\": \"F-88\", \"rev\": 1, \"trail\": [{\"kind\": \"answer\", \"at\": \"2026-03-02T10:00\", \"who\": \"ira\", \"id\": \"N1\", \"found\": [\"F-88\"], \"sources\": [[\"F-12\", 1]], \"used\": []}, {\"kind\": \"answer\", \"at\": \"2026-03-02T11:00\", \"who\": \"bala\", \"id\": \"N2\", \"found\": [], \"sources\": [], \"used\": [\"N1\"]}]}\n",
+          "note": "found by the search, but never given to the model"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          10,
+          "chain"
+        ],
+        [
+          5,
+          40,
+          10,
+          "lost"
+        ],
+        [
+          6,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          280,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          280,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          9,
+          "lost"
+        ],
+        [
+          22,
+          20,
+          280,
+          "lost"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First decide about the answers, then about the people. Which answers carry the page, whoever read them?",
+    "Give every answer one of three words: yes, unclear, no. A yes among its sources or used answers wins, then an unclear, then no. An ID without a line is unclear.",
+    "Work the words out with a function that asks itself about each used answer and remembers its result. Then go through the lines and keep the smallest `(at, how)` for each person."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l²) per case",
+      "space": "O(l)",
+      "summary": "Begin with the answers written from the page and keep adding every answer that used one of them, until nothing is added; do the same with the lost ones, then ask each person's lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l + all used IDs) per case",
+      "space": "O(l)",
+      "summary": "Give each answer one of three words by asking the answers it used, remembering each result; then one walk through the lines keeps every person's first moment."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Answers on a time line, joined by arrows from an older answer to the newer one that used it. From the file with the sealed page the colour spreads along the arrows; a lost answer spreads doubt.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"case","kind":"choice","label":{"en":"The trail","hi-Latn":"Trail"},"values":[{"en":"full trail","hi-Latn":"poora trail"},{"en":"N2 is lost","hi-Latn":"N2 kho gaya"},{"en":"older revision","hi-Latn":"purana revision"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Seven answers and who read them. Only N1 was written from the file itself.","hi-Latn":"Saat answers aur unke padhne wale. Sirf N1 seedha file se likha gaya."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira","tone":"mute"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala","tone":"mute"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N1 was written from the file, in a revision that has the page: yes.","hi-Latn":"N1 file se likha gaya, us revision se jisme page hai: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala","tone":"mute"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"1","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N2 used no other answer and other files only: no.","hi-Latn":"N2 ne koi aur answer use nahi kiya, sirf doosri files: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"1","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"1","tone":"good"}]},{"caption":{"en":"N3 used N1 (yes), so it is: yes.","hi-Latn":"N3 ne use kiya: N1 (yes), isliye: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"2","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"1","tone":"good"}]},{"caption":{"en":"N4 used N2 (no), so it is: no.","hi-Latn":"N4 ne use kiya: N2 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"2","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"2","tone":"good"}]},{"caption":{"en":"N5 used N3 (yes) and N4 (no), so it is: yes.","hi-Latn":"N5 ne use kiya: N3 (yes) aur N4 (no), isliye: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: yes","tone":"bad"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"bad"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"3","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"2","tone":"good"}]},{"caption":{"en":"N6 used N3 (yes), so it is: yes.","hi-Latn":"N6 ne use kiya: N3 (yes), isliye: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: yes","tone":"bad"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev: yes","tone":"bad"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"bad"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"bad"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"4","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"2","tone":"good"}]},{"caption":{"en":"N7 used N4 (no), so it is: no.","hi-Latn":"N7 ne use kiya: N4 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: yes","tone":"bad"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev: yes","tone":"bad"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha: no","tone":"good"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"bad"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"bad"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"4","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seven answers and who read them. Only N1 was written from the file itself.","hi-Latn":"Saat answers aur unke padhne wale. Sirf N1 seedha file se likha gaya."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira","tone":"mute"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?","tone":"mute"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N1 was written from the file, in a revision that has the page: yes.","hi-Latn":"N1 file se likha gaya, us revision se jisme page hai: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?","tone":"mute"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"1","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N2 has no answer line. Nobody can say what was in it: unclear.","hi-Latn":"N2 ki answer line nahi hai. Usme kya tha, koi nahi keh sakta: unclear."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?: unclear","tone":"third"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"1","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"1","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N3 used N1 (yes), so it is: yes.","hi-Latn":"N3 ne use kiya: N1 (yes), isliye: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?: unclear","tone":"third"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"2","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"1","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N4 used N2 (unclear), so it is: unclear.","hi-Latn":"N4 ne use kiya: N2 (unclear), isliye: unclear."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?: unclear","tone":"third"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: unclear","tone":"third"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"third"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"2","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"2","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N5 used N3 (yes) and N4 (unclear), so it is: yes.","hi-Latn":"N5 ne use kiya: N3 (yes) aur N4 (unclear), isliye: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?: unclear","tone":"third"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: unclear","tone":"third"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: yes","tone":"bad"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"third"},{"from":"N3","to":"N5","text":"","tone":"bad"},{"from":"N4","to":"N5","text":"","tone":"third"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"3","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"2","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N6 used N3 (yes), so it is: yes.","hi-Latn":"N6 ne use kiya: N3 (yes), isliye: yes."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?: unclear","tone":"third"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: unclear","tone":"third"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: yes","tone":"bad"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev: yes","tone":"bad"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"third"},{"from":"N3","to":"N5","text":"","tone":"bad"},{"from":"N4","to":"N5","text":"","tone":"third"},{"from":"N3","to":"N6","text":"","tone":"bad"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"4","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"2","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N7 used N4 (unclear), so it is: unclear.","hi-Latn":"N7 ne use kiya: N4 (unclear), isliye: unclear."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"sealed page","tone":"bad"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: yes","tone":"bad"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 ?: unclear","tone":"third"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: yes","tone":"bad"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: unclear","tone":"third"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: yes","tone":"bad"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev: yes","tone":"bad"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha: unclear","tone":"third"}],"edges":[{"from":"file","to":"N1","text":"","tone":"bad"},{"from":"N1","to":"N3","text":"","tone":"bad"},{"from":"N2","to":"N4","text":"","tone":"third"},{"from":"N3","to":"N5","text":"","tone":"bad"},{"from":"N4","to":"N5","text":"","tone":"third"},{"from":"N3","to":"N6","text":"","tone":"bad"},{"from":"N4","to":"N7","text":"","tone":"third"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"4","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"3","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Seven answers and who read them. Only N1 was written from the file itself.","hi-Latn":"Saat answers aur unke padhne wale. Sirf N1 seedha file se likha gaya."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira","tone":"mute"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala","tone":"mute"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"0","tone":"good"}]},{"caption":{"en":"N1 was written from the file, but from a revision before the page came in: no.","hi-Latn":"N1 file se likha gaya, par page aane se pehle ke revision se: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala","tone":"mute"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"1","tone":"good"}]},{"caption":{"en":"N2 used no other answer and other files only: no.","hi-Latn":"N2 ne koi aur answer use nahi kiya, sirf doosri files: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira","tone":"mute"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"2","tone":"good"}]},{"caption":{"en":"N3 used N1 (no), so it is: no.","hi-Latn":"N3 ne use kiya: N1 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: no","tone":"good"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala","tone":"mute"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"3","tone":"good"}]},{"caption":{"en":"N4 used N2 (no), so it is: no.","hi-Latn":"N4 ne use kiya: N2 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: no","tone":"good"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra","tone":"mute"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"4","tone":"good"}]},{"caption":{"en":"N5 used N3 (no) and N4 (no), so it is: no.","hi-Latn":"N5 ne use kiya: N3 (no) aur N4 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: no","tone":"good"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: no","tone":"good"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev","tone":"mute"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"5","tone":"good"}]},{"caption":{"en":"N6 used N3 (no), so it is: no.","hi-Latn":"N6 ne use kiya: N3 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: no","tone":"good"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: no","tone":"good"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev: no","tone":"good"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha","tone":"mute"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"6","tone":"good"}]},{"caption":{"en":"N7 used N4 (no), so it is: no.","hi-Latn":"N7 ne use kiya: N4 (no), isliye: no."},"panels":[{"type":"net","nodes":[{"id":"file","x":0.06,"y":0.8,"text":"old revision","tone":"mute"},{"id":"N1","x":0.24,"y":0.8,"text":"N1 ira: no","tone":"good"},{"id":"N2","x":0.24,"y":0.2,"text":"N2 bala: no","tone":"good"},{"id":"N3","x":0.46,"y":0.8,"text":"N3 ira: no","tone":"good"},{"id":"N4","x":0.46,"y":0.2,"text":"N4 bala: no","tone":"good"},{"id":"N5","x":0.68,"y":0.5,"text":"N5 chitra: no","tone":"good"},{"id":"N6","x":0.9,"y":0.8,"text":"N6 dev: no","tone":"good"},{"id":"N7","x":0.9,"y":0.2,"text":"N7 esha: no","tone":"good"}],"edges":[{"from":"file","to":"N1","text":"","tone":"mute"},{"from":"N1","to":"N3","text":"","tone":"mute"},{"from":"N2","to":"N4","text":"","tone":"mute"},{"from":"N3","to":"N5","text":"","tone":"mute"},{"from":"N4","to":"N5","text":"","tone":"mute"},{"from":"N3","to":"N6","text":"","tone":"mute"},{"from":"N4","to":"N7","text":"","tone":"mute"}],"title":{"en":"Older on the left, newer on the right","hi-Latn":"Purane left mein, naye right mein"}}],"readouts":[{"label":{"en":"carry the page","hi-Latn":"page le jaate hain"},"value":"0","tone":"bad"},{"label":{"en":"unclear","hi-Latn":"unclear"},"value":"0","tone":"third"},{"label":{"en":"clean","hi-Latn":"saaf"},"value":"7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Somebody asks who has seen a secret page. Why is the list of who opened the file not enough?",
+    "back": "People read answers written from it, and answers written from those. Follow the sources through every answer, use each person's first moment, and name apart those for whom the trail has a gap."
+  },
+  "related": [
+    "fde-rohan-changed-teams-at-noon",
+    "fde-monday-note-what-is-new",
+    "sql-upi-referral-chain-path"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sealed page kisne dekha?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `file`, `rev` aur `trail`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ lines of a trail ≤ 300`\n- `1 ≤ rev ≤ 20`\n- `an answer has at most one answer line, not counting copies of it`",
+      "statement_rules": {
+        "output_when_empty": "Trail khaali ho to dono lists khaali hain.",
+        "ties": "Usi pehle pal par \"file\" kisi bhi answer se pehle, phir text ki tarah sabse chhoti ID."
+      },
+      "hints": [
+        "Pehle answers ke baare mein tay karo, phir logon ke baare mein. Kaunse answers page le jaate hain, padhne wala koi bhi ho?",
+        "Har answer ko teen mein se ek word do: yes, unclear, no. Sources ya use kiye answers mein ek yes sab par bhaari, phir unclear, phir no. Bina line wali ID unclear hai.",
+        "Ye words aise function se nikalo jo har use kiye answer ke liye khud se poochhta hai aur nateeja yaad rakhta hai. Phir lines par chalo aur har person ke liye sabse chhota `(at, how)` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Page se likhe answers se shuru karo aur har wo answer jodte jao jisne unme se koi use kiya, jab tak kuch na jude; khoye huon ke saath bhi yahi karo, phir har person ki lines dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har answer ko uske use kiye answers se poochh kar teen mein se ek word do, nateeja yaad rakh kar; phir lines par ek chakkar har person ka pehla pal rakh leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ira ne revision 3 se likha answer padha, Bala ne revision 4 khola, aur Ira wala answer Chitra ko aage diya gaya. Dev ka answer doosri file se aaya."
+            },
+            {
+              "explanation": "`N5` `N4` se likha gaya aur page ko Chitra aur Dev tak le jaata hai. Khoya hua `N2` `N5` ko unclear nahi banata, kyunki `N4` baat tay kar deta hai. Esha ne sirf revision 2 khola, par `N3` ne `N2` use kiya, aur usme kya tha koi nahi jaanta. Gopal ka answer revision 2 se aaya: usne kuch nahi dekha."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Time line par answers, purane answer se use karne wale naye answer tak arrows. Sealed page wali file se rang arrows ke saath phailta hai; khoya hua answer shak phailata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Koi poochhta hai ki secret page kisne dekha. File kholne walon ki list kaafi kyun nahi?",
+        "back": "Log usse likhe answers padhte hain, aur un answers se likhe answers bhi. Har answer mein sources ka peecha karo, har person ka pehla pal lo, aur unhe alag batao jinke liye trail mein khaali jagah hai."
+      }
+    }
+  }
+}

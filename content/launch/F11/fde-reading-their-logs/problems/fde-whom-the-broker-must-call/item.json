@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-whom-the-broker-must-call",
+  "version": 1,
+  "title": "Whom must the broker call?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 920,
+  "tags": {
+    "topics": [
+      "logs",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "group-by-key",
+      "distinct-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of counting affected customers instead of error lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f11",
+      "module": "Reading their logs",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tries`, the list of records.",
+  "output_format": "For every case one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of tries in a case ≤ 3000`\n- `1 ≤ order ≤ 9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "order",
+      "type": "int",
+      "min": 1,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are no records, or every order got through, the list is empty.",
+    "ties": "Clients with equally many lost orders are in string order of their code."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-try-decides.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the last try of an order, so an order that got through and was then sent once more by the app counts as lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-number-alone.py"
+      },
+      "expect": "WA",
+      "why": "Treats the order number as unique in the whole firm, so one client's \"ok\" hides another client's lost order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-tries.py"
+      },
+      "expect": "WA",
+      "why": "Puts the client with the most failed tries first, but the app of one impatient client can try a single order fifty times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"BK-17\", \"order\": 1, \"result\": \"refused\"}, {\"client\": \"AM-204\", \"order\": 2, \"result\": \"timeout\"}, {\"client\": null, \"order\": 1, \"result\": \"refused\"}, {\"client\": \"BK-17\", \"order\": 1, \"result\": \"ok\"}, {\"client\": \"AM-204\", \"order\": 2, \"result\": \"refused\"}, {\"client\": \"CD-9\", \"order\": 4, \"result\": \"refused\"}, {\"client\": \"CD-9\", \"order\": 3, \"result\": \"timeout\"}, {\"client\": \"CD-9\", \"order\": 4, \"result\": \"refused\"}]}\n",
+          "expected": "[{\"client\": \"CD-9\", \"orders\": [3, 4]}, {\"client\": \"AM-204\", \"orders\": [2]}]\n",
+          "explanation": "Order 1 of BK-17 failed once and then got through, so nobody calls BK-17. CD-9 lost two orders. AM-204 lost one, although it was tried twice. The record without a client is the gateway's own test."
+        },
+        {
+          "input": "2\n{\"tries\": [{\"client\": \"AM-1\", \"order\": 5, \"result\": \"ok\"}, {\"client\": \"AM-1\", \"order\": 5, \"result\": \"refused\"}, {\"client\": \"AM-2\", \"order\": 5, \"result\": \"refused\"}]}\n{\"tries\": []}\n",
+          "expected": "[{\"client\": \"AM-2\", \"orders\": [5]}]\n[]\n",
+          "explanation": "Case 1: order 5 of AM-1 got through; the refusal after it is only the app's second copy. Order 5 of AM-2 is another order, and it is lost. Case 2: no records, nobody to call."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"A\", \"order\": 1, \"result\": \"refused\"}]}\n",
+          "note": "one try, refused"
+        },
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"A\", \"order\": 1, \"result\": \"ok\"}]}\n",
+          "note": "one try, accepted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"AM-9\", \"order\": 1, \"result\": \"refused\"}, {\"client\": \"AM-10\", \"order\": 7, \"result\": \"timeout\"}]}\n",
+          "note": "equally many lost orders: string order of the code, so AM-10 comes before AM-9"
+        },
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"AM-9\", \"order\": 10, \"result\": \"refused\"}, {\"client\": \"AM-9\", \"order\": 9, \"result\": \"timeout\"}, {\"client\": \"AM-9\", \"order\": 9999, \"result\": \"timeout\"}]}\n",
+          "note": "order numbers are sorted as numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tries\": [{\"client\": null, \"order\": 1, \"result\": \"refused\"}, {\"client\": null, \"order\": 2, \"result\": \"timeout\"}]}\n",
+          "note": "only the gateway's own tests"
+        },
+        {
+          "input": "1\n{\"tries\": [{\"client\": null, \"order\": 1, \"result\": \"ok\"}, {\"client\": \"BK-1\", \"order\": 1, \"result\": \"refused\"}]}\n",
+          "note": "the gateway's own ok does not save a client's order with the same number"
+        },
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"A\", \"order\": 1, \"result\": \"refused\"}, {\"client\": \"A\", \"order\": 1, \"result\": \"refused\"}, {\"client\": \"A\", \"order\": 1, \"result\": \"refused\"}, {\"client\": \"B\", \"order\": 1, \"result\": \"refused\"}, {\"client\": \"B\", \"order\": 2, \"result\": \"refused\"}]}\n",
+          "note": "many tries of one order against two lost orders"
+        },
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"A\", \"order\": 3, \"result\": \"ok\"}, {\"client\": \"A\", \"order\": 3, \"result\": \"timeout\"}, {\"client\": \"A\", \"order\": 3, \"result\": \"refused\"}]}\n",
+          "note": "ok first, then failures only"
+        },
+        {
+          "input": "1\n{\"tries\": [{\"client\": \"A\", \"order\": 3, \"result\": \"timeout\"}, {\"client\": \"B\", \"order\": 3, \"result\": \"ok\"}, {\"client\": \"C\", \"order\": 3, \"result\": \"refused\"}]}\n",
+          "note": "the same order number at three clients"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          10,
+          "bad"
+        ],
+        [
+          4,
+          60,
+          10,
+          "fine"
+        ],
+        [
+          5,
+          80,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          30,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          3000,
+          "full"
+        ],
+        [
+          12,
+          3,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "fine"
+        ],
+        [
+          22,
+          100,
+          40,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The desk calls people about orders. How many records can one order have, and which of them decides?",
+    "First find out which orders got through. Then go over the records again and keep the orders that did not.",
+    "An order is known by two things together: the client and the number. Use the pair as the key of a set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "For each record search the whole log for an \"ok\" of the same client and order, and note the order if there is none."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "One pass collects the pairs (client, order) that got through; a second collects the other orders for each client in a set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The log has 900 failed tries. How many customers are hit?",
+    "back": "Not 900. Group the tries by order (client and number together), keep the orders with no success at all, and count the clients behind them."
+  },
+  "related": [
+    "fde-morning-with-no-errors",
+    "fde-one-order-nobody-finds",
+    "web-enquiry-not-going-through"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Broker kise phone kare?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tries`, yaani records ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: wo list jo tumne return ki.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of tries in a case ≤ 3000`\n- `1 ≤ order ≤ 9999`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi record nahi hai, ya har order pahunch gaya, to list khaali hai.",
+        "ties": "Jin clients ke barabar orders kho gaye, wo code ke string order mein aate hain."
+      },
+      "hints": [
+        "Desk logon ko orders ke baare mein phone karti hai. Ek order ke kitne records ho sakte hain, aur faisla kaunsa karta hai?",
+        "Pehle pata karo ki kaunse orders pahunch gaye. Phir records dobara dekho aur wo orders rakho jo nahi pahunche.",
+        "Order do cheezon se milkar pehchana jaata hai: client aur number. Is jodi ko set ki key banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har record ke liye poore log mein usi client aur order ka \"ok\" dhoondo, aur na mile to order likh lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass un jodiyon (client, order) ko jama karta hai jo pahunch gayi; doosra pass baaki orders har client ke set mein rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "BK-17 ka order 1 ek baar fail hua aur phir pahunch gaya, isliye BK-17 ko phone nahi. CD-9 ke do orders kho gaye. AM-204 ka ek, bhale hi wo do baar try hua. Bina client wala record gateway ka apna test hai."
+            },
+            {
+              "explanation": "Case 1: AM-1 ka order 5 pahunch gaya; uske baad ka refusal sirf app ki doosri copy hai. AM-2 ka order 5 alag order hai, aur wo kho gaya. Case 2: koi record nahi, kisi ko phone nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Log mein 900 fail hui tries hain. Kitne customers par asar hua?",
+        "back": "900 par nahi. Tries ko order ke hisaab se group karo (client aur number saath), wo orders rakho jinki koi try safal nahi hui, aur unke clients gino."
+      }
+    }
+  }
+}

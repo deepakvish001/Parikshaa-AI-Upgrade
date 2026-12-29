@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-withdrawn-affidavit-still-quoted",
+  "version": 1,
+  "title": "The withdrawn affidavit is still quoted",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "retrieval",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "inverted-index",
+      "delete-from-index",
+      "shared-parts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own law firm, index and tests; the common practice of taking a deleted document out of every list of a search index.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f7",
+      "module": "Who may see it, and is it fresh",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `files`, each with an `id` and its `parts` as texts, and `steps`, in order. A step is `{\"find\": word}`, `{\"delete\": id}` or `{\"add\": file}`.",
+  "output_format": "For every case one line of JSON: `steps`, for each search the files found and for each deletion what you returned; `words`, all words of the index at the end; `parts`, how many parts it holds; `links`, how many part IDs stand in the lists of the words.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 30, 1 to 8 parts each`\n- `0 ≤ number of steps ≤ 40`\n- `a part has 1 to 8 words in small letters`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Deleting from an empty index changes nothing and returns 0.",
+    "no_answer": "For a file that the index does not know, return 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-page-goes-too.py"
+      },
+      "expect": "WA",
+      "why": "Throws out every part of the file, also the rent deed that two other files still hold."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-words-stay.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the word with an empty list, so the search box goes on offering a name that stood only in the withdrawn paper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-part.py"
+      },
+      "expect": "WA",
+      "why": "Returns how many parts the file had, not how many really went, so shared pages are counted as deleted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-7\", \"parts\": [\"notice of rent\"]}, {\"id\": \"F-9\", \"parts\": [\"rent deed\", \"notice of stay\"]}], \"steps\": [{\"find\": \"notice\"}, {\"delete\": \"F-7\"}, {\"find\": \"notice\"}, {\"delete\": \"F-7\"}]}\n",
+          "expected": "{\"links\": 5, \"parts\": 2, \"steps\": [[\"F-7\", \"F-9\"], 1, [\"F-9\"], 0], \"words\": [\"deed\", \"notice\", \"of\", \"rent\", \"stay\"]}\n",
+          "explanation": "The one part of `F-7` goes. All three of its words stand in parts of `F-9` too, so the words stay. When the same deletion comes again, nothing is left to do."
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-7\", \"parts\": [\"affidavit of witness\", \"rent deed\"]}, {\"id\": \"F-9\", \"parts\": [\"rent deed\", \"notice\"]}], \"steps\": [{\"delete\": \"F-7\"}, {\"find\": \"witness\"}, {\"find\": \"rent\"}]}\n",
+          "expected": "{\"links\": 3, \"parts\": 2, \"steps\": [1, [], [\"F-9\"]], \"words\": [\"deed\", \"notice\", \"rent\"]}\n",
+          "explanation": "The rent deed hangs in `F-9` too, so only the affidavit goes: one part. Its words `affidavit`, `of` and `witness` stand nowhere else and are not offered any more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [], \"steps\": [{\"delete\": \"F-1\"}, {\"find\": \"rent\"}]}\n",
+          "note": "an empty index"
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"rent\"]}], \"steps\": [{\"delete\": \"F-1\"}]}\n",
+          "note": "the only file goes, and nothing is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"rent deed\"]}, {\"id\": \"F-2\", \"parts\": [\"rent deed\"]}], \"steps\": [{\"delete\": \"F-1\"}, {\"find\": \"deed\"}, {\"delete\": \"F-2\"}, {\"find\": \"deed\"}]}\n",
+          "note": "a page in two files goes with the second deletion only"
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"rent deed\", \"rent deed\", \"deed rent\"]}], \"steps\": [{\"delete\": \"F-1\"}]}\n",
+          "note": "the same page twice in one file"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"stay order\"]}, {\"id\": \"F-12\", \"parts\": [\"stay granted\"]}], \"steps\": [{\"delete\": \"F-1\"}, {\"find\": \"stay\"}]}\n",
+          "note": "an ID that begins like another one"
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"land notice\", \"will\"]}], \"steps\": [{\"delete\": \"F-1\"}, {\"add\": {\"id\": \"F-2\", \"parts\": [\"land notice\"]}}, {\"find\": \"land\"}, {\"delete\": \"F-2\"}, {\"find\": \"land\"}]}\n",
+          "note": "deleted and filed again under a new ID"
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"rent deed\", \"will\"]}, {\"id\": \"F-2\", \"parts\": [\"will\", \"rent deed\", \"cheque\"]}], \"steps\": [{\"delete\": \"F-1\"}, {\"find\": \"will\"}]}\n",
+          "note": "all pages are shared, so no part goes"
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"bail\"]}], \"steps\": [{\"delete\": \"F-77\"}, {\"find\": \"bail\"}]}\n",
+          "note": "a file that was never there"
+        },
+        {
+          "input": "1\n{\"files\": [{\"id\": \"F-1\", \"parts\": [\"stay one\", \"stay two\", \"stay three\", \"stay four\"]}, {\"id\": \"F-2\", \"parts\": [\"stay two\"]}], \"steps\": [{\"delete\": \"F-1\"}, {\"find\": \"stay\"}]}\n",
+          "note": "many parts of one file with one word in common"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "shared"
+        ],
+        [
+          4,
+          40,
+          8,
+          "shared"
+        ],
+        [
+          5,
+          40,
+          5,
+          "alone"
+        ],
+        [
+          6,
+          40,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "shared"
+        ],
+        [
+          22,
+          200,
+          10,
+          "alone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the index of sample 2 on paper: three parts and their words. Cross out what goes, step by step.",
+    "Three questions for each part: does this file hold it? Does any other file hold it? Whose lists still name it?",
+    "Collect the IDs of the parts first and change the dict afterwards. A dict must not shrink while you walk through it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all words of the index) per deletion",
+      "space": "O(the index)",
+      "summary": "Keep no index at all: after each deletion work out the parts, their files and their words again from the files that are left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(parts + words of the parts that go) per deletion",
+      "space": "O(parts of the file)",
+      "summary": "Find the parts that name the file, take the name off, and for each part left without a file follow its own words to the lists that must forget it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A document is deleted. What must the search index forget?",
+    "back": "Its name on every part, each part that no other document holds, that part's ID in the list of every word, and every word whose list is now empty."
+  },
+  "related": [
+    "fde-intern-finds-almost-nothing",
+    "fde-judgment-uploaded-not-found",
+    "ml-recipe-index-both-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wapas liya hua affidavit ab bhi quote hota hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `files`, har ek ki `id` aur text ke roop mein uske `parts`, aur `steps`, kram se. Step `{\"find\": word}`, `{\"delete\": id}` ya `{\"add\": file}` hota hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `steps`, har search par mili files aur har delete par jo tumne return kiya; `words`, aakhir mein index ke saare words; `parts`, usme kitne parts hain; `links`, words ki lists mein kitni part IDs hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of files ≤ 30, 1 to 8 parts each`\n- `0 ≤ number of steps ≤ 40`\n- `a part has 1 to 8 words in small letters`",
+      "statement_rules": {
+        "output_when_empty": "Khaali index se delete karne par kuch nahi badalta aur 0 return hota hai.",
+        "no_answer": "Jis file ko index nahi jaanta, uske liye 0 return karo."
+      },
+      "hints": [
+        "Sample 2 ka index kaagaz par banao: teen parts aur unke words. Jo jaata hai use ek-ek karke kaato.",
+        "Har part ke liye teen sawaal: kya ye file isme hai? Kya koi aur file isme hai? Kis-kis list mein iska naam hai?",
+        "Pehle parts ki IDs ikattha karo, dict baad mein badlo. Dict par chalte waqt use chhota nahi kar sakte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Index rakho hi mat: har delete ke baad bachi hui files se parts, unki files aur unke words dobara nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wo parts dhoondho jinme file ka naam hai, naam hatao, aur jis part mein koi file na bache uske apne words se un lists tak jao jinhe use bhoolna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`F-7` ka ek hi part jaata hai. Uske teeno words `F-9` ke parts mein bhi hain, isliye words rehte hain. Wahi delete dobara aata hai to karne ko kuch nahi bachta."
+            },
+            {
+              "explanation": "Rent deed `F-9` mein bhi laga hai, isliye sirf affidavit jaata hai: ek part. Uske words `affidavit`, `of` aur `witness` aur kahin nahi hain, isliye ab suggest nahi hote."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek document delete hua. Search index ko kya-kya bhoolna hai?",
+        "back": "Har part par uska naam, har wo part jo kisi aur document mein nahi, har word ki list mein us part ki ID, aur har wo word jiski list ab khaali hai."
+      }
+    }
+  }
+}
