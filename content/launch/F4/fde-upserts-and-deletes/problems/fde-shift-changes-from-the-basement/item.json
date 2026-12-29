@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-shift-changes-from-the-basement",
+  "version": 1,
+  "title": "Shift changes from the basement",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1370,
+  "tags": {
+    "topics": [
+      "sync",
+      "apis"
+    ],
+    "patterns": [
+      "version-check",
+      "tombstone"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of comparing versions and remembering deletes so that late messages cannot win.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `messages`, in the order of arrival.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 1000`\n- `1 ≤ version ≤ 10^6, whole numbers`\n- `two messages with the same shift and version say the same thing`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no messages the board is an empty dict and `ignored` is 0.",
+    "ties": "A version that is equal to the highest one so far is ignored and counted in `ignored`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-after-cancelling.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the version together with the cancelled shift, so an older message that comes late puts the shift back on the board."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancel-always-wins.py"
+      },
+      "expect": "WA",
+      "why": "Obeys every cancel without looking at its version, so an old cancel removes a shift that was opened again since."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancelled-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "Never lets a cancelled shift return, although the hospital opened it again with a higher version."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-version-counts-again.py"
+      },
+      "expect": "WA",
+      "why": "Lets an equal version through, so a message that comes twice is not counted as ignored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 1, \"start\": \"20:00\", \"worker\": null}, {\"shift\": \"SH-2\", \"version\": 1, \"start\": \"08:00\", \"worker\": \"W3\"}, {\"shift\": \"SH-1\", \"version\": 3, \"start\": \"22:30\", \"worker\": \"W7\"}, {\"shift\": \"SH-1\", \"version\": 2, \"start\": \"20:00\", \"worker\": \"W7\"}, {\"shift\": \"SH-2\", \"version\": 2, \"cancelled\": true}]}\n",
+          "expected": "{\"board\": {\"SH-1\": {\"start\": \"22:30\", \"worker\": \"W7\"}}, \"ignored\": 1}\n",
+          "explanation": "Version 2 of `SH-1` comes after version 3 and is ignored, so the start stays 22:30. `SH-2` is cancelled."
+        },
+        {
+          "input": "2\n{\"messages\": [{\"shift\": \"SH-5\", \"version\": 4, \"cancelled\": true}, {\"shift\": \"SH-5\", \"version\": 3, \"start\": \"20:00\", \"worker\": \"W2\"}, {\"shift\": \"SH-5\", \"version\": 4, \"cancelled\": true}]}\n{\"messages\": [{\"shift\": \"SH-6\", \"version\": 1, \"start\": \"14:00\", \"worker\": \"W2\"}, {\"shift\": \"SH-6\", \"version\": 2, \"cancelled\": true}, {\"shift\": \"SH-6\", \"version\": 3, \"start\": \"14:00\", \"worker\": null}]}\n",
+          "expected": "{\"board\": {}, \"ignored\": 2}\n{\"board\": {\"SH-6\": {\"start\": \"14:00\", \"worker\": null}}, \"ignored\": 0}\n",
+          "explanation": "Case 1: the cancel is the first we ever hear of `SH-5`. Version 3 is older, and version 4 comes a second time: both are ignored. Case 2: version 3 is higher than the cancel, so the shift is open again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": []}\n",
+          "note": "no messages at all"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 1, \"start\": \"06:00\", \"worker\": null}]}\n",
+          "note": "one shift, nobody has taken it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 7, \"start\": \"06:00\", \"worker\": \"W1\"}, {\"shift\": \"SH-1\", \"version\": 7, \"start\": \"06:00\", \"worker\": \"W1\"}]}\n",
+          "note": "the same message twice"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 9, \"start\": \"06:00\", \"worker\": \"W1\"}, {\"shift\": \"SH-1\", \"version\": 10, \"start\": \"08:00\", \"worker\": \"W2\"}, {\"shift\": \"SH-1\", \"version\": 1000000, \"start\": \"14:00\", \"worker\": \"W3\"}, {\"shift\": \"SH-1\", \"version\": 999999, \"cancelled\": true}]}\n",
+          "note": "versions are numbers, not text: 10 is above 9"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 4, \"start\": \"22:30\", \"worker\": \"W4\"}, {\"shift\": \"SH-1\", \"version\": 3, \"cancelled\": true}, {\"shift\": \"SH-1\", \"version\": 2, \"start\": \"08:00\", \"worker\": \"W2\"}, {\"shift\": \"SH-1\", \"version\": 1, \"start\": \"06:00\", \"worker\": null}]}\n",
+          "note": "all versions from the last to the first"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 1, \"start\": \"20:00\", \"worker\": \"W1\"}, {\"shift\": \"SH-1\", \"version\": 3, \"cancelled\": true}, {\"shift\": \"SH-1\", \"version\": 2, \"start\": \"20:00\", \"worker\": \"W2\"}]}\n",
+          "note": "cancelled, then the older start comes"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 1, \"start\": \"20:00\", \"worker\": \"W1\"}, {\"shift\": \"SH-1\", \"version\": 3, \"start\": \"20:00\", \"worker\": \"W2\"}, {\"shift\": \"SH-1\", \"version\": 2, \"cancelled\": true}]}\n",
+          "note": "opened again, then the old cancel comes"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 9, \"start\": \"20:00\", \"worker\": \"W1\"}, {\"shift\": \"SH-2\", \"version\": 1, \"start\": \"08:00\", \"worker\": \"W2\"}, {\"shift\": \"SH-3\", \"version\": 1, \"cancelled\": true}]}\n",
+          "note": "one shift's versions say nothing about another's"
+        },
+        {
+          "input": "1\n{\"messages\": [{\"shift\": \"SH-1\", \"version\": 2, \"cancelled\": true}, {\"shift\": \"SH-1\", \"version\": 5, \"cancelled\": true}, {\"shift\": \"SH-1\", \"version\": 4, \"start\": \"08:00\", \"worker\": \"W2\"}]}\n",
+          "note": "cancelled twice with two versions, then opened by one in between"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "cancel"
+        ],
+        [
+          4,
+          40,
+          8,
+          "reopen"
+        ],
+        [
+          5,
+          40,
+          8,
+          "order"
+        ],
+        [
+          6,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          800,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          800,
+          "reopen"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          30,
+          "cancel"
+        ],
+        [
+          22,
+          100,
+          30,
+          "reopen"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Play this order by hand: version 1, version 3 (cancelled), version 2. What do you still have to know when version 2 comes?",
+    "The board itself is not enough. Keep the highest version you have seen for every shift, also for those that are not on the board.",
+    "For each message: compare with the highest version, ignore it or remember the new version, and only then put the shift on the board or take it off."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2) per case",
+      "space": "O(m)",
+      "summary": "For each message look back at all earlier ones of the same shift; at the end, show each shift as its highest version says."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per case",
+      "space": "O(shifts)",
+      "summary": "Remember the highest version of every shift, cancelled ones too, and let a message through only when it is above that."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six messages about one night shift, on two lines: when the phone wrote them and when we got them. The slanted links cross. Step by step the next message arrives.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"words","at":[1,1.25],"text":{"en":"written on the phone","hi-Latn":"phone par likha"},"tone":"mute"},{"type":"words","at":[1,-0.3],"text":{"en":"reached us","hi-Latn":"hum tak pahuncha"},"tone":"mute"},{"type":"dots","points":[[5,1],[12,1],[18,1],[27,1],[36,1],[48,1]],"tone":"main","labels":["v1","v2","v3","v4","v5","v6"]},{"type":"segments","pairs":[[5,1,8,0]],"tone":"good"},{"type":"dots","points":[[8,0]],"tone":"second","labels":["v1"]},{"type":"segments","pairs":[[18,1,24,0]],"tone":"good"},{"type":"dots","points":[[8,0],[24,0]],"tone":"second","labels":["v1","v3"]},{"type":"segments","pairs":[[27,1,33,0]],"tone":"good"},{"type":"dots","points":[[8,0],[24,0],[33,0]],"tone":"second","labels":["v1","v3","v4"]},{"type":"segments","pairs":[[12,1,41,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,0],[24,0],[33,0],[41,0]],"tone":"second","labels":["v1","v3","v4","v2"]},{"type":"segments","pairs":[[48,1,51,0]],"tone":"good"},{"type":"dots","points":[[8,0],[24,0],[33,0],[41,0],[51,0]],"tone":"second","labels":["v1","v3","v4","v2","v6"]},{"type":"segments","pairs":[[36,1,55,0]],"tone":"bad","dashed":true},{"type":"dots","points":[[8,0],[24,0],[33,0],[41,0],[51,0],[55,0]],"tone":"second","labels":["v1","v3","v4","v2","v6","v5"]}],"scenes":[{"frames":[{"caption":{"en":"The coordinator changed one shift six times, from version 1 to version 6. Nothing has reached us yet.","hi-Latn":"Coordinator ne ek shift chhe baar badli, version 1 se version 6 tak. Hum tak abhi kuch nahi pahuncha."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,2],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"0"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"0","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"6","tone":"mute"}]},{"caption":{"en":"Minute 8: version 1 arrives (start 20:00). It is the highest so far, so it counts.","hi-Latn":"Minute 8: version 1 aata hai (start 20:00). Ab tak ka sabse bada hai, isliye gina jaata hai."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,3,2,4],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"1"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"1","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"5","tone":"mute"}]},{"caption":{"en":"Minute 24: version 3 arrives (start 22:30). It is the highest so far, so it counts.","hi-Latn":"Minute 24: version 3 aata hai (start 22:30). Ab tak ka sabse bada hai, isliye gina jaata hai."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,3,5,2,6],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"2"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"3","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"4","tone":"mute"}]},{"caption":{"en":"Minute 33: version 4 arrives (start 20:30). It is the highest so far, so it counts.","hi-Latn":"Minute 33: version 4 aata hai (start 20:30). Ab tak ka sabse bada hai, isliye gina jaata hai."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,3,5,7,2,8],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"3"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"4","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"3","tone":"mute"}]},{"caption":{"en":"Minute 41: version 2 arrives (start 21:00). It was written at minute 12, and version 4 is here already: ignored.","hi-Latn":"Minute 41: version 2 aata hai (start 21:00). Ye minute 12 par likha gaya tha, aur version 4 pehle se yahan hai: ignore."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,3,5,7,9,2,10],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"4"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"4","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"2","tone":"mute"}]},{"caption":{"en":"Minute 51: version 6 arrives (start 19:30). It is the highest so far, so it counts.","hi-Latn":"Minute 51: version 6 aata hai (start 19:30). Ab tak ka sabse bada hai, isliye gina jaata hai."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,3,5,7,9,11,2,12],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"5"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"6","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"1","tone":"mute"}]},{"caption":{"en":"Minute 55: version 5 arrives (cancelled). It was written at minute 36, and version 6 is here already: ignored.","hi-Latn":"Minute 55: version 5 aata hai (cancel). Ye minute 36 par likha gaya tha, aur version 6 pehle se yahan hai: ignore."},"panels":[{"type":"plot","x":[0,60],"y":[-0.5,1.5],"marks":[0,1,3,5,7,9,11,13,2,14],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"arrived","hi-Latn":"aa gaye"},"value":"6"},{"label":{"en":"highest version","hi-Latn":"sabse bada version"},"value":"6","tone":"good"},{"label":{"en":"still on the way","hi-Latn":"raaste mein"},"value":"0","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Messages come late and out of order. What must you keep when a record is deleted?",
+    "back": "Its version. Without it, an older message that arrives after the delete looks like news and brings the record back."
+  },
+  "related": [
+    "fde-cook-who-came-back",
+    "fde-who-left-the-warehouse",
+    "web-two-clerks-one-route",
+    "sql-music-playlist-replay-events"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Basement se aaye shift ke badlav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `messages`, aane ke kram mein.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of messages ≤ 1000`\n- `1 ≤ version ≤ 10^6, whole numbers`\n- `two messages with the same shift and version say the same thing`",
+      "statement_rules": {
+        "output_when_empty": "Koi message na ho to board khaali dict hai aur `ignored` 0 hai.",
+        "ties": "Jo version ab tak ke sabse bade ke barabar ho, wo ignore hota hai aur `ignored` mein gina jaata hai."
+      },
+      "hints": [
+        "Ye kram haath se chalao: version 1, version 3 (cancelled), version 2. Version 2 aane par tumhe kya abhi bhi pata hona chahiye?",
+        "Sirf board kaafi nahi hai. Har shift ka sabse bada dekha hua version rakho, unka bhi jo board par nahi hain.",
+        "Har message par: sabse bade version se milao, ignore karo ya naya version yaad rakho, aur tabhi shift ko board par lagao ya hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har message ke liye us shift ke pehle ke saare messages dekho; ant mein har shift ko uske sabse bade version ke hisaab se dikhao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har shift ka sabse bada version yaad rakho, cancel hui shifts ka bhi, aur message ko tabhi maano jab wo usse upar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`SH-1` ka version 2, version 3 ke baad aata hai aur ignore hota hai, isliye start 22:30 hi rehta hai. `SH-2` cancel ho jaati hai."
+            },
+            {
+              "explanation": "Case 1: `SH-5` ke baare mein pehli khabar hi cancel hai. Version 3 purana hai, aur version 4 doosri baar aata hai: dono ignore. Case 2: version 3 cancel se bada hai, isliye shift phir khul gayi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek night shift ke chhe messages do lines par: phone ne kab likhe aur hamein kab mile. Tirchhi lines ek doosre ko kaatti hain. Har step par agla message aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Messages der se aur ulte kram mein aate hain. Record delete ho to kya rakhna zaroori hai?",
+        "back": "Uska version. Uske bina, delete ke baad aaya purana message nayi khabar lagta hai aur record ko wapas le aata hai."
+      }
+    }
+  }
+}

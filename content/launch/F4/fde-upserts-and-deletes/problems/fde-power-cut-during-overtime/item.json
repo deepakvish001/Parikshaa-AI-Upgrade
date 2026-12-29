@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-power-cut-during-overtime",
+  "version": 1,
+  "title": "The power cut during overtime",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1640,
+  "tags": {
+    "topics": [
+      "sync",
+      "apis"
+    ],
+    "patterns": [
+      "idempotent-load",
+      "atomic-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, agency, numbers and tests; the common practice of saving a batch's progress in the same write as its effect.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Changed, new and gone",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `start` (the totals at the beginning, worker to minutes), `batches`, and `runs` in order. A run has `batch`, the place of the batch in `batches` (from 0), and `cut`: how many writes succeed before the power fails, or `null` when it does not fail.",
+  "output_format": "For every case one line of JSON: the totals after the last run, worker to minutes.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of batches ≤ 6, 0 ≤ lines in a batch ≤ 60`\n- `1 ≤ minutes ≤ 600, 0 ≤ start total ≤ 100000`\n- `1 ≤ number of runs ≤ 30, 0 ≤ cut ≤ 100; the last run of every batch has no power cut`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "cut",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A batch without lines changes nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-notes-only-the-whole-batch.py"
+      },
+      "expect": "WA",
+      "why": "Notes the batch only when it is finished, so the lines before the power cut are added again by the next run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-first-note-after.py"
+      },
+      "expect": "WA",
+      "why": "Writes the total and the note in two writes, and a cut between them lets the next run add that line again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-note-first-total-after.py"
+      },
+      "expect": "WA",
+      "why": "Writes the note before the total, and a cut between them loses that line for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-lines-by-their-look.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a line by its worker and minutes, so the second of two equal hours in one batch is never paid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"W1\": 480}, \"batches\": [{\"batch\": \"OT-7\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"W2\", \"minutes\": 90}, {\"worker\": \"W1\", \"minutes\": 30}]}], \"runs\": [{\"batch\": 0, \"cut\": null}, {\"batch\": 0, \"cut\": null}]}\n",
+          "expected": "{\"W1\": 570, \"W2\": 90}\n",
+          "explanation": "`W1` gets 480 + 60 + 30 = 570, and `W2` gets 90. The second run finds everything done and adds nothing."
+        },
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-7\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"W2\", \"minutes\": 45}]}], \"runs\": [{\"batch\": 0, \"cut\": 1}, {\"batch\": 0, \"cut\": 0}, {\"batch\": 0, \"cut\": null}]}\n",
+          "expected": "{\"W1\": 120, \"W2\": 45}\n",
+          "explanation": "Run 1 gets one write through, run 2 none, and run 3 does the rest. The two equal lines of `W1` are two different hours."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"W1\": 10}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": []}], \"runs\": [{\"batch\": 0, \"cut\": null}]}\n",
+          "note": "a batch without lines"
+        },
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 1}]}], \"runs\": [{\"batch\": 0, \"cut\": null}]}\n",
+          "note": "one line, one run"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {\"W1\": 100000}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 600}]}], \"runs\": [{\"batch\": 0, \"cut\": 0}, {\"batch\": 0, \"cut\": null}, {\"batch\": 0, \"cut\": null}]}\n",
+          "note": "the power fails before the first write"
+        },
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 5}, {\"worker\": \"W2\", \"minutes\": 5}, {\"worker\": \"W3\", \"minutes\": 5}, {\"worker\": \"W4\", \"minutes\": 5}, {\"worker\": \"W5\", \"minutes\": 5}, {\"worker\": \"W6\", \"minutes\": 5}, {\"worker\": \"W7\", \"minutes\": 5}, {\"worker\": \"W8\", \"minutes\": 5}, {\"worker\": \"W9\", \"minutes\": 5}, {\"worker\": \"W10\", \"minutes\": 5}, {\"worker\": \"W11\", \"minutes\": 5}, {\"worker\": \"W12\", \"minutes\": 5}, {\"worker\": \"W13\", \"minutes\": 5}, {\"worker\": \"W14\", \"minutes\": 5}, {\"worker\": \"W15\", \"minutes\": 5}, {\"worker\": \"W16\", \"minutes\": 5}, {\"worker\": \"W17\", \"minutes\": 5}, {\"worker\": \"W18\", \"minutes\": 5}, {\"worker\": \"W19\", \"minutes\": 5}, {\"worker\": \"W20\", \"minutes\": 5}, {\"worker\": \"W21\", \"minutes\": 5}, {\"worker\": \"W22\", \"minutes\": 5}]}], \"runs\": [{\"batch\": 0, \"cut\": 3}, {\"batch\": 0, \"cut\": null}]}\n",
+          "note": "more than 20 workers in one batch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}]}, {\"batch\": \"OT-2\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}]}], \"runs\": [{\"batch\": 0, \"cut\": null}, {\"batch\": 1, \"cut\": null}, {\"batch\": 0, \"cut\": null}]}\n",
+          "note": "two batches with equal lines: both are paid"
+        },
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 1}, {\"worker\": \"W1\", \"minutes\": 2}, {\"worker\": \"W1\", \"minutes\": 3}, {\"worker\": \"W1\", \"minutes\": 4}, {\"worker\": \"W1\", \"minutes\": 5}, {\"worker\": \"W1\", \"minutes\": 6}, {\"worker\": \"W1\", \"minutes\": 7}, {\"worker\": \"W1\", \"minutes\": 8}, {\"worker\": \"W1\", \"minutes\": 9}, {\"worker\": \"W1\", \"minutes\": 10}, {\"worker\": \"W1\", \"minutes\": 11}, {\"worker\": \"W1\", \"minutes\": 12}]}, {\"batch\": \"OT-11\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 100}, {\"worker\": \"W1\", \"minutes\": 200}]}], \"runs\": [{\"batch\": 0, \"cut\": null}, {\"batch\": 1, \"cut\": null}]}\n",
+          "note": "batch names that begin alike, with more than ten lines"
+        },
+        {
+          "input": "1\n{\"start\": {\"W1\": 10}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"W2\", \"minutes\": 30}]}, {\"batch\": \"OT-2\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 5}, {\"worker\": \"W2\", \"minutes\": 7}]}], \"runs\": [{\"batch\": 0, \"cut\": 1}, {\"batch\": 1, \"cut\": null}, {\"batch\": 0, \"cut\": null}]}\n",
+          "note": "another batch runs between the cut and the second try"
+        },
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}]}], \"runs\": [{\"batch\": 0, \"cut\": null}, {\"batch\": 0, \"cut\": 0}, {\"batch\": 0, \"cut\": null}]}\n",
+          "note": "a power cut in a run that has nothing left to do"
+        },
+        {
+          "input": "1\n{\"start\": {}, \"batches\": [{\"batch\": \"OT-1\", \"lines\": [{\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"W2\", \"minutes\": 60}, {\"worker\": \"W1\", \"minutes\": 60}, {\"worker\": \"रवि\", \"minutes\": 15}]}], \"runs\": [{\"batch\": 0, \"cut\": 1}, {\"batch\": 0, \"cut\": 1}, {\"batch\": 0, \"cut\": 2}, {\"batch\": 0, \"cut\": 1}, {\"batch\": 0, \"cut\": null}]}\n",
+          "note": "cut again and again, one or two writes further each time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "calm"
+        ],
+        [
+          4,
+          40,
+          6,
+          "alike"
+        ],
+        [
+          5,
+          40,
+          6,
+          "cuts"
+        ],
+        [
+          6,
+          60,
+          8,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          60,
+          "far"
+        ],
+        [
+          12,
+          20,
+          60,
+          "cuts"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          20,
+          "cuts"
+        ],
+        [
+          22,
+          100,
+          20,
+          "alike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After the power is back, how can your function know which lines are in the totals already?",
+    "Remember how many lines of this batch are done, under a key of your own that has the batch's name in it.",
+    "If the total and your note are written one after the other, the power can fail between them. `store.write` takes several keys at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all lines) per case",
+      "space": "O(workers)",
+      "summary": "Forget the runs and the power: add up each batch that was run, once, on top of the first totals."
+    },
+    {
+      "name": "optimal",
+      "time": "O(lines) per run",
+      "space": "O(1) keys per batch",
+      "summary": "Keep the number of finished lines under the batch's name, and write it together with the new total, so that both happen or neither does."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A load that adds to totals is cut in the middle and run again. What makes that safe?",
+    "back": "A note of what is done, written in the same all-or-nothing write as the total. Two separate writes always leave a gap where a cut pays twice or loses a line."
+  },
+  "related": [
+    "fde-morning-sheet-of-workers",
+    "fde-phone-number-fixed-by-hand",
+    "web-one-advance-paid-twice",
+    "web-milk-round-import"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Overtime ke beech power cut",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `start` (shuru ke totals, worker se minutes), `batches`, aur kram se `runs`. Run mein `batch` hai, yaani `batches` mein batch ki jagah (0 se), aur `cut`: bijli jaane se pehle kitne writes ho jaate hain, ya `null` jab bijli nahi jaati.",
+      "output_format": "Har case ke liye JSON ki ek line: aakhri run ke baad ke totals, worker se minutes.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of batches ≤ 6, 0 ≤ lines in a batch ≤ 60`\n- `1 ≤ minutes ≤ 600, 0 ≤ start total ≤ 100000`\n- `1 ≤ number of runs ≤ 30, 0 ≤ cut ≤ 100; the last run of every batch has no power cut`",
+      "statement_rules": {
+        "output_when_empty": "Bina lines wala batch kuch nahi badalta."
+      },
+      "hints": [
+        "Bijli aane ke baad tumhara function kaise jaanega ki kaunsi lines totals mein ja chuki hain?",
+        "Yaad rakho ki is batch ki kitni lines ho gayi, apni ek key mein jismein batch ka naam ho.",
+        "Total aur tumhara note ek ke baad ek likhe jaayein to bijli dono ke beech ja sakti hai. `store.write` ek saath kai keys leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Runs aur bijli ko bhool jao: jo batch chala, use pehle totals ke upar ek hi baar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Batch ke naam par khatam hui lines ki ginti rakho, aur use naye total ke saath ek hi write mein likho, taaki dono hon ya koi na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`W1` ko 480 + 60 + 30 = 570 milte hain, aur `W2` ko 90. Doosre run ko sab ho chuka milta hai aur wo kuch nahi jodta."
+            },
+            {
+              "explanation": "Run 1 mein ek write hota hai, run 2 mein koi nahi, aur run 3 baaki kar deta hai. `W1` ki do ek jaisi lines do alag ghante hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Totals mein jodne wala load beech mein kata aur phir chala. Ye safe kaise ho?",
+        "back": "Kya ho chuka hai iska note, jo total ke saath usi \"poora ya bilkul nahi\" write mein likha jaaye. Do alag writes ke beech hamesha jagah bachti hai jahan cut do baar paisa de ya line kho de."
+      }
+    }
+  }
+}
