@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-smallest-read-quorum",
+  "version": 1,
+  "title": "The smallest read that meets the last write",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-quorum-sums",
+  "tags": {
+    "topics": [
+      "system-design",
+      "consistency",
+      "replication"
+    ],
+    "patterns": [
+      "quorum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Quorums and votes",
+      "position": 1
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A store keeps every record on 7 nodes. A write is reported as done when 5 of the 7 nodes have it. How many nodes must a read ask, at least, so that at least one of them always has the last finished write?",
+  "answer": 3,
+  "tolerance": 0,
+  "unit": "nodes",
+  "explanation": "After the write, at most 7 − 5 = 2 nodes can be without it. If a read asks 2 nodes, it may meet exactly those two. With 3 nodes, at least one is outside that pair, so it has the write.\n\nThe rule in one line: the read group and the write group must overlap, R + W > N. Here R + 5 > 7, so R is at least **3**.\n\nOverlap only says that the newest value is among the answers. The reader still has to compare versions and pick it.\n\n**If you got another number**\n\n- 2: asked only as many nodes as may have missed the write; those 2 can be exactly the ones without it\n- 4: took a majority of 7, which is safe but more than needed, because the write already reached 5\n- 5: used the write's number for the read too",
+  "time_target_sec": 60,
+  "solver": "import json\nfrom itertools import combinations\nN, W = 7, 5\nnodes = range(N)\nfor r in range(1, N + 1):\n    if all(set(a) & set(b) for a in combinations(nodes, r) for b in combinations(nodes, W)):\n        break\nprint(json.dumps({\"answer\": r}))\n",
+  "revision_card": {
+    "front": "When does a read always meet the last finished write?",
+    "back": "When R + W > N: the two groups share a node."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse chhota read jo aakhri write se mile",
+      "stem": "Ek store har record 7 nodes par rakhta hai. Write tab poora maana jaata hai jab 7 me se 5 nodes ke paas wo aa jaaye. Read ko kam se kam kitne nodes se poochna hoga, taaki unme se ek ke paas aakhri poora write hamesha ho?",
+      "unit": "nodes",
+      "explanation": "Write ke baad zyada se zyada 7 − 5 = 2 nodes uske bina ho sakte hain. Read 2 nodes se pooche, to ho sakta hai theek wahi do milein. 3 nodes me kam se kam ek us jodi ke bahar ka hoga, yaani uske paas write hai.\n\nEk line ka niyam: read aur write ke group ek doosre par chadhne chahiye, R + W > N. Yahan R + 5 > 7, isliye R kam se kam **3**.\n\nOverlap sirf itna kehta hai ki naya value jawabon me hai. Use version dekh kar chunna reader ka kaam hai.\n\n**Agar tumhara number alag aaya**\n\n- 2: sirf utne nodes se poocha jinse write chhoot sakta hai; ho sakta hai wahi 2 mil jaayein jinke paas wo nahi hai\n- 4: 7 ka majority liya, jo surakshit hai par zaroorat se zyada, kyunki write 5 tak pahunch chuka hai\n- 5: read ke liye bhi write wali ginti le li",
+      "revision_card": {
+        "front": "Read aakhri poore write se hamesha kab milta hai?",
+        "back": "Jab R + W > N ho: dono groups me ek node saajha hai."
+      }
+    }
+  }
+}

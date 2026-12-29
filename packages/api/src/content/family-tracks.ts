@@ -1966,5 +1966,442 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
         }
       ]
     }
+  ],
+  "hld": [
+    {
+      "folder": "H0",
+      "slug": "hld-h0",
+      "prefix": "hld-",
+      "title": "The right questions",
+      "title_hg": "Sahi sawaal",
+      "chapters": [
+        {
+          "title": "The first five minutes",
+          "title_hg": "Pehle paanch minute"
+        },
+        {
+          "title": "What it must do",
+          "title_hg": "Use kya karna hai"
+        },
+        {
+          "title": "How well it must do it",
+          "title_hg": "Kitna achha karna hai"
+        },
+        {
+          "title": "From words to a first diagram",
+          "title_hg": "Shabdon se pehle diagram tak"
+        },
+        {
+          "title": "Scope traps in real briefs",
+          "title_hg": "Asli brief ke jaal"
+        }
+      ]
+    },
+    {
+      "folder": "H1",
+      "slug": "hld-h1",
+      "prefix": "hld-",
+      "title": "Back-of-envelope numbers",
+      "title_hg": "Number ka hisaab",
+      "chapters": [
+        {
+          "title": "Units, powers and time",
+          "title_hg": "Units, powers aur samay"
+        },
+        {
+          "title": "Requests per second",
+          "title_hg": "Har second kitni requests"
+        },
+        {
+          "title": "Storage and its growth",
+          "title_hg": "Storage aur uski badhat"
+        },
+        {
+          "title": "Bandwidth",
+          "title_hg": "Bandwidth"
+        },
+        {
+          "title": "How many servers",
+          "title_hg": "Kitne servers"
+        },
+        {
+          "title": "Memory and connections",
+          "title_hg": "Memory aur connections"
+        },
+        {
+          "title": "What it costs",
+          "title_hg": "Kharcha kitna"
+        },
+        {
+          "title": "A whole estimate from one brief",
+          "title_hg": "Ek brief se poora hisaab"
+        }
+      ]
+    },
+    {
+      "folder": "H2",
+      "slug": "hld-h2",
+      "prefix": "hld-",
+      "title": "The building blocks",
+      "title_hg": "Building blocks",
+      "chapters": [
+        {
+          "title": "Names and DNS",
+          "title_hg": "Naam aur DNS"
+        },
+        {
+          "title": "A load balancer in code",
+          "title_hg": "Load balancer, code me"
+        },
+        {
+          "title": "CDN and the edge",
+          "title_hg": "CDN aur edge"
+        },
+        {
+          "title": "API contracts",
+          "title_hg": "API ka vaada"
+        },
+        {
+          "title": "Gateways, proxies and layers",
+          "title_hg": "Gateway, proxy aur layers"
+        },
+        {
+          "title": "Polling, long polling, streams and sockets",
+          "title_hg": "Polling, stream aur socket"
+        },
+        {
+          "title": "API pieces in code",
+          "title_hg": "API ke hisse, code me"
+        }
+      ]
+    },
+    {
+      "folder": "H3",
+      "slug": "hld-h3",
+      "prefix": "hld-",
+      "title": "Data: where it lives",
+      "title_hg": "Data: kahan rahega",
+      "chapters": [
+        {
+          "title": "Choosing a store",
+          "title_hg": "Store chunna"
+        },
+        {
+          "title": "Models from the questions asked",
+          "title_hg": "Sawaalon se model"
+        },
+        {
+          "title": "Indexes",
+          "title_hg": "Indexes"
+        },
+        {
+          "title": "Copies of the data",
+          "title_hg": "Data ki copies"
+        },
+        {
+          "title": "Sharding",
+          "title_hg": "Sharding"
+        },
+        {
+          "title": "Spreading keys in code",
+          "title_hg": "Keys baantna, code me"
+        },
+        {
+          "title": "Inside a storage engine",
+          "title_hg": "Storage engine ke andar"
+        },
+        {
+          "title": "Copies and shards in code",
+          "title_hg": "Copies aur shards, code me"
+        }
+      ]
+    },
+    {
+      "folder": "H4",
+      "slug": "hld-h4",
+      "prefix": "hld-",
+      "title": "Cache and speed",
+      "title_hg": "Cache aur speed",
+      "chapters": [
+        {
+          "title": "Ways to use a cache",
+          "title_hg": "Cache use karne ke tareeke"
+        },
+        {
+          "title": "Cache numbers",
+          "title_hg": "Cache ke number"
+        },
+        {
+          "title": "When the cache is wrong",
+          "title_hg": "Jab cache galat ho"
+        },
+        {
+          "title": "Slow, and the slowest one in a hundred",
+          "title_hg": "Dheema, aur sau me sabse dheema"
+        },
+        {
+          "title": "Cache pieces in code",
+          "title_hg": "Cache ke hisse, code me"
+        }
+      ]
+    },
+    {
+      "folder": "H5",
+      "slug": "hld-h5",
+      "prefix": "hld-",
+      "title": "Queues, streams and later",
+      "title_hg": "Queue, stream aur async",
+      "chapters": [
+        {
+          "title": "Now or later",
+          "title_hg": "Abhi ya baad me"
+        },
+        {
+          "title": "Queue numbers",
+          "title_hg": "Queue ke number"
+        },
+        {
+          "title": "Delivery promises",
+          "title_hg": "Delivery ke vaade"
+        },
+        {
+          "title": "Batches and schedules",
+          "title_hg": "Batch aur schedule"
+        },
+        {
+          "title": "Queue pieces in code",
+          "title_hg": "Queue ke hisse, code me"
+        },
+        {
+          "title": "Stream pieces in code",
+          "title_hg": "Stream ke hisse, code me"
+        }
+      ]
+    },
+    {
+      "folder": "H6",
+      "slug": "hld-h6",
+      "prefix": "hld-",
+      "title": "Staying correct",
+      "title_hg": "Sahi rehna",
+      "chapters": [
+        {
+          "title": "What a reader may see",
+          "title_hg": "Reader ko kya dikh sakta hai"
+        },
+        {
+          "title": "One action, many services",
+          "title_hg": "Ek kaam, kai services"
+        },
+        {
+          "title": "Quorums and votes",
+          "title_hg": "Quorum aur vote"
+        },
+        {
+          "title": "Clocks, locks and leases",
+          "title_hg": "Ghadi, lock aur lease"
+        },
+        {
+          "title": "Unique ids in code",
+          "title_hg": "Unique id, code me"
+        },
+        {
+          "title": "The same request twice",
+          "title_hg": "Ek hi request do baar"
+        },
+        {
+          "title": "Quorum pieces in code",
+          "title_hg": "Quorum ke hisse, code me"
+        }
+      ]
+    },
+    {
+      "folder": "H7",
+      "slug": "hld-h7",
+      "prefix": "hld-",
+      "title": "Breaking and holding",
+      "title_hg": "Tootna aur sambhalna",
+      "chapters": [
+        {
+          "title": "Availability numbers",
+          "title_hg": "Availability ke number"
+        },
+        {
+          "title": "Timeouts and retries",
+          "title_hg": "Timeout aur retry"
+        },
+        {
+          "title": "Seeing it: metrics, logs, alerts",
+          "title_hg": "Dekhna: metrics, logs, alerts"
+        },
+        {
+          "title": "Retry and circuit breaker in code",
+          "title_hg": "Retry aur circuit breaker, code me"
+        },
+        {
+          "title": "Rate limits and shedding in code",
+          "title_hg": "Rate limit aur shedding, code me"
+        },
+        {
+          "title": "Failover and degradation in code",
+          "title_hg": "Failover aur degradation, code me"
+        }
+      ]
+    },
+    {
+      "folder": "H8",
+      "slug": "hld-h8",
+      "prefix": "hld-",
+      "title": "Designs that run",
+      "title_hg": "Design jo chalta hai",
+      "chapters": [
+        {
+          "title": "The read path",
+          "title_hg": "Read ka raasta"
+        },
+        {
+          "title": "Storage that grows",
+          "title_hg": "Badhta hua storage"
+        },
+        {
+          "title": "Peaks and scaling",
+          "title_hg": "Peak aur scaling"
+        },
+        {
+          "title": "Queues and workers",
+          "title_hg": "Queue aur workers"
+        },
+        {
+          "title": "When parts die",
+          "title_hg": "Jab hisse marte hain"
+        },
+        {
+          "title": "Within a tight budget",
+          "title_hg": "Kam budget me"
+        },
+        {
+          "title": "Hot keys and skew",
+          "title_hg": "Hot key aur jhukaav"
+        },
+        {
+          "title": "Whole systems",
+          "title_hg": "Poore system"
+        }
+      ]
+    },
+    {
+      "folder": "H9",
+      "slug": "hld-h9",
+      "prefix": "hld-",
+      "title": "Case studies",
+      "title_hg": "Case studies",
+      "chapters": [
+        {
+          "title": "Short links",
+          "title_hg": "Chhote links"
+        },
+        {
+          "title": "Shared text notes",
+          "title_hg": "Shared text notes"
+        },
+        {
+          "title": "A photo feed",
+          "title_hg": "Photo feed"
+        },
+        {
+          "title": "One-to-one chat",
+          "title_hg": "Do logon ki chat"
+        },
+        {
+          "title": "Notifications",
+          "title_hg": "Notifications"
+        },
+        {
+          "title": "Ride matching",
+          "title_hg": "Ride matching"
+        },
+        {
+          "title": "Live order tracking",
+          "title_hg": "Live order tracking"
+        },
+        {
+          "title": "Video streaming",
+          "title_hg": "Video streaming"
+        },
+        {
+          "title": "The train booking rush",
+          "title_hg": "Train booking ki bheed"
+        },
+        {
+          "title": "A money wallet",
+          "title_hg": "Paise ka wallet"
+        },
+        {
+          "title": "A web crawler",
+          "title_hg": "Web crawler"
+        },
+        {
+          "title": "Search suggestions",
+          "title_hg": "Search suggestions"
+        },
+        {
+          "title": "File sync",
+          "title_hg": "File sync"
+        },
+        {
+          "title": "A document edited together",
+          "title_hg": "Saath me likha document"
+        },
+        {
+          "title": "Counting ad clicks",
+          "title_hg": "Ad ke click ginna"
+        },
+        {
+          "title": "A game's leaderboard",
+          "title_hg": "Game ka leaderboard"
+        },
+        {
+          "title": "Exam results day",
+          "title_hg": "Result ka din"
+        },
+        {
+          "title": "A job scheduler",
+          "title_hg": "Job scheduler"
+        },
+        {
+          "title": "Metrics and alerts",
+          "title_hg": "Metrics aur alerts"
+        },
+        {
+          "title": "A flash sale",
+          "title_hg": "Flash sale"
+        }
+      ]
+    },
+    {
+      "folder": "H10",
+      "slug": "hld-h10",
+      "prefix": "hld-",
+      "title": "The interview, end to end",
+      "title_hg": "Interview, shuru se ant tak",
+      "chapters": [
+        {
+          "title": "Round 1: a customer support desk",
+          "title_hg": "Round 1: customer support desk"
+        },
+        {
+          "title": "Round 2: electricity meters that report",
+          "title_hg": "Round 2: report karne wale bijli meter"
+        },
+        {
+          "title": "Rounds that must run",
+          "title_hg": "Round jo chalne chahiye"
+        },
+        {
+          "title": "Rounds that build the core",
+          "title_hg": "Round jisme core banana hai"
+        }
+      ]
+    }
   ]
 };

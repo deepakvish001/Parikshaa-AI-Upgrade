@@ -12,7 +12,7 @@ import { Broken } from "../Broken.tsx";
 import { PlainCode } from "../components/PlainCode.tsx";
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { Tag, toneFor } from "./box.tsx";
-import { ChoiceField, statementBody } from "./choice.tsx";
+import { answerText, ChoiceField, RightAnswer, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { useDifficultyHidden } from "./hidden-tags.ts";
@@ -153,6 +153,8 @@ export const LW = {
   testsPassed: ["{passed}/{total} tests"],
   loadCode: ["Put this code in the editor"],
   loadConfirm: ["Replace the code in the editor with this submission's?"],
+  loadAnswer: ["Put this answer back"],
+  loadedAnswer: ["That answer is back in the answer box."],
   loaded: ["That submission's code is in the editor."],
   language: ["Language"],
   // P35u: the time limit of the language in the Code pane, per test.
@@ -1077,6 +1079,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   }
   return (
     <Suspense fallback={<Loading />}>
+      <RightAnswer problem={problem} />
       <EditorialExtras problem={problem} />
       {own.note}
       <EditorialBrief problem={problem} editorial={own.text} own={own.lang} />
@@ -1118,7 +1121,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
                 <b>{t(verdictWord(s.status, sql))}</b>
                 <span className="ln-faint lw-small">
                   {fill(t(LW.subN), { n })}
-                  {s.total > 0 ? ` · ${fill(t(LW.testsPassed), { passed: s.passed, total: s.total })}` : ""}
+                  {code && s.total > 0 ? ` · ${fill(t(LW.testsPassed), { passed: s.passed, total: s.total })}` : ""}
                   {s.language === null ? "" : ` · ${LANGUAGE_NAMES[s.language] ?? s.language}`}
                   {s.timeMs === null ? "" : ` · ${s.timeMs} ms`}
                   {memory(s.memoryKb) === null ? "" : ` · ${memory(s.memoryKb)}`}
@@ -1131,19 +1134,19 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
             {open === s.id ? (
               <div className="lw-sub-code">
                 <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })} data-content>
-                  {s.language === "web" ? webFilesText(s.answer) : s.answer}
+                  {s.language === "web" ? webFilesText(s.answer) : answerText(problem.question, s.answer)}
                 </pre>
                 <button
                   type="button"
                   className="ln-btn ln-btn-sm"
                   onClick={() => {
-                    if (!window.confirm(t(LW.loadConfirm))) return;
+                    if (code && !window.confirm(t(LW.loadConfirm))) return;
                     onLoad(code ? JSON.stringify({ language: s.language ?? (problem.question as CandidateCodeQuestion).language, source: s.answer }) : s.answer);
-                    notify({ tone: "ok", text: t(LW.loaded) });
+                    notify({ tone: "ok", text: t(code ? LW.loaded : LW.loadedAnswer) });
                   }}
                 >
                   <RotateCcw aria-hidden="true" />
-                  {t(LW.loadCode)}
+                  {t(code ? LW.loadCode : LW.loadAnswer)}
                 </button>
               </div>
             ) : null}
@@ -1762,6 +1765,7 @@ function AnswerPane({
                 {submit.data.status === "passed" ? t(LW.correct) : t(LW.incorrect)}
                 {submit.data.reward === undefined || submit.data.reward.coins <= 0 ? null : <span className="ln-badge lw-coins">{fill(t(LW.coins), { n: submit.data.reward.coins })}</span>}
               </p>
+              <RightAnswer problem={problem} />
               {test !== null ? null : (
                 <div className="lw-v-acts">
                   {submit.data.status === "passed" ? null : (

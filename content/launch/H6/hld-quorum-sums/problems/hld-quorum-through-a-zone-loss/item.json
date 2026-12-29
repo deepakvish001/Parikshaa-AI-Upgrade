@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-quorum-through-a-zone-loss",
+  "version": 1,
+  "title": "Quorums that live through a zone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-quorum-sums",
+  "tags": {
+    "topics": [
+      "system-design",
+      "consistency",
+      "availability"
+    ],
+    "patterns": [
+      "quorum",
+      "zones"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Quorums and votes",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-ration-ledger",
+    "title": "The ration card ledger",
+    "text": "A state keeps the monthly balance of every ration card in a key-value store.\n\n- Each card's record has **5 copies**: two in zone A, two in zone B, one in zone C.\n- A write is done when `W` copies have it. A read asks `R` copies and takes the value with the highest version.\n- A copy that cannot be reached does not count. If too few answer, the request fails.\n- Shops must be able to **read and write** while any one zone is down.\n- A shop must never read a balance older than the last finished write.\n\nTo keep writes going at bad moments, the team also turned on **sloppy writes**: when a home copy cannot be reached, a spare node outside the five takes the write in its place, counts towards `W`, and hands the record over later."
+  },
+  "stem": "Leave sloppy writes aside for now. Which pair of `R` and `W` meets both needs of the shops?",
+  "options": [
+    "`R = 2`, `W = 4`",
+    "`R = 2`, `W = 3`",
+    "`R = 3`, `W = 3`",
+    "`R = 1`, `W = 5`"
+  ],
+  "correct": 2,
+  "explanation": "Two tests decide it.\n\n1. **Never old:** the groups must overlap, `R + W > 5`. That leaves out 2 with 3.\n2. **Any zone may go:** losing zone A or B takes two copies, so 3 are left. Both `R` and `W` can be at most 3. That leaves out 2 with 4 and 1 with 5.\n\nOnly 3 with 3 passes both: 3 + 3 = 6 is above 5, and three copies are alive whichever zone goes.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "overlaps, but with zone A or B down only 3 copies are left and a write needs 4"
+    },
+    {
+      "option": 1,
+      "mistake": "works through a zone loss, but 2 + 3 is not above 5, so a read can miss the last write"
+    },
+    {
+      "option": 3,
+      "mistake": "every read is right, but one lost copy already stops all writes"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nzones = [2, 2, 1]\nleft = sum(zones) - max(zones)\npairs = [(3, 3), (2, 4), (2, 3), (1, 5)]\ngood = [(r, w) for r, w in pairs if r + w > 5 and max(r, w) <= left]\nassert len(good) == 1\nprint(json.dumps({\"answer\": \"`R = %d`, `W = %d`\" % good[0]}))\n",
+  "revision_card": {
+    "front": "How do zones limit a quorum?",
+    "back": "R and W may each be at most the copies left after the biggest zone is lost."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Zone jaane par bhi chalne wala quorum",
+      "stem": "Abhi sloppy writes ko alag rakho. `R` aur `W` ki kaunsi jodi dukaanon ki dono zarooratein poori karti hai?",
+      "passage": {
+        "id": "hld-ration-ledger",
+        "title": "Ration card ka ledger",
+        "text": "Ek rajya har ration card ka mahine ka balance ek key-value store me rakhta hai.\n\n- Har card ke record ki **5 copies** hain: do zone A me, do zone B me, ek zone C me.\n- Write tab poora hota hai jab `W` copies ke paas wo aa jaaye. Read `R` copies se poochta hai aur sabse bade version wali value leta hai.\n- Jis copy tak pahuncha na ja sake wo ginti me nahi aati. Kam jawab aaye to request fail hoti hai.\n- Koi bhi ek zone band ho, tab bhi dukaanein **read aur write** dono kar sakein.\n- Dukaan ko aakhri poore write se purana balance kabhi nahi dikhna chahiye.\n\nBure waqt me bhi writes chalti rahein, isliye team ne **sloppy writes** bhi chalu kiye: jab koi ghar wali copy nahi milti, to paanchon ke bahar ka ek spare node uski jagah write le leta hai, `W` me gina jaata hai, aur record baad me saunp deta hai."
+      },
+      "options": [
+        "`R = 2`, `W = 4`",
+        "`R = 2`, `W = 3`",
+        "`R = 3`, `W = 3`",
+        "`R = 1`, `W = 5`"
+      ],
+      "explanation": "Do jaanch se tay hota hai.\n\n1. **Purana kabhi nahi:** dono groups overlap karein, `R + W > 5`. Isse 2 ke saath 3 bahar.\n2. **Koi bhi zone ja sakta hai:** zone A ya B jaane par do copies jaati hain, 3 bachti hain. Isliye `R` aur `W` dono zyada se zyada 3. Isse 2 ke saath 4 aur 1 ke saath 5 bahar.\n\nSirf 3 ke saath 3 dono me paas hai: 3 + 3 = 6 paanch se zyada hai, aur koi bhi zone jaaye, teen copies zinda hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "overlap hai, par zone A ya B band ho to sirf 3 copies bachti hain aur write ko 4 chahiye"
+        },
+        {
+          "option": 1,
+          "mistake": "zone jaane par chalta hai, par 2 + 3 paanch se zyada nahi, isliye read aakhri write chhod sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "har read sahi hai, par ek copy jaate hi saare writes ruk jaate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Zones quorum ko kaise baandhte hain?",
+        "back": "R aur W dono zyada se zyada utne, jitni copies sabse bada zone jaane ke baad bachein."
+      }
+    }
+  }
+}

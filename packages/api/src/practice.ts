@@ -16,6 +16,7 @@ import {
   familyOf,
   EMPTY_PROBLEM_EXTRAS,
   publicExtras,
+  rightNumber,
   socialProof,
   type LearnConfig,
   type SignInMethod,
@@ -44,6 +45,7 @@ import {
   topicsToRead,
   type OwnFamily,
   type ProblemFamily,
+  type RightNumber,
 } from "@parikshaa/core";
 import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult, type StopReason, type StopRule } from "@parikshaa/runner";
 import {
@@ -332,6 +334,8 @@ export interface ProblemView {
   /** Null until the learner has solved it, or tried enough times. */
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
+  /** A number question's right answer and what is accepted, once the editorial is open; else left out. */
+  readonly rightAnswer?: RightNumber;
   /** Its scene, which comes with the statement, always; and the editorial's dry runs and other visuals (plan P22) while the editorial is open. */
   readonly visuals: readonly VisualView[];
   /** Its pictures (plan P23), each behind the lock of the text it is in: the statement's always, the editorial's with it. */
@@ -489,12 +493,12 @@ export interface LevelCounts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers, lesson quizzes), the code problems of ML Problems and of Web Problems, which are never DSA's, and every problem of FDE Problems and of LLD Problems, their choice questions too. */
-export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq", "ml", "web", "fde", "lld"] as const;
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers, lesson quizzes), the code problems of ML Problems and of Web Problems, which are never DSA's, and every problem of FDE, LLD and HLD Problems, their choice and number questions too. */
+export const PROGRESS_SUBJECTS = ["dsa", "sql", "mcq", "ml", "web", "fde", "lld", "hld"] as const;
 export type ProgressSubject = (typeof PROGRESS_SUBJECTS)[number];
 export const subjectOf = (p: Pick<ProblemBrief, "slug" | "kind" | "languages">): ProgressSubject => {
   const family = familyOf(p.slug);
-  if (family === "fde" || family === "lld") return family;
+  if (family === "fde" || family === "lld" || family === "hld") return family;
   if (p.kind !== "code") return "mcq";
   return family === "dsa" && p.languages.includes("sql") ? "sql" : family;
 };
@@ -1011,6 +1015,7 @@ export class PracticeService {
       question: servedQuestion(question, served),
       editorial: editorial === null ? null : served(editorial),
       editorialLocked: problem.editorial.trim() !== "" && !editorialOpen,
+      ...(editorialOpen && problem.question.kind === "numeric" ? { rightAnswer: rightNumber(problem.question) } : {}),
       visuals,
       media: media.list,
       seo: seoOf(found),

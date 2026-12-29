@@ -5,6 +5,7 @@ import {
   guardVisualDoc,
   isTextLanguage,
   questionId,
+  unitLine,
   validateQuestion,
   VISUAL_LIMITS,
   isWebQuestion,
@@ -177,13 +178,13 @@ interface Said {
  */
 const SAID: Readonly<Record<TextLanguage, Said>> = {
   en: {
-    unit: (unit) => `Give the answer in ${unit}.`,
+    unit: (unit) => unitLine("en", unit),
     sqlOutput: "One row to a line, columns separated by a tab, `NULL` for a null.",
     quizTitle: (lesson, n) => `${lesson.slice(0, 140)}: question ${n}`,
   },
   // Faisle "Hinglish projection ke apne shabd" (3 Dec 2026): a quiz question's title says "sawaal n" (slice H3).
   "hi-Latn": {
-    unit: (unit) => `Jawab ${unit} me do.`,
+    unit: (unit) => unitLine("hi-Latn", unit),
     sqlOutput: "Har row ek line me, columns ke beech ek tab, null ke liye `NULL`.",
     quizTitle: (lesson, n) => `${lesson.slice(0, 140)}: sawaal ${n}`,
   },
@@ -762,8 +763,8 @@ function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
     title: item.title,
     question: pictured,
     difficulty: item.difficulty,
-    // A choice question of FDE or LLD Problems is listed with the problems of its stage, by plain topics: its section and chapter are no topic.
-    tags: familyOf(item.slug) === "fde" || familyOf(item.slug) === "lld" ? problemTags(item) : tagsOf(item.tags, [item.section, item.topic]),
+    // A choice or number question of FDE, LLD or HLD Problems is listed with the problems of its stage, by plain topics: its section and chapter are no topic.
+    tags: ["fde", "lld", "hld"].includes(familyOf(item.slug)) ? problemTags(item) : tagsOf(item.tags, [item.section, item.topic]),
     editorial: fill(item.explanation) + (shortcut === undefined ? "" : `\n\n> **Shortcut:** ${fill(shortcut)}`),
     hint: "",
   };

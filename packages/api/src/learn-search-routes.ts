@@ -30,7 +30,7 @@ const group = z.union([
   z.object({ type: z.literal("lesson"), items: z.array(z.object({ slug: z.string(), title: z.string(), textLanguage, minutes: z.number(), path: z.string() })).readonly() }),
   z.object({
     type: z.literal("problem"),
-    items: z.array(z.object({ slug: z.string(), title: z.string(), textLanguage, difficulty: z.enum(["easy", "medium", "hard"]), kind: z.enum(["code", "sql", "mcq"]), status, path: z.string() })).readonly(),
+    items: z.array(z.object({ slug: z.string(), title: z.string(), textLanguage, difficulty: z.enum(["easy", "medium", "hard"]), kind: z.enum(["code", "sql", "mcq", "numeric"]), status, path: z.string() })).readonly(),
   }),
   z.object({ type: z.literal("topic"), items: z.array(z.object({ name: z.string(), problems: z.number(), path: z.string() })).readonly() }),
   z.object({ type: z.literal("company"), items: z.array(z.object({ slug: z.string(), name: z.string(), problems: z.number(), path: z.string() })).readonly() }),

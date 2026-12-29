@@ -124,6 +124,8 @@ export interface Problem {
   readonly question: CandidateQuestion;
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
+  /** A number question's right answer and the two ends of what is accepted, once the editorial is open. */
+  readonly rightAnswer?: { readonly value: number; readonly from: number; readonly to: number };
   /**
    * Its `scene`, the interactive picture under the statement, always; the editorial's dry runs and other visuals only
    * while the editorial is open. Absent from a server that predates them.
@@ -384,14 +386,14 @@ interface Counts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers), and those of ML, Web, FDE and LLD Problems. */
-export type ProgressSubject = "dsa" | "sql" | "mcq" | "ml" | "web" | "fde" | "lld";
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers), and those of ML, Web, FDE, LLD and HLD Problems. */
+export type ProgressSubject = "dsa" | "sql" | "mcq" | "ml" | "web" | "fde" | "lld" | "hld";
 
 export interface Progress {
   readonly solved: Counts;
   readonly available: Counts;
   /** The same split by subject (the dashboard's donut shows DSA alone). Absent from a server before TP1. */
-  readonly bySubject?: { readonly [S in ProgressSubject as S extends "ml" | "web" | "fde" | "lld" ? never : S]: { readonly solved: Counts; readonly available: Counts } } & { readonly [S in "ml" | "web" | "fde" | "lld"]?: { readonly solved: Counts; readonly available: Counts } };
+  readonly bySubject?: { readonly [S in ProgressSubject as S extends "ml" | "web" | "fde" | "lld" | "hld" ? never : S]: { readonly solved: Counts; readonly available: Counts } } & { readonly [S in "ml" | "web" | "fde" | "lld" | "hld"]?: { readonly solved: Counts; readonly available: Counts } };
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;

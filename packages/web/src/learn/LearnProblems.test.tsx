@@ -671,7 +671,7 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
   });
 });
 
-describe("ML, Web, FDE and LLD Problems", () => {
+describe("ML, Web, FDE, LLD and HLD Problems", () => {
   const PARTS = [
     { title: "Reading shapes", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
     { title: "Floating point traps", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
@@ -817,6 +817,36 @@ describe("ML, Web, FDE and LLD Problems", () => {
     expect(screen.getByRole("region", { name: FP.title })).toBeInTheDocument();
   });
 
+  it("shows HLD Problems after the same design: its stages, its Python problems, its choice questions and its numbers on one page", async () => {
+    const parts = [
+      { title: "What to ask first", stage: "Scope", lang: "en", id: "H0", track: "hld-h0" },
+      { title: "Requests a second", stage: "Numbers", lang: "en", id: "H1", track: "hld-h1" },
+    ];
+    const list = [
+      ml("hld-what-to-ask", "Before the first box", 1, 0, { kind: "mcq", languages: [], tags: ["hld", "requirements"] }),
+      ml("hld-peak-reads", "The menu at lunch", 2, 1, { kind: "numeric", languages: [], tags: ["hld", "hld-numbers", "traffic"] }),
+      ml("hld-hash-ring", "Who holds the key", 3, 1, { tags: ["hashing"] }),
+    ];
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: list, course: { track: "hld", total: 3, modules: parts } } });
+    at("/hld");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "HLD Problems" })).toBeInTheDocument();
+    const path = await screen.findByRole("region", { name: FP.title });
+    expect(within(path).getAllByRole("button", { name: /^H\d+ / })).toHaveLength(2);
+    const links = within(screen.getByRole("table")).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["hld-what-to-ask", "hld-peak-reads", "hld-hash-ring"].map((slug) => `/practice/${SITE}/problems/${slug}?order=hld`));
+    expect(container).not.toHaveTextContent(/Hld numbers/i);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("names the path of HLD Problems before its first problem is there", async () => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [], course: { track: "hld", total: 0, modules: [{ title: "What to ask first", stage: "Scope", lang: "en", id: "H0", track: "hld-h0" }] } } });
+    at("/hld");
+    renderLearn();
+    expect(await screen.findByRole("heading", { name: en(PB.hldNoneTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: FP.title })).toBeInTheDocument();
+  });
+
   it("says that there are no web problems yet and leads to the JavaScript ones", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [], course: { track: "web", total: 0, modules: [] } } });
     at("/web?learn_full=1");
@@ -839,9 +869,11 @@ describe("ML, Web, FDE and LLD Problems", () => {
     const looks = stagesOfParts(web.map((stage, index) => ({ index, id: `W${40 - index}`, stage, title: "x", lang: "en" as const, module: 1, modules: 1 })) as never, []).map((s) => s.look.picture);
     expect(new Set(looks).size).toBe(web.length);
     expect(looks).not.toContain("window");
-    // Each of LLD Problems' eleven has a drawing of its own.
-    const lld = stagesOfParts(Array.from({ length: 11 }, (_, index) => ({ index, id: `D${index}`, stage: `Stage ${index}`, title: "x", lang: "en" as const, module: 1, modules: 1 })) as never, []).map((s) => s.look.picture);
-    expect(new Set(lld).size).toBe(11);
+    // Each of LLD Problems' eleven has a drawing of its own, and so has each of HLD Problems'.
+    for (const letter of ["D", "H"]) {
+      const drawn = stagesOfParts(Array.from({ length: 11 }, (_, index) => ({ index, id: `${letter}${index}`, stage: `Stage ${index}`, title: "x", lang: "en" as const, module: 1, modules: 1 })) as never, []).map((s) => s.look.picture);
+      expect(new Set(drawn).size, letter).toBe(11);
+    }
     const params = readParams("?stage=m4&chapter=2");
     expect([params.stage, params.chapter]).toEqual(["m4", 2]);
     expect(writeParams("", params)).toBe("?stage=m4&chapter=2");

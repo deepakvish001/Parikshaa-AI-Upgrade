@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-cache-or-replicas",
+  "version": 1,
+  "title": "Cache or Replicas for a Timetable Site",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between a cache and more read copies.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "The read path",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ reads ≤ 200000`, `0 ≤ writes ≤ 5000`\n- `100 ≤ server_rps ≤ 5000`, `500 ≤ db_rps ≤ 20000`\n- `1 ≤ db_ms ≤ 50`, `3 ≤ limit_ms ≤ 200`\n- `1 ≤` rows of `hits` `≤ 8`, `gb` at most 512, `percent` at most 99, both rising\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "reads",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "writes",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 3,
+      "max": 200
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-only-on-the-primary.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the reads on a replica; each replica takes all writes too, so adding copies helps less than this design thinks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-servers-filled-to-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Fills every app server to 100% of its tested speed, which leaves no room at the peak."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-cache-always.py"
+      },
+      "expect": "WA",
+      "why": "Takes the biggest cache because more hits must be better; the last few percent cost more than a replica."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"reads\": 6000, \"writes\": 100, \"server_rps\": 1000, \"db_rps\": 1000, \"db_ms\": 10, \"limit_ms\": 12, \"hits\": [[0, 0], [4, 60], [8, 80], [16, 90]], \"server_price\": 10, \"gb_price\": 5, \"replica_price\": 60, \"budget\": 260}\n{\"reads\": 6000, \"writes\": 100, \"server_rps\": 1000, \"db_rps\": 1000, \"db_ms\": 10, \"limit_ms\": 12, \"hits\": [[0, 0], [4, 60], [8, 80], [16, 90]], \"server_price\": 10, \"gb_price\": 5, \"replica_price\": 60, \"budget\": 150}\n",
+          "expected": "{\"servers\": 9, \"cache_gb\": 16, \"replicas\": 0}\nservers:ok database:ok read_time:ok cost:ok\nnull\nno design\n",
+          "explanation": "6100 requests need 9 servers. With 16 GB, 600 reads and 100 writes a second reach the primary: 70% busy, mean read time about 5.3 ms, price 170. With 8 GB, two replicas are needed: also right within 260, at 250. For 150 nothing holds."
+        },
+        {
+          "input": "1\n{\"reads\": 6000, \"writes\": 100, \"server_rps\": 1000, \"db_rps\": 1000, \"db_ms\": 10, \"limit_ms\": 12, \"hits\": [[0, 0], [4, 60], [8, 80], [16, 90]], \"server_price\": 10, \"gb_price\": 50, \"replica_price\": 60, \"budget\": 600}\n",
+          "expected": "{\"servers\": 9, \"cache_gb\": 4, \"replicas\": 5}\nservers:ok database:ok read_time:ok cost:ok\n",
+          "explanation": "Now a GB costs 50. 4 GB leave 2400 reads for the replicas. With 4 replicas the database holds at 70% busy, but the mean read time is 15.3 ms. With 5 it is 11.5 ms, and the price is 590."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reads\": 1, \"writes\": 0, \"server_rps\": 100, \"db_rps\": 500, \"db_ms\": 1, \"limit_ms\": 4, \"hits\": [[0, 0]], \"server_price\": 1, \"gb_price\": 1, \"replica_price\": 1, \"budget\": 1}\n",
+          "note": "one read a second, no writes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reads\": 700, \"writes\": 0, \"server_rps\": 1000, \"db_rps\": 875, \"db_ms\": 2, \"limit_ms\": 12, \"hits\": [[0, 0]], \"server_price\": 7, \"gb_price\": 1, \"replica_price\": 9, \"budget\": 7}\n",
+          "note": "exactly 70% on the servers, exactly 80% on the database, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"reads\": 1000, \"writes\": 0, \"server_rps\": 1000, \"db_rps\": 2000, \"db_ms\": 20, \"limit_ms\": 10, \"hits\": [[0, 0], [2, 70]], \"server_price\": 5, \"gb_price\": 5, \"replica_price\": 5, \"budget\": 30}\n",
+          "note": "the database keeps up, but the read time does not hold until the cache is there"
+        },
+        {
+          "input": "1\n{\"reads\": 5000, \"writes\": 850, \"server_rps\": 1000, \"db_rps\": 1000, \"db_ms\": 5, \"limit_ms\": 50, \"hits\": [[0, 0], [8, 90]], \"server_price\": 5, \"gb_price\": 1, \"replica_price\": 1, \"budget\": 100000}\n",
+          "note": "writes alone keep every copy busy: more replicas never help enough"
+        },
+        {
+          "input": "1\n{\"reads\": 4000, \"writes\": 400, \"server_rps\": 2000, \"db_rps\": 1000, \"db_ms\": 5, \"limit_ms\": 40, \"hits\": [[0, 0]], \"server_price\": 5, \"gb_price\": 5, \"replica_price\": 20, \"budget\": 220}\n",
+          "note": "half of the writes' room is gone on each replica"
+        },
+        {
+          "input": "1\n{\"reads\": 3000, \"writes\": 50, \"server_rps\": 1000, \"db_rps\": 2000, \"db_ms\": 4, \"limit_ms\": 12, \"hits\": [[0, 0], [4, 50], [64, 60], [256, 65]], \"server_price\": 10, \"gb_price\": 10, \"replica_price\": 50, \"budget\": 100}\n",
+          "note": "the biggest cache is a waste"
+        },
+        {
+          "input": "1\n{\"reads\": 9000, \"writes\": 100, \"server_rps\": 1300, \"db_rps\": 2000, \"db_ms\": 4, \"limit_ms\": 20, \"hits\": [[0, 0]], \"server_price\": 10, \"gb_price\": 10, \"replica_price\": 50, \"budget\": 400}\n",
+          "note": "no cache is on offer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "writes"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "writes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "writes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "writes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The number of app servers does not depend on the cache or on the replicas. Work it out first, on its own.",
+    "A cache size between two rows of `hits` costs more and answers nothing more. So only a few sizes are worth a look.",
+    "For each size in `hits`, raise the replicas from 0 until `database` and `read_time` hold, then compare the costs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(servers · gb · replicas)",
+      "space": "O(1)",
+      "summary": "Try every design in the ranges and keep the first that holds. Fine for a small site, but there are over 13 million designs in all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows of hits · replicas)",
+      "space": "O(1)",
+      "summary": "Take the fewest servers that stay under 70%. Then, for each cache size of the table, take the fewest replicas that hold, and keep the cheapest of these few designs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does the tenth read replica help less than the first?",
+    "back": "Every replica takes all writes too, so only the room left by the writes serves reads."
+  },
+  "related": [
+    "hld-servers-for-the-morning",
+    "hld-servers-and-a-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Timetable site ke liye cache ya replicas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ reads ≤ 200000`, `0 ≤ writes ≤ 5000`\n- `100 ≤ server_rps ≤ 5000`, `500 ≤ db_rps ≤ 20000`\n- `1 ≤ db_ms ≤ 50`, `3 ≤ limit_ms ≤ 200`\n- `1 ≤` `hits` ki rows `≤ 8`, `gb` zyada se zyada 512, `percent` zyada se zyada 99, dono badhte hue\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Jab koi design chaaron zarooratein poori na kare to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "App servers ki ginti cache ya replicas par nirbhar nahi hai. Use pehle, alag se nikaalo.",
+        "`hits` ki do rows ke beech ka cache size zyada mehenga hai aur kuch zyada jawab nahi deta. Isliye thode hi sizes dekhne layak hain.",
+        "`hits` ke har size ke liye replicas 0 se badhate jao jab tak `database` aur `read_time` tik na jaayein, phir cost milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ranges ka har design aazmao aur pehla jo tike use rakho. Chhoti site ke liye theek hai, par kul 1 crore 30 lakh se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse kam servers lo jo 70% ke andar rahein. Phir table ke har cache size ke liye sabse kam replicas lo jo tik jaayein, aur in thode se designs me sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6100 requests ko 9 servers chahiye. 16 GB ke saath har second 600 reads aur 100 writes primary tak jaate hain: 70% busy, ausat read time lagbhag 5.3 ms, daam 170. 8 GB ke saath 2 replicas chahiye: 260 ke andar wo bhi sahi hai, daam 250. 150 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab ek GB 50 ka hai. 4 GB replicas ke liye 2400 reads chhodta hai. 4 replicas par database 70% busy par tikta hai, par ausat read time 15.3 ms hai. 5 par wo 11.5 ms hai, aur daam 590."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dasvi read replica pehli jitni madad kyun nahi karti?",
+        "back": "Har replica saare writes bhi leti hai, isliye writes ke baad bachi jagah hi reads ke kaam aati hai."
+      }
+    }
+  }
+}

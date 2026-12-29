@@ -1,0 +1,252 @@
+=== q
+slug: hld-smallest-read-quorum
+title: The smallest read that meets the last write
+title_hg: Sabse chhota read jo aakhri write se mile
+level: easy
+time: 60
+patterns: quorum
+topics: consistency, replication
+answer: 3
+tolerance: 0
+unit: nodes
+unit_hg: nodes
+--- stem
+A store keeps every record on 7 nodes. A write is reported as done when 5 of the 7 nodes have it. How many nodes must a read ask, at least, so that at least one of them always has the last finished write?
+--- stem_hg
+Ek store har record 7 nodes par rakhta hai. Write tab poora maana jaata hai jab 7 me se 5 nodes ke paas wo aa jaaye. Read ko kam se kam kitne nodes se poochna hoga, taaki unme se ek ke paas aakhri poora write hamesha ho?
+--- mistakes
+- 2 :: asked only as many nodes as may have missed the write; those 2 can be exactly the ones without it :: sirf utne nodes se poocha jinse write chhoot sakta hai; ho sakta hai wahi 2 mil jaayein jinke paas wo nahi hai
+- 4 :: took a majority of 7, which is safe but more than needed, because the write already reached 5 :: 7 ka majority liya, jo surakshit hai par zaroorat se zyada, kyunki write 5 tak pahunch chuka hai
+- 5 :: used the write's number for the read too :: read ke liye bhi write wali ginti le li
+--- why
+After the write, at most 7 − 5 = 2 nodes can be without it. If a read asks 2 nodes, it may meet exactly those two. With 3 nodes, at least one is outside that pair, so it has the write.
+
+The rule in one line: the read group and the write group must overlap, R + W > N. Here R + 5 > 7, so R is at least **3**.
+
+Overlap only says that the newest value is among the answers. The reader still has to compare versions and pick it.
+--- why_hg
+Write ke baad zyada se zyada 7 − 5 = 2 nodes uske bina ho sakte hain. Read 2 nodes se pooche, to ho sakta hai theek wahi do milein. 3 nodes me kam se kam ek us jodi ke bahar ka hoga, yaani uske paas write hai.
+
+Ek line ka niyam: read aur write ke group ek doosre par chadhne chahiye, R + W > N. Yahan R + 5 > 7, isliye R kam se kam **3**.
+
+Overlap sirf itna kehta hai ki naya value jawabon me hai. Use version dekh kar chunna reader ka kaam hai.
+--- solver
+import json
+from itertools import combinations
+N, W = 7, 5
+nodes = range(N)
+for r in range(1, N + 1):
+    if all(set(a) & set(b) for a in combinations(nodes, r) for b in combinations(nodes, W)):
+        break
+print(json.dumps({"answer": r}))
+--- card
+When does a read always meet the last finished write? :: When R + W > N: the two groups share a node.
+--- card_hg
+Read aakhri poore write se hamesha kab milta hai? :: Jab R + W > N ho: dono groups me ek node saajha hai.
+
+=== q
+slug: hld-lost-nodes-still-a-leader
+title: How many more members may be lost
+title_hg: Aur kitne members kho sakte hain
+level: medium
+time: 90
+patterns: majority
+topics: consistency, failover
+answer: 3
+tolerance: 0
+unit: members
+unit_hg: members
+--- stem
+A cluster has 9 members. To become leader, a member needs votes from more than half of **all** members on the list, whether they are alive or not. One member is away for repair and is still on the list. How many more members can stop, at most, so that the others can still choose a leader?
+--- stem_hg
+Ek cluster me 9 members hain. Leader banne ke liye list ke **saare** members me se aadhe se zyada ke vote chahiye, chahe wo zinda hon ya nahi. Ek member repair me gaya hai aur abhi bhi list me hai. Zyada se zyada aur kitne members ruk sakte hain, taaki baaki phir bhi leader chun sakein?
+--- mistakes
+- 4 :: 9 members can lose 4 in all, but one of those 4 is already away :: 9 me se kul 4 kho sakte hain, par un 4 me se ek pehle hi gaya hua hai
+- 5 :: counted the votes needed, not the losses allowed :: zaroori votes gin liye, kitne kho sakte hain wo nahi
+- 7 :: thought any two living members can agree on a leader :: socha ki koi bhi do zinda members leader chun lenge
+--- why
+More than half of 9 is 5 votes. So at least 5 members must be alive, and at most 9 − 5 = 4 may be away in all.
+
+One is away already. That leaves 4 − 1 = **3** more.
+
+Taking the member off the list first would change the sum: with 8 on the list the majority is still 5, so 8 − 5 = 3 may stop. The number is the same here. This is also why odd sizes are usual: 8 members survive no more losses than 7.
+--- why_hg
+9 ke aadhe se zyada matlab 5 vote. Yaani kam se kam 5 members zinda chahiye, aur kul 9 − 5 = 4 se zyada nahi ja sakte.
+
+Ek pehle hi gaya hua hai. Bache 4 − 1 = **3** aur.
+
+Agar us member ko pehle list se hata dete to hisaab badalta: list me 8 hon to bhi majority 5 hai, yaani 8 − 5 = 3 ruk sakte hain. Yahan number wahi hai. Isi wajah se aksar odd size rakhte hain: 8 members utne hi nuksaan jhelte hain jitne 7.
+--- solver
+import json
+members, away = 9, 1
+more = 0
+while 2 * (members - away - (more + 1)) > members:
+    more += 1
+print(json.dumps({"answer": more}))
+--- card
+How many of N voting members may be lost? :: N minus the majority: N − (N // 2 + 1). Members on the list count even when dead.
+--- card_hg
+N voting members me se kitne kho sakte hain? :: N me se majority ghatao: N − (N // 2 + 1). List ka member mara ho tab bhi ginti me hai.
+
+=== q
+slug: hld-quorum-through-a-zone-loss
+title: Quorums that live through a zone
+title_hg: Zone jaane par bhi chalne wala quorum
+level: medium
+time: 120
+patterns: quorum, zones
+topics: consistency, availability
+passage: hld-ration-ledger
+--- passage
+The ration card ledger
+A state keeps the monthly balance of every ration card in a key-value store.
+
+- Each card's record has **5 copies**: two in zone A, two in zone B, one in zone C.
+- A write is done when `W` copies have it. A read asks `R` copies and takes the value with the highest version.
+- A copy that cannot be reached does not count. If too few answer, the request fails.
+- Shops must be able to **read and write** while any one zone is down.
+- A shop must never read a balance older than the last finished write.
+
+To keep writes going at bad moments, the team also turned on **sloppy writes**: when a home copy cannot be reached, a spare node outside the five takes the write in its place, counts towards `W`, and hands the record over later.
+--- passage_hg
+Ration card ka ledger
+Ek rajya har ration card ka mahine ka balance ek key-value store me rakhta hai.
+
+- Har card ke record ki **5 copies** hain: do zone A me, do zone B me, ek zone C me.
+- Write tab poora hota hai jab `W` copies ke paas wo aa jaaye. Read `R` copies se poochta hai aur sabse bade version wali value leta hai.
+- Jis copy tak pahuncha na ja sake wo ginti me nahi aati. Kam jawab aaye to request fail hoti hai.
+- Koi bhi ek zone band ho, tab bhi dukaanein **read aur write** dono kar sakein.
+- Dukaan ko aakhri poore write se purana balance kabhi nahi dikhna chahiye.
+
+Bure waqt me bhi writes chalti rahein, isliye team ne **sloppy writes** bhi chalu kiye: jab koi ghar wali copy nahi milti, to paanchon ke bahar ka ek spare node uski jagah write le leta hai, `W` me gina jaata hai, aur record baad me saunp deta hai.
+--- stem
+Leave sloppy writes aside for now. Which pair of `R` and `W` meets both needs of the shops?
+--- stem_hg
+Abhi sloppy writes ko alag rakho. `R` aur `W` ki kaunsi jodi dukaanon ki dono zarooratein poori karti hai?
+--- options
+* `R = 3`, `W = 3`
+- `R = 2`, `W = 4` :: overlaps, but with zone A or B down only 3 copies are left and a write needs 4 :: overlap hai, par zone A ya B band ho to sirf 3 copies bachti hain aur write ko 4 chahiye
+- `R = 2`, `W = 3` :: works through a zone loss, but 2 + 3 is not above 5, so a read can miss the last write :: zone jaane par chalta hai, par 2 + 3 paanch se zyada nahi, isliye read aakhri write chhod sakta hai
+- `R = 1`, `W = 5` :: every read is right, but one lost copy already stops all writes :: har read sahi hai, par ek copy jaate hi saare writes ruk jaate hain
+--- why
+Two tests decide it.
+
+1. **Never old:** the groups must overlap, `R + W > 5`. That leaves out 2 with 3.
+2. **Any zone may go:** losing zone A or B takes two copies, so 3 are left. Both `R` and `W` can be at most 3. That leaves out 2 with 4 and 1 with 5.
+
+Only 3 with 3 passes both: 3 + 3 = 6 is above 5, and three copies are alive whichever zone goes.
+--- why_hg
+Do jaanch se tay hota hai.
+
+1. **Purana kabhi nahi:** dono groups overlap karein, `R + W > 5`. Isse 2 ke saath 3 bahar.
+2. **Koi bhi zone ja sakta hai:** zone A ya B jaane par do copies jaati hain, 3 bachti hain. Isliye `R` aur `W` dono zyada se zyada 3. Isse 2 ke saath 4 aur 1 ke saath 5 bahar.
+
+Sirf 3 ke saath 3 dono me paas hai: 3 + 3 = 6 paanch se zyada hai, aur koi bhi zone jaaye, teen copies zinda hain.
+--- solver
+import json
+zones = [2, 2, 1]
+left = sum(zones) - max(zones)
+pairs = [(3, 3), (2, 4), (2, 3), (1, 5)]
+good = [(r, w) for r, w in pairs if r + w > 5 and max(r, w) <= left]
+assert len(good) == 1
+print(json.dumps({"answer": "`R = %d`, `W = %d`" % good[0]}))
+--- card
+How do zones limit a quorum? :: R and W may each be at most the copies left after the biggest zone is lost.
+--- card_hg
+Zones quorum ko kaise baandhte hain? :: R aur W dono zyada se zyada utne, jitni copies sabse bada zone jaane ke baad bachein.
+
+=== q
+slug: hld-quorum-met-but-old
+title: The quorum was met and the balance was old
+title_hg: Quorum poora, phir bhi purana balance
+level: medium
+time: 120
+patterns: quorum, sloppy-quorum
+topics: consistency, replication
+passage: hld-ration-ledger
+--- stem
+The store runs with `R = 3`, `W = 3` and sloppy writes on. A shop writes a card's new balance and is told it is done. A minute later another shop reads the card, gets three answers from home copies, and sees the **old** balance. Which event explains this?
+--- stem_hg
+Store `R = 3`, `W = 3` par chal raha hai aur sloppy writes chalu hain. Ek dukaan card ka naya balance likhti hai aur use bataya jaata hai ki ho gaya. Ek minute baad doosri dukaan wahi card padhti hai, ghar wali copies se teen jawab milte hain, aur **purana** balance dikhta hai. Ye kis ghatna se hua?
+--- options
+* Zone A was cut off during the write, and two of its three marks came from spare nodes
+- Zone C was down during the write, and the four other copies took it :: with four home copies holding the write, any three home copies include one that has it :: chaar ghar wali copies ke paas write ho, to koi bhi teen ghar wali copies me ek ke paas wo hogi hi
+- Two shops read at the same moment and the slower answer came last :: the reader takes the highest version, so the order in which answers come does not matter :: reader sabse bada version leta hai, isliye jawab kis kram me aaye isse fark nahi padta
+- One of the three home copies that took the write lost power a minute later :: the last write still sits on two living home copies, and a read of three living copies meets one of them :: aakhri write do zinda ghar wali copies par hai, aur teen zinda copies ka read unme se ek se milega hi
+--- options_hg
+Write ke waqt zone A kata hua tha, aur uske teen me se do nishaan spare nodes ke the
+Write ke waqt zone C band tha, aur baaki chaar copies ne write le liya
+Do dukaanon ne ek hi pal padha aur dheema jawab aakhir me aaya
+Write lene wali teen ghar wali copies me se ek ki bijli ek minute baad chali gayi
+--- why
+`R + W > 5` promises an overlap only when both groups are taken from the **same five** copies.
+
+With sloppy writes, a write can count spare nodes. If two of its three marks came from spares, only one home copy is sure to have the new balance. The read then asks three home copies and may get three that have not seen it. Nothing is lost: the spares hand the record over later. But until then the read is old, although every count was met.
+
+The other events leave the write on enough home copies: four of five in one case, two of the four living ones in another.
+--- why_hg
+`R + W > 5` overlap ka vaada tabhi karta hai jab dono groups **unhi paanch** copies se bane hon.
+
+Sloppy writes me spare nodes bhi ginti me aa jaate hain. Agar teen me se do nishaan spare ke the, to naya balance pakka sirf ek ghar wali copy par hai. Phir read teen ghar wali copies se poochta hai, aur ho sakta hai teeno aisi milein jinhone wo dekha hi nahi. Kuch khoya nahi: spare baad me record saunp dete hain. Par tab tak read purana hai, chahe har ginti poori ho.
+
+Baaki ghatnaon me write kaafi ghar wali copies par rehta hai: ek me paanch me se chaar, doosri me chaar zinda me se do.
+--- card
+R + W > N and the read is still old: what to suspect? :: A sloppy write: spares outside the N copies were counted.
+--- card_hg
+R + W > N hai phir bhi read purana: kis par shak karo? :: Sloppy write: N copies ke bahar ke spare gin liye gaye.
+
+=== q
+slug: hld-two-leaders-one-term
+title: The old leader comes back
+title_hg: Purana leader laut aaya
+level: hard
+time: 150
+patterns: leader-election, terms
+topics: consistency, failover
+passage: hld-ration-ledger-leader
+--- passage
+One leader for the ledger
+The state later moves the ledger to five servers with **one leader**.
+
+- A server becomes leader for a **term** (a number that only grows) when at least 3 of the 5 servers vote for it. A server votes once in a term.
+- Every message carries its sender's term. A server that has seen a higher term refuses the message and answers with that higher term.
+- A write is finished only when the leader and enough others, at least 3 servers together, have stored it.
+- Server S1 leads term 6. The network then cuts S1 and S2 off from S3, S4 and S5. The three elect S4 for term 7. S1 has not heard of this and still takes requests from shops on its side.
+--- passage_hg
+Ledger ka ek leader
+Baad me rajya ledger ko paanch servers par le jaata hai, jinka **ek leader** hota hai.
+
+- Koi server ek **term** (sirf badhne wala number) ka leader tab banta hai jab 5 me se kam se kam 3 servers use vote dein. Ek term me ek server ek hi baar vote deta hai.
+- Har message me bhejne wale ka term hota hai. Jis server ne usse bada term dekha hai, wo message mana karta hai aur wahi bada term jawab me bhejta hai.
+- Write tab poora hota hai jab leader aur kaafi baaki, milakar kam se kam 3 servers, use store kar lein.
+- Server S1 term 6 ka leader hai. Phir network S1 aur S2 ko S3, S4 aur S5 se kaat deta hai. Teeno milkar term 7 ke liye S4 ko chunte hain. S1 ko iska pata nahi aur wo apni taraf ki dukaanon se requests leta rehta hai.
+--- stem
+A shop on S1's side writes a balance while the network is cut, and S1 sends the write to all servers. What happens to this write, and what stops S1 when the network heals?
+--- stem_hg
+Network kata hua hai aur S1 ki taraf ki ek dukaan balance likhti hai. S1 wo write saare servers ko bhejta hai. Is write ka kya hota hai, aur network judne par S1 ko kya rokta hai?
+--- options
+* It stays unfinished with 2 stores; later S1 meets term 7 in an answer and steps down
+- It finishes with 2 stores, because S1's side has only 2 servers to count :: the majority is of all five servers, not of the ones a leader can reach :: majority saare paanch servers ki hoti hai, sirf un ki nahi jin tak leader pahunch sakta hai
+- It stays unfinished with 2 stores; later S4 steps down because S1 was leader first :: the higher term wins, not the older leader :: bada term jeetta hai, purana leader nahi
+- S1 refuses it at once, because it knows that it has lost its majority :: nothing in the rules tells S1 this while it is cut off; it only waits for marks that never come :: kate hone par niyamon me kuch bhi S1 ko ye nahi batata; wo bas un nishaanon ka intezaar karta hai jo kabhi nahi aate
+--- options_hg
+Wo 2 stores ke saath adhoora rehta hai; baad me S1 ko jawab me term 7 milta hai aur wo pad chhod deta hai
+Wo 2 stores ke saath poora ho jaata hai, kyunki S1 ki taraf ginne ko 2 hi servers hain
+Wo 2 stores ke saath adhoora rehta hai; baad me S4 pad chhodta hai kyunki S1 pehle leader tha
+S1 use turant mana kar deta hai, kyunki use pata hai ki majority ja chuki hai
+--- why
+**The write.** S1 and S2 can store it: 2 servers. The rule asks for 3 of all five, so S1 can never tell the shop that it is done. On the other side S4, S5 and S3 are three, so term 7 can finish writes.
+
+**The old leader.** When the network heals, S1's next message says term 6. S3 has seen 7, refuses it and answers 7. S1 sees a higher term and steps down.
+
+The two parts work together. The majority makes sure that two leaders cannot both finish writes, because two groups of 3 out of 5 share a server. The term lets that shared server tell which leader is the newer one. The shop's write was never promised, so it may be thrown away.
+--- why_hg
+**Write.** S1 aur S2 ise store kar sakte hain: 2 servers. Niyam saare paanch me se 3 maangta hai, isliye S1 dukaan ko kabhi nahi keh sakta ki ho gaya. Doosri taraf S4, S5 aur S3 teen hain, isliye term 7 apne writes poore kar sakta hai.
+
+**Purana leader.** Network judne par S1 ka agla message term 6 kehta hai. S3 ne 7 dekha hai, wo mana karta hai aur jawab me 7 bhejta hai. S1 bada term dekh kar leader pad chhod deta hai.
+
+Dono hisse saath kaam karte hain. Majority pakka karti hai ki do leader dono writes poore na kar sakein, kyunki 5 me se 3 ke do groups me ek server saajha hota hai. Term us saajhe server ko batata hai ki naya leader kaun hai. Dukaan ke write ka vaada kabhi hua hi nahi tha, isliye use hataya ja sakta hai.
+--- card
+Why do elections need a majority and a term? :: The majority lets only one side finish writes; the term tells everyone which leader is older.
+--- card_hg
+Election me majority aur term dono kyun? :: Majority se sirf ek taraf ke writes poore hote hain; term batata hai kaun sa leader purana hai.

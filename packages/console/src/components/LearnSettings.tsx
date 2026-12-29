@@ -34,6 +34,7 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   web: ["Web Problems", "Practice", "HTML, CSS and JavaScript pages to build. Until it has problems, it says so and points to JavaScript."],
   fde: ["FDE Problems", "Practice", "Forward deployed engineering, stage by stage: customer data, APIs, AI apps, cases. Open it when its problems are published; its server problems also need Web problems (Code Studio) on."],
   lld: ["LLD Problems", "Practice", "Low-level design, stage by stage: classes, SOLID, design patterns, machine coding. Open it when its problems are published."],
+  hld: ["HLD Problems", "Practice", "System design, stage by stage: scope, numbers, data, cache, queues, failure, case studies. Open it when its problems are published."],
   labs: ["Labs", "Practice", "Python notebooks over our own tables, run in the learner's browser: nothing of them is kept on the server yet."],
   "study-plans": ["Study plans", "Practice"],
   sheet: ["DSA sheet", "Practice"],

@@ -117,18 +117,18 @@ describe("Learn settings", () => {
     expect(screen.getByText(/Last saved by Ravi Kumar/)).toBeInTheDocument();
   });
 
-  it("lists ML, Web, FDE and LLD Problems after DSA Problems, off until staff turn them on, each with what it needs first", async () => {
+  it("lists ML, Web, FDE, LLD and HLD Problems after DSA Problems, off until staff turn them on, each with what it needs first", async () => {
     const client = stub();
     show(client);
     expect(await screen.findByLabelText("DSA Problems: shown")).toBeInTheDocument();
-    expect(["ML Problems: shown", "Web Problems: shown", "FDE Problems: shown", "LLD Problems: shown"].map((name) => (screen.getByLabelText(name) as HTMLSelectElement).value)).toEqual(["off", "off", "off", "off"]);
+    expect(["ML Problems: shown", "Web Problems: shown", "FDE Problems: shown", "LLD Problems: shown", "HLD Problems: shown"].map((name) => (screen.getByLabelText(name) as HTMLSelectElement).value)).toEqual(["off", "off", "off", "off", "off"]);
     expect(screen.getByText(/Turn it on once its first problems are published/)).toBeInTheDocument();
     expect(screen.getByText(/its server problems also need Web problems \(Code Studio\) on/)).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("ML Problems: shown"), "on");
     await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
     await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
     const { screens } = client.saveLearnSettings.mock.calls[0]![0];
-    expect(screens.filter((x) => ["practice", "ml", "web", "fde", "lld"].includes(x.id)).map((x) => [x.id, x.state])).toEqual([["practice", "off"], ["ml", "on"], ["web", "off"], ["fde", "off"], ["lld", "off"]]);
+    expect(screens.filter((x) => ["practice", "ml", "web", "fde", "lld", "hld"].includes(x.id)).map((x) => [x.id, x.state])).toEqual([["practice", "off"], ["ml", "on"], ["web", "off"], ["fde", "off"], ["lld", "off"], ["hld", "off"]]);
   });
 
   it("will not save a setting with nothing on or a number out of bounds, and says why", async () => {

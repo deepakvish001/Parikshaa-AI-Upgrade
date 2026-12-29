@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-breaker-for-sms-gateway",
+  "version": 1,
+  "title": "Stop Calling a Gateway That Is Down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "circuit-breaker",
+      "failure"
+    ],
+    "patterns": [
+      "circuit-breaker",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a circuit breaker with three states.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Retry and circuit breaker in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit rest probes`. Every other line is `ask <now> <name>`, a message that wants to go out, or `ok <now> <name>` or `bad <now> <name>`, the gateway's answer to a message that was allowed.",
+  "output_format": "For each `ask`, a line with the message's name and `sent` or `refused`. An answer to a message that was refused is skipped by the program and prints nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 50`, `1 ≤ rest ≤ 1000`, `1 ≤ probes ≤ 20`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "rest",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "probes",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-late-answers.py"
+      },
+      "expect": "WA",
+      "why": "Counts every answer, also one to a message from before the breaker opened, so an old success closes a breaker whose probes are not back yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failures-not-in-a-row.py"
+      },
+      "expect": "WA",
+      "why": "Never sets the failures back after a success, so a healthy gateway with a rare failure is cut off in the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-everyone-probe.py"
+      },
+      "expect": "WA",
+      "why": "Lets every message through once the rest is over, so the full crowd lands on a gateway that has just got up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-from-first-failure.py"
+      },
+      "expect": "WA",
+      "why": "After a failed probe it keeps the old time of opening, so it asks the gateway again at once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2 10 1\nask 0 a\nask 1 b\nbad 2 a\nbad 3 b\nask 5 c\nask 13 d\nask 13 e\nbad 15 d\nask 20 f\nask 25 g\n",
+          "expected": "a sent\nb sent\nc refused\nd sent\ne refused\nf refused\ng sent\n",
+          "explanation": "Two failures in a row open the breaker at 3. At 13 the rest of 10 is over: `d` is the one probe, `e` is refused. The probe fails at 15, so the next rest ends at 25."
+        },
+        {
+          "input": "11\n1 5 2\nask 0 a\nask 0 b\nbad 1 a\nask 6 c\nok 7 b\nok 8 c\nask 9 d\nask 9 e\nok 10 d\nask 10 f\n",
+          "expected": "a sent\nb sent\nc sent\nd sent\ne refused\nf sent\n",
+          "explanation": "The breaker opens at 1 and is half open at 6. The answer to `b` belongs to the time before and is ignored, so after `c` only one probe has succeeded. `d` is the second, `e` is one too many, and at 10 the breaker closes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\nask 0 a\n",
+          "note": "one message, no answer yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 7 1\nask 0 a\nbad 3 a\nask 9 b\nask 10 c\n",
+          "note": "one second before the rest is over, and exactly at its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2 5 1\nask 0 a\nbad 0 a\nask 1 b\nok 1 b\nask 2 c\nbad 2 c\nask 3 d\nask 3 e\n",
+          "note": "a success between two failures sets the count back"
+        },
+        {
+          "input": "9\n1 4 2\nask 0 a\nask 0 b\nbad 0 a\nask 4 c\nbad 5 b\nask 5 d\nok 6 c\nok 6 d\n",
+          "note": "an old failure must not open a half open breaker again"
+        },
+        {
+          "input": "8\n1 4 1\nask 0 a\nask 0 b\nbad 0 a\nask 4 c\nok 5 b\nask 5 d\nask 6 e\n",
+          "note": "an old success must not close a breaker"
+        },
+        {
+          "input": "12\n2 3 1\nask 0 a\nask 0 b\nbad 0 a\nbad 0 b\nask 3 c\nok 3 c\nask 4 d\nbad 4 d\nask 5 e\nask 5 f\nbad 6 e\n",
+          "note": "closed again, the count starts from 0"
+        },
+        {
+          "input": "9\n1 5 1\nask 0 a\nask 0 b\nask 0 c\nbad 1 a\nbad 4 b\nbad 5 c\nask 6 d\nask 6 e\n",
+          "note": "failures that arrive after the breaker opened do not make the rest longer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          1,
+          4,
+          2,
+          "late"
+        ],
+        [
+          3,
+          40,
+          3,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          2,
+          9,
+          3,
+          "late"
+        ],
+        [
+          5,
+          60,
+          1,
+          3,
+          1,
+          "calm"
+        ],
+        [
+          6,
+          60,
+          2,
+          8,
+          2,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          5,
+          60,
+          4,
+          "late"
+        ],
+        [
+          8,
+          2000,
+          50,
+          1000,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          1,
+          7,
+          5,
+          "late"
+        ],
+        [
+          10,
+          1500,
+          2,
+          30,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the state, the count and the time of opening after each line of sample 1. Which of them does each state really need?",
+    "The breaker has no clock of its own: the way from open to half open happens inside `allow`, when somebody asks.",
+    "Number the changes of state. Give that number out as the token, and in `done` compare it with the number of today."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep the whole history and, for each question, play it again from the start. Right, but the price of a question grows with the day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(1)",
+      "summary": "Four numbers and a state. Each change of state gets the next number, which is also the token, so a late answer is known at a glance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the three states of a circuit breaker, and what ends each?",
+    "back": "Closed ends after a number of failures in a row, open after a rest, half open after its few probes all succeed (close) or one fails (open again)."
+  },
+  "related": [
+    "hld-retry-with-backoff",
+    "hld-deadline-passed-down"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Band gateway ko call karna roko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit rest probes` hai. Baaki har line `ask <now> <name>` hai, yaani ek message jaana chahta hai, ya `ok <now> <name>` ya `bad <now> <name>`, yaani ijaazat paaye message par gateway ka jawab.",
+      "output_format": "Har `ask` ke liye ek line: message ka naam aur `sent` ya `refused`. Mana kiye gaye message ke jawab ko program chhod deta hai aur kuch print nahi karta.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ limit ≤ 50`, `1 ≤ rest ≤ 1000`, `1 ≤ probes ≤ 20`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Sample 1 ki har line ke baad state, ginti aur open hone ka samay likho. Har state ko unme se sach me kya chahiye?",
+        "Breaker ki apni ghadi nahi hai: open se half open ka badlaav `allow` ke andar hota hai, jab koi poochta hai.",
+        "State ke badlaavon ko number do. Wahi number token banakar do, aur `done` me use aaj ke number se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori history rakho aur har sawaal par use shuru se phir chalao. Sahi hai, par din ke saath har sawaal ka daam badhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaar number aur ek state. State ke har badlaav ko agla number milta hai, wahi token hai, isliye der se aaya jawab turant pehchana jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lagataar 2 failures se breaker 3 par open hota hai. 13 par 10 ka aaram poora: `d` akela probe hai, `e` mana. Probe 15 par fail hota hai, isliye agla aaram 25 par khatam."
+            },
+            {
+              "explanation": "Breaker 1 par open aur 6 par half open hota hai. `b` ka jawab pehle ke samay ka hai, isliye chhoda jaata hai; `c` ke baad sirf ek probe safal hai. `d` doosra hai, `e` ek zyada, aur 10 par breaker closed ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Circuit breaker ki teen states kaunsi hain, aur har ek kab khatam hoti hai?",
+        "back": "Closed lagataar kuch failures ke baad, open ek aaram ke baad, half open tab jab uske thode se probes sab safal hon (close) ya ek fail ho (phir open)."
+      }
+    }
+  }
+}
