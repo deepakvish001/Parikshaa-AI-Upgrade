@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-new-bill-from-the-first",
+  "version": 1,
+  "title": "The new bill from the first of the month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1480,
+  "tags": {
+    "topics": [
+      "settings",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "feature-flag",
+      "local-midnight",
+      "half-open-interval"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospitals, dates and tests; the common practice of a feature flag that turns itself on at a date.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of questions. Each of the next `t` lines is one case as JSON: `flag`, `hospital` and `now`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- days are written `YYYY-MM-DD` and times `YYYY-MM-DD HH:MM`, all in the years 2020 to 2035\n- `-720 ≤ offset ≤ 840`, a whole number of minutes that does not change during the year\n- at most 10 hospitals in `force`, `only` and `own_from`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "offset",
+      "type": "int",
+      "min": -720,
+      "max": 840,
+      "note": "minutes ahead of UTC"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`only` can be the empty list; then the flag is off for every hospital that is not in `force`.",
+    "no_answer": "`next` is `null` when the flag will not change by itself any more.",
+    "ties": "At exactly 00:00 of the first day the flag is on already, and at exactly 00:00 of the day after `until` it is off already."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-day-is-off.py"
+      },
+      "expect": "WA",
+      "why": "Ends the flag when its last day begins, so the hospital loses the whole of that day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-turned-the-wrong-way.py"
+      },
+      "expect": "WA",
+      "why": "Adds the offset where it must be taken away, so places ahead of UTC change hours too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forced-off-is-overlooked.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the forced value itself, so a flag that was switched off by hand in an emergency stays on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-promises-a-start-that-never-comes.py"
+      },
+      "expect": "WA",
+      "why": "Does not see that the end lies before the start, and announces a change that will not happen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Accra\", \"offset\": 0}, \"now\": \"2026-03-31 23:59\"}\n{\"flag\": {\"force\": {\"Accra\": true}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Accra\", \"offset\": 0}, \"now\": \"2026-03-31 23:59\"}\n",
+          "expected": "{\"next\": \"2026-04-01 00:00\", \"on\": false}\n{\"next\": null, \"on\": true}\n",
+          "explanation": "A hospital whose clock is UTC itself. One minute before the day begins the flag is off and will go on by itself. In the second case it was forced on by hand."
+        },
+        {
+          "input": "3\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": \"2026-04-02\"}, \"hospital\": {\"name\": \"Salem\", \"offset\": 330}, \"now\": \"2026-03-31 18:30\"}\n{\"flag\": {\"force\": {\"Muscat\": false}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Muscat\", \"offset\": 240}, \"now\": \"2026-04-05 10:00\"}\n{\"flag\": {\"force\": {}, \"only\": [\"Salem\", \"Erode\"], \"from\": \"2026-04-01\", \"own_from\": {\"Erode\": \"2026-04-15\"}, \"until\": \"2026-04-10\"}, \"hospital\": {\"name\": \"Erode\", \"offset\": 330}, \"now\": \"2026-04-05 10:00\"}\n",
+          "expected": "{\"next\": \"2026-04-02 18:30\", \"on\": true}\n{\"next\": null, \"on\": false}\n{\"next\": null, \"on\": false}\n",
+          "explanation": "In Salem it is exactly 00:00 on 1 April. The flag stays on through 2 April and goes off when 3 April begins there, which is 18:30 UTC on the 2nd. Muscat was switched off by hand. Erode would begin on the 15th, but the flag ends on the 10th, so it never goes on."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": null, \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Salem\", \"offset\": 330}, \"now\": \"2026-04-01 00:00\"}\n",
+          "note": "nothing is decided"
+        },
+        {
+          "input": "1\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2025-01-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Salem\", \"offset\": 330}, \"now\": \"2026-04-01 00:00\"}\n",
+          "note": "long on, without an end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": \"2026-04-01\"}, \"hospital\": {\"name\": \"Salem\", \"offset\": 330}, \"now\": \"2026-03-31 18:29\"}\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": \"2026-04-01\"}, \"hospital\": {\"name\": \"Salem\", \"offset\": 330}, \"now\": \"2026-04-01 18:31\"}\n",
+          "note": "one minute before the start and one after the end"
+        },
+        {
+          "input": "2\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": \"2026-04-01\"}, \"hospital\": {\"name\": \"Kathmandu\", \"offset\": 345}, \"now\": \"2026-04-01 18:14\"}\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": \"2026-04-01\"}, \"hospital\": {\"name\": \"Kathmandu\", \"offset\": 345}, \"now\": \"2026-04-01 18:15\"}\n",
+          "note": "the last minute on, and exactly the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Toronto\", \"offset\": -300}, \"now\": \"2026-04-01 04:59\"}\n",
+          "note": "a clock behind UTC starts later"
+        },
+        {
+          "input": "1\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2026-04-01\", \"own_from\": {\"Erode\": null}, \"until\": null}, \"hospital\": {\"name\": \"Erode\", \"offset\": 330}, \"now\": \"2026-04-20 04:00\"}\n",
+          "note": "an own first day of null means not decided here"
+        },
+        {
+          "input": "2\n{\"flag\": {\"force\": {}, \"only\": [], \"from\": \"2026-04-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Erode\", \"offset\": 330}, \"now\": \"2026-04-20 04:00\"}\n{\"flag\": {\"force\": {\"Erode\": true}, \"only\": [], \"from\": null, \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Erode\", \"offset\": 330}, \"now\": \"2026-04-20 04:00\"}\n",
+          "note": "only is empty, and force stands above only"
+        },
+        {
+          "input": "2\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2027-01-01\", \"own_from\": {}, \"until\": null}, \"hospital\": {\"name\": \"Muscat\", \"offset\": 240}, \"now\": \"2026-12-31 19:59\"}\n{\"flag\": {\"force\": {}, \"only\": null, \"from\": \"2028-02-01\", \"own_from\": {}, \"until\": \"2028-02-28\"}, \"hospital\": {\"name\": \"Accra\", \"offset\": 0}, \"now\": \"2028-02-28 12:00\"}\n",
+          "note": "the end of the year and a leap day"
+        },
+        {
+          "input": "1\n{\"flag\": {\"force\": {}, \"only\": [\"Salem\"], \"from\": \"2026-04-01\", \"own_from\": {\"Salem\": \"2026-03-20\", \"Erode\": \"2026-05-01\"}, \"until\": \"2026-03-31\"}, \"hospital\": {\"name\": \"Salem\", \"offset\": 330}, \"now\": \"2026-03-25 12:00\"}\n",
+          "note": "an own first day earlier than the common one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          5,
+          "edge"
+        ],
+        [
+          4,
+          60,
+          5,
+          "until"
+        ],
+        [
+          5,
+          60,
+          5,
+          "force"
+        ],
+        [
+          6,
+          80,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          5,
+          "force"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the two days into two moments in UTC: when does the flag go on, and at which moment is it off again?",
+    "Midnight in Salem is 330 minutes earlier in UTC. The last day ends where the day after it begins.",
+    "With `start` and `end` in hand there are three cases: before `start`, from `start` to before `end`, and from `end` on. Check first whether `end` lies after `start` at all."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) per case, d the days until the next change",
+      "space": "O(1)",
+      "summary": "Read the hospital's own date, decide by comparing dates as text, and to find the next change walk from midnight to midnight."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per case",
+      "space": "O(1)",
+      "summary": "After the three early answers, turn the first day and the day after the last one into UTC moments and compare now with both."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four hospitals stand under each other on one time line in UTC. A vertical line, the present moment, moves to the right, and each hospital's row turns to the new bill when its own midnight is reached.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"words","at":[-7.7,3.9],"text":{"en":"Kathmandu"},"tone":"mute"},{"type":"words","at":[-7.7,2.9],"text":{"en":"Salem"},"tone":"mute"},{"type":"words","at":[-7.7,1.9],"text":{"en":"Muscat"},"tone":"mute"},{"type":"words","at":[-7.7,0.9],"text":{"en":"Accra"},"tone":"mute"},{"type":"rects","boxes":[[-9,3.2,-8,3.75],[-9,2.2,-8,2.75],[-9,1.2,-8,1.75],[-9,0.2,-8,0.75]],"tone":"mute"},{"type":"segments","pairs":[[-5.75,3,-5.75,4],[-5.5,2,-5.5,3],[-4,1,-4,2],[0,0,0,1]],"tone":"second","dashed":true},{"type":"line","points":[[-8,0],[-8,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-7.5,3.75],[-9,2.2,-7.5,2.75],[-9,1.2,-7.5,1.75],[-9,0.2,-7.5,0.75]],"tone":"mute"},{"type":"line","points":[[-7.5,0],[-7.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-7,3.75],[-9,2.2,-7,2.75],[-9,1.2,-7,1.75],[-9,0.2,-7,0.75]],"tone":"mute"},{"type":"line","points":[[-7,0],[-7,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-6.5,3.75],[-9,2.2,-6.5,2.75],[-9,1.2,-6.5,1.75],[-9,0.2,-6.5,0.75]],"tone":"mute"},{"type":"line","points":[[-6.5,0],[-6.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-6,3.75],[-9,2.2,-6,2.75],[-9,1.2,-6,1.75],[-9,0.2,-6,0.75]],"tone":"mute"},{"type":"line","points":[[-6,0],[-6,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-5.5,1.75],[-9,0.2,-5.5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-5.5,3.75]],"tone":"good"},{"type":"line","points":[[-5.5,0],[-5.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-5,1.75],[-9,0.2,-5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-5,3.75],[-5.5,2.2,-5,2.75]],"tone":"good"},{"type":"line","points":[[-5,0],[-5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4.5,1.75],[-9,0.2,-4.5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-4.5,3.75],[-5.5,2.2,-4.5,2.75]],"tone":"good"},{"type":"line","points":[[-4.5,0],[-4.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-4,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-4,3.75],[-5.5,2.2,-4,2.75]],"tone":"good"},{"type":"line","points":[[-4,0],[-4,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-3.5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-3.5,3.75],[-5.5,2.2,-3.5,2.75],[-4,1.2,-3.5,1.75]],"tone":"good"},{"type":"line","points":[[-3.5,0],[-3.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-3,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-3,3.75],[-5.5,2.2,-3,2.75],[-4,1.2,-3,1.75]],"tone":"good"},{"type":"line","points":[[-3,0],[-3,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-2.5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-2.5,3.75],[-5.5,2.2,-2.5,2.75],[-4,1.2,-2.5,1.75]],"tone":"good"},{"type":"line","points":[[-2.5,0],[-2.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-2,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-2,3.75],[-5.5,2.2,-2,2.75],[-4,1.2,-2,1.75]],"tone":"good"},{"type":"line","points":[[-2,0],[-2,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-1.5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-1.5,3.75],[-5.5,2.2,-1.5,2.75],[-4,1.2,-1.5,1.75]],"tone":"good"},{"type":"line","points":[[-1.5,0],[-1.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-1,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-1,3.75],[-5.5,2.2,-1,2.75],[-4,1.2,-1,1.75]],"tone":"good"},{"type":"line","points":[[-1,0],[-1,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,-0.5,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,-0.5,3.75],[-5.5,2.2,-0.5,2.75],[-4,1.2,-0.5,1.75]],"tone":"good"},{"type":"line","points":[[-0.5,0],[-0.5,4]],"tone":"main"},{"type":"rects","boxes":[[-9,3.2,-5.75,3.75],[-9,2.2,-5.5,2.75],[-9,1.2,-4,1.75],[-9,0.2,0,0.75]],"tone":"mute"},{"type":"rects","boxes":[[-5.75,3.2,0,3.75],[-5.5,2.2,0,2.75],[-4,1.2,0,1.75]],"tone":"good"},{"type":"line","points":[[0,0],[0,4]],"tone":"main"},{"type":"rects","boxes":[[-5.75,3.2,0.5,3.75],[-5.5,2.2,0.5,2.75],[-4,1.2,0.5,1.75],[0,0.2,0.5,0.75]],"tone":"good"},{"type":"line","points":[[0.5,0],[0.5,4]],"tone":"main"},{"type":"rects","boxes":[[-5.75,3.2,1,3.75],[-5.5,2.2,1,2.75],[-4,1.2,1,1.75],[0,0.2,1,0.75]],"tone":"good"},{"type":"line","points":[[1,0],[1,4]],"tone":"main"},{"type":"rects","boxes":[[-5.75,3.2,1.5,3.75],[-5.5,2.2,1.5,2.75],[-4,1.2,1.5,1.75],[0,0.2,1.5,0.75]],"tone":"good"},{"type":"line","points":[[1.5,0],[1.5,4]],"tone":"main"},{"type":"rects","boxes":[[-5.75,3.2,2,3.75],[-5.5,2.2,2,2.75],[-4,1.2,2,1.75],[0,0.2,2,0.75]],"tone":"good"},{"type":"line","points":[[2,0],[2,4]],"tone":"main"},{"type":"rects","boxes":[[-5.75,3.2,2.5,3.75],[-5.5,2.2,2.5,2.75],[-4,1.2,2.5,1.75],[0,0.2,2.5,0.75]],"tone":"good"},{"type":"line","points":[[2.5,0],[2.5,4]],"tone":"main"},{"type":"rects","boxes":[[-5.75,3.2,3,3.75],[-5.5,2.2,3,2.75],[-4,1.2,3,1.75],[0,0.2,3,0.75]],"tone":"good"},{"type":"line","points":[[3,0],[3,4]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"16:00 UTC. It is still the old day everywhere, so all print the old bill.","hi-Latn":"16:00 UTC. Har jagah abhi purana din hai, isliye sab purana bill print karte hain."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[4,0,1,2,3,5,6],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"0 / 4","tone":"mute"}]},{"caption":{"en":"16:30 UTC. It is still the old day everywhere, so all print the old bill.","hi-Latn":"16:30 UTC. Har jagah abhi purana din hai, isliye sab purana bill print karte hain."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[7,0,1,2,3,5,8],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"0 / 4","tone":"mute"}]},{"caption":{"en":"17:00 UTC. It is still the old day everywhere, so all print the old bill.","hi-Latn":"17:00 UTC. Har jagah abhi purana din hai, isliye sab purana bill print karte hain."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[9,0,1,2,3,5,10],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"0 / 4","tone":"mute"}]},{"caption":{"en":"17:30 UTC. It is still the old day everywhere, so all print the old bill.","hi-Latn":"17:30 UTC. Har jagah abhi purana din hai, isliye sab purana bill print karte hain."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[11,0,1,2,3,5,12],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"0 / 4","tone":"mute"}]},{"caption":{"en":"18:00 UTC. It is still the old day everywhere, so all print the old bill.","hi-Latn":"18:00 UTC. Har jagah abhi purana din hai, isliye sab purana bill print karte hain."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[13,0,1,2,3,5,14],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"0 / 4","tone":"mute"}]},{"caption":{"en":"18:30 UTC. New bill in: Kathmandu, Salem.","hi-Latn":"18:30 UTC. Naya bill yahan: Kathmandu, Salem."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[15,16,0,1,2,3,5,17],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"2 / 4","tone":"good"}]},{"caption":{"en":"19:00 UTC. New bill in: Kathmandu, Salem.","hi-Latn":"19:00 UTC. Naya bill yahan: Kathmandu, Salem."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[18,19,0,1,2,3,5,20],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"2 / 4","tone":"good"}]},{"caption":{"en":"19:30 UTC. New bill in: Kathmandu, Salem.","hi-Latn":"19:30 UTC. Naya bill yahan: Kathmandu, Salem."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[21,22,0,1,2,3,5,23],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"2 / 4","tone":"good"}]},{"caption":{"en":"20:00 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"20:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[24,25,0,1,2,3,5,26],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"20:30 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"20:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[27,28,0,1,2,3,5,29],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"21:00 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"21:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[30,31,0,1,2,3,5,32],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"21:30 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"21:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[33,34,0,1,2,3,5,35],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"22:00 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"22:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[36,37,0,1,2,3,5,38],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"22:30 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"22:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[39,40,0,1,2,3,5,41],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"23:00 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"23:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[42,43,0,1,2,3,5,44],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"23:30 UTC. New bill in: Kathmandu, Salem, Muscat.","hi-Latn":"23:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[45,46,0,1,2,3,5,47],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"3 / 4","tone":"good"}]},{"caption":{"en":"00:00 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"00:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,49,0,1,2,3,5,50],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]},{"caption":{"en":"00:30 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"00:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,51,0,1,2,3,5,52],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]},{"caption":{"en":"01:00 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"01:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,53,0,1,2,3,5,54],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]},{"caption":{"en":"01:30 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"01:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,55,0,1,2,3,5,56],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]},{"caption":{"en":"02:00 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"02:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,57,0,1,2,3,5,58],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]},{"caption":{"en":"02:30 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"02:30 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,59,0,1,2,3,5,60],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]},{"caption":{"en":"03:00 UTC. New bill in: Kathmandu, Salem, Muscat, Accra.","hi-Latn":"03:00 UTC. Naya bill yahan: Kathmandu, Salem, Muscat, Accra."},"panels":[{"type":"plot","x":[-9,3],"y":[0,4.2],"marks":[48,61,0,1,2,3,5,62],"xLabel":{"en":"hours from midnight UTC","hi-Latn":"UTC ki aadhi raat se ghante"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"on the new bill","hi-Latn":"naye bill par"},"value":"4 / 4","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A flag is to turn on \"from 1 April until 10 April\" in hospitals of three countries. Which two moments do you compare with?",
+    "back": "00:00 of 1 April and 00:00 of 11 April, each by the hospital's own clock and written in UTC. On from the first moment, off from the second."
+  },
+  "related": [
+    "fde-erode-got-salems-settings",
+    "fde-may-the-hospital-open",
+    "py-hostel-gate-first-entry"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehli tareekh se naya bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sawaalon ki ginti. Agli `t` lines mein har ek case JSON mein hai: `flag`, `hospital` aur `now`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- din `YYYY-MM-DD` aur time `YYYY-MM-DD HH:MM` likhe jaate hain, sab 2020 se 2035 ke beech\n- `-720 ≤ offset ≤ 840`, poore minute, jo saal bhar nahi badalta\n- `force`, `only` aur `own_from` mein zyada se zyada 10 hospitals",
+      "statement_rules": {
+        "output_when_empty": "`only` khaali list ho sakti hai; tab `force` ke bahar har hospital ke liye flag off hai.",
+        "no_answer": "Flag aage apne aap nahi badlega to `next` `null` hai.",
+        "ties": "Pehle din ke theek 00:00 par flag on ho chuka hai, aur `until` ke agle din ke theek 00:00 par off ho chuka hai."
+      },
+      "hints": [
+        "Dono dinon ko UTC ke do moments mein badlo: flag kab on hota hai, aur kis moment par wapas off hai?",
+        "Salem ki aadhi raat UTC mein 330 minute pehle hoti hai. Aakhri din wahan khatam hota hai jahan agla din shuru hota hai.",
+        "`start` aur `end` mil jaayein to teen cases hain: `start` se pehle, `start` se `end` ke pehle tak, aur `end` se aage. Sabse pehle dekho ki `end` `start` ke baad hai bhi ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hospital ki apni tareekh padho, tareekhon ko text ki tarah milakar tay karo, aur agla badlaav dhoondhne ke liye ek aadhi raat se agli aadhi raat tak chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen jaldi wale jawabon ke baad pehle din aur aakhri ke agle din ko UTC moments mein badlo aur now ko dono se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Is hospital ki ghadi UTC hi hai. Din shuru hone se ek minute pehle flag off hai aur apne aap on hoga. Doosre case mein use haath se on kiya gaya hai."
+            },
+            {
+              "explanation": "Salem mein theek 1 April ka 00:00 hai. Flag poore 2 April on rehta hai aur wahan 3 April shuru hote hi off hota hai, jo UTC mein 2 tareekh ka 18:30 hai. Muscat haath se off kiya gaya. Erode 15 ko shuru karta, par flag 10 ko khatam hai, isliye wo kabhi on nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar hospitals ek UTC time line par ek ke neeche ek hain. Khadi line, yaani abhi ka moment, daayen chalti hai, aur har hospital ki row tab naye bill par jaati hai jab uski apni aadhi raat aati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Flag ko teen deshon ke hospitals mein \"1 April se 10 April tak\" on hona hai. Kin do moments se milaoge?",
+        "back": "1 April ka 00:00 aur 11 April ka 00:00, dono hospital ki apni ghadi se aur UTC mein likhe hue. Pehle moment se on, doosre se off."
+      }
+    }
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-ten-stations-before-the-rest",
+  "version": 1,
+  "title": "Ten stations before the rest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "releases",
+      "apis"
+    ],
+    "patterns": [
+      "staged-rollout",
+      "stable-buckets",
+      "rule-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of a staged rollout by a stable hash of the customer's name.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `stations`, a list, and `releases`.",
+  "output_format": "For every case one line of JSON: the versions of the stations in their order, `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stations ≤ 40`\n- `1 ≤ releases ≤ 12`, all versions different\n- Every version has three whole numbers from `0` to `99`.\n- `1 ≤ model, needs_model ≤ 9`\n- The version that a station runs is always on the board.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "stations",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "releases",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one release on the board.",
+    "no_answer": "None (printed as null) when the station may run nothing on the board; the office is then called."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pause-sends-back.py"
+      },
+      "expect": "WA",
+      "why": "Treats a pause like a withdrawal, so stations that already run the version are thrown back to the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "Never offers a version older than the one that runs, so a station stays on a withdrawn release."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-stations-every-time.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the version out of the bucket, so the same few stations are the first to suffer in every release."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-early-before-it-opens.py"
+      },
+      "expect": "WA",
+      "why": "Lets the early lane in before the percent is looked at, so they get a release that is still at 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"Lake Road\", \"runs\": \"5.8.0\", \"model\": 3, \"lane\": \"early\"}, {\"name\": \"Fort Gate\", \"runs\": \"5.8.0\", \"model\": 3, \"lane\": \"careful\"}, {\"name\": \"Old Town\", \"runs\": \"5.8.0\", \"model\": 1, \"lane\": \"early\"}], \"releases\": [{\"version\": \"5.8.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"5.9.0\", \"percent\": 10, \"needs_model\": 2, \"state\": \"open\"}]}\n",
+          "expected": "[\"5.9.0\", \"5.8.0\", \"5.8.0\"]\n",
+          "explanation": "`Lake Road` is early and gets the new version at 10 percent. `Fort Gate` waits for 100. `Old Town` is early too, but its machines are too old."
+        },
+        {
+          "input": "2\n{\"stations\": [{\"name\": \"Lake Road\", \"runs\": \"5.10.0\", \"model\": 3, \"lane\": \"normal\"}, {\"name\": \"River Park\", \"runs\": \"5.9.0\", \"model\": 3, \"lane\": \"early\"}], \"releases\": [{\"version\": \"5.10.0\", \"percent\": 25, \"needs_model\": 1, \"state\": \"paused\"}, {\"version\": \"5.9.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}]}\n{\"stations\": [{\"name\": \"Lake Road\", \"runs\": \"5.10.0\", \"model\": 3, \"lane\": \"normal\"}, {\"name\": \"River Park\", \"runs\": \"5.9.0\", \"model\": 3, \"lane\": \"early\"}], \"releases\": [{\"version\": \"5.10.0\", \"percent\": 25, \"needs_model\": 1, \"state\": \"withdrawn\"}, {\"version\": \"5.9.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "expected": "[\"5.10.0\", \"5.9.0\"]\n[\"5.9.0\", \"5.9.0\"]\n",
+          "explanation": "Paused: who has `5.10.0` keeps it, nobody new gets it. Withdrawn: `Lake Road` goes back to `5.9.0`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"A\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"normal\"}], \"releases\": [{\"version\": \"1.0.0\", \"percent\": 0, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "one station, one release"
+        },
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"A\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"early\"}], \"releases\": [{\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"withdrawn\"}]}\n",
+          "note": "the only release is withdrawn"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"A\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"early\"}, {\"name\": \"B\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"careful\"}, {\"name\": \"C\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"normal\"}], \"releases\": [{\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"1.1.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"1.2.0\", \"percent\": 0, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "percent 0 and percent 100 for all three lanes"
+        },
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"Lake Road\", \"runs\": \"1.0.0\", \"model\": 2, \"lane\": \"normal\"}, {\"name\": \"Lake Gate\", \"runs\": \"1.0.0\", \"model\": 2, \"lane\": \"normal\"}, {\"name\": \"Lake Park\", \"runs\": \"1.0.0\", \"model\": 2, \"lane\": \"normal\"}, {\"name\": \"Fort Road\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"normal\"}, {\"name\": \"Fort Gate\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"normal\"}], \"releases\": [{\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"1.1.0\", \"percent\": 99, \"needs_model\": 2, \"state\": \"open\"}, {\"version\": \"1.2.0\", \"percent\": 1, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "percent 1 and 99 for many normal stations, model exactly enough and one below"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"A\", \"runs\": \"5.8.9\", \"model\": 1, \"lane\": \"careful\"}], \"releases\": [{\"version\": \"5.8.9\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"5.8.10\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "the newest by number is not the newest as text"
+        },
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"A\", \"runs\": \"2.0.0\", \"model\": 1, \"lane\": \"normal\"}], \"releases\": [{\"version\": \"2.0.0\", \"percent\": 100, \"needs_model\": 2, \"state\": \"open\"}, {\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "older machines were put in: the version that runs needs a newer model"
+        },
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"A\", \"runs\": \"2.0.0\", \"model\": 1, \"lane\": \"careful\"}, {\"name\": \"B\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"early\"}], \"releases\": [{\"version\": \"2.0.0\", \"percent\": 0, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "runs a version whose percent was turned down to 0: it keeps it"
+        },
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"Lake Road\", \"runs\": \"3.0.0\", \"model\": 1, \"lane\": \"normal\"}, {\"name\": \"Fort Gate\", \"runs\": \"3.0.0\", \"model\": 1, \"lane\": \"normal\"}, {\"name\": \"Park East\", \"runs\": \"3.0.0\", \"model\": 1, \"lane\": \"careful\"}], \"releases\": [{\"version\": \"3.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"withdrawn\"}, {\"version\": \"2.0.0\", \"percent\": 50, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "withdrawn, and the next older one is only partly out"
+        },
+        {
+          "input": "1\n{\"stations\": [{\"name\": \"सागर रोड\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"normal\"}, {\"name\": \"Château East\", \"runs\": \"1.0.0\", \"model\": 1, \"lane\": \"normal\"}], \"releases\": [{\"version\": \"1.0.0\", \"percent\": 100, \"needs_model\": 1, \"state\": \"open\"}, {\"version\": \"1.1.0\", \"percent\": 50, \"needs_model\": 1, \"state\": \"open\"}]}\n",
+          "note": "names outside English"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "stop"
+        ],
+        [
+          4,
+          40,
+          3,
+          "bucket"
+        ],
+        [
+          5,
+          60,
+          8,
+          "stop"
+        ],
+        [
+          6,
+          60,
+          8,
+          "bucket"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          40,
+          "big"
+        ],
+        [
+          12,
+          120,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "bucket"
+        ],
+        [
+          22,
+          150,
+          10,
+          "stop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the work in two: a yes or no for one release, and then the choice among the ones with a yes.",
+    "A pause must not pull a version away from those who have it. Which rule sees to that, and where does it stand?",
+    "Go through the board, keep the releases with a yes, and take the largest by its three numbers. Nothing special is needed to go back from a withdrawn one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r log r) per station",
+      "space": "O(r)",
+      "summary": "Sort the board from newest to oldest and return at the first release that the station may run, with every refusal written out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) per station",
+      "space": "O(1)",
+      "summary": "One function says yes or no for a release in the order of the rules, and the largest version with a yes is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why choose the first stations of a rollout by a fixed bucket of release and name, and not by a new random draw each night?",
+    "back": "A station that is in stays in while the percent grows, so nobody flips back and forth, and the version in the bucket makes other stations go first next time."
+  },
+  "related": [
+    "fde-new-version-on-friday-evening",
+    "fde-when-the-last-train-has-gone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baaki se pehle das station",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `stations`, ek list, aur `releases`.",
+      "output_format": "Har case ke liye JSON ki ek line: stations ke versions unke kram mein, `None` ke liye `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stations ≤ 40`\n- `1 ≤ releases ≤ 12`, saare version alag\n- Har version mein `0` se `99` tak ke teen poore number hain.\n- `1 ≤ model, needs_model ≤ 9`\n- Station jo version chala raha hai wo hamesha board par hai.",
+      "statement_rules": {
+        "output_when_empty": "Board par kam se kam ek release hamesha hota hai.",
+        "no_answer": "None (null chhapta hai) jab station board ka kuch bhi nahi chala sakta; tab office ko phone jaata hai."
+      },
+      "hints": [
+        "Kaam do hisson mein baanto: ek release ke liye haan ya nahi, aur phir haan walon mein se chunna.",
+        "Pause ko un logon se version nahi chheenna chahiye jinke paas wo hai. Ye kaunsa niyam sambhalta hai, aur wo kahan khada hai?",
+        "Board par chalo, haan wale releases rakho, aur teen numbers se sabse bada lo. Withdrawn se wapas jaane ke liye alag se kuch nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board ko naye se purane tak sort karo aur pehle us release par return karo jo station chala sakta hai, har inkaar alag se likh kar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function niyamon ke kram mein release ke liye haan ya nahi kehta hai, aur haan wala sabse bada version jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Lake Road` early hai aur 10 percent par hi naya version paata hai. `Fort Gate` 100 ka intezaar karta hai. `Old Town` bhi early hai, par uski machines bahut purani hain."
+            },
+            {
+              "explanation": "Paused: jiske paas `5.10.0` hai wo rakhta hai, naya koi nahi paata. Withdrawn: `Lake Road` wapas `5.9.0` par jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rollout ke pehle stations har raat naye random draw se nahi, release aur naam ke pakke bucket se kyun chunte hain?",
+        "back": "Percent badhne par jo station andar hai wo andar hi rehta hai, koi aage peechhe nahi hota, aur bucket mein version hone se agli baar doosre stations pehle aate hain."
+      }
+    }
+  }
+}

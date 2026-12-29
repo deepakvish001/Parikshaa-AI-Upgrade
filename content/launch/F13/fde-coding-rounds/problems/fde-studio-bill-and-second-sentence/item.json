@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-studio-bill-and-second-sentence",
+  "version": 1,
+  "title": "The studio's bill, and then a second sentence",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "billing",
+      "dates"
+    ],
+    "patterns": [
+      "rule-by-date",
+      "split-by-band",
+      "shared-cap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, studio, prices and tests; the common practice of keeping an old rule beside a new one and choosing by an agreed date.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of bills. Each of the next `t` lines is one case as JSON: `sessions` and `change`.",
+  "output_format": "For every case one line of JSON: the dict from `id` to paise.",
+  "constraints": "- `1 ≤ t ≤ 200, 0 ≤ sessions ≤ 200`\n- `1 ≤ rate ≤ 1000000, 0 ≤ most ≤ 100000000`\n- `from` is before `to` in a session and in `evening`; `moved` is never before `booked`\n- dates are written like `2026-04-01`, times like `09:05`; no `id` twice",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "paise for one hour"
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 0,
+      "max": 100000000,
+      "note": "paise"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without sessions return an empty dict `{}`.",
+    "ties": "Two sessions of a band on one day with the same `from` are taken in the order of their `id`.",
+    "floating": "No floats are needed: half up is `(2 * x + d) // (2 * d)` for `x / d`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-of-playing-decides.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the rule by the day of the session, so a band that booked in March for May pays the new price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moved-keeps-the-old-price.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the first booking only, so a session that was agreed anew in April is still billed by the old rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-session-is-evening.py"
+      },
+      "expect": "WA",
+      "why": "Asks once whether the session starts in the evening, and one that runs into the evening pays the day price throughout."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-sessions-use-the-cap.py"
+      },
+      "expect": "WA",
+      "why": "Counts the old-rule sessions against the daily amount, so a new session of the same day is billed too low."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cap-in-the-order-of-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the daily amount in the order in which the sessions were typed in, and the wrong session is the one that costs nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"Dhulo\", \"day\": \"2026-03-20\", \"from\": \"18:00\", \"to\": \"19:40\", \"rate\": 40000, \"booked\": \"2026-03-02\"}, {\"id\": \"S-2\", \"band\": \"Megh\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"11:00\", \"rate\": 40000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-3\", \"band\": \"Megh\", \"day\": \"2026-04-10\", \"from\": \"19:00\", \"to\": \"21:00\", \"rate\": 60000, \"booked\": \"2026-04-02\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "expected": "{\"S-1\": 70000, \"S-2\": 40000, \"S-3\": 110000}\n",
+          "explanation": "`S-1` is old: 7 quarters of 10000 paise. `S-2` is new, but in the morning: 40000. `S-3` is 8 evening quarters of 22500, that is 180000. Megh has 110000 left for that day, so `S-3` costs 110000."
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-7\", \"band\": \"Dhulo\", \"day\": \"2026-05-09\", \"from\": \"19:00\", \"to\": \"20:00\", \"rate\": 60000, \"booked\": \"2026-03-28\"}, {\"id\": \"S-9\", \"band\": \"Dhulo\", \"day\": \"2026-05-09\", \"from\": \"20:00\", \"to\": \"21:00\", \"rate\": 60000, \"booked\": \"2026-03-28\", \"moved\": \"2026-04-06\"}, {\"id\": \"S-8\", \"band\": \"Dhulo\", \"day\": \"2026-05-09\", \"from\": \"17:50\", \"to\": \"18:20\", \"rate\": 60000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 100000}}\n",
+          "expected": "{\"S-7\": 60000, \"S-8\": 37500, \"S-9\": 62500}\n",
+          "explanation": "`S-7` was agreed in March, so it is old: 60000. `S-8` has two quarters: 17:50 is day, 18:05 is evening: 15000 and 22500. `S-9` was moved in April, so it is new: 90000. After `S-8` only 62500 of the 100000 are left. `S-7` uses nothing of them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sessions\": [], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "no sessions"
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"Megh\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"10:01\", \"rate\": 40000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "one minute is one quarter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"Megh\", \"day\": \"2026-04-10\", \"from\": \"18:00\", \"to\": \"19:00\", \"rate\": 40000, \"booked\": \"2026-03-31\"}, {\"id\": \"S-2\", \"band\": \"Dhulo\", \"day\": \"2026-04-10\", \"from\": \"18:00\", \"to\": \"19:00\", \"rate\": 40000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "agreed one day before the change and on its first day"
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"17:45\", \"to\": \"18:15\", \"rate\": 40000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-2\", \"band\": \"B\", \"day\": \"2026-04-10\", \"from\": \"21:45\", \"to\": \"22:15\", \"rate\": 40000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-3\", \"band\": \"C\", \"day\": \"2026-04-10\", \"from\": \"17:59\", \"to\": \"18:14\", \"rate\": 40000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-4\", \"band\": \"D\", \"day\": \"2026-04-10\", \"from\": \"21:59\", \"to\": \"22:20\", \"rate\": 40000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "quarters that begin at the edges of the evening"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"18:00\", \"to\": \"18:15\", \"rate\": 4, \"booked\": \"2026-04-01\"}, {\"id\": \"S-2\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"17:45\", \"to\": \"18:15\", \"rate\": 1, \"booked\": \"2026-04-01\"}, {\"id\": \"S-3\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"17:30\", \"to\": \"18:00\", \"rate\": 1, \"booked\": \"2026-01-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "half a paisa goes up, once for a session"
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-3\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"14:00\", \"to\": \"15:00\", \"rate\": 50000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-1\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"11:00\", \"rate\": 100000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-2\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"16:00\", \"to\": \"17:00\", \"rate\": 50000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "the amount is used up exactly, and the next one is free"
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-9\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"11:00\", \"rate\": 90000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-10\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"11:00\", \"rate\": 80000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 100000}}\n",
+          "note": "two rooms at the same time: the id decides, as text"
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"12:00\", \"rate\": 90000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-2\", \"band\": \"A\", \"day\": \"2026-04-11\", \"from\": \"10:00\", \"to\": \"12:00\", \"rate\": 90000, \"booked\": \"2026-04-01\"}, {\"id\": \"S-3\", \"band\": \"B\", \"day\": \"2026-04-10\", \"from\": \"10:00\", \"to\": \"12:00\", \"rate\": 90000, \"booked\": \"2026-04-01\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 150000}}\n",
+          "note": "another day and another band have their own amount"
+        },
+        {
+          "input": "1\n{\"sessions\": [{\"id\": \"S-1\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"18:00\", \"to\": \"22:00\", \"rate\": 90000, \"booked\": \"2026-02-01\", \"moved\": \"2026-03-31\"}, {\"id\": \"S-2\", \"band\": \"A\", \"day\": \"2026-04-10\", \"from\": \"09:00\", \"to\": \"10:00\", \"rate\": 90000, \"booked\": \"2026-04-01\", \"moved\": \"2026-04-05\"}], \"change\": {\"from\": \"2026-04-01\", \"evening\": [\"18:00\", \"22:00\"], \"most\": 80000}}\n",
+          "note": "moved before the change stays old, and an old one is never cut"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "moved"
+        ],
+        [
+          3,
+          40,
+          5,
+          "day"
+        ],
+        [
+          4,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          6,
+          "moved"
+        ],
+        [
+          6,
+          60,
+          8,
+          "day"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          200,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          200,
+          "moved"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          9,
+          "day"
+        ],
+        [
+          22,
+          150,
+          9,
+          "moved"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Leave the working code alone at first. Which small question must be answered before a session is priced at all?",
+    "Under the new rule count two numbers for a session: its quarters, and how many of them begin in the evening. An evening quarter costs three eighths of the hourly rate, the others two eighths.",
+    "The daily amount is shared by several sessions, so it can only be handed out after all prices are known, and in order of time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s² + s · m) for s sessions of m minutes",
+      "space": "O(s)",
+      "summary": "Walk through every session minute by minute, pay at each minute at which a quarter begins, and for each new-rule session add up the prices of the band's earlier ones that day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s log s) for s sessions",
+      "space": "O(s)",
+      "summary": "Choose the rule by the last agreement, price each session in eighths of the hourly rate, and hand out the daily amount in a second walk over the sessions sorted by time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A price rule changes from a certain date. What do you ask before you write a line?",
+    "back": "Which date counts: the day of use, of booking, or of the last change? What happens to what was agreed before? And does a new limit count old items too? Then keep both rules in the code side by side."
+  },
+  "related": [
+    "fde-price-told-at-booking",
+    "fde-travel-claims-in-one-sentence",
+    "fde-tea-leaf-pay-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Studio ka bill, aur phir ek doosra vaakya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, bills ki ginti. Agli `t` lines mein har ek case JSON mein hai: `sessions` aur `change`.",
+      "output_format": "Har case ke liye JSON ki ek line: `id` se paisa ka dict.",
+      "constraints": "- `1 ≤ t ≤ 200, 0 ≤ sessions ≤ 200`\n- `1 ≤ rate ≤ 1000000, 0 ≤ most ≤ 100000000`\n- session mein aur `evening` mein `from` `to` se pehle hai; `moved` kabhi `booked` se pehle nahi\n- dates `2026-04-01` jaisi, times `09:05` jaise; koi `id` do baar nahi",
+      "statement_rules": {
+        "output_when_empty": "Sessions na hon to khaali dict `{}` return karo.",
+        "ties": "Ek band ke ek hi din ke do sessions jinka `from` barabar hai, `id` ke order mein liye jaate hain.",
+        "floating": "Float ki zaroorat nahi: `x / d` ke liye half up `(2 * x + d) // (2 * d)` hai."
+      },
+      "hints": [
+        "Pehle chalte hue code ko mat chhedo. Session ka price nikalne se bhi pehle kaunsa chhota sawaal hal hona chahiye?",
+        "Naye rule mein session ke do numbers gino: uske quarters, aur unme se kitne shaam ko shuru hote hain. Shaam ka quarter hourly rate ke teen aathve hisse ka hai, baaki do aathve.",
+        "Din ki rakam kai sessions mein bant-ti hai, isliye wo tabhi baanti ja sakti hai jab saare prices pata hon, aur time ke order mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har session mein minute dar minute chalo, jis minute par quarter shuru ho uska paisa jodo, aur naye rule wale har session ke liye us din band ke pehle wale sessions ke price jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri baar tay hone ki date se rule chuno, har session ka price hourly rate ke aathve hisson mein nikalo, aur time se sorted sessions par doosre chakkar mein din ki rakam baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`S-1` purana hai: 10000 paisa ke 7 quarters. `S-2` naya hai, par subah ka: 40000. `S-3` shaam ke 8 quarters hain, 22500 ka ek, yaani 180000. Us din Megh ke 110000 bache hain, isliye `S-3` 110000 ka hai."
+            },
+            {
+              "explanation": "`S-7` March mein tay hua tha, isliye purana hai: 60000. `S-8` ke do quarters hain: 17:50 din ka, 18:05 shaam ka: 15000 aur 22500. `S-9` April mein moved hua, isliye naya hai: 90000. `S-8` ke baad 100000 mein se sirf 62500 bache hain. `S-7` unme se kuch use nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi date se price ka rule badal raha hai. Ek bhi line likhne se pehle kya poochhoge?",
+        "back": "Kaunsi date ginti hai: use ka din, booking ka, ya aakhri badlaav ka? Jo pehle tay hua uska kya? Aur kya nayi limit purani cheezon ko bhi ginti hai? Phir dono rules code mein saath saath rakho."
+      }
+    }
+  }
+}

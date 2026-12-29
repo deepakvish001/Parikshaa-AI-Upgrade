@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-erode-got-salems-settings",
+  "version": 1,
+  "title": "Erode got Salem's settings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "settings",
+      "debugging"
+    ],
+    "patterns": [
+      "shared-mutable-state",
+      "deep-merge",
+      "bug-hunt"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospitals, settings, program and tests; the common practice of laying one customer's settings over the common ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `common`, and `hospitals`, a list of `{\"name\": …, \"own\": …}`.",
+  "output_format": "For every case one line of JSON: `common` as it is after all calls, and `hospitals`, a dict from each hospital's name to what you returned for it.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- 1 to 8 hospitals, with different names\n- at most 8 names in a section, at most 4 sections inside each other\n- `null` stands only in `own`, and in no list; numbers are whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A hospital with an empty `own` gets the common settings as they are.",
+    "no_answer": "A `null` for a name that `common` does not have changes nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Copies the outermost dict once and still writes into the sections, which all hospitals share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-section-replaces-section.py"
+      },
+      "expect": "WA",
+      "why": "Puts the hospital's section in place of the common one, so every common setting that it does not repeat is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-stays-in.py"
+      },
+      "expect": "WA",
+      "why": "Writes the null into the result, and the program then finds a setting that this hospital was said not to have."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"common\": {\"title\": \"Ward\", \"closes\": 21}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"title\": \"Salem\", \"closes\": 18}}, {\"name\": \"Erode\", \"own\": {\"sound\": false}}]}\n",
+          "expected": "{\"common\": {\"closes\": 21, \"title\": \"Ward\"}, \"hospitals\": {\"Erode\": {\"closes\": 21, \"sound\": false, \"title\": \"Ward\"}, \"Salem\": {\"closes\": 18, \"title\": \"Salem\"}}}\n",
+          "explanation": "Erode's file speaks only of the sound, so its title and closing hour are the common ones. The common settings are the same after both calls."
+        },
+        {
+          "input": "1\n{\"common\": {\"screen\": {\"title\": \"Ward\", \"rows\": 8}, \"lab\": {\"host\": \"10.1.0.4\"}}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"screen\": {\"title\": \"Salem\"}, \"lab\": null}}, {\"name\": \"Erode\", \"own\": {\"screen\": {\"rows\": 6}}}]}\n",
+          "expected": "{\"common\": {\"lab\": {\"host\": \"10.1.0.4\"}, \"screen\": {\"rows\": 8, \"title\": \"Ward\"}}, \"hospitals\": {\"Erode\": {\"lab\": {\"host\": \"10.1.0.4\"}, \"screen\": {\"rows\": 6, \"title\": \"Ward\"}}, \"Salem\": {\"screen\": {\"rows\": 8, \"title\": \"Salem\"}}}}\n",
+          "explanation": "Salem changes the title inside `screen` and keeps the 8 rows. It has no laboratory, but Erode still has one, and Erode's title is the common one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"common\": {\"title\": \"Ward\"}, \"hospitals\": [{\"name\": \"Karur\", \"own\": {}}]}\n",
+          "note": "one hospital without own settings"
+        },
+        {
+          "input": "1\n{\"common\": {}, \"hospitals\": [{\"name\": \"Karur\", \"own\": {\"title\": \"Karur\"}}, {\"name\": \"Hosur\", \"own\": {}}]}\n",
+          "note": "nothing is common"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"common\": {\"title\": \"Ward\"}, \"hospitals\": [{\"name\": \"Karur\", \"own\": {\"lab\": null, \"screen\": {\"rows\": null}}}, {\"name\": \"Hosur\", \"own\": {}}]}\n",
+          "note": "a null for a name that is not there"
+        },
+        {
+          "input": "1\n{\"common\": {\"a\": {\"b\": {\"c\": {\"closes\": 21, \"sound\": true}}}}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"a\": {\"b\": {\"c\": {\"closes\": 18}}}}}, {\"name\": \"Erode\", \"own\": {\"a\": {\"b\": {\"c\": {\"sound\": false}}}}}]}\n",
+          "note": "four sections deep, the second hospital must see the old value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"common\": {\"lab\": \"none\", \"screen\": {\"rows\": 8}}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"lab\": {\"host\": \"x\"}, \"screen\": \"off\"}}, {\"name\": \"Erode\", \"own\": {\"lab\": {\"port\": 1}, \"screen\": {\"title\": \"E\"}}}]}\n",
+          "note": "a section takes the place of a plain value, and the other way round"
+        },
+        {
+          "input": "1\n{\"common\": {\"wards\": [\"ICU\", \"OPD\"]}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"wards\": []}}, {\"name\": \"Erode\", \"own\": {\"wards\": [\"OPD\"]}}, {\"name\": \"Theni\", \"own\": {}}]}\n",
+          "note": "lists are replaced, not joined"
+        },
+        {
+          "input": "1\n{\"common\": {\"screen\": {\"rows\": 8}}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"screen\": {}, \"lab\": {}}}]}\n",
+          "note": "an empty section in own changes nothing"
+        },
+        {
+          "input": "1\n{\"common\": {\"screen\": {\"rows\": 8, \"title\": \"Ward\"}}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"screen\": {\"title\": null}}}, {\"name\": \"Erode\", \"own\": {\"screen\": {\"rows\": 9}}}]}\n",
+          "note": "null inside a section"
+        },
+        {
+          "input": "1\n{\"common\": {\"closes\": 21, \"sound\": true}, \"hospitals\": [{\"name\": \"Salem\", \"own\": {\"closes\": 0, \"sound\": false}}, {\"name\": \"Erode\", \"own\": {}}]}\n",
+          "note": "zero and false are own values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "deep"
+        ],
+        [
+          4,
+          40,
+          3,
+          "null"
+        ],
+        [
+          5,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          8,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "deep"
+        ],
+        [
+          22,
+          200,
+          6,
+          "null"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Dr. Kauser gave the best clue: alone it works, after Salem it does not. What is still there from the first call when the second one begins?",
+    "Print `common` before and after one call. Which lines of the function write into it?",
+    "Begin with a new dict, `dict(common)`, and write only there. A section inside is the same object as before, so the function must make a new dict for every section it lays something over."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h * s) per case, h hospitals and s settings",
+      "space": "O(h * s)",
+      "summary": "Write both files as flat tables from path to value, drop what the hospital's paths replace, and build a new tree from the rest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h * s) per case, h hospitals and s settings",
+      "space": "O(h * s)",
+      "summary": "Make a new dict for each section that is touched, write only into it, and let the function's own result take the section's place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A tool works for one customer and gives the second one the first one's settings. Where do you look?",
+    "back": "At what the calls share. If the function writes into the common dict, or into a section inside it, the next customer starts from the changed one. Make a new dict for every section you touch."
+  },
+  "related": [
+    "fde-ward-screen-too-slow",
+    "fde-old-names-on-nine-servers",
+    "py-reservation-chart-inside-chart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Erode ko Salem ki settings mil gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `common`, aur `hospitals`, yaani `{\"name\": …, \"own\": …}` ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: `common`, jaisa wo saari calls ke baad hai, aur `hospitals`, yaani har hospital ke naam se tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- 1 se 8 hospitals, sabke naam alag\n- ek section mein zyada se zyada 8 naam, ek doosre ke andar zyada se zyada 4 sections\n- `null` sirf `own` mein hota hai, aur kisi list ke andar nahi; numbers poore numbers hain",
+      "statement_rules": {
+        "output_when_empty": "Jis hospital ka `own` khaali hai use common settings waisi ki waisi milti hain.",
+        "no_answer": "Jis naam ka `null` hai aur wo `common` mein hai hi nahi, to kuch nahi badalta."
+      },
+      "hints": [
+        "Dr. Kauser ne sabse achha ishaara diya: akele chalta hai, Salem ke baad nahi. Doosri call shuru hone par pehli call ka kya bacha hota hai?",
+        "Ek call se pehle aur baad mein `common` print karo. Function ki kaunsi lines usme likhti hain?",
+        "Naye dict se shuru karo, `dict(common)`, aur sirf usme likho. Andar ka section abhi bhi wahi purana object hai, isliye jis section ke upar kuch rakhna hai uske liye bhi naya dict banana hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono files ko path se value ki seedhi table banao, jo hospital ke paths badalte hain use hatao, aur baaki se naya tree banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jis section ko chhoona hai uske liye naya dict banao, sirf usme likho, aur function ka apna result us section ki jagah rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Erode ki file sirf sound ki baat karti hai, isliye uska title aur band hone ka time common wale hain. Dono calls ke baad common settings waisi hi hain."
+            },
+            {
+              "explanation": "Salem `screen` ke andar title badalta hai aur 8 rows wahi rehti hain. Uske paas laboratory nahi hai, par Erode ke paas ab bhi hai, aur Erode ka title common wala hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tool ek customer ke liye chalta hai aur doosre ko pehle ki settings de deta hai. Kahan dekhoge?",
+        "back": "Us cheez par jo calls share karti hain. Function common dict mein, ya uske andar ke section mein likhta ho, to agla customer badle hue se shuru karta hai. Jis section ko chhuo uske liye naya dict banao."
+      }
+    }
+  }
+}

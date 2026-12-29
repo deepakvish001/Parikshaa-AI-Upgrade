@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-start-screen-to-the-helpdesk",
+  "version": 1,
+  "title": "The start screen that went to the helpdesk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "settings",
+      "security",
+      "logs"
+    ],
+    "patterns": [
+      "secret-masking",
+      "interval-union"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospital, made-up settings and tests; the common practice of masking secret settings before a line is printed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of starts. Each of the next `t` lines is one start as JSON: `settings` and `lines`.",
+  "output_format": "For every start one line of JSON: the list of lines you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 10 names in `settings` and 12 texts in `lines`\n- a value has at most 40 letters, a line at most 200",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lines the answer is the empty list `[]`; without secrets every line stays as it is.",
+    "case": "Capital and small letters are different, in names and in values."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-address.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for the value as it stands in the settings, so the copy inside a web address stays readable."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-replace-after-another.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the secrets in the order of the settings, so a short one breaks up a longer one and the rest of it stays on the screen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-first.py"
+      },
+      "expect": "WA",
+      "why": "Replaces the longest first, which helps when one secret lies inside another, but not when the end of one is the start of the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-too-much.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the words anywhere in the name, so key_count is taken for a secret and every 4 on the screen disappears."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"settings\": {\"db_host\": \"10.6.0.4\", \"db_password\": \"mango-tree\", \"title\": \"Karaikudi\"}, \"lines\": [\"db_host=10.6.0.4\", \"db_password=mango-tree\", \"title=Karaikudi\", \"no answer from ward:mango-tree@10.6.0.4\"]}\n",
+          "expected": "[\"db_host=10.6.0.4\", \"db_password=***\", \"title=Karaikudi\", \"no answer from ward:***@10.6.0.4\"]\n",
+          "explanation": "Only `db_password` is secret. Its value is hidden as a setting and inside the error line; the host may be seen."
+        },
+        {
+          "input": "2\n{\"settings\": {\"sms_token\": \"gate@7\", \"door_key\": \"gate\", \"mail_password\": \"\"}, \"lines\": [\"http://sms/send?t=gate%407\", \"gate@7 gate Gate\", \"mail_password=\"]}\n{\"settings\": {\"lab_secret\": \"tree-house\", \"db_password\": \"mango-tree\", \"key_count\": \"4\"}, \"lines\": [\"mango-tree-house 4\", \"tree-housemango-tree\"]}\n",
+          "expected": "[\"http://sms/send?t=***\", \"*** *** Gate\", \"mail_password=\"]\n[\"*** 4\", \"***\"]\n",
+          "explanation": "`gate%407` is the address form of `gate@7`. `Gate` has another first letter, and the empty password marks nothing. In the second start the two secrets share the word `tree`, so all 16 letters are one run; two secrets side by side are one run too. `key_count` does not end with `_key`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"settings\": {\"db_password\": \"mango\"}, \"lines\": []}\n",
+          "note": "no lines"
+        },
+        {
+          "input": "1\n{\"settings\": {}, \"lines\": [\"started\", \"\"]}\n",
+          "note": "no settings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"settings\": {\"door_key\": \"mango\"}, \"lines\": [\"mango opens\", \"opens mango\", \"mango\", \"mang\", \"mangomango\"]}\n",
+          "note": "a secret at the start, at the end, and as the whole line"
+        },
+        {
+          "input": "1\n{\"settings\": {\"door_key\": \"\", \"db_password\": \"x\"}, \"lines\": [\"\", \"axb\", \"xx\"]}\n",
+          "note": "an empty secret beside a real one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"settings\": {\"sms_token\": \"aba\"}, \"lines\": [\"ababa\", \"abaXaba\", \"abba\"]}\n",
+          "note": "a value that overlaps itself"
+        },
+        {
+          "input": "1\n{\"settings\": {\"lab_secret\": \"50%\", \"sms_token\": \"नदी\"}, \"lines\": [\"at 50% and 50%25\", \"नदी %E0%A4%A8%E0%A4%A6%E0%A5%80\", \"%e0%a4%a8\"]}\n",
+          "note": "a value with a percent sign and one with letters outside English"
+        },
+        {
+          "input": "1\n{\"settings\": {\"password_days\": \"mango\", \"Db_Password\": \"gate\", \"token\": \"house\", \"key\": \"tree\", \"_key\": \"rain\"}, \"lines\": [\"mango gate house tree rain\"]}\n",
+          "note": "names that only look secret"
+        },
+        {
+          "input": "1\n{\"settings\": {\"door_key\": \"*\", \"db_password\": \"mango\"}, \"lines\": [\"mango\", \"**mango\", \"2*3\"]}\n",
+          "note": "a secret made of stars"
+        },
+        {
+          "input": "1\n{\"settings\": {\"db_user\": \"ward\", \"db_password\": \"ward\"}, \"lines\": [\"db_user=ward\", \"wards\"]}\n",
+          "note": "a plain setting with the same value as a secret one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "short"
+        ],
+        [
+          4,
+          40,
+          5,
+          "join"
+        ],
+        [
+          5,
+          60,
+          6,
+          "short"
+        ],
+        [
+          6,
+          60,
+          6,
+          "join"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          6,
+          "join"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "short"
+        ],
+        [
+          22,
+          200,
+          5,
+          "join"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the secrets `mango` and `mango-tree` and the line `key mango-tree`. What do two calls of `replace` leave on the screen?",
+    "Do not change the line while you are still searching in it. First find all places in the line as it came, and only then write the new one.",
+    "Keep one flag for each letter. `line.find(form, at)` with `at` moved on by **one** finds overlapping places too. Then walk over the letters and write `***` where a marked run begins."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c * s * v) per start, c the letters of the lines, s the forms and v their length",
+      "space": "O(c)",
+      "summary": "For each position in a line try every form and collect stretches from start to end, then join the stretches that touch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c * s) per start in ordinary lines, c the letters and s the forms",
+      "space": "O(c)",
+      "summary": "Mark the letters of every place of every form in the untouched line, then write the line once, one mask for each marked run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is a chain of `replace` calls not enough to keep secrets out of a printed line?",
+    "back": "One secret can lie inside another or overlap it, and the same secret looks different inside a web address. Mark all places in the untouched line first, in both forms, then write it once."
+  },
+  "related": [
+    "fde-install-stopped-at-two",
+    "fde-fine-on-the-trial-server",
+    "fde-lab-desk-is-refused"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Start screen jo helpdesk ko chali gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, starts ki ginti. Agli `t` lines mein har ek start JSON mein hai: `settings` aur `lines`.",
+      "output_format": "Har start ke liye JSON ki ek line: tumhari return ki hui lines ki list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `settings` mein zyada se zyada 10 naam aur `lines` mein 12 texts\n- value mein zyada se zyada 40 letters, line mein zyada se zyada 200",
+      "statement_rules": {
+        "output_when_empty": "Lines na hon to jawab khaali list `[]` hai; secrets na hon to har line waisi hi rehti hai.",
+        "case": "Capital aur chhote letters alag hain, naamon mein bhi aur values mein bhi."
+      },
+      "hints": [
+        "Secrets `mango` aur `mango-tree` lo, aur line `key mango-tree`. `replace` ki do calls screen par kya chhod deti hain?",
+        "Jab tak line mein dhoondh rahe ho, use mat badlo. Pehle aayi hui line mein saari jagahein dhoondho, uske baad nayi line likho.",
+        "Har letter ke liye ek flag rakho. `line.find(form, at)` mein `at` ko **ek** se aage badhao to overlap wali jagahein bhi milti hain. Phir letters par chalo aur jahan marked silsila shuru ho wahan `***` likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ki har position par har roop try karo aur shuru se ant tak ke tukde jodo, phir jo tukde ek doosre ko chhoote hain unhe mila do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bina chhui line mein har roop ki har jagah ke letters mark karo, phir line ek baar likho, har marked silsile ke liye ek mask."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf `db_password` secret hai. Uski value setting mein bhi chhupti hai aur error line mein bhi; host dikh sakta hai."
+            },
+            {
+              "explanation": "`gate%407` `gate@7` ka address wala roop hai. `Gate` ka pehla letter alag hai, aur khaali password kuch mark nahi karta. Doosre start mein dono secrets `tree` shabd share karte hain, isliye saare 16 letters ek silsila hain; saath saath khade do secrets bhi ek hi silsila hain. `key_count` `_key` par khatam nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Printed line se secrets hataane ke liye `replace` ki calls ka silsila kaafi kyun nahi hai?",
+        "back": "Ek secret doosre ke andar ho sakta hai ya us par chadh sakta hai, aur web address mein wahi secret alag dikhta hai. Pehle bina chhui line mein saari jagahein mark karo, dono roop mein, phir ek baar likho."
+      }
+    }
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-install-stopped-at-two",
+  "version": 1,
+  "title": "The install that stopped at two in the night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "settings",
+      "apis"
+    ],
+    "patterns": [
+      "fail-fast",
+      "required-settings"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospital, setting names and tests; the common practice of checking all required settings when a program starts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of installs. Each of the next `t` lines is one install as JSON: `needed` and `settings`.",
+  "output_format": "For every install one line of JSON: the list you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 20 entries in `needed`, no name stands in it twice\n- at most 25 names in `settings`\n- a value is a whole number, `true`, `false`, `null` or a text of at most 40 letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing is missing, return the empty list `[]`.",
+    "no_answer": "A switch that is itself not in `settings` is not on, so what hangs on it is not needed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "Calls every value that is false in Python missing, so a chosen 0 or false stops the start for no reason."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spaces-are-filled-in.py"
+      },
+      "expect": "WA",
+      "why": "Compares with the empty text only, so a line of the form with nothing but spaces passes and the program stops at night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-switch-that-says-no.py"
+      },
+      "expect": "WA",
+      "why": "Counts any switch whose value is there as on, so the text \"no\" or a 1 asks for settings nobody needs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"lab_host\"}, {\"name\": \"db_host\"}, {\"name\": \"sms_sender\", \"when\": \"sms_on\"}, {\"name\": \"backup_folder\"}], \"settings\": {\"db_host\": \"10.7.0.4\", \"sms_on\": false, \"lab_host\": \"\"}}\n",
+          "expected": "[\"lab_host\", \"backup_folder\"]\n",
+          "explanation": "`lab_host` is empty and `backup_folder` is not there at all. `sms_sender` is not there either, but text messages are switched off, so nobody needs it."
+        },
+        {
+          "input": "2\n{\"needed\": [{\"name\": \"night_offset\"}, {\"name\": \"sms_sender\", \"when\": \"sms_on\"}, {\"name\": \"printer_name\"}], \"settings\": {\"night_offset\": 0, \"sms_on\": true, \"printer_name\": \"  \"}}\n{\"needed\": [{\"name\": \"mail_from\", \"when\": \"mail_on\"}, {\"name\": \"auto_print\"}], \"settings\": {\"mail_on\": \"no\", \"auto_print\": false}}\n",
+          "expected": "[\"sms_sender\", \"printer_name\"]\n[]\n",
+          "explanation": "In the first install `0` is a real offset, but two spaces are no printer. In the second, the switch holds the text `no`, which is not exactly `true`, and `false` is a filled-in value."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"needed\": [], \"settings\": {}}\n",
+          "note": "nothing is needed"
+        },
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"lab_host\"}], \"settings\": {}}\n",
+          "note": "one setting, not there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"ward_list\"}], \"settings\": {\"ward_list\": \" a \"}}\n",
+          "note": "one letter between spaces is filled in"
+        },
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"ward_list\"}], \"settings\": {\"ward_list\": \" \"}}\n",
+          "note": "one space is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"xray_host\", \"when\": \"xray_on\"}], \"settings\": {}}\n",
+          "note": "the switch is not in the settings"
+        },
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"xray_host\", \"when\": \"xray_on\"}], \"settings\": {\"xray_on\": \"true\"}}\n",
+          "note": "the switch is the text true, not the value"
+        },
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"xray_host\", \"when\": \"xray_on\"}], \"settings\": {\"xray_on\": true, \"xray_host\": null}}\n",
+          "note": "the switch is on and the value is null"
+        },
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"sms_on\"}, {\"name\": \"sms_sender\", \"when\": \"sms_on\"}], \"settings\": {\"sms_on\": false}}\n",
+          "note": "a switch that is needed itself and says false"
+        },
+        {
+          "input": "1\n{\"needed\": [{\"name\": \"tax_code\"}, {\"name\": \"bill_prefix\"}, {\"name\": \"db_name\"}], \"settings\": {\"db_name\": \"\", \"bill_prefix\": null}}\n",
+          "note": "everything is missing, in the order asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "zero"
+        ],
+        [
+          4,
+          40,
+          5,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          6,
+          "switch"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          20,
+          "switch"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          15,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          15,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two questions for each entry: is it needed here at all, and is it filled in?",
+    "Collect names in a list and go on to the end. Do not stop at the first one.",
+    "For the second question write a small test: `None`, or a text whose `strip()` is empty. `not value` would call `0` and `false` missing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per install",
+      "space": "O(n)",
+      "summary": "First make the set of settings that are filled in and the set of switches that are on, then keep the needed names that are not filled in."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per install, n the entries of needed",
+      "space": "O(n)",
+      "summary": "One walk over needed: skip what hangs on a switch that is not on, and note every name whose value is not there, null or blank."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How should a program treat a needed setting that nobody filled in?",
+    "back": "Check all of them at the start, collect every missing or blank one, and stop there with the whole list. Zero and false are filled in."
+  },
+  "related": [
+    "fde-ward-screen-too-slow",
+    "fde-env-file-typed-by-hand",
+    "py-school-register-missing-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Install jo raat do baje ruk gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, installs ki ginti. Agli `t` lines mein har ek install JSON mein hai: `needed` aur `settings`.",
+      "output_format": "Har install ke liye JSON ki ek line: tumhari return ki hui list.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `needed` mein zyada se zyada 20 entries, usme koi naam do baar nahi aata\n- `settings` mein zyada se zyada 25 naam\n- value ek poora number, `true`, `false`, `null` ya zyada se zyada 40 letters ka text hai",
+      "statement_rules": {
+        "output_when_empty": "Kuch missing na ho to khaali list `[]` return karo.",
+        "no_answer": "Jo switch khud `settings` mein nahi hai wo on nahi hai, isliye us par tiki setting nahi chahiye."
+      },
+      "hints": [
+        "Har entry ke liye do sawaal hain: kya ye yahan chahiye bhi, aur kya ye bhari hui hai?",
+        "Naam ek list mein jodte jao aur aakhir tak jao. Pehle par mat ruko.",
+        "Doosre sawaal ke liye chhota sa test likho: `None`, ya aisa text jiska `strip()` khaali ho. `not value` to `0` aur `false` ko bhi missing bol dega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle bhari hui settings ka set aur on switches ka set banao, phir wo zaroori naam rakho jo bhare nahi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "needed par ek chakkar: jo switch on nahi hai us par tiki entry chhodo, aur har wo naam likho jiski value nahi hai, null hai ya blank hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`lab_host` khaali hai aur `backup_folder` hai hi nahi. `sms_sender` bhi nahi hai, par text message band hain, isliye uski zaroorat nahi."
+            },
+            {
+              "explanation": "Pehle install mein `0` asli offset hai, par do spaces koi printer nahi. Doosre mein switch mein text `no` hai, jo theek `true` nahi hai, aur `false` bhari hui value hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo zaroori setting kisi ne nahi bhari, uske saath program ko kya karna chahiye?",
+        "back": "Start par hi sab check karo, har missing ya blank naam jodo, aur poori list ke saath wahin ruko. Zero aur false bhari hui values hain."
+      }
+    }
+  }
+}

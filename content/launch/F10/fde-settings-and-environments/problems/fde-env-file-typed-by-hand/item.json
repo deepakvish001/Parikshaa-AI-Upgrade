@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-env-file-typed-by-hand",
+  "version": 1,
+  "title": "The environment file typed by hand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "settings",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "parse-and-validate",
+      "typed-settings"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hospital, setting names, words and tests; the common practice of turning environment text into typed values with a check on each.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Settings and environments",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. Each of the next `t` lines is one file as JSON: `rules` and `env`.",
+  "output_format": "For every file one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 15 entries in `rules`, no name stands in it twice\n- `-10^9 ≤ min ≤ max ≤ 10^9`\n- a text in `env` has at most 60 letters, and the only white space in it is the plain space",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rules the answer is `{\"troubles\": [], \"values\": {}}`.",
+    "case": "Capital letters do not matter for `yesno` and do matter for `choice`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-int-decide.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the test to Python's int, which also reads 1_500, +5 and digits of other scripts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-anything-else-is-no.py"
+      },
+      "expect": "WA",
+      "why": "Counts every word that is not a yes as a no, so a typing slip silently switches something off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-choice-in-any-capitals.py"
+      },
+      "expect": "WA",
+      "why": "Forgives capitals in a choice as well, although the program later compares the exact word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-parts-in-a-list.py"
+      },
+      "expect": "WA",
+      "why": "Splits at commas and keeps the empty parts, so an empty text becomes a list with one nameless ward."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"night_mode\", \"type\": \"yesno\"}, {\"name\": \"refresh_seconds\", \"type\": \"whole\", \"min\": 5, \"max\": 600}, {\"name\": \"language\", \"type\": \"choice\", \"among\": [\"en\", \"ta\"]}, {\"name\": \"wards\", \"type\": \"list\"}], \"env\": {\"night_mode\": \"False\", \"refresh_seconds\": \"15 sec\", \"language\": \"ta\", \"wards\": \"ICU, ward 3\"}}\n",
+          "expected": "{\"troubles\": [{\"name\": \"refresh_seconds\", \"what\": \"not_whole\"}], \"values\": {\"language\": \"ta\", \"night_mode\": false, \"wards\": [\"ICU\", \"ward 3\"]}}\n",
+          "explanation": "The word `False` is a no, in any capitals. `15 sec` is not written in digits only, so it is a trouble and stands in no other place."
+        },
+        {
+          "input": "2\n{\"rules\": [{\"name\": \"keep_days\", \"type\": \"whole\", \"min\": 1, \"max\": 365}, {\"name\": \"lab_port\", \"type\": \"whole\", \"min\": 1, \"max\": 65535}, {\"name\": \"sound_on\", \"type\": \"yesno\"}], \"env\": {\"keep_days\": \"1_500\", \"lab_port\": \" 65535 \", \"sound_on\": \"ye\"}}\n{\"rules\": [{\"name\": \"log_level\", \"type\": \"choice\", \"among\": [\"low\", \"high\"]}, {\"name\": \"beds\", \"type\": \"whole\", \"min\": 1, \"max\": 40}, {\"name\": \"wards\", \"type\": \"list\"}, {\"name\": \"theme\", \"type\": \"choice\", \"among\": [\"day\"]}], \"env\": {\"log_level\": \"High\", \"beds\": \"41\", \"wards\": \"ICU,, \", \"PATH\": \"x\"}}\n",
+          "expected": "{\"troubles\": [{\"name\": \"keep_days\", \"what\": \"not_whole\"}, {\"name\": \"sound_on\", \"what\": \"not_yesno\"}], \"values\": {\"lab_port\": 65535}}\n{\"troubles\": [{\"name\": \"log_level\", \"what\": \"not_allowed\"}, {\"name\": \"beds\", \"what\": \"out_of_range\"}], \"values\": {\"wards\": [\"ICU\"]}}\n",
+          "explanation": "`1_500` has a sign that is no digit. 65535 is the maximum itself and is allowed. `ye` is neither a yes nor a no. In the second file 41 is one too many, and `theme` is not in `env`, so it is left out."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [], \"env\": {\"PATH\": \"x\"}}\n",
+          "note": "no rules"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": 1, \"max\": 40}], \"env\": {}}\n",
+          "note": "one rule, not in the environment"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": -5, \"max\": 40}], \"env\": {\"beds\": \"-5\"}}\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": -5, \"max\": 40}], \"env\": {\"beds\": \"-6\"}}\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": -5, \"max\": 40}], \"env\": {\"beds\": \"40\"}}\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": -5, \"max\": 40}], \"env\": {\"beds\": \"41\"}}\n",
+          "note": "the two limits and one past each"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": 0, \"max\": 9}, {\"name\": \"sound_on\", \"type\": \"yesno\"}, {\"name\": \"theme\", \"type\": \"choice\", \"among\": [\"day\"]}, {\"name\": \"wards\", \"type\": \"list\"}], \"env\": {\"beds\": \"\", \"sound_on\": \" \", \"theme\": \"\", \"wards\": \"\"}}\n",
+          "note": "an empty text for every type"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": 0, \"max\": 9000}], \"env\": {\"beds\": \"+5\"}}\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": 0, \"max\": 9000}], \"env\": {\"beds\": \"1_500\"}}\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": 0, \"max\": 9000}], \"env\": {\"beds\": \"१५\"}}\n{\"rules\": [{\"name\": \"beds\", \"type\": \"whole\", \"min\": 0, \"max\": 9000}], \"env\": {\"beds\": \"0015\"}}\n",
+          "note": "texts that Python's int would take"
+        },
+        {
+          "input": "3\n{\"rules\": [{\"name\": \"offset\", \"type\": \"whole\", \"min\": -330, \"max\": 330}], \"env\": {\"offset\": \"-\"}}\n{\"rules\": [{\"name\": \"offset\", \"type\": \"whole\", \"min\": -330, \"max\": 330}], \"env\": {\"offset\": \"- 5\"}}\n{\"rules\": [{\"name\": \"offset\", \"type\": \"whole\", \"min\": -330, \"max\": 330}], \"env\": {\"offset\": \" -330 \"}}\n",
+          "note": "minus signs alone and in a wrong place"
+        },
+        {
+          "input": "2\n{\"rules\": [{\"name\": \"sound_on\", \"type\": \"yesno\"}], \"env\": {\"sound_on\": \"0\"}}\n{\"rules\": [{\"name\": \"sound_on\", \"type\": \"yesno\"}], \"env\": {\"sound_on\": \"01\"}}\n",
+          "note": "yes and no as digits"
+        },
+        {
+          "input": "2\n{\"rules\": [{\"name\": \"log_level\", \"type\": \"choice\", \"among\": [\"High\", \"HIGH\"]}], \"env\": {\"log_level\": \"HIGH\"}}\n{\"rules\": [{\"name\": \"log_level\", \"type\": \"choice\", \"among\": [\"High\", \"HIGH\"]}], \"env\": {\"log_level\": \"high\"}}\n",
+          "note": "two choices that differ in capitals only"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"wards\", \"type\": \"list\"}], \"env\": {\"wards\": \" , ward 3 ,प्रसूति,ward 3, \"}}\n",
+          "note": "a list keeps its order, its repeats and the spaces inside a part"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "odd"
+        ],
+        [
+          4,
+          40,
+          5,
+          "limit"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          15,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "odd"
+        ],
+        [
+          22,
+          200,
+          12,
+          "limit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what `bool(\"false\")` and `int(\"1_500\")` give in Python. Which of the two helps you here?",
+    "Treat each type on its own: clean the ends, test how the text is written, only then make the value.",
+    "For `whole`, take off one leading `-` and test that the rest is not empty and that each letter is in `\"0123456789\"`. After that `int` is safe."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per file, c the letters in env",
+      "space": "O(c)",
+      "summary": "Describe each kind of text by a pattern, and look the yes and no words up in one table."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per file, c the letters in env",
+      "space": "O(c)",
+      "summary": "One walk over the rules; each type first tests how the text is written, and only a text that passed becomes a value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must a setting from the environment never go straight into `bool` or `int`?",
+    "back": "It is text. `bool(\"false\")` is true, and `int` takes `1_500` and other surprises. Test how it is written, make the value, check the limits, and say which name is wrong."
+  },
+  "related": [
+    "fde-install-stopped-at-two",
+    "fde-fine-on-the-trial-server",
+    "py-shop-bill-bad-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haath se type ki hui environment file",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, files ki ginti. Agli `t` lines mein har ek file JSON mein hai: `rules` aur `env`.",
+      "output_format": "Har file ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `rules` mein zyada se zyada 15 entries, usme koi naam do baar nahi aata\n- `-10^9 ≤ min ≤ max ≤ 10^9`\n- `env` ke text mein zyada se zyada 60 letters hain, aur white space mein sirf saada space hota hai",
+      "statement_rules": {
+        "output_when_empty": "Rules na hon to jawab `{\"troubles\": [], \"values\": {}}` hai.",
+        "case": "`yesno` mein capital letters se fark nahi padta, `choice` mein padta hai."
+      },
+      "hints": [
+        "Likho ki Python mein `bool(\"false\")` aur `int(\"1_500\")` kya dete hain. Dono mein se kaunsa yahan kaam ka hai?",
+        "Har type ko alag dekho: sire saaf karo, dekho text kaise likha hai, tab jaakar value banao.",
+        "`whole` ke liye aage ka ek `-` hatao, aur dekho ki baaki khaali na ho aur har letter `\"0123456789\"` mein ho. Uske baad `int` safe hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tarah ke text ko ek pattern se batao, aur haan aur na ke shabd ek table mein dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rules par ek chakkar; har type pehle dekhta hai ki text kaise likha hai, aur jo text paas hua sirf wahi value banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Word `False` ek na hai, capitals kaise bhi hon. `15 sec` sirf digits mein nahi likha, isliye wo trouble hai aur kahin aur nahi aata."
+            },
+            {
+              "explanation": "`1_500` mein ek nishaan hai jo digit nahi hai. 65535 khud maximum hai aur allowed hai. `ye` na haan hai na na. Doosri file mein 41 ek zyada hai, aur `theme` `env` mein nahi hai, isliye chhod diya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Environment ki setting seedhe `bool` ya `int` mein kyun nahi daalni chahiye?",
+        "back": "Wo text hai. `bool(\"false\")` true hota hai, aur `int` `1_500` jaisi cheezein maan leta hai. Pehle likhawat dekho, value banao, limits check karo, aur batao kaunsa naam galat hai."
+      }
+    }
+  }
+}

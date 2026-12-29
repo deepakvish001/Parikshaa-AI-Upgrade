@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-greenhouse-after-the-visit",
+  "version": 1,
+  "title": "The greenhouse after the technician's visit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "settings",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "keyed-diff",
+      "missing-vs-null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, controller, settings and tests; the common practice of comparing two configurations by key and not by position.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of visits. Each of the next `t` lines is one case as JSON: `before`, `after` and `hidden`.",
+  "output_format": "For every case one line of JSON: the list of differences. The program sorts it by `at`, so your order does not matter.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 20 common settings, 30 zones, and 10 settings in a zone\n- no `id` twice on one side, and no name holds a point",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Two equal settings give an empty list `[]`.",
+    "multiple_answers": "Every difference is listed once; the order does not matter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-place-in-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Compares the first zone with the first zone, so a new order of the zones looks like a dozen changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-is-true.py"
+      },
+      "expect": "WA",
+      "why": "Trusts == alone, and in Python 1 == True, so a switch that became a number is not reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-means-missing.py"
+      },
+      "expect": "WA",
+      "why": "Asks with get, so a setting that is null looks as if it were not there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-password-in-the-zone.py"
+      },
+      "expect": "WA",
+      "why": "Hides the values in common only, and a zone's password goes out to another firm."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"before\": {\"common\": {\"fan\": 2, \"night_min\": 16}, \"zones\": [{\"id\": \"Z1\", \"heat\": true, \"water_at\": [6, 18]}, {\"id\": \"Z2\", \"heat\": true}]}, \"after\": {\"common\": {\"fan\": 2, \"night_min\": 10}, \"zones\": [{\"id\": \"Z1\", \"heat\": true, \"water_at\": [7, 18]}, {\"id\": \"Z2\", \"heat\": true, \"lamp\": \"red\"}]}, \"hidden\": [\"radio_password\"]}\n",
+          "expected": "[{\"at\": \"Z1.water_at\", \"from\": [6, 18], \"to\": [7, 18], \"what\": \"changed\"}, {\"at\": \"Z2.lamp\", \"to\": \"red\", \"what\": \"added\"}, {\"at\": \"night_min\", \"from\": 16, \"to\": 10, \"what\": \"changed\"}]\n",
+          "explanation": "The lowest temperature at night went from 16 to 10: that is why the roses are cold. One watering time moved, and zone `Z2` got a lamp setting."
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {\"radio_password\": \"marigold\", \"vent\": 1}, \"zones\": [{\"id\": \"Z1\", \"heat\": 20}, {\"id\": \"Z2\", \"note\": null, \"heat\": 21}, {\"id\": \"Z3\", \"heat\": 19}]}, \"after\": {\"common\": {\"radio_password\": \"jasmine\", \"vent\": true}, \"zones\": [{\"id\": \"Z4\", \"heat\": 19}, {\"id\": \"Z2\", \"heat\": 21}, {\"id\": \"Z1\", \"heat\": 20}]}, \"hidden\": [\"radio_password\"]}\n",
+          "expected": "[{\"at\": \"Z2.note\", \"from\": null, \"what\": \"removed\"}, {\"at\": \"Z3\", \"what\": \"removed\"}, {\"at\": \"Z4\", \"what\": \"added\"}, {\"at\": \"radio_password\", \"from\": \"***\", \"to\": \"***\", \"what\": \"changed\"}, {\"at\": \"vent\", \"from\": 1, \"to\": true, \"what\": \"changed\"}]\n",
+          "explanation": "`Z1` only moved in the list, so it is not reported. `vent` was the number `1` and is now `true`. In `Z2` the setting `note` was there with the value `null`, and now it is gone. The password changed, but nobody reads it here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"before\": {\"common\": {}, \"zones\": []}, \"after\": {\"common\": {}, \"zones\": []}, \"hidden\": []}\n",
+          "note": "nothing on both sides"
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {\"fan\": 1}, \"zones\": []}, \"after\": {\"common\": {\"fan\": 2}, \"zones\": []}, \"hidden\": []}\n",
+          "note": "one common setting changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"before\": {\"common\": {}, \"zones\": [{\"id\": \"Z1\", \"heat\": 20}, {\"id\": \"Z2\", \"heat\": 22}]}, \"after\": {\"common\": {}, \"zones\": [{\"id\": \"Z2\", \"heat\": 22}, {\"id\": \"Z1\", \"heat\": 20}]}, \"hidden\": []}\n",
+          "note": "the same zones in another order"
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {}, \"zones\": [{\"id\": \"Z1\"}]}, \"after\": {\"common\": {}, \"zones\": [{\"id\": \"Z2\"}]}, \"hidden\": []}\n",
+          "note": "a zone without a single setting comes and another goes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"before\": {\"common\": {\"a\": 0, \"b\": 1, \"c\": 20, \"d\": \"\"}, \"zones\": []}, \"after\": {\"common\": {\"a\": false, \"b\": true, \"c\": \"20\", \"d\": null}, \"zones\": []}, \"hidden\": []}\n",
+          "note": "numbers, switches and texts that look alike"
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {\"note\": null}, \"zones\": [{\"id\": \"Z1\"}]}, \"after\": {\"common\": {}, \"zones\": [{\"id\": \"Z1\", \"note\": null}]}, \"hidden\": []}\n",
+          "note": "null comes and null goes"
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {}, \"zones\": [{\"id\": \"Z1\", \"radio_password\": \"marigold\"}, {\"id\": \"Z2\", \"radio_password\": \"jasmine\"}, {\"id\": \"Z3\"}]}, \"after\": {\"common\": {}, \"zones\": [{\"id\": \"Z1\"}, {\"id\": \"Z2\", \"radio_password\": \"lotus\"}, {\"id\": \"Z3\", \"radio_password\": \"lotus\"}]}, \"hidden\": [\"radio_password\"]}\n",
+          "note": "the hidden name in a zone: added, removed and changed"
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {\"water_at\": [6, 18]}, \"zones\": []}, \"after\": {\"common\": {\"water_at\": [18, 6]}, \"zones\": []}, \"hidden\": []}\n",
+          "note": "the order inside a list counts"
+        },
+        {
+          "input": "1\n{\"before\": {\"common\": {\"fan\": 1}, \"zones\": [{\"id\": \"Z1\", \"radio_password\": \"marigold\", \"heat\": 3}]}, \"after\": {\"common\": {\"fan\": 1}, \"zones\": []}, \"hidden\": [\"radio_password\"]}\n",
+          "note": "a removed zone with a password is one entry and tells nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "open"
+        ],
+        [
+          3,
+          40,
+          4,
+          "order"
+        ],
+        [
+          4,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          5,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          28,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          28,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          6,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          20,
+          "order"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Comparing two dicts of settings is needed for `common` and again for each zone. Write it once.",
+    "First turn each list of zones into a dict from `id` to zone. Then ask which ids are on one side only.",
+    "Ask \"is the name there?\" with `in`, not with `get`. And try `1 == True` in Python before you trust `==`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s + z²) for s settings and z zones",
+      "space": "O(s)",
+      "summary": "Write every setting of a side as one flat path with its value as JSON text, compare the two flat dicts, and handle whole zones on their own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for s settings on both sides",
+      "space": "O(s)",
+      "summary": "Turn the zones into dicts by id, and use one small function that compares two dicts of settings, once for common and once for each zone of both sides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two versions of a configuration hold a list of dicts. How do you compare them so that a person can use the report?",
+    "back": "Match the items by their id, never by place. Keep \"not there\" apart from null, compare the kind of a value too, and hide secrets wherever they stand."
+  },
+  "related": [
+    "fde-tea-leaf-pay-sheet",
+    "fde-fine-on-the-trial-server"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Technician ke aane ke baad ka greenhouse",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, visits ki ginti. Agli `t` lines mein har ek case JSON mein hai: `before`, `after` aur `hidden`.",
+      "output_format": "Har case ke liye JSON ki ek line: farakon ki list. Program use `at` se sort karta hai, isliye tumhara order matter nahi karta.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- zyada se zyada 20 common settings, 30 zones, aur ek zone mein 10 settings\n- ek taraf koi `id` do baar nahi, aur kisi naam mein point nahi",
+      "statement_rules": {
+        "output_when_empty": "Do barabar settings ka jawab khaali list `[]` hai.",
+        "multiple_answers": "Har farak ek baar likha jaata hai; order matter nahi karta."
+      },
+      "hints": [
+        "Settings ke do dicts ka comparison `common` ke liye chahiye aur phir har zone ke liye. Use ek hi baar likho.",
+        "Pehle zones ki har list ko `id` se zone ke dict mein badlo. Phir dekho kaunse id sirf ek taraf hain.",
+        "\"Kya naam maujood hai?\" `in` se poocho, `get` se nahi. Aur `==` par bharosa karne se pehle Python mein `1 == True` try karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek taraf ki har setting ko ek seedhe path aur JSON text wali value ki tarah likho, dono seedhe dicts compare karo, aur poore zones alag se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zones ko id se dict banao, aur ek chhota function rakho jo settings ke do dicts compare kare, ek baar common ke liye aur ek baar dono taraf maujood har zone ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raat ka sabse kam temperature 16 se 10 ho gaya: isliye gulaab thande hain. Paani ka ek time badla, aur zone `Z2` mein lamp ki setting aayi."
+            },
+            {
+              "explanation": "`Z1` ki sirf list mein jagah badli, isliye wo report mein nahi hai. `vent` pehle number `1` tha aur ab `true` hai. `Z2` mein setting `note` `null` value ke saath maujood thi, ab nahi hai. Password badla, par yahan koi use padh nahi sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Configuration ke do version mein dicts ki list hai. Unhe kaise compare karoge ki report kaam ki ho?",
+        "back": "Items ko id se milao, jagah se kabhi nahi. \"Maujood nahi\" ko null se alag rakho, value ki kism bhi compare karo, aur secret jahan bhi ho use chhupao."
+      }
+    }
+  }
+}

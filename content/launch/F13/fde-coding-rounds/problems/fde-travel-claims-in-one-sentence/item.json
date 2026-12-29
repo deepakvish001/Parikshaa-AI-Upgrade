@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-travel-claims-in-one-sentence",
+  "version": 1,
+  "title": "Travel claims in one long sentence",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "data-cleaning"
+    ],
+    "patterns": [
+      "rules-as-data",
+      "strictest-wins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, sentence, rules and tests; the common practice of keeping a customer's rules as data beside a small engine.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rules`, and `claims`, a list. Your function is called once for each claim.",
+  "output_format": "For every case one line of JSON: the list of your answers, in the order of the claims.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- at most 30 rules, 60 claims, and 6 conditions in a list\n- `below`, `at most`, `above` and `at least` are used only for fields that hold whole numbers or are missing\n- all names of rules in one case differ",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rules every answer is `manager` with an empty `because`. A rule whose `all` is empty has nothing to wait for: it speaks, unless its `unless` stops it.",
+    "ties": "All speaking rules with the winning answer are named, in the order of `rules`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-rule-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first rule that speaks, so a small claim passes before anyone looks at its missing bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-is-not-medical.py"
+      },
+      "expect": "WA",
+      "why": "Lets \"is not\" hold for a field that nobody filled in, so a claim is decided on something unknown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-exceptions-needed.py"
+      },
+      "expect": "WA",
+      "why": "Silences a rule only when every condition of its unless holds, though one is enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-null-is-a-value.py"
+      },
+      "expect": "WA",
+      "why": "Calls a field missing only when its name is absent, so a bill of null counts as a bill."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"no bill\", \"then\": \"refuse\", \"all\": [[\"bill\", \"missing\"]]}, {\"name\": \"by air\", \"then\": \"director\", \"all\": [[\"by\", \"is\", \"air\"]], \"unless\": [[\"team\", \"is\", \"medical\"]]}, {\"name\": \"air for the medical team\", \"then\": \"manager\", \"all\": [[\"by\", \"is\", \"air\"], [\"team\", \"is\", \"medical\"]]}, {\"name\": \"small\", \"then\": \"pass\", \"all\": [[\"rupees\", \"at most\", 2000]], \"unless\": [[\"claims_this_week\", \"at least\", 3]]}], \"claims\": [{\"rupees\": 450, \"by\": \"bus\", \"team\": \"water\", \"claims_this_week\": 1, \"bill\": \"B-17\"}, {\"rupees\": 1800, \"by\": \"air\", \"team\": \"medical\", \"claims_this_week\": 1, \"bill\": \"B-18\"}, {\"rupees\": 450, \"by\": \"bus\", \"team\": \"water\", \"claims_this_week\": 3, \"bill\": \"B-19\"}]}\n",
+          "expected": "[{\"answer\": \"pass\", \"because\": [\"small\"]}, {\"answer\": \"manager\", \"because\": [\"air for the medical team\"]}, {\"answer\": \"manager\", \"because\": []}]\n",
+          "explanation": "Her sentence became four rules. The bus ticket passes. The medical flight is under 2,000 rupees, so `small` says `pass`, but `manager` is stricter. In the third claim it is the third of the week: `small` is silent, no rule speaks, and a person looks."
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"small\", \"then\": \"pass\", \"all\": [[\"rupees\", \"at most\", 2000]], \"unless\": [[\"claims_this_week\", \"at least\", 3], [\"by\", \"is\", \"air\"]]}, {\"name\": \"not for medicine\", \"then\": \"director\", \"all\": [[\"by\", \"is\", \"air\"], [\"team\", \"is not\", \"medical\"]]}, {\"name\": \"no bill\", \"then\": \"refuse\", \"all\": [[\"bill\", \"missing\"]]}], \"claims\": [{\"rupees\": 300, \"by\": \"bus\", \"claims_this_week\": 1, \"bill\": null}, {\"rupees\": 900, \"by\": \"air\", \"claims_this_week\": 1, \"bill\": \"B-20\"}]}\n",
+          "expected": "[{\"answer\": \"refuse\", \"because\": [\"no bill\"]}, {\"answer\": \"manager\", \"because\": []}]\n",
+          "explanation": "Claim 1: `small` speaks first, but a bill of `null` is missing, and `refuse` is the strictest. Claim 2: nobody wrote the team, so `is not` does not hold. One condition of `unless` is enough to silence `small`. A person has to look."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [], \"claims\": [{\"rupees\": 10}]}\n",
+          "note": "no rules at all"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"all of them\", \"then\": \"pass\", \"all\": []}], \"claims\": [{}, {\"rupees\": 5}]}\n",
+          "note": "a rule without conditions always speaks, even for an empty claim"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"then\": \"pass\", \"all\": [[\"rupees\", \"at most\", 2000]]}, {\"name\": \"b\", \"then\": \"manager\", \"all\": [[\"rupees\", \"above\", 2000]]}, {\"name\": \"c\", \"then\": \"director\", \"all\": [[\"rupees\", \"at least\", 2001]]}, {\"name\": \"d\", \"then\": \"refuse\", \"all\": [[\"rupees\", \"below\", 1999]]}], \"claims\": [{\"rupees\": 1998}, {\"rupees\": 1999}, {\"rupees\": 2000}, {\"rupees\": 2001}]}\n",
+          "note": "on the limit, one below and one above"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"then\": \"refuse\", \"all\": [[\"bill\", \"missing\"]]}, {\"name\": \"b\", \"then\": \"refuse\", \"all\": [[\"rupees\", \"missing\"]]}, {\"name\": \"c\", \"then\": \"pass\", \"all\": [[\"rupees\", \"at most\", 0], [\"bill\", \"is\", false]]}], \"claims\": [{\"rupees\": 0, \"bill\": false}]}\n",
+          "note": "0 and false are filled in"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"far\", \"then\": \"director\", \"all\": [[\"rupees\", \"above\", 500]]}, {\"name\": \"bus\", \"then\": \"pass\", \"all\": [[\"by\", \"is\", \"bus\"]]}, {\"name\": \"often\", \"then\": \"director\", \"all\": [[\"claims_this_week\", \"at least\", 3]]}], \"claims\": [{\"rupees\": 900, \"by\": \"bus\", \"claims_this_week\": 4}]}\n",
+          "note": "two rules say the winning answer, a third says a milder one between them"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"then\": \"pass\", \"all\": [[\"by\", \"is\", \"bus\"]], \"unless\": []}], \"claims\": [{\"by\": \"bus\"}]}\n",
+          "note": "unless with an empty list silences nothing"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"then\": \"director\", \"all\": [[\"by\", \"is\", \"air\"]], \"unless\": [[\"team\", \"is not\", \"water\"]]}], \"claims\": [{\"by\": \"air\"}, {\"by\": \"air\", \"team\": null}, {\"by\": \"air\", \"team\": \"medical\"}]}\n",
+          "note": "a missing field inside unless: the exception does not hold"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"then\": \"pass\", \"all\": [[\"by\", \"in\", [\"bus\", \"train\"]]]}, {\"name\": \"b\", \"then\": \"refuse\", \"all\": [[\"by\", \"in\", []]]}], \"claims\": [{\"by\": \"train\"}, {\"by\": \"air\"}, {}]}\n",
+          "note": "in with several values, with none, and for a missing field"
+        },
+        {
+          "input": "1\n{\"rules\": [{\"name\": \"a\", \"then\": \"pass\", \"all\": [], \"unless\": [[\"bill\", \"missing\"]]}], \"claims\": [{\"bill\": \"B-1\"}, {\"bill\": null}, {}]}\n",
+          "note": "missing as an exception"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "gaps"
+        ],
+        [
+          3,
+          40,
+          4,
+          "unless"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          "gaps"
+        ],
+        [
+          6,
+          60,
+          6,
+          "unless"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          30,
+          "unless"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          6,
+          "gaps"
+        ],
+        [
+          22,
+          150,
+          8,
+          "unless"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build it from the inside: first does one condition hold, then does one rule speak, then who wins.",
+    "Ask first whether the field is missing. After that no test needs to think about it any more.",
+    "The order of the four answers is the customer's knowledge, so write it down as a list. Its first word that somebody said is the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · c) for r rules with c conditions, for each claim",
+      "space": "O(r)",
+      "summary": "Go through the four answers from the strictest one down, and for each look at all rules with that answer until one group has a speaking rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · c) for r rules with c conditions, for each claim",
+      "space": "O(r)",
+      "summary": "A table from the name of a test to a small function, one check for missing fields before it, and one walk over the rules that keeps the strictest answer and its names."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A customer's rules contradict each other here and there. Where do you put the decision who wins?",
+    "back": "Into one written order of the answers, not into the order of the rules. Then a new rule can stand anywhere, and every answer can name the rules that gave it."
+  },
+  "related": [
+    "fde-extinguishers-due-for-a-test",
+    "fde-greenhouse-after-the-visit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lambe vaakya mein travel claims",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rules`, aur `claims`, ek list. Tumhara function har claim ke liye ek baar chalta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhare jawabon ki list, claims ke order mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- zyada se zyada 30 rules, 60 claims, aur ek list mein 6 conditions\n- `below`, `at most`, `above` aur `at least` sirf un fields ke liye hain jinme poore numbers hain ya jo missing hain\n- ek case mein saare rules ke naam alag hain",
+      "statement_rules": {
+        "output_when_empty": "Rules na hon to har answer `manager` hai aur `because` khaali. Jis rule ka `all` khaali hai use kisi ka intezaar nahi: wo bolta hai, jab tak uska `unless` use na roke.",
+        "ties": "Jeetne wale answer ke saare bolne wale rules ke naam aate hain, `rules` ke order mein."
+      },
+      "hints": [
+        "Andar se bahar ki taraf banao: pehle ek condition sach hai ya nahi, phir ek rule bolta hai ya nahi, phir kaun jeetta hai.",
+        "Sabse pehle poocho ki field missing hai ya nahi. Uske baad kisi test ko uske baare mein sochna nahi padta.",
+        "Chaar answers ka order customer ki jaankari hai, isliye use list ki tarah likh do. Usme pehla word jo kisi ne bola ho, wahi answer hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron answers ko sabse sakht se neeche tak dekho, aur har ek ke liye us answer wale saare rules dekho, jab tak kisi group mein bolne wala rule na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Test ke naam se chhote function ki table, uske pehle missing field ki ek jaanch, aur rules par ek chakkar jo sabse sakht answer aur uske naam rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Unka vaakya chaar rules ban gaya. Bus ka ticket pass ho jaata hai. Medical team ki flight 2,000 rupaye se kam hai, isliye `small` `pass` bolta hai, par `manager` zyada sakht hai. Teesra claim hafte ka teesra hai: `small` chup hai, koi rule nahi bolta, aur insaan dekhta hai."
+            },
+            {
+              "explanation": "Claim 1: `small` pehle bolta hai, par `null` wala bill missing hai, aur `refuse` sabse sakht hai. Claim 2: team kisi ne likhi nahi, isliye `is not` sach nahi hai. `unless` ki ek condition `small` ko chup karane ke liye kaafi hai. Insaan ko dekhna hoga."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ke rules kahin kahin ek doosre ke khilaaf hain. Kaun jeetega, ye faisla kahan rakhoge?",
+        "back": "Answers ke ek likhe hue order mein, rules ke order mein nahi. Tab naya rule kahin bhi khada ho sakta hai, aur har answer bata sakta hai ki kis rule se aaya."
+      }
+    }
+  }
+}

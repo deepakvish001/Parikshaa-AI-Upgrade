@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-machines-restart-at-six",
+  "version": 1,
+  "title": "All machines restart at six",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1260,
+  "tags": {
+    "topics": [
+      "releases",
+      "monitoring"
+    ],
+    "patterns": [
+      "health-checks",
+      "state-rules"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of separate liveness and readiness checks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `machine`, `now` and `limits`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ links ≤ 8`\n- `0 ≤ time ≤ now ≤ 10^6` for every time; only `beat` and `ok_at` may be `null`\n- `1 ≤ start, beat, link ≤ 3600` in `limits`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "beat",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "link",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no links, waits_for is an empty list and no link stands in the way.",
+    "no_answer": "A time of null means never, so it is never recent enough."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bank-down-means-dead.py"
+      },
+      "expect": "WA",
+      "why": "Lets a broken link make the machine not alive, so the keeper restarts it although a restart cannot mend the bank."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-beat-while-starting.py"
+      },
+      "expect": "WA",
+      "why": "Asks for a beat already during the start, so a machine that takes a minute to set up is restarted before it can finish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-link-counts.py"
+      },
+      "expect": "WA",
+      "why": "Ignores must, so a broken camera takes the whole machine out of use."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 998, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 990}, \"printer\": {\"must\": true, \"ok_at\": 995}}}, \"now\": 1000, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 980, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 990}}}, \"now\": 1000, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "expected": "{\"alive\": true, \"ready\": true, \"waits_for\": []}\n{\"alive\": false, \"ready\": false, \"waits_for\": []}\n",
+          "explanation": "Case 1: the beat is 2 seconds old and both links answered lately. Case 2: the main loop has stood still for 20 seconds, more than 10, so a restart is right."
+        },
+        {
+          "input": "3\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 999, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 760}, \"camera\": {\"must\": false, \"ok_at\": null}}}, \"now\": 1000, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 999, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 999}, \"camera\": {\"must\": false, \"ok_at\": null}}}, \"now\": 1000, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n{\"machine\": {\"started\": 960, \"set_up\": false, \"beat\": null, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": null}}}, \"now\": 1000, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "expected": "{\"alive\": true, \"ready\": false, \"waits_for\": [\"bank\"]}\n{\"alive\": true, \"ready\": true, \"waits_for\": []}\n{\"alive\": true, \"ready\": false, \"waits_for\": [\"bank\"]}\n",
+          "explanation": "Case 1 is six in the evening: do not restart, only stop selling. Case 2: tickets sell without the camera. Case 3: 40 seconds after its start the machine is still setting up, which is allowed for 60."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"machine\": {\"started\": 0, \"set_up\": true, \"beat\": 5, \"leaving\": false, \"links\": {}}, \"now\": 5, \"limits\": {\"start\": 1, \"beat\": 1, \"link\": 1}}\n",
+          "note": "no links at all"
+        },
+        {
+          "input": "1\n{\"machine\": {\"started\": 0, \"set_up\": false, \"beat\": null, \"leaving\": false, \"links\": {}}, \"now\": 0, \"limits\": {\"start\": 1, \"beat\": 1, \"link\": 1}}\n",
+          "note": "started this very second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 490, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 470}}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n{\"machine\": {\"started\": 440, \"set_up\": false, \"beat\": null, \"leaving\": false, \"links\": {}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "every age exactly at its limit"
+        },
+        {
+          "input": "3\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 489, \"leaving\": false, \"links\": {}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 499, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 469}}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n{\"machine\": {\"started\": 439, \"set_up\": false, \"beat\": null, \"leaving\": false, \"links\": {}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "every age one second past its limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 500, \"leaving\": true, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 500}}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "asked to leave: alive, but no new passenger"
+        },
+        {
+          "input": "1\n{\"machine\": {\"started\": 495, \"set_up\": true, \"beat\": null, \"leaving\": false, \"links\": {}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "set up, but the main loop never went round"
+        },
+        {
+          "input": "1\n{\"machine\": {\"started\": 100, \"set_up\": true, \"beat\": 300, \"leaving\": false, \"links\": {\"printer\": {\"must\": true, \"ok_at\": 100}, \"bank\": {\"must\": true, \"ok_at\": null}, \"adverts\": {\"must\": false, \"ok_at\": 1}}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "stuck and two links are down: the names are still listed, in order"
+        },
+        {
+          "input": "1\n{\"machine\": {\"started\": 480, \"set_up\": false, \"beat\": 500, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 500}}}, \"now\": 500, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "still setting up although it beats and all links are good"
+        },
+        {
+          "input": "1\n{\"machine\": {\"started\": 0, \"set_up\": true, \"beat\": 0, \"leaving\": false, \"links\": {\"bank\": {\"must\": true, \"ok_at\": 0}}}, \"now\": 5, \"limits\": {\"start\": 60, \"beat\": 10, \"link\": 30}}\n",
+          "note": "the link last answered at second 0, which is a time and not \"never\""
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          "bank"
+        ],
+        [
+          4,
+          40,
+          4,
+          "start"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "bank"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          8,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          5,
+          "bank"
+        ],
+        [
+          22,
+          200,
+          5,
+          "start"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the bank's four minutes. Which of the two answers should change, and which must stay as it was?",
+    "Write one line for \"recent\": a time is there, and it is at most so many seconds old. You need it for the beat and for the links.",
+    "Work out `alive` without looking at `links` at all. Then build `waits_for`, and let `ready` join the four conditions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k log k) for k links",
+      "space": "O(k)",
+      "summary": "Collect every complaint about the machine in one list with a mark for whether a restart would help, then read both answers from the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k) for k links",
+      "space": "O(k)",
+      "summary": "Decide alive from the machine's own clock marks alone, then ready from alive, the two flags and the links it cannot do without."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between \"alive\" and \"ready\"?",
+    "back": "Alive: the program itself is moving; if not, restart it. Ready: it can serve now; if not, send people elsewhere. A broken neighbour changes only ready, because a restart cannot mend it."
+  },
+  "related": [
+    "fde-passenger-in-the-middle",
+    "fde-new-version-on-friday-evening"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhe baje saari machines restart",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `machine`, `now` aur `limits`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ links ≤ 8`\n- `0 ≤ time ≤ now ≤ 10^6` har time ke liye; sirf `beat` aur `ok_at` `null` ho sakte hain\n- `1 ≤ start, beat, link ≤ 3600`, `limits` mein",
+      "statement_rules": {
+        "output_when_empty": "Koi link na ho to waits_for khaali list hai aur koi link raasta nahi rokta.",
+        "no_answer": "Time ka null matlab kabhi nahi, isliye wo kabhi taaza nahi maana jaata."
+      },
+      "hints": [
+        "Bank ke chaar minute lo. Do jawabon mein se kaunsa badalna chahiye, aur kaunsa waisa hi rehna chahiye?",
+        "\"Taaza\" ke liye ek line likho: time maujood hai, aur zyada se zyada itne second purana hai. Ye beat aur links dono ke liye chahiye.",
+        "`alive` ko `links` dekhe bina nikalo. Phir `waits_for` banao, aur `ready` mein chaaron shartein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Machine ki har shikayat ek list mein jodo, saath mein nishaan ki restart se fayda hoga ya nahi, phir dono jawab usi list se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Alive sirf machine ke apne time nishaanon se tay karo, phir ready ko alive, do flags aur zaroori links se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: beat 2 second purani hai aur dono links ne haal hi mein jawab diya. Case 2: main loop 20 second se ruka hai, 10 se zyada, isliye restart sahi hai."
+            },
+            {
+              "explanation": "Case 1 shaam ke chhe baje ka haal hai: restart mat karo, sirf bechna roko. Case 2: camera ke bina bhi ticket bikte hain. Case 3: start ke 40 second baad machine abhi taiyaar ho rahi hai, jo 60 tak chalega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"Alive\" aur \"ready\" mein kya farak hai?",
+        "back": "Alive: program khud chal raha hai; nahi, to restart karo. Ready: wo abhi kaam kar sakta hai; nahi, to logon ko kahin aur bhejo. Kharaab padosi sirf ready ko badalta hai, kyunki restart use theek nahi kar sakta."
+      }
+    }
+  }
+}

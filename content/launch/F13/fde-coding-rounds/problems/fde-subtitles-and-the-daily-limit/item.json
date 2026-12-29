@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-subtitles-and-the-daily-limit",
+  "version": 1,
+  "title": "Nine films and a daily limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "scheduling",
+      "llm"
+    ],
+    "patterns": [
+      "admission-control",
+      "earliest-deadline-first"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, films, limits and tests; the common practice of planning work under a daily quota with deadlines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "Coding rounds",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of plans. Each of the next `t` lines is one case as JSON: `limits` and `films`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of days ≤ 40, 0 ≤ number of films ≤ 30`\n- `0 ≤ limits[d] ≤ 100000, 1 ≤ lines ≤ 1000000`\n- `0 ≤ ready ≤ due < number of days`; no name twice",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without films `refused` is empty and `days` holds an empty dict for each day.",
+    "ties": "Films with the same `due` are sent in the order of `films`.",
+    "no_answer": "A film that does not fit is refused; a later, smaller film may still be accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-moves-a-film.py"
+      },
+      "expect": "WA",
+      "why": "Gives the new film only the lines that the present plan leaves free, and refuses it although moving an earlier film would help."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-no-ends-it.py"
+      },
+      "expect": "WA",
+      "why": "Stops asking after the first refusal, so a small film that would still fit is refused as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-asked-first-sent.py"
+      },
+      "expect": "WA",
+      "why": "Sends the films in the order in which they were asked for, so a big early one pushes a small urgent one past its date."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-enough-lines-in-all.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that all lines until the due date are enough for all films due by then, and forgets that a film which arrives late cannot use the early days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": [500, 500, 0, 800], \"films\": [{\"name\": \"Kaveri\", \"lines\": 700, \"ready\": 0, \"due\": 1}, {\"name\": \"Nila\", \"lines\": 900, \"ready\": 1, \"due\": 3}, {\"name\": \"Puyal\", \"lines\": 400, \"ready\": 3, \"due\": 3}]}\n",
+          "expected": "{\"days\": [{\"Kaveri\": 500}, {\"Kaveri\": 200, \"Nila\": 300}, {}, {\"Nila\": 600}], \"refused\": [\"Puyal\"]}\n",
+          "explanation": "`Kaveri` needs all of day 0 and 200 lines of day 1. `Nila` gets the other 300 of day 1 and 600 on day 3. Then only 200 lines are free on day 3, too few for `Puyal`, and it is refused."
+        },
+        {
+          "input": "1\n{\"limits\": [400, 400, 400], \"films\": [{\"name\": \"Kaveri\", \"lines\": 700, \"ready\": 0, \"due\": 2}, {\"name\": \"Mazhai\", \"lines\": 500, \"ready\": 0, \"due\": 1}, {\"name\": \"Salt\", \"lines\": 300, \"ready\": 2, \"due\": 2}, {\"name\": \"Last Bus\", \"lines\": 100, \"ready\": 0, \"due\": 0}]}\n",
+          "expected": "{\"days\": [{\"Mazhai\": 400}, {\"Kaveri\": 300, \"Mazhai\": 100}, {\"Kaveri\": 400}], \"refused\": [\"Salt\", \"Last Bus\"]}\n",
+          "explanation": "`Mazhai` fits only because `Kaveri` can wait: days 0 and 1 give it 500 lines, and `Kaveri` takes the last 300 of day 1 and all of day 2. Now every line is used, so `Salt` and `Last Bus` are refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": [5, 0], \"films\": []}\n",
+          "note": "no films"
+        },
+        {
+          "input": "1\n{\"limits\": [0], \"films\": [{\"name\": \"Nila\", \"lines\": 1, \"ready\": 0, \"due\": 0}]}\n",
+          "note": "one film on a day without lines"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"limits\": [3, 4], \"films\": [{\"name\": \"Nila\", \"lines\": 7, \"ready\": 0, \"due\": 1}]}\n{\"limits\": [3, 4], \"films\": [{\"name\": \"Nila\", \"lines\": 8, \"ready\": 0, \"due\": 1}]}\n",
+          "note": "exactly the lines there are, and one more"
+        },
+        {
+          "input": "1\n{\"limits\": [9, 6, 9], \"films\": [{\"name\": \"Nila\", \"lines\": 4, \"ready\": 1, \"due\": 1}, {\"name\": \"Salt\", \"lines\": 2, \"ready\": 1, \"due\": 1}, {\"name\": \"Puyal\", \"lines\": 1, \"ready\": 1, \"due\": 1}]}\n",
+          "note": "ready and due on the same day, twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limits\": [5, 5], \"films\": [{\"name\": \"Nila\", \"lines\": 4, \"ready\": 0, \"due\": 1}, {\"name\": \"Kaveri\", \"lines\": 9, \"ready\": 0, \"due\": 1}, {\"name\": \"Salt\", \"lines\": 6, \"ready\": 0, \"due\": 1}]}\n",
+          "note": "a big film is refused, a small one after it still fits"
+        },
+        {
+          "input": "1\n{\"limits\": [10, 1], \"films\": [{\"name\": \"Nila\", \"lines\": 5, \"ready\": 1, \"due\": 1}, {\"name\": \"Salt\", \"lines\": 1, \"ready\": 1, \"due\": 1}, {\"name\": \"Puyal\", \"lines\": 10, \"ready\": 0, \"due\": 1}]}\n",
+          "note": "enough lines in all, but the late film cannot use the early ones"
+        },
+        {
+          "input": "1\n{\"limits\": [3, 3, 3], \"films\": [{\"name\": \"Salt\", \"lines\": 4, \"ready\": 0, \"due\": 2}, {\"name\": \"Nila\", \"lines\": 4, \"ready\": 0, \"due\": 2}, {\"name\": \"Kaveri\", \"lines\": 1, \"ready\": 0, \"due\": 2}]}\n",
+          "note": "the same due date: the order of asking"
+        },
+        {
+          "input": "1\n{\"limits\": [2, 2, 2, 2], \"films\": [{\"name\": \"Kaveri\", \"lines\": 5, \"ready\": 0, \"due\": 3}, {\"name\": \"Salt\", \"lines\": 3, \"ready\": 1, \"due\": 2}]}\n",
+          "note": "a film that comes later with a nearer date goes in between"
+        },
+        {
+          "input": "1\n{\"limits\": [2, 2, 2, 2], \"films\": [{\"name\": \"A\", \"lines\": 2, \"ready\": 0, \"due\": 3}, {\"name\": \"B\", \"lines\": 2, \"ready\": 0, \"due\": 2}, {\"name\": \"C\", \"lines\": 2, \"ready\": 0, \"due\": 1}, {\"name\": \"D\", \"lines\": 2, \"ready\": 0, \"due\": 0}]}\n",
+          "note": "three earlier films must move for the last one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "swap"
+        ],
+        [
+          3,
+          40,
+          5,
+          "late"
+        ],
+        [
+          4,
+          40,
+          6,
+          "flat"
+        ],
+        [
+          5,
+          60,
+          6,
+          "swap"
+        ],
+        [
+          6,
+          60,
+          7,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          30,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          9,
+          "swap"
+        ],
+        [
+          22,
+          150,
+          9,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take two films: a big one that is due late and was asked first, and a small one that is due tomorrow. Which lines should go out today?",
+    "The way of sending in the second part never misses a date that any other plan could keep. So it can also answer the first question.",
+    "Write one function that plays all days for a given list of films and says whether all of them are finished in time. Call it once for each new film."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f · d² · f) for f films and d days",
+      "space": "O(f + d)",
+      "summary": "Accept with counting alone: for every pair of days the films that must lie entirely between them may not need more lines than those days allow. Then hand out the lines of each day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f² · d) for f films and d days",
+      "space": "O(f + d)",
+      "summary": "One function plays all days, the film with the nearest due first. It is called for the accepted films plus the new one, and its last good run is the plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "New work comes in under a daily quota. How do you know whether you may promise it?",
+    "back": "Not from what is left over in today's plan, because earlier work may move. Play all days anew with the nearest due date first; if that misses a date, every plan misses one."
+  },
+  "related": [
+    "fde-minute-free-day-full",
+    "fde-travel-claims-in-one-sentence"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nau filmein aur ek daily limit",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, plans ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limits` aur `films`.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of days ≤ 40, 0 ≤ number of films ≤ 30`\n- `0 ≤ limits[d] ≤ 100000, 1 ≤ lines ≤ 1000000`\n- `0 ≤ ready ≤ due < number of days`; koi naam do baar nahi",
+      "statement_rules": {
+        "output_when_empty": "Filmein na hon to `refused` khaali hai aur `days` mein har din ke liye khaali dict hai.",
+        "ties": "Ek hi `due` wali filmein `films` ke order mein bheji jaati hain.",
+        "no_answer": "Jo film nahi aati use mana karo; baad ki chhoti film phir bhi accept ho sakti hai."
+      },
+      "hints": [
+        "Do filmein lo: ek badi jo late due hai aur pehle maangi gayi, aur ek chhoti jo kal due hai. Aaj kaunsi lines jaani chahiye?",
+        "Doosre hisse ka bhejne ka tareeka wo date kabhi nahi chhodta jo koi aur plan pakad sakta tha. Isliye wo pehle sawaal ka jawab bhi de sakta hai.",
+        "Ek function likho jo di hui filmon ki list ke liye saare din chalaye aur bataye ki sab time par poori hui ya nahi. Har nayi film ke liye use ek baar call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Accept sirf ginti se karo: dinon ki har jodi ke liye, jo filmein poori unke beech honi chahiye unhe un dinon ki limit se zyada lines nahi chahiye. Phir har din ki lines baanto."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function saare din chalata hai, sabse paas ke due wali film pehle. Use accept hui filmon aur nayi film ke saath call karte hain, aur uska aakhri sahi run hi plan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Kaveri` ko poora din 0 aur din 1 ki 200 lines chahiye. `Nila` ko din 1 ki baaki 300 aur din 3 ko 600 milti hain. Phir din 3 ko sirf 200 lines bachti hain, `Puyal` ke liye kam, aur use mana kiya jaata hai."
+            },
+            {
+              "explanation": "`Mazhai` sirf isliye aati hai kyunki `Kaveri` ruk sakti hai: din 0 aur 1 use 500 lines dete hain, aur `Kaveri` din 1 ki aakhri 300 aur poora din 2 leti hai. Ab har line use ho chuki hai, isliye `Salt` aur `Last Bus` ko mana kiya jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Daily quota ke saath naya kaam aata hai. Kaise pata chalega ki uska waada kar sakte ho?",
+        "back": "Aaj ke plan mein jo bacha hai usse nahi, kyunki pehle ka kaam khisak sakta hai. Saare din naye sire se chalao, sabse paas ke due ke saath; agar usse koi date chhoot-ti hai, to har plan mein chhootegi."
+      }
+    }
+  }
+}

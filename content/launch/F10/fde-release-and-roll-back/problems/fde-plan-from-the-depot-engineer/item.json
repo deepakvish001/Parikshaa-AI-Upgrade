@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-plan-from-the-depot-engineer",
+  "version": 1,
+  "title": "The depot engineer's plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "releases",
+      "databases"
+    ],
+    "patterns": [
+      "schema-migration",
+      "invariants",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of changing a table in small steps while old and new software run together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `columns`, `versions`, `running` and `plan`.",
+  "output_format": "For every case one line of JSON: the dict that you returned, or `null` for `None`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ columns ≤ 8`\n- `1 ≤ versions ≤ 8`\n- `0 ≤ steps ≤ 40`\n- Today no column has gaps. Every running version writes all of today's columns and reads some of them.\n- Every step makes sense: `add` names a column that is not there, the other column steps name columns that are there, `start` a version that does not run, `stop` one that runs.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty plan has no bad night, so the answer is null.",
+    "no_answer": "None (printed as null) when every night is fine.",
+    "ties": "One night gives one reason, the first of the three; for several columns the first in alphabetical order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-version-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Thinks that a started version replaces the others at once, and so misses the days on which old and new run side by side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filled-once-is-full.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a filled column stays full, although a version that does not know it goes on writing rows with gaps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-column-still-required.py"
+      },
+      "expect": "WA",
+      "why": "Checks a required column only for gaps in the old rows, not whether every running version still writes it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-asks-the-readers-only.py"
+      },
+      "expect": "WA",
+      "why": "Lets a column go when nobody reads it any more, while a running version still writes into it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}, \"4.1\": {\"reads\": [\"zone\"], \"writes\": [\"zone\", \"fare_zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"add\", \"column\": \"fare_zone\"}, {\"do\": \"start\", \"version\": \"4.1\"}, {\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"fill\", \"column\": \"fare_zone\", \"from\": \"zone\"}, {\"do\": \"require\", \"column\": \"fare_zone\"}]}\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}, \"4.1\": {\"reads\": [\"zone\"], \"writes\": [\"zone\", \"fare_zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"add\", \"column\": \"fare_zone\"}, {\"do\": \"start\", \"version\": \"4.1\"}, {\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"drop\", \"column\": \"zone\"}]}\n",
+          "expected": "null\n{\"column\": \"zone\", \"night\": 4, \"why\": \"gone\"}\n",
+          "explanation": "Case 1: when the column is filled on night 4, only `4.1` runs, and it writes both columns, so no new gaps come. Case 2: `4.1` still reads `zone` when it is dropped."
+        },
+        {
+          "input": "2\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}, \"4.1\": {\"reads\": [\"zone\"], \"writes\": [\"zone\", \"fare_zone\"]}, \"4.2\": {\"reads\": [\"fare_zone\"], \"writes\": [\"zone\", \"fare_zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"add\", \"column\": \"fare_zone\"}, {\"do\": \"start\", \"version\": \"4.1\"}, {\"do\": \"fill\", \"column\": \"fare_zone\", \"from\": \"zone\"}, {\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"start\", \"version\": \"4.2\"}]}\n{\"columns\": {\"fare_zone\": false, \"zone\": true}, \"versions\": {\"4.2\": {\"reads\": [\"fare_zone\"], \"writes\": [\"zone\", \"fare_zone\"]}, \"4.3\": {\"reads\": [\"fare_zone\"], \"writes\": [\"fare_zone\"]}}, \"running\": [\"4.2\"], \"plan\": [{\"do\": \"start\", \"version\": \"4.3\"}, {\"do\": \"free\", \"column\": \"zone\"}]}\n",
+          "expected": "{\"column\": \"fare_zone\", \"night\": 5, \"why\": \"gaps\"}\n{\"column\": \"zone\", \"night\": 1, \"why\": \"refused\"}\n",
+          "explanation": "Case 1: the fill came while `4.0` was still selling, so new gaps followed, and `4.2` reads them on night 5. Case 2: `4.3` no longer writes `zone`, but the table still requires it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}}, \"running\": [\"4.0\"], \"plan\": []}\n",
+          "note": "an empty plan"
+        },
+        {
+          "input": "1\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"drop\", \"column\": \"zone\"}]}\n",
+          "note": "the whole system is stopped, nobody can complain"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"columns\": {\"zone\": false}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"require\", \"column\": \"zone\"}, {\"do\": \"free\", \"column\": \"zone\"}, {\"do\": \"drop\", \"column\": \"zone\"}]}\n",
+          "note": "the last night is the bad one"
+        },
+        {
+          "input": "1\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}, \"4.1\": {\"reads\": [\"zone\", \"fare_zone\"], \"writes\": [\"zone\", \"fare_zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"start\", \"version\": \"4.1\"}, {\"do\": \"add\", \"column\": \"fare_zone\"}]}\n",
+          "note": "the first night is bad: the new version starts before its column is there"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}, \"4.1\": {\"reads\": [\"zone\"], \"writes\": [\"zone\", \"fare_zone\"]}, \"4.2\": {\"reads\": [\"fare_zone\"], \"writes\": [\"zone\", \"fare_zone\"]}, \"4.3\": {\"reads\": [\"fare_zone\"], \"writes\": [\"fare_zone\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"add\", \"column\": \"fare_zone\"}, {\"do\": \"start\", \"version\": \"4.1\"}, {\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"fill\", \"column\": \"fare_zone\", \"from\": \"zone\"}, {\"do\": \"require\", \"column\": \"fare_zone\"}, {\"do\": \"start\", \"version\": \"4.2\"}, {\"do\": \"stop\", \"version\": \"4.1\"}, {\"do\": \"free\", \"column\": \"zone\"}, {\"do\": \"start\", \"version\": \"4.3\"}, {\"do\": \"stop\", \"version\": \"4.2\"}, {\"do\": \"drop\", \"column\": \"zone\"}]}\n",
+          "note": "the full safe way of a rename, eleven nights"
+        },
+        {
+          "input": "1\n{\"columns\": {\"zone\": false, \"fare_zone\": false}, \"versions\": {\"4.2\": {\"reads\": [\"fare_zone\"], \"writes\": [\"zone\", \"fare_zone\"]}, \"4.3\": {\"reads\": [\"fare_zone\"], \"writes\": [\"fare_zone\"]}}, \"running\": [\"4.2\"], \"plan\": [{\"do\": \"start\", \"version\": \"4.3\"}, {\"do\": \"drop\", \"column\": \"zone\"}]}\n",
+          "note": "nobody reads the old column any more, but one version still writes it"
+        },
+        {
+          "input": "1\n{\"columns\": {\"zone\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\"]}, \"5.0\": {\"reads\": [\"b\"], \"writes\": [\"zone\", \"a\", \"b\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"add\", \"column\": \"a\"}, {\"do\": \"add\", \"column\": \"b\"}, {\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"fill\", \"column\": \"b\", \"from\": \"a\"}, {\"do\": \"start\", \"version\": \"5.0\"}]}\n",
+          "note": "filling from a column that has gaps itself changes nothing"
+        },
+        {
+          "input": "1\n{\"columns\": {\"zone\": true, \"count\": true}, \"versions\": {\"4.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\", \"count\"]}, \"5.0\": {\"reads\": [\"zone\"], \"writes\": [\"zone\", \"adult\"]}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"start\", \"version\": \"5.0\"}]}\n",
+          "note": "two reasons in one night: gone is told before refused"
+        },
+        {
+          "input": "1\n{\"columns\": {\"zone\": false, \"count\": false}, \"versions\": {\"4.0\": {\"reads\": [\"zone\", \"count\"], \"writes\": [\"zone\", \"count\"]}, \"4.1\": {\"reads\": [], \"writes\": []}}, \"running\": [\"4.0\"], \"plan\": [{\"do\": \"stop\", \"version\": \"4.0\"}, {\"do\": \"drop\", \"column\": \"zone\"}, {\"do\": \"add\", \"column\": \"zone\"}, {\"do\": \"start\", \"version\": \"4.1\"}, {\"do\": \"stop\", \"version\": \"4.1\"}, {\"do\": \"start\", \"version\": \"4.0\"}]}\n",
+          "note": "a dropped column comes back empty; two columns fit, the first name is told"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          11,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          11,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "wild"
+        ],
+        [
+          4,
+          40,
+          12,
+          "wild"
+        ],
+        [
+          5,
+          60,
+          12,
+          "whole"
+        ],
+        [
+          6,
+          60,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "wild"
+        ],
+        [
+          12,
+          200,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          16,
+          "wild"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you remember between two nights? Three things: which columns are required, which have gaps, and which versions run.",
+    "Fill `fare_zone` while a version that knows only `zone` still sells. How does the column look the next morning?",
+    "Each night has three parts: do the step, then let every running version sell and mark new gaps, then ask the three questions in order over all running versions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k² · c · v) for k steps, c columns and v versions",
+      "space": "O(k · c)",
+      "summary": "Ask for each night backwards through the history whether a column was there, required and free of gaps, without carrying any state along."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · c · v) for k steps, c columns and v versions",
+      "space": "O(c + v)",
+      "summary": "Carry three facts from night to night, required, gaps and running, and after every step let all running versions leave their gaps before asking the three questions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A column is to be renamed while old and new software run together. What are the safe steps?",
+    "back": "Add the new column, write both, stop the old writer, fill, read the new one, free the old one, stop writing it, and only then drop it."
+  },
+  "related": [
+    "fde-spare-machine-from-the-store",
+    "fde-which-program-goes-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Depot engineer ka plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `columns`, `versions`, `running` aur `plan`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict, ya `None` ke liye `null`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ columns ≤ 8`\n- `1 ≤ versions ≤ 8`\n- `0 ≤ steps ≤ 40`\n- Aaj kisi column mein gaps nahi. Har chalta version aaj ke saare columns likhta hai aur unme se kuch padhta hai.\n- Har step ka matlab banta hai: `add` aisa column leta hai jo hai nahi, baaki column wale steps wo columns lete hain jo hain, `start` aisa version jo nahi chal raha, `stop` wo jo chal raha hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali plan mein koi kharaab raat nahi, isliye jawab null hai.",
+        "no_answer": "None (null chhapta hai) jab har raat theek ho.",
+        "ties": "Ek raat ka ek hi reason hai, teen mein se pehla; kai columns hon to alphabetical kram mein pehla."
+      },
+      "hints": [
+        "Do raaton ke beech kya yaad rakhna hai? Teen cheezein: kaunse columns required hain, kinme gaps hain, aur kaunse versions chal rahe hain.",
+        "`fare_zone` ko tab bharo jab sirf `zone` jaanne wala version abhi bech raha hai. Agli subah column kaisa dikhega?",
+        "Har raat ke teen hisse hain: step karo, phir har chalte version ko bechne do aur naye gaps likho, phir saare chalte versions par teeno sawaal kram se poochho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har raat ke liye history mein peechhe jaakar poochho ki column tha ya nahi, required tha ya nahi aur gaps se khaali tha ya nahi, koi state saath liye bina."
+        },
+        {
+          "name": "optimal",
+          "summary": "Raat dar raat teen baatein saath rakho, required, gaps aur running, aur har step ke baad teen sawaal poochhne se pehle saare chalte versions ko apne gaps chhodne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: jab night 4 par column bhara jaata hai, sirf `4.1` chal raha hai, aur wo dono columns likhta hai, isliye naye gaps nahi aate. Case 2: `zone` hatate waqt `4.1` use abhi bhi padhta hai."
+            },
+            {
+              "explanation": "Case 1: fill tab hua jab `4.0` abhi bech raha tha, isliye naye gaps aaye, aur `4.2` unhe night 5 par padhta hai. Case 2: `4.3` ab `zone` nahi likhta, par table use abhi bhi maangta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek column ka naam badalna hai aur purana aur naya software saath chal rahe hain. Safe steps kya hain?",
+        "back": "Naya column jodo, dono mein likho, purane writer ko band karo, bharo, naye se padho, purane ko required se hatao, usme likhna band karo, aur tab jaakar drop karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-letter-to-the-metro-office",
+  "version": 1,
+  "title": "The letter to the metro office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "releases",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "version-compare",
+      "filtering",
+      "cancelling-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of release notes written for one customer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f10",
+      "module": "Release and roll back",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `changes`, `runs`, `goes_to` and `parts`.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ changes ≤ 60`, all ids different\n- Every version has three whole numbers from `0` to `40`.\n- `runs` is older than `goes_to`.\n- `undoes` names a change of the list, from the same version or an older one. No change is undone twice, and a change that undoes is never undone itself.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "changes",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "changes in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nothing to tell, all three lists are empty, but the three keys are there.",
+    "ties": "In one version the change with the smaller id comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-versions-as-texts.py"
+      },
+      "expect": "WA",
+      "why": "Compares versions as texts, so 5.10.0 comes before 5.9.2 and a whole release is missing from the letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-both-halves.py"
+      },
+      "expect": "WA",
+      "why": "Never looks at undoes, so the letter announces a change and also that it was taken back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hides-every-undo.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out every change that undoes something, even when her machines have the old one today and will lose it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"changes\": [{\"id\": 71, \"in\": \"5.8.0\", \"part\": \"cards\", \"kind\": \"fixed\", \"text\": \"Card slot beeps once\"}, {\"id\": 83, \"in\": \"5.9.0\", \"part\": \"all\", \"kind\": \"act\", \"text\": \"Printer paper must be 80 mm\"}, {\"id\": 80, \"in\": \"5.8.1\", \"part\": \"coins\", \"kind\": \"new\", \"text\": \"Takes the new 20 rupee coin\"}, {\"id\": 84, \"in\": \"5.9.0\", \"part\": \"passes\", \"kind\": \"new\", \"text\": \"Student passes\"}, {\"id\": 90, \"in\": \"5.9.1\", \"part\": \"coins\", \"kind\": \"fixed\", \"text\": \"Coin box alarm sounds once\"}], \"runs\": \"5.8.0\", \"goes_to\": \"5.9.0\", \"parts\": [\"cards\", \"coins\"]}\n",
+          "expected": "{\"act\": [\"Printer paper must be 80 mm\"], \"fixed\": [], \"new\": [\"Takes the new 20 rupee coin\"]}\n",
+          "explanation": "`71` is on her machines already, `90` comes later than `5.9.0`, and this metro does not sell `passes`."
+        },
+        {
+          "input": "2\n{\"changes\": [{\"id\": 101, \"in\": \"5.10.0\", \"part\": \"screen\", \"kind\": \"new\", \"text\": \"Large letters\"}, {\"id\": 108, \"in\": \"5.11.0\", \"part\": \"screen\", \"kind\": \"fixed\", \"text\": \"Large letters taken back\", \"undoes\": 101}, {\"id\": 105, \"in\": \"5.10.0\", \"part\": \"cards\", \"kind\": \"new\", \"text\": \"Tap to pay\"}], \"runs\": \"5.9.2\", \"goes_to\": \"5.11.0\", \"parts\": [\"cards\", \"screen\"]}\n{\"changes\": [{\"id\": 101, \"in\": \"5.10.0\", \"part\": \"screen\", \"kind\": \"new\", \"text\": \"Large letters\"}, {\"id\": 108, \"in\": \"5.11.0\", \"part\": \"screen\", \"kind\": \"fixed\", \"text\": \"Large letters taken back\", \"undoes\": 101}, {\"id\": 105, \"in\": \"5.10.0\", \"part\": \"cards\", \"kind\": \"new\", \"text\": \"Tap to pay\"}], \"runs\": \"5.10.0\", \"goes_to\": \"5.11.0\", \"parts\": [\"cards\", \"screen\"]}\n",
+          "expected": "{\"act\": [], \"fixed\": [], \"new\": [\"Tap to pay\"]}\n{\"act\": [], \"fixed\": [\"Large letters taken back\"], \"new\": []}\n",
+          "explanation": "In case 1 the large letters come and go inside the range, so she never sees them. In case 2 her machines have them today and will lose them: she must be told."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"changes\": [], \"runs\": \"1.0.0\", \"goes_to\": \"1.0.1\", \"parts\": [\"coins\"]}\n",
+          "note": "no changes at all"
+        },
+        {
+          "input": "1\n{\"changes\": [{\"id\": 1, \"in\": \"1.0.1\", \"part\": \"all\", \"kind\": \"new\", \"text\": \"New build server\", \"inside\": true}], \"runs\": \"1.0.0\", \"goes_to\": \"1.0.1\", \"parts\": [\"coins\"]}\n",
+          "note": "one change, only for us"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"changes\": [{\"id\": 5, \"in\": \"2.3.4\", \"part\": \"coins\", \"kind\": \"new\", \"text\": \"A\"}, {\"id\": 6, \"in\": \"2.3.5\", \"part\": \"coins\", \"kind\": \"new\", \"text\": \"B\"}], \"runs\": \"2.3.4\", \"goes_to\": \"2.4.0\", \"parts\": [\"coins\"]}\n",
+          "note": "a change of exactly the running version is not news"
+        },
+        {
+          "input": "1\n{\"changes\": [{\"id\": 5, \"in\": \"2.4.0\", \"part\": \"coins\", \"kind\": \"act\", \"text\": \"A\"}, {\"id\": 6, \"in\": \"2.4.1\", \"part\": \"coins\", \"kind\": \"act\", \"text\": \"B\"}], \"runs\": \"2.3.4\", \"goes_to\": \"2.4.0\", \"parts\": [\"coins\"]}\n",
+          "note": "a change of exactly the target version is news, one patch later is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"changes\": [{\"id\": 9, \"in\": \"9.40.9\", \"part\": \"all\", \"kind\": \"new\", \"text\": \"old\"}, {\"id\": 7, \"in\": \"10.0.0\", \"part\": \"all\", \"kind\": \"new\", \"text\": \"ten\"}, {\"id\": 8, \"in\": \"10.0.10\", \"part\": \"all\", \"kind\": \"new\", \"text\": \"ten ten\"}, {\"id\": 3, \"in\": \"10.0.9\", \"part\": \"all\", \"kind\": \"new\", \"text\": \"ten nine\"}], \"runs\": \"9.40.9\", \"goes_to\": \"10.0.10\", \"parts\": [\"coins\"]}\n",
+          "note": "two digits in every place"
+        },
+        {
+          "input": "1\n{\"changes\": [{\"id\": 1, \"in\": \"3.1.0\", \"part\": \"voice\", \"kind\": \"new\", \"text\": \"Voice\"}, {\"id\": 2, \"in\": \"3.2.0\", \"part\": \"voice\", \"kind\": \"fixed\", \"text\": \"Voice off\", \"undoes\": 1}], \"runs\": \"3.0.0\", \"goes_to\": \"3.1.0\", \"parts\": [\"voice\"]}\n",
+          "note": "taken back only after the target version: the change is still news"
+        },
+        {
+          "input": "1\n{\"changes\": [{\"id\": 1, \"in\": \"3.1.0\", \"part\": \"voice\", \"kind\": \"new\", \"text\": \"Voice\"}, {\"id\": 2, \"in\": \"3.1.0\", \"part\": \"screen\", \"kind\": \"fixed\", \"text\": \"Voice off\", \"undoes\": 1, \"inside\": true}], \"runs\": \"3.0.0\", \"goes_to\": \"3.1.0\", \"parts\": [\"voice\"]}\n",
+          "note": "the one that undoes has another part and is inside: both still cancel"
+        },
+        {
+          "input": "1\n{\"changes\": [{\"id\": 30, \"in\": \"3.1.0\", \"part\": \"all\", \"kind\": \"fixed\", \"text\": \"thirty\"}, {\"id\": 4, \"in\": \"3.1.0\", \"part\": \"all\", \"kind\": \"fixed\", \"text\": \"four\"}, {\"id\": 100, \"in\": \"3.0.9\", \"part\": \"all\", \"kind\": \"fixed\", \"text\": \"hundred\"}], \"runs\": \"3.0.0\", \"goes_to\": \"3.1.0\", \"parts\": []}\n",
+          "note": "the same version, ids not in the order of the list"
+        },
+        {
+          "input": "1\n{\"changes\": [{\"id\": 1, \"in\": \"3.1.0\", \"part\": \"coins\", \"kind\": \"act\", \"text\": \"₹20 का सिक्का: empty the box daily\"}], \"runs\": \"3.0.0\", \"goes_to\": \"3.1.0\", \"parts\": [\"coins\"]}\n",
+          "note": "letters outside English in the text"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "undo"
+        ],
+        [
+          4,
+          40,
+          8,
+          "tens"
+        ],
+        [
+          5,
+          40,
+          12,
+          "undo"
+        ],
+        [
+          6,
+          60,
+          12,
+          "tens"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          60,
+          "undo"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "tens"
+        ],
+        [
+          22,
+          200,
+          20,
+          "undo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How would Python order `\"5.10.0\"` and `\"5.9.2\"` as texts? What must you compare instead?",
+    "First find the changes of the range, by version alone. Which pairs cancel is a question about that set.",
+    "With the ids of the range in a set, collect every id that undoes one of them, and the undone id too. Skip these, then filter by part and `inside`, sort, and deal into three lists."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) per case",
+      "space": "O(n)",
+      "summary": "Walk through every version in order as the machines would, keep a list of what is new, and strike out a change when a later one takes it back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Take the range by version numbers, put the ids of cancelled pairs in a set, then filter and sort once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A customer jumps from one version to another. Which changes go into their letter?",
+    "back": "Those after the version they run, up to and with the new one, compared number by number, for the parts they use; without pairs that came and went on the way."
+  },
+  "related": [
+    "fde-which-program-goes-first",
+    "fde-ten-stations-before-the-rest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Metro office ke naam chitthi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `changes`, `runs`, `goes_to` aur `parts`.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ changes ≤ 60`, saari ids alag\n- Har version mein `0` se `40` tak ke teen poore number hain.\n- `runs`, `goes_to` se purana hai.\n- `undoes` list ke hi kisi change ka naam leta hai, usi version ka ya purane ka. Koi change do baar wapas nahi liya jaata, aur wapas lene wala khud kabhi wapas nahi liya jaata.",
+      "statement_rules": {
+        "output_when_empty": "Batane ko kuch na ho to teeno list khaali hain, par teeno keys rehti hain.",
+        "ties": "Ek hi version mein chhoti id wala change pehle aata hai."
+      },
+      "hints": [
+        "Python `\"5.10.0\"` aur `\"5.9.2\"` ko text ki tarah kis kram mein rakhega? Uski jagah kya milana chahiye?",
+        "Pehle sirf version dekh kar range ke changes nikalo. Kaunse jode kat jaate hain, ye usi set ka sawaal hai.",
+        "Range ki ids ek set mein rakho, phir har wo id jodo jo unme se kisi ko wapas leti hai, aur wapas li gayi id bhi. Inhe chhodo, phir part aur `inside` se chhaano, sort karo, aur teen lists mein baanto."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Machines ki tarah har version se kram se guzro, naye changes ki list rakho, aur jab koi baad wala change kisi ko wapas le to use kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Version numbers se range lo, kate hue jodon ki ids ek set mein daalo, phir ek hi baar chhaano aur sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`71` uski machines par pehle se hai, `90` to `5.9.0` ke baad aata hai, aur ye metro `passes` use nahi karti."
+            },
+            {
+              "explanation": "Case 1 mein bade akshar range ke andar hi aate aur jaate hain, isliye wo unhe kabhi nahi dekhegi. Case 2 mein wo aaj uski machines par hain aur chale jaayenge: use batana hoga."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer ek version se doosre par koodta hai. Uski chitthi mein kaunse changes jaate hain?",
+        "back": "Jo uske chalte version ke baad aaye, naye version tak, use mila kar, number dar number mila kar, uske apne parts ke; bina un jodon ke jo raaste mein aaye aur chale gaye."
+      }
+    }
+  }
+}
