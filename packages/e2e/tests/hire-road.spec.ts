@@ -126,7 +126,7 @@ test("a company hires someone, from signing up to hired", async ({ browser, base
   await operatorSignIn(office);
   await office.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Companies" }).click();
   await office.getByRole("tab", { name: "Hiring companies" }).click();
-  await office.getByLabel("Company or Company ID").fill(company.publicId);
+  await office.getByLabel("Company, Company ID or city").fill(company.publicId);
   await office.getByRole("button", { name: company.name }).click();
   await office.getByRole("textbox", { name: "Website" }).fill("https://tarang.example");
   await office.getByLabel(/GSTIN or CIN/).fill("27AAECT1234F1Z5");
