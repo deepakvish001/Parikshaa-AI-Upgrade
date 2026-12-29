@@ -1,17 +1,18 @@
 import type { Proof } from "@parikshaa/core";
 import type { Learner } from "@parikshaa/store";
-import { NO_QUESTIONS, type CodeQuestionEngine } from "./code-questions.js";
+import { CodeQuestions, type CodeQuestionEngine } from "./code-questions.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 
 /** "Verified" solves and the Pramaan Score (docs/learn/PROOF-BUILD.md, P2; core proof.ts). Off with the feature `verified`. */
 export class LearnProof implements LaneService {
   readonly name = "proof";
   /** For contests too (P3): `lanes.proof.questions.make(…)`. */
-  readonly questions: CodeQuestionEngine = NO_QUESTIONS;
+  readonly questions: CodeQuestionEngine;
   readonly #base: LaneBase;
 
   constructor(base: LaneBase) {
     this.#base = base;
+    this.questions = new CodeQuestions({ run: (request) => base.practice.judgeRun(request, "proof") });
   }
 
   /**
