@@ -1,4 +1,4 @@
-Har worker ke liye **sabse chhota khaali locker print karo jiska number kam se kam `x` ho**, jahan `x` uska lucky number hai.
+Har worker ke liye **sabse chhota khaali locker print karo jiska number kam se kam `x` ho**, jo uska lucky number hai.
 
 - Lockers ke number `1, 2, 3, ...` hain, upar koi had nahi.
 - **Pehle se liye hue** lockers ek tree me hain: chhote **left** me, bade **right** me, saare alag.
