@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-sealed-copy-live-view",
+  "version": 1,
+  "title": "Drafts, Sealed Copies and Live Views",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "liskov-substitution"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office papers, names, numbers and tests; the common idea that reading is the smaller promise and writing the larger one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Liskov substitution",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. Every new paper has a new name and goes to the shelf at once:\n\n- `draft name`, `seal name source`, `view name source`: make a paper; `source` is the name of an older one\n- `notice name k`: the program's own paper with the `k` lines `notice 1` to `notice k`\n- `write name text`, `replace name number text`: write, if the paper is `Writable`\n- `read name`: ask for the lines\n- `scribble name`: the program asks for the lines and changes the list it got\n- `find word`: ask the shelf\n\nA text is one or more words of small letters and digits with single spaces.",
+  "output_format": "One line for each of these:\n\n- `write`: `added`, or `read-only` for a paper that is not `Writable`\n- `replace`: `done`, `no-line` or `read-only`\n- `read`: the lines joined by ` / `, or `-` without lines\n- `find`: the names joined by spaces, or `-`",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ k ≤ 20, 1 ≤ number ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "lines of a notice"
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "counted from 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A paper without lines prints `-`, and so does a search that finds nothing. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seal-stays-open.py"
+      },
+      "expect": "WA",
+      "why": "The sealed copy keeps the source and reads it again, so later writing changes a sealed paper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-view-is-a-photo.py"
+      },
+      "expect": "WA",
+      "why": "The live view copies the lines when it is made and never looks at its source again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-nothing.py"
+      },
+      "expect": "WA",
+      "why": "The view is still Writable and swallows what is written, so the program says added and the line is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "The draft gives its own list away, so a caller who changes the list changes the paper."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\ndraft plan\nwrite plan buy chalk\nwrite plan call the bus\nreplace plan 1 buy pens\nreplace plan 3 go home\nread plan\nfind bus\n",
+          "expected": "added\nadded\ndone\nno-line\nbuy pens / call the bus\nplan\n",
+          "explanation": "Line 1 is replaced. There is no line 3, so nothing changes. The shelf finds the word bus in the second line."
+        },
+        {
+          "input": "11\ndraft plan\nwrite plan exam on monday\nseal old plan\nview now plan\nwrite plan bring pens\nread old\nread now\nwrite now hello\nscribble plan\nread plan\nfind pens\n",
+          "expected": "added\nadded\nexam on monday\nexam on monday / bring pens\nread-only\nexam on monday / bring pens\nplan now\n",
+          "explanation": "The sealed copy keeps one line, the view shows both. Writing on the view is not offered. What the program does with its list does not touch the plan."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ndraft a\nread a\n",
+          "note": "an empty draft"
+        },
+        {
+          "input": "1\nfind exam\n",
+          "note": "nothing on the shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ndraft a\nwrite a one\nreplace a 1 uno\nreplace a 2 dos\nread a\n",
+          "note": "the last line and the one after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\ndraft a\nwrite a one\nview b a\nseal c b\nview d c\nwrite a two\nread b\nread d\n",
+          "note": "a sealed copy of a view is sealed as well"
+        },
+        {
+          "input": "6\ndraft a\nwrite a busy day\ndraft b\nwrite b my bus\nfind bus\nfind day\n",
+          "note": "only whole words count"
+        },
+        {
+          "input": "6\nnotice n 3\nview v n\nseal s n\nwrite n hello\nreplace s 1 hello\nfind 3\n",
+          "note": "the program's own paper as a source"
+        },
+        {
+          "input": "5\ndraft a\nwrite a one\nseal b a\nscribble b\nread b\n",
+          "note": "changing the list that a sealed copy gave"
+        },
+        {
+          "input": "7\ndraft a\nwrite a one\nview v a\nseal s a\nreplace a 1 two\nread v\nread s\n",
+          "note": "a replaced line changes the view and not the copy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "chain"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "mix"
+        ],
+        [
+          12,
+          400,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which is the smaller promise, reading or writing? The smaller one belongs on top.",
+    "`SealedCopy` must remember lines, `LiveView` must remember the paper. Neither needs anything from `Draft`.",
+    "Write `Shelf` with `lines()` alone and split each line into words. Then the program's `Notice` works too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all words) for a search",
+      "space": "O(lines of every copy)",
+      "summary": "Keep one Document with a flag \"readOnly\" and test the flag in every writing method. Every caller still sees methods that may refuse."
+    },
+    {
+      "name": "optimal",
+      "time": "O(all words) for a search",
+      "space": "O(lines of every copy)",
+      "summary": "Reading is the parent and writing the child; copies and views stand on the reading side and take any Readable as their source."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A document can be written, a sealed one only read. Which of the two is the parent?",
+    "back": "Neither. The parent is reading alone. Writing adds a promise and stands below it, and everything that only reads stays on the reading side."
+  },
+  "related": [
+    "lld-gift-wallet-festival-bonus",
+    "lld-queue-one-check-for-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Drafts, sealed copies aur live views",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Har naye paper ka naam naya hota hai aur wo turant shelf par jaata hai:\n\n- `draft name`, `seal name source`, `view name source`: paper banao; `source` kisi purane paper ka naam hai\n- `notice name k`: program ka apna paper, jisme `notice 1` se `notice k` tak `k` lines hain\n- `write name text`, `replace name number text`: likho, agar paper `Writable` hai\n- `read name`: lines poocho\n- `scribble name`: program lines maangta hai aur mili hui list ko badalta hai\n- `find word`: shelf se poocho\n\nText mein chhote letters aur digits ke ek ya zyada shabd hote hain, beech mein ek space.",
+      "output_format": "In sab ke liye ek ek line:\n\n- `write`: `added`, ya jo paper `Writable` nahi uske liye `read-only`\n- `replace`: `done`, `no-line` ya `read-only`\n- `read`: lines ` / ` se jude hue, ya lines na hon to `-`\n- `find`: naam space se jude hue, ya `-`",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ k ≤ 20, 1 ≤ number ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina lines ka paper `-` print karta hai, aur kuch na mile to search bhi. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Chhota vaada kaun sa hai, padhna ya likhna? Chhota wala upar hona chahiye.",
+        "`SealedCopy` ko lines yaad rakhni hain, `LiveView` ko paper. Dono ko `Draft` se kuch nahi chahiye.",
+        "`Shelf` ko sirf `lines()` se likho aur har line ko shabdon mein todo. Phir program ka `Notice` bhi chalega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi Document rakho jisme \"readOnly\" flag ho aur likhne wale har method mein use check karo. Har caller ko ab bhi aise methods dikhte hain jo mana kar sakte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padhna parent hai aur likhna child; copies aur views padhne wali taraf hain aur kisi bhi Readable ko source maante hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1 badal jaati hai. Line 3 hai hi nahi, isliye kuch nahi badalta. Shelf ko bus shabd doosri line mein milta hai."
+            },
+            {
+              "explanation": "Sealed copy mein ek hi line rehti hai, view dono dikhata hai. View par likhne ka mauka hi nahi milta. Program apni list ke saath jo kare, plan par asar nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek document par likh sakte hain, sealed wale ko sirf padh sakte hain. Dono mein parent kaun hai?",
+        "back": "Koi nahi. Parent sirf padhna hai. Likhna ek aur vaada jodta hai aur uske neeche aata hai, aur jo sirf padha jaata hai wo padhne wali taraf rehta hai."
+      }
+    }
+  }
+}

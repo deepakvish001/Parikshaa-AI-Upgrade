@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-kitchen-screen-direct-call",
+  "version": 1,
+  "title": "Kitchen Screen That Answers Back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "refactoring"
+    ],
+    "patterns": [
+      "direct-call",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own dhaba kitchen, messages and tests; the common idea of dropping an event system that has a single listener.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Keep it simple (KISS)",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `kitchen name`: make a new kitchen with a new screen (an old one of the same name is thrown away); a waiter is looking at the new screen\n- `look name yes` or `look name no`: from now on a waiter looks at that screen, or nobody does\n- `order name dish`, `ready name number`, `cancel name number`, `open name`: call the method of that kitchen\n\nEvery kitchen is made before it is used.",
+  "output_format": "One line `[name] text` for every message, at the moment it is shown. After it, one line for what `order`, `ready`, `cancel` or `open` returned. The list of `open` is joined by spaces, `-` when it is empty.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ number ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "an order's number, open or not"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one order or question is given; an empty list is printed as a dash.",
+    "no_answer": "For a number without an open order the word is none, and no message is shown."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-screen-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the screen on the class, so every kitchen writes to the screen of the kitchen made last."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-clear-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Closes the order before it shows the message, so `all clear` comes before the message it belongs to."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-message-must-be-seen.py"
+      },
+      "expect": "WA",
+      "why": "Treats every message alike, so a cancelled order stays open when nobody looks at the screen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-a-message-once.py"
+      },
+      "expect": "WA",
+      "why": "Remembers which messages were sent, so a second `ready` for a waiting order shows nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nkitchen north\norder north dosa\norder north idli\nlook north no\nready north 1\nlook north yes\nready north 2\nopen north\n",
+          "expected": "[north] new 1 dosa\n1\n[north] new 2 idli\n2\n[north] ready 1 dosa\nwaiting\n[north] ready 2 idli\nserved\n1\n",
+          "explanation": "Nobody looks when order 1 is ready, so it stays open. Order 2 is seen and closed. Order 1 is still open, so there is no `all clear`."
+        },
+        {
+          "input": "11\nkitchen north\nkitchen south\norder north thali\nlook north no\nready north 1\nready north 1\ncancel north 1\ncancel north 1\norder south poha\nready south 1\nopen south\n",
+          "expected": "[north] new 1 thali\n1\n[north] ready 1 thali\nwaiting\n[north] ready 1 thali\nwaiting\n[north] cancel 1 thali\n[north] all clear\ncancelled\nnone\n[south] new 1 poha\n1\n[south] ready 1 poha\n[south] all clear\nserved\n-\n",
+          "explanation": "Nobody looks at `north`, so `ready` waits twice, but `cancel` closes the order all the same. A second `cancel` finds nothing. `south` counts from 1 again and has its own screen."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nkitchen north\nopen north\n",
+          "note": "a kitchen without orders"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nkitchen north\norder north dosa\nready north 2\nready north 1\nready north 1\ncancel north 1\nopen north\n",
+          "note": "numbers just outside the orders, and an order that was closed before"
+        },
+        {
+          "input": "3\nkitchen north\norder north dosa\nready north 1\n",
+          "note": "one order, seen at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nkitchen north\nlook north no\norder north dosa\ncancel north 1\nopen north\n",
+          "note": "cancelled while nobody looks"
+        },
+        {
+          "input": "7\nkitchen north\norder north dosa\nready north 1\norder north idli\ncancel north 2\norder north poha\nopen north\n",
+          "note": "all clear comes again after a new order, and the numbers go on"
+        },
+        {
+          "input": "8\nkitchen north\norder north dosa\nlook north no\nready north 1\nready north 1\nlook north yes\nready north 1\nopen north\n",
+          "note": "shown three times, seen at the third"
+        },
+        {
+          "input": "9\nkitchen north\nkitchen south\norder north dosa\norder south idli\nlook south no\nready south 1\nready north 1\nopen south\nopen north\n",
+          "note": "two kitchens in turn, each on its own screen"
+        },
+        {
+          "input": "7\nkitchen north\norder north dosa\nlook north no\nkitchen north\norder north idli\nready north 1\nready north 2\n",
+          "note": "a new kitchen of the same name starts from 1 on a watched screen"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "one"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          90,
+          "one"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "one"
+        ],
+        [
+          22,
+          700,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who listens to the bus? Follow one message from `ready` to the screen and count the steps in between.",
+    "The answer of the screen comes back from `show`. The kitchen can only use it if the kitchen itself makes that call.",
+    "Keep the screen in a field. In `ready`, show first, look at the answer, and only then close the order. Closing and `all clear` are the same for `ready` and `cancel`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a message",
+      "space": "O(m) in the queue",
+      "summary": "Teach the bus to carry answers back, with a reply topic or a callback. It can work, but it is more code for a plain return value."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) for a message",
+      "space": "O(n) for the open orders",
+      "summary": "The kitchen holds the screen and calls it. The answer is the return value, and the order of the messages is the order of the lines."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An event bus has one publisher and one listener. What does a plain call give you that the bus does not?",
+    "back": "The answer. A call returns a value, its order is the order of the lines, and a reader finds the other side with one click."
+  },
+  "related": [
+    "lld-leave-desk-plain-words",
+    "lld-seat-groups-one-rule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jawab dene wali kitchen screen",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `kitchen name`: nayi screen ke saath nayi kitchen banao (isi naam ki purani phenk di jaati hai); nayi screen ko waiter dekh raha hota hai\n- `look name yes` ya `look name no`: ab se waiter us screen ko dekhta hai, ya koi nahi dekhta\n- `order name dish`, `ready name number`, `cancel name number`, `open name`: us kitchen ka method call karo\n\nHar kitchen istemal se pehle bani hoti hai.",
+      "output_format": "Har message ke liye ek line `[name] text`, usi waqt jab wo dikhta hai. Uske baad ek line jo `order`, `ready`, `cancel` ya `open` ne return kiya. `open` ki list space se judi hoti hai, khaali ho to `-`.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ number ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order ya sawaal hota hai; khaali list dash ke roop mein print hoti hai.",
+        "no_answer": "Jis number ka khula order nahi, uske liye word none hai, aur koi message nahi dikhta."
+      },
+      "hints": [
+        "Bus ko kaun sunta hai? Ek message ko `ready` se screen tak follow karo aur beech ke kadam gino.",
+        "Screen ka jawab `show` se wapas aata hai. Kitchen use tabhi istemal kar sakti hai jab call khud kitchen kare.",
+        "Screen ko ek field mein rakho. `ready` mein pehle dikhao, jawab dekho, tabhi order band karo. Band karna aur `all clear` `ready` aur `cancel` dono ke liye ek jaisa hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bus ko jawab wapas laana sikhao, reply topic ya callback se. Chal sakta hai, par ek seedhi return value ke liye aur zyada code hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kitchen screen ko rakhti hai aur use call karti hai. Jawab return value hai, aur messages ka kram lines ka kram hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1 ready hota hai tab koi nahi dekhta, isliye wo khula rehta hai. Order 2 dekha jaata hai aur band hota hai. Order 1 abhi khula hai, isliye `all clear` nahi aata."
+            },
+            {
+              "explanation": "`north` ko koi nahi dekhta, isliye `ready` do baar wait karta hai, par `cancel` phir bhi order band kar deta hai. Doosre `cancel` ko kuch nahi milta. `south` phir 1 se ginta hai aur uski apni screen hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Event bus mein ek publisher aur ek listener hai. Seedhi call aisa kya deti hai jo bus nahi deta?",
+        "back": "Jawab. Call value return karti hai, uska kram lines ka kram hai, aur padhne wala ek click mein doosri taraf pahunch jaata hai."
+      }
+    }
+  }
+}

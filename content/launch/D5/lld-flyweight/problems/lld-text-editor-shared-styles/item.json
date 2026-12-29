@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-text-editor-shared-styles",
+  "version": 1,
+  "title": "Text Runs That Share and Free Styles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "object-sharing"
+    ],
+    "patterns": [
+      "flyweight",
+      "reference-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small text editor, rules, words and tests; the common idea of text kept as runs of one style, with the styles counted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Flyweight",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `text name`: go on with the text of this name; it is opened, with the one shared pool, when it is new. The text `main` is open at the beginning.\n- `append letters font size`, `format first last font size`, `erase first last`, `runs`: call that method\n- `pool`: how often was `make` called, how often `drop`, and what does `size()` return?",
+  "output_format": "One line for every `format`, `erase`, `runs` and `pool`. `format` and `erase` print `yes` or `no`; `runs` prints the list joined by spaces, or `-`; `pool` prints the three numbers.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ letters ≤ 20`\n- `0 ≤ first, last ≤ 30000`\n- `1 ≤ size ≤ 99`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "letters",
+      "type": "string",
+      "min": 1,
+      "max": 20,
+      "note": "a-z"
+    },
+    {
+      "name": "font",
+      "type": "string",
+      "min": 1,
+      "max": 10,
+      "note": "a-z"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "last",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text prints -. A pool that made nothing prints 0 0 0. In an empty text every format and erase returns false.",
+    "ties": "Giving letters the style they already have returns true and neither makes nor drops anything."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-erases-then-inserts.py"
+      },
+      "expect": "WA",
+      "why": "Formats by erasing the letters and putting them in again, so a style whose last run is formatted with itself is dropped and made anew."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-join-after-erase.py"
+      },
+      "expect": "WA",
+      "why": "Joins runs after append and format only, so two runs of one style stay side by side when the letters between them go."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-before-it-checks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the style from the pool before it checks the range, so a refused call makes a style that no run uses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-text-counts-alone.py"
+      },
+      "expect": "WA",
+      "why": "Drops a style as soon as this text has no run of it, though another text of the pool still uses it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nappend namas serif 12\nappend teji serif 12\nruns\nformat 1 4 bold 12\nruns\nformat 5 9 bold 12\nruns\npool\n",
+          "expected": "namasteji:serif/12\nyes\nnama:bold/12 steji:serif/12\nyes\nnamasteji:bold/12\n2 1 1\n",
+          "explanation": "Letters appended in the same style join the run before. The first format splits the run. The second gives the rest the same style: all is one run again, and serif/12, which nobody uses now, is dropped."
+        },
+        {
+          "input": "12\nappend ab serif 12\nappend cd bold 12\nappend ef serif 12\ntext note\nappend xy bold 12\ntext main\nerase 3 4\nruns\nformat 5 5 mono 9\npool\nformat 1 4 serif 12\npool\n",
+          "expected": "yes\nabef:serif/12\nno\n2 0 2\nyes\n2 0 2\n",
+          "explanation": "Without cd the two serif runs meet and join. The note still uses bold/12, so it stays. The format outside the text makes nothing, and the last one gives a style that the letters already have."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nruns\npool\nerase 1 1\nformat 1 1 serif 12\n",
+          "note": "nothing in the text and nothing in the pool"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nappend abc serif 12\nerase 1 4\nerase 0 3\nerase 1 3\nruns\npool\nappend d serif 12\npool\n",
+          "note": "the whole text is erased, then the style is made again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nappend abcd serif 12\nformat 1 4 serif 12\nformat 2 3 serif 12\nruns\npool\n",
+          "note": "the last run of a style is formatted with itself"
+        },
+        {
+          "input": "9\nappend abcdef serif 12\nformat 3 4 bold 12\nruns\nerase 1 2\nruns\npool\nerase 3 4\nruns\npool\n",
+          "note": "a run is split in the middle: two uses of one style"
+        },
+        {
+          "input": "7\nappend ab serif 12\nappend cd bold 12\nappend ef serif 12\nappend gh mono 9\nformat 3 4 serif 12\nruns\npool\n",
+          "note": "the formatted middle joins both neighbours"
+        },
+        {
+          "input": "11\nappend ab serif 12\ntext note\nappend cd serif 12\nerase 1 2\npool\ntext main\nruns\nappend ef serif 12\nruns\nerase 1 4\npool\n",
+          "note": "a style dropped by one text is still used by another"
+        },
+        {
+          "input": "6\nappend ab serif 12\nformat 2 1 bold 12\nformat 2 3 bold 12\nformat 0 1 mono 9\nruns\npool\n",
+          "note": "refused formats make no style"
+        },
+        {
+          "input": "8\nappend abc serif 12\nappend def bold 12\nappend ghi mono 9\nappend jkl bold 12\nformat 2 11 serif 20\nruns\npool\nerase 2 11\n",
+          "note": "one range over many runs, cutting the first and the last"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "one"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every edit makes a new list of runs from pieces of the old one: what is left of the range, perhaps something in the middle, what is right of it. Write that once, and join there.",
+    "One text cannot know whether another text still uses a style. Who can count the uses, and what is one use?",
+    "Let each run be one use. First hold the styles of the new runs, then release those of the old runs. A style that stays never falls to zero in between."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + r) for an edit, r runs on all texts",
+      "space": "O(n)",
+      "summary": "After every edit walk over the runs of all texts and drop each style that was not met. It is right, but the pool must know every text, and one letter typed costs a walk over all of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for an edit, n letters of this text",
+      "space": "O(n)",
+      "summary": "Each run is one counted use of its style. An edit builds the new runs, holds their styles, and only then releases the old ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Styles are shared by the runs of many texts. When may a style be freed, and in which order does an edit count?",
+    "back": "When the last run that uses it is gone, counted in the pool, not in a text. An edit first holds the styles of the new runs and then releases the old ones, so a style that stays never falls to zero."
+  },
+  "related": [
+    "lld-letters-share-one-glyph",
+    "lld-board-pieces-shared-looks",
+    "lld-forest-few-tree-models"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text runs jo styles share aur free karte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `text name`: is naam ke text par aage badho; naya ho to wo usi ek shared pool ke saath khulta hai. Shuru mein text `main` khula hota hai.\n- `append letters font size`, `format first last font size`, `erase first last`, `runs`: wahi method call karo\n- `pool`: `make` kitni baar call hua, `drop` kitni baar, aur `size()` kya deta hai?",
+      "output_format": "Har `format`, `erase`, `runs` aur `pool` ke liye ek line. `format` aur `erase` `yes` ya `no` print karte hain; `runs` list ko spaces se jodkar print karta hai, ya `-`; `pool` teen numbers print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ letters ≤ 20`\n- `0 ≤ first, last ≤ 30000`\n- `1 ≤ size ≤ 99`",
+      "statement_rules": {
+        "output_when_empty": "Khaali text - print karta hai. Jis pool ne kuch nahi banaya wo 0 0 0 print karta hai. Khaali text mein har format aur erase false deta hai.",
+        "ties": "Letters ko wahi style dena jo unki pehle se hai, true deta hai aur na kuch banata hai na drop karta hai."
+      },
+      "hints": [
+        "Har edit purani list ke tukdon se runs ki nayi list banata hai: range ke baayein ka hissa, shayad beech mein kuch, aur daayein ka hissa. Ise ek baar likho, aur wahin jodo.",
+        "Ek text nahi jaan sakta ki doosra text koi style abhi istemal kar raha hai ya nahi. Istemal kaun gin sakta hai, aur ek istemal kya hai?",
+        "Har run ko ek istemal maano. Pehle naye runs ki styles hold karo, phir purane runs ki release karo. Jo style rehti hai wo beech mein kabhi zero par nahi girti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har edit ke baad saare texts ke runs par chalo aur jo style na mile use drop karo. Sahi hai, par pool ko har text pata hona chahiye, aur ek letter type karne par bhi sab par chalna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har run apni style ka ek gina hua istemal hai. Edit naye runs banata hai, unki styles hold karta hai, aur uske baad hi purani release karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Usi style mein jode gaye letters pichhle run mein jud jaate hain. Pehla format run ko todta hai. Doosra baaki ko bhi wahi style deta hai: sab phir ek run hai, aur serif/12, jise ab koi istemal nahi karta, drop hoti hai."
+            },
+            {
+              "explanation": "cd ke bina do serif runs milte hain aur jud jaate hain. Note abhi bold/12 istemal karta hai, isliye wo rehti hai. Text ke bahar ka format kuch nahi banata, aur aakhri wahi style deta hai jo letters ki pehle se hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Styles ko kai texts ke runs share karte hain. Style kab free ho sakti hai, aur edit kis kram mein ginta hai?",
+        "back": "Jab use istemal karne wala aakhri run chala jaaye, aur ye ginti pool mein ho, text mein nahi. Edit pehle naye runs ki styles hold karta hai, phir purani release, isliye jo style rehti hai wo zero par nahi girti."
+      }
+    }
+  }
+}

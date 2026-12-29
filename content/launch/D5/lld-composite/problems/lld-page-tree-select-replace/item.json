@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-page-tree-select-replace",
+  "version": 1,
+  "title": "Page Tree That Selects and Replaces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "composite"
+    ],
+    "patterns": [
+      "composite",
+      "prototype"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, names and tests; the common idea of a web page as a tree of elements and texts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Composite",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, then come `q` commands. An `id` names a node that the program made; copies have no id. `parent` is `-` for a node on its own, or the id of an element or of a frame that has nothing in it yet.\n\n- `element id parent tag classes`: `classes` are joined by commas, or `-` for none\n- `text id parent word`, `frame id parent`\n- `render id`\n- `select id tag cls`: print how many match, then what each renders\n- `mark id tag cls new`: select, then `addClass(new)` on each\n- `replace id old fresh`: call `replace` of node `id`",
+  "output_format": "- `render`: one line. `select`: one line with the number, then one line for each element.\n- `mark`: the number of elements. `replace`: `replaced` or `absent`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `ids, tags, classes and words: 1 to 10 of a-z, 0-9 and _`\n- `a node never holds more than 60 nodes, itself counted`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "nodes",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "in one page, at any time"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty frame renders as `{}`. When nothing matches, `select` prints 0. At least one line is printed.",
+    "no_answer": "When `old` is not below the node, or is the node itself, `replace` prints `absent`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-puts-the-node-itself-in.py"
+      },
+      "expect": "FAIL",
+      "why": "Puts `fresh` itself into the page, so one node is in two places, and a page put into itself never ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Copies the element but shares the nodes in it, so a class added in one place shows up in the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replaces-what-looks-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Compares what the nodes render instead of the objects, so the first node that looks like `old` is replaced."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-only-its-own-kind.py"
+      },
+      "expect": "WA",
+      "why": "Goes down only into elements, so what stands in the program's frame is never selected."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the caller's class list, so a class that the caller adds to his list later appears in the page."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nelement page - div -\nelement a page p hot\ntext t a hi\nelement b page p big,hot\nrender page\nselect page p hot\nreplace page a b\nrender page\n",
+          "expected": "<div><p class=\"hot\">hi</p><p class=\"big hot\"></p></div>\n2\n<p class=\"hot\">hi</p>\n<p class=\"big hot\"></p>\nreplaced\n<div><p class=\"big hot\"></p><p class=\"big hot\"></p></div>\n",
+          "explanation": "Both paragraphs have the class `hot`. A copy of `b` takes the place of `a`, and `b` itself stays where it was."
+        },
+        {
+          "input": "12\nelement page - div -\nframe f page\nelement a f p -\nelement b page p -\nreplace page b page\nrender page\nmark page p * new\nrender page\nreplace page b a\nreplace f f a\nreplace page a b\nrender page\n",
+          "expected": "replaced\n<div>{<p></p>}<div>{<p></p>}<p></p></div></div>\n3\n<div>{<p class=\"new\"></p>}<div>{<p class=\"new\"></p>}<p class=\"new\"></p></div></div>\nabsent\nabsent\nreplaced\n<div>{<p></p>}<div>{<p class=\"new\"></p>}<p class=\"new\"></p></div></div>\n",
+          "explanation": "The copy of the page is what it was before the change, with its own `b` in it. The real `b` is no longer in the page, so it gets no class and cannot be replaced again. A node is not below itself. At the end the old `b`, still without a class, is copied over `a`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nelement a - br -\ntext t - hi\nrender a\nselect a br *\nselect t * *\n",
+          "note": "one empty element, and a text that selects nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nelement a - div -\nelement b a p hot\nreplace a b b\nreplace a b b\nmark a p * big\nrender b\n",
+          "note": "a node in place of itself is a copy: the second time it is absent"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nelement a - div -\nelement b a p -\nelement c a p -\nelement d - li -\nreplace a c d\nrender a\nrender d\n",
+          "note": "the second of two nodes that look the same"
+        },
+        {
+          "input": "10\nelement a - div -\nelement b a p -\nelement s - div big\nelement t s p -\nelement u t li -\nreplace a b s\nmark a li * hot\nrender s\nmark s p * new\nrender a\n",
+          "note": "a copy shares nothing deep down"
+        },
+        {
+          "input": "9\nelement a - div -\nframe f a\nframe g f\nelement b g p hot\ntext t b hi\nselect a p hot\nreplace a t b\nrender a\nrender t\n",
+          "note": "everything stands in the program's frame"
+        },
+        {
+          "input": "8\nelement a - div hot\nelement b a p hot,big\nmark a * hot big\nmark a * big hot\nmark b * * new\nselect a * new\nrender a\nselect a li *\n",
+          "note": "a class is added only once, and the search sees added classes"
+        },
+        {
+          "input": "7\nelement a - li -\nelement b a li x\nelement c b li y\nelement d a li z\nselect a li *\nselect b * *\nrender d\n",
+          "note": "the parent comes before what is in it, then the next one"
+        },
+        {
+          "input": "8\nelement a - div -\nelement b a p -\ntext t b hi\ntext u a yo\nreplace a b u\nelement c b li -\nreplace b t c\nrender b\n",
+          "note": "the replaced node lives on and can be used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          300,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "swap"
+        ],
+        [
+          22,
+          300,
+          "swap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each of the four methods is asked of every node. What does a text answer, and what does an element pass on?",
+    "To replace, an element looks at its own nodes one by one: is this one `old`? If not, ask it to replace below itself.",
+    "Make the copy before you put it in. A copy of an element copies its class list and calls `copy()` on every node in it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a command",
+      "space": "O(n)",
+      "summary": "Keep the page as one string and search and cut in it. Two parts that look the same cannot be told apart, and a found piece is not the element."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a command",
+      "space": "O(n)",
+      "summary": "Every node answers for itself and passes the call to the nodes in it; a deep copy goes in, so nothing is ever in two places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a page tree, `replace(old, fresh)` puts something into the page. Why a deep copy and not `fresh` itself?",
+    "back": "A tree gives every node one place. If `fresh` is already in the page it would stand in two places, and if it holds `old` the page would hold itself and never end."
+  },
+  "related": [
+    "lld-canteen-menu-submenus",
+    "lld-file-tree-safe-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Page tree jo select aur replace kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, phir `q` commands. `id` program ke banaye node ka naam hai; copies ka koi id nahi hota. `parent` akele node ke liye `-` hai, ya kisi element ka id, ya aise frame ka id jisme abhi kuch nahi.\n\n- `element id parent tag classes`: `classes` comma se jude hain, ya ek bhi nahi to `-`\n- `text id parent word`, `frame id parent`\n- `render id`\n- `select id tag cls`: kitne match hue wo print karo, phir har ek ka render\n- `mark id tag cls new`: select karo, phir har ek par `addClass(new)`\n- `replace id old fresh`: node `id` ka `replace` call karo",
+      "output_format": "- `render`: ek line. `select`: ek line mein number, phir har element ke liye ek line.\n- `mark`: elements ki ginti. `replace`: `replaced` ya `absent`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `ids, tags, classes and words: 1 to 10 of a-z, 0-9 and _`\n- `a node never holds more than 60 nodes, itself counted`",
+      "statement_rules": {
+        "output_when_empty": "Khaali frame `{}` render hota hai. Kuch match na ho to `select` 0 print karta hai. Kam se kam ek line print hoti hai.",
+        "no_answer": "Jab `old` node ke neeche na ho, ya khud wahi node ho, to `replace` `absent` print karta hai."
+      },
+      "hints": [
+        "Chaaron methods har node se poochhe jaate hain. Text kya jawab deta hai, aur element kya aage deta hai?",
+        "Replace ke liye element apne nodes ko ek ek karke dekhta hai: kya ye `old` hai? Nahi to usse kaho ki apne neeche replace kare.",
+        "Copy pehle banao, phir rakho. Element ki copy apni class list copy karti hai aur andar ke har node par `copy()` call karti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Page ko ek string rakho aur usme dhoondho aur kaato. Ek jaise dikhne wale do hisse alag nahi pehchaane jaate, aur mila hua tukda element nahi hota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har node apna jawab deta hai aur call andar ke nodes ko aage deta hai; andar deep copy jaati hai, isliye koi node do jagah nahi hota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono paragraphs ki class `hot` hai. `b` ki copy `a` ki jagah leti hai, aur `b` khud wahin rehta hai."
+            },
+            {
+              "explanation": "Page ki copy waisi hai jaisa page badlaav se pehle tha, uske apne `b` ke saath. Asli `b` ab page mein nahi hai, isliye use class nahi milti aur wo dobara replace nahi hota. Koi node khud ke neeche nahi hota. Aakhir mein purana `b`, ab bhi bina class ke, `a` ki jagah copy hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Page tree mein `replace(old, fresh)` page mein kuch rakhta hai. Khud `fresh` kyun nahi, deep copy kyun?",
+        "back": "Tree mein har node ki ek hi jagah hoti hai. `fresh` pehle se page mein ho to wo do jagah hoga, aur agar uske andar `old` hai to page khud ko andar rakhega aur kabhi khatam nahi hoga."
+      }
+    }
+  }
+}
