@@ -149,7 +149,8 @@ export class HireLearn {
     const name = given?.trim() || (await this.#o.accounts.profile(account.id))?.name?.trim() || null;
     const opened = await this.#o.identity.signInProven(site, { email: account.email, name }, { ...from, method: "jobs" }, {
       root: session.root ?? session.tokenHash,
-      ...(session.kept ? {} : { until: Date.parse(session.expiresAt) }),
+      // Jobs kept for its tab alone: Learn stays when the tab is closed, so it is no way back in.
+      ...(session.kept ? {} : { until: Date.parse(session.expiresAt), proved: false }),
     });
     return { ...opened, site: site.slug };
   }
