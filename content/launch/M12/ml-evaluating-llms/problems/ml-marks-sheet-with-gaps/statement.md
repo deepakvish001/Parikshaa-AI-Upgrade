@@ -1,15 +1,17 @@
-Two markers read `n` replies of a cab app's chat helper. For each reply they fill a sheet with `c` lines ("is the fare right", "is it polite", ...). A mark is a whole number from 0 to `top`; some boxes stay empty and hold `-1`. `marks` has shape `(2, n, c)`: marker, reply, line.
+Score replies from a two-marker sheet with empty boxes, and the markers' agreement per line (kappa).
 
-**The score of a reply.** For each line take the **joint mark**: the mean of the two marks, or the only one if one box is empty. If both are empty, the line is **blank** for this reply. Line $j$ has the weight $w_j$. Over the lines that are not blank,
+Two markers fill a sheet for `n` replies with `c` lines. A mark is a whole number from 0 to `top`; empty is `-1`. `marks` has shape `(2, n, c)`: marker, reply, line.
+
+**Score.** A line's **joint mark** is the mean of the two marks, or the only one. If both are empty the line is **blank** for this reply. Line $j$ has weight $w_j$. Over non-blank lines,
 
 $$\text{score} = \frac{\sum_j w_j \cdot \text{joint}_j}{\text{top} \cdot \sum_j w_j}$$
 
-Some lines are must-pass (`must[j]` is 1). If on any must-pass line the joint mark is **below** `need`, or the line is blank, the score is 0. If all lines are blank, the score is 0 too.
+If on any must-pass line (`must[j]` is 1) the joint mark is **below** `need`, or it is blank, the score is 0. All lines blank: 0 too.
 
-**The agreement on a line.** Look only at the $m$ replies where **both** markers gave a mark on this line. Let $p$ be the share of them where the two marks are equal. Some of that comes by luck. With $f_v$ and $g_v$, the shares of these $m$ replies that the first and the second marker gave the mark $v$,
+**Agreement on a line.** Use only the $m$ replies where **both** gave a mark. $p$ is the share of them with equal marks. With $f_v$ and $g_v$ the shares of these $m$ replies given mark $v$ by the first and second marker,
 
 $$q = \sum_{v=0}^{\text{top}} f_v \cdot g_v \qquad \text{agreement} = \frac{p - q}{1 - q}$$
 
-If $m = 0$, the agreement is 0. If $q = 1$ (both used one and the same mark all the time), it is 1.
+If $m = 0$ it is 0. If $q = 1$ it is 1.
 
 **Write `mark_sheet(marks, weights, must, need, top)`.** Return the `n` scores and the `c` agreements. Do not change the inputs.
