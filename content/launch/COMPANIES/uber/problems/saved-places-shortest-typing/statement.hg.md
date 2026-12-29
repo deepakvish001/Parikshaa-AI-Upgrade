@@ -1,5 +1,7 @@
-Ek ride app me `n` saved pickup places hain, har ek ka alag naam aur ek popularity score hai. Rider naam ek-ek letter karke type karta hai. Har letter ke baad, aur pehle letter se pehle bhi, app zyada se zyada `k` places dikhata hai jinke naam type kiye letters se **shuru hote hain**. Wo sabse zyada popularity wale chunta hai; barabar popularity me alphabet me chhota naam pehle.
+`n` saved places hain, har ek ka alag naam aur popularity score hai. **Har place ke liye batao ki uske apne naam ke kam se kam kitne letters type karne par wo dikh jaata hai.** Poora naam likhne par bhi na dikhe to jawab `-1` hai.
 
-**Har jagah ke liye batao ki uske apne naam ke kam se kam kitne letters type karne par wo jagah dikh jaati hai.** Agar poora naam likhne par bhi na dikhe, to jawab `-1` hai.
+- Har letter ke baad, aur pehle letter se pehle bhi, app zyada se zyada `k` places dikhata hai.
+- Unke naam type kiye letters se **shuru hote hain**.
+- Sabse zyada popularity wale chune jaate hain. Barabar popularity me alphabet me chhota naam pehle.
 
-Function `lettersNeeded(k, names, score)` likho (Python aur C me: `letters_needed`) jo har jagah ka ek number usi order me lautaye.
+Function `lettersNeeded(k, names, score)` likho (Python aur C me: `letters_needed`) jo har place ka ek number usi order me lautaye.
