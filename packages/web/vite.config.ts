@@ -63,7 +63,7 @@ export default defineConfig(({ command }) => ({
           // The visual core (visual.ts, visual-layout.ts, visuals.ts) and scene.ts stay their players' own, loaded only with a
           // dry run or a scene (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
           groups: [
-            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene|web(?:-project|-probe|-checks)?|page-steps|(?:server|next)-(?:project|checks)|(?:sql-)?topics|ai-work|proof|code-questions)\.ts$/.test(id) },
+            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene|web(?:-project|-probe|-checks)?|page-steps|(?:server|next)-(?:project|checks)|(?:sql-)?topics|ai-work|proof|code-questions|lab)\.ts$/.test(id) },
             // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens, icons and launch settings in
             // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
             // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.

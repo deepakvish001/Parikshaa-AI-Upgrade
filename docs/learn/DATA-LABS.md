@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. Agla: DL2 (activities aur jaanch). Tracker row 198.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)). Agla: DL3 (do lab aur, staging par asli learner). Tracker row 198.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan
@@ -79,6 +79,16 @@ Judge ki aaj ki seema me pehle labs aa jaate hain: ek input 1 MB, yaani 10 se 15
 runner ko file padhne dena hoga (ye ML-AI-PLAN §7 me bhi chahiye). matplotlib aur scikit-learn judge par nahi hain:
 pilot me chart browser me banega aur uska sawaal MCQ hoga.
 
+**Jaisa bana (DL2, 29 Dec):**
+
+- Format [../content/LAB.md](../content/LAB.md), pehla lab [content/labs/mandi-prices](../../content/labs/mandi-prices). Judge ka driver `core/src/lab-driver.ts`, milaan `core/src/lab-check.ts`, API `learn-labs.ts`, page `web/src/learn/labs/`.
+- **Pehle ka cell fail ho to bhi jaanch aage chalti hai.** Learner ka koi kachcha cell uski sahi activity ko fail nahi karta. Chart ke cell judge par kuch nahi karte.
+- **Doosri table par sirf itna bataya jaata hai** ki code wahan nahi tika. Uski koi value ya error kabhi nahi dikhti.
+- **Hamara jawab** teen hint ke baad khulta hai, aur wo activity "with help" likhi jaati hai. Khaali cell ya judge busy ho to koshish nahi ginte.
+- Lab ki koi ghadi nahi. Naya version aaye to sahi ho chuki activity sahi rehti hai.
+- **Naapa (container, 4 CPU, gVisor ke bina):** ek Check, dono table, 0.7 se 0.9 s. **Abhi nahi naapa:** staging ke judge par, gVisor me.
+- Publish se pehle ke gate: hamara jawab dono table par bane aur pass ho, khaali notebook fail ho, har galat hal wahin pakda jaaye jahan likha hai. CI ye judge ki asli image par chalata hai. Browser wale pandas par hamare jawab e2e test chalata hai.
+
 ## 4. Ek lab kaisa hoga (hamara namoona)
 
 **"Mandi ke bhaav" (pandas, L1, 10 activity).** 12,000 rows: tareekh, mandi, rajya, fasal, bhaav, aavak.
@@ -100,7 +110,7 @@ banaya hua, ya khule licence ka; har dataset ke saath uska licence likha ho.
 |---|---|---|
 | **DL0 Mock** | 3 screen, hamare v7 roop me: track grid, project page, notebook | Owner haan kahe |
 | **DL1 Notebook** ✅ | Frame, cells, table aur chart ka output, Stop, apne aap save (abhi isi device par; account me DL2 ke saath) | Chrome, Firefox, Safari me; laptop aur saste phone par size, samay aur memory naape; contest ke page ke headers na badlein |
-| **DL2 Lab engine** | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
+| **DL2 Lab engine** ✅ | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
 | **DL3 Pilot** | 3 lab, kareeb 30 activity: pandas filter, pandas saaf karna, SQL + pandas | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
 | **DL4 Catalogue** | Grid, track popup, datasets page; NumPy, pandas, SQL, statistics ke 30 lab | Grid me wahi dikhe jo sach me bana hai |
 | **DL5 ML labs** | scikit-learn aur matplotlib judge par, bade dataset ki file, score board | ML ke M4–M6 ke stage project lab ban jaayein |

@@ -208,6 +208,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "learn.announcement_deleted": "deleted an announcement from Learn",
   "learn.projects_on": "opened Projects, by command",
   "learn.projects_off": "closed Projects, by command",
+  "learn.lab_shown": "put a lab on Learn's list",
+  "learn.lab_hidden": "took a lab off Learn's list",
   "learn.project_shown": "put a project on Learn's list",
   "learn.project_hidden": "took a project off Learn's list",
   // TP1 (0099, 0100): Learn's catalog (core CATALOG_AUDIT) and peer solutions.

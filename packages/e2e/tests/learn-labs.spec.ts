@@ -39,6 +39,9 @@ async function fits(page: Page, name: string) {
   for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${name} at ${width}`, timeout: 3000 }).toBeLessThanOrEqual(0);
+    // Nor may a pane of a lab scroll sideways, which the page's own width does not tell.
+    expect(await page.locator(".dl-scroll:visible").evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).length), `${name} at ${width}: panes`).toBe(0);
+    expect(await page.evaluate(() => (document.querySelector(".ln-focus") === null ? 0 : document.documentElement.scrollHeight - window.innerHeight)), `${name} at ${width}: a focus screen stands still`).toBeLessThanOrEqual(0);
     // From its top: scrolled, the bar that stays covers what is passing under it, and axe takes that for a small button.
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });

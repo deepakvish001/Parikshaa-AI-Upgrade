@@ -34,7 +34,7 @@ export async function seedLab(site: string): Promise<void> {
   const made = await (built ??= builtOf());
   const sql = connect(ownerUrl, { max: 1 });
   try {
-    const hinglish = MANDI["translations"]["hi-Latn"] as { title: string; summary: string };
+    const hinglish = MANDI["translations"]!["hi-Latn"] as { title: string; summary: string };
     await new LearnLabsStore(sql).save(orgId(site), {
       id: MANDI.slug, version: 1, title: MANDI.title, summary: MANDI.summary, textLanguage: "en", texts: { "hi-Latn": { title: hinglish.title, summary: hinglish.summary } },
       subject: MANDI.subject, level: MANDI.level, minutes: MANDI.minutes, activities: MANDI.activities.map((a) => a.id), item: MANDI, built: made,

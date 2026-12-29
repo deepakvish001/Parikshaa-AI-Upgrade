@@ -1091,7 +1091,7 @@ describe("administration", () => {
     await userEvent.click(within(nav).getByRole("button", { name: "Content" }));
     expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
     const tabs = await screen.findByRole("tablist", { name: "Content" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Projects", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Projects", "Labs", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
       // Practice contests: the contests, and what follows one (TP6).
     await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();

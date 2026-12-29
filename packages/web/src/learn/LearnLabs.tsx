@@ -73,7 +73,7 @@ function Home() {
       ) : (
         <Loading shape="cards" />
       )}
-      <h2 className="lb-free">Free notebooks</h2>
+      <h2 className="dl-free">Free notebooks</h2>
       <ul className="vk-cards" style={WIDE}>
         {NOTEBOOKS.map((n) => (
           <li key={n.id} className="vk-tint ln-tone ln-t-green nb-card">
@@ -109,7 +109,7 @@ function Card({ lab: l }: { readonly lab: LabCard }) {
       <p lang={lang} data-content>
         {l.summary}
       </p>
-      <div className="lb-count">
+      <div className="dl-count">
         <span>{l.done === null ? `${l.activities} activities, about ${l.minutes} minutes` : `${l.done} of ${l.activities} activities done`}</span>
         {l.done === null ? null : <Bar done={l.done} of={l.activities} />}
       </div>

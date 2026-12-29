@@ -194,8 +194,8 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
     const a = lab.list.find((x) => x.id === cell);
     if (a === undefined) return null;
     return (
-      <p className="lb-head">
-        {isRight(a) ? <CircleCheck aria-hidden="true" className="lb-yes-i" /> : null}
+      <p className="dl-head">
+        {isRight(a) ? <CircleCheck aria-hidden="true" className="dl-yes-i" /> : null}
         <span>
           <b>{`${lab.list.indexOf(a) + 1}.`}</b>{" "}
           <span lang={lang} data-content>
@@ -209,7 +209,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
 
   const left = (
     <>
-      <div className="kit-pane-h lb-tabs" role="tablist" aria-label="Beside the notebook">
+      <div className="kit-pane-h dl-tabs" role="tablist" aria-label="Beside the notebook">
         {SIDES.map(([s, name, Icon]) => (
           <button key={s} type="button" role="tab" id={`${id}-t-${s}`} aria-selected={side === s} aria-controls={`${id}-side`} className={side === s ? "lw-tab lw-on" : "lw-tab"} onClick={() => setSide(s)}>
             <Icon aria-hidden="true" />
@@ -217,7 +217,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
           </button>
         ))}
       </div>
-      <div className="lb-scroll" role="tabpanel" id={`${id}-side`} aria-labelledby={`${id}-t-${side}`} tabIndex={0}>
+      <div className="dl-scroll" role="tabpanel" id={`${id}-side`} aria-labelledby={`${id}-t-${side}`} tabIndex={0}>
         {side === "activities" ? (
           <Activities
             lab={lab}
@@ -247,7 +247,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
             }}
           />
         ) : side === "data" ? (
-          <div className="lb-side">
+          <div className="dl-side">
             {lab.data.map((d) => (
               <section key={d.file}>
                 <h2>{d.file}</h2>
@@ -257,7 +257,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
             ))}
           </div>
         ) : (
-          <div className="lb-side">
+          <div className="dl-side">
             <Variables of={kernel.variables} />
           </div>
         )}
@@ -265,10 +265,10 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
     </>
   );
   const right = (
-    <div className="lb-scroll lb-book" ref={book}>
+    <div className="dl-scroll dl-book" ref={book}>
       <div ref={kernel.holder} className="nb-frame" />
       {result ? <Result lab={lab} steps={all} lang={lang} open={openOne} back={() => setResult(false)} /> : null}
-      <div className="lb-page" hidden={result}>
+      <div className="dl-page" hidden={result}>
         <PythonBar kernel={kernel} begin={() => kernel.start(runGiven)} runAll={() => kernel.run(cells)} readAgain={runGiven} />
         {phone ? (
           <p className="nb-lost">
@@ -277,12 +277,12 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
           </p>
         ) : null}
         {kernel.state === null ? (
-          <section className="lb-intro" lang={lang} data-content>
+          <section className="dl-intro" lang={lang} data-content>
             <p>{lab.summary}</p>
             <ul>
               {lab.learn.map((l) => (
                 <li key={l}>
-                  <CircleCheck aria-hidden="true" className="lb-yes-i" />
+                  <CircleCheck aria-hidden="true" className="dl-yes-i" />
                   {l}
                 </li>
               ))}
@@ -295,7 +295,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
   );
 
   return (
-    <div className="lw lb-work">
+    <div className="lw dl-work">
       <FocusBar
         back={{ href: href("labs"), label: "Back to Labs", onNavigate: (event) => (event.preventDefault(), go("labs")) }}
         title={
@@ -304,7 +304,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
           </span>
         }
         after={
-          <span className="lb-done">
+          <span className="dl-done">
             <Bar done={done} of={lab.list.length} />
             <b>{`${done} of ${lab.list.length}`}</b>
           </span>
@@ -319,7 +319,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
         more={more}
       />
       {work.conflict ? (
-        <div className="ln-notice ln-notice-error lb-bar" role="alert">
+        <div className="ln-notice ln-notice-error dl-bar" role="alert">
           <CircleAlert aria-hidden="true" />
           <span className="ln-grow">This notebook was changed on another page or device. Which one do you want?</span>
           <button type="button" className="ln-btn ln-btn-sm" onClick={work.useTheirs}>
@@ -360,9 +360,9 @@ function Result({ lab, steps, lang, open, back }: { readonly lab: LabPage; reado
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
-    <section className="lb-result">
-      <p className="lb-finished">
-        <CircleCheck aria-hidden="true" className="lb-yes-i" />
+    <section className="dl-result">
+      <p className="dl-finished">
+        <CircleCheck aria-hidden="true" className="dl-yes-i" />
         Finished
       </p>
       <h2 ref={heading} tabIndex={-1} lang={lang} data-content>
@@ -395,7 +395,7 @@ function Result({ lab, steps, lang, open, back }: { readonly lab: LabPage; reado
           </ul>
         </>
       )}
-      <div className="lb-row">
+      <div className="dl-row">
         <button type="button" className="ln-btn" onClick={back}>
           Back to the notebook
         </button>
