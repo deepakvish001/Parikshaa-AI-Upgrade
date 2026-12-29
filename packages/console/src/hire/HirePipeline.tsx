@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Columns3, LayoutList, UserPlus } from "lucide-react";
+import { ArrowRight, Columns3, LayoutList, MessageSquare, UserPlus } from "lucide-react";
 import { Menu } from "@parikshaa/brand/ui";
 import type { IntegrityLevel, Pipeline, PipelineRow, Recommendation } from "./hire-api.ts";
 import { Btn, BtnTo, cell, count, day, daysSince, Face, Find, Head, Marks, None, Note, NotYet, Pick, plural, Read, Seg, Table, Tag, To, useHire, type Column } from "./hire-kit.tsx";
@@ -18,6 +18,7 @@ import "./pipeline.css";
 const SHOW = [
   ["all", "Everyone"],
   ["waiting", "Waiting for me"],
+  ["wrote", "With a message to read"],
   ["late", "Waiting too long"],
   ["in", "Still in"],
   ["sign", "With a sign"],
@@ -61,6 +62,8 @@ export function chosenRows(p: Pipeline, f: Filters): readonly PipelineRow[] {
         return r.status !== "invited" && r.status !== "not_claimed";
       case "waiting":
         return waitingFor(r, kindIn(p, r.roundId)) !== null;
+      case "wrote":
+        return r.unread;
       case "late":
         return r.pastSla;
       case "in":
@@ -311,6 +314,7 @@ function Rows({ p, rows, total, ticked, onTick, onAll }: { p: Pipeline; rows: re
                   <To className="hr-name" to={{ page: "applicant", jobId: p.job.id, applicationId: r.id }}>
                     {r.name}
                   </To>
+                  {r.unread ? <Wrote jobId={p.job.id} id={r.id} name={r.name} /> : null}
                 </span>
               </td>
               <td className={cell(COLUMNS.round)}>
@@ -352,6 +356,14 @@ function Rows({ p, rows, total, ticked, onTick, onAll }: { p: Pipeline; rows: re
   );
 }
 
+/** They wrote, and nobody has read it: straight to their messages. */
+const Wrote = ({ jobId, id, name }: { jobId: string; id: string; name: string }) => (
+  <To className="hr-wrote" to={{ page: "applicant", jobId, applicationId: id, tab: "messages" }} aria-label={`Message to read: ${name}`}>
+    <MessageSquare aria-hidden="true" />
+    New
+  </To>
+);
+
 /** A column a round. Moving is a button's, never a drag's: it writes to people, and works by keyboard. */
 function Board({ p, rows, ticked, onTick }: { p: Pipeline; rows: readonly PipelineRow[]; ticked: ReadonlySet<string>; onTick?: OnTick }) {
   return (
@@ -360,9 +372,9 @@ function Board({ p, rows, ticked, onTick }: { p: Pipeline; rows: readonly Pipeli
         const here = rows.filter((r) => r.roundId === round.id && r.status === "active");
         return (
           <section key={round.id} aria-label={round.title}>
-            <h3>
+            <h2>
               {round.title} <span className="num hr-mut">{count(here.length)}</span>
-            </h3>
+            </h2>
             {here.length === 0 ? (
               <p className="hr-mut hr-sm hr-pad">Nobody here</p>
             ) : (
@@ -383,6 +395,7 @@ function Board({ p, rows, ticked, onTick }: { p: Pipeline; rows: readonly Pipeli
                       </div>
                       <div className="hr-row hr-wrap hr-card-tags">
                         <Tag tone={tone}>{status}</Tag>
+                        {r.unread ? <Wrote jobId={p.job.id} id={r.id} name={r.name} /> : null}
                         {hasOpenSigns(r) ? <Tag tone={integrityTag(r.integrity)[1]} icon={integrityTag(r.integrity)[2]}>{integrityTag(r.integrity)[0]}</Tag> : null}
                       </div>
                       <p className={r.pastSla ? "hr-late" : "hr-mut hr-xs"}>

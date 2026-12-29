@@ -165,6 +165,29 @@ describe("the timeline and the messages", () => {
     expect(calls.find((c) => c.key.endsWith("/notes"))?.body).toEqual({ text: "Strong on SQL" });
     expect(screen.getByLabelText("Note for your team")).toHaveValue("");
   });
+  it("says that the candidate's messages are read once they are opened, and only by someone who may decide", async () => {
+    const wrote = { id: "e5", at: "2026-12-28T07:00:00.000Z", kind: "candidate_message", roundId: "r1", by: "candidate", text: "Is there parking?", candidateVisible: true };
+    let now: Application = { ...talk, unread: true, timeline: [...talk.timeline, wrote] };
+    const more: Routes = {
+      "GET /hire/applications/dev": () => now,
+      "POST /hire/applications/dev/messages/read": () => {
+        now = { ...now, unread: false };
+        return { ok: true };
+      },
+    };
+    const first = open("timeline", now, more);
+    const tab = await screen.findByRole("button", { name: "Messages New" });
+    expect(first.calls.some((c) => c.key.endsWith("/read"))).toBe(false);
+    await user.click(tab);
+    expect(await screen.findByText("Is there parking?")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Messages" })).toBeInTheDocument();
+    expect(first.calls.filter((c) => c.key.endsWith("/read")).map((c) => c.body)).toEqual([{ messageId: "e5" }]);
+    first.unmount();
+    now = { ...now, unread: true };
+    const second = open("messages", now, more, { permissions: ["hire:review"] });
+    expect(await screen.findByText("Messages are for those who decide on this application.")).toBeInTheDocument();
+    expect(second.calls.some((c) => c.key.endsWith("/read"))).toBe(false);
+  });
   it("shows both sides, sends a message, and keeps the words when it is refused", async () => {
     const { container } = open("messages", talk, { "POST /hire/applications/dev/messages": () => refusal(409, "conflict", "The candidate withdrew this application") });
     expect(await screen.findByText("Could it be after six?")).toBeInTheDocument();

@@ -283961,6 +283961,7 @@
                                 "ask": {
                                   "type": "string",
                                   "enum": [
+                                    "message",
                                     "read",
                                     "send_test",
                                     "test",
@@ -283970,7 +283971,7 @@
                                     "review",
                                     "offer"
                                   ],
-                                  "description": "What they wait for. `signs`: cheating signs nobody has looked at; such an application may wait for something else too."
+                                  "description": "What they wait for. `signs`: cheating signs nobody has looked at. `message`: candidates who wrote, and nobody has opened it. Either may wait for something else too."
                                 },
                                 "n": {
                                   "type": "integer",
@@ -283978,7 +283979,7 @@
                                   "maximum": 9007199254740991
                                 },
                                 "roundId": {
-                                  "description": "The round where most of them stand; null for `signs`.",
+                                  "description": "The round where most of them stand; null for `signs` and `message`.",
                                   "type": [
                                     "string",
                                     "null"
@@ -284563,6 +284564,10 @@
                             ],
                             "additionalProperties": false
                           },
+                          "unread": {
+                            "type": "boolean",
+                            "description": "The candidate has written, and nobody who may decide has opened it. False to those who may not."
+                          },
                           "jobId": {
                             "type": "string"
                           }
@@ -284585,6 +284590,7 @@
                           "rounds",
                           "screening",
                           "integrity",
+                          "unread",
                           "jobId"
                         ],
                         "additionalProperties": false
@@ -285215,6 +285221,10 @@
                               "signs"
                             ],
                             "additionalProperties": false
+                          },
+                          "unread": {
+                            "type": "boolean",
+                            "description": "The candidate has written, and nobody who may decide has opened it. False to those who may not."
                           }
                         },
                         "required": [
@@ -285234,7 +285244,8 @@
                           "current",
                           "rounds",
                           "screening",
-                          "integrity"
+                          "integrity",
+                          "unread"
                         ],
                         "additionalProperties": false
                       }
@@ -286291,6 +286302,10 @@
                       ],
                       "additionalProperties": false
                     },
+                    "unread": {
+                      "type": "boolean",
+                      "description": "The candidate has written, and nobody who may decide has opened it. False to those who may not."
+                    },
                     "timeline": {
                       "readOnly": true,
                       "type": "array",
@@ -286678,6 +286693,7 @@
                     "results",
                     "screening",
                     "integrity",
+                    "unread",
                     "timeline",
                     "contact",
                     "reading"
@@ -287296,6 +287312,10 @@
                       ],
                       "additionalProperties": false
                     },
+                    "unread": {
+                      "type": "boolean",
+                      "description": "The candidate has written, and nobody who may decide has opened it. False to those who may not."
+                    },
                     "timeline": {
                       "readOnly": true,
                       "type": "array",
@@ -287683,9 +287703,210 @@
                     "results",
                     "screening",
                     "integrity",
+                    "unread",
                     "timeline",
                     "contact",
                     "reading"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "problems": {
+                      "description": "Each thing to change, in words.",
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hire/applications/{applicationId}/messages/read": {
+      "post": {
+        "summary": "Say that the candidate's messages have been opened",
+        "tags": [
+          "Hiring"
+        ],
+        "description": "Up to this one, by its id in the timeline: one that came since stays unread. For the whole team; who opened it is not kept.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messageId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "messageId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "staffAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
                   ],
                   "additionalProperties": false
                 }
@@ -288154,6 +288375,10 @@
                       ],
                       "additionalProperties": false
                     },
+                    "unread": {
+                      "type": "boolean",
+                      "description": "The candidate has written, and nobody who may decide has opened it. False to those who may not."
+                    },
                     "timeline": {
                       "readOnly": true,
                       "type": "array",
@@ -288541,6 +288766,7 @@
                     "results",
                     "screening",
                     "integrity",
+                    "unread",
                     "timeline",
                     "contact",
                     "reading"
@@ -289012,6 +289238,10 @@
                       ],
                       "additionalProperties": false
                     },
+                    "unread": {
+                      "type": "boolean",
+                      "description": "The candidate has written, and nobody who may decide has opened it. False to those who may not."
+                    },
                     "timeline": {
                       "readOnly": true,
                       "type": "array",
@@ -289399,6 +289629,7 @@
                     "results",
                     "screening",
                     "integrity",
+                    "unread",
                     "timeline",
                     "contact",
                     "reading"

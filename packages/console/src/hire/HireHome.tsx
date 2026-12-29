@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, AudioLines, CalendarCheck, ClipboardCheck, CodeXml, ExternalLink, FileSearch, FileSignature, Plus, ShieldAlert, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, AudioLines, CalendarCheck, ClipboardCheck, CodeXml, ExternalLink, FileSearch, FileSignature, MessageSquare, Plus, ShieldAlert, Users, type LucideIcon } from "lucide-react";
 import type { HomeJob, JobSummary, Pipeline, WaitingFor } from "./hire-api.ts";
 import { Box, BtnTo, careersUrl, count, daysSince, Head, LinkBox, Loading, None, Note, plural, Read, Tile, To, Trouble, useHire, type Tone } from "./hire-kit.tsx";
 import { pipelineKey, wholePipeline } from "./hire-counts.ts";
@@ -14,7 +14,8 @@ export const greeting = (now: number): string => {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
 
-const ASKS: readonly (readonly [WaitingFor | "signs", string, string, LucideIcon, Tone])[] = [
+const ASKS: readonly (readonly [WaitingFor | "signs" | "message", string, string, LucideIcon, Tone])[] = [
+  ["message", "candidate with a message to read", "candidates with messages to read", MessageSquare, "blue"],
   ["read", "resume to read", "resumes to read", FileSearch, "navy"],
   ["send_test", "test to send", "tests to send", CodeXml, "sky"],
   ["test", "finished test to look at", "finished tests to look at", ClipboardCheck, "sky"],

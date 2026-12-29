@@ -80,14 +80,14 @@ import { LibraryService } from "./library.js";
 import { QuestionDrafts } from "./question-drafts.js";
 import { Candidates } from "./candidates.js";
 import { HireService } from "./hire.js";
-import { HireApplications, type HireContact } from "./hire-apply.js";
+import { HireApplications, NOTICES_WITH_PHOTOS, type HireContact } from "./hire-apply.js";
 import { HireMessages } from "./hire-messages.js";
 import { HirePipeline } from "./hire-pipeline.js";
 import { HireInvitations } from "./hire-invites.js";
 import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
 import { testPrivacy } from "./hire-proctoring.js";
-import { HireTests } from "./hire-tests.js";
+import { HireTests, unread } from "./hire-tests.js";
 import { HireLearn } from "./hire-learn.js";
 import { HireInterviews } from "./hire-interviews.js";
 import { LiveVideoService } from "./live-video.js";
@@ -248,11 +248,13 @@ export function assemble(o: AssembleOptions): {
   let departments: DepartmentService | undefined;
   // A proctored contest's tables, and what the exam service is given for contest mode (contest-wiring.ts).
   const contestStoreSet = contestStores(o.sql);
+  const hireTestStore = new HireTestStore(o.sql, keys.records("hire"));
   const service = new ExamService({
     departments: (actor) => departments!.scope(actor),
     store,
     identity,
     client: o.client,
+    peopleOnly: async (org, attempt) => (await hireTestStore.aiTerms(org, attempt))?.peopleOnly === true,
     locked: async (org, exam, next) => (await examReviews?.locked(org, exam)) ?? (next === undefined ? null : safeBrowser.refuses(org, next)),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
@@ -494,13 +496,14 @@ export function assemble(o: AssembleOptions): {
       return org === null ? null : testPrivacy(org, { privacy: new PrivacyStore(o.sql), retention: hirePrivacyStore, grievance: o.hireGrievance ?? null });
     },
     lock: () => contests.lock ?? null,
+    toMark: unread(service, new MarkingStore(o.sql)),
     gradeByKey: (orgId, attemptId) => service.gradeByKey(orgId, attemptId),
     safeBrowser: (orgId, examId) => safeBrowser.required(orgId, examId),
     settled: async (orgId, id) => {
       await hireIntegrity.heard(orgId, id);
       await hireChecks.ask(orgId, id);
     }, 
-    store: new HireTestStore(o.sql, keys.records("hire")),
+    store: hireTestStore,
     jobs: hireStore,
     invitations,
     invitationStore,
@@ -604,6 +607,9 @@ export function assemble(o: AssembleOptions): {
     contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
     // A job's test: only where the notice its candidate agreed to said so (docs/hire/lanes/L5.md D4).
     photosAgreed: async (orgId, attemptId) => {
+      // Nor of anyone who asked for people instead, or was never told, whatever the round's level and whoever asks.
+      const terms = await hireTestStore.aiTerms(orgId, attemptId);
+      if (terms !== null && (terms.peopleOnly || !terms.notices.every((n) => NOTICES_WITH_PHOTOS.has(n)))) return false;
       const rules = await store.roundRules(staffScope(orgId), attemptId as never);
       return rules === null || rules.level === null ? null : rules.aiPhotos;
     },
@@ -698,7 +704,7 @@ export function assemble(o: AssembleOptions): {
     lab,
     safeBrowser,
     rechecks,
-    marking: new MarkingService({ store, marking: new MarkingStore(o.sql), exams: service }),
+    marking: new MarkingService({ store, marking: new MarkingStore(o.sql), exams: service, marked: (orgId, attemptId) => hireTests.marked(orgId, attemptId) }),
     seats: new SeatService({ seats: seatStore, invitations: invitationStore, store, identity, exams: service, codes: new InviteCodes(o.secret), secret: o.secret }),
     interviews,
     aiInterviews,
