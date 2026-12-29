@@ -1,6 +1,8 @@
-Holi parade ke liye dance troupes register karti hain, har ek ki ek line, jis order mein wo aati hain: `village:troupe:marks`. Village ya troupe ke naam mein spaces ho sakte hain. Penalty ki wajah se marks negative bhi ho sakte hain.
+**Function `parade` likho** jo dance troupes ko parade order mein print kare, har ek ke aage uski position.
 
-**Function `parade` likho.** Wo standard input se ye lines padhta hai aur unhe parade order mein print karta hai, har ek ke aage uski position: `position:village:troupe:marks`. Positions `1` se shuru hoti hain.
+Wo standard input se `village:troupe:marks` wali lines padhta hai, jis order mein troupes aayi. Naam mein spaces ho sakte hain. Marks negative bhi ho sakte hain.
+
+`position:village:troupe:marks` print karo. Positions `1` se shuru hoti hain.
 
 - Villages byte order mein aate hain (capital letters small se pehle, aur chhota naam us se shuru hone wale lambe naam se pehle).
 - Ek village ke andar **zyada marks** wale pehle chalte hain.
