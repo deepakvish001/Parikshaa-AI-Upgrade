@@ -35,17 +35,19 @@ export function headersOf(text: string): Record<string, string> {
 }
 
 /** Words as a shell parts them, quotes and all but nothing else: `add "chai latte" 2`. */
-export const argsOf = (text: string): string[] => [...text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
+export const argsOf = (text: string): string[] => [...text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m.slice(1).join(""));
+
+const SHELL = { oid: "ObjectId", date: "ISODate", numberDecimal: "Decimal128" };
 
 /** Documents a line each, or laid out where one is long, their ids and dates as MongoDB's own shell writes them and not as extended JSON. */
 export const docsText = (docs: readonly unknown[]): string =>
   docs
     .map((doc) => {
       const line = JSON.stringify(doc);
-      return (line.length > 44 ? JSON.stringify(doc, null, 2) : line)
-        .replace(/\{\s*"\$oid":\s*"([0-9a-f]{24})"\s*\}/g, 'ObjectId("$1")')
-        .replace(/\{\s*"\$date":\s*"([^"\\]*)"\s*\}/g, 'ISODate("$1")')
-        .replace(/\{\s*"\$numberDecimal":\s*"([^"\\]*)"\s*\}/g, 'Decimal128("$1")');
+      return (line.length > 44 ? JSON.stringify(doc, null, 2) : line).replace(
+        /\{\s*"\$(oid|date|numberDecimal)":\s*"([^"\\]*)"\s*\}/g,
+        (_, kind: keyof typeof SHELL, value) => `${SHELL[kind]}("${value}")`,
+      );
     })
     .join("\n");
 
@@ -148,7 +150,7 @@ function Shown({ title, seen, program, start, words }: { readonly words: Words; 
         {result.state === "passed" ? <Passed /> : <Failed />}
         {title}
       </h3>
-      {result.state === "failed" ? <p className="sto-why">{coded(words(result.message))}</p> : null}
+      {failed ? <p className="sto-why">{coded(words(result.message))}</p> : null}
       {seen.seen.length === 0 ? <p className="ln-faint lw-small">{t(program ? RW.noRuns : RW.noRequests)}</p> : seen.seen.map((s, i) => <Row key={i} of={s} start={start} open={failed && i === seen.at} />)}
       {program ? null : (
         <details className="sto-req" open={broke && seen.log !== ""}>
