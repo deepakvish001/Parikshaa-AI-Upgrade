@@ -139,6 +139,8 @@ export interface ApplicationDetail {
   }[];
   readonly screening: PipelineRow["screening"];
   readonly integrity: PipelineRow["integrity"];
+  /** Someone the company took on, whose own data has been erased: only the name and the record are left. */
+  readonly erased: boolean;
   readonly events: readonly TimelineEvent[];
 }
 
@@ -168,6 +170,8 @@ const isUnique = (error: unknown) => (error as { code?: string }).code === "2350
 const DAY = 86_400_000;
 /** A rejection mail waits this long, so a mistake can be undone before the candidate hears of it (P14). */
 export const REJECTION_MAIL_DELAY_MS = DAY;
+/** Erased applications are gone from here, but for people the company took on: they stay by name (hire-privacy-store.ts). */
+const SEEN = "(a.erased_at IS NULL OR a.ref NOT LIKE 'erased:%')";
 /** Kinds whose detail holds sealed free text. */
 const SEALED_TEXT = new Set(["note", "message", "override"]);
 
@@ -256,7 +260,7 @@ export class HirePipelineStore {
              JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
              LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
              LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
-            WHERE a.org_id = $1 AND a.job_id = $2 AND a.erased_at IS NULL
+            WHERE a.org_id = $1 AND a.job_id = $2 AND ${SEEN}
               AND ($4::text IS NULL OR a.round_id = $4)
               AND ($5::text IS NULL OR a.status = $5)
               AND ($6::text = '' OR a.name ILIKE '%' || $6 || '%' OR a.ref = upper($6))
@@ -291,7 +295,7 @@ export class HirePipelineStore {
         `SELECT a.round_id, a.status, count(*)::int AS n,
                 count(*) FILTER (WHERE a.status = 'active' AND a.round_since < $3::timestamptz - make_interval(days => j.review_sla_days))::int AS past_sla
            FROM hire_applications a JOIN hire_jobs j ON j.org_id = a.org_id AND j.id = a.job_id
-          WHERE a.org_id = $1 AND a.job_id = $2 AND a.erased_at IS NULL
+          WHERE a.org_id = $1 AND a.job_id = $2 AND ${SEEN}
           GROUP BY a.round_id, a.status`,
         [orgId, jobId, now],
       );
@@ -334,7 +338,7 @@ export class HirePipelineStore {
   /** The job an application belongs to, or null if there is no such application here. */
   async jobOf(orgId: OrgId, applicationId: string): Promise<string | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ job_id: string }>(`SELECT job_id FROM hire_applications WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`, [orgId, applicationId]);
+      const rows = await tx.query<{ job_id: string }>(`SELECT job_id FROM hire_applications a WHERE org_id = $1 AND id = $2 AND ${SEEN}`, [orgId, applicationId]);
       return rows[0]?.job_id ?? null;
     });
   }
@@ -367,6 +371,7 @@ export class HirePipelineStore {
         resume_text: string | null;
         resume_name: string | null;
         resume_type: "pdf" | "docx" | null;
+        erased: boolean;
         screen_status: "done" | "failed" | "skipped" | null;
         screen_score: number | null;
         recommendation: ScreenRecommendation | null;
@@ -375,13 +380,13 @@ export class HirePipelineStore {
       }>(
         `SELECT a.id, a.job_id, a.candidate_id, a.ref, a.status, a.status_reason, a.reject_reason, a.round_id, a.round_since,
                 a.created_at, a.decided_at, a.source, a.source_tag, a.referrer, a.ai_opt_out, a.device_ready, a.name, a.email,
-                a.phone, a.profile, a.answers, a.resume_text, a.resume_name, a.resume_type,
+                a.phone, a.profile, a.answers, a.resume_text, a.resume_name, a.resume_type, a.erased_at IS NOT NULL AS erased,
                 s.status AS screen_status, s.score AS screen_score, s.recommendation,
                 coalesce(i.level, 'not_checked') AS integrity, i.verdict
            FROM hire_applications a
            LEFT JOIN hire_screenings s ON s.org_id = a.org_id AND s.application_id = a.id
            LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
-          WHERE a.org_id = $1 AND a.id = $2 AND a.erased_at IS NULL`,
+          WHERE a.org_id = $1 AND a.id = $2 AND ${SEEN}`,
         [orgId, applicationId],
       );
       const a = rows[0];
@@ -451,6 +456,7 @@ export class HirePipelineStore {
         })),
         screening: a.screen_status === null ? null : { status: a.screen_status, score: a.screen_score, recommendation: a.recommendation },
         integrity: { level: a.integrity, verdict: a.verdict },
+        erased: a.erased,
         events: events.map((e) => this.#timeline(orgId, applicationId, e)),
       };
     });

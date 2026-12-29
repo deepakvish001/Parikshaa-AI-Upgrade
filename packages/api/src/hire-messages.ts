@@ -64,6 +64,18 @@ export class HireMessages {
     let subject: string;
     let lines: string[];
     switch (item.purpose) {
+      case "mail_invited":
+        if (facts.status !== "invited" || facts.job.publicCode === null) return { skip: "The invitation is over" };
+        subject = `${org.name} invites you to apply: ${job}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          `${org.name} asks you to apply for ${job}. You have not applied yet: read about the job, add your resume and send your application at ${this.#o.publicUrl}/jobs/${org.publicId}.${facts.job.publicCode}.`,
+          "Sign in there with this email address. The invitation is open for 14 days.",
+          "",
+          `If you do not want to, do nothing: ${org.name} gave us your name and address for this invitation, and they are erased within 30 days after it ends.`,
+        ];
+        break;
       case "mail_applied":
         if (facts.status === "rejected" && facts.statusReason === "knockout") {
           subject = `Your application to ${org.name}: ${job}`;

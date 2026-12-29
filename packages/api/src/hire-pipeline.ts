@@ -241,7 +241,7 @@ export class HirePipeline {
       screening: a.screening,
       integrity: a.integrity,
       timeline: a.events.map((e) => ({ id: e.id, at: e.at, kind: e.kind, roundId: e.roundId, by: who(e.by)!, text: decides ? e.text : null, candidateVisible: e.candidateVisible })),
-      contact: decides
+      contact: decides && !a.erased
         ? {
             email: a.email,
             phone: a.phone,

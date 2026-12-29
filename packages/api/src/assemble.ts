@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -81,6 +81,8 @@ import { HireService } from "./hire.js";
 import { HireApplications, type HireContact } from "./hire-apply.js";
 import { HireMessages } from "./hire-messages.js";
 import { HirePipeline } from "./hire-pipeline.js";
+import { HireInvitations } from "./hire-invites.js";
+import { HirePrivacy } from "./hire-privacy.js";
 import { Onboarding, type SignupPolicy } from "./onboarding.js";
 import { DailyPilotReport } from "./pilot-report.js";
 
@@ -180,6 +182,8 @@ export function assemble(o: AssembleOptions): {
   library: LibraryService;
   /** Candidates' accounts for Hire, for the hourly sweep (F4). */
   candidates: Candidates;
+  /** Hire's own sweep: applications past their time, lapsed invitations, stale jobs (S9). */
+  hirePrivacy: HirePrivacy;
   /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
   contentUploads: ContentUploads;
   /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
@@ -314,7 +318,17 @@ export function assemble(o: AssembleOptions): {
   const hireStore = new HireStore(o.sql);
   const hire = new HireService({ store: hireStore, identity, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) });
   const candidateStore = new CandidateStore(o.sql, keys.records("candidates"), { blobs: o.blobs ?? null });
-  const candidates = new Candidates({ store: candidateStore, keys, mailer: o.mailer ?? null });
+  const hirePrivacyStore = new HirePrivacyStore(o.sql, keys.records("hire"), { blobs: o.blobs ?? null });
+  const hirePrivacy = new HirePrivacy({
+    store: hirePrivacyStore,
+    accounts: candidateStore,
+    identity,
+    privacy: new PrivacyStore(o.sql),
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    warn: (line) => app.log.warn(line),
+  });
+  const candidates = new Candidates({ store: candidateStore, keys, mailer: o.mailer ?? null, eraseApplications: (account) => hirePrivacy.eraseCandidate(account) });
+  const hireInvitations = new HireInvitations({ jobs: hireStore, store: hirePrivacyStore, identity, keys, recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail) });
   const hireApplicationStore = new HireApplicationStore(o.sql, keys.records("hire"), { blobs: o.blobs ?? null });
   const hireApplications = new HireApplications({
     jobs: hireStore,
@@ -322,6 +336,7 @@ export function assemble(o: AssembleOptions): {
     accounts: candidateStore,
     identity,
     privacy: new PrivacyStore(o.sql),
+    retention: hirePrivacyStore,
     keys,
     grievance: o.hireGrievance ?? null,
   });
@@ -494,6 +509,8 @@ export function assemble(o: AssembleOptions): {
     hire,
     hireApplications,
     hirePipeline,
+    hireInvitations,
+    hirePrivacy,
     hsts: o.publicUrl.startsWith("https://"),
     identity,
     bank,
@@ -568,5 +585,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, contentUploads, contests, learnLanes };
 }

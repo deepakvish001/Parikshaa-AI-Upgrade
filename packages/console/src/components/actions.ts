@@ -106,6 +106,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "hire.note_added": "wrote a note on an application",
   "hire.messaged": "sent a candidate a message",
   "hire.resume_downloaded": "downloaded a candidate's resume",
+  "hire.invited": "invited people to apply for a job",
+  "hire.settings_saved": "changed how long applications are kept",
   "library.refreshed": "brought a bank question up to the library's newer version",
   "operator.library_seeded": "filed Parikshaa's built-in questions in the library",
   "operator.library_filed": "filed a question in the Parikshaa Library",

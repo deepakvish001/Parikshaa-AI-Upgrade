@@ -60,6 +60,10 @@ export interface NewApplication {
   readonly consent: { readonly version: string; readonly noticeHash: string };
   readonly aiOptOut: boolean;
   readonly deviceReady: boolean | null;
+  /** How long the notice they agreed to says it is kept, in days (B19). */
+  readonly keepDays?: number | undefined;
+  /** `id` is an invitation of the company's to this person, which this application takes up (P11, B18). */
+  readonly claims?: boolean | undefined;
   /** A knockout answer missed: the application is made, and ends there. */
   readonly knockedOut: readonly string[];
   readonly now: Date;
@@ -77,7 +81,7 @@ export interface ApplyRules {
 
 export type ApplyOutcome =
   | { readonly outcome: "created"; readonly id: string; readonly status: "active" | "rejected" }
-  /** The person has a live application for this job already. `candidateId`: whose it is, if anyone has claimed it. */
+  /** The person has a live application for this job already. `candidateId`: whose it is; null for an invitation not taken up. */
   | { readonly outcome: "duplicate"; readonly id: string; readonly candidateId: string | null }
   /** They were turned down for this job less than `reapplyAfterDays` ago; they may apply again from `from`. */
   | { readonly outcome: "too_soon"; readonly from: string }
@@ -176,24 +180,38 @@ export class HireApplicationStore {
           [orgId, a.jobId, a.hashes.emailCanonical],
         );
         const live = before.find((b) => b.status !== "rejected" && b.status !== "withdrawn" && b.status !== "did_not_join");
-        if (live !== undefined) return { outcome: "duplicate", id: live.id, candidateId: live.candidate_id } as const;
+        const claimed = a.claims === true && live !== undefined && live.id === a.id && (live.status === "invited" || live.status === "not_claimed");
+        if (live !== undefined && !claimed) return { outcome: "duplicate", id: live.id, candidateId: live.candidate_id } as const;
         const wait = rules.reapplyAfterDays * DAY;
         const turnedDown = before.find((b) => (b.status === "rejected" || b.status === "did_not_join") && b.decided_at !== null && new Date(b.decided_at).getTime() + wait > a.now.getTime());
-        if (turnedDown !== undefined) return { outcome: "too_soon", from: new Date(new Date(turnedDown.decided_at!).getTime() + wait).toISOString() } as const;
-        if (rules.maxApplicants !== null && job[0].taken >= rules.maxApplicants) return { outcome: "full" } as const;
+        // Someone the company asked for is not held to its waiting time or its limit (B18).
+        if (turnedDown !== undefined && !claimed) return { outcome: "too_soon", from: new Date(new Date(turnedDown.decided_at!).getTime() + wait).toISOString() } as const;
+        if (!claimed && rules.maxApplicants !== null && job[0].taken >= rules.maxApplicants) return { outcome: "full" } as const;
 
         const first = await tx.query<{ id: string }>(`SELECT id FROM hire_rounds WHERE org_id = $1 AND job_id = $2 ORDER BY position LIMIT 1`, [orgId, a.jobId]);
         const roundId = first[0]?.id ?? null;
         const rejected = a.knockedOut.length > 0;
         const s = a.snapshot;
+        // An invitation taken up becomes the application, keeping its id and where it came from.
         await tx.query(
           `INSERT INTO hire_applications
              (org_id, id, job_id, candidate_id, ref, name, email, phone, profile, answers, resume_text, resume_file, resume_key,
               resume_name, resume_type, email_hash, email_canonical_hash, phone_hash, resume_hash, source, source_tag, referrer,
               consent_version, notice_hash, consented_at, ai_opt_out, device_ready, round_id, status, status_reason,
-              reject_reason, decided_at, round_since, created_at, updated_at)
+              reject_reason, decided_at, keep_days, round_since, created_at, updated_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23,
-                   $24, $25, $26, $27, $28, $29, $30, $31, $32, $25, $25, $25)`,
+                   $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $25, $25, $25)
+           ON CONFLICT (org_id, id) DO UPDATE SET
+             candidate_id = excluded.candidate_id, ref = excluded.ref, name = excluded.name, email = excluded.email, phone = excluded.phone,
+             profile = excluded.profile, answers = excluded.answers, resume_text = excluded.resume_text, resume_file = excluded.resume_file,
+             resume_key = excluded.resume_key, resume_name = excluded.resume_name, resume_type = excluded.resume_type,
+             email_hash = excluded.email_hash, phone_hash = excluded.phone_hash, resume_hash = excluded.resume_hash,
+             consent_version = excluded.consent_version, notice_hash = excluded.notice_hash, consented_at = excluded.consented_at,
+             ai_opt_out = excluded.ai_opt_out, device_ready = excluded.device_ready, round_id = excluded.round_id, status = excluded.status,
+             status_reason = excluded.status_reason, reject_reason = excluded.reject_reason, decided_at = excluded.decided_at,
+             keep_days = excluded.keep_days, claim_hash = NULL, round_since = excluded.round_since, created_at = excluded.created_at,
+             updated_at = excluded.updated_at
+             WHERE hire_applications.status IN ('invited', 'not_claimed') AND hire_applications.candidate_id IS NULL`,
           [
             orgId,
             a.id,
@@ -227,6 +245,7 @@ export class HireApplicationStore {
             rejected ? "knockout" : null,
             rejected ? "other" : null,
             rejected ? a.now : null,
+            a.keepDays ?? null,
           ],
         );
         if (roundId !== null) {
@@ -237,7 +256,7 @@ export class HireApplicationStore {
             rejected ? "failed" : "pending",
           ]);
         }
-        await this.#event(tx, orgId, a.id, a.candidateId, "applied", "candidate", roundId, {}, a.now);
+        await this.#event(tx, orgId, a.id, a.candidateId, claimed ? "claimed" : "applied", "candidate", roundId, {}, a.now);
         if (rejected) await this.#event(tx, orgId, a.id, a.candidateId, "rejected", "system", roundId, { reason: "knockout", questions: a.knockedOut }, a.now);
         await enqueue(tx, orgId, a.outbox, this.#newId);
         return { outcome: "created", id: a.id, status: rejected ? "rejected" : "active" } as const;
@@ -247,7 +266,7 @@ export class HireApplicationStore {
       // Two applications by one person at the same moment: the second is the duplicate.
       if (isUnique(error)) {
         const live = await this.live(orgId, a.jobId, a.hashes.emailCanonical);
-        if (live !== null) return { outcome: "duplicate", ...live };
+        if (live !== null) return { outcome: "duplicate", id: live.id, candidateId: live.candidateId };
       }
       throw error;
     }
@@ -256,15 +275,15 @@ export class HireApplicationStore {
   }
 
   /** The person's live application to a job, if any. */
-  async live(orgId: OrgId, jobId: string, emailCanonicalHash: string): Promise<{ readonly id: string; readonly candidateId: string | null } | null> {
+  async live(orgId: OrgId, jobId: string, emailCanonicalHash: string): Promise<{ readonly id: string; readonly candidateId: string | null; readonly status: ApplicationStatus } | null> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ id: string; candidate_id: string | null }>(
-        `SELECT id, candidate_id FROM hire_applications
+      const rows = await tx.query<{ id: string; candidate_id: string | null; status: ApplicationStatus }>(
+        `SELECT id, candidate_id, status FROM hire_applications
           WHERE org_id = $1 AND job_id = $2 AND email_canonical_hash = $3 AND erased_at IS NULL
             AND status NOT IN ('rejected', 'withdrawn', 'did_not_join')`,
         [orgId, jobId, emailCanonicalHash],
       );
-      return rows[0] === undefined ? null : { id: rows[0].id, candidateId: rows[0].candidate_id };
+      return rows[0] === undefined ? null : { id: rows[0].id, candidateId: rows[0].candidate_id, status: rows[0].status };
     });
   }
 

@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { orgId as toOrgId } from "@parikshaa/core";
 import {
-  staffScope,
   type ApplicationSource,
   type BlindIndex,
   type CandidateAccount,
   type CandidateStore,
   type DataKeys,
   type HireApplicationStore,
+  type HirePrivacyStore,
   type HireStore,
   type IdentityStore,
   type Job,
@@ -15,10 +15,12 @@ import {
   type PortalApplication,
   type PrivacyStore,
   REJECTION_MAIL_DELAY_MS,
+  staffScope,
   type RoundKind,
   type ScreeningQuestion,
 } from "@parikshaa/store";
 import { HireRefused, UNVERIFIED_LIMITS } from "./hire.js";
+import { hireKeepDays, SHORT_KEEP_DAYS } from "./hire-privacy.js";
 
 /**
  * Applying to a company's job, and the candidate's own view of where their
@@ -40,9 +42,6 @@ import { HireRefused, UNVERIFIED_LIMITS } from "./hire.js";
 export const DAILY_APPLICATIONS = 20;
 /** The notice's version: moves on whenever its wording does, so a consent says which it was. */
 export const NOTICE_VERSION = "hire-1";
-/** Applications withdrawn are erased within this many days (S8). */
-const ERASE_WITHDRAWN_DAYS = 30;
-const DEFAULT_KEEP_DAYS = 180;
 const DAY = 86_400_000;
 /** The applicant's mail is held this long at a time while their company is suspended (F2). */
 export const HELD_FOR_MS = 3_600_000;
@@ -147,6 +146,8 @@ export interface HireApplicationsOptions {
   readonly accounts: CandidateStore;
   readonly identity: IdentityStore;
   readonly privacy: PrivacyStore;
+  /** The company's own period for applications (F4). */
+  readonly retention: Pick<HirePrivacyStore, "keepDays">;
   readonly keys: DataKeys;
   /** Parikshaa's grievance officer, named in every notice (S8). Null: this server takes no applications. */
   readonly grievance: HireContact | null;
@@ -185,7 +186,11 @@ export function canonicalEmail(email: string): string {
 }
 
 /** A phone as compared: its last ten digits. */
-const phoneKey = (phone: string) => phone.replace(/\D/g, "").slice(-10);
+export const phoneKey = (phone: string) => phone.replace(/\D/g, "").slice(-10);
+
+/** A candidate's stable reference in a company (F5): the same for every job, before and after they take up an invitation. */
+export const hireRef = (refs: BlindIndex, orgId: string, emailCanonicalHash: string): string =>
+  "A" + base32(Buffer.from(refs.of(orgId, emailCanonicalHash), "base64url")).slice(0, 8);
 
 /** When a job's last day to apply ends: 23:59:59 India time (P1). */
 export const applyByEnds = (applyBy: string) => Date.parse(`${applyBy}T23:59:59.999+05:30`);
@@ -261,7 +266,7 @@ export class HireApplications {
     const parikshaa = this.#o.grievance;
     if (parikshaa === null) throw new HireRefused("unavailable", "This server is not set up to take applications yet");
     const privacy = await this.#o.privacy.get(staffScope(org.id));
-    const keepDays = privacy?.retentionDays ?? DEFAULT_KEEP_DAYS;
+    const keepDays = await hireKeepDays(org.id, this.#o.retention, this.#o.privacy);
     const company: HireContact | null = privacy === null ? null : { name: privacy.grievanceName, email: privacy.grievanceEmail };
     const name = org.name;
     const who = company === null ? `Parikshaa's grievance officer, ${parikshaa.name} (${parikshaa.email}), who will pass it on` : `${company.name} (${company.email}) for ${name}`;
@@ -270,7 +275,7 @@ export class HireApplications {
       `${name} is hiring for this job and decides who moves forward. Parikshaa runs these pages, and the tests and interviews, for ${name}.`,
       "What is collected: your name, email address and phone, the profile and resume you add, your answers to the questions here, and later how you do in each step.",
       "An AI model (Claude, made by Anthropic in the United States) may read your resume and answers to help the team sort applications, so your data leaves India for this. It is not used to train the model. A person makes every decision. Tick the box to have a person read your application without AI.",
-      `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${ERASE_WITHDRAWN_DAYS} days.`,
+      `${name} keeps your application for ${keepDays} days after a decision on it; then it is erased. If you withdraw, it is erased within ${SHORT_KEEP_DAYS} days.`,
       `Questions or complaints: ${who}; for Parikshaa, ${parikshaa.name} (${parikshaa.email}). After that, the Data Protection Board of India.`,
       "Parikshaa and real employers never ask you to pay to apply or to be hired. If anyone does, report this job.",
     ];
@@ -278,7 +283,7 @@ export class HireApplications {
       `${name} is naukri ke liye bharti kar raha hai aur wahi tay karta hai ki kaun aage badhega. Parikshaa ${name} ke liye ye pages, test aur interview chalata hai.`,
       "Kya liya jaata hai: aapka naam, email aur phone, aapki profile aur resume, yahan ke sawaalon ke jawab, aur baad me har kadam me aapka pradarshan.",
       "Ek AI model (Claude, America ki Anthropic ka) team ki madad ke liye aapka resume aur jawab padh sakta hai, isliye aapka data iske liye Bharat se bahar jaata hai. Isse model ko train nahi kiya jaata. Har faisla ek insaan karta hai. Agar aap chahte hain ki bina AI ke ek insaan aapki application padhe, to box par tick karein.",
-      `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${ERASE_WITHDRAWN_DAYS} din ke andar mita di jaati hai.`,
+      `${name} faisle ke baad aapki application ${keepDays} din rakhta hai, phir use mita diya jaata hai. Aap application wapas lete hain to ${SHORT_KEEP_DAYS} din ke andar mita di jaati hai.`,
       `Sawaal ya shikayat: ${kaun}; Parikshaa ke liye ${parikshaa.name} (${parikshaa.email}). Uske baad Data Protection Board of India.`,
       "Parikshaa aur asli employers kabhi apply karne ya naukri ke liye paise nahi maangte. Koi maange to is job ko report karein.",
     ];
@@ -340,16 +345,16 @@ export class HireApplications {
 
   // --- applying -----------------------------------------------------------------------
 
-  /** The candidate's stable reference in this company (F5): the same for every job, before and after claiming. */
-  ref(orgId: string, emailCanonicalHash: string): string {
-    return "A" + base32(Buffer.from(this.#refs.of(orgId, emailCanonicalHash), "base64url")).slice(0, 8);
-  }
-
   async apply(account: CandidateAccount, input: ApplyInput): Promise<{ readonly id: string; readonly status: "active" | "rejected" }> {
     const { org, job } = await this.#publishedJob(input.company, input.code);
     const now = new Date(this.#now());
+    const of = (kind: string, value: string) => this.#hashes.of(org.id, `${kind}:${value}`);
+    const emailCanonical = of("email~", canonicalEmail(account.email));
+    // Someone the company invited takes up that invitation, past the job's last day and its limit too (B18).
+    const before = await this.#o.applications.live(org.id, job.id, emailCanonical);
+    const invitation = before !== null && before.candidateId === null && (before.status === "invited" || before.status === "not_claimed") ? before : null;
     const why = await this.#notAccepting(org, job);
-    if (why !== null) {
+    if (why !== null && !(invitation?.status === "invited" && (why === "full" || why === "past_apply_by"))) {
       const message = { paused: "This job is not taking applications for now", closed: "This job is closed", past_apply_by: "The last day to apply has passed", full: "This job has all the applications it can take" }[why];
       throw new HireRefused("conflict", message, [why]);
     }
@@ -374,16 +379,14 @@ export class HireApplications {
     const today = (await this.#o.accounts.links(account.id)).filter((l) => Date.parse(l.createdAt) > since).length;
     if (today >= DAILY_APPLICATIONS) throw new HireRefused("limit", `You can make ${DAILY_APPLICATIONS} applications a day; try again tomorrow`, ["daily_limit"]);
 
-    const of = (kind: string, value: string) => this.#hashes.of(org.id, `${kind}:${value}`);
-    const emailCanonical = of("email~", canonicalEmail(account.email));
-    const id = this.#newId();
+    const id = invitation?.id ?? this.#newId();
     const made = await this.#o.applications.apply(
       org.id,
       {
         id,
         jobId: job.id,
         candidateId: account.id,
-        ref: this.ref(org.id, emailCanonical),
+        ref: hireRef(this.#refs, org.id, emailCanonical),
         snapshot: {
           name,
           email: account.email,
@@ -404,6 +407,8 @@ export class HireApplications {
         consent: { version: notice.version, noticeHash: notice.hash },
         aiOptOut: input.aiOptOut,
         deviceReady: input.deviceReady,
+        keepDays: notice.keepDays,
+        claims: invitation !== null,
         knockedOut: job.questions.filter((q) => knocksOut(q, input.answers[q.id])).map((q) => q.id),
         now,
         outbox: [{ kind: "hire", subject: { applicationId: id }, purpose: "mail_applied", id: `hire:${id}:applied`, sendAfter: now }],

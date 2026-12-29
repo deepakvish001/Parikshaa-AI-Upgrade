@@ -5,6 +5,7 @@ import {
   CandidateStore,
   DataKeys,
   HireApplicationStore,
+  HirePrivacyStore,
   HirePipelineStore,
   HireStore,
   IdentityStore,
@@ -301,7 +302,7 @@ describe("deciding", () => {
 describe("notes and messages", () => {
   it("keeps notes with the team and puts messages, and the job's note, in the candidate's portal (S4, P14)", async () => {
     const accounts = new CandidateStore(sql, KEYS.records("candidates"));
-    const portal = new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), keys: KEYS, grievance: { name: "G", email: "g@parikshaa.test" }, now: () => clock });
+    const portal = new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), retention: new HirePrivacyStore(sql), keys: KEYS, grievance: { name: "G", email: "g@parikshaa.test" }, now: () => clock });
     const asha = await accounts.signIn("asha@example.com", new Date(clock));
     await accounts.saveProfile(asha.id, { name: "Asha Rao", phone: null, details: {} });
     await accounts.saveResume(asha.id, { text: "Go", file: new Uint8Array([37, 80, 68, 70, 45]), name: "cv.pdf", type: "pdf", sha256: "s", at: new Date(clock) });
@@ -357,7 +358,7 @@ describe("the resume", () => {
 describe("the candidate's portal after a rejection", () => {
   it("shows a company's rejection only once its mail's day has passed, and never one undone within the day (P14, B12)", async () => {
     const accounts = new CandidateStore(sql, KEYS.records("candidates"));
-    const portal = new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), keys: KEYS, grievance: { name: "G", email: "g@parikshaa.test" }, now: () => clock });
+    const portal = new HireApplications({ jobs, applications, accounts, identity, privacy: new PrivacyStore(sql), retention: new HirePrivacyStore(sql), keys: KEYS, grievance: { name: "G", email: "g@parikshaa.test" }, now: () => clock });
     const asha = await accounts.signIn("asha@example.com", new Date(clock));
     await accounts.saveProfile(asha.id, { name: "Asha Rao", phone: null, details: {} });
     await accounts.saveResume(asha.id, { text: "Go", file: new Uint8Array([37, 80, 68, 70, 45]), name: "cv.pdf", type: "pdf", sha256: "s", at: new Date(clock) });

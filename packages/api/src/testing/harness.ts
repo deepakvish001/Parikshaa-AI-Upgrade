@@ -6,6 +6,8 @@ import { HireService } from "../hire.js";
 import { HireApplications, type HireContact } from "../hire-apply.js";
 import { HireMessages } from "../hire-messages.js";
 import { HirePipeline } from "../hire-pipeline.js";
+import { HireInvitations } from "../hire-invites.js";
+import { HirePrivacy } from "../hire-privacy.js";
 import { Onboarding, type SignupPolicy } from "../onboarding.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { PGlite } from "@electric-sql/pglite";
@@ -16,6 +18,7 @@ import {
   CandidateStore,
   HireApplicationStore,
   HirePipelineStore,
+  HirePrivacyStore,
   HireStore,
   InvigilationStore,
   InvitationStore,
@@ -515,6 +518,15 @@ export async function wire(
   const hireStore = new HireStore(sql);
   const candidateStore = new CandidateStore(sql, new DataKeys(DATA_KEY).records("candidates"), { blobs: options.blobs ?? null });
   const hireApplicationStore = new HireApplicationStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hirePrivacyStore = new HirePrivacyStore(sql, new DataKeys(DATA_KEY).records("hire"), { blobs: options.blobs ?? null });
+  const hirePrivacy = new HirePrivacy({
+    store: hirePrivacyStore,
+    accounts: candidateStore,
+    identity,
+    privacy: new PrivacyStore(sql),
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,
@@ -625,7 +637,17 @@ export async function wire(
       store: candidateStore,
       keys: new DataKeys(DATA_KEY),
       mailer: options.mailer ?? null,
+      eraseApplications: (account) => hirePrivacy.eraseCandidate(account),
       ...(options.now === undefined ? {} : { now: () => new Date(options.now!()) }),
+    }),
+    hirePrivacy,
+    hireInvitations: new HireInvitations({
+      jobs: hireStore,
+      store: hirePrivacyStore,
+      identity,
+      keys: new DataKeys(DATA_KEY),
+      recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+      ...(options.now === undefined ? {} : { now: options.now }),
     }),
     hirePipeline: new HirePipeline({
       jobs: hireStore,
@@ -640,6 +662,7 @@ export async function wire(
       accounts: candidateStore,
       identity,
       privacy: new PrivacyStore(sql),
+      retention: hirePrivacyStore,
       keys: new DataKeys(DATA_KEY),
       grievance: options.hireGrievance === undefined ? TEST_GRIEVANCE : options.hireGrievance,
       ...(options.now === undefined ? {} : { now: options.now }),
