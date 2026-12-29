@@ -2,7 +2,7 @@
 
 The program makes one `Ledger(limit, rate)`. Amounts are whole paise; `rate` is the fee per 1000. Every account starts at 0. Money comes in from `bank`, which may go below 0; `market` collects the fees. Days of requests never go back.
 
-**`pay(key, day, giver, taker, amount)`** takes `amount` from the giver. `market` gets the fee, `amount * rate // 1000`, and the taker gets the rest. If the giver is `bank`, there is no fee and nothing below is checked. Otherwise refuse, in this order:
+**`pay(key, day, giver, taker, amount)`** takes `amount` from the giver. `market` gets the fee, `amount * rate // 1000`, and the taker gets the rest. If the giver is `bank`, there is no fee, and `"short"` and `"limit"` are not checked. Otherwise refuse, in this order:
 
 - `"short"`: the giver has less than `amount`.
 - `"limit"`: the giver's payments done on this day, with this one, would pass `limit`. Refunds do not change this sum.

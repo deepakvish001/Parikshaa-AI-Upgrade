@@ -5,7 +5,7 @@ The program makes `Train(seats, stops, keep, age)`. Seats are numbered from 1 to
 - `hold(now, name, a, b)`: keep one seat for this person and return its number, or `None` if no seat is free on the whole way from `a` to `b`. **If this name already has a live hold or a paid ticket, return that seat's number and change nothing**, whatever `a` and `b` say.
 - `pay(now, name)`: if the name has a live hold, it becomes a paid ticket. Return `True` if the name now has a paid ticket, also when paid before. Otherwise return `False`.
 - `cancel(now, name)`: if the name has a live hold or a paid ticket, its parts are free again at once: return `True`. Otherwise return `False`.
-- `count(now, a, b)`: the number shown on the page: how many seats are free on the whole way from `a` to `b`. **It may be old, by a fixed rule:** the number worked out at time `t` for a pair `a, b` is returned for that pair while `now < t + age`, whatever happens to the seats. Then it is worked out again.
+- `count(now, a, b)`: the number shown on the page: how many seats are free on the whole way from `a` to `b`. **It may be old, by a fixed rule:** the number worked out at time `t` for a pair `a, b` is returned for that pair while `now < t + age`, whatever happens to the seats. The next `count` after that works it out again.
 
 **A hold made at `t` is live while `now < t + keep`.** Then its parts are free. A paid ticket never ends by itself. After an end or a cancel, the name can hold again.
 

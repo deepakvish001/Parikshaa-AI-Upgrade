@@ -4,14 +4,14 @@ Program ek `Desk(cap, life, send)` banata hai. Samay din 0 ki shuruaat (aadhi ra
 
 - `choose(user, on, start, end)` user ki pasand rakhta hai: `on` `True` ya `False` hai (offers chahiye ya nahi); `start` aur `end` din ke minutes hain, 0 se 1439. Nayi pasand purani ki jagah leti hai. Jisne nahi chuna, use offers chahiye, quiet hours nahi hain.
 - `take(now, id, user, kind)` message saunpta hai; `kind` `"otp"` ya `"offer"` hai. Ye `id` pehle kabhi liya gaya ho, chahe drop ho chuka ho, to kuch mat badlo aur `False` lautao. Warna message rukta hai; `True` lautao.
-- `run(now, room)` ruke hue messages ko ek baar shuru se dekhta hai: pehle saare OTP, phir saare offers, dono usi kram me jisme `take` ne unhe liya tha. `room` messages deliver hote hi run khatam; baaki jaise the waise rukte hain. Drop hue messages usi kram me `(id, reason)` ki list me lautao.
+- `run(now, room)` ruke hue messages ko ek baar shuru se dekhta hai: pehle saare OTP, phir saare offers, dono usi kram me jisme `take` ne unhe liya tha. `room` messages deliver hote hi run khatam; baaki ki koi jaanch nahi hoti, wo jaise the waise rukte hain. Drop hue messages, jis kram me drop hue,  `(id, reason)` ki list me lautao.
 
 **OTP** `"late"` ke saath drop hota hai agar use `take` kiye hue `life` se zyada minutes ho gaye hon. Warna use deliver karo. Pasand, quiet hours aur cap OTP par nahi lagte.
 
 **Offer** ki jaanch is kram me hoti hai, abhi ki pasand ke saath:
 
 1. User ko offers nahi chahiye: `"off"` ke saath drop karo.
-2. Din ka minute, `now % 1440`, user ke quiet time me hai: offer rukta hai. Wo `start` wale minute se shuru hota hai; `end` wala minute usme nahi aata. `start` `end` se bada ho to wo aadhi raat ke paar jaata hai; barabar hon to hai hi nahi.
+2. Din ka minute, `now % 1440`, user ke quiet time me hai: offer rukta hai. Quiet time `start` wale minute se shuru hota hai; `end` wala minute usme nahi aata. `start` `end` se bada ho to wo aadhi raat ke paar jaata hai; barabar hon to hai hi nahi.
 3. Is run ke din, `now // 1440`, user ko `cap` offers deliver ho chuke hain: offer rukta hai.
 4. Warna deliver karo.
 

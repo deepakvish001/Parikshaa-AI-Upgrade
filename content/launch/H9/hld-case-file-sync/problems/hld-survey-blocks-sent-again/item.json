@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-survey-blocks-sent-again",
+  "version": 1,
+  "title": "How much more do fixed blocks send",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-file-sync",
+  "tags": {
+    "topics": [
+      "system-design",
+      "file-sync",
+      "estimation"
+    ],
+    "patterns": [
+      "content-defined-chunking",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "File sync",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-file-sync-brief",
+    "title": "Two survey offices, one folder",
+    "text": "A land department has an office in the hills and an office in the plains. Both keep the same folder of survey files on their laptops, and a server stands between them.\n\n- A file is 240 MB. Nearly every edit **inserts** a record of about 600 bytes at its sorted place, often near the front. The other bytes keep their values.\n- Each office has a line of 2 Mbps, which is down for hours. People go on working offline.\n- Once the line is back, an edited file must be on the server within 3 minutes.\n- Some days both offices edit the same file. Each edit is a day of walking and measuring.\n- The laptops' clocks can be wrong by 2 hours.\n- Only the survey program can read what is inside a file. The server sees bytes.\n\nA file is cut into blocks, and a laptop sends only the blocks that the server does not hold yet. The team discusses two ways to cut:\n\n- **Fixed:** a cut after every 4 MB, counted from the start of the file.\n- **By content:** the file is read from its start, with a cut wherever the few bytes just read match a set pattern. This gives blocks of about 4 MB."
+  },
+  "stem": "The server holds a 240 MB file. A laptop then makes two changes in it while offline: 10 MB from the start it overwrites one wrong digit with another, and 70 MB from the start it inserts a record of 600 bytes.\n\nWhen cut by content, each change falls inside a block of its own, of 4 MB. Count only the bytes of the blocks that are sent; 1 MB = 1,000,000 bytes. How many times as many bytes does **fixed** cutting send as cutting by content? Round to the nearest whole number.",
+  "answer": 22,
+  "tolerance": 0,
+  "unit": "times",
+  "explanation": "**Fixed cuts** stand at 0, 4, 8, 12 MB and so on.\n\n1. The digit at 10 MB lies in the block from 8 to 12 MB. Its length does not change, so nothing moves: 4 MB.\n2. The record at 70 MB lies in the block from 68 to 72 MB. Every byte after it moves by 600, so this block and all later ones are new: 240 − 68 = 172 MB, and 600 bytes at the end.\n\nTogether: 4 + 172 = 176 MB.\n\n**By content:** two blocks, 2 × 4 = 8 MB.\n\n176 / 8 = **22** times. The 600 bytes do not change the rounded number. On the line of 2 Mbps this is 704 s against 32 s. Overwriting in place costs both ways the same; it is the insert that hurts fixed blocks.\n\n**If you got another number**\n\n- 1: thought that fixed cutting also sends only the two blocks that were touched\n- 30: took the whole file of 240 MB as sent again, although the blocks before the changes stay the same\n- 43: compared only the inserted record, 172 MB with 4 MB, and left the changed digit out\n- 44: counted both changes for fixed cutting but a single block for cutting by content",
+  "time_target_sec": 180,
+  "solver": "import json\nMB = 1000000\nBLOCK, SIZE = 4 * MB, 240 * MB\ndigit, record, extra = 10 * MB, 70 * MB, 600\nsent = 0\nfor start in range(0, SIZE + extra, BLOCK):\n    end = min(start + BLOCK, SIZE + extra)\n    if start <= digit < end or end > record:\n        sent += end - start\nprint(json.dumps({\"answer\": round(sent / (2 * BLOCK))}))\n",
+  "revision_card": {
+    "front": "Which edits make fixed blocks expensive?",
+    "back": "Inserts and removals: every block from that place to the end changes. An overwrite of the same length changes only its own block."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Fixed blocks kitna zyada bhejte hain",
+      "stem": "Server ke paas 240 MB ki ek file hai. Phir ek laptop offline rehte hue usme do badlaav karta hai: shuru se 10 MB par ek galat digit ki jagah doosra digit likhta hai, aur shuru se 70 MB par 600 bytes ka ek record insert karta hai.\n\nContent se kaatne par har badlaav apne alag block me padta hai, jo 4 MB ka hai. Sirf bheje gaye blocks ke bytes gino; 1 MB = 1,000,000 bytes. Content se kaatne ke mukaable **fixed** cutting kitne guna bytes bhejti hai? Sabse paas ke poore number tak round karo.",
+      "passage": {
+        "id": "hld-file-sync-brief",
+        "title": "Survey ke do office, ek folder",
+        "text": "Bhoomi vibhag ka ek office pahaadi ilaake me hai aur ek maidaani ilaake me. Dono apne laptops par survey files ka wahi folder rakhte hain, aur beech me ek server hai.\n\n- Ek file 240 MB ki hai. Lagbhag har edit kareeb 600 bytes ka ek record uski sorted jagah par **insert** karta hai, aksar shuru ke paas. Baaki bytes ki values wahi rehti hain.\n- Har office ki line 2 Mbps ki hai, jo ghanton band rehti hai. Log offline kaam karte rehte hain.\n- Line wapas aane par edit ki hui file 3 minute ke andar server par honi chahiye.\n- Kuch din dono office ek hi file edit karte hain. Har edit din bhar chalne aur naapne ka kaam hai.\n- Laptops ki ghadi 2 ghante tak galat ho sakti hai.\n- File ke andar kya hai, ye sirf survey program padh sakta hai. Server ko bytes dikhte hain.\n\nFile blocks me kaati jaati hai, aur laptop sirf wo blocks bhejta hai jo server ke paas abhi nahi hain. Team kaatne ke do tareekon par baat kar rahi hai:\n\n- **Fixed:** file ke shuru se ginkar har 4 MB ke baad ek cut.\n- **Content se:** file ko shuru se padhte jao, aur jahan abhi-abhi padhe gaye kuch bytes ek tay pattern se milein, wahan cut. Isse blocks kareeb 4 MB ke bante hain."
+      },
+      "unit": "guna",
+      "explanation": "**Fixed cuts** 0, 4, 8, 12 MB par hote hain, aur aage bhi aise hi.\n\n1. 10 MB wala digit 8 se 12 MB ke block me hai. Uski lambai nahi badalti, isliye kuch nahi khisakta: 4 MB.\n2. 70 MB wala record 68 se 72 MB ke block me hai. Uske baad ka har byte 600 khisakta hai, isliye ye block aur baad ke saare blocks naye hain: 240 − 68 = 172 MB, aur ant me 600 bytes.\n\nMilakar: 4 + 172 = 176 MB.\n\n**Content se:** do blocks, 2 × 4 = 8 MB.\n\n176 / 8 = **22** guna. 600 bytes se round kiya hua number nahi badalta. 2 Mbps ki line par ye 704 s banaam 32 s hai. Usi jagah overwrite karna dono tareekon me barabar padta hai; fixed blocks ko insert maarta hai.\n\n**Agar tumhara number alag aaya**\n\n- 1: socha ki fixed cutting bhi sirf wahi do blocks bhejti hai jinhe chhua gaya\n- 30: maana ki poori 240 MB ki file phir jaati hai, jabki badlaav se pehle ke blocks wahi rehte hain\n- 43: sirf insert hue record ko dekha, 172 MB aur 4 MB, aur badla hua digit chhod diya\n- 44: fixed cutting me dono badlaav gine, par content wali me ek hi block",
+      "revision_card": {
+        "front": "Kaun se edits fixed blocks ko mehnga banate hain?",
+        "back": "Insert aur remove: us jagah se ant tak har block badal jaata hai. Utni hi lambai ka overwrite sirf apna block badalta hai."
+      }
+    }
+  }
+}
