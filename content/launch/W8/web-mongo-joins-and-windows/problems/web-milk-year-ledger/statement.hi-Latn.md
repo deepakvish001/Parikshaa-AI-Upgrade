@@ -1,10 +1,10 @@
-Panchganga milk cooperative ka hisaab ka saal April se March tak chalta hai. Saal band hone par ledger me har mahine ka ek page banta hai. Pours collection `pours` me hain; `at` ek `Date` hai:
+**`reports.js` me `closeYear(db, year)` poora karo**, jo milk cooperative ka ledger likhta hai, April se March tak har mahine ka ek page. Pours `pours` me hain; `at` ek `Date` hai:
 
 ```js
 { litres: 6.5, at: new Date("2026-05-04T06:10:00+05:30") }
 ```
 
-**`reports.js` me `closeYear(db, year)` poora karo.** Ye collection `ledger` me likhta hai. `year` ek number hai: `2026` matlab April 2026 se March 2027. In baarah mahinon me se **har ek** ke liye baad me ek document hona chahiye:
+Ye collection `ledger` me likhta hai. `year` ek number hai: `2026` matlab April 2026 se March 2027. In baarah mahinon me se **har ek** ke liye baad me ek document hona chahiye:
 
 | Field | |
 |---|---|

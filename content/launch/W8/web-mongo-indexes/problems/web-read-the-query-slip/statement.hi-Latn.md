@@ -1,4 +1,4 @@
-Jab koi query dheemi hoti hai, repair shop MongoDB se uski parchi maangti hai: `explain("executionStats")` batata hai ki query ka jawab kaise nikla. Parchiyan `.json` files me rakhi hain, par shop me koi unhe padh nahi paata. **`slip.js` poora karo**: `read(explain)` ko ek parchi object ki tarah milti hai aur wo deta hai
+**`slip.js` poora karo**: `read(explain)` MongoDB ki query report, `explain("executionStats")` wali, leta hai aur batata hai ki query kaise chali:
 
 ```json
 {"way": "collection", "index": null, "looked": 640, "given": 12, "sortInMemory": true, "verdict": "wasteful"}

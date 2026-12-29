@@ -1,4 +1,4 @@
-Over the years everyone at the repair shop added an index, and nobody took one away. Each new job has to be written into all of them. **Finish `spares.js`**, which names the indexes to drop.
+**Finish `spares.js`**, which names the indexes of a repair shop's database that should be dropped. Every new job must be written into all of them.
 
 ```
 node tidy.js jobs 2026-03-31T09:00:00+05:30

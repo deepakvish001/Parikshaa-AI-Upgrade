@@ -1,4 +1,4 @@
-Mahine ke ant me Panchganga milk cooperative har centre ke sabse achhe members ka samman karti hai. Pours collection `pours` me hain, naam `members` me, jahan `_id` member number hai:
+**`reports.js` me `podium(db, month)` poora karo**, jo ek mahine ke liye har centre ke teen sabse achhe doodh wale members batata hai. Pours `pours` me hain, naam `members` me, jahan `_id` member number hai:
 
 ```json
 { "member": 14, "centre": "Kagal", "day": "2026-12-01", "session": "morning", "litres": 6.5 }
@@ -7,7 +7,7 @@ Mahine ke ant me Panchganga milk cooperative har centre ke sabse achhe members k
 
 `pours` ka har member `members` me bhi hai. Koi do centres par bhi doodh daal sakta hai; tab har centre sirf apna doodh ginta hai.
 
-**`reports.js` me `podium(db, month)` poora karo.** Use database aur text me ek mahina milta hai, aur wo list lautata hai, chaahe jitni calls me. `server.js` use bhejta hai aur tay hai.
+Use database aur text me ek mahina milta hai, aur wo list lautata hai, chaahe jitni calls me. `server.js` use bhejta hai aur tay hai.
 
 **`GET /podium?month=2026-12`** ka jawab `200` hai:
 

@@ -1,6 +1,6 @@
-By the door of the repair shop hangs a screen: which token is ready, and on which shelf. It asks the server again **every 5 seconds**, all day. A job carries long `notes` of the technician, and today every ready job is read whole for two small values.
+**Rewrite `board.js`**: a repair shop's token screen asks the server **every 5 seconds**, and today every ready job is read whole for two small values. A job carries long `notes`.
 
-**Rewrite `board.js`**: the index in `prepare()` and the question in `board()`. The answer must stay the same.
+Change the index in `prepare()` and the question in `board()`. The answer must stay the same.
 
 ```json
 {"_id": "K-0861", "token": 129, "status": "ready", "shelf": "B-7", "gadget": "Nokia 105", "notes": "Customer says it went off during a power cut. …"}

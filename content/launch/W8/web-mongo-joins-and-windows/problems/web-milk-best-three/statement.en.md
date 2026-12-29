@@ -1,4 +1,4 @@
-At the end of the month the Panchganga milk cooperative honours the best members of each centre. The pours are in the collection `pours`, the names in `members`, where `_id` is the member number:
+**Finish `podium(db, month)` in `reports.js`**, which lists the best three milk members of each collection centre for one month. The pours are in the collection `pours`, the names in `members`, where `_id` is the member number:
 
 ```json
 { "member": 14, "centre": "Kagal", "day": "2026-12-01", "session": "morning", "litres": 6.5 }
@@ -7,7 +7,7 @@ At the end of the month the Panchganga milk cooperative honours the best members
 
 Every member in `pours` is also in `members`. Someone may pour at two centres; each centre then counts only its own milk.
 
-**Finish `podium(db, month)` in `reports.js`.** It gets the database and a month as text, and returns the list, with as many calls as you like. `server.js` sends it and is fixed.
+It gets the database and a month as text, and returns the list, with as many calls as you like. `server.js` sends it and is fixed.
 
 **`GET /podium?month=2026-12`** answers `200`:
 
