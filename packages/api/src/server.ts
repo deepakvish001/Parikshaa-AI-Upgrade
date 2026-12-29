@@ -19,6 +19,8 @@ import { registerHireTestRoutes } from "./hire-test-routes.js";
 import type { HireTests } from "./hire-tests.js";
 import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
+import { registerLiveVideoRoutes } from "./live-video-routes.js";
+import type { LiveVideoService } from "./live-video.js";
 import { registerHireOfferRoutes } from "./hire-offer-routes.js";
 import type { HireOffers } from "./hire-offers.js";
 import { registerHireIntegrityRoutes } from "./hire-integrity-routes.js";
@@ -111,6 +113,8 @@ import { registerResultsRoutes } from "./results-routes.js";
 import { registerFeedbackRoutes } from "./feedback-routes.js";
 import { OutsideNetwork, type LabService } from "./lab.js";
 import { registerLabRoutes } from "./lab-routes.js";
+import { SafeBrowserRequired, type SafeBrowserService } from "./safe-browser.js";
+import { proofOf, registerSafeBrowserRoutes } from "./safe-browser-routes.js";
 import type { RecheckService } from "./rechecks.js";
 import { registerRecheckRoutes } from "./rechecks-routes.js";
 import { registerCandidateReportRoutes } from "./candidate-report-routes.js";
@@ -295,6 +299,8 @@ export interface ServerOptions {
   readonly feedback?: FeedbackStore;
   /** Lab mode: candidates' requests are checked against the exam's networks. */
   readonly lab?: LabService;
+  /** Exams that open only in Safe Exam Browser (row 108). Absent: none do, and there are none of its routes. */
+  readonly safeBrowser?: SafeBrowserService;
   /** Results as candidates see them, rechecks and scorecards. */
   readonly rechecks?: RecheckService;
   /** Marking by hand: written answers read after the model. */
@@ -347,6 +353,8 @@ export interface ServerOptions {
   readonly hireTests?: HireTests;
   /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
   readonly hireInterviews?: HireInterviews;
+  /** A live interview's video in our own room (row 106). Needs `hireInterviews`. */
+  readonly liveVideo?: LiveVideoService;
   /** Whether an applicant is who they say (H5a). */
   readonly hireIntegrity?: HireIntegrity;
   /** Applicants compared, job reports and the final check's papers (H5b). */
@@ -540,6 +548,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         { name: "Placement", description: "A placement cell's students on file, and its recruitment drives from eligibility to offer." },
         { name: "Integrations", description: "Signed webhooks, and setting up the Greenhouse connector." },
         { name: "Invigilation", description: "The sitting live: progress, who has gone quiet, announcements, and reopening an attempt." },
+        { name: "Safe Exam Browser", description: "Tests that open only in Safe Exam Browser: the setting, a candidate's own configuration, and what the page inside it asks." },
         { name: "Privacy", description: "The DPDP Act: the notice candidates agree to, retention, and erasure." },
         { name: "Billing", description: "Prepaid attempt credits, Razorpay payments and GST tax invoices." },
         { name: "Practice", description: "An institution's practice site, as its learners use it: problems, Run and Submit, progress, contests and discussion. No answer key reaches it." },
@@ -706,6 +715,16 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       } catch (error) {
         if (!(error instanceof OutsideNetwork)) throw error;
         await reply.code(403).send({ error: "outside_network", message: error.message });
+        return null;
+      }
+    }
+    // Every request of a test that opens only there, but the one that asks for the way in.
+    if (options.safeBrowser !== undefined && request.routeOptions.url !== "/attempts/me/safe-browser") {
+      try {
+        await options.safeBrowser.check(claims, proofOf(request));
+      } catch (error) {
+        if (!(error instanceof SafeBrowserRequired)) throw error;
+        await reply.code(403).send({ error: "safe_browser_required", message: error.message });
         return null;
       }
     }
@@ -1706,6 +1725,16 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     registerBillingRoutes(routes, { billing: options.billing, staff });
     registerProctoringRoutes(routes, { proctor: options.proctor, staff, candidate: requireAttempt });
     if (options.lab !== undefined) registerLabRoutes(routes, { lab: options.lab, staff });
+    if (options.safeBrowser !== undefined) {
+      registerSafeBrowserRoutes(routes, {
+        safeBrowser: options.safeBrowser,
+        throttle,
+        staff,
+        candidate: requireAttempt,
+        bearer,
+        hire: options.hireApplications === undefined || options.candidates === undefined ? undefined : { applications: options.hireApplications, candidates: options.candidates },
+      });
+    }
     if (options.marking !== undefined) registerMarkingRoutes(routes, { marking: options.marking, staff });
     if (options.placement !== undefined) registerPlacementRoutes(routes, { placement: options.placement, staff, throttle });
     registerJobTestRoutes(routes, { jobs: new JobTestService({ bank: options.bank, exams: service }), staff });
@@ -1752,6 +1781,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
       if (options.hireTests !== undefined) registerHireTestRoutes(routes, { tests: options.hireTests, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.liveVideo !== undefined) registerLiveVideoRoutes(routes, { video: options.liveVideo, applications: options.hireApplications, candidates: options.candidates, throttle, bearer, staff });
       if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 

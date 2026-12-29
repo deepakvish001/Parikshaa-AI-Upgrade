@@ -35,6 +35,10 @@ const learnV2 = practiceSite !== null && learnV2On(window.location.search, impor
 const EyeApp = lazy(() => import("./contest/EyeApp.tsx"));
 const eyePage = /^\/eye(?:\/|$)/.test(window.location.pathname);
 
+// A live interview's second camera (row 106): the page a phone opens from the QR on the candidate's computer.
+const InterviewPhone = lazy(() => import("./live-video/InterviewPhone.tsx"));
+const interviewPhone = /^\/interview-phone\/?$/.test(window.location.pathname);
+
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
@@ -46,6 +50,10 @@ const draw = () =>
           {eyePage ? (
             <Suspense fallback={<p role="status">Loading…</p>}>
               <EyeApp />
+            </Suspense>
+          ) : interviewPhone ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>
+              <InterviewPhone />
             </Suspense>
           ) : practiceSite === null ? (
             <App />

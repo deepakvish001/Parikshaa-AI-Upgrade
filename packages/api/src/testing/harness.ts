@@ -12,6 +12,8 @@ import { HireScreening } from "../hire-screen.js";
 import { testPrivacy } from "../hire-proctoring.js";
 import { HireTests } from "../hire-tests.js";
 import { HireInterviews } from "../hire-interviews.js";
+import { LiveVideoService } from "../live-video.js";
+import type { LiveVideo } from "../live-video-provider.js";
 import { HireOffers } from "../hire-offers.js";
 import { HireIntegrity } from "../hire-integrity.js";
 import { HireChecks } from "../hire-checks.js";
@@ -34,7 +36,7 @@ import {
   HirePrivacyStore,
   HireScreeningStore,
   HireTestStore,
-  HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
+  HireInterviewStore, LiveVideoStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore,
   OutboxStore,
   HireStore,
   InvigilationStore,
@@ -81,6 +83,7 @@ import {
 import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "../judge-queue.js";
 import { LabService } from "../lab.js";
+import { SafeBrowserService } from "../safe-browser.js";
 import { RecheckService } from "../rechecks.js";
 import { MarkingService } from "../marking.js";
 import { PlacementService } from "../placement.js";
@@ -216,6 +219,7 @@ export interface Wiring {
   readonly hireScreening: HireScreening;
   readonly hireTests: HireTests;
   readonly hireInterviews: HireInterviews;
+  readonly liveVideo: LiveVideoService;
   readonly hireOffers: HireOffers;
   readonly hireChecks: HireChecks;
   readonly hireOperator: HireOperator;
@@ -264,6 +268,8 @@ export async function wire(
     readonly signup?: SignupPolicy;
     /** A bucket for proctoring photos, as when Supabase Storage is configured. */
     readonly blobs?: BlobStore;
+    /** Who carries live interviews' video; none unless given. */
+    readonly liveVideo?: LiveVideo;
     /** A bucket for test sets over 64 KiB, as when Supabase Storage is configured (test-sets.ts). */
     readonly testBlobs?: BlobStore;
     /** As in production: a large test set with no bucket fails its item. */
@@ -378,7 +384,21 @@ export async function wire(
   const lab = new LabService({ lab: labStore, invitations: invitationStore, store, exams: service, ...(options.now === undefined ? {} : { now: options.now }) });
   let proxy: ProxyService | null = null;
   const seatStore = new SeatStore(sql);
-  const invitations = new InvitationService({
+  const safeBrowser: SafeBrowserService = new SafeBrowserService({
+    store: new SafeBrowserStore(sql),
+    exams: service,
+    ledger: store,
+    invitations: () => invitations,
+    tokens,
+    accounts: new CandidateStore(sql),
+    hire: () => hireTests,
+    secret: TOKEN_SECRET,
+    publicUrl: PUBLIC_URL,
+    attemptTtlSeconds: 3 * 60 * 60,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const invitations: InvitationService = new InvitationService({
+    safeBrowser,
     notice: (orgId) => privacy.noticeFor(orgId),
     seat: async (orgId, examId, ref) => (await seatStore.seats(orgId, examId)).find((s) => s.ref === ref) ?? null,
     origin: async (...args) => proxy?.recordOrigin(...args),
@@ -571,6 +591,8 @@ export async function wire(
     eraseHeld: async (orgId) => {
       await hireTests.eraseLeft(orgId);
       await hireInterviews.eraseLeft(orgId);
+      await liveVideo.eraseLeft(orgId);
+      await safeBrowser.sweep(orgId);
     },
     ...(options.now === undefined ? {} : { now: options.now }),
   });
@@ -616,7 +638,21 @@ export async function wire(
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  interviewListeners.push(hireInterviews.onLive);
+  const liveVideo: LiveVideoService = new LiveVideoService({
+    store: new LiveVideoStore(sql),
+    provider: options.liveVideo ?? null,
+    interviews: interviewStore,
+    booked: (account, orgId, applicationId) => hireInterviews.booked(account, orgId, applicationId),
+    jobs: hireStore,
+    identity,
+    blobs: options.blobs ?? null,
+    keys: new DataKeys(DATA_KEY),
+    secret: TOKEN_SECRET,
+    publicUrl: PUBLIC_URL,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  interviewListeners.push(hireInterviews.onLive, liveVideo.onInterview);
   aiInterviewListeners.push(hireInterviews.onAi);
   const hire = new HireService({
     store: hireStore,
@@ -754,6 +790,7 @@ export async function wire(
     departments,
     feedback: new FeedbackStore(sql),
     lab,
+    safeBrowser,
     rechecks,
     marking: new MarkingService({ store, marking: new MarkingStore(sql), exams: service, ...(options.now === undefined ? {} : { now: options.now }) }),
     seats: new SeatService({ seats: seatStore, invitations: invitationStore, store, identity, exams: service, codes: new InviteCodes(TOKEN_SECRET), secret: TOKEN_SECRET, ...(options.now === undefined ? {} : { now: options.now }) }),
@@ -776,6 +813,7 @@ export async function wire(
     hireScreening,
     hireTests,
     hireInterviews,
+    liveVideo,
     hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hireIntegrity,
     hireInsight,
@@ -864,6 +902,7 @@ export async function wire(
     hireScreening,
     hireTests,
     hireInterviews,
+    liveVideo,
     hireOperator,
     hireChecks,
     hireOffers,

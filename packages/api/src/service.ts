@@ -509,6 +509,16 @@ export class ExamService {
    * reveal scores mid-exam and turn the assessment into a feedback loop for
    * defeating it.
    */
+  /** Whether an attempt is still being sat. */
+  async isOpen(orgId: OrgId, attemptId: AttemptId): Promise<boolean> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.state === "in_progress";
+  }
+
+  /** Whose attempt it is, as its first entry says: to issue its token again (safe-browser.ts). */
+  async candidateOf(orgId: OrgId, attemptId: AttemptId): Promise<CandidateId> {
+    return (await this.#context(candidateOf({ orgId, attemptId }), attemptId)).projection.attempt.candidateId;
+  }
+
   async candidateLedger(access: CandidateAccess): Promise<CandidateLedger> {
     const { record, projection } = await this.#context(candidateOf(access), access.attemptId);
     const sealed = projection.attempt.state !== "in_progress";

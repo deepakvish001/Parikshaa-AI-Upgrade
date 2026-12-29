@@ -9,6 +9,7 @@ import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
 import { HireTests } from "./hire-tests.js";
 import { HireInterviews } from "./hire-interviews.js";
+import { LiveVideoService } from "./live-video.js";
 import { HireOffers } from "./hire-offers.js";
 import { HireIntegrity } from "./hire-integrity.js";
 import { HireInsight } from "./hire-insight.js";
@@ -16,10 +17,11 @@ import { HireOperator } from "./hire-operator.js";
 import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
-import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
+import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore, LiveVideoStore, SafeBrowserStore,
   AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
+import { SafeBrowserService } from "./safe-browser.js";
 import { RecheckService } from "./rechecks.js";
 import { MarkingService } from "./marking.js";
 import { PlacementService } from "./placement.js";
@@ -137,6 +139,10 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     examReviews: new ExamReviewService({ reviews: new ReviewStore(unusable), ledger: store, exams: service }),
     proxy: new ProxyService({ store: new ProxyStore(unusable), proctor: new ProctorService({ store, proctor: new ProctorStore(unusable, null), exams: service }), results, exams: service, secret: "x".repeat(40) }),
     feedback: new FeedbackStore(unusable),
+    safeBrowser: new SafeBrowserService({
+      store: new SafeBrowserStore(unusable), exams: service, ledger: store, invitations: () => invitations, tokens, accounts: new CandidateStore(unusable), secret: "x".repeat(40), publicUrl: "https://example.invalid", attemptTtlSeconds: 1,
+      hire: () => { throw new Error("unused"); },
+    }),
     lab: new LabService({ lab: new LabStore(unusable), invitations: invitationStore, store, exams: service }),
     marking: new MarkingService({ store, marking: new MarkingStore(unusable), exams: service }),
     seats: new SeatService({ seats: new SeatStore(unusable), invitations: invitationStore, store, identity, exams: service, codes: new InviteCodes("x".repeat(40)), secret: "x".repeat(40) }),
@@ -175,6 +181,10 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       }),
       mornings: new HireStaffMail({ store: new HireOfferStore(unusable), identity, mailer: null, consoleUrl: "https://example.invalid/console/" }),
     },
+    liveVideo: new LiveVideoService({
+      store: new LiveVideoStore(unusable), provider: null, interviews: new InterviewStore(unusable), jobs: new HireStore(unusable), identity, blobs: null, keys: new DataKeys(Buffer.alloc(32)),
+      booked: async () => { throw new Error("unused"); }, secret: "x".repeat(40), publicUrl: "https://example.invalid", recordAudit: async () => undefined,
+    }),
     hireInterviews: new HireInterviews({
       store: new HireInterviewStore(unusable), jobs: new HireStore(unusable), calendar: new InterviewStore(unusable), identity, recordAudit: async () => undefined,
       ai: new AiInterviewService({ store: new AiInterviewStore(unusable), exams: service, secret: "x".repeat(40), publicUrl: "https://example.invalid" }),
