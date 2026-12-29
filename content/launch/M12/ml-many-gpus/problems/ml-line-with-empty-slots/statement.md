@@ -1,4 +1,6 @@
-A model is too big for one shed, so its layers are spread over `S` sheds standing in a line. A batch is cut into `m` parcels; parcel `j` holds `rows[j]` rows. Every parcel goes **forward** through sheds 0, 1, ..., S−1, and later its gradient comes **backward** through sheds S−1, ..., 1, 0.
+Simulate a model split across `S` machines (**sheds**) in a line, and report the finish time and idle share.
+
+A batch is cut into `m` parcels; parcel `j` holds `rows[j]` rows. Every parcel goes **forward** through sheds 0, 1, ..., S−1, and later its gradient comes **backward** through sheds S−1, ..., 1, 0.
 
 - Shed `s` needs `setup[s] + rows[j] * fwd[s]` seconds for parcel `j` going forward, and `setup[s] + rows[j] * bwd[s]` seconds going backward.
 - The belt between shed `s` and shed `s+1` takes `belt[s]` seconds in either direction. Any number of parcels may ride on it together.

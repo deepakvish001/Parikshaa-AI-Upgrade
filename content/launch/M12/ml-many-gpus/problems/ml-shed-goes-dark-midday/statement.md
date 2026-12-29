@@ -1,4 +1,4 @@
-Sheds train one linear model together, but the power is not steady: sheds go dark and come back during the day. No row may be lost or used twice.
+Train one linear model on machines (**sheds**) that go dark and come back, so that no row is lost or used twice.
 
 There are `n` rows. Row `i` has features `X[i]` (`d` numbers) and a target `y[i]`. The weights `w` start at 0. The rows wait in a queue in the order 0, 1, ..., n−1. Steps are numbered 1, 2, 3, ..., and in each step:
 

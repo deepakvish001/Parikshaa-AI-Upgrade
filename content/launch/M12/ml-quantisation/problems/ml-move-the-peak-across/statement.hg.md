@@ -1,15 +1,15 @@
-Ek layer activations ko weights se channel dar channel multiply karti hai. Channel `j` mein sabse badi activation ka size $a_j$ hai aur sabse bade weight ka size $w_j$ (size matlab bina sign ki value). Saari activations ek scale baantti hain aur saare weights ek scale, isliye ek bahut badi choti wala channel baaki sab ki baareeki bigaad deta hai.
+Har channel me activations aur weights ke peaks ko two ki powers se balance karo, taaki ek channel ka bada peak shared scales na bigaade.
 
-Ek raasta hai. Har channel ke liye ek poora number $k_j$ chuno, uski activations ko $2^{k_j}$ se divide karo aur uske weights ko $2^{k_j}$ se multiply karo. Product wahi rehta hai, par chotiyan khisak jaati hain:
+Channel `j` me sabse badi activation ka size $a_j$ aur sabse bade weight ka $w_j$ hai. Saari activations ka ek scale aur saare weights ka ek scale hai. Har channel ke liye whole number $k_j$ chuno, uski activations ko $2^{k_j}$ se bhaag do aur weights ko $2^{k_j}$ se guna karo. Product wahi rehta hai, par peaks khisakte hain:
 
 $$P = \max_j \frac{a_j}{2^{k_j}}$$
 
 $$Q = \max_j w_j \cdot 2^{k_j}$$
 
-Har $k_j$ `-E` se `E` tak hona chahiye, aur har channel ka apna hota hai. $P \cdot Q$ jitna chhota, utna achha. Teen cheezein is kram mein nikalo:
+Har $k_j$ `-E` se `E` tak ho. $P \cdot Q$ jitna chhota utna achha. Is order me teen cheezein dhoondo:
 
 1. sabse chhota mumkin $P \cdot Q$;
-2. use paane wale saare tareekon mein sabse chhota mumkin $P$;
-3. dono ko paane wale saare tareekon mein saare channels par $|k_j|$ ka sabse chhota mumkin sum, kyunki jis channel ko chheda hi nahi uska koi kharch nahi.
+2. use paane wale saare choices me sabse chhota mumkin $P$;
+3. dono paane walon me saare channels par $|k_j|$ ka sabse chhota mumkin sum.
 
-**`move_peaks(a, w, E)` likho.** `a` aur `w` ek hi lambai `n` ke 1-D `int64` arrays hain. Product, `P` aur sum return karo. Inputs ko mat badalna. Yahan do ki power se divide ya multiply karna floats mein exact hai, isliye barabar values sach mein barabar hoti hain.
+**`move_peaks(a, w, E)` likho.** `a` aur `w` same length `n` ke 1-D `int64` arrays hain. Product, `P` aur sum return karo. Inputs ko mat badalna. Two ki power se bhaag ya guna yahan floats me exact hai, to barabar values sach me barabar hain.
