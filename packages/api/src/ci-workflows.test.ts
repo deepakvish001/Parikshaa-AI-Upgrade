@@ -91,14 +91,19 @@ describe("ci.yml: the packages' tests, side by side", () => {
   const ran = (SUITE: string, npm = 'npm() { echo "$*"; }') => spawnSync("bash", ["-eo", "pipefail", "-c", `${npm}\n${script}`], { encoding: "utf8", env: { PATH: process.env["PATH"], SUITE } });
   const suites = tests.strategy!.matrix["suite"]!;
 
-  it("runs the tests of every package that has some, each once, the api's in three parts", () => {
+  it("runs the tests of every package that has some, each once, the api's and the projects' in three parts", () => {
     const withTests = readdirSync(join(ROOT, "packages")).filter((name) => {
       const file = join(ROOT, "packages", name, "package.json");
       return existsSync(file) && (JSON.parse(readFileSync(file, "utf8")) as { scripts?: Record<string, string> }).scripts?.["test"] !== undefined;
     });
-    const lines = suites.flatMap((suite) => ran(suite).stdout.trim().split("\n"));
+    // The projects' part goes by a variable: said before the arguments.
+    const lines = suites.flatMap((suite) => ran(suite, 'npm() { echo "${PROJECTS_PART:+$PROJECTS_PART }$*"; }').stdout.trim().split("\n"));
     expect(lines.filter((l) => l.includes("@parikshaa/api "))).toEqual([1, 2, 3].map((n) => `test -w @parikshaa/api -- --shard=${n}/3`));
-    expect(lines.filter((l) => !l.includes("@parikshaa/api ")).map((l) => /^test -w @parikshaa\/([a-z-]+)$/.exec(l)?.[1]).sort()).toEqual(withTests.filter((name) => name !== "api").sort());
+    // The web judge's, less one file; and that file, a third of the projects at a time.
+    expect(lines.filter((l) => l.includes("@parikshaa/webjudge"))).toEqual(["test -w @parikshaa/webjudge -- --exclude src/project.test.ts", ...[1, 2, 3].map((n) => `${n}/3 test -w @parikshaa/webjudge -- src/project.test.ts`)]);
+    expect(existsSync(join(ROOT, "packages/webjudge/src/project.test.ts"))).toBe(true);
+    const inParts = ["api", "webjudge"];
+    expect(lines.filter((l) => !inParts.some((name) => l.includes(`@parikshaa/${name} `))).map((l) => /^test -w @parikshaa\/([a-z-]+)$/.exec(l)?.[1]).sort()).toEqual(withTests.filter((name) => !inParts.includes(name)).sort());
     expect(tests.strategy!["fail-fast"]).toBe(false);
   });
 
