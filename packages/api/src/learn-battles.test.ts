@@ -415,12 +415,17 @@ describe("the computer", () => {
     const tries = computerTries(battle.id, "fast", 10, 4);
     after(6);
     for (const t of tries.slice(0, -1)) {
-      now = Date.parse(battle.startsAt!) + t.at * 1000 - 1;
+      // My page asks on meanwhile: away for 90 seconds, I would have lost.
+      const next = Date.parse(battle.startsAt!) + t.at * 1000 - 1;
+      for (; now < next; now = Math.min(next, now + 60_000)) await read(a, battle.id);
       expect((await read(a, battle.id)).them!.tries).not.toContainEqual(t);
       after(1);
       expect((await read(a, battle.id)).them!.tries.at(-1)).toEqual(t);
     }
-    now = Date.parse(battle.startsAt!) + tries.at(-1)!.at * 1000 + 700;
+    const last = Date.parse(battle.startsAt!) + tries.at(-1)!.at * 1000 + 700;
+    for (; now < last - 60_000; now += 60_000) await read(a, battle.id);
+    await read(a, battle.id);
+    now = last;
     // I was away meanwhile: it is over at its own time, not when I looked.
     expect(await read(a, battle.id)).toMatchObject({ result: { outcome: "lost", by: "solved", seconds: tries.at(-1)!.at }, me: { change: null }, swap: null, rematch: null });
     const { me, recent } = await lobby(a);
