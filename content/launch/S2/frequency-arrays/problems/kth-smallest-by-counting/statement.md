@@ -1,6 +1,4 @@
-At a courier hub in Surat, every parcel is weighed on arrival. A weight is a whole number of grams from `0` (an empty envelope) to `1000000`. Many parcels have the same weight: a shop often sends ten boxes of the same size.
-
-The hub manager, Mrs. Desai, asks `q` questions. Each question is a number `k`, and it means: **if all the parcels stood in one line from lightest to heaviest, how heavy would the `k`-th parcel be?**
+You get parcel weights in grams, each a whole number from `0` to `1000000`, with many repeats. Then you get `q` questions. Each question is a number `k`: **if all the parcels stood in one line from lightest to heaviest, how heavy would the `k`-th parcel be?**
 
 Parcels of equal weight are counted one by one. If the weights are `0 0 5`, the 1st and the 2nd lightest parcels both weigh `0`, and the 3rd weighs `5`.
 

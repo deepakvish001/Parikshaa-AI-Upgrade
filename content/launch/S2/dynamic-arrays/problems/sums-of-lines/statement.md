@@ -1,9 +1,4 @@
-Gupta ji runs a small kirana shop. Every evening he writes one line in his ledger for the day. Each entry on the line is an amount of money: a **positive** amount came in, a **negative** amount went out. A busy day has many entries; a day when the shop was shut has an **empty line**.
-
-Gupta ji's nephew types the ledger into a file. Now Gupta ji wants two things:
-
-- for every day, **how many entries** it has and **their sum**;
-- **which day had the largest sum**.
+You get a ledger with one line per day. Each line holds that day's money entries: **positive** came in, **negative** went out. A day with no entries is an **empty line**. Find:
 
 Write three functions:
 
