@@ -78,6 +78,8 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const potd = new LearnPotd(base);
   const aiWork = new LearnAiWork(base);
   const proof = new LearnProof(base);
+  // The profile's page shows it to whoever may open the page.
+  space.useProof((orgId, id) => proof.proofOf({ orgId, id }));
   const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests, potd, aiWork, proof];
   // What a learner finishes, told to each lane that listens. Never fails the step itself: the learner's answer is stored.
   base.prep.useSteps(async (step: LearnerStep) => {

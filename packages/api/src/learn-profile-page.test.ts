@@ -153,8 +153,8 @@ describe("a learner's page", () => {
   });
 
   it("shows contests and the proof only after its owner read the words that name them", async () => {
-    await open(BOTH);
-    const proof: ShownProof = { verified: 7, solved: 9, score: 512, history: [{ at: "2026-12-01T00:00:00Z", score: 300 }, { at: "2026-12-19T00:00:00Z", score: 512 }] };
+    await open([...BOTH, "verified"]);
+    const proof: ShownProof = { verified: { total: 7 }, score: 512, graph: [{ day: "2026-12-01", score: 300 }, { day: "2026-12-19", score: 512 }] };
     wired.learnLanes.space.useProof(async () => proof);
     const { token } = await learner("Asha");
     // Left out, the version is the first: an app from before the second sends none.
@@ -164,8 +164,13 @@ describe("a learner's page", () => {
     await share(token, "asha");
     const { payload } = await page("asha");
     expect(payload).toContain("512<small> of 900</small>");
-    expect(payload).toContain("7<small> of 9 solved</small>");
+    expect(payload).toContain("<dd>7</dd>");
     expect(payload.indexOf('id="proof"')).toBeLessThan(payload.indexOf('id="year"'));
+    // Without the site's switch for it, there is no such part to show or to keep back.
+    await open(BOTH);
+    expect((await page("asha")).payload).not.toContain("Pramaan");
+    expect((await ok("GET", token, `${S}/space/profile`)).sections).not.toContain("proof");
+    await open([...BOTH, "verified"]);
     await ok("PUT", token, `${S}/space/profile`, { ...EMPTY_PROFILE, keptBack: ["proof"] });
     expect((await page("asha")).payload).not.toContain("Pramaan");
     // The proof is another service's: its failing never closes the page.

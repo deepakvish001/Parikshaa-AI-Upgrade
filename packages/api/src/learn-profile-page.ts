@@ -83,8 +83,8 @@ export class ProfilePages {
       url: `${this.pages.origin}/u/${username}`,
       // The proof first, as on the page.
       numbers: [
-        ...(proof === null || proof.score === null ? [] : [[proof.score, "Pramaan Score"] as const]),
-        ...(proof === null || proof.verified === 0 ? [] : [[proof.verified, "Verified solves"] as const]),
+        ...(proof === null ? [] : [[proof.score, "Pramaan Score"] as const]),
+        ...(proof === null || proof.verified.total === 0 ? [] : [[proof.verified.total, "Verified solves"] as const]),
         ...(solved === 0 ? [] : [[solved, "Problems solved"] as const]),
         ...(contests === null || contests.rating === null ? [] : [[String(contests.rating), "Contest rating"] as const]),
         ...(view.totals === null || view.totals.activeDays === 0 ? [] : [[view.totals.activeDays, "Active days, one year"] as const]),

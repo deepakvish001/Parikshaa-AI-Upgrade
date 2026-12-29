@@ -16,6 +16,7 @@ import {
   type OrgId,
   type ProfileBody,
   type ProfileSectionId,
+  type Proof,
   type SmartRule,
   patternsOfTags,
   topicsToRead,
@@ -59,15 +60,10 @@ export const MAX_LISTS = 30;
 /** The most a company's page puts in a list at once. */
 const COMPANY_LIST = 100;
 /**
- * What a learner has shown they can do, as others may see it (docs/learn/PROOF-BUILD.md P2 `proofOf`): how many of their
- * solves are verified, and the Pramaan Score with the days it stood at. Null: nothing to show, and the part is not there.
+ * What a learner has shown they can do (learn-proof.ts `proofOf`), as much of it as others may see: never why the score
+ * moved, nor what they said of companies. Null: nothing to show, and the part is not there.
  */
-export interface ShownProof {
-  readonly verified: number;
-  readonly solved: number;
-  readonly score: number | null;
-  readonly history: readonly { readonly at: string; readonly score: number }[];
-}
+export type ShownProof = { readonly score: Proof["score"]; readonly verified: Pick<Proof["verified"], "total">; readonly graph: Proof["graph"] };
 export type ProofOf = (orgId: OrgId, learnerId: string) => Promise<ShownProof | null>;
 
 /** What the profile's own page tells apart: DSA, SQL, web and ML problems. */
@@ -502,7 +498,7 @@ export class LearnSpace implements LaneService {
   /** The sections staff show, without the badges while Achievements is off, and what only the profile's own page has while that is off. */
   #shown(settings: SpaceSettings, config: LearnConfig): ProfileSectionId[] {
     const badges = config.screens.some((s) => s.id === "achievements" && s.state === "on");
-    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges) && (config.features.profilePage || !PROFILE_PAGE_SECTIONS.includes(s.id))).map((s) => s.id);
+    return settings.profile.sections.filter((s) => s.on && (s.id !== "badges" || badges) && (config.features.profilePage || !PROFILE_PAGE_SECTIONS.includes(s.id)) && (config.features.verified || s.id !== "proof")).map((s) => s.id);
   }
 
   async profile(site: PracticeSite, learner: Learner) {

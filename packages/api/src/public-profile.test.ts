@@ -19,7 +19,7 @@ const PAGE: ProfilePageData = {
   topics: [{ tag: "Graphs", solved: 2, of: 40 }, { tag: "Greedy", solved: 0, of: 9 }],
   badges: [],
   contests: null,
-  proof: { verified: 148, solved: 1203, score: 612, history: [{ at: "2026-11-01T00:00:00Z", score: 300 }, { at: "2026-12-01T00:00:00Z", score: 540 }, { at: "2026-12-20T00:00:00Z", score: 612 }] },
+  proof: { verified: { total: 148 }, score: 612, graph: [{ day: "2026-11-01", score: 300 }, { day: "2026-12-01", score: 540 }, { day: "2026-12-20", score: 612 }] },
   levels: { easy: "Easy", medium: "Medium", hard: "Hard" },
   cards: { wide: "/u/asha/card.png?v=1", story: "/u/asha/story.png?v=1" },
 };
@@ -28,6 +28,9 @@ describe("a learner's page", () => {
   it("has the proof first, with its score's way there, and claims no more than was checked", () => {
     const html = profileHtml(FRAME, PAGE);
     expect(html).toContain("612<small> of 900</small>");
+    expect(html).toContain("148<small> of 1,203 solved</small>");
+    // The solved counts are kept back: nothing is said of them here either.
+    expect(profileHtml(FRAME, { ...PAGE, kinds: null })).toContain("<dd>148</dd>");
     expect(html).toContain("The score went from 300 to 612 between 1 Nov 2026 and 20 Dec 2026");
     expect(html).toContain("1,203<span class=\"meta\"> of 1,400</span>");
     expect(html.indexOf('id="proof"')).toBeLessThan(html.indexOf('id="year"'));

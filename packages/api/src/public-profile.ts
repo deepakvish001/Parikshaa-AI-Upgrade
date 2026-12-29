@@ -95,10 +95,10 @@ function lineHtml(points: readonly number[], label: string): string {
   return `<div class="gr"><p aria-hidden="true"><span>${high}</span>${high === low ? "" : `<span>${low}</span>`}</p><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${e(label)}"><path class="gl" d="${high === low ? "M0 50H100" : "M0 6H100M0 94H100"}"/><path class="gp" d="M${at.join("L")}"/>${points.length > 40 ? "" : `<path class="gd" d="${at.map((p) => `M${p}h0`).join("")}"/>`}</svg></div>`;
 }
 
-function proofBox(p: ShownProof): string {
-  const scored = p.score === null ? "" : `<div><dt>Pramaan Score</dt><dd>${count(p.score)}<small> of 900</small></dd></div>`;
-  const line = p.history.length < 2 ? "" : `<div class="in1">${lineHtml(p.history.map((x) => x.score), `The score went from ${p.history[0]!.score} to ${p.history.at(-1)!.score} between ${DATE.format(new Date(p.history[0]!.at))} and ${DATE.format(new Date(p.history.at(-1)!.at))}`)}</div>`;
-  return box("proof", "Checked, with evidence", `<dl class="nums">${scored}<div><dt>Verified solves</dt><dd>${count(p.verified)}<small> of ${count(p.solved)} solved</small></dd></div></dl>${line}<p class="in1 meta">Verified: after the solution passed, they answered questions about their own code.</p>`, "", " o2");
+function proofBox(p: ShownProof, solved: number): string {
+  const day = (x: { readonly day: string }) => DATE.format(new Date(`${x.day}T00:00:00+05:30`));
+  const line = p.graph.length < 2 ? "" : `<div class="in1">${lineHtml(p.graph.map((x) => x.score), `The score went from ${p.graph[0]!.score} to ${p.graph.at(-1)!.score} between ${day(p.graph[0]!)} and ${day(p.graph.at(-1)!)}`)}</div>`;
+  return box("proof", "Checked, with evidence", `<dl class="nums"><div><dt>Pramaan Score</dt><dd>${count(p.score)}<small> of 900</small></dd></div><div><dt>Verified solves</dt><dd>${count(p.verified.total)}${solved < p.verified.total ? "" : `<small> of ${count(solved)} solved</small>`}</dd></div></dl>${line}<p class="in1 meta">Verified: after the solution passed, they answered questions about their own code.</p>`, "", " o2");
 }
 
 function contestsBox(c: NonNullable<ProfilePageData["contests"]>): string {
@@ -202,7 +202,7 @@ export function profileHtml(f: PublicFrame, d: ProfilePageData): string {
     wrote.left,
   ].join("");
   const main = [
-    d.proof === null ? "" : proofBox(d.proof),
+    d.proof === null ? "" : proofBox(d.proof, solved),
     d.totals === null ? "" : yearBox(d),
     d.contests === null || d.contests.history.length === 0 ? "" : contestsBox(d.contests),
     topics.length === 0 ? "" : topicsBox(topics),

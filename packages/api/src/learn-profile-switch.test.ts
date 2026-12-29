@@ -47,7 +47,7 @@ it("works it out again over settings somebody saved meanwhile", async () => {
     save: async (org, next, version, by) => {
       if (first) {
         first = false;
-        throw new LearnSettingsChanged();
+        throw new LearnSettingsChanged(now.version + 1);
       }
       return settings.save(org, next, version, by);
     },
