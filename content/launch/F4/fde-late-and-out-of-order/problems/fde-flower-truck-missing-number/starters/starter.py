@@ -14,10 +14,10 @@ class Box:
 class InOrder:
     def __init__(self, box, wait, give_up):
         self.box, self.wait, self.give_up = box, wait, give_up
-    ~ def take(self, at, n):
+    def take(self, at, n):
         # TODO: ignore it, or hold it and show what can be shown
         return [n]
-    ~ def tick(self, at):
+    def tick(self, at):
         # TODO: skip, ask, show
         return []
 

@@ -4,7 +4,7 @@ Customs broker ka reader har page ko alag table bana kar deta hai. Page badalne 
 
 **`join_pages(pages)` likho.** Page rows ki list hai. Row mein teen text cells hain: carton, goods, pieces, siron par space ke bina.
 
-Saare pages ki rows kram se lo. Har row par **pehla** rule jo fit ho wahi lagta hai. Rule 1 aur 2 mein capital letters se fark nahi padta.
+Saare pages ki rows kram se lo. Har row par **pehla** rule jo fit ho wahi lagta hai. Rule 1, 2 aur 4 mein capital letters se fark nahi padta.
 
 1. **Maal nahi.** Teeno cells khaali hain, ya carton cell `carton` hai, yaani page ki heading: row chhod do.
 2. **Chhapa hua jod.** Goods cell `carried forward`, `brought forward` ya `total` hai: ye maal ki row nahi. Iske pieces ab tak ki saari maal ki rows ke pieces ka jod na hon, saare pages mila kar, to ye page shaq wala hai.

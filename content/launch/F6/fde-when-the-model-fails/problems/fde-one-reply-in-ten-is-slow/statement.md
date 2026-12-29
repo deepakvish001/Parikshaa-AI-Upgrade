@@ -13,9 +13,9 @@ Rules:
 
 1. Start the first copy at once. There are never more than two.
 2. Start the second at the time `after` if no reply has come by then, or at once if the first **fails** earlier. It must be allowed (rule 3), and the time must be before `deadline`.
-3. It is allowed only if `writes` is `False` **and** `100 * (second copies so far + 1)` is at most `share * (questions so far)`. Count over the whole life of the object, this question too. With a `share` of 10, the first second copy can come at question 10.
+3. It is allowed only if `writes` is `False` **and** `100 * (second copies so far + 1)` is at most `share * (questions so far)`. Count over the whole life of the object: this question too, and also those with `writes`. With a `share` of 10, the first second copy can come at question 10.
 4. The first reply with `ok` true wins. Cancel the other copy if it still runs.
 5. After a failed reply, wait for the other copy if it runs. When no copy runs and none may start, there is no answer.
 6. A reply exactly at `deadline` counts. If there is none by then, cancel every running copy, the lower number first.
 
-**Return the winning text at once, or `None` if there is no answer.**
+**Return the winning text, or `None`, as soon as it is certain.**

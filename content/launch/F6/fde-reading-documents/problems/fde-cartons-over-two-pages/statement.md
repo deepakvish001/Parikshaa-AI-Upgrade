@@ -4,7 +4,7 @@ A customs broker's reader gives each page as its own table. A row cut by the pag
 
 **Write `join_pages(pages)`.** A page is a list of rows. A row has three text cells: carton, goods, pieces, with no spaces at their ends.
 
-Take the rows of all pages in order. For each row the **first** rule that fits holds. Capital letters do not matter in rules 1 and 2.
+Take the rows of all pages in order. For each row the **first** rule that fits holds. Capital letters do not matter in rules 1, 2 and 4.
 
 1. **Not goods.** All three cells are empty, or the carton cell is `carton`, a page heading: leave the row out.
 2. **A printed sum.** The goods cell is `carried forward`, `brought forward` or `total`: no goods row. This page is doubtful if its pieces are not the sum of the pieces of all goods rows so far, on all pages.

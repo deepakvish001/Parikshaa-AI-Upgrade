@@ -7,13 +7,13 @@ from collections import deque
 class Dispatcher:
     def __init__(self):
         pass
-    ~ def add(self, message):
+    def add(self, message):
         pass  # TODO
-    ~ def next(self):
+    def next(self):
         return None  # TODO
-    ~ def done(self, message):
+    def done(self, message):
         pass  # TODO
-    ~ def failed(self, message):
+    def failed(self, message):
         pass  # TODO
 
 

@@ -11,7 +11,7 @@ A guard is **missing** when he is in the book and nowhere in tonight's list. He 
 For each site:
 
 1. If it is approved, remove the missing guards who were held there last night. A held guard who is in the list again stays.
-2. Take the other missing guards. Remove them if they are at most `few`, or at most `percent` per cent of all guards the book had at this site before tonight. Otherwise hold all of them.
+2. Take all other missing guards; at a site that is not approved these include the ones held last night. Remove them if they are at most `few`, or at most `percent` per cent of all guards the book had at this site before tonight. Otherwise hold all of them.
 
 Change `book` itself:
 

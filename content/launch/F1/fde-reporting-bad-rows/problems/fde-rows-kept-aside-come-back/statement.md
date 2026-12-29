@@ -20,7 +20,7 @@ Schools mend the rows that a district's import kept aside and send back only the
 | `replaced` | this row was replaced earlier |
 | `waiting` | with the mended cells put in, `check` still finds problems. The row goes on waiting and **keeps** the mended cells |
 | `replaced` | the row is good now, but the child's record comes from the same file as this row or a later one. The record stays, the row stops waiting |
-| `loaded` | the row is good now and nothing newer is there. It becomes the child's record, and counts as coming from the file it was kept aside from |
+| `loaded` | the row is good now and the child has no record from the same or a newer file. It becomes the child's record, and counts as coming from the file it was kept aside from. Other waiting rows are not looked at and go on waiting |
 
 `problems` is what `check` found for `waiting`, otherwise an empty list. A fix may mend the `id` itself; the last three results then look at the mended `id`.
 

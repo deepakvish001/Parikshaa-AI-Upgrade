@@ -14,7 +14,7 @@ Ek recruitment desk ke test set mein zyada tar saaf PDF files thi, isliye report
 - `all`: poore test set mein sahi results ka percent.
 - `kinds`: `results` ki har kind se uske percent tak ka dict.
 - `too_few`: `results` ya `real` ki kinds jinke results `least` se kam hain, ya ek bhi nahi.
-- `weak`: kam se kam `least` results wali kinds jinka percent `all` se `gap` points **ya zyada** kam hai.
+- `weak`: kam se kam `least` results wali kinds jinka percent zyada se zyada `all` minus `gap` hai.
 - `real_life`: kinds ke percents ka average, weight `real` mein unka number. Bina results wali kind ko jod aur weights dono se chhod do. Jo kind `real` mein nahi hai uska weight kuch nahi.
 
 `too_few` aur `weak` `sorted` ke kram mein hain. Percent poore numbers hain aur aadha upar jaata hai, par **comparison aur jod exact values se karo** aur round sirf ant mein. Jis percent ke neeche `0` ho wo `None` hai.

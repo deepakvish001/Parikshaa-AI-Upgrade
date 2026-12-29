@@ -4,7 +4,7 @@ import json
 class Bills:
     def __init__(self):
         pass
-    ~ def night(self, locked, events):
+    def night(self, locked, events):
         # TODO: work out the days with news, and send what changed
         return []
 

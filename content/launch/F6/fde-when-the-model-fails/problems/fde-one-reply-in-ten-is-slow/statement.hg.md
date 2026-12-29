@@ -13,9 +13,9 @@ Rules:
 
 1. Pehli copy turant shuru karo. Do se zyada kabhi nahi hoti.
 2. Doosri copy time `after` par shuru karo agar tab tak koi reply nahi aayi, ya turant agar pehli usse pehle **fail** ho jaaye. Wo allowed honi chahiye (rule 3), aur time `deadline` se pehle ka hona chahiye.
-3. Wo tabhi allowed hai jab `writes` `False` ho **aur** `100 * (second copies so far + 1)` zyada se zyada `share * (questions so far)` ho. Object ki shuruaat se gino, ye sawaal bhi. `share` 10 ho to pehli doosri copy sawaal 10 par aa sakti hai.
+3. Wo tabhi allowed hai jab `writes` `False` ho **aur** `100 * (second copies so far + 1)` zyada se zyada `share * (questions so far)` ho. Object ki shuruaat se gino: ye sawaal bhi, aur `writes` wale bhi. `share` 10 ho to pehli doosri copy sawaal 10 par aa sakti hai.
 4. Pehli reply jisme `ok` true ho, jeetti hai. Doosri copy abhi chal rahi ho to use cancel karo.
 5. Fail hui reply ke baad doosri copy chal rahi ho to uska intezaar karo. Jab koi copy nahi chal rahi aur koi shuru nahi ho sakti, to jawab nahi hai.
 6. Theek `deadline` par aayi reply ginti hai. Tab tak kuch na aaye to har chalti copy cancel karo, chhota number pehle.
 
-**Jeetne wala text turant return karo, ya jawab na ho to `None`.**
+**Jeetne wala text ya `None` return karo, jaise hi wo pakka ho.**

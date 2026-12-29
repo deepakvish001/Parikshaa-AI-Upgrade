@@ -11,7 +11,7 @@ Guard **missing** hai jab wo book mein ho aur aaj ki list mein kahin na ho. Wo b
 Har site ke liye:
 
 1. Approved hai to un missing guards ko hatao jo wahan kal raat held the. Jo held guard list mein wapas aa gaya, wo rehta hai.
-2. Baaki missing guards lo. Wo zyada se zyada `few` hon, ya aaj raat se pehle book mein is site ke saare guards ke zyada se zyada `percent` per cent hon, to unhe hatao. Warna sab ko held rakho.
+2. Baaki saare missing guards lo; jo site approved nahi hai, wahan kal raat ke held bhi inhi mein hain. Wo zyada se zyada `few` hon, ya aaj raat se pehle book mein is site ke saare guards ke zyada se zyada `percent` per cent hon, to unhe hatao. Warna sab ko held rakho.
 
 `book` ko hi badlo:
 

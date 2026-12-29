@@ -21,7 +21,7 @@ Ek stand ke saare badlaav ek hi write me jaate hain; badalne ko kuch na ho to wr
 1. Unke cards `{"open": False}` change se band karo, 4 writes ke usi rule se. Jo card hai hi nahi ya pehle se band hai use write nahi chahiye aur wo band gina jaata hai.
 2. Par **kuch bhi** band mat karo aur sabko hold karo jab kisi bad row ka stand na padha jaaye, ya jab `sent` ke paanch me se ek se zyada stands gaye hon.
 
-`{"sent", "clash", "closed", "held", "failed"}` **return karo**. Aakhri teen stands ki lists hain; `clash` stand se uske jhagde wale fields ki list tak jaata hai. Naya `sent` kal ke liye hai:
+`{"sent", "clash", "closed", "held", "failed"}` **return karo**. Aakhri teen stands ki lists hain; `clash` stand se uske jhagde wale fields ki list tak jaata hai, aur usmein koi failed stand nahi hota. Naya `sent` kal ke liye hai:
 
 - `rows` ke stand ke liye usme row ki values hain, par jhagde wala field waisa hi rehta hai jaisa purane `sent` me tha (ya missing rehta hai).
 - Failed aur held stands waise hi rehte hain, closed nikal jaate hain, baaki sab rehte hain.

@@ -21,7 +21,7 @@ All changes of a stand go in one write; with nothing to change there is no write
 1. Close their cards with the change `{"open": False}`, by the same rule of 4 writes. A card that is missing or closed already needs no write and counts as closed.
 2. But close **nothing** and hold them all when a bad row has no readable stand, or when more than one in five of the stands in `sent` are gone.
 
-**Return** `{"sent", "clash", "closed", "held", "failed"}`. The last three are lists of stands; `clash` goes from the stand to the list of its fields in dispute. The new `sent` is for tomorrow:
+**Return** `{"sent", "clash", "closed", "held", "failed"}`. The last three are lists of stands; `clash` goes from the stand to the list of its fields in dispute, and holds no failed stand. The new `sent` is for tomorrow:
 
 - A stand of `rows` has the row's values, but a field in dispute stays as it was in the old `sent` (or stays missing).
 - Failed and held stands stay as they were, closed ones leave it, all others stay.
