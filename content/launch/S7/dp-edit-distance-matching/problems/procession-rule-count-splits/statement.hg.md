@@ -1,9 +1,12 @@
-Ek festival ka juloos ek line me chalta hai, jo string `s` hai, har toli ke liye ek chhota letter. Organiser blocks ki list `p` deta hai, jinhe aage se peeche tak bharna hai:
+Juloos `s` ko pattern `p` ke blocks me baantne ke tareeke gino, modulo `1000000007`.
 
-- chhota letter theek usi ek toli ka block hai;
-- `?` kisi bhi ek toli ka block hai;
-- `*` kitni bhi paas-paas tolion ka block hai, zero bhi.
+- `s` ka har chhota letter ek toli hai.
+- `p` me chhota letter theek usi ek toli ka block.
+- `?` kisi bhi ek toli ka block.
+- `*` kitni bhi paas-paas tolion ka block, zero bhi.
+- Har toli theek ek block me, blocks ka kram wahi.
+- Tareeke alag hain jab kisi block ko tolion ka alag set mile.
 
-Har toli theek ek block me honi chahiye, aur blocks ka kram wahi rehta hai. **Aisa karne ke tareeke gino.** Do tareeke alag hain jab kisi block ko tolion ka alag set mile. Ginti ko `1000000007` se modulo karke print karo.
+**Ginti modulo `1000000007` print karo.**
 
 Function `countSplits(p, s)` likho (Python aur C me: `count_splits`).

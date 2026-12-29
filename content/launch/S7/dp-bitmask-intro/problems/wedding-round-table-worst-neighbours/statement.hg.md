@@ -1,7 +1,9 @@
-Ek shaadi me `n` rishtedaar ek gol table ke chaaron taraf baithenge. Har jode `i`, `j` ka ek jhagda level `q[i][j]` hai: level jitna bada, unhe saath bithana utna bura. Har insaan ke do padosi hote hain. Sirf `2` log hon to wo bas ek doosre ke padosi hain.
+`n` logon ko gol table par aise bithao ki padosiyon ke beech ka sabse bada jhagda jitna ho sake chhota ho.
 
-Dulhan ki maa ko jod se matlab nahi. Unhe sirf sabse bure padosi jode ki chinta hai.
+- Har jode `i`, `j` ka jhagda level `q[i][j]` hai.
+- Har insaan ke do padosi hain. Sirf `2` log hon to wo bas ek doosre ke padosi hain.
+- Jod se matlab nahi, sirf sabse bure padosi jode se.
 
-**Sabko aise bithao ki do padosiyon ke beech ka sabse bada jhagda level jitna ho sake chhota rahe, aur wo level print karo.**
+**Padosiyon ke sabse bade jhagda level ki sabse chhoti possible value print karo.**
 
 Function `calmestTable(n, q)` likho (Python aur C me: `calmest_table`).

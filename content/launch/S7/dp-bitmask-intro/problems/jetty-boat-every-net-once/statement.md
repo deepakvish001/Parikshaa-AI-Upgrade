@@ -1,5 +1,10 @@
-Salim's boat is tied at the jetty, point `0`. He has set `n` nets at points `1` to `n`. Because of the current, the time from point `a` to point `b`, `t[a][b]`, need not equal the time back. He goes from the jetty to the nets, lifting each net exactly once. A buyer's ship meets him at the last net, so he does **not** return.
+Find the smallest total sailing time from the jetty that lifts every net exactly once.
 
-**Find the smallest total sailing time needed to lift all the nets.**
+- The boat starts at the jetty, point `0`. There are `n` nets at points `1` to `n`.
+- The time from point `a` to point `b` is `t[a][b]`. It need not equal the time back.
+- Each net is lifted exactly once.
+- The trip ends at the last net. The boat does **not** return.
+
+**Return the smallest total time.**
 
 Write the function `shortestTrip(n, t)` (in Python and C: `shortest_trip`).
