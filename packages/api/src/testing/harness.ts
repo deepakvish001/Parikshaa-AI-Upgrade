@@ -733,7 +733,7 @@ export async function wire(
     recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, applications: hireApplicationStore, mailer: options.mailer ?? null, consoleUrl: `${PUBLIC_URL}/console/`, ...(options.now === undefined ? {} : { now: options.now }) });
   const hireMessages = new HireMessages({
     applications: hireApplicationStore,
     identity,

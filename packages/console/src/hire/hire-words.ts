@@ -151,6 +151,7 @@ const EVENTS: Readonly<Record<string, readonly [string, LucideIcon]>> = {
   override: ["Moved on before the signs were looked at", Eye],
   note: ["Note for the team", NotebookPen],
   message: ["Message to the candidate", MessageSquare],
+  candidate_message: ["Wrote to you", MessageSquare],
   mail_sent: ["Mail sent", Mail],
   offer_sent: ["Offer sent", FileSignature],
   offer_accepted: ["Accepted the offer", FileSignature],

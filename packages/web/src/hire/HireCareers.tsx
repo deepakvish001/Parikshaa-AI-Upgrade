@@ -48,11 +48,13 @@ export default function HireCareers({ company: id }: { readonly company: string 
             {jobs.map((job) => (
               <li key={job.code}>
                 <Link className="hj-line" to={`${hrefs.job(company.publicId, job.code)}?${tagged(window.location.search)}`}>
-                  <span className="hj-grow">
-                    <b>{job.title}</b>
-                    <span className="hj-mut">{jobLine(job)}</span>
+                  <span className="hj-line-in">
+                    <span className="hj-grow">
+                      <b>{job.title}</b>
+                      <span className="hj-mut">{jobLine(job)}</span>
+                    </span>
+                    {job.publishedAt === null ? null : <span className="hj-mut">Posted {ago(job.publishedAt)}</span>}
                   </span>
-                  {job.publishedAt === null ? null : <span className="hj-mut">Posted {ago(job.publishedAt)}</span>}
                   <Icon name="arrow-right" />
                 </Link>
               </li>

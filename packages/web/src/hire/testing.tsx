@@ -191,6 +191,7 @@ export const application = (over: Partial<MyApplication> = {}): MyApplication =>
   noteToCandidates: "",
   messages: [],
   questions: [],
+  canWrite: true,
   canWithdraw: true,
   ...over,
 });
