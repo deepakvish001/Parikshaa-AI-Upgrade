@@ -1,7 +1,7 @@
-Ek bus depot counter apne bina bike ticket numbers ek tree me rakhta hai: har ticket ke neeche **left** taraf sirf chhote numbers aur **right** taraf sirf bade. Saare numbers alag hain.
+**Har maange gaye number `x` ke liye `x` se bada na ho aisa sabse bada ticket number, aur `x` se chhota na ho aisa sabse chhota number print karo.** Jis taraf ticket na ho wahan `-1`.
 
-Har passenger ek number `x` maangta hai. Counter do ticket dikhata hai: **`x` se bada na ho aisa sabse bada number** aur **`x` se chhota na ho aisa sabse chhota number**. `x` ke barabar ticket dono hai. Poochhne se koi ticket hatta nahi.
+- Bina bike ticket numbers ek tree me hain: har ticket ke neeche **left** taraf sirf chhote aur **right** taraf sirf bade numbers. Saare alag.
+- `x` ke barabar ticket dono jawab hai.
+- Poochhne se koi ticket hatta nahi.
 
-**Har `x` ke liye ye do numbers print karo, jis taraf ticket na ho wahan `-1`.**
-
-Function `nearTickets(n, val, left, right, x)` likho (Python aur C me: `near_tickets`) jo ek passenger ke do numbers lautaye.
+`nearTickets(n, val, left, right, x)` likho (Python aur C me: `near_tickets`) jo ek passenger ke do numbers lautaye.
