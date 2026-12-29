@@ -1,11 +1,7 @@
-Ira and Kabir live in the same hostel. They pass short notes across the mess table, and they do not want the warden to read them. So they use a simple code: **every letter of the word moves `k` places forward in the alphabet**.
+**Move every letter of the word `s` forward `k` places in the alphabet and print the new word.**
 
-After `z` the alphabet starts again at `a`. So with `k = 3`, the letter `x` becomes `a`, `y` becomes `b` and `z` becomes `c`.
+After `z` comes `a`: with `k = 3`, `x` becomes `a`, `y` becomes `b` and `z` becomes `c`. The word has only lowercase letters, and `k` can be up to 10^9.
 
-The word has only lowercase letters. The number `k` can be very big, up to 10^9.
+Write `shiftWord(s, k)`. It gets `s` and `k` and returns a new word of the same length. The surrounding program prints it.
 
-**Print the coded word.**
-
-Write the function `shiftWord(s, k)`. It gets the word `s` and the number `k`, and returns a new word of the same length. The program around it reads the input and prints the word your function returns.
-
-When `k` is 0, the word does not change. Moving 26 places brings every letter back to itself.
+If `k` is 0, the word stays as it is. Moving 26 places brings every letter back to itself.
