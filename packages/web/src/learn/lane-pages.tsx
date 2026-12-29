@@ -68,6 +68,8 @@ const Interview = page("interview", () => import("./LearnInterview.tsx"), (m) =>
 // ---- Work with AI ----
 const AiLab = page("ai-track", () => import("./LearnAiLab.tsx"), (m) => m.AiLab);
 const AiWork = page("ai-track", () => import("./LearnAiWork.tsx"), (m) => m.AiWork);
+// ---- Labs ----
+const Labs = page("labs", () => import("./LearnLabs.tsx"), (m) => m.Labs);
 // ---- Verified solves and the Pramaan Score ----
 const Pramaan = page("pramaan", () => import("./LearnProof.tsx"), (m) => m.Pramaan);
 // ---- end lanes ----
@@ -114,6 +116,8 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   interview: (sub) => <Interview sub={sub} />,
   // ---- Work with AI ----
   "ai-track": (sub) => (sub?.startsWith("labs/") === true ? <AiLab key={sub} id={sub.slice("labs/".length)} /> : <AiWork sub={sub} />),
+  // ---- Labs ----
+  labs: (sub) => <Labs sub={sub} />,
   // ---- Verified solves and the Pramaan Score ----
   pramaan: (sub) => <Pramaan sub={sub} />,
   // ---- end lanes ----

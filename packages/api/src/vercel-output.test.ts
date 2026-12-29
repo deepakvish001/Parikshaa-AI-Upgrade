@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { baseHeaders, pagePolicy, previewHeaders } from "./page-headers.js";
+import { baseHeaders, notebookHeaders, pagePolicy, previewHeaders } from "./page-headers.js";
 import { EDGE_HEADER, EDGE_SECRET_ENV, NOINDEX_HEADERS, rootFunction, vercelConfig, writeVercelOutput, type VercelRoute } from "./vercel-output.js";
 
 /**
@@ -106,6 +106,18 @@ describe("the Vercel routes", () => {
     expect(dest).toBe("/studio-preview.html");
     expect(headers).toMatchObject(previewHeaders({}));
     expect(route(routes, "/studio-previewxhtml", FILES).headers["x-frame-options"]).toBe("DENY");
+  });
+
+  it("send a notebook's frame with its own policy, and Python's files to keep for good; one that is missing is a 404, never a page", () => {
+    const files = new Set([...FILES, "/notebook-frame.html", "/python/1.2.3/pyodide.js", "/labs/mandi.csv"]);
+    const frame = route(routes, "/notebook-frame.html", files);
+    expect(frame.dest).toBe("/notebook-frame.html");
+    expect(frame.headers).toMatchObject(notebookHeaders({}));
+    const python = route(routes, "/python/1.2.3/pyodide.js", files);
+    expect([python.dest, python.headers["cache-control"]]).toEqual(["/python/1.2.3/pyodide.js", "public, max-age=31536000, immutable"]);
+    // A table may be corrected under its name.
+    expect(route(routes, "/labs/mandi.csv", files).headers["cache-control"]).toBeUndefined();
+    for (const gone of ["/python/1.2.3/none.whl", "/labs/none.csv"]) expect(route(routes, gone, files), gone).toMatchObject({ dest: null, status: 404 });
   });
 
   it("serve the face check's model as files kept a year, and a missing one as a 404, never the page's shell", () => {

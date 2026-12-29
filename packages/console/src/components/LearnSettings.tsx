@@ -33,6 +33,7 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   ml: ["ML Problems", "Practice", "Machine learning and AI, stage by stage. Turn it on once its first problems are published."],
   web: ["Web Problems", "Practice", "HTML, CSS and JavaScript pages to build. Until it has problems, it says so and points to JavaScript."],
   fde: ["FDE Problems", "Practice", "Forward deployed engineering, stage by stage: customer data, APIs, AI apps, cases. Open it when its problems are published; its server problems also need Web problems (Code Studio) on."],
+  labs: ["Labs", "Practice", "Python notebooks over our own tables, run in the learner's browser: nothing of them is kept on the server yet."],
   "study-plans": ["Study plans", "Practice"],
   sheet: ["DSA sheet", "Practice"],
   sql: ["SQL", "Practice"],
