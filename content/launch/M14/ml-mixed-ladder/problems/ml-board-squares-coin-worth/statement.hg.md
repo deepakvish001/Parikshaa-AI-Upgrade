@@ -1,17 +1,15 @@
-Gaon ke mele mein Meena ek board game khelti hai jisme khaane `0` se `n - 1` hain. Aakhri khaane par pahunchte hi game khatam. Uske paas do sahi dice hain: chhota 1 se `small` dikhata hai, bada 1 se `big`, har side ka chance barabar. Uski aadatein tay hain: khaane `s` par wo `bold[s]` chance se bada dice leti hai, warna chhota.
+Snakes, ladders aur coins wale dice board game mein har khaane se expected discounted coins nikaalo.
 
-Khaane `s` se ek turn, roll `k` aane par:
+**`square_worth(to, coins, bold, small, big, keep)` likho.** Khaane `0` se `n - 1`; game aakhri par khatam. `to`, `coins` 1-D integer arrays, `bold` 1-D float array, sab length `n`. Khaane `s` par wo chance `bold[s]` se bada dice (1 se `big`) leti hai, warna chhota (1 se `small`); saari sides barabar.
 
-- Agar `s + k` aakhri khaane se aage hai, to wo `s` par hi rehti hai aur kuch nahi milta.
-- Warna wo `s + k` par utarti hai aur turant khaane `to[s + k]` par le jaayi jaati hai, seedhi ya saanp se. Saade khaane par `to` wahi khaana hai. Wo sirf ek baar le jaayi jaati hai, chahe naye khaane par bhi seedhi ya saanp ho.
-- Phir use `coins[q]` milte hain, jahan `q` wo khaana hai jahan wo ant mein pahunchi. Ye negative bhi ho sakta hai.
+`s` se roll `k` ka ek turn:
 
-Game mein baad ke coins uske liye kam ke hain: pehle turn ke coins poore gine jaate hain, doosre turn ke `keep` guna, teesre ke `keep` square guna, aur aage aise hi.
+- `s + k` aakhri khaane se aage ho to `s` par hi, kuch nahi milta.
+- Warna `s + k` par utarti hai aur turant `to[s + k]` par jaati hai (ladder ya snake; saade khaane khud ko point karte hain), sirf ek baar.
+- Phir `coins[q]` milta hai, `q` aakhri khaana (negative bhi).
 
 $$\text{worth}(s) = \mathbb{E}\left[ c_1 + \text{keep} \cdot c_2 + \text{keep}^2 \cdot c_3 + \dots \right]$$
 
-Yahan $c_1, c_2, \dots$ uske turns ke coins hain jab wo `s` se shuru karti hai, aur $\mathbb{E}$ saare rolls aur choices par average hai. Game hamesha bhi chal sakta hai.
+$c_1, c_2, \dots$ `s` se shuru hone par turns ke coins hain; $\mathbb{E}$ saare rolls aur choices par average. Game hamesha chal sakta hai.
 
-**`square_worth(to, coins, bold, small, big, keep)` likho.** `to` aur `coins` 1-D integer arrays hain, `bold` 1-D float array, sab ki length `n`. `n` worths ka array return karo. Seedhi ya saanp wale khaane se shuru karna allowed hai: pehle roll se pehle wo kahin nahi le jaayi jaati. Aakhri khaane ki worth 0 hai. Inputs ko mat badalna.
-
-Function ke aas paas ka program cases padhta hai aur result print karta hai.
+**`n` worths return karo.** Ladder ya snake wale khaane se shuru karna allowed hai (pehle roll se pehle nahi le jaaya jaata). Aakhri khaane ki keemat 0. Inputs ko mat badalna.
