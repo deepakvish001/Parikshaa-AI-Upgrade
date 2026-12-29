@@ -1,4 +1,4 @@
-Har `?` wale passenger ki side aise chuno ki boarding me sabse bada left-right farak sabse chhota ho.
+Har bina chune passenger ki side aise chuno ki boarding me sabse bada left-right farak sabse chhota ho.
 
 - Passengers ek ek karke board karte hain. String `s` me chun chuke logon ke liye `L` ya `R`, baaki ke liye `?`.
 - **Tum** saari `?` sides boarding se pehle, poori string jaankar chunte ho.
