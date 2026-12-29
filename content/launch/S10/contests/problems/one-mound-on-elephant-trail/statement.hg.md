@@ -1,9 +1,10 @@
-Ek ranger ek boodhe haathi ko jungle ke raaste par le jaata hai. Raaste par `n` markers ek line me hain, aur marker `i` ki height `h[i]` hai. Wo marker `1` se chal kar kram se marker `n` tak jaate hain.
+Zyada se zyada ek height badlo taaki total chadhai sabse kam ho.
 
-Neeche utarna ya seedha chalna aasaan hai. Upar chadhna nahi: har ek metre chadhai par haathi ki ek unit mehnat lagti hai.
+- Trail par `n` markers line me hain. Marker `i` ki height `h[i]` hai.
+- Walk marker `1` se marker `n` tak kram me hoti hai.
+- Neeche ya flat chalna free hai. Chadhai ke har metre ka ek unit effort lagta hai.
+- Walk se pehle **zyada se zyada ek** marker (pehla aur aakhri bhi) ki height `0` se `10^9` tak kisi bhi whole number me badal sakte ho.
 
-Chalne se pehle forest team **zyada se zyada ek** marker ki height badal sakti hai, mitti khod kar ya daal kar. Nayi height `0` se `10^9` tak koi bhi poora number ho sakti hai. Pehla aur aakhri marker bhi badla ja sakta hai.
+**Iske baad mumkin sabse kam total effort batao.**
 
-**Iske baad haathi ki sabse kam kul mehnat kitni ho sakti hai, batao.**
-
-Function `minClimb(n, h)` likho (Python aur C me: `min_climb`) jo ye mehnat lautaye.
+Function `minClimb(n, h)` likho (Python aur C me: `min_climb`) jo ye effort lautaye.

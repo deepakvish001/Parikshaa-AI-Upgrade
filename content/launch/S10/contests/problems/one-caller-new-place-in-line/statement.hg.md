@@ -1,7 +1,9 @@
-Farah ek chhota phone floor chalati hai. Uske liye wait kar rahe callers ek line me hain, aur har caller ya to Hindi (`H`) bolta hai ya English (`E`). Wo unhe left se right jawab deti hai. Line me jab bhi do padosi callers ki bhasha alag ho, wo ek **switch** hai.
+Zyada se zyada ek caller ko hilao taaki line me language kam se kam baar badle.
 
-Shuru karne se pehle wo **zyada se zyada ek** caller ko line se nikaal kar kisi bhi jagah wapas rakh sakti hai: sabse aage, sabse peeche, ya kinhi do ke beech. Baaki callers ka order wahi rehta hai.
+- Callers ek line me hain. Har ek Hindi (`H`) ya English (`E`) bolta hai, aur left se right jawab milta hai.
+- Jab bhi do padosi alag language bolte hain, ek **switch** hota hai.
+- **Zyada se zyada ek** caller nikaal kar kahin bhi wapas rakh sakte ho: aage, end me, ya kinhi do ke beech. Baaki apna order rakhte hain.
 
-**Batao ki kam se kam kitne switch ho sakte hain.**
+**Kam se kam switches ki ginti batao.**
 
 Function `fewestSwitches(s)` likho (Python aur C me: `fewest_switches`) jo ye number lautaye.

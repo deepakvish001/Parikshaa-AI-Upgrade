@@ -1,6 +1,9 @@
-On release night there are `n` branches. Branch `i` has `a[i]` commits waiting, and it lets one person merge at most `b[i]` commits in one turn.
+Count the first moves that let the first player win.
 
-Asha and Bharat take turns, and Asha starts. In a turn a player picks **one** branch that still has commits and merges at least `1` and at most `b[i]` of its commits (not more than are left). The player who cannot move loses, and both play in the best possible way.
+- There are `n` branches. Branch `i` has `a[i]` commits waiting and allows at most `b[i]` of them to be merged in one turn.
+- Asha and Bharat take turns, and Asha starts.
+- In a turn a player picks **one** branch that still has commits and merges at least `1` and at most `b[i]` of them (not more than are left).
+- The player who cannot move loses. Both play as well as possible.
 
 A first move is a pair (branch, number of commits). It is **winning** if Asha wins after making it.
 

@@ -1,7 +1,10 @@
-Ek courier yard me `n` lockers hain. `m` cables lagaayi ja sakti hain: cable `j` lockers `a[j]` aur `b[j]` ko jod sakti hai aur use lagane me `c[j]` rupaye lagte hain. Locker me bijli hai agar uski apni bijli ho, ya lagi hui cables ki ek chain use apni bijli wale locker se jode. Saari cables ho to har locker har doosre tak pahunch sakta hai.
+Har din ke liye wo sabse saste cables nikaalo jinse har locker ko power mile.
 
-Tumhe `q` independent din milte hain. Har din `k` lockers ki ek list ke paas apni solar bijli hai.
+- `n` lockers aur `m` possible cables hain. Cable `j` lockers `a[j]` aur `b[j]` ko jod sakti hai aur `c[j]` rupaye ki hai.
+- Locker ko power tab hai jab uski apni power ho, ya lagi hui cables ki chain use apni power wale locker se jode.
+- Saari cables lagne par har locker har doosre tak pahunchta hai.
+- `q` independent din hain. Har din `k` lockers ki list ke paas apni solar power hai.
 
-**Har din ke liye cables ka sabse kam total kharcha batao jisse har locker ko bijli mile.**
+**Har din ke liye cables ka sabse kam total kharcha batao jisse har locker ko power mile.**
 
-Function `cableCosts(n, a, b, c, days)` likho (Python aur C me: `cable_costs`) jo `q` kharche kram se lautaye.
+Function `cableCosts(n, a, b, c, days)` likho (Python aur C me: `cable_costs`) jo `q` kharche kram me lautaye.

@@ -1,7 +1,9 @@
-Ek phone company ke `n` towers `m` cables se jude hain, `1` se `m` tak numbered. Cable dono taraf calls le jaati hai, aur har tower se har doosre tower tak pahunch sakte hain. Do towers ke beech ek se zyada cables ho sakti hain.
+Wo cable dhundo jiske katne se sabse zyada calls jaati hain.
 
-Har din `k` calls hoti hain. Call `j` tower `a[j]` se tower `b[j]` tak cables ke kisi bhi raaste se jaati hai. Agar ek cable kat jaaye, to call **kho** jaati hai jab uske dono towers ke beech koi raasta na bache.
+- `n` towers `m` two-way cables (number `1` se `m`) se jude hain. Har tower har doosre tak pahunchta hai. Do towers ke beech ek se zyada cable ho sakti hai.
+- Har din `k` calls hoti hain. Call `j` tower `a[j]` se tower `b[j]` tak kisi bhi route se jaati hai.
+- Ek cable kate to call tab **lost** hai jab uske do towers ke beech koi route na bache.
 
-**Wo cable batao jiske katne se sabse zyada calls khoti hain.** Uska number aur khone wali calls ki ginti print karo. Agar kai cables barabar sabse zyada khoti hain, to sabse chhota number lo. Agar kisi bhi ek cut se koi call nahi khoti, to `0 0` print karo.
+**Sabse zyada calls khone wali cable ka number aur lost calls ki ginti print karo.** Tie ho to sabse chhota number lo. Agar koi bhi ek cut koi call nahi todta, to `0 0` print karo.
 
-Function `weakestCable(n, cables, calls)` likho (Python aur C me: `weakest_cable`) jo ye do numbers lautaye.
+Function `weakestCable(n, cables, calls)` likho (Python aur C me: `weakest_cable`) jo dono numbers lautaye.
