@@ -1,7 +1,7 @@
-Kiran Bengaluru ke ek chhote courier office ka field staff sambhalta hai. Staff city bus se chalta hai, aur har trip ka paisa Kiran deta hai. Bus depot do cheezein bechta hai:
+Tumhe `n` dino me har din ki bus trips ki ginti milti hai, din 1 se numbered. Tum ye khareed sakte ho:
 
-- ek trip ka **ticket**, `c` rupees ka;
-- ek **weekly pass**, `p` rupees ka, jo **ek calendar week ki har trip** cover karta hai, chahe kitni bhi hon.
+- ek trip ka **ticket**, `c` rupees me;
+- **weekly pass** `p` rupees me, jo **ek calendar week ki har trip** cover karta hai, kitni bhi hon.
 
 Plan `n` din ka hai, din 1 se gine jaate hain. Calendar weeks fixed hain: **days 1 se 7 week 1 hain, days 8 se 14 week 2**, aur aise hi aage. Agar `n` 7 ka multiple nahi hai, to **aakhri week chhota** hota hai: usme sirf bache hue din hote hain, aur uska pass phir bhi `p` ka hai.
 

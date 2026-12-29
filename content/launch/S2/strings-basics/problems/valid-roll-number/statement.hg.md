@@ -1,4 +1,4 @@
-Narmada Engineering College me har student ka ek **roll number** hota hai, jaise `23CS045`. Ye teen hisson se banta hai:
+Roll number check karo. `23CS045` jaise **roll number** ke teen parts hain:
 
 - pehle **2 characters** **digits** hain: joining ka saal (`23`);
 - agle **2 characters** **capital letters** hain: branch (`CS`);

@@ -1,6 +1,4 @@
-Class 8B has just got its maths test back. The class teacher, Mrs. Pillai, writes each student in her register as a **name** and **marks**, in roll-call order. Tomorrow she will name the topper in the morning assembly.
-
-You get `n` students. Each student is one record with two fields: a name and marks.
+You get `n` students in roll-call order. Each student is one record with two fields: a **name** and **marks**.
 
 **Print the name and the marks of the student with the highest marks.**
 

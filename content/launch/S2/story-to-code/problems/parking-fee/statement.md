@@ -1,4 +1,4 @@
-Selvi runs the car parking outside a railway station in Chennai. At the gate she writes down the time each car comes in, and when it leaves she writes the exit time. Times are on a 24-hour clock as `HH:MM`, like `09:05` or `18:40`, and every car leaves on the same day it came.
+You get the entry and exit time of several cars, as `HH:MM` on a 24-hour clock, like `09:05` or `18:40`. Every car leaves on the same day it came. Find the fee of every car.
 
 The parking fee is:
 

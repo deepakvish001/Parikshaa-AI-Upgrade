@@ -1,8 +1,4 @@
-Rehana Varanasi me Banarasi sarees bunti hai. Saree ka border dhaagon ki ek lambi pankti hai, aur wo har dhaage ka rang ek small letter se likhti hai: gehre laal ke liye `d`, sone ke liye `f`, chaandi ke liye `s`, aur aise hi. Border ka pattern `ddddffs` jaisa dikhta hai.
-
-Uski pattern book me jagah kam hai, isliye wo har pattern **compressed** roop me likhti hai. Ek doosre ke paas wale same letter ka har **run** letter aur uske baad **kitni baar** wo dohraata hai, ban jaata hai: `ddddffs` `d4f2s1` ban jaata hai. Baarah `d` ka run `d12` banta hai, dono digits ke saath.
-
-Tumhe `t` patterns milte hain. **Har pattern ke liye uska compressed roop print karo.**
+Tumhe small letters ke `t` patterns milte hain, jaise `ddddffs`. **Har pattern ka compressed form print karo.** Saath-saath aaye same letter ka har **run** letter aur uske baad **kitni baar** aaya, ban jaata hai: `ddddffs` `d4f2s1` banta hai. Barah `d` ka run `d12` banta hai, dono digits ke saath.
 
 Function `compress(s)` likho. Ise ek pattern milta hai aur ye compressed string lautata hai. Iske aas-paas ka program patterns padhta hai aur jo tumhara function lautata hai wo print karta hai.
 

@@ -1,8 +1,4 @@
-Tenzin Shimla me apne school ka weather club chalati hai. Sardi ke har din club, state ke chhote hill stations se har ghante ke taapmaan ki readings jama karta hai. Oonche gaon me aksar poore din zero se neeche rehta hai, isliye reading **negative** bhi ho sakti hai.
-
-Har station ke liye Tenzin ko din ka **swing** chahiye: **sabse oonchi reading minus sabse neechi reading**.
-
-Tumhe `t` stations milte hain. Har station ke liye ek line par `n` readings milti hain. **Har station ka swing print karo.**
+Tumhe `t` stations milte hain. Har station ki `n` temperature readings ek line me hain, aur readings **negative** bhi ho sakti hain. **Har station ka swing print karo: sabse badi reading minus sabse chhoti.**
 
 Kuch baatein yaad rakho:
 

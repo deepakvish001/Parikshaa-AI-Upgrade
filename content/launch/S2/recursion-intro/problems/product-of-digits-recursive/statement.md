@@ -1,6 +1,4 @@
-At the village mela, the lucky-ticket stall gives prize points in a funny way: **the points are the product of the digits of your ticket number**. Ticket 2341 gets `2 · 3 · 4 · 1 = 24` points. A ticket with a 0 anywhere gets 0 points, and a one-digit ticket gets its own digit.
-
-You get `t` ticket numbers. **For each number `n`, print the product of its digits.**
+You get `t` ticket numbers. **For each number `n`, print the product of its digits.** For example, 2341 gives `2 · 3 · 4 · 1 = 24`. A number with a 0 anywhere gives 0, and a one-digit number gives its own digit.
 
 Write it with one recursive function and no loop:
 

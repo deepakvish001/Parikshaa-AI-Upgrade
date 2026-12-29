@@ -1,6 +1,4 @@
-At the kite festival, Arjun has `n` kites, all of different colours. He wants to fly them one after another and wonders: **in how many different orders can he fly them?** The first kite can be any of the `n`, the next any of the `n - 1` left, and so on, so the answer is `n! = n · (n - 1) · ... · 2 · 1`. With no kites there is exactly one order (do nothing), so `0! = 1`.
-
-These numbers grow very fast, so **print `n!` modulo `1000000007`** (the remainder after dividing by `1000000007`).
+You get `t` questions, each with `n`. **Print `n!` modulo `1000000007`** (the remainder after dividing by `1000000007`), using recursion. Here `n! = n · (n - 1) · ... · 2 · 1`, and `0! = 1`.
 
 You get `t` questions. Write it with one recursive function and no loop:
 

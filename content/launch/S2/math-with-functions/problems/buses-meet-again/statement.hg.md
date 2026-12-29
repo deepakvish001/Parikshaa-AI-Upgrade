@@ -1,8 +1,4 @@
-Har subah 6:00 baje do city buses ek hi pal me depot se nikalti hain. **Green Line** har `a` minute me dobara nikalti hai, aur **Blue Line** har `b` minute me.
-
-Depot manager Mrs. Kulkarni agla bada check plan karna chahti hain, jab dono drivers ek saath depot par hon. **Kitne minute baad dono buses phir se ek saath nikalengi?**
-
-Wo samay sabse chhota number hai jise `a` aur `b` dono divide karte hain: `a` aur `b` ka **least common multiple** (lcm).
+Do buses depot se subah 6:00 baje saath nikalti hain. Ek har `a` minute me aur doosri har `b` minute me phir nikalti hai. **Kitne minute baad wo agli baar saath nikalengi?** Ye wo sabse chhota number hai jisse `a` aur `b` dono bhaag dete hain: `a` aur `b` ka **least common multiple** (lcm).
 
 Tumhe routes ke `t` jode milte hain. Har jode ke liye lcm print karo.
 

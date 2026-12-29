@@ -1,8 +1,9 @@
-Pune me Tulsi Baug ke paas ek chhoti dukaan, Laxmi Signs, board par **letter stickers** chipka kar dukaanon aur pandals ke liye posters banati hai. Dukaan ke paas stickers ka ek **stock** hai: lowercase letters ki ek lambi line, jisme har letter ek sticker hai. Agar stock line me teen `a` hain, to dukaan ke paas teen `a` stickers hain.
+Tumhe letter stickers ka **stock** aur kuch **poster texts** milte hain. Har poster ke liye batao ki stock kaafi hai ya nahi, aur nahi to kitne stickers kam hain.
 
-Grahak **poster texts** laate hain. Poster lowercase words ki ek line hai, single spaces ke saath. Space ke liye **koi sticker nahi** lagta; har letter ke liye us letter ka ek sticker lagta hai.
+- Stock lowercase letters ki ek lambi line hai, jisme har letter ek sticker hai. Stock line me teen `a` hain to shop ke paas teen `a` stickers hain.
+- Poster lowercase words ki line hai jinke beech ek space hai. Space ko **koi sticker nahi** chahiye; har letter ko us letter ka ek sticker chahiye.
 
-Maalik har poster ko alag se jaanchte hain, jaise wahi din ka akela order ho. To har poster ke liye stock **phir se poora** hai: jo ek poster use karta, wo agle se kam nahi hota.
+Har poster ko alag se jaancho. Har poster ke liye stock **phir se poora** hota hai: ek poster ka kharcha agle me se nahi ghatta.
 
 Har poster ke liye:
 

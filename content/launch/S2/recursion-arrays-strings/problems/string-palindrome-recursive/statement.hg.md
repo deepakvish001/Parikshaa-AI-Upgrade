@@ -1,6 +1,4 @@
-Riya Diwali mela me naam ke board paint karti hai. Jo words left se right aur right se left ek jaise padhe jaate hain, jaise `level`, `noon` ya `malayalam`, un par wo thodi chhoot deti hai. Aisa word **palindrome** kehlata hai.
-
-Tumhe `t` words milte hain. Har word ke liye, **agar wo palindrome hai to `YES` print karo, aur nahi hai to `NO`.**
+Tumhe `t` words milte hain. Word **palindrome** tab hai jab wo left se right aur right se left same padha jaaye, jaise `level`, `noon` ya `malayalam`. **Har word ke liye palindrome ho to `YES`, warna `NO` print karo.**
 
 Isse ek recursive function se likho, bina loop ke:
 

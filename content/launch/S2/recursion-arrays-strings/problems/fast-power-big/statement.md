@@ -1,4 +1,4 @@
-In the physics lab, Tanvi's group grows a culture of bacteria that multiplies by `b` every hour. After `e` hours there are `b^e` times as many. The numbers get huge, so the lab notebook keeps only **`b^e` modulo `998244353`** (the remainder after dividing by `998244353`, a prime).
+You get `t` questions, each with `b` and `e`. Compute **`b^e` modulo `998244353`** (the remainder after dividing by `998244353`, a prime) with recursion, and also report how deep the recursion went.
 
 `e` can be as large as `10^18`, so multiplying `b` by itself `e` times is far too slow, and a recursion that goes down one step at a time would be `10^18` calls deep. Use **fast power**:
 

@@ -1,8 +1,6 @@
-Jaipur me ek sangeet night par DJ ke paas `n` gaanon ki list hai. Har gaane ka ek code hai, `1` se `1000000` tak. List jaldi me bani thi, to kuch gaane usme ek se zyada baar hain.
+Tumhe `n` song codes ki list milti hai, har ek `1` se `1000000` tak, aur kuch repeat hote hain. Songs pehle se order me bajte hain, koi skip nahi hota, aur jo pehla song pehle baj chuka ho usse theek pehle band ho jaata hai.
 
-Meera ki daadi ka ek niyam hai: **aaj raat koi gaana do baar nahi bajega.** DJ list ko bilkul pehle gaane se, kram se bajata hai, aur us pehle gaane se theek pehle ruk jaata hai jo pehle hi baj chuka hai. Wo koi gaana skip nahi kar sakta.
-
-**DJ kitne gaane bajata hai?**
+**Kitne songs bajte hain?**
 
 Function `longestDistinctPrefix(a)` likho. Ise gaanon ke codes ka array `a` milta hai, aur ye bajaaye gaye gaanon ki ginti lautata hai. Input padhne aur jawab print karne wala code pehle se likha hai.
 

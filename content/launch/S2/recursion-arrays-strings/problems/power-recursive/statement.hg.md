@@ -1,4 +1,4 @@
-Kendriya Vidyalaya ke maths club me Ms. Iyer board par numbers `b` aur `e` ke jode likhti hain aur **`b` ki power `e`** poochhti hain. Base `b` **negative** bhi ho sakta hai, aur jawab bahut bade ho jaate hain, isliye club sirf remainder likhta hai: **`b^e` modulo `1000000007` print karo**, `0` se `1000000006` tak ke ek number ki tarah.
+Tumhe `b` aur `e` ke `t` pairs milte hain. **`b^e` modulo `1000000007` print karo**, `0` se `1000000006` tak ke number ki tarah. Base `b` **negative** ho sakta hai.
 
 Tumhe `t` jode milte hain. Isse ek recursive function se likho, bina loop ke:
 

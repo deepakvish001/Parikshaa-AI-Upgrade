@@ -1,6 +1,4 @@
-On Saturday night, the boys of Krishna Hostel play a phone quiz game. There are `n` players and `m` rounds. In each round a player gets points for right answers and **loses** points for wrong ones, so a round score can be **zero or negative**. The scores form a grid: row `r` is a player, column `c` is a round.
-
-The warden, Mr. Iyer, writes the results on the notice board. He wants two things:
+You get a grid of scores with `n` players (rows) and `m` rounds (columns). A score can be **zero or negative**. Find two things:
 
 1. For **each player**, the best round score and the round where it happened. If the best score appears in more than one round, give the **first** of those rounds.
 2. For the **whole night**, the player and the round of the best score of all. If the best score appears more than once, give the **first** one when you read the grid row by row, from the top row to the bottom row and left to right inside a row. So a smaller player number wins, and for the same player a smaller round number wins.

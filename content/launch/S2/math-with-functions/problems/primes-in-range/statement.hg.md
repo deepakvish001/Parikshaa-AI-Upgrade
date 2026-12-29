@@ -1,8 +1,4 @@
-Shivaji Park stadium ki seats par number likhe hain: 1, 2, 3, aur aage. Diwali ke cricket match me har us seat ko free laddoo milta hai jiska number **prime** hai. Pappu seats ke ek block ka laddoo stall chalata hai: seat `l` se seat `r` tak, **dono shaamil**.
-
-**`l` se `r` tak kitne prime seat numbers hain?**
-
-Prime wo number hai jo 1 se bada ho aur jiske divisors sirf 1 aur wo khud hon. To **1 prime nahi hai**, aur 2 sabse chhota prime hai.
+Seats ke numbers 1, 2, 3, aise hain. Tumhe do numbers `l` aur `r` milte hain. **`l` se `r` tak, dono shaamil, kitne prime numbers hain?** Prime 1 se bada wo number hai jiske divisors sirf 1 aur wo khud hain. To **1 prime nahi hai**, aur 2 sabse chhota prime hai.
 
 Do functions likho:
 

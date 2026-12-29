@@ -1,6 +1,4 @@
-Riya ke paas naya gullak hai. Din 1 par wo 1 rupaya daalti hai, din 2 par 2 rupaye, din 3 par 3 rupaye, aur aise hi: din `k` par wo `k` rupaye daalti hai.
-
-Uske dost sawaal poochhte hain jaise "`n` din ke baad gullak me kitne paise hain?" **Har sawaal ke liye `1 + 2 + ... + n` print karo.**
+Tumhe kuch sawaal milte hain, har ek me `n`. **Har ek ke liye `1 + 2 + ... + n` print karo.** Jaise `n` un dino ki ginti hai jab piggy bank me paise daale gaye, din `k` par `k` rupees (day 1, day 2, day 3 aise aage).
 
 Isse ek recursive function se likho, bina loop ke:
 

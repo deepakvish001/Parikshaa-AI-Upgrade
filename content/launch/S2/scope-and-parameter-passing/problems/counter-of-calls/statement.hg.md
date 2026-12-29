@@ -1,8 +1,6 @@
-Sunrise Public School ke gate ke paas highway par ek speed camera laga hai. Wahan se guzarne wali har gaadi check hoti hai. Agar koi gaadi **speed limit se tez** chalti hai, to camera traffic police booth me alarm bajata hai.
+Tumhe kai dino ki vehicles ki speeds aur ek speed limit milti hai. **Speed limit se tez** jaane wali vehicle alarm bajati hai. **Har din ke liye print karo ki us din alarm kitni baar baja.**
 
-Havaldar Pinto har din ke liye jaanna chahte hain ki **us din alarm kitni baar baja**.
-
-Camera ka software teen hisson ke aas-paas pehle se likha hai:
+Code pehle se teen cheezon ke aas-paas likha hai:
 
 - ek **global counter** `rings`, jise har function dekh sakta hai;
 - `newDay()`, jo har din ki shuruaat me bulaya jaata hai: ise `rings` ko wapas `0` karna hai;

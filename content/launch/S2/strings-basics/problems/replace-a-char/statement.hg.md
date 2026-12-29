@@ -1,6 +1,4 @@
-Bunty Kochi ke bus stand ke paas sticker ki dukaan chalata hai. Uski machine type kiye word se sticker par naam chhaapti hai. Aaj ek customer ne ek galti pakdi: Bunty ne ek galat character **har jagah** type kar diya jahan wo aata hai, jaise `e` ki jagah `a`.
-
-Tumhe type kiya hua word `s`, galat character `x` aur sahi character `y` milta hai. **Word ko har `x` ki jagah `y` lagaakar print karo.** Baaki saare characters waise hi rehte hain.
+Tumhe ek word `s`, galat character `x` aur sahi character `y` milta hai. **Har `x` ko `y` se badalkar word print karo.** Baaki characters waise hi rehte hain. Jaise `x` `a` aur `y` `e` ho sakta hai.
 
 Function `replaceChar(s, x, y)` likho:
 

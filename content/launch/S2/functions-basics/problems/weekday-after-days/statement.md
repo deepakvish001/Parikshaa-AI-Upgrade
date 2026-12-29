@@ -1,8 +1,6 @@
-Meera's grandmother in Udaipur plans everything around the week: the vegetable market comes on Thursday, the temple fair on Sunday. People keep asking her: "The wedding is `k` days from today. Which day of the week will that be?" Meera wants to write a program that answers for her.
+You get `t` questions. Each gives today's day number `d` and a number of days `k`. **For each question, print the name of the day that comes `k` days after today.**
 
 The days have numbers: **0 is Monday**, 1 is Tuesday, 2 is Wednesday, 3 is Thursday, 4 is Friday, 5 is Saturday and **6 is Sunday**. After Sunday comes Monday again.
-
-You get `t` questions. Each one gives today's day number `d` and a number of days `k`. **For each question, print the name of the day that comes `k` days after today.**
 
 Some things to keep in mind:
 

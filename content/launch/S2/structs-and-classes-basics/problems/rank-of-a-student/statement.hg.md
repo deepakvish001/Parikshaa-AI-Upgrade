@@ -1,6 +1,4 @@
-Green Valley School me result ka din hai. Class 10A ka register har student ko ek **roll number**, ek **naam** aur 100 me se **marks** ki tarah likhta hai. Subah bhar parents office ki khidki par aate hain aur ek baar me ek roll number poochhte hain: "Mere bachche ki rank kya hai?"
-
-Tumhe `n` students milte hain, phir `q` queries. Har student ek record hai jisme teen fields hain: roll number, naam aur marks.
+Tumhe `n` students aur phir `q` queries milti hain. Har student ek record hai jisme teen fields hain: **roll number**, **naam** aur 100 me se **marks**. Har query ek roll number poochhti hai.
 
 **Har query ke liye student ka naam aur rank print karo, ya `NOT FOUND` agar kisi student ka wo roll number nahi hai.**
 

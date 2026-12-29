@@ -1,8 +1,4 @@
-At the railway reservation counter, every ticket has a long code made only of digits, such as `0040731`. The clerk, Mr. Bhatt, checks a ticket by adding up all the digits of its code: for `0040731` that is `0 + 0 + 4 + 0 + 7 + 3 + 1 = 15`.
-
-The codes can be up to 5000 digits long, far too long to fit in any number type, so we work on the code as a **string**. A code may start with `0`.
-
-You get `t` codes. For each code, **print the sum of its digits**.
+You get `t` codes made only of digits. **For each code, print the sum of its digits.** For `0040731` that is `0 + 0 + 4 + 0 + 7 + 3 + 1 = 15`. A code can be up to 5000 digits long, far too long for any number type, so work on it as a **string**. A code may start with `0`.
 
 Write one recursive function and no loop for the sum:
 

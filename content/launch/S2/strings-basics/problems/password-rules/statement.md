@@ -1,4 +1,4 @@
-Tanvi is building the sign-up page for **Utsav**, her college fest. Every student picks a password, and the page must say at once if it is strong enough. A password is **strong** when all five rules hold:
+You get passwords to check. A password is **strong** when all five rules hold:
 
 1. its length is **at least 8**;
 2. it has at least one **capital letter** (`A`-`Z`);

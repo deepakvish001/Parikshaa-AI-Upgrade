@@ -1,4 +1,4 @@
-Kabir runs a cricket fan page from Lucknow. His friends joke that he can post faster without vowels, so he makes a game of it: every post goes out with **all the vowels removed**.
+You get one line of text, a tweet. Remove **all the vowels** from it and count how many you removed.
 
 The vowels are `a`, `e`, `i`, `o` and `u`, both **small and capital**. Nothing else is a vowel: `y` and `Y` stay. Spaces, digits and punctuation also stay, exactly where they are, even two spaces in a row.
 

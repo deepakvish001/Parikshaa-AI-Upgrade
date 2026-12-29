@@ -1,4 +1,4 @@
-School ke maths club me Kavya apne doston ke saath ek number game khelti hai. Ek number `n` se shuru karo. Ek **step** me:
+Tumhe `t` numbers milte hain. Har ek ko `1` tak pahunchne me kitne steps lagte hain, gino. Ek **step** me:
 
 - agar `n` even hai, wo `n / 2` ban jaata hai;
 - agar `n` odd hai, wo `3n + 1` ban jaata hai.

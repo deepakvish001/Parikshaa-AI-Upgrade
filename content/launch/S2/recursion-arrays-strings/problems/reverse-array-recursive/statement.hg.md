@@ -1,6 +1,4 @@
-Itarsi junction par Narmada Express ka engine train ke aage se peeche chala jaata hai, aur train ulti disha me nikalti hai. Platform ka display `n` coach numbers ko engine wale end se dikhata hai, to ab list ko **ulte kram me** dikhana hai.
-
-**Coach numbers ulte kram me print karo.**
+Tumhe `n` coach numbers ki list milti hai. **Coach numbers ulte order me print karo.** Recursion se array ko hi ulta karo.
 
 Isse ek recursive function se likho, bina loop ke. Ye array ko **wahi par (in place)** badalta hai:
 

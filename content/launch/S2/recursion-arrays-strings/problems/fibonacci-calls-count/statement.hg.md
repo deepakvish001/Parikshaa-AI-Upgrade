@@ -1,4 +1,4 @@
-Hostel ke common room me Kabir whiteboard par Fibonacci numbers likhta hai: `0, 1, 1, 2, 3, 5, 8, ...`. Har number apne pehle wale do numbers ka jod hai. Uski roommate Isha bagal me seedha recursive function likhti hai aur poochhti hai: **`fib(n)` nikaalne ke liye ye function kitni baar call hota hai?**
+Fibonacci numbers `0, 1, 1, 2, 3, 5, 8, ...` hain: har ek pichhle do ka jod hai. Diye gaye `n` ke liye `fib(n)` nikaalo, aur ye bhi ki **seedha recursive function use nikaalne me kitni baar call hota hai**.
 
 Function ye hai:
 

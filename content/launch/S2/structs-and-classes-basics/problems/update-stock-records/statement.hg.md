@@ -1,6 +1,4 @@
-Sharma Kirana Store apna stock ek notebook me rakhta hai. Har item ka ek chhota **code** hai (jaise `RICE` ya `DAL2`) aur ek **quantity**. Din bhar Sharma uncle updates likhte hain: ek code aur ek badlav, `+5` jab bori aati hai aur `-3` jab koi customer teen packet kharidta hai.
-
-Tumhe `n` items milte hain, phir `m` updates. Har item ek record hai jisme do fields hain: code aur quantity.
+Tumhe `n` items aur phir `m` updates milte hain. Har item ek record hai jisme do fields hain: **code** (jaise `RICE` ya `DAL2`) aur **quantity**. Har update ek code aur ek badlav hai, jaise `+5` ya `-3`.
 
 **Updates ko kram se lagao, phir har item ka code aur final quantity print karo, input wale kram me.**
 

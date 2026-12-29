@@ -1,4 +1,4 @@
-Meera Nashik ki town library me lending desk sambhalti hai. Jab koi book late wapas aati hai, to wo apni desk par rakhe rule card se fine leti hai:
+Tumhe `q` book returns milte hain, har ek me late dino ki ginti aur book ka price. Har ek ka fine nikaalo. Rules ye hain:
 
 - Late days **1 se 7** tak har din ke **2 rupees**.
 - Late days **8 se 30** tak har din ke **5 rupees**.
@@ -6,8 +6,6 @@ Meera Nashik ki town library me lending desk sambhalti hai. Jab koi book late wa
 - Fine **kabhi bhi book ke price se zyada nahi** hota. Agar din jod kar zyada banta hai, to reader book ka price hi deta hai.
 
 Har din ka charge uske apne slab ke rate se lagta hai. To jo book 10 din late hai wo 7 × 2 + 3 × 5 = 29 rupees deti hai, 10 × 5 = 50 nahi. Jo book time par wapas aaye uske 0 late days hain aur wo 0 deti hai.
-
-Tumhe `q` returns milte hain. Har return me late days `d` aur book ka price `p` hai. **Har return ka fine print karo.**
 
 Isse do functions se likho:
 

@@ -1,6 +1,4 @@
-Shalini Ma'am Nagpur ke ek school me class 8 ko padhati hain. Term ke end me wo har student ka report card bharti hain. Card par marks nahi dikhte. Card par ek **grade letter** dikhta hai.
-
-Marks 0 se 100 tak ke poore numbers hain. Grade is table se aata hai:
+Tumhe `t` students ke marks milte hain, 0 se 100 tak ke whole numbers. **Har student ka grade letter is table se print karo:**
 
 | Marks | Grade |
 |---|---|
@@ -11,7 +9,5 @@ Marks 0 se 100 tak ke poore numbers hain. Grade is table se aata hai:
 | 0 se 39 | F |
 
 Band ke dono kinaare band ke andar hain. To 90 A hai, aur 89 B hai. Koi grade E nahi hai.
-
-Tumhe `t` students ke marks milte hain. **Har student ke liye grade letter print karo.**
 
 Ek function `gradeOf(marks)` likho. Ye ek student ke marks leta hai aur grade ko ek character ki tarah lautata hai. Har student ke liye ise ek baar bulao.

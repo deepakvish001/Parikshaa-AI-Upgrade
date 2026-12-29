@@ -1,6 +1,4 @@
-In a village near Jaipur, the ration shop has **one counter**. Mohan Lal, the shopkeeper, weighs the wheat, rice and sugar for one family at a time, and every family takes exactly `s` minutes.
-
-The shop has a token machine. When a person arrives, the machine prints their arrival time: the number of minutes since the machine was switched on. People stand in one line in the order they arrived, and the times never go down.
+A shop has **one counter**, and every person takes exactly `s` minutes. You get each person's arrival time in minutes. People stand in one line in the order they arrived, and the times never go down.
 
 The counter works like this:
 

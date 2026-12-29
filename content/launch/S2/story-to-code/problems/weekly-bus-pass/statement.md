@@ -1,4 +1,4 @@
-Kiran manages the field staff of a small courier office in Bengaluru. The staff travel by city bus, and Kiran pays for every trip. The bus depot sells two things:
+You get the number of bus trips on each of `n` days, numbered from 1. You can buy:
 
 - a **ticket** for one trip, at `c` rupees;
 - a **weekly pass** at `p` rupees, which covers **every trip of one calendar week**, however many there are.

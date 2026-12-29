@@ -1,8 +1,4 @@
-Ms. Iyer ki physics lab me har group ek steel rod ki lambai naapta hai aur uska **error** likhta hai: reading asli lambai se kitni door hai, micrometres me. Error **positive** (zyada lamba), **negative** (chhota) ya **0** ho sakta hai.
-
-Lab report ke liye unhe har error ka **square** chahiye. Par asli errors register me **bina badle** rehne chahiye, kyunki agli class unhe phir se jaanchti hai.
-
-**Errors print karo, phir unke squares, phir errors ek baar aur.** Teesri line saabit karti hai ki asli list ko chhua nahi gaya.
+Tumhe errors ki list milti hai, har ek **positive**, **negative** ya **0** ho sakta hai. **Pehle errors, phir unke squares, phir errors dobara print karo.** Original list **bilkul na badle**, teesri line yahi saabit karti hai.
 
 Function `squaredCopy(a)` likho. Ise list `a` milti hai aur ye usi size ki **nayi list lautata** hai, jiske box `i` me `a[i] * a[i]` ho. Ise `a` ko **badalna nahi** hai:
 

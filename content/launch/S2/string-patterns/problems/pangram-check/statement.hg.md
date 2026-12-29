@@ -1,6 +1,4 @@
-Annual Day ke liye class 8 ke students school ke liye ek sandesh ke saath ek lamba banner paint kar rahe hain. Art teacher, Fatima ma'am, chahti hain ki banner me **alphabet ka har letter kam se kam ek baar** aaye, taaki har bachche ko ek letter paint karne mile.
-
-Tumhe sandesh **ek poori line** ki tarah milta hai. Usme small aur capital letters, digits, spaces aur punctuation ho sakte hain. **Agar `a` se `z` tak har letter aata hai, to `YES` print karo. Warna print karo ki kitne letters gaayab hain.**
+Tumhe ek message **ek poori line** me milta hai. Usme small aur capital letters, digits, spaces aur punctuation ho sakte hain. **`a` se `z` tak har letter aaya ho to `YES` print karo. Warna kitne letters gayab hain, wo print karo.**
 
 Function `countMissing(line)` likho. Ise poori line milti hai aur ye lautata hai ki 26 me se kitne letters usme nahi aate. Iske aas-paas ka program line padhta hai aur jab tumhara function 0 lautaye to `YES` print karta hai, warna wo number.
 

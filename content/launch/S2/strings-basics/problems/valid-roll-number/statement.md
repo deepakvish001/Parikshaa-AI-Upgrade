@@ -1,4 +1,4 @@
-At Narmada Engineering College, every student has a **roll number** like `23CS045`. It is made of three parts:
+Check roll numbers. A **roll number** like `23CS045` has three parts:
 
 - the first **2 characters** are **digits**: the year of joining (`23`);
 - the next **2 characters** are **capital letters**: the branch (`CS`);

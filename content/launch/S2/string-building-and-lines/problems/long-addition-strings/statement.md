@@ -1,8 +1,6 @@
-At the Pune Science Mela, Class 8 runs a booth called **The Big Number Counter**. A visitor writes two huge numbers on long paper strips, and the booth's program adds them. Some numbers have a hundred thousand digits, far too many for any integer type, so the program must add them the way we learnt in school: **digit by digit, from the right, with a carry**.
+At a Class 8 booth, you get `t` pairs of huge numbers as text. **For each pair, print the sum.** Some have a hundred thousand digits, far too many for any integer type, so add them as in school: **digit by digit, from the right, with a carry**.
 
-Visitors are careless. Sometimes they start a number with **zeros**, like `0099`. The sum must be printed **without leading zeros**: `0099 + 1` is `100`. If the sum is zero, print a single `0`.
-
-You get `t` pairs of numbers. **For each pair, print the sum.**
+A number can start with **zeros**, like `0099`. The sum must be printed **without leading zeros**: `0099 + 1` is `100`. If the sum is zero, print a single `0`.
 
 Write the function `addStrings(a, b)`. It gets the two numbers as strings of digits and returns their sum as a string. The program around it reads the numbers and prints what your function returns.
 

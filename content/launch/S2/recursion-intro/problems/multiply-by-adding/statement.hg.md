@@ -1,6 +1,4 @@
-College mess ek thali `a` rupaye me bechta hai. Har din ke ant me manager ko `b` pata hota hai, us din biki thaliyon ki ginti. Use din ka paisa chahiye, `a × b`. Par purane cash calculator ki `×` key tooti hai: **sirf `+` chalta hai**.
-
-Tumhe `t` din milte hain. Har din ke liye `a` aur `b` milte hain. **`a × b` print karo, us din ka paisa, sirf jod (addition) se nikaal kar.**
+Tumhe `t` din milte hain, har ek me `a`, ek thali ka price rupees me, aur `b`, bikne wali thalis ki ginti. **Us din ka paisa `a × b` print karo, sirf addition use karke.**
 
 Ise ek recursive function `multiply(a, b)` se likho:
 

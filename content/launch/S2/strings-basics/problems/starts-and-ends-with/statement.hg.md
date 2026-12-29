@@ -1,4 +1,4 @@
-Gyan Jyoti School ke Hindi period me Iyer ma'am **Aage-Peeche** naam ka game khelti hain. Wo board par ek word `w` likhti hain aur ek card dikhati hain jis par letters ka ek tukda `p` hai. Class ko batana hai ki tukda kahan baitha hai:
+Tumhe `t` rounds milte hain, har ek me word `w` aur letters ka piece `p`. Batao piece kahan baithta hai:
 
 - `BOTH` agar `w`, `p` se **shuru hota hai** aur `p` par **khatam bhi hota hai**;
 - `START` agar `w`, `p` se shuru hota hai par us par khatam nahi hota;

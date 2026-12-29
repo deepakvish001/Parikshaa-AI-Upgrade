@@ -1,7 +1,7 @@
-Ishaan plays a game on his old calculator. He types a number `n`. Then, until the display shows `1`, he presses one key per **step**:
+You get `t` numbers `n`. Reduce each to `1`, one **step** at a time:
 
-- if the number is even, he presses `÷ 2`;
-- if the number is odd (and not 1), he presses `− 1`.
+- if the number is even, divide it by 2 (`÷ 2`);
+- if the number is odd (and not 1), subtract 1 (`− 1`).
 
 Write `f(n)` for the number of steps. So `f(1) = 0`, `f(n) = 1 + f(n / 2)` for even `n`, and `f(n) = 1 + f(n − 1)` for odd `n > 1`. For example `7 → 6 → 3 → 2 → 1`, so `f(7) = 4`.
 

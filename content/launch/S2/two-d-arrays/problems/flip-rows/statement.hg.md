@@ -1,6 +1,4 @@
-Ananya Jaipur me apni maa ki block-print dukaan par madad karti hai. Har design ek grid hai jisme `n` rows aur `m` columns hain, aur har cell me ek **rang ka number** hai.
-
-Dupatta dono siron se chhapta hai, isliye Ananya ko **usi asli design** ke do naye roop chahiye:
+Tumhe `n` rows aur `m` columns ka grid milta hai, har cell me ek **colour number**. **Ek hi original design** ke do naye views banao:
 
 1. **Ulta (upside down)**: rows ulte kram me. Design ki aakhri row sabse pehle aati hai aur pehli row sabse aakhir me. Har row ke andar rang usi kram me rehte hain.
 2. **Left se right mirror**: har row right se left padhi jaaye. Rows apni jagah par rehti hain.

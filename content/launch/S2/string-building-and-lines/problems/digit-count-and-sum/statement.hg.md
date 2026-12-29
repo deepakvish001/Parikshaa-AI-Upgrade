@@ -1,6 +1,4 @@
-School ke **Ganit Mela** (maths fair) me ek stall screen par ek bada number chamkata hai. Bachche do jawab chillaate hain: number me **kitne digits** hain, aur **uske digits ka jod**. Volunteer Farhan ko unhe jaldi jaanchne ke liye ek program chahiye.
-
-Tumhe `t` numbers milte hain. Har ek `0` se `10^18` tak ka poora number hai. **Har number ke liye print karo ki usme kitne digits hain, phir ek space, phir uske digits ka jod.**
+Tumhe `t` numbers milte hain. Har ek `0` se `10^18` tak ka whole number hai. **Har number ke digits ki ginti, phir space, phir digits ka sum print karo.**
 
 Jaise, `2026` me `4` digits hain aur unka jod `2 + 0 + 2 + 6 = 10` hai, to line `4 10` hai. Number `0` ek digit se likha jaata hai, to uski line `1 0` hai.
 

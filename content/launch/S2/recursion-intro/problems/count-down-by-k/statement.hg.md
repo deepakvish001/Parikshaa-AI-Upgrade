@@ -1,6 +1,4 @@
-Hostel ki paani ki tanki me subah 6 baje `n` litre paani hai. Har ghante hostel `k` litre use karta hai. Caretaker Ramesh bhaiya har ghante ki shuruaat me reading likhte hain, **jab tak kuch paani bacha ho**: `n`, phir `n − k`, phir `n − 2k`, aur aise hi aage. Jab reading `0` ya usse kam hogi, tanki khaali hai aur wo likhna band kar dete hain.
-
-Tumhe `t` din milte hain. Har din ke liye `n` aur `k` milte hain. **Ramesh bhaiya jo readings likhte hain, unhe ek line me, single space se alag karke print karo.**
+Tumhe `t` cases milte hain, har ek me `n` aur `k`. Subah 6 baje tank me `n` litre hai aur har ghante `k` litre use hota hai. **Readings `n`, phir `n − k`, phir `n − 2k`, aise hi, jab tak reading `0` se upar ho, ek line par single spaces ke saath print karo.**
 
 Ise ek recursive function `countDown(n, k)` se likho (Python aur C me: `count_down`):
 

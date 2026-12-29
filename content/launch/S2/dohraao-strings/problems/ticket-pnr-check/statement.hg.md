@@ -1,4 +1,4 @@
-Nagpur railway station par Imran ticket counter ke liye ek chhota checker likhta hai. Passenger ek **PNR** bolta hai, aur checker batata hai ki wo asli ho sakta hai ya nahi.
+Tumhe kuch strings milti hain. Har ek ke liye batao ki wo asli **PNR** ho sakta hai ya nahi.
 
 PNR valid hai jab wo **teen niyam** maane, **isi kram me** jaanche hue:
 

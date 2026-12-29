@@ -1,6 +1,4 @@
-The parents' group of a school in Jaipur has a chat bot that saves every message to a notice board. Messages arrive in a mess: people press the space bar many times, and some type in **CAPITALS** to look important.
-
-Before a message is saved, the bot cleans it:
+You get one chat message. Clean it and print the result.
 
 - every **run of spaces** between two words becomes **one space**;
 - every **capital letter** becomes a small letter;

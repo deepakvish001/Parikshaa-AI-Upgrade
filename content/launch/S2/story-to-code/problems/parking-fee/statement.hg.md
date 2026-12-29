@@ -1,4 +1,4 @@
-Selvi Chennai me ek railway station ke bahar car parking chalaati hai. Gate par wo har car ke aane ka time likhti hai, aur jab car jaati hai to jaane ka time likhti hai. Times 24 ghante ki ghadi me `HH:MM` ki tarah hain, jaise `09:05` ya `18:40`, aur har car usi din chali jaati hai jis din aayi.
+Tumhe kai cars ke entry aur exit time milte hain, 24-hour clock par `HH:MM` me, jaise `09:05` ya `18:40`. Har car usi din jaati hai jis din aayi. Har car ki fee nikaalo.
 
 Parking ki fees ye hai:
 

@@ -1,6 +1,4 @@
-Sunrise Public School me Sports Day hai, aur aakhri event do houses ke beech ek lamba cricket match hai: team `A` aur team `B`. Scorer, Mr. Bhatt, har player ke liye ek line likhte hain: player ka **naam**, **team** ka letter aur us player ke **runs**.
-
-Tumhe `n` players milte hain. Har player ek record hai jisme teen fields hain: naam, team aur runs.
+Do teams, `A` aur `B`, ne cricket match khela. Tumhe `n` players milte hain. Har player ek record hai jisme teen fields hain: **naam**, **team** ka letter aur us player ke **runs**.
 
 **Team A ke kul runs aur team B ke kul runs print karo. Phir jeetne wali team ke top scorer ka naam print karo.**
 

@@ -1,8 +1,4 @@
-Gupta Traders purane bazaar ki ek wholesale dukaan hai. Wahan dukandaar aur builders thok me khareedte hain, isliye ek bill bahut bada ho sakta hai. Bill ki har line ek item hai jisme ek **naam**, ek unit ki **price**, aur **quantity** `qty` hai.
-
-Ek line ki cost `price · qty` hai. Bill ka total saari line costs ka jod hai.
-
-Tumhe ek bill ki `n` lines milti hain. Har line ek record hai jisme teen fields hain: name, price aur qty.
+Tumhe ek bill ki `n` lines milti hain. Har line ek item hai: **naam**, ek unit ka **price**, aur **quantity** `qty`. Ek line ka cost `price · qty` hai, aur bill ka total saari line costs ka sum hai.
 
 **Bill ka total print karo. Phir us item ka naam print karo jiski line cost sabse badi hai.**
 

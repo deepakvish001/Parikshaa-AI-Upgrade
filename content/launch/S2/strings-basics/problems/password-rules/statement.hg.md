@@ -1,4 +1,4 @@
-Tanvi apne college fest **Utsav** ka sign-up page bana rahi hai. Har student ek password chunta hai, aur page ko turant batana hai ki wo kaafi strong hai ya nahi. Password **strong** hai jab paanchon rules sach hon:
+Tumhe check karne ke liye passwords milte hain. Password **strong** tab hai jab paancho rules poore hon:
 
 1. uski length **kam se kam 8** ho;
 2. usme kam se kam ek **capital letter** (`A`-`Z`) ho;

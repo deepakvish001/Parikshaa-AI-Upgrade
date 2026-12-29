@@ -1,4 +1,4 @@
-Ravi Pune me auto rickshaw chalata hai. Uska meter sheher ke fare card ke hisaab se chalta hai, aur aaj wo apne program se meter ko jaanchna chahta hai. Fare card ke teen niyam hain:
+Tumhe `t` auto rides milti hain, har ek ki distance aur waiting time ke saath. Har ride ka kiraya nikaalo. Fare card ke teen rules hain:
 
 - **Base fare 30 rupaye hai**. Ye ride ke pehle **1500 metre** cover karta hai.
 - Pehle 1500 metre ke baad, **har shuru hua kilometre 15 rupaye ka hai**. Ek kilometre 1000 metre ka hota hai. Naye kilometre me 1 metre bhi gaye to wo poora kilometre gina jaata hai.

@@ -1,4 +1,4 @@
-At a saree mill in Surat, every border design is stored as a word of small letters, one letter per thread colour, for example `abab`. The loom can save memory if a design is just a short **block** of colours woven again and again. `abab` is the block `ab` woven 2 times; `abcabcabc` is the block `abc` woven 3 times.
+You get `t` words of small letters, such as `abab`. A word may be a short **block** written again and again: `abab` is the block `ab` 2 times, and `abcabcabc` is the block `abc` 3 times. For each word, find the length of the shortest such block.
 
 For a word `s` of length `n`, a block length `p` **works** when:
 

@@ -1,6 +1,4 @@
-Sports day par class 3 ke bachche march ke liye ek lambi line me khade hote hain. Coach Rekha chahti hain ki line **aage se ginti bole**: pehla bachcha 1 bole, agla 2, aur aise hi aakhri bachche tak, jo `n` bolta hai.
-
-Tumhe `n` milta hai. **1 se `n` tak ke numbers badhte kram me, ek line me, single space se alag karke print karo.**
+Class 3 ke bachche line me ginti bolte hain. Tumhe bachchon ki ginti `n` milti hai. **1 se `n` tak ke numbers badhte order me ek line par, single spaces ke saath print karo.**
 
 Isse ek recursive function se likho, bina loop ke:
 

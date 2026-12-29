@@ -1,6 +1,4 @@
-Riya has a new piggy bank. On day 1 she puts in 1 rupee, on day 2 she puts in 2 rupees, on day 3 she puts in 3 rupees, and so on: on day `k` she puts in `k` rupees.
-
-Her friends ask questions like "how much money is in the piggy bank after `n` days?" **For each question, print `1 + 2 + ... + n`.**
+You get some questions, each with `n`. **For each one, print `1 + 2 + ... + n`.** For example, `n` can be the number of days a piggy bank was filled, with `k` rupees put in on day `k` (day 1, day 2, day 3 and so on).
 
 Write it with one recursive function and no loop:
 

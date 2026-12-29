@@ -1,6 +1,4 @@
-Anu ki colony me har lane ke ghar `1` se `n` tak numbered hain. Diwali ki raat sirf **even number** wale ghar diye jalaate hain, aur har ek apne ghar number jitne diye jalaata hai: ghar 2 me 2 diye, ghar 4 me 4 diye, aur aise hi aage.
-
-Tumhe `t` lanes milti hain. Har lane ke liye uska aakhri ghar number `n` milta hai. **Us lane me kitne diye jalte hain? `2 + 4 + 6 + ...` print karo, 2 se `n` tak har even number jod kar.**
+Tumhe `n` ki `t` values milti hain. **Har ek ke liye `2 + 4 + 6 + ...` print karo, yaani 2 se `n` tak ke saare even numbers ka jod.** Har `n` ek lane ka aakhri house number hai jisme houses `1` se `n` tak hain, aur sirf even houses apne number jitne diye jalate hain (house 2, 2 diye; house 4, 4 diye).
 
 Ise ek recursive function `evenSum(n)` se likho (Python aur C me: `even_sum(n)`):
 

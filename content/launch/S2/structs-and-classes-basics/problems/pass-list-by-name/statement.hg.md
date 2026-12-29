@@ -1,6 +1,4 @@
-Class 10A ke half-yearly results aa gaye hain. School notice board par ek pass list lagata hai: un sab students ke naam jinhe pass mark `p` ke **kam se kam** barabar marks mile, register ke kram me, aur unke neeche list me students ki ginti.
-
-Tumhe `n` students milte hain. Har student ek record hai jisme do fields hain: naam aur marks.
+Tumhe `n` students aur pass mark `p` milta hai. Har student ek record hai jisme do fields hain: **naam** aur **marks**.
 
 **Har us student ka naam print karo jiske marks ≥ `p` hain, har line me ek, input ke kram me. Phir print karo ki aise kitne students hain.**
 
