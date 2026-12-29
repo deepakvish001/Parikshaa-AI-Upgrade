@@ -1,4 +1,4 @@
-Ye method bina labels ke photos se seekhta hai. Har photo se kai tukde kaate jaate hain, jinhe **views** kehte hain. Pehle do views ko ek soft cluster assignment milta hai, yaani **code**, aur usi photo ke har doosre view ko use predict karna hota hai. Codes, loss aur cluster centres ka gradient banao.
+Bina label wali photos se seekhne wale method ke codes, loss aur cluster centres ka gradient banao.
 
 ### Setup
 

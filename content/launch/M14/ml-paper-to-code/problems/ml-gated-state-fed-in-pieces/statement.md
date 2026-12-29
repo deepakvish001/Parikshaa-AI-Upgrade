@@ -1,4 +1,4 @@
-Rebuild the block below from its text, so that it can also read a sequence piece by piece.
+Build the block below so that it can also read a sequence piece by piece.
 
 ### Setup
 

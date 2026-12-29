@@ -1,4 +1,4 @@
-Kai optimisers har weight ke liye squared gradient ka ek running average rakhte hain, aur bade model mein ye table khud model jitni badi hoti hai. Neeche ka section, jo is problem ke liye likha gaya hai, ek aisa optimiser batata hai jo bahut kam rakhta hai. Text padhkar use banao.
+Aisa optimiser banao jo har weight ke squared gradient average se bahut kam store kare. Neeche wala method follow karo.
 
 ### Setup
 

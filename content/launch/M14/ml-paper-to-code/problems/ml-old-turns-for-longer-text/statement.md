@@ -1,4 +1,4 @@
-Below is a method section written for this problem. **Build the attention layer from it.**
+**Build the attention layer** described in the method below.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Ek search team behtar lists chahti hai, par list ki quality tabhi badalti hai jab do rows jagah badlein, isliye uska koi kaam ka slope nahi hai. Neeche ka section, jo is problem ke liye likha gaya hai, phir bhi slope banata hai. Text padhkar use banao.
+List quality ke liye slope banao, jo sirf do rows ki adla-badli par badalti hai. Neeche wala method follow karo.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Many optimisers keep a running average of the squared gradient for every weight, and for a big model this table is as large as the model itself. The section below, written for this problem, describes an optimiser that keeps far less. Build it from the text.
+Build an optimiser that stores far less than one squared-gradient average per weight. Follow the method below.
 
 ### Setup
 
