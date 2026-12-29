@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-servers-for-the-morning",
+  "version": 1,
+  "title": "Servers for the 8 O'Clock Attendance",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common first sizing of a fleet for its peak.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "The read path",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the three needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ pupils ≤ 500000`, `1 ≤ pages ≤ 20`, `1 ≤ minutes ≤ 60`\n- `1 ≤ slots ≤ 100`, `1 ≤ budget ≤ 10^6`\n- `1 ≤` length of `types` `≤ 5`\n- `50 ≤ rps ≤ 5000`, `1 ≤ price ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "pupils",
+      "type": "int",
+      "min": 1,
+      "max": 500000
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "slots",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all three needs.",
+    "multiple_answers": "Any design that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-for-each-request.py"
+      },
+      "expect": "WA",
+      "why": "Picks the type with the lowest price for each request it can take; servers are rented whole, so a big one that stands half empty is dearer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-servers-filled-to-the-top.py"
+      },
+      "expect": "WA",
+      "why": "Fills each server to 100% of its tested speed, which leaves no room when the morning is a little worse than planned."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-rack.py"
+      },
+      "expect": "WA",
+      "why": "Takes the cheapest bill of all, often many small servers, and finds no place for them in the rack."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"pupils\": 60000, \"pages\": 6, \"minutes\": 10, \"slots\": 4, \"types\": [{\"rps\": 200, \"price\": 14}, {\"rps\": 500, \"price\": 30}, {\"rps\": 2000, \"price\": 110}], \"budget\": 62}\n{\"pupils\": 60000, \"pages\": 6, \"minutes\": 10, \"slots\": 1, \"types\": [{\"rps\": 200, \"price\": 14}, {\"rps\": 500, \"price\": 30}, {\"rps\": 2000, \"price\": 110}], \"budget\": 115}\n",
+          "expected": "{\"type\": 1, \"servers\": 2}\nbusy:ok rack:ok cost:ok\n{\"type\": 2, \"servers\": 1}\nbusy:ok rack:ok cost:ok\n",
+          "explanation": "360000 pages in 600 seconds are 600 requests a second. Type 0 needs 5 servers and the rack has 4 places. Type 1 needs 2, each 60% busy, for 60. In the second case there is 1 place, so only the biggest type (type 2) will do, for 110."
+        },
+        {
+          "input": "1\n{\"pupils\": 60000, \"pages\": 6, \"minutes\": 10, \"slots\": 1, \"types\": [{\"rps\": 200, \"price\": 14}, {\"rps\": 500, \"price\": 30}, {\"rps\": 2000, \"price\": 110}], \"budget\": 100}\n",
+          "expected": "null\nno design\n",
+          "explanation": "The rack has 1 place. Only type 2 carries 600 requests a second alone, and it costs 110, more than 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pupils\": 1, \"pages\": 1, \"minutes\": 1, \"slots\": 1, \"types\": [{\"rps\": 50, \"price\": 1}], \"budget\": 1}\n",
+          "note": "one pupil, one page"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pupils\": 42000, \"pages\": 2, \"minutes\": 1, \"slots\": 4, \"types\": [{\"rps\": 500, \"price\": 25}], \"budget\": 100}\n",
+          "note": "exactly 70% busy, the rack exactly full, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pupils\": 42001, \"pages\": 2, \"minutes\": 1, \"slots\": 5, \"types\": [{\"rps\": 500, \"price\": 25}], \"budget\": 125}\n",
+          "note": "a hair above 70%: one more server is needed"
+        },
+        {
+          "input": "1\n{\"pupils\": 42001, \"pages\": 2, \"minutes\": 1, \"slots\": 4, \"types\": [{\"rps\": 500, \"price\": 25}], \"budget\": 100000}\n",
+          "note": "the same load, but no place for the extra server"
+        },
+        {
+          "input": "1\n{\"pupils\": 3000, \"pages\": 4, \"minutes\": 5, \"slots\": 10, \"types\": [{\"rps\": 100, \"price\": 12}, {\"rps\": 4000, \"price\": 200}], \"budget\": 12}\n",
+          "note": "the big type is cheapest for each request and stands nearly empty"
+        },
+        {
+          "input": "1\n{\"pupils\": 120000, \"pages\": 5, \"minutes\": 10, \"slots\": 5, \"types\": [{\"rps\": 100, \"price\": 5}, {\"rps\": 300, \"price\": 18}, {\"rps\": 1000, \"price\": 70}], \"budget\": 92}\n",
+          "note": "small ones win on the bill and lose in the rack"
+        },
+        {
+          "input": "2\n{\"pupils\": 90000, \"pages\": 4, \"minutes\": 60, \"slots\": 12, \"types\": [{\"rps\": 150, \"price\": 10}, {\"rps\": 600, \"price\": 35}], \"budget\": 10}\n{\"pupils\": 90000, \"pages\": 4, \"minutes\": 5, \"slots\": 12, \"types\": [{\"rps\": 150, \"price\": 10}, {\"rps\": 600, \"price\": 35}], \"budget\": 105}\n",
+          "note": "a long quiet morning against a short rush"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "small",
+          "rack"
+        ],
+        [
+          4,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          6,
+          "small",
+          "rack"
+        ],
+        [
+          6,
+          6,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "rack"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "mix"
+        ],
+        [
+          10,
+          40,
+          "small",
+          "rack"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one type only. How many requests may one such server get when it is 70% busy?",
+    "Divide the load by that number and round up: this is the fewest servers of this type.",
+    "Do this for every type. Drop a type that needs more than `slots`, and keep the cheapest of the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(types · servers)",
+      "space": "O(1)",
+      "summary": "Try each type with 1, 2, 3 servers and so on, and return the first design that the simulator accepts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(types)",
+      "space": "O(1)",
+      "summary": "For each type, one division rounded up gives the fewest servers. Of the types that fit in the rack, keep the one with the smallest bill."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you size servers for a morning rush?",
+    "back": "Requests in the rush divided by its seconds, then divided by 70% of one server, rounded up."
+  },
+  "related": [
+    "hld-servers-and-a-cache",
+    "hld-cache-or-replicas"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah 8 baje ki attendance ke servers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir teeno zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ pupils ≤ 500000`, `1 ≤ pages ≤ 20`, `1 ≤ minutes ≤ 60`\n- `1 ≤ slots ≤ 100`, `1 ≤ budget ≤ 10^6`\n- `1 ≤` `types` ki lambai `≤ 5`\n- `50 ≤ rps ≤ 5000`, `1 ≤ price ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Sirf ek type lo. 70% busy hone par aisa ek server kitni requests le sakta hai?",
+        "Load ko us number se bhaag do aur upar round karo: ye is type ke sabse kam servers hain.",
+        "Har type ke liye yahi karo. Jise `slots` se zyada servers chahiye use chhodo, aur baaki me se sabse sasta rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har type ko 1, 2, 3 servers ke saath aazmao, aage bhi aise hi, aur pehla design lautao jise simulator maan le."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har type ke liye ek bhaag, upar round karke, sabse kam servers deta hai. Jo types rack me aa jaayein unme se sabse chhote bill wala rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "600 seconds me 360000 pages yaani har second 600 requests. Type 0 ko 5 servers chahiye aur rack me 4 jagah hain. Type 1 ko 2 chahiye, har ek 60% busy, daam 60. Doosre case me 1 hi jagah hai, isliye sirf sabse bada type (type 2) kaam karega, daam 110."
+            },
+            {
+              "explanation": "Rack me 1 jagah hai. Sirf type 2 ka 1 server akela har second 600 requests le sakta hai, aur uska daam 110 hai, 100 se zyada."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Subah ki bheed ke liye servers kaise ginoge?",
+        "back": "Bheed ki requests ko uske seconds se bhaag do, phir ek server ke 70% se, aur upar round karo."
+      }
+    }
+  }
+}

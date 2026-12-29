@@ -15,7 +15,7 @@ null
 no design
 ```
 
-16 GB ka cache primary ke liye sirf 600 reads chhodta hai, jo yahan kisi bhi replica se sasta hai.
+16 GB ke cache ke baad primary ke paas sirf 600 reads bachte hain, aur ye cache yahan kisi bhi replica se sasta hai.
 
 ## Samasya samjho
 
