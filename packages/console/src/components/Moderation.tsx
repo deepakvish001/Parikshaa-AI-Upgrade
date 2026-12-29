@@ -5,6 +5,7 @@ import { TabPanel, Tabs } from "@parikshaa/brand/ui";
 import type { ModeratedPost, ModerationView, ReportReason } from "@parikshaa/core/browser";
 import { LearnSocialApi } from "../learn-social-api.ts";
 import { LearnSpaceApi } from "../learn-space-api.ts";
+import { useFriendReports } from "../friend-reports.ts";
 import { ago, EmptyState, SkeletonRows } from "./kit.tsx";
 import type { LaneTabProps } from "./lane-tabs.tsx";
 import { failed, LoadFailed, ModeratorOnly, ReasonDialog, SettingsCard, useSettled, useSocialSettings, when } from "./social-kit.tsx";
@@ -49,6 +50,7 @@ export function Moderation({ client, can }: LaneTabProps) {
 const FlaggedExperiences = lazy(() => import("./CommunityAdmin.tsx").then((m) => ({ default: m.FlaggedExperiences })));
 const Stories = lazy(() => import("./CommunityAdmin.tsx").then((m) => ({ default: m.Stories })));
 const PeerSolutions = lazy(() => import("./PeerSolutions.tsx").then((m) => ({ default: m.PeerSolutions })));
+const FriendReports = lazy(() => import("./FriendReports.tsx").then((m) => ({ default: m.FriendReports })));
 const Opened = lazy(() => import("./SpaceAdmin.tsx").then((m) => ({ default: m.Opened })));
 
 const PARTS = [
@@ -57,6 +59,7 @@ const PARTS = [
   { id: "stories", label: "Success stories" },
   { id: "solutions", label: "Peer solutions" },
   { id: "profiles", label: "Open profiles" },
+  { id: "messages", label: "Friends' messages" },
 ] as const;
 
 /** Everything learners show each other, a kind at a time: a Moderator decides on all of it. */
@@ -64,8 +67,9 @@ function Parts({ client, can, api }: LaneTabProps & { readonly api: LearnSocialA
   const id = useId();
   const [part, setPart] = useState<(typeof PARTS)[number]["id"]>("discussion");
   const { data } = useSummary(api);
+  const reports = useFriendReports(client, true);
   const space = useMemo(() => new LearnSpaceApi(client), [client]);
-  const waiting = { discussion: 0, "write-ups": data?.writeUps?.open ?? 0, stories: data?.stories?.open ?? 0, solutions: 0, profiles: 0 };
+  const waiting = { discussion: 0, "write-ups": data?.writeUps?.open ?? 0, stories: data?.stories?.open ?? 0, solutions: 0, profiles: 0, messages: reports.data?.length ?? 0 };
   return (
     <>
       <Tabs label="What learners share" idBase={id} items={PARTS.map((p) => ({ ...p, label: `${p.label}${count(waiting[p.id])}` }))} value={part} onChange={setPart} />
@@ -82,6 +86,8 @@ function Parts({ client, can, api }: LaneTabProps & { readonly api: LearnSocialA
                 <FlaggedExperiences client={client} canWrite always />
               ) : p.id === "stories" ? (
                 <Stories client={client} canWrite />
+              ) : p.id === "messages" ? (
+                <FriendReports client={client} />
               ) : p.id === "profiles" ? (
                 <Opened api={space} moderate="yes" />
               ) : (

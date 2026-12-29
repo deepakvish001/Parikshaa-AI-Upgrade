@@ -7,7 +7,7 @@ import type { PracticeClient, Problem, ReadingOptions, Submission, Verdict, Visu
 /**
  * A stage test's attempt that a problem is opened in (P45): the workspace and the editorial read and write through the
  * attempt instead of the problem's own address, where a reserved problem is not to be found, and leave out what a test
- * closes. LearnStageTests.tsx provides it; everywhere else there is none. In the shell's chunk, so it only names things.
+ * closes. LearnStageTests.tsx provides it, and a battle its own (battles/BattleStage.tsx); everywhere else there is none. In the shell's chunk, so it only names things.
  */
 export interface TestCalls {
   readonly problem: (slug: string, reading: ReadingOptions) => Promise<Problem>;
@@ -21,13 +21,15 @@ export interface TestWork {
   /** The attempt. */
   readonly id: string;
   /** What the words call it. */
-  readonly kind: StageTestKind;
+  readonly kind: StageTestKind | "battle";
   /** Its time is up or the learner ended it: its editorials are open, and nothing more is taken. */
   readonly over: boolean;
   /** Its page (`stage-tests/attempts/<id>`): the way back, and what its problems' addresses start with. */
   readonly path: string;
   /** The code language to open its problems in: the course's that the test was started from (`keepTestLang`). */
   readonly lang: CodeLang | null;
+  /** A battle's Submit opens again at this moment of the device's clock, after a try that did not pass; left out or null: open. */
+  readonly submitOpensAt?: number | null;
   /** Above the panes: the clock, or that the test is over. */
   readonly bar: ReactNode;
   readonly calls: (client: PracticeClient) => TestCalls;
