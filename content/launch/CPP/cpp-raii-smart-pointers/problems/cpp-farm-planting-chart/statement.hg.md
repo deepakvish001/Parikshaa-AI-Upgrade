@@ -1,11 +1,9 @@
-Ek farm apne paudhon ke numbers ko ped jaise chart par tangta hai. Naya number sabse upar se shuru hota hai. Har card par wo chhota ho to **left** aur bada ho to **right** jaata hai, jab tak khaali jagah na mile. Jab kisi paudhe ko bimari lage, to uska card **neeche latke saare cards ke saath** phaad diya jaata hai.
+Class `Chart` likho: sapling numbers ka tree, jahan number hataane par **uske neeche latka sab kuch** bhi hat jaata hai.
 
-Har card ek `Node` hai (diya hua), aur `Node` apne do children ko `unique_ptr<Node>` se own karta hai.
+Naya number upar se shuru hota hai, chhota ho to **left**, bada ho to **right**, jab tak khaali jagah na mile. Har card ek `Node` (diya hua) hai, jo apne do children `unique_ptr<Node>` se own karta hai.
 
-**Class `Chart` likho.**
+- `bool add(int x)`: `x` latkao. `x` pehle se ho to kuch mat badlo aur `false` do.
+- `int cut(int x)`: card `x` aur neeche ka sab hatao, kitne hate wo lautaao (`x` na ho to `0`). Nodes sach mein destroy hon.
+- `int depth(int x)`: `x` ka level; top card level `1`; na ho to `0`.
 
-- `bool add(int x)` `x` tangta hai. Agar `x` pehle se chart par hai, to kuch nahi badalta aur `false` lautata hai.
-- `int cut(int x)` card `x` aur uske neeche sab kuch hatata hai, aur batata hai ki kitne cards hate (`x` na ho to `0`). Nodes sach mein destroy hone chahiye.
-- `int depth(int x)` `x` ka level deta hai: sabse upar wala card level `1`; `x` na ho to `0`.
-
-Class ke aas paas ka program commands padhta hai aur jawab aur zinda nodes ki ginti print karta hai.
+Program commands padhta hai aur answers ke saath zinda nodes ki ginti print karta hai.
