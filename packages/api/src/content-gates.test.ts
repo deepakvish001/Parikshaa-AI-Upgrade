@@ -312,8 +312,8 @@ describe("the projection", () => {
     expect(projectionProblems(projected)).toEqual([]);
   });
 
-  it("leaves projects and system design as drafts", () => {
-    expect(project("project", {}, {})).toEqual({ kind: "none", reason: expect.stringContaining("no project page") });
+  it("leaves a project in the old form as a draft", () => {
+    expect(project("project", {}, {})).toEqual({ kind: "none", reason: expect.stringContaining("write it as project@2") });
   });
 
   it("shows a visual it cannot draw as what it shows", () => {

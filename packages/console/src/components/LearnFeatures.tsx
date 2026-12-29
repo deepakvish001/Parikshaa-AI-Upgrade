@@ -62,6 +62,8 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   verified: { name: "Verified solves and Pramaan Score", what: "After a solve is accepted, 2 or 3 short questions on the learner's own code, answered by running it on the judge: passed, the solve is Verified. The score (300 to 900) and its history are on the page Pramaan. Off: no questions, no score, and nothing is lost.", },
   webStudio: { name: "Web problems (Code Studio)", what: "Problems answered with HTML, CSS and JavaScript files: an editor with a live preview in the browser, and Submit judged in a real browser on the web judge (WEB_RUNNER_URL). Off: learners see no web problem anywhere.", },
   stageTests: { name: "Stage tests", what: "A timed test at the end of each stage of the main course, on problems kept out of Practice: a first try, then a retake with other problems. The practice contests on the Contests page too, which a learner starts at any time. Off, no page shows any of them and an attempt under way stops." },
+  // ---- Projects ----
+  projects: { name: "Projects", what: "Small real systems a learner builds or mends in a timed run, judged by hidden checks for points out of 100, on the web judge (WEB_RUNNER_URL). Off: the page Projects shows the older list to do on a laptop, and a run under way waits.", },
   // ---- Lane H ----
   landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },
   termsPage: { name: "Terms page", what: "The published Terms open to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read them before you publish." },

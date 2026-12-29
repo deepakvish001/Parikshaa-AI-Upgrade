@@ -61,10 +61,13 @@ chmod +x "$fake"/*
 # publishes a dry run as a table and code with its `// viz:` markers. One from after PR #130 and before plan 142o:
 # it reads tests kept in storage, and a lesson's hands-on tests only inline (its lesson() reads h.tests). One from
 # before PR #130: neither.
-api_now="$work/api-now" api_142p="$work/api-142p" api_142o="$work/api-142o" api_130="$work/api-130" api_old="$work/api-old"
-for dir in "$api_now" "$api_142p" "$api_142o" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
+api_now="$work/api-now" api_0154="$work/api-0154" api_142p="$work/api-142p" api_142o="$work/api-142o" api_130="$work/api-130" api_old="$work/api-old"
+for dir in "$api_now" "$api_0154" "$api_142p" "$api_142o" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
 cp "$REPO/packages/api/src/test-sets.ts" "$api_now/packages/api/dist/test-sets.js"
 cp "$REPO/packages/api/src/content-publish.ts" "$api_now/packages/api/dist/content-publish.js"
+cp "$REPO/packages/api/src/learn-projects.ts" "$api_now/packages/api/dist/learn-projects.js"
+# One from before Projects (migration 0155): all the rest, and no learn-projects.js.
+cp "$api_now"/packages/api/dist/{test-sets,content-publish}.js "$api_0154/packages/api/dist/"
 # One from plan 142p, before plan H3: it publishes no texts in another language (no overlaysOf).
 cp "$REPO/packages/api/src/test-sets.ts" "$api_142p/packages/api/dist/test-sets.js"
 grep -v overlaysOf "$REPO/packages/api/src/content-publish.ts" >"$api_142p/packages/api/dist/content-publish.js"
@@ -123,6 +126,17 @@ folders="$(cd "$REPO/content/launch" && for m in */manifest.json; do printf '%s 
 import STAGES="$folders" ENV_FILE="$work/one.env"
 check "every folder of content/launch reaches the CLI, the tracks and SQL too" \
   '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $folders)" && "$folders" == *SQL* && "$folders" == *COMPANIES* ]]'
+
+# --- Learn's projects, a bundle beside content/launch --------------------------------
+import STAGES="S0 PROJECTS" ENV_FILE="$work/one.env"
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "PROJECTS is content/projects, read-only too, beside the stages" \
+  '[[ "$run_line" == *" -v $VM/content/launch:/content:ro -v $VM/content/projects:/projects:ro -e IMPORT_COMMIT="* && "$run_line" == *" --publish /content/S0 /projects" ]]'
+check "and the running API is asked whether it has projects" 'grep -q " exec -T api node -e .*packages/api/dist/learn-projects.js" "$work/docker.log"'
+if import STAGES=PROJECTS FAKE_API="$api_0154"; then fail "an API without projects stops their import"; else
+  check "an API without projects stops their import" 'grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " run " "$work/docker.log"'
+  check "and no other stage's" 'import STAGES=S0 FAKE_API="$api_0154"'
+fi
 
 # --- every track of the curriculum, before its content is there -----------------------
 # A repository whose content/launch has each folder language-tracks.json names (M0 to M14 of ML among them).

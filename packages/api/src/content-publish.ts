@@ -47,7 +47,8 @@ import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, Project2Item, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
+import { isProject2 } from "./content/schema-file.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -124,10 +125,12 @@ export type Projection =
       readonly visuals: readonly VisualInput[];
       readonly media: ItemMedia;
     }
+  /** A project (`project@2`) stands in tables of its own, whole: its page takes each language's words from the item. */
+  | { readonly kind: "project"; readonly project: Project2Item; readonly visuals: readonly VisualInput[]; readonly media: ItemMedia }
   | { readonly kind: "none"; readonly reason: string };
 
 export const NOT_ON_LEARN: Partial<Record<ContentType, string>> = {
-  project: "Learn has no project page yet (Kadam 3/4): a project stays a draft until it does.",
+  project: "A project in the old form (project@1) has no page: write it as project@2 (docs/content/PROJECT.md).",
   "system-design": "Learn has no system design page yet (Kadam 3/4): a design case stays a draft until it does.",
 };
 
@@ -977,6 +980,7 @@ function projectSaying(type: ContentType, item: unknown, built: Built, format: T
   if (type === "web-problem") return { kind: "problem", problem: web(item as WebItem, built, format), visuals: [], media };
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
   if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media, drawn);
+  if (type === "project" && isProject2(item)) return { kind: "project", project: item as Project2Item, visuals: [], media: NO_MEDIA };
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
 
@@ -1223,7 +1227,7 @@ export function overlayProblems(type: ContentType, item: unknown, built: Built):
     }
   };
   if (base.kind === "problem") check("problem", base.problem.question, texts.main);
-  else {
+  else if (base.kind === "lesson") {
     check("lesson", null, texts.main);
     for (const p of [...base.quiz, ...base.handsOn]) check(p.slug, p.question, texts.children[p.slug] ?? {});
   }

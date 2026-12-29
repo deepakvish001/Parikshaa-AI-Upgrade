@@ -1,6 +1,7 @@
 import { isTextLanguage, TEXT_LANGUAGES, type TextLanguage } from "@parikshaa/core";
 import type { ContentType } from "@parikshaa/store";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
+import { isProject2, schemaFileOf } from "./content/schema-file.js";
 import { inlineLinks, renderedMarkdown, type RenderedLink } from "./content-markdown.js";
 import { checkAptitudeHeadings, checkEditorial, checkWebEditorial, countWords, DUPLICATE_AT, jaccard, LESSON_MIN_WORDS, lessonWords, mainText, shingles, type RuleContext, type RuleReport, type TextIndex } from "./content-rules.js";
 
@@ -234,18 +235,20 @@ function textNode(file: string, schema: Record<string, unknown>, depth = 0): Tex
   return schema.type === "object" ? FREE : { kind: "key" };
 }
 
-const trees = new Map<ContentType, TextNode | null>();
+const trees = new Map<string, TextNode | null>();
+/** The types Learn shows, and the form of a project it does (content/schema-file.ts). */
+const isLearn = (type: ContentType, item: unknown): boolean => LEARN_TYPES.includes(type) || isProject2(item);
 
 /** The type's `$defs/text` from the content schemas, as a tree: the single list of text keys (F1 §3.3). Null for a type without one. */
-function textTree(type: ContentType): Extract<TextNode, { kind: "object" }> | null {
-  if (!trees.has(type)) {
-    const file = `${type}.schema.json`;
+function textTree(type: ContentType, item?: unknown): Extract<TextNode, { kind: "object" }> | null {
+  const file = schemaFileOf(type, item);
+  if (!trees.has(file)) {
     const text = (CONTENT_SCHEMAS[file] as { $defs?: { text?: unknown } } | undefined)?.$defs?.text;
     const node = isObject(text) ? textNode(file, text) : null;
     // `keep_base` is a list of the translation's own, not text the item has.
-    trees.set(type, node?.kind === "object" ? { ...node, props: new Map([...node.props].filter(([k]) => k !== KEEP_BASE)) } : node);
+    trees.set(file, node?.kind === "object" ? { ...node, props: new Map([...node.props].filter(([k]) => k !== KEEP_BASE)) } : node);
   }
-  const tree = trees.get(type) ?? null;
+  const tree = trees.get(file) ?? null;
   return tree?.kind === "object" ? tree : null;
 }
 
@@ -272,10 +275,10 @@ function singleTextPaths(node: Extract<TextNode, { kind: "object" }>, at = ""): 
  * hint, an editorial, an explanation or a revision card: a translation that
  * kept them would skip most of the language gate. None for a lesson.
  */
-export function keepable(type: ContentType): readonly string[] {
-  const tree = textTree(type);
+export function keepable(type: ContentType, item?: unknown): readonly string[] {
+  const tree = textTree(type, item);
   if (tree === null) return [];
-  const props = (CONTENT_SCHEMAS[`${type}.schema.json`] as { $defs?: { text?: { properties?: Record<string, unknown> } } } | undefined)?.$defs?.text?.properties;
+  const props = (CONTENT_SCHEMAS[schemaFileOf(type, item)] as { $defs?: { text?: { properties?: Record<string, unknown> } } } | undefined)?.$defs?.text?.properties;
   const keep = props?.[KEEP_BASE];
   const listed = isObject(keep) && isObject(keep.items) && Array.isArray(keep.items.enum) ? keep.items.enum.filter((k): k is string => typeof k === "string") : [];
   const single = singleTextPaths(tree);
@@ -298,14 +301,14 @@ function valueAt(value: unknown, path: string): unknown {
  */
 function keptPaths(type: ContentType, item: Record<string, unknown>, text: Record<string, unknown>, at: string, r?: RuleReport): ReadonlySet<string> {
   const listed = text[KEEP_BASE];
-  const tree = textTree(type);
+  const tree = textTree(type, item);
   if (listed === undefined || tree === null) return new Set();
   const where = `${at}.${KEEP_BASE}`;
   if (!Array.isArray(listed)) {
     r?.errors.push(`${where}: a list of the text fields kept in the item's language`);
     return new Set();
   }
-  const allowed = keepable(type);
+  const allowed = keepable(type, item);
   const kept = new Set<string>();
   for (const path of listed) {
     if (typeof path !== "string") continue;
@@ -331,7 +334,7 @@ function keptPaths(type: ContentType, item: Record<string, unknown>, text: Recor
  * as a note, and what Learn shows in the item's own text in that language.
  */
 export function keptInBase(type: ContentType, item: unknown): readonly { readonly lang: string; readonly fields: readonly string[] }[] {
-  if (!isObject(item) || !LEARN_TYPES.includes(type) || !isObject(item.translations)) return [];
+  if (!isObject(item) || !isLearn(type, item) || !isObject(item.translations)) return [];
   const out: { lang: string; fields: string[] }[] = [];
   for (const [lang, text] of Object.entries(item.translations)) {
     if (!isObject(text)) continue;
@@ -406,8 +409,8 @@ export function localizeItem<T>(type: ContentType, item: T, lang: string): T | n
   const base = isTextLanguage(item.text_language) ? item.text_language : "en";
   if (lang === base) return item;
   const text = isObject(item.translations) ? item.translations[lang] : undefined;
-  const tree = textTree(type);
-  if (!LEARN_TYPES.includes(type) || !isTextLanguage(lang) || !isObject(text) || tree === null) return null;
+  const tree = textTree(type, item);
+  if (!isLearn(type, item) || !isTextLanguage(lang) || !isObject(text) || tree === null) return null;
   const { translations: _, ...own } = localized(tree, item, text, "", keptPaths(type, item, text, `translations.${lang}`)) as Record<string, unknown>;
   return { ...own, text_language: lang } as T;
 }
@@ -862,10 +865,10 @@ export function textProblems(type: ContentType, item: unknown, r: RuleReport, co
   }
   const base: TextLanguage = isTextLanguage(item.text_language) ? item.text_language : "en";
   const translations = isObject(item.translations) ? item.translations : {};
-  const learn = LEARN_TYPES.includes(type);
+  const learn = isLearn(type, item);
   const have = new Set<string>([base, ...Object.keys(translations).filter((l) => l !== base)]);
   requiredLanguages(learn, base, have, context, r);
-  const tree = textTree(type);
+  const tree = textTree(type, item);
   if (tree === null) return;
   const counts: string[] = [];
   // The base language: script, links and how it reads (L9–L11, L15).
@@ -902,7 +905,7 @@ export function textProblems(type: ContentType, item: unknown, r: RuleReport, co
       checkEditorial(text.editorial, length, lang, mine, { visuals: Array.isArray(item.visuals) ? (item.visuals as { id: string }[]) : [], level, approaches: type === "dsa-problem" });
       under(mine);
     }
-    if (type === "web-problem" && typeof text.editorial === "string") {
+    if ((type === "web-problem" || isProject2(item)) && typeof text.editorial === "string") {
       const mine: RuleReport = { errors: [], warnings: [] };
       checkWebEditorial(text.editorial, mine);
       under(mine);
@@ -935,7 +938,7 @@ export function mainTexts(type: ContentType, item: unknown): readonly { readonly
   if (!isObject(item)) return [];
   const base = isTextLanguage(item.text_language) ? item.text_language : "en";
   const out = [{ lang: base as string, base: true, text: mainText(item) }];
-  if (LEARN_TYPES.includes(type) && isObject(item.translations)) {
+  if (isLearn(type, item) && isObject(item.translations)) {
     for (const [lang, text] of Object.entries(item.translations)) if (lang !== base && isObject(text)) out.push({ lang, base: false, text: mainText(text) });
   }
   return out;

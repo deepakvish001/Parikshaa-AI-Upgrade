@@ -1,4 +1,5 @@
 import { codeLimitsProblems, type CodeLimits, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { LearnProjectsStore } from "./learn-projects-store.js";
 import { LearnStageTestsStore } from "./learn-stage-tests-store.js";
 import { z } from "zod";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
@@ -552,11 +553,14 @@ export class ContentStore {
   readonly #newId: () => string;
   /** The timed tests a manifest declares (migration 0116), on the same database: publishing writes them. */
   readonly stageTests: LearnStageTestsStore;
+  /** Projects (migration 0155): publishing writes each version. */
+  readonly projects: LearnProjectsStore;
 
   constructor(sql: SqlExecutor, options: { readonly newId?: () => string } = {}) {
     this.#sql = sql;
     this.#newId = options.newId ?? (() => crypto.randomUUID());
     this.stageTests = new LearnStageTestsStore(sql, options);
+    this.projects = new LearnProjectsStore(sql, options);
   }
 
   // --- uploads --------------------------------------------------------------------------------

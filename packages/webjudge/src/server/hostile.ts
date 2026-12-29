@@ -73,5 +73,7 @@ export const server = (before: string, answer = 'res.end("ok")'): WebFiles => ({
 });
 export const OK: ServerStep[] = [{ do: "request", path: "/" }, { expect: "body", is: "ok" }];
 export const lines = (t: Told | undefined, mark: string) => (t?.log ?? "").split("\n").filter((l) => l.startsWith(mark));
+/** The verdict with its log: a test that looks for words in it shows, when they are not there, what was said in their place. */
+export const said = (t: Told | undefined): string => `${t?.status}: ${t?.message}\n${t?.log}`;
 /** The judge is as well as before: a plain submission passes. */
 export const stillWell = async (): Promise<boolean> => (await run(server(""), [OK]))[0]?.status === "passed";

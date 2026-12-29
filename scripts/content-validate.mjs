@@ -16,7 +16,7 @@
  *                      RUNNER_ISOLATION=unsafe-none, and the local python3 for answer solvers. Only in a disposable
  *                      container, on your own bundle (plan O39); it prints a warning.
  *
- * A web problem's checks run on the web judge (packages/webjudge): one that is up at WEB_RUNNER_URL (its token in
+ * A web problem's checks, and a project's (`project@2`), run on the web judge (packages/webjudge): one that is up at WEB_RUNNER_URL (its token in
  * WEB_RUNNER_TOKEN, else RUNNER_TOKEN), or with --unsafe-local one started here from its dist/main.js.
  *
  * Gate 1 (the JSON Schemas, with ajv) and gate 2 (the rules) are the upload's own code, from packages/api/dist/
@@ -1121,20 +1121,23 @@ async function runDesign(item, runner, report, options) {
   report.stats.tests = k.tests.length + change.length;
 }
 
-/** A web problem on the web judge: the upload's own gate (content-gates.ts), whose Run is the judge given. */
-async function runWeb(item, judge, report, g) {
+/** Whether the web judge runs it: a web problem, or a project of Learn's Projects (`project@2`). */
+const onWebJudge = (type, item) => type === "web-problem" || (type === "project" && item.schema.endsWith("@2"));
+
+/** A web problem or a project on the web judge: the upload's own gate (content-gates.ts), whose Run is the judge given. */
+async function runWeb(type, item, judge, report, g) {
   const run = ({ language, source, tests, limits }) => judge.run({ language, source, tests, timeMs: limits.timeMs, memoryMb: limits.memoryMb });
-  const out = await g.runGates("web-problem", item, run);
+  const out = await g.runGates(type, item, run);
   report.errors.push(...out.problems.map((p) => `${p.gate}: ${p.message}`));
   report.warnings.push(...out.warnings);
-  report.stats.checks = item.checks.length;
+  report.stats.checks = type === "project" ? item.groups.reduce((n, x) => n + x.checks.length, 0) : item.checks.length;
 }
 
 /** The web judge, for a bundle with web problems. */
 async function startWebJudge(options, log) {
   const url = process.env.WEB_RUNNER_URL ?? "";
   if (url !== "") return Runner.http(url, process.env.WEB_RUNNER_TOKEN ?? process.env.RUNNER_TOKEN ?? "");
-  if (!options.unsafeLocal) throw new SetupError("web problems need the web judge: set WEB_RUNNER_URL (and WEB_RUNNER_TOKEN), or give --unsafe-local in a disposable container; --no-run checks the schema and rules alone");
+  if (!options.unsafeLocal) throw new SetupError("web problems and projects need the web judge: set WEB_RUNNER_URL (and WEB_RUNNER_TOKEN), or give --unsafe-local in a disposable container; --no-run checks the schema and rules alone");
   log("WARNING: --unsafe-local: the bundle's pages open in a browser on this machine, without a sandbox.");
   return Runner.local(WEBJUDGE_MAIN);
 }
@@ -1255,8 +1258,9 @@ export async function validate(paths, options = {}) {
   const runnable = global.length > 0 ? [] : reports.filter((r) => !r.skipped && r.errors.length === 0);
   if (!options.noRun && global.length > 0 && reports.some((r) => !r.skipped && r.errors.length === 0)) log(`not running the bundle's code: the bundle has ${global.length} bundle errors, and the upload stops every item on one`);
   if (!options.noRun && runnable.length > 0) {
-    const webItems = runnable.filter((r) => r.type === "web-problem");
-    const withCode = runnable.filter((r) => r.type !== "web-problem" && hasCode(r.type, items[reports.indexOf(r)].item));
+    const web = (r) => onWebJudge(r.type, items[reports.indexOf(r)].item);
+    const webItems = runnable.filter(web);
+    const withCode = runnable.filter((r) => !web(r) && hasCode(r.type, items[reports.indexOf(r)].item));
     // With --unsafe-local an MCQ's solver runs on the local python3, so an MCQ-only bundle needs no runner.
     const needsRunner = options.unsafeLocal ? withCode.some((r) => r.type !== "mcq" && !(r.type === "system-design" && items[reports.indexOf(r)].item.kata === undefined)) : withCode.length > 0;
     if (options.unsafeLocal && !needsRunner && withCode.length > 0) log("WARNING: --unsafe-local: the answer solvers run on this machine's python3, without a sandbox.");
@@ -1268,9 +1272,9 @@ export async function validate(paths, options = {}) {
       for (const report of runnable) {
         const item = items[reports.indexOf(report)].item;
         const started = Date.now();
-        if (report.type === "dsa-problem") await runDsa(item, runner, report, options);
+        if (web(report)) await runWeb(report.type, item, webJudge, report, g);
+        else if (report.type === "dsa-problem") await runDsa(item, runner, report, options);
         else if (report.type === "sql-problem") await runSql(item, runner, report);
-        else if (report.type === "web-problem") await runWeb(item, webJudge, report, g);
         else if (report.type === "mcq") await runMcq(item, runner, report, options);
         else if (report.type === "lesson") await runLesson(item, runner, report);
         else if (report.type === "project") await runProject(item, runner, report);

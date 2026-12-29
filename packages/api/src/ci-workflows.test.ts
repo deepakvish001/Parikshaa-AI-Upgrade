@@ -754,6 +754,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "profile-page-off": "learn-profile-page-cli.js --site 'demo' --off",
     "contest-checks-on": "contest-checks-cli.js --site 'demo' --on",
     "contest-checks-off": "contest-checks-cli.js --site 'demo' --off",
+    "projects-on": "learn-projects-cli.js --site 'demo' --on",
+    "projects-off": "learn-projects-cli.js --site 'demo' --off",
     "verified-on": "learn-proof-cli.js --site 'demo' --on",
     "verified-off": "learn-proof-cli.js --site 'demo' --off",
   };

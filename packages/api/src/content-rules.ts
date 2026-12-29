@@ -1,7 +1,8 @@
 import type { ContentType } from "@parikshaa/store";
-import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem, WebItem } from "./content/types.js";
-import { encodeWebFiles, familyOf, nextCheckProblems, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, Project2Item, ProjectItem, SqlItem, WebItem } from "./content/types.js";
+import { encodeWebFiles, familyOf, nextCheckProblems, projectKitProblems, projectLanguagesOf, projectText, projectWords, runsPython, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
+import { isProject2 } from "./content/schema-file.js";
 import { starterRules } from "./content-starters.js";
 import { mediaRefProblems } from "./content-media-refs.js";
 import { textProblems } from "./content-text.js";
@@ -444,6 +445,8 @@ function web(item: WebItem, r: RuleReport) {
   const runs = item.setup.runs;
   for (const k of runs === undefined ? (["start", "packages", "env", "seed"] as const) : runs === "next" ? (["start", "packages", "seed"] as const) : []) if (item.setup[k] !== undefined) r.errors.push(`setup.${k}: only for a server or a program`);
   if (runs !== "next" && item.setup.cache_components !== undefined) r.errors.push("setup.cache_components: only for next");
+  // The Studio has no Python for a problem; a project does (docs/content/PROJECT.md).
+  if (item.setup.start !== undefined && runsPython(item.setup.start)) r.errors.push("setup.start: Python is a project's, a web problem runs in Node");
   if (runs === undefined && item.setup.entry !== "index.html") r.errors.push("setup.entry: index.html");
   const start = new Map(item.setup.files.map((f) => [f.path, f]));
   const files = webVersions(item);
@@ -545,6 +548,42 @@ function project(item: ProjectItem, r: RuleReport) {
   if (new Set(item.tests.map((t) => t.id)).size !== item.tests.length) r.errors.push("tests: ids repeat");
 }
 
+/** The texts of a project that every language it can be written in shares, each with its place. */
+const projectTexts = (item: Project2Item): readonly (readonly [string, string])[] => [
+  ["summary", item.summary],
+  ["brief", item.brief],
+  ["readme", item.readme],
+  ...item.hints.flatMap((h, i) => h.steps.map((s, k) => [`hints[${i}].steps[${k}]`, s] as const)),
+  ...item.explain.flatMap((e, i) => [[`explain[${i}].q`, e.q] as const, [`explain[${i}].a`, e.a] as const]),
+  ["editorial", item.editorial],
+];
+
+function project2(item: Project2Item, r: RuleReport) {
+  r.errors.push(...projectKitProblems(item));
+  if (!item.slug.startsWith("prj-")) r.errors.push("slug: a project's starts with prj-");
+  if (headings(item.brief, 2).length < 2) r.errors.push("brief: two or more ## headings (background, task, what it tests)");
+  if (headings(item.readme, 2).length < 2) r.errors.push("readme: two or more ## headings (what it must do, rules, what is given)");
+  checkWebEditorial(item.editorial, r);
+  // A name one language lacks would stand as {{name}} on the page; one nobody uses is a mistake somewhere.
+  const used = new Set<string>();
+  for (const [at, text] of projectTexts(item)) {
+    for (const name of projectWords(text)) {
+      used.add(name);
+      for (const l of projectLanguagesOf(item)) if (item.languages[l]!.words[name] === undefined) r.errors.push(`${at}: {{${name}}} is not in languages.${l}.words`);
+    }
+  }
+  for (const l of projectLanguagesOf(item)) {
+    const side = item.languages[l]!;
+    for (const name of Object.keys(side.words)) if (!used.has(name)) r.errors.push(`languages.${l}.words: no text says {{${name}}}`);
+    // The one file to change is named, so nobody has to guess.
+    const readme = projectText(item.readme, side.words);
+    for (const f of side.files) if (f.read_only !== true && !readme.includes(f.path)) r.errors.push(`readme: it does not name ${f.path}, which the learner changes in ${l}`);
+  }
+  // What the texts give away before a run is over.
+  const shown = `${item.brief}\n${item.readme}`;
+  for (const g of item.groups) for (const c of g.checks) if (c.hidden && shown.includes(c.title.en)) r.errors.push(`checks ${c.id}: it is hidden, and its title stands in the brief or the readme`);
+}
+
 function design(item: DesignItem, r: RuleReport) {
   rubric(item.rubric, r);
   if (item.diagram === undefined) r.errors.push("diagram: required");
@@ -592,6 +631,7 @@ export function ruleGates(type: ContentType, item: unknown, context: RuleContext
   else if (type === "web-problem") web(item as WebItem, r);
   else if (type === "mcq") mcq(item as McqItem, r);
   else if (type === "lesson") lesson(item as LessonItem, r);
+  else if (isProject2(item)) project2(item as Project2Item, r);
   else if (type === "project") project(item as ProjectItem, r);
   else design(item as DesignItem, r);
   // v1.2 (TP1 L4a): a problem's extras, as publishing projects them (content-extras.ts).

@@ -50,12 +50,14 @@ export function leaveDesks(site: string, learner: string | null): void {
 
 /** What a learner typed for a discussion and has not posted (discussion.tsx), under their own id. */
 export const POST_DRAFT = "parikshaa.learn.post";
+/** A project run's files that are not saved yet (projects/run-files.ts). */
+export const RUN_DRAFT = "parikshaa.learn.project-run";
 
 /** All of a learner's own words and code go from this device: on signing out, and with the account. */
 export function leaveDevice(site: string, learner: string | null): void {
   leaveDesks(site, learner);
   try {
-    for (const key of Object.keys(localStorage).filter((k) => k.startsWith(`${POST_DRAFT}.${site}.`))) localStorage.removeItem(key);
+    for (const key of Object.keys(localStorage).filter((k) => [POST_DRAFT, RUN_DRAFT].some((of) => k.startsWith(`${of}.${site}.`)))) localStorage.removeItem(key);
   } catch {
     // No storage: nothing was kept.
   }

@@ -170,6 +170,9 @@ export const screenById = (id: string): LearnScreen | undefined => [...OFF_THE_B
  */
 export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,120})(\/editorial)?$/;
 
+/** A project run's workspace, `build/work/<run>`: a focus screen. Group: the run. */
+export const PROJECT_WORK_ROUTE = /^build\/work\/([a-z0-9][a-z0-9-]{0,63})$/;
+
 /** Screens that came after the first sites had saved their settings: core put these at the end of what a site had. */
 const CAME_LATER: ReadonlySet<string> = new Set(["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"]);
 
@@ -199,8 +202,18 @@ export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
   });
   const untouched = inOwnOrder(config.screens.map((setting) => setting.id));
   const place = (screen: LearnScreen) => LEARN_SCREENS.findIndex((s) => s.id === screen.id);
-  return untouched ? listed.sort((a, b) => place(a) - place(b)) : listed;
+  return withProjects(config, untouched ? listed.sort((a, b) => place(a) - place(b)) : listed);
 };
+
+const PROBLEM_PAGES: ReadonlySet<string> = new Set(["practice", "ml", "web", "fde"]);
+/** With the switch `projects` on, Projects is among what a learner comes for, after the pages of problems (PROJECTS-PLAN.md §12, 1); off, it is under More. */
+function withProjects(config: LearnConfig, screens: readonly LearnScreen[]): readonly LearnScreen[] {
+  const build = config.features.projects ? screens.find((s) => s.id === "build") : undefined;
+  if (build === undefined) return screens;
+  const rest = screens.filter((s) => s !== build);
+  const at = rest.reduce((last, s, i) => (PROBLEM_PAGES.has(s.id) ? i + 1 : last), 0);
+  return [...rest.slice(0, at), { ...build, group: "main" }, ...rest.slice(at)];
+}
 
 /** A lesson (K2-4): not in the side bar, it opens from the sheet, Aaj or a note; it belongs to Seekho. */
 export const LESSON_SCREEN: LearnScreen = {
