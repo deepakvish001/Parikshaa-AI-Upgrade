@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-tanker-log-batches",
+  "version": 1,
+  "title": "Batches for the Water Tanker Logs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "batching",
+      "latency"
+    ],
+    "patterns": [
+      "batching",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice of a batch size together with a wait time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Queues and workers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤` rows of `hours` `≤ 4`, `1 ≤ rate ≤ 5000`, every `count` at least 1, all counts together 24\n- `1 ≤ fixed_ms ≤ 100`, `10 ≤ log_us ≤ 2000`, `20 ≤ limit_ms ≤ 5000`, `1 ≤ max_lost ≤ 1000`\n- prices from 1 to 10000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "note": "cases"
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "fixed_ms",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "log_us",
+      "type": "int",
+      "min": 10,
+      "max": 2000
+    },
+    {
+      "name": "limit_ms",
+      "type": "int",
+      "min": 20,
+      "max": 5000
+    },
+    {
+      "name": "max_lost",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tuned-for-the-rush-only.py"
+      },
+      "expect": "WA",
+      "why": "Tunes the batch for the busiest hours alone; at night the batch takes far too long to fill and its first log is late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-clock-alone.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the size at its maximum and lets the clock close every batch; the wait that keeps the rush safe makes tiny, costly batches in the quiet hours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-batching-for-speed.py"
+      },
+      "expect": "WA",
+      "why": "Writes each log at once for the lowest delay; the fixed part of every write then keeps many writers busy and each write is paid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"hours\": [[400, 10], [20, 14]], \"fixed_ms\": 10, \"log_us\": 1000, \"limit_ms\": 120, \"max_lost\": 30, \"writer_price\": 50, \"write_price\": 100, \"budget\": 132}\n{\"hours\": [[400, 10], [20, 14]], \"fixed_ms\": 10, \"log_us\": 1000, \"limit_ms\": 60, \"max_lost\": 30, \"writer_price\": 50, \"write_price\": 100, \"budget\": 247}\n",
+          "expected": "{\"batch\": 30, \"wait_ms\": 100, \"writers\": 1}\ndelay:ok lost:ok busy:ok cost:ok\n{\"batch\": 15, \"wait_ms\": 35, \"writers\": 1}\ndelay:ok lost:ok busy:ok cost:ok\n",
+          "explanation": "In case 1 the rush fills 30 logs in 72.5 ms. In the quiet row the wait of 100 ms closes a batch with 3 logs, and its delay is 100 + 10 + 3 = 113 ms. A fourth log would come too late. The day has 480,000 + 336,000 writes, so the price is 50 + 81.6 = 131.6. In case 2 the limit is 60 ms. A batch then has only 15 logs in the rush and 1 in the quiet row, and the price is 246.8."
+        },
+        {
+          "input": "2\n{\"hours\": [[1000, 24]], \"fixed_ms\": 20, \"log_us\": 500, \"limit_ms\": 100, \"max_lost\": 60, \"writer_price\": 50, \"write_price\": 100, \"budget\": 260}\n{\"hours\": [[1000, 24]], \"fixed_ms\": 20, \"log_us\": 500, \"limit_ms\": 100, \"max_lost\": 60, \"writer_price\": 50, \"write_price\": 100, \"budget\": 250}\n",
+          "expected": "{\"batch\": 54, \"wait_ms\": 53, \"writers\": 2}\ndelay:ok lost:ok busy:ok cost:ok\nnull\nno design\n",
+          "explanation": "54 logs come in 53 ms and take 47 ms to write: exactly 100 ms. A single writer would be 87% busy, so 2 are needed. The price is 100 for the writers and 160 for 1,600,000 writes. A bigger batch would save writes, but its delay is above 100 ms, so nothing holds for 250."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hours\": [[1, 24]], \"fixed_ms\": 1, \"log_us\": 10, \"limit_ms\": 20, \"max_lost\": 1, \"writer_price\": 1, \"write_price\": 1, \"budget\": 2}\n",
+          "note": "one log a second, all day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hours\": [[500, 24]], \"fixed_ms\": 15, \"log_us\": 100, \"limit_ms\": 34, \"max_lost\": 10, \"writer_price\": 100, \"write_price\": 100, \"budget\": 532}\n",
+          "note": "the delay, the busy share and the budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"hours\": [[100, 24]], \"fixed_ms\": 10, \"log_us\": 1000, \"limit_ms\": 54, \"max_lost\": 4, \"writer_price\": 10, \"write_price\": 100, \"budget\": 226}\n",
+          "note": "a log that comes exactly at the end of the wait is still in the batch"
+        },
+        {
+          "input": "1\n{\"hours\": [[100, 24]], \"fixed_ms\": 90, \"log_us\": 100, \"limit_ms\": 60, \"max_lost\": 50, \"writer_price\": 1, \"write_price\": 1, \"budget\": 1000000}\n",
+          "note": "one write alone is already later than the limit"
+        },
+        {
+          "input": "1\n{\"hours\": [[2000, 6], [50, 18]], \"fixed_ms\": 10, \"log_us\": 50, \"limit_ms\": 1000, \"max_lost\": 5, \"writer_price\": 40, \"write_price\": 10, \"budget\": 400}\n",
+          "note": "a crash may lose only 5 logs, though the delay would allow many more"
+        },
+        {
+          "input": "1\n{\"hours\": [[400, 8], [150, 8], [10, 8]], \"fixed_ms\": 30, \"log_us\": 2000, \"limit_ms\": 400, \"max_lost\": 1000, \"writer_price\": 100, \"write_price\": 200, \"budget\": 330}\n",
+          "note": "each log takes so long that waiting for more of them is what makes the batch late"
+        },
+        {
+          "input": "1\n{\"hours\": [[3, 24]], \"fixed_ms\": 40, \"log_us\": 100, \"limit_ms\": 300, \"max_lost\": 100, \"writer_price\": 10, \"write_price\": 100, \"budget\": 36}\n",
+          "note": "logs come so slowly that a second one never makes it into the batch"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          11,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          12,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          13,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          4,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          4,
+          "large",
+          "heavy"
+        ],
+        [
+          14,
+          4,
+          "large",
+          "mix"
+        ],
+        [
+          15,
+          4,
+          "large",
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          4,
+          "large",
+          "mix"
+        ],
+        [
+          10,
+          4,
+          "large",
+          "heavy"
+        ],
+        [
+          16,
+          4,
+          "large",
+          "mix"
+        ],
+        [
+          17,
+          4,
+          "large",
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In which row does the size close a batch, and in which row the clock? Work out `n` for a busy row and a quiet one.",
+    "Fix `batch`. A longer wait never makes `n` smaller, so it only helps `busy` and `cost`, and only hurts `delay` and `lost`.",
+    "So for each `batch` find the longest wait that keeps `delay` and `lost` in every row. The writers then follow from the busiest row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(batch · wait_ms · writers · rows)",
+      "space": "O(1)",
+      "summary": "Try each batch size with each wait and count the writers up until the design holds or the money ends. At the real limits there are 250 million designs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(batch · rows · log(wait_ms))",
+      "space": "O(rows)",
+      "summary": "For each batch size, find by halving the longest wait that keeps delay and lost. That gives the fewest writes for this size, so take the writers its busiest row needs and keep the cheapest design."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a batch need both a size and a wait time?",
+    "back": "In a rush the size closes it before it grows too big. In a quiet hour only the clock saves its first message from waiting for company."
+  },
+  "related": [
+    "hld-passport-photo-queue",
+    "hld-cylinder-booking-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Water tanker logs ke batches",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤` `hours` ki rows `≤ 4`, `1 ≤ rate ≤ 5000`, har `count` kam se kam 1, saare counts milakar 24\n- `1 ≤ fixed_ms ≤ 100`, `10 ≤ log_us ≤ 2000`, `20 ≤ limit_ms ≤ 5000`, `1 ≤ max_lost ≤ 1000`\n- prices 1 se 10000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Kis row me batch size se close hota hai aur kis row me wait time se? Ek busy aur ek shaant row ke liye `n` nikaalo.",
+        "`batch` tay kar do. Lamba wait `n` ko kabhi chhota nahi karta, isliye wo `busy` aur `cost` ko sirf sudharta hai, aur `delay` aur `lost` ko sirf bigadta hai.",
+        "Isliye har `batch` ke liye sabse lamba wait dhoondo jo har row me `delay` aur `lost` ko tikaye. Phir writers sabse busy row se nikal aate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har batch size ko har wait ke saath aazmao aur writers badhate jao jab tak design tik jaaye ya paise khatam hon. Asli limits par 25 crore design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har batch size ke liye aadha-aadha karke sabse lamba wait dhoondo jo delay aur lost ko tikaye. Is size ke liye sabse kam writes wahi deta hai, isliye uski sabse busy row jitne writers maange utne lo aur sabse sasta design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 me rush 30 logs ko 72.5 ms me bhar deta hai. Shaant row me 100 ms ka wait poora hone par batch 3 logs ke saath hi close ho jaata hai, aur uski delay 100 + 10 + 3 = 113 ms hai. Chautha log bahut der se aata. Din me 480,000 + 336,000 writes hain, isliye daam 50 + 81.6 = 131.6 hai. Case 2 me limit 60 ms hai. Tab rush me ek batch me sirf 15 logs aa sakte hain aur shaant row me 1, aur daam 246.8 hai."
+            },
+            {
+              "explanation": "54 logs 53 ms me aate hain aur likhne me 47 ms lagte hain: theek 100 ms. Ek hi writer hota to wo 87% busy rehta, isliye 2 writers chahiye. Daam writers ka 100 aur 1,600,000 writes ka 160 hai. Bada batch writes kam karta, par uski delay 100 ms se upar chali jaati hai, isliye 250 me koi design nahi tikta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Batch ko size aur wait time dono kyun chahiye?",
+        "back": "Rush me size use zyada bada hone se pehle close karta hai. Shaant ghante me sirf wait time uske pehle message ko baaki messages ka lamba intezaar karne se bachata hai."
+      }
+    }
+  }
+}

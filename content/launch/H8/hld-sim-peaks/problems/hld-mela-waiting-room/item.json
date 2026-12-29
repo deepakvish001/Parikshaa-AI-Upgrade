@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mela-waiting-room",
+  "version": 1,
+  "title": "A Waiting Room for the Mela Stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-shedding",
+      "capacity"
+    ],
+    "patterns": [
+      "admission-control",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common idea of a waiting room in front of a site with a flash rush.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Peaks and scaling",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 5`\n- `1 ≤` numbers in `arrivals` `≤ 30`, each from 0 to 20000, together 1 to 30000\n- `1 ≤ stay ≤ 10`, `1 ≤ inside_calls ≤ 200`, `1 ≤ wait_calls ≤ 60`\n- `1000 ≤ server_rpm ≤ 300000`, `0 ≤ wait_limit ≤ 60`, `1 ≤ inside_max ≤ 30000`\n- `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 5,
+      "note": "cases"
+    },
+    {
+      "name": "arrivals",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "stay",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "inside_calls",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "wait_calls",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "server_rpm",
+      "type": "int",
+      "min": 1000,
+      "max": 300000
+    },
+    {
+      "name": "wait_limit",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "inside_max",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case, and at least one person comes.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waiting-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the servers for the people inside only; ten thousand open waiting pages ask for news and bring the site down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-slow-as-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest admission that keeps the wait, to need few servers inside; the long line then costs more than it saves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-fast-as-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Lets in as many as the stalls allow, so the servers must carry the whole crowd inside at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-limit-inside.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the cheapest fleet and forgets that everybody inside holds a stall until the payment is done."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"arrivals\": [3000, 1200, 600, 300], \"stay\": 3, \"inside_calls\": 40, \"wait_calls\": 4, \"server_rpm\": 12000, \"wait_limit\": 8, \"inside_max\": 2500, \"price\": 20, \"budget\": 160}\n{\"arrivals\": [3000, 1200, 600, 300], \"stay\": 3, \"inside_calls\": 40, \"wait_calls\": 4, \"server_rpm\": 12000, \"wait_limit\": 4, \"inside_max\": 2000, \"price\": 20, \"budget\": 10000}\n",
+          "expected": "{\"admit\": 437, \"servers\": 7}\nwait:ok inside:ok servers:ok cost:ok\nnull\nno design\n",
+          "explanation": "With `admit` 437 the last person waits 8 minutes and the busiest minute has 66396 requests: 7 servers. If nobody may wait more than 4 minutes, 700 a minute must go in, and then 2100 people are inside. At most 2000 may be inside, so no design holds."
+        },
+        {
+          "input": "1\n{\"arrivals\": [2000, 1000, 1000, 1000, 1000, 500], \"stay\": 2, \"inside_calls\": 30, \"wait_calls\": 15, \"server_rpm\": 6000, \"wait_limit\": 20, \"inside_max\": 4000, \"price\": 20, \"budget\": 320}\n",
+          "expected": "{\"admit\": 880, \"servers\": 16}\nwait:ok inside:ok servers:ok cost:ok\n",
+          "explanation": "This time people keep coming, and the page of each person in the line asks 15 times a minute. With `admit` 300 the line grows and the load reaches 88500 requests: 19 servers. With `admit` 2000 the crowd inside makes 90000. Near 1000 a minute, 16 servers are enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [1], \"stay\": 1, \"inside_calls\": 1, \"wait_calls\": 1, \"server_rpm\": 1000, \"wait_limit\": 0, \"inside_max\": 1, \"price\": 1, \"budget\": 1}\n",
+          "note": "1 person, 1 minute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [40], \"stay\": 2, \"inside_calls\": 40, \"wait_calls\": 1, \"server_rpm\": 1000, \"wait_limit\": 3, \"inside_max\": 20, \"price\": 7, \"budget\": 14}\n",
+          "note": "the wait, the number inside and the 80% are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [500, 200], \"stay\": 2, \"inside_calls\": 20, \"wait_calls\": 5, \"server_rpm\": 5000, \"wait_limit\": 0, \"inside_max\": 700, \"price\": 10, \"budget\": 40}\n",
+          "note": "nobody may wait: everyone goes in at once"
+        },
+        {
+          "input": "1\n{\"arrivals\": [1000], \"stay\": 5, \"inside_calls\": 20, \"wait_calls\": 2, \"server_rpm\": 5000, \"wait_limit\": 4, \"inside_max\": 999, \"price\": 10, \"budget\": 1000000}\n",
+          "note": "too many people inside at the slowest rate that keeps the wait"
+        },
+        {
+          "input": "1\n{\"arrivals\": [6000, 0, 0, 500], \"stay\": 1, \"inside_calls\": 10, \"wait_calls\": 1, \"server_rpm\": 20000, \"wait_limit\": 2, \"inside_max\": 2000, \"price\": 5, \"budget\": 10}\n",
+          "note": "the crowd is larger than the biggest admission in the first minute"
+        },
+        {
+          "input": "1\n{\"arrivals\": [300, 0, 0, 0, 0, 300], \"stay\": 2, \"inside_calls\": 30, \"wait_calls\": 10, \"server_rpm\": 3000, \"wait_limit\": 3, \"inside_max\": 300, \"price\": 9, \"budget\": 18}\n",
+          "note": "a second wave after an empty line"
+        },
+        {
+          "input": "1\n{\"arrivals\": [800, 400], \"stay\": 1, \"inside_calls\": 10, \"wait_calls\": 60, \"server_rpm\": 5000, \"wait_limit\": 10, \"inside_max\": 900, \"price\": 30, \"budget\": 60}\n",
+          "note": "the waiting page asks more than the booking itself"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "polls"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "stalls"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "polls"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "stalls"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          5,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          5,
+          "large",
+          "stalls"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          5,
+          "large",
+          "polls"
+        ],
+        [
+          10,
+          5,
+          "large",
+          "polls"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix `admit` for a moment. Does the line, or the number inside, depend on `servers` at all?",
+    "For a fixed `admit` the busiest minute gives the fewest servers with one division, rounded up. If somebody has waited longer than `wait_limit`, that `admit` is out.",
+    "A small `admit` keeps few people inside but many at the waiting page. A big one does the opposite. So neither end of the range is always the cheapest: look at every `admit`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(admit · (minutes + servers))",
+      "space": "O(minutes)",
+      "summary": "Keep two running totals, all who have come and all who have gone in, and read everything off their differences. Try every `admit` up to the size of the crowd, and count the servers up from 1."
+    },
+    {
+      "name": "optimal",
+      "time": "O(admit · minutes)",
+      "space": "O(minutes)",
+      "summary": "For every `admit`, play the rush once and read off the longest wait, the most people inside and the highest load. The load gives the fewest servers. Keep the design with the fewest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a waiting room cost, although it keeps the crowd out?",
+    "back": "Its page asks for news all the time. A long line can load the servers as much as the people inside."
+  },
+  "related": [
+    "hld-tiffin-fleet-by-hour",
+    "hld-power-cut-line-three-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela ke stalls ke liye waiting room",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 5`\n- `1 ≤` `arrivals` ke numbers `≤ 30`, har ek 0 se 20000 tak, sab milakar 1 se 30000\n- `1 ≤ stay ≤ 10`, `1 ≤ inside_calls ≤ 200`, `1 ≤ wait_calls ≤ 60`\n- `1000 ≤ server_rpm ≤ 300000`, `0 ≤ wait_limit ≤ 60`, `1 ≤ inside_max ≤ 30000`\n- `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur kam se kam ek insaan aata hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Thodi der ke liye `admit` tay kar lo. Kya line, ya andar ke log, `servers` par zara bhi nirbhar hain?",
+        "Tay `admit` ke liye sabse busy minute ke load se, ek bhaag aur upar round karke, sabse kam servers nikal aate hain. Kisi ne `wait_limit` se zyada intezaar kiya, to wo `admit` bekaar hai.",
+        "Chhota `admit` andar kam log rakhta hai par waiting page par bahut. Bada iska ulta karta hai. Isliye range ka koi bhi sira hamesha sabse sasta nahi hai: har `admit` dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do chalte hue jod rakho, ab tak kitne aaye aur ab tak kitne andar gaye, aur sab kuch unke farq se padho. Bheed ke size tak har `admit` aazmao, aur servers 1 se ginte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har `admit` ke liye rush ek baar chalao aur sabse lamba intezaar, andar ke sabse zyada log aur sabse bada load padh lo. Load se sabse kam servers nikalte hain. Sabse kam servers wala design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`admit` 437 ho to aakhri insaan 8 minute intezaar karta hai aur sabse busy minute me 66396 requests hain: 7 servers. Agar koi 4 minute se zyada intezaar na kare, to har minute 700 ko andar jaana hoga, aur tab 2100 log andar hain. Par andar zyada se zyada 2000 log ho sakte hain, isliye koi design nahi tikta."
+            },
+            {
+              "explanation": "Is baar log lagataar aate rehte hain, aur line me khade har insaan ka page ek minute me 15 baar haal poochta hai. `admit` 300 ho to line badhti hai aur load 88500 requests tak jaata hai: 19 servers. `admit` 2000 ho to andar ki bheed 90000 banati hai. Har minute 1000 ke aas paas 16 servers kaafi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Waiting room bheed ko bahar rakhta hai, phir bhi uska kharch kya hai?",
+        "back": "Uska page baar baar haal poochta hai. Lambi line servers par utna hi load daal sakti hai jitna andar ke log."
+      }
+    }
+  }
+}

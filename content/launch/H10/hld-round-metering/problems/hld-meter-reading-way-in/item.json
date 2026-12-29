@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-meter-reading-way-in",
+  "version": 1,
+  "title": "From the meter to the bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-round-metering",
+  "tags": {
+    "topics": [
+      "system-design",
+      "messaging",
+      "durability"
+    ],
+    "patterns": [
+      "ingestion",
+      "durable-log"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Round 2: electricity meters that report",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-metering-brief",
+    "title": "12 million electricity meters",
+    "text": "A state's electricity board has **12 million smart meters**, 200 on each street transformer, in 40 districts of equal size.\n\n- **Reading.** For each 15 minutes a meter notes one reading: meter id, time, units used. It takes 100 bytes.\n- **Sending.** Only the meter can open a connection; nothing outside can call it. It sends a reading again until an ack comes, then deletes it. Without an ack it keeps the reading for 40 days. About 1 in 200 acks is lost on the way.\n- **Bill.** A bill is for a calendar month. The first 200 units of the month cost Rs 4 each, the rest Rs 7 each. A missing reading counts as 0 units. All bills go out on the 3rd of the next month. A sent bill is never changed; a correction is a line on the next bill. The billing database is closed from 1 to 2 every night.\n- **Outage map.** It shows how many meters of each transformer reported for the latest quarter hour. It runs day and night and may be at most 30 minutes behind. Past maps are not kept."
+  },
+  "stem": "The interviewer starts with the way in. Which path should a reading take from the meter to the bill and the outage map, so that no reading is lost and the map keeps its promise?",
+  "options": [
+    "The meter sends it; a server stores it in a 3-copy log, then acks; bills and map read the log",
+    "The meter sends it; a server acks, then stores it in a 3-copy log; bills and map read the log",
+    "The meter sends it; a server stores it in the billing database, then acks; the map reads there",
+    "A server calls each meter in turn and stores the reply in a 3-copy log; bills and map read the log"
+  ],
+  "correct": 0,
+  "explanation": "**Who starts?** Only the meter can open a connection, so the readings must be pushed by the meters.\n\n**When to ack?** The ack is the meter's permission to delete. Until then the meter holds a safe copy; after it, we must hold one. So the order is: store in the log, then ack. A server that acks first and dies in between loses the only copy, and the bill counts 0 units for it.\n\n**Why a log in the middle?** The billing database is closed for 60 minutes each night, and the map may be only 30 minutes behind. With a log, the map goes on reading at night, and billing catches up after 2.\n\nOne price stays: when an ack is lost, the meter sends the same reading again. The log can hold it twice, and the readers of the log must be ready for that.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the meter deletes the reading at the ack, so a server that dies before storing it loses it for good"
+    },
+    {
+      "option": 2,
+      "mistake": "that database is closed from 1 to 2 every night, so the map falls 60 minutes behind and only 30 are allowed"
+    },
+    {
+      "option": 3,
+      "mistake": "nothing outside can call a meter; only the meter opens a connection"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "When may a server ack a reading that the sender will then delete?",
+    "back": "Only after it is stored safely; until then the sender's copy may be the only one."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter se bill tak ka raasta",
+      "stem": "Interviewer pehle ye poochta hai ki reading system me kaise aati hai. Reading meter se bill aur outage map tak kis raaste se jaaye, taaki koi reading na khoye aur map apni limit se zyada peeche na ho?",
+      "passage": {
+        "id": "hld-metering-brief",
+        "title": "12 million bijli ke meters",
+        "text": "Ek rajya ke bijli board ke paas **12 million smart meters** hain, gali ke har transformer par 200, aur barabar size ke 40 districts me.\n\n- **Reading.** Har 15 minute (ek quarter hour) ke liye meter ek reading likhta hai: meter id, time, kitne units lage. Ye 100 bytes leti hai.\n- **Bhejna.** Connection sirf meter khol sakta hai; bahar se koi use call nahi kar sakta. Ack aane tak wo reading dobara bhejta hai, phir use delete kar deta hai. Ack na aaye to reading 40 din tak rakhta hai. 200 me se lagbhag 1 ack raaste me kho jaata hai.\n- **Bill.** Bill ek calendar month ka hota hai. Month ke pehle 200 units Rs 4 ke, baaki Rs 7 ke. Jo reading nahi aayi wo 0 units gini jaati hai. Saare bills agle month ki 3 tareekh ko jaate hain. Bheja hua bill kabhi nahi badalta; galti ka sudhaar agle bill me ek alag line ban kar aata hai. Billing database har raat 1 se 2 baje tak band rehta hai.\n- **Outage map.** Ye dikhata hai ki har transformer ke kitne meters ne sabse naye quarter hour ki reading bhej di hai. Ye din raat chalta hai aur zyada se zyada 30 minute peeche ho sakta hai. Purane maps nahi rakhe jaate."
+      },
+      "options": [
+        "Meter bhejta hai; server use 3 copies wale log me store karta hai, phir ack deta hai; bills aur map log padhte hain",
+        "Meter bhejta hai; server ack deta hai, phir use 3 copies wale log me store karta hai; bills aur map log padhte hain",
+        "Meter bhejta hai; server use billing database me store karta hai, phir ack deta hai; map wahin se padhta hai",
+        "Server baari baari har meter ko call karta hai aur jawab 3 copies wale log me rakhta hai; bills aur map log padhte hain"
+      ],
+      "explanation": "**Shuru kaun kare?** Connection sirf meter khol sakta hai, isliye readings meters ko hi bhejni hongi.\n\n**Ack kab?** Ack ka matlab hai ki meter ab delete kar sakta hai. Tab tak safe copy meter ke paas hai; uske baad safe copy hamare paas honi chahiye. Isliye order ye hai: pehle log me store, phir ack. Agar server pehle ack de aur store karne se pehle crash ho jaaye, to reading ki aakhri copy bhi chali jaati hai, aur bill me uske 0 units gine jaate hain.\n\n**Beech me log kyun?** Billing database har raat 60 minute band rehta hai, aur map sirf 30 minute peeche ho sakta hai. Log ho to map raat me bhi padhta rehta hai, aur billing 2 baje ke baad bachi hui readings padh leta hai.\n\nEk dikkat phir bhi rehti hai: ack kho jaaye to meter wahi reading dobara bhejta hai. Tab wo log me do baar ho sakti hai, aur log padhne wale programs ko ye sambhalna hoga.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "ack milte hi meter reading delete kar deta hai, isliye store karne se pehle server crash hua to reading hamesha ke liye kho gayi"
+        },
+        {
+          "option": 2,
+          "mistake": "wo database har raat 1 se 2 baje band rehta hai, isliye map 60 minute peeche ho jaata hai, jabki 30 hi chalte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "bahar se koi meter ko call nahi kar sakta; connection hamesha meter hi kholta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Bhejne wala ack milte hi reading delete kar deta hai, to server ack kab de?",
+        "back": "Reading safe store hone ke baad hi; tab tak ho sakta hai ki akeli copy bhejne wale ke paas ho."
+      }
+    }
+  }
+}

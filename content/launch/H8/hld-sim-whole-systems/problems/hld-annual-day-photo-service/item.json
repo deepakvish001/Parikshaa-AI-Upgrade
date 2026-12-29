@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-annual-day-photo-service",
+  "version": 1,
+  "title": "Photos of the School Annual Day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage",
+      "queues"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common pipeline of a photo service.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Whole systems",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤` length of `uploads` `≤ 24`, each from 0 to 200000\n- `1 ≤ D ≤ 14`, each of `views` from 0 to 20000\n- `table` has 4 rows: `store_kb` rises, `view_kb` falls, all from 10 to 5000\n- `100 ≤ copies_hour ≤ 20000`, `0 ≤ wait_hours ≤ 6`\n- `0 ≤ cdn_percent ≤ 99`, `0 ≤ fast_percent ≤ 100`, `1 ≤ origin_gb ≤ 100000`\n- prices from 1 to 100000, `1 ≤ budget ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "cases"
+    },
+    {
+      "name": "copies_hour",
+      "type": "int",
+      "min": 100,
+      "max": 20000
+    },
+    {
+      "name": "wait_hours",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "fast_percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-resizers-for-the-peak-hour.py"
+      },
+      "expect": "WA",
+      "why": "Rents enough resizers to finish the peak hour within that hour; the queue is there so that the photos can wait a little."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-size-for-every-phone.py"
+      },
+      "expect": "WA",
+      "why": "Always makes all 4 sizes because views get smallest; each size also needs resizers and room in the store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cdn-on-for-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the CDN on for every day; after the first rush the store can answer the few views itself for less."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cold-store-reads-are-free.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the prices of keeping a GB; the cold store is cheap to keep in and dear to read from."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"uploads\": [2000, 10000, 4000], \"copies_hour\": 2000, \"wait_hours\": 1, \"table\": [[100, 400], [160, 250], [250, 160], [400, 120]], \"views\": [200, 80, 20, 10], \"cdn_percent\": 80, \"origin_gb\": 40, \"fast_percent\": 90, \"resizer_price\": 100, \"hot_price\": 60, \"cold_price\": 10, \"cdn_price\": 20, \"fetch_price\": 30, \"budget\": 1550}\n{\"uploads\": [2000, 10000, 4000], \"copies_hour\": 2000, \"wait_hours\": 1, \"table\": [[100, 400], [160, 250], [250, 160], [400, 120]], \"views\": [200, 80, 20, 10], \"cdn_percent\": 80, \"origin_gb\": 40, \"fast_percent\": 90, \"resizer_price\": 100, \"hot_price\": 60, \"cold_price\": 10, \"cdn_price\": 20, \"fetch_price\": 30, \"budget\": 1500}\n",
+          "expected": "{\"resizers\": 8, \"sizes\": 3, \"hot_days\": 2, \"cdn_days\": 0}\nqueue:ok origin:ok fast:ok cost:ok\nnull\nno design\n",
+          "explanation": "16000 photos in 3 sizes take 4 GB. 8 resizers make 16000 copies an hour; after the second hour 14000 wait, less than 1 hour of work (16000). On day 0 the store sends 32 GB, within the limit of 40, so no CDN is needed. Days 0 and 1 are hot: 280 of 310 thousand views, over 90%. The price is 800 for resizers, 560 for the store and 144 for 4.8 GB fetched: 1504. Nothing holds for 1500."
+        },
+        {
+          "input": "1\n{\"uploads\": [2000, 10000, 4000], \"copies_hour\": 2000, \"wait_hours\": 1, \"table\": [[100, 400], [160, 250], [250, 160], [400, 120]], \"views\": [200, 80, 20, 10], \"cdn_percent\": 80, \"origin_gb\": 40, \"fast_percent\": 90, \"resizer_price\": 500, \"hot_price\": 60, \"cold_price\": 10, \"cdn_price\": 20, \"fetch_price\": 30, \"budget\": 3200}\n",
+          "expected": "{\"resizers\": 3, \"sizes\": 1, \"hot_days\": 4, \"cdn_days\": 1}\nqueue:ok origin:ok fast:ok cost:ok\n",
+          "explanation": "Now a resizer costs 500, and 3 sizes would need 4000 for resizers alone. With 1 size 3 resizers do, but a view is 400 KB: day 0 would send 80 GB. With the CDN on that day the store sends 16. The price is 1500 + 384 + 1280 = 3164."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"uploads\": [1], \"copies_hour\": 100, \"wait_hours\": 0, \"table\": [[10, 40], [20, 30], [30, 20], [40, 10]], \"views\": [0], \"cdn_percent\": 0, \"origin_gb\": 1, \"fast_percent\": 100, \"resizer_price\": 1, \"hot_price\": 1, \"cold_price\": 1, \"cdn_price\": 1, \"fetch_price\": 1, \"budget\": 2}\n",
+          "note": "one photo, no views, one day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"uploads\": [6000, 0], \"copies_hour\": 1000, \"wait_hours\": 2, \"table\": [[500, 1000], [2000, 900], [3000, 800], [4000, 700]], \"views\": [60, 40], \"cdn_percent\": 50, \"origin_gb\": 60, \"fast_percent\": 60, \"resizer_price\": 100, \"hot_price\": 60, \"cold_price\": 10, \"cdn_price\": 1000, \"fetch_price\": 1, \"budget\": 450}\n",
+          "note": "the queue, the origin, the share of fast views and the budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"uploads\": [500, 9000, 100, 3000], \"copies_hour\": 1500, \"wait_hours\": 0, \"table\": [[120, 500], [180, 350], [260, 250], [380, 200]], \"views\": [300, 100, 40], \"cdn_percent\": 90, \"origin_gb\": 50, \"fast_percent\": 80, \"resizer_price\": 300, \"hot_price\": 100, \"cold_price\": 20, \"cdn_price\": 15, \"fetch_price\": 20, \"budget\": 4300}\n",
+          "note": "no copy may wait: the peak hour alone counts"
+        },
+        {
+          "input": "1\n{\"uploads\": [4000, 4000], \"copies_hour\": 1000, \"wait_hours\": 1, \"table\": [[120, 500], [180, 350], [260, 250], [380, 200]], \"views\": [400, 300], \"cdn_percent\": 60, \"origin_gb\": 25, \"fast_percent\": 0, \"resizer_price\": 10, \"hot_price\": 10, \"cold_price\": 5, \"cdn_price\": 1, \"fetch_price\": 1, \"budget\": 1000000}\n",
+          "note": "the store may send so little that even the CDN on every day is not enough"
+        },
+        {
+          "input": "1\n{\"uploads\": [3000, 8000, 2000], \"copies_hour\": 2000, \"wait_hours\": 2, \"table\": [[150, 600], [220, 400], [330, 300], [500, 250]], \"views\": [250, 250, 30, 10], \"cdn_percent\": 80, \"origin_gb\": 30, \"fast_percent\": 95, \"resizer_price\": 200, \"hot_price\": 90, \"cold_price\": 15, \"cdn_price\": 18, \"fetch_price\": 25, \"budget\": 4300}\n",
+          "note": "two equal days of rush: the CDN must stay on for both"
+        },
+        {
+          "input": "1\n{\"uploads\": [5000], \"copies_hour\": 5000, \"wait_hours\": 1, \"table\": [[200, 400], [300, 300], [450, 240], [700, 210]], \"views\": [100, 80, 60, 40, 30], \"cdn_percent\": 50, \"origin_gb\": 100, \"fast_percent\": 0, \"resizer_price\": 100, \"hot_price\": 50, \"cold_price\": 5, \"cdn_price\": 100, \"fetch_price\": 200, \"budget\": 360}\n",
+          "note": "reads from the cold store are dear, so the photos stay hot although nobody asks for speed"
+        },
+        {
+          "input": "1\n{\"uploads\": [0, 0, 100, 0, 12000], \"copies_hour\": 1000, \"wait_hours\": 3, \"table\": [[100, 700], [150, 380], [230, 300], [340, 260]], \"views\": [350, 90, 20], \"cdn_percent\": 70, \"origin_gb\": 45, \"fast_percent\": 70, \"resizer_price\": 150, \"hot_price\": 60, \"cold_price\": 20, \"cdn_price\": 12, \"fetch_price\": 10, \"budget\": 2350}\n",
+          "note": "after a long quiet start the last hour brings nearly all photos"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "fetch"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "fetch"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          30,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "large",
+          "fetch"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          30,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          30,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Once `sizes` is fixed, the queue says how many resizers are needed; the days do not matter to it.",
+    "One more size makes the queue and the store dearer, and every view cheaper. Which side wins depends on the case.",
+    "`hot_days` and `cdn_days` share the cold fetches between them. Try all pairs for each of the 4 sizes: that is only 900 combinations."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(resizers · sizes · D · D · (hours + D))",
+      "space": "O(1)",
+      "summary": "Run every design in the simulator, with resizers up to what the budget pays, and keep the first that holds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sizes · (D · D · D + hours · log resizers))",
+      "space": "O(D)",
+      "summary": "For each number of sizes find the fewest resizers by binary search on the queue. Then price every pair of hot days and CDN days, and keep the cheapest design that holds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does one more size of every photo cost, and what does it save?",
+    "back": "It costs resizer work and room in the store once; it saves bytes on every view after that."
+  },
+  "related": [
+    "hld-wedding-card-short-links",
+    "hld-kabaddi-live-scores"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School annual day ki photos",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤` `uploads` ki lambai `≤ 24`, har ek 0 se 200000\n- `1 ≤ D ≤ 14`, `views` me har ek 0 se 20000\n- `table` me 4 rows hain: `store_kb` badhta hai, `view_kb` ghatta hai, sab 10 se 5000\n- `100 ≤ copies_hour ≤ 20000`, `0 ≤ wait_hours ≤ 6`\n- `0 ≤ cdn_percent ≤ 99`, `0 ≤ fast_percent ≤ 100`, `1 ≤ origin_gb ≤ 100000`\n- prices 1 se 100000, `1 ≤ budget ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "`sizes` tay ho jaaye to queue bata deti hai kitne resizers chahiye; dinon se use matlab nahi.",
+        "Ek size aur badhao to queue aur store mehenge hote hain, aur har view sasta. Kaun jeetega, ye case par hai.",
+        "`hot_days` aur `cdn_days` cold fetch ko aapas me baantte hain. 4 sizes me se har ek ke liye saare jode aazmao: kul sirf 900 combinations hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har design ko simulator me chalao, resizers budget jitne de sake utne tak, aur pehla jo tike use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sizes ki har ginti ke liye queue par binary search karke sabse kam resizers dhoondo. Phir hot days aur CDN days ke har jode ka daam nikaalo, aur sabse sasta design rakho jo tike."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "16000 photos 3 sizes me 4 GB leti hain. 8 resizers har ghante 16000 copies banate hain; doosre ghante ke baad 14000 copies intezaar me hain, jo 1 ghante ke kaam (16000) se kam hai. Din 0 par store se 32 GB jaate hain, jo 40 ki limit ke andar hai, isliye CDN nahi chahiye. Din 0 aur 1 hot hain: 310 me se 280 hazaar views, 90% se zyada. Daam: resizers 800, store 560 aur 4.8 GB fetch ke 144, kul 1504. 1500 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab ek resizer 500 ka hai, aur 3 sizes me sirf resizers ke 4000 lagte. 1 size par 3 resizers kaafi hain, par ek view 400 KB ka hai: din 0 par 80 GB jaate. Us din CDN ho to store 16 bhejta hai. Daam 1500 + 384 + 1280 = 3164 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har photo ka ek size aur banane me kya lagta hai aur kya bachta hai?",
+        "back": "Resizer ka kaam aur store ki jagah ek baar lagti hai; uske baad har view par bytes bachte hain."
+      }
+    }
+  }
+}

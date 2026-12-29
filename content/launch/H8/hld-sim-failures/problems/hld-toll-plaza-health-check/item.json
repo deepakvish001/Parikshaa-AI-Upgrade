@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-toll-plaza-health-check",
+  "version": 1,
+  "title": "Health Checks for the Servers of a Toll Plaza",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "health-checks",
+      "failure"
+    ],
+    "patterns": [
+      "failure-detection",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common trade between noticing a dead server early and raising false alarms.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "When parts die",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 40` cases\n- `1 ≤ rate ≤ 50000`, `100 ≤ server_rps ≤ 5000`, `1 ≤ lanes ≤ 200`\n- `1 ≤` rows of `misses` `≤ 6`; the first has 1 second; seconds rise to at most 10, misses fall and are from 1 to 999\n- `1 ≤ lost_limit ≤ 10^6`, `1 ≤ alarms_a_day ≤ 100`\n- `1 ≤ server_price ≤ 1000`, `1 ≤ check_price ≤ 100`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "cases"
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "server_rps",
+      "type": "int",
+      "min": 100,
+      "max": 5000
+    },
+    {
+      "name": "lanes",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lost_limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "alarms_a_day",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds every need.",
+    "multiple_answers": "Any design that holds every need is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-servers-first-then-the-check.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the servers for the load alone and looks for a check setting afterwards; a server more makes each server's share smaller, which can be the only way to lose few requests."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-every-second.py"
+      },
+      "expect": "WA",
+      "why": "Checks as often as it can to notice a death early; the checks themselves then load and cost, and false alarms come far more often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-three-misses.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the usual threshold of three misses for every plaza; how many are right depends on how often a healthy server misses a check."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-timeout.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the timeout out of the time to notice, but the last missed check is known as missed only when its timeout is over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"rate\": 1800, \"server_rps\": 1000, \"lanes\": 40, \"misses\": [[1, 50], [2, 10]], \"lost_limit\": 6000, \"alarms_a_day\": 5, \"server_price\": 500, \"check_price\": 2, \"budget\": 2150}\n{\"rate\": 1800, \"server_rps\": 1000, \"lanes\": 40, \"misses\": [[1, 50], [2, 10]], \"lost_limit\": 3000, \"alarms_a_day\": 5, \"server_price\": 500, \"check_price\": 2, \"budget\": 2150}\n",
+          "expected": "{\"servers\": 4, \"interval_s\": 3, \"timeout_s\": 2, \"threshold\": 3}\nlost:ok alarms:ok load:ok cost:ok\nnull\nno design\n",
+          "explanation": "Four servers, checked every 3 seconds with a timeout of 2 and 3 misses: noticed after 11 seconds, 450 · 11 = 4950 requests lost. A healthy server misses 1% of its checks; three misses in a row then give 4.6 false alarms a day. If only 3000 requests may be lost, four servers must notice within 6 seconds. To stay within the false alarms as well, they need a check every second, and that is above the budget. More servers are too dear as well."
+        },
+        {
+          "input": "1\n{\"rate\": 1800, \"server_rps\": 1000, \"lanes\": 40, \"misses\": [[1, 50], [2, 10]], \"lost_limit\": 2000, \"alarms_a_day\": 5, \"server_price\": 500, \"check_price\": 2, \"budget\": 3500}\n",
+          "expected": "{\"servers\": 6, \"interval_s\": 1, \"timeout_s\": 2, \"threshold\": 4}\nlost:ok alarms:ok load:ok cost:ok\n",
+          "explanation": "Now at most 2000 requests may be lost. Four servers would have to notice within 4.4 seconds, and in so short a time the false alarms cannot stay within the limit. With six servers each gets 300 requests a second, so 6 seconds lose 1800. A timeout of 2 and 4 misses make false alarms rare, 0.2 a day. The price is 3480."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 1, \"server_rps\": 100, \"lanes\": 1, \"misses\": [[1, 1]], \"lost_limit\": 1000, \"alarms_a_day\": 100, \"server_price\": 1, \"check_price\": 1, \"budget\": 3}\n",
+          "note": "one request a second, one lane"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 1200, \"server_rps\": 1000, \"lanes\": 100, \"misses\": [[1, 100]], \"lost_limit\": 2800, \"alarms_a_day\": 100, \"server_price\": 100, \"check_price\": 1, \"budget\": 600}\n",
+          "note": "lost requests, 70% with one server dead and the budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rate\": 1000, \"server_rps\": 500, \"lanes\": 20, \"misses\": [[1, 300], [4, 200]], \"lost_limit\": 6000, \"alarms_a_day\": 10, \"server_price\": 300, \"check_price\": 2, \"budget\": 2400}\n",
+          "note": "healthy servers miss often: a high threshold, and for the speed a short interval"
+        },
+        {
+          "input": "1\n{\"rate\": 500, \"server_rps\": 280, \"lanes\": 200, \"misses\": [[1, 5]], \"lost_limit\": 2000, \"alarms_a_day\": 5, \"server_price\": 400, \"check_price\": 1, \"budget\": 3000}\n",
+          "note": "checks from 200 lanes every second would eat the whole server"
+        },
+        {
+          "input": "1\n{\"rate\": 2000, \"server_rps\": 1000, \"lanes\": 10, \"misses\": [[1, 200], [3, 4]], \"lost_limit\": 9000, \"alarms_a_day\": 1, \"server_price\": 500, \"check_price\": 5, \"budget\": 2550}\n",
+          "note": "a longer timeout is noticed later but tells a slow server from a dead one"
+        },
+        {
+          "input": "1\n{\"rate\": 40000, \"server_rps\": 1000, \"lanes\": 10, \"misses\": [[1, 1]], \"lost_limit\": 300, \"alarms_a_day\": 100, \"server_price\": 1, \"check_price\": 1, \"budget\": 1000000}\n",
+          "note": "nothing can be noticed fast enough"
+        },
+        {
+          "input": "1\n{\"rate\": 600, \"server_rps\": 5000, \"lanes\": 50, \"misses\": [[1, 60]], \"lost_limit\": 400, \"alarms_a_day\": 2, \"server_price\": 20, \"check_price\": 1, \"budget\": 900}\n",
+          "note": "many servers for a small load, only to keep each server's share small"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "tight"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "noisy"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "tight"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "noisy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          40,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "large",
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "noisy"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which needs get easier with one more server, and which get harder?",
+    "Fix the interval, the timeout and the threshold. Two needs then ask for at least so many servers, and the other two want as few as possible.",
+    "Only the timeouts in `misses` matter. Go through all intervals and thresholds with them, compute the fewest servers directly, and keep the cheapest design."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(servers · interval · timeout · threshold)",
+      "space": "O(1)",
+      "summary": "Try every number of servers that the budget can pay with all 2400 settings of the health check, and keep the first that holds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows · intervals · thresholds) per case",
+      "space": "O(1)",
+      "summary": "For each setting of the check, two divisions give the fewest servers for the load and for the lost requests. Take the larger, check the alarms, and keep the cheapest design."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you notice a dead server sooner without more false alarms?",
+    "back": "Check more often and ask for more misses in a row. The price is the extra work of the checks."
+  },
+  "related": [
+    "hld-bus-pass-fare-calls",
+    "hld-dispatch-board-over-zones",
+    "hld-passbook-in-two-regions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toll plaza ke servers ka health check",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 40` cases\n- `1 ≤ rate ≤ 50000`, `100 ≤ server_rps ≤ 5000`, `1 ≤ lanes ≤ 200`\n- `1 ≤` `misses` ki rows `≤ 6`; pehli row 1 second ki hai; seconds badhte hain, zyada se zyada 10 tak, misses ghatte hain aur 1 se 999 tak hain\n- `1 ≤ lost_limit ≤ 10^6`, `1 ≤ alarms_a_day ≤ 100`\n- `1 ≤ server_price ≤ 1000`, `1 ≤ check_price ≤ 100`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo saari zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design saari zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ek server badhane se kaun si zarooratein aasan hoti hain, aur kaun si mushkil?",
+        "Interval, timeout aur threshold tay karo. Tab do zarooratein kam se kam itne servers maangti hain, aur baaki dono jitne kam ho sakein utne.",
+        "Sirf `misses` ke timeouts maayne rakhte hain. Unke saath saare intervals aur thresholds dekho, sabse kam servers seedhe nikaalo, aur sabse sasta design rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wali servers ki har ginti ko health check ki saari 2400 settings ke saath aazmao, aur pehla jo tike use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Check ki har setting ke liye do bhaag batate hain ki load aur khoyi requests ke liye kam se kam kitne servers chahiye. Bada wala lo, alarms dekho, aur sabse sasta design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar servers, har 3 seconds me check, timeout 2 aur 3 misses: pata 11 seconds me, 450 · 11 = 4950 requests khoyi. Theek server 1% checks miss karta hai; lagataar teen miss hone se din me 4.6 jhoothe alarms aate hain. Sirf 3000 requests khone ki chhoot ho to chaar servers me pata 6 seconds ke andar lagna chahiye. Jhoothe alarms bhi limit me rakhne ke liye har second check karna padega, aur wo budget se zyada hai. Zyada servers bhi budget me nahi aate."
+            },
+            {
+              "explanation": "Ab zyada se zyada 2000 requests kho sakti hain. Chaar servers hon to mare server ka pata 4.4 seconds me lag jaana chahiye, aur itne kam samay me jhoothe alarms limit me nahi reh sakte. Chhe servers hon to har ek ko har second 300 requests milti hain, isliye 6 seconds me 1800 khoti hain. Timeout 2 aur 4 misses se jhoothe alarms kam hain, din me 0.2. Daam 3480 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jhoothe alarms badhaye bina mare server ka pata jaldi kaise chale?",
+        "back": "Zyada baar check karo aur lagataar zyada misses maango. Iski keemat checks ka extra kaam hai."
+      }
+    }
+  }
+}

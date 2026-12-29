@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-power-cut-line-three-days",
+  "version": 1,
+  "title": "One Rule for Three Kinds of Day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "scaling",
+      "failure"
+    ],
+    "patterns": [
+      "autoscaling",
+      "redundancy",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common target-tracking rule, tried on a normal day, a peak day and the loss of a zone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Peaks and scaling",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your rule as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the rule is judged: the judge runs it again. The expected output shows one rule of many.",
+  "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤` slots of a day `≤ 36`, `0 ≤ calls ≤ 100000` in a slot\n- `1 ≤ per_server ≤ 5000`, `2 ≤ zones ≤ 4`, `0 ≤ cut_at <` slots of a day\n- `0 ≤` each `lost_limit` `≤ 10^6`, `1 ≤ quota ≤ 300`\n- `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "note": "cases"
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "per_server",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "zones",
+      "type": "int",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "name": "cut_at",
+      "type": "int",
+      "min": 0,
+      "max": 35
+    },
+    {
+      "name": "quota",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case, and a day has at least one slot.",
+    "no_answer": "Return None when no rule holds all five needs.",
+    "multiple_answers": "Any rule that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tuned-on-a-normal-day.py"
+      },
+      "expect": "WA",
+      "why": "Tries the rule on the normal day only and hopes that it also fits the festival and the outage."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-zones-stay-up.py"
+      },
+      "expect": "WA",
+      "why": "Plays the outage day as if every server were still there in the slot of the cut, so there is no room for the lost zone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-servers-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Never holds servers after a peak, so the second wave of calls some minutes later finds a small fleet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-standing-fleet-only.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the target at 100% and lets a high least carry everything, which is paid on every quiet night."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-provider-gives-any-number.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the quota: the low target that is fine on a normal day asks for more servers on the festival than the provider gives."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"days\": {\"normal\": [200, 220, 300, 420, 500, 420, 300, 220], \"festival\": [300, 400, 600, 800, 900, 700, 500, 300], \"outage\": [200, 220, 300, 400, 480, 400, 300, 220]}, \"per_server\": 100, \"zones\": 3, \"cut_at\": 4, \"lost_limit\": {\"normal\": 0, \"festival\": 100, \"outage\": 50}, \"quota\": 20, \"price\": 10, \"budget\": 480}\n{\"days\": {\"normal\": [200, 220, 300, 420, 500, 420, 300, 220], \"festival\": [300, 400, 600, 800, 900, 700, 500, 300], \"outage\": [200, 220, 300, 400, 480, 400, 300, 220]}, \"per_server\": 100, \"zones\": 3, \"cut_at\": 4, \"lost_limit\": {\"normal\": 0, \"festival\": 100, \"outage\": 50}, \"quota\": 14, \"price\": 10, \"budget\": 480}\n",
+          "expected": "{\"target\": 56, \"least\": 2, \"hold\": 0}\nnormal:ok festival:ok outage:ok quota:ok cost:ok\nnull\nno design\n",
+          "explanation": "With `target` 56 the rule wants 8 servers after the 400 calls of slot 3. The cut in slot 4 takes 3, and the other 5 answer all 480 calls. On the festival this target asks for 17 servers. With `quota` 14 the target must be 65 or more, and then only 8 standing servers get through the cut. They cost 640."
+        },
+        {
+          "input": "1\n{\"days\": {\"normal\": [100, 600, 100, 100, 600, 100, 100, 100], \"festival\": [200, 700, 200, 200, 700, 200, 200, 200], \"outage\": [100, 100, 100, 100, 100, 100, 100, 100]}, \"per_server\": 100, \"zones\": 2, \"cut_at\": 6, \"lost_limit\": {\"normal\": 400, \"festival\": 500, \"outage\": 0}, \"quota\": 10, \"price\": 1, \"budget\": 41}\n",
+          "expected": "{\"target\": 100, \"least\": 2, \"hold\": 2}\nnormal:ok festival:ok outage:ok quota:ok cost:ok\n",
+          "explanation": "With `least` 2 the first wave of the normal day loses 400 calls, all that the day may lose, so the wave of slot 4 must lose none. `hold` 2 keeps the 6 servers that slot 1 asked for through the quiet slots 2 and 3, and they are there in slot 4: a cost of 40. Holding 6 servers all day would cost 48."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"days\": {\"normal\": [0], \"festival\": [0], \"outage\": [0]}, \"per_server\": 1, \"zones\": 2, \"cut_at\": 0, \"lost_limit\": {\"normal\": 0, \"festival\": 0, \"outage\": 0}, \"quota\": 1, \"price\": 1, \"budget\": 1}\n",
+          "note": "1 quiet slot; the zone that goes down holds the only server, and nobody calls"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"days\": {\"normal\": [100, 100, 100], \"festival\": [300, 300, 300], \"outage\": [200, 200, 200]}, \"per_server\": 100, \"zones\": 3, \"cut_at\": 0, \"lost_limit\": {\"normal\": 0, \"festival\": 0, \"outage\": 0}, \"quota\": 3, \"price\": 5, \"budget\": 45}\n",
+          "note": "3 servers in 3 zones, 1 is lost with its zone, and the other 2 are exactly full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"days\": {\"normal\": [100, 100, 100, 100], \"festival\": [200, 200, 200, 200], \"outage\": [500, 100, 100, 100]}, \"per_server\": 100, \"zones\": 2, \"cut_at\": 0, \"lost_limit\": {\"normal\": 0, \"festival\": 0, \"outage\": 100}, \"quota\": 20, \"price\": 1, \"budget\": 32}\n",
+          "note": "the cut comes in slot 0, before the rule has seen anything"
+        },
+        {
+          "input": "1\n{\"days\": {\"normal\": [100, 100, 100, 500, 100, 500, 100, 500, 100, 100, 100, 100], \"festival\": [100, 100, 100, 500, 100, 500, 100, 500, 100, 100, 100, 100], \"outage\": [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]}, \"per_server\": 100, \"zones\": 2, \"cut_at\": 11, \"lost_limit\": {\"normal\": 400, \"festival\": 400, \"outage\": 100}, \"quota\": 9, \"price\": 1, \"budget\": 36}\n",
+          "note": "waves with a pause between them: holding is cheaper than a high least"
+        },
+        {
+          "input": "1\n{\"days\": {\"normal\": [100, 100, 100], \"festival\": [900, 900, 900], \"outage\": [100, 100, 100]}, \"per_server\": 100, \"zones\": 2, \"cut_at\": 1, \"lost_limit\": {\"normal\": 0, \"festival\": 200, \"outage\": 100}, \"quota\": 8, \"price\": 1, \"budget\": 10000}\n",
+          "note": "the festival needs more servers than the provider gives"
+        },
+        {
+          "input": "1\n{\"days\": {\"normal\": [100, 200, 400, 800, 1600, 800, 400, 200], \"festival\": [100, 200, 400, 800, 1600, 800, 400, 200], \"outage\": [100, 200, 400, 800, 1600, 800, 400, 200]}, \"per_server\": 100, \"zones\": 4, \"cut_at\": 7, \"lost_limit\": {\"normal\": 0, \"festival\": 0, \"outage\": 0}, \"quota\": 32, \"price\": 2, \"budget\": 175}\n",
+          "note": "the calls double in every slot: only a low target is ahead of them"
+        },
+        {
+          "input": "1\n{\"days\": {\"normal\": [300, 300, 300, 300], \"festival\": [900, 900, 900, 900], \"outage\": [300, 300, 300, 300]}, \"per_server\": 100, \"zones\": 2, \"cut_at\": 2, \"lost_limit\": {\"normal\": 0, \"festival\": 10000, \"outage\": 10000}, \"quota\": 9, \"price\": 3, \"budget\": 36}\n",
+          "note": "everything may be lost on the bad days: the normal day alone decides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "waves"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "zone"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "waves"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "zone"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          4,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          4,
+          "large",
+          "waves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          4,
+          "large",
+          "zone"
+        ],
+        [
+          10,
+          4,
+          "large",
+          "waves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`want` depends on the calls and on `target` alone. Which of the five needs can a larger `least` make worse, and which can it only help?",
+    "Fix `target` and `hold`. A larger `least` never loses more calls, and it never makes the fleet smaller. So the smallest `least` that keeps all three days is the best one for this pair.",
+    "Find that smallest `least` by halving the range, for each of the 819 pairs, then look at `quota` and `cost`. Leave a pair early when its fleet is too dear even with `least` 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rules · slots)",
+      "space": "O(slots)",
+      "summary": "Send the three days through every rule and stop at the first that holds. The bill of a normal day limits how large `least` can be. Fine for a small line, hopeless for a fleet of hundreds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(targets · holds · slots · log least)",
+      "space": "O(slots)",
+      "summary": "For each pair of `target` and `hold` the fleet without `least` is fixed. Halve the range to find the smallest `least` that keeps the three days, and keep the cheapest rule that fits the quota."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Three zones share a fleet. How full may the servers be if a zone may go down?",
+    "back": "At most two thirds full. Otherwise the other two zones cannot take the calls while new servers start."
+  },
+  "related": [
+    "hld-metro-recharge-scaling-rule",
+    "hld-mela-waiting-room",
+    "hld-tiffin-fleet-by-hour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen tarah ke din, ek hi rule",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara rule JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf rule ki hoti hai: judge use phir se chalata hai. Expected output kai sahi rules me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤` din ke slots `≤ 36`, ek slot me `0 ≤ calls ≤ 100000`\n- `1 ≤ per_server ≤ 5000`, `2 ≤ zones ≤ 4`, `0 ≤ cut_at <` din ke slots\n- `0 ≤` har `lost_limit` `≤ 10^6`, `1 ≤ quota ≤ 300`\n- `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur din me kam se kam ek slot.",
+        "no_answer": "Agar ek bhi rule aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi rule paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "`want` sirf calls aur `target` par nirbhar hai. Bada `least` paanch me se kaunsi zarooratein bigaad sakta hai, aur kaunsi sirf sudhaar sakta hai?",
+        "`target` aur `hold` tay karo. Bada `least` kabhi zyada calls nahi khota, aur fleet ko kabhi chhota nahi karta. Isliye teeno din nibhane wala sabse chhota `least` hi is jode ke liye sabse achha hai.",
+        "Wo sabse chhota `least` range ko aadha karte hue dhoondo, 819 me se har jode ke liye, phir `quota` aur `cost` dekho. Jis jode ki fleet `least` 1 par bhi mehengi ho use turant chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno din har rule se guzaaro aur pehle tikne wale par ruko. Normal din ka bill batata hai ki `least` kitna bada ho sakta hai. Chhoti line ke liye theek, saikdon ki fleet ke liye bekaar."
+        },
+        {
+          "name": "optimal",
+          "summary": "`target` aur `hold` ke har jode ke liye `least` ke bina fleet tay hai. Range ko aadha karte hue teeno din nibhane wala sabse chhota `least` dhoondo, aur quota me aane wala sabse sasta rule rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`target` 56 ho to slot 3 ki 400 calls ke baad rule ko 8 servers chahiye. Slot 4 me zone band hone se 3 servers chale jaate hain, aur baaki 5 saari 480 calls utha lete hain. Festival par ye target 17 servers maangta hai. `quota` 14 ho to target 65 ya zyada rakhna hoga, aur tab cut se bachne ke liye 8 servers hamesha khade rakhne padte hain. Unka daam 640 hai."
+            },
+            {
+              "explanation": "`least` 2 ho to normal din ki pehli leher me 400 calls kho jaati hain, yaani jitni din bhar me kho sakti hain, isliye slot 4 ki leher me ek bhi nahi khoni chahiye. `hold` 2, slot 1 ke maange 6 servers ko shaant slots 2 aur 3 me bhi rakhta hai, aur slot 4 me wo taiyaar milte hain: daam 40. Poore din 6 servers rakhne par 48 lagte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Teen zones me ek fleet banti hai. Ek zone band ho sakta ho to servers kitne bhare rahen?",
+        "back": "Zyada se zyada do tihai. Warna naye servers shuru hone tak baaki do zones saari calls nahi utha paate."
+      }
+    }
+  }
+}

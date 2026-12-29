@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-meter-design-first-worry",
+  "version": 1,
+  "title": "The worry to raise first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-round-metering",
+  "tags": {
+    "topics": [
+      "system-design",
+      "correctness",
+      "reliability"
+    ],
+    "patterns": [
+      "idempotency",
+      "design-review"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Round 2: electricity meters that report",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-metering-brief",
+    "title": "12 million electricity meters",
+    "text": "A state's electricity board has **12 million smart meters**, 200 on each street transformer, in 40 districts of equal size.\n\n- **Reading.** For each 15 minutes a meter notes one reading: meter id, time, units used. It takes 100 bytes.\n- **Sending.** Only the meter can open a connection; nothing outside can call it. It sends a reading again until an ack comes, then deletes it. Without an ack it keeps the reading for 40 days. About 1 in 200 acks is lost on the way.\n- **Bill.** A bill is for a calendar month. The first 200 units of the month cost Rs 4 each, the rest Rs 7 each. A missing reading counts as 0 units. All bills go out on the 3rd of the next month. A sent bill is never changed; a correction is a line on the next bill. The billing database is closed from 1 to 2 every night.\n- **Outage map.** It shows how many meters of each transformer reported for the latest quarter hour. It runs day and night and may be at most 30 minutes behind. Past maps are not kept."
+  },
+  "stem": "The interviewer shows a design:\n\n- A server stores each reading in a 3-copy log, then acks.\n- For every log entry, a worker writes the reading to a table by meter id and time (the same key overwrites), then adds its units to the meter's month total.\n- On the 1st at 6 am, one process prices the month totals in 9 hours. After a crash it starts again.\n- One server draws the map, at most 5 minutes behind; a spare takes over in 10 minutes.\n\nWhich worry do you raise first?",
+  "options": [
+    "When an ack is lost, the month total takes in the same units twice",
+    "When a server crashes just after its ack, the reading is gone for good",
+    "When the bill process crashes in its last hour, a whole run is wasted",
+    "When the map server dies, the whole state sees an old map for 10 minutes"
+  ],
+  "correct": 0,
+  "explanation": "Hold each worry against the promises, and raise first the one that breaks a promise every day.\n\n**The total.** About 1 in 200 acks is lost, and then the meter sends the reading again. The table is safe, because the same key overwrites. The month total is not: it adds on every entry. A meter sends 96 × 30 = 2,880 readings in 30 days, so about 14 of them are counted twice. Nearly every bill is too high, and no alarm rings.\n\n**A cure.** Add the units only when the row is new, in one step with the write, or sum the table's rows on the 1st.\n\n**The others.** Two bill runs still end long before the 3rd. The map falls at most 5 + 10 = 15 minutes behind, and 30 are allowed. The lost reading cannot happen, because the log has it before the ack.\n\nOrder in an interview: wrong money first, then slow recovery, then comfort.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the design acks only after the reading is in the log's 3 copies, so a crash of the server loses nothing"
+    },
+    {
+      "option": 2,
+      "mistake": "a true weakness, but even two runs take 18 hours, and the bills go out on the 3rd"
+    },
+    {
+      "option": 3,
+      "mistake": "a true weakness, but 5 + 10 = 15 minutes behind is still within the 30 allowed"
+    }
+  ],
+  "time_target_sec": 210,
+  "revision_card": {
+    "front": "A design has several weaknesses: which do you raise first?",
+    "back": "The one that silently breaks a promise in normal running, above all with money; then rare or slow failures."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse pehle batane wali dikkat",
+      "stem": "Interviewer ek design dikhata hai:\n\n- Server har reading ko 3 copies wale log me store karta hai, phir ack deta hai.\n- Log ki har entry par worker reading ko table me meter id aur time ki key se likhta hai (wahi key ho to overwrite), phir uske units meter ke month total me jodta hai.\n- 1 tareekh ko subah 6 baje ek process 9 ghante me month totals ka daam nikaalta hai. Crash ke baad wo shuru se chalta hai.\n- Ek server map banata hai, zyada se zyada 5 minute peeche; spare 10 minute me uski jagah leta hai.\n\nSabse pehle kaunsi dikkat bataoge?",
+      "passage": {
+        "id": "hld-metering-brief",
+        "title": "12 million bijli ke meters",
+        "text": "Ek rajya ke bijli board ke paas **12 million smart meters** hain, gali ke har transformer par 200, aur barabar size ke 40 districts me.\n\n- **Reading.** Har 15 minute (ek quarter hour) ke liye meter ek reading likhta hai: meter id, time, kitne units lage. Ye 100 bytes leti hai.\n- **Bhejna.** Connection sirf meter khol sakta hai; bahar se koi use call nahi kar sakta. Ack aane tak wo reading dobara bhejta hai, phir use delete kar deta hai. Ack na aaye to reading 40 din tak rakhta hai. 200 me se lagbhag 1 ack raaste me kho jaata hai.\n- **Bill.** Bill ek calendar month ka hota hai. Month ke pehle 200 units Rs 4 ke, baaki Rs 7 ke. Jo reading nahi aayi wo 0 units gini jaati hai. Saare bills agle month ki 3 tareekh ko jaate hain. Bheja hua bill kabhi nahi badalta; galti ka sudhaar agle bill me ek alag line ban kar aata hai. Billing database har raat 1 se 2 baje tak band rehta hai.\n- **Outage map.** Ye dikhata hai ki har transformer ke kitne meters ne sabse naye quarter hour ki reading bhej di hai. Ye din raat chalta hai aur zyada se zyada 30 minute peeche ho sakta hai. Purane maps nahi rakhe jaate."
+      },
+      "options": [
+        "Ack kho jaaye to month total me wahi units do baar jud jaate hain",
+        "Server ack dete hi crash ho jaaye to reading hamesha ke liye chali jaati hai",
+        "Bill wala process aakhri ghante me crash ho to poora run bekaar jaata hai",
+        "Map ka server band ho jaaye to poora rajya 10 minute tak purana map dekhta hai"
+      ],
+      "explanation": "Har dikkat ko brief ke vaadon se milao, aur pehle wo batao jisse roz ek vaada tootta hai.\n\n**Total.** 200 me se lagbhag 1 ack kho jaata hai, aur tab meter reading dobara bhejta hai. Table sahi rehti hai, kyunki wahi key overwrite hoti hai. Month total sahi nahi rehta: usme har entry par units jud jaate hain. Ek meter 30 din me 96 × 30 = 2,880 readings bhejta hai, yaani lagbhag 14 do baar gini jaati hain. Lagbhag har bill zyada aata hai, aur koi alarm nahi bajta.\n\n**Ilaaj.** Units tabhi jodo jab row nayi ho, aur likhna aur jodna ek hi step me ho; ya 1 tareekh ko table ki rows ka sum lo.\n\n**Baaki.** Bill ke do runs bhi 3 tareekh se bahut pehle khatam hote hain. Map zyada se zyada 5 + 10 = 15 minute peeche hota hai, aur 30 chalte hain. Reading kho hi nahi sakti, kyunki ack se pehle wo log me hai.\n\nInterview me order ye rakho: pehle galat paisa, phir dheemi recovery, phir chhoti asuvidha.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "design me ack tabhi jaata hai jab reading log ki 3 copies me ho, isliye server crash hone se koi reading nahi khoti"
+        },
+        {
+          "option": 2,
+          "mistake": "sach me kamzori hai, par do runs bhi 18 ghante lete hain, aur bills 3 tareekh ko jaate hain"
+        },
+        {
+          "option": 3,
+          "mistake": "sach me kamzori hai, par 5 + 10 = 15 minute peeche hona 30 ki limit ke andar hi hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Design me kai kamzoriyan hain: pehle kaunsi batayein?",
+        "back": "Jisse aam dinon me chupchaap vaada tootta hai, khaaskar paise ka; uske baad wo jo kabhi kabhi ya dheere asar karti hain."
+      }
+    }
+  }
+}

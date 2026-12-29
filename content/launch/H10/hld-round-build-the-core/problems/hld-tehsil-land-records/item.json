@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-tehsil-land-records",
+  "version": 1,
+  "title": "Land Records That Survive a Dead Node",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "storage"
+    ],
+    "patterns": [
+      "majority-quorum",
+      "read-repair"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of shards, majorities and read repair.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that build the core",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `N copies`. Every other line is one of these:\n\n- `read <clerk> <doc>` or `save <clerk> <doc> <text>`, with `-` for `None`. The program passes as `last` the version this clerk last heard for the document from a read, a `saved` or a `conflict`, and 0 at first.\n- `die <i>`: node `i` is dead. `before <i>`: it dies at its next `put`, without keeping it. `after <i>`: it dies at its next `put`, having kept it. `back <i>`: it is alive again, and a `before` or `after` still waiting for it is dropped.\n- `look`: show all nodes.\n\n`place(doc)` is the sum of the character codes of the name, modulo `N`.",
+  "output_format": "For `read`: the document, then the version and the text, with `-` for `None`, or `unavailable`. For `save`: the document and what your method returned. For `look`: a line for each node with its index, `alive` or `dead`, and `doc=version` for all it keeps, sorted by name.",
+  "constraints": "- `2 ≤ q ≤ 3000`\n- `1 ≤ copies ≤ N ≤ 12`, `copies` is `1`, `3` or `5`\n- `0 ≤ i < N`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "copies",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 11
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no line reads, saves or looks, nothing is printed.",
+    "ties": "Two homes never hold different texts under one version, because each version number is given out once."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-version-is-found-plus-one.py"
+      },
+      "expect": "WA",
+      "why": "Numbers a new text as the found version plus 1, so a half-done save and a later good one can carry the same number with different texts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-answer-is-good-enough.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the first home that answers, which may have slept through the last saves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-what-one-node-holds.py"
+      },
+      "expect": "WA",
+      "why": "Shows the newest text even when most homes do not hold it, so the next read may show the older one again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-repairs.py"
+      },
+      "expect": "WA",
+      "why": "Leaves nodes that were away behind, so a few deaths later no majority has the newest text any more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saved-when-one-node-kept-it.py"
+      },
+      "expect": "WA",
+      "why": "Says `saved` as soon as one home confirmed, and that home may be the next to die."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\n4 3\nsave asha a old\nafter 1\ndie 2\nsave asha a new\nlook\nback 1\ndie 3\nread ravi a\nback 2\nread ravi a\nlook\n",
+          "expected": "a saved 1\na unsure 2\n0 alive\n1 dead a=2\n2 dead a=1\n3 alive a=2\na unavailable\na 2 new\n0 alive\n1 alive a=2\n2 alive a=2\n3 dead a=2\n",
+          "explanation": "The code of `a` is 97, so its homes are 1, 2 and 3, and most is 2. In the second save node 1 keeps the text but dies before it confirms, node 2 is dead, and only node 3 confirms: `unsure 2`. At the first read only node 1 is alive: 1 answer is fewer than most, which is 2. When node 2 is back, the read finds version 2 at node 1 and puts it on node 2 as well. Now 2 homes hold it, so the read returns it."
+        },
+        {
+          "input": "13\n3 3\nbefore 1\ndie 2\nsave asha b first\ndie 0\nback 1\nback 2\nsave ravi b second\nsave meena b third\nsave meena b -\nback 0\nread asha b\nlook\n",
+          "expected": "b unsure 1\nb saved 2\nb conflict 2\nb saved 3\nb 3 -\n0 alive b=3\n1 alive b=3\n2 alive b=3\n",
+          "explanation": "Only node 0 kept `first`. While it is dead the others know nothing, so `ravi` starts from 0 and gets version 2. `meena` has heard nothing yet and gets a conflict; her next save deletes the document. When node 0 comes back with its old version 1, the read repairs it to version 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\nread asha a\n",
+          "note": "one node, a document nobody has saved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n5 5\nsave asha a x\ndie 2\ndie 3\nread asha a\nsave asha a y\ndie 4\nread asha a\nsave asha a z\nlook\n",
+          "note": "exactly most homes alive, then one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n3 3\nsave asha a x\nsave ravi a y\ndie 0\ndie 1\nsave asha a z\nback 0\nbefore 0\nsave asha a w\nback 0\nsave asha b first\n",
+          "note": "a refused save takes no number, an unsure one does"
+        },
+        {
+          "input": "11\n3 3\ndie 0\nsave asha a x\nback 0\ndie 2\nbefore 0\nread ravi a\nlook\nback 0\nread ravi a\nlook\n",
+          "note": "a node dies at the repair put of a read, so the read cannot be sure"
+        },
+        {
+          "input": "12\n5 5\ndie 2\ndie 3\nsave asha a x\nback 2\nback 3\nafter 2\nread ravi a\nsave ravi a y\nlook\nback 2\nsave asha a z\n",
+          "note": "a node dies at the repair but kept the copy; and the save that began with the read goes on"
+        },
+        {
+          "input": "8\n4 3\nsave asha c x\nsave asha b y\nsave asha d z\nsave asha a w\nlook\nread ravi c\nlook\n",
+          "note": "homes go round the end of the list, and no other node is touched"
+        },
+        {
+          "input": "10\n3 3\nsave asha a x\ndie 1\nsave asha a -\nback 1\ndie 0\nread ravi a\nsave ravi a again\nback 0\nread ravi a\n",
+          "note": "a document that was deleted does not come back with a node that slept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          3,
+          1,
+          "storm"
+        ],
+        [
+          2,
+          40,
+          4,
+          3,
+          2,
+          "storm"
+        ],
+        [
+          3,
+          60,
+          5,
+          3,
+          3,
+          "calm"
+        ],
+        [
+          4,
+          60,
+          5,
+          5,
+          2,
+          "storm"
+        ],
+        [
+          5,
+          80,
+          6,
+          3,
+          4,
+          "storm"
+        ],
+        [
+          6,
+          80,
+          7,
+          5,
+          3,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2990,
+          12,
+          5,
+          40,
+          "storm"
+        ],
+        [
+          8,
+          2990,
+          9,
+          3,
+          20,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          3,
+          3,
+          2,
+          "storm"
+        ],
+        [
+          10,
+          2000,
+          5,
+          5,
+          2,
+          "storm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the list of homes first, as a method of its own. Everything else talks only to that list.",
+    "An `unsure` text may sit on one node only. What must a read do before it dares to show that text to anybody?",
+    "Let `read` count who answered with the newest version, add each repair that raised nothing, and compare with most. Then `save` is a read, a check, a number and a count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Write every kept copy as a line in one long journal and search the journal whenever a node is asked. Right, but each look goes through the whole past."
+    },
+    {
+      "name": "optimal",
+      "time": "O(copies) per call",
+      "space": "O(documents · copies)",
+      "summary": "Any two majorities share a home, so a read of most homes always meets the newest saved version, and repair makes safe what it shows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why do a save and a read each need more than half of the copies?",
+    "back": "Any two majorities share at least one node. So a read always meets a node that has the last confirmed save, whichever nodes are dead."
+  },
+  "related": [
+    "hld-ward-parking-permits",
+    "hld-society-group-chat-core",
+    "hld-mandi-price-api-platform"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zameen ke records jo dead node jhel lein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `N copies` hai. Baaki har line inme se ek hai:\n\n- `read <clerk> <doc>` ya `save <clerk> <doc> <text>`, `None` ke liye `-`. Program `last` me wo version deta hai jo is clerk ne document ke liye aakhri baar kisi read, `saved` ya `conflict` se suna, aur shuru me 0.\n- `die <i>`: node `i` dead hai. `before <i>`: wo apne agle `put` par marta hai, use rakhe bina. `after <i>`: wo apne agle `put` par marta hai, use rakh kar. `back <i>`: wo phir zinda hai, aur us par laga koi `before` ya `after` ab hat jaata hai.\n- `look`: saare nodes dikhao.\n\n`place(doc)` naam ke characters ke codes ka jod hai, modulo `N`.",
+      "output_format": "`read` par: document, phir version aur text, `None` ke liye `-`, ya `unavailable`. `save` par: document aur tumhare method ne jo lautaya. `look` par: har node ki ek line, index, `alive` ya `dead`, aur jo kuch uske paas hai uska `doc=version`, naam se sort kiya hua.",
+      "constraints": "- `2 ≤ q ≤ 3000`\n- `1 ≤ copies ≤ N ≤ 12`, `copies` `1`, `3` ya `5` hai\n- `0 ≤ i < N`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi line read, save ya look nahi karti, to kuch print nahi hota.",
+        "ties": "Do homes ke paas ek hi version par alag text kabhi nahi hote, kyunki har version number ek hi baar diya jaata hai."
+      },
+      "hints": [
+        "Pehle homes ki list likho, apne alag method me. Baaki sab sirf usi list se baat karta hai.",
+        "Ek `unsure` text sirf ek node par ho sakta hai. Read ko wo text kisi ko dikhane se pehle kya karna hoga?",
+        "`read` me gino ki kisne sabse naya version bataya, har wo repair jodo jisne kuch raise nahi kiya, aur most se milao. Phir `save` bas ek read, ek check, ek number aur ek ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rakhi gayi copy ko ek lambi journal me line ki tarah likho aur node se poochne par journal me dhundho. Sahi hai, par har baar poora beeta hua dekhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kisi bhi do majority me ek home common hota hai, isliye most homes ka read hamesha sabse naye saved version se milta hai, aur repair dikhaye gaye text ko surakshit banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` ka code 97 hai, isliye uske homes 1, 2 aur 3 hain, aur most 2 hai. Doosre save me node 1 text rakh leta hai par confirm karne se pehle marta hai, node 2 dead hai, aur sirf node 3 confirm karta hai: `unsure 2`. Pehle read par sirf node 1 zinda hai: 1 jawab most se kam hai, jo 2 hai. Node 2 wapas aane par read ko node 1 par version 2 milta hai aur wo use node 2 par bhi rakh deta hai. Ab 2 homes ke paas version 2 hai, isliye read use lautata hai."
+            },
+            {
+              "explanation": "`first` sirf node 0 ne rakha. Uske dead rehte baaki kuch nahi jaante, isliye `ravi` 0 se shuru karta hai aur version 2 paata hai. `meena` ne abhi kuch nahi suna aur use conflict milta hai; uska agla save document delete karta hai. Node 0 apne purane version 1 ke saath wapas aata hai to read use version 3 tak repair karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Save aur read dono ko aadhe se zyada copies kyun chahiye?",
+        "back": "Kisi bhi do majority me kam se kam ek node common hota hai. Isliye read hamesha aise node se milta hai jiske paas aakhri confirm hua save hai, chahe koi bhi nodes dead hon."
+      }
+    }
+  }
+}

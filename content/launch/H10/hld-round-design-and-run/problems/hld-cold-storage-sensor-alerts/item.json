@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-cold-storage-sensor-alerts",
+  "version": 1,
+  "title": "Cold Storage Alerts within Ten Seconds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "streaming"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "batching",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common tension between big batches and quick alerts in a sensor pipeline.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that must run",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ sensors ≤ 100000`, `1 ≤ every_s ≤ 300`\n- `10 ≤ part_rps, check_rps ≤ 10000`, `1 ≤ call_ms ≤ 2000`, `1 ≤ row_ms ≤ 50`\n- `1 ≤ node_writes ≤ 1000`, `1 ≤ node_gb ≤ 10000`, `1 ≤ keep_days ≤ 1000`\n- `1 ≤ sms_s ≤ 10`, `1 ≤ away_s ≤ 7200`, `60 ≤ catch_s ≤ 7200`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "sensors",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "every_s",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "sms_s",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filling-time-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the time of the write, so with a big batch an alert sits in a half-full batch for longer than ten seconds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-workers-for-a-normal-day.py"
+      },
+      "expect": "WA",
+      "why": "Gives the workers just enough speed for the readings that arrive, so the pile from an outage never gets smaller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checkers-always.py"
+      },
+      "expect": "WA",
+      "why": "Builds the separate alert path also when small batches are quick enough by themselves, and pays for its checkers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-batch-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes the biggest batch because it needs the fewest writes; the alerts are then late, or need checkers that a smaller batch would save."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-store-sized-by-disk.py"
+      },
+      "expect": "WA",
+      "why": "Buys nodes for the days kept and forgets that workers clearing a pile send batches faster than the nodes take them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"sensors\": 2000, \"every_s\": 10, \"part_rps\": 100, \"call_ms\": 300, \"row_ms\": 2, \"check_rps\": 200, \"sms_s\": 3, \"away_s\": 1800, \"catch_s\": 600, \"node_writes\": 3, \"node_gb\": 500, \"keep_days\": 90, \"part_price\": 5, \"worker_price\": 30, \"node_price\": 50, \"budget\": 155}\n{\"sensors\": 2000, \"every_s\": 10, \"part_rps\": 100, \"call_ms\": 300, \"row_ms\": 2, \"check_rps\": 200, \"sms_s\": 3, \"away_s\": 1800, \"catch_s\": 600, \"node_writes\": 3, \"node_gb\": 500, \"keep_days\": 90, \"part_price\": 5, \"worker_price\": 30, \"node_price\": 50, \"budget\": 154}\n",
+          "expected": "{\"partitions\": 3, \"workers\": 3, \"batch\": 350, \"checkers\": 0, \"nodes\": 1}\nqueue:ok alerts:ok catch_up:ok store:ok cost:ok\nnull\nno design\n",
+          "explanation": "200 readings arrive a second. To clear 1800 s of pile and 600 s of new ones in 600 s, the workers must write 800 a second. A batch of 350 takes 1 second, so 3 workers write 1050. They send 3 batches a second, just what one node takes. A batch fills in 5.25 s, so an alert takes 5.25 + 1 + 3 = 9.25 s. The price is 15 + 90 + 50 = 155, and nothing holds for less."
+        },
+        {
+          "input": "1\n{\"sensors\": 2000, \"every_s\": 10, \"part_rps\": 100, \"call_ms\": 300, \"row_ms\": 2, \"check_rps\": 200, \"sms_s\": 5, \"away_s\": 1800, \"catch_s\": 600, \"node_writes\": 3, \"node_gb\": 500, \"keep_days\": 90, \"part_price\": 5, \"worker_price\": 30, \"node_price\": 50, \"budget\": 185}\n",
+          "expected": "{\"partitions\": 3, \"workers\": 3, \"batch\": 350, \"checkers\": 1, \"nodes\": 1}\nqueue:ok alerts:ok catch_up:ok store:ok cost:ok\n",
+          "explanation": "Now the SMS takes 5 s, so a batch of 350 warns after 11.25 s. Smaller batches would be in time, but they send more than 3 a second, and a second node makes 205. One checker costs 30, warns after 6 s, and the big batch may stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sensors\": 1, \"every_s\": 300, \"part_rps\": 10, \"call_ms\": 100, \"row_ms\": 1, \"check_rps\": 10, \"sms_s\": 9, \"away_s\": 60, \"catch_s\": 60, \"node_writes\": 10, \"node_gb\": 1, \"keep_days\": 1, \"part_price\": 1, \"worker_price\": 10, \"node_price\": 1, \"budget\": 22}\n",
+          "note": "one sensor, one reading every five minutes: a batch of one is the quick way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sensors\": 100, \"every_s\": 1, \"part_rps\": 100, \"call_ms\": 500, \"row_ms\": 5, \"check_rps\": 100, \"sms_s\": 5, \"away_s\": 300, \"catch_s\": 600, \"node_writes\": 1, \"node_gb\": 432, \"keep_days\": 250, \"part_price\": 10, \"worker_price\": 20, \"node_price\": 30, \"budget\": 60}\n",
+          "note": "alert after exactly 10 s, the pile cleared in the last moment, and the queue, the disk and the budget full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sensors\": 3000, \"every_s\": 10, \"part_rps\": 200, \"call_ms\": 200, \"row_ms\": 2, \"check_rps\": 300, \"sms_s\": 6, \"away_s\": 1800, \"catch_s\": 900, \"node_writes\": 2, \"node_gb\": 1000, \"keep_days\": 10, \"part_price\": 5, \"worker_price\": 40, \"node_price\": 60, \"budget\": 255}\n",
+          "note": "the batches of the clearing workers decide the store, not the disk"
+        },
+        {
+          "input": "1\n{\"sensors\": 3000, \"every_s\": 10, \"part_rps\": 200, \"call_ms\": 200, \"row_ms\": 2, \"check_rps\": 300, \"sms_s\": 2, \"away_s\": 600, \"catch_s\": 1800, \"node_writes\": 10, \"node_gb\": 200, \"keep_days\": 180, \"part_price\": 5, \"worker_price\": 40, \"node_price\": 60, \"budget\": 355}\n",
+          "note": "the days kept decide the store"
+        },
+        {
+          "input": "1\n{\"sensors\": 100, \"every_s\": 10, \"part_rps\": 100, \"call_ms\": 100, \"row_ms\": 1, \"check_rps\": 100, \"sms_s\": 10, \"away_s\": 60, \"catch_s\": 600, \"node_writes\": 10, \"node_gb\": 100, \"keep_days\": 10, \"part_price\": 5, \"worker_price\": 10, \"node_price\": 20, \"budget\": 60}\n",
+          "note": "the SMS takes all ten seconds: no design, whatever the budget"
+        },
+        {
+          "input": "1\n{\"sensors\": 200, \"every_s\": 60, \"part_rps\": 100, \"call_ms\": 900, \"row_ms\": 1, \"check_rps\": 100, \"sms_s\": 4, \"away_s\": 7200, \"catch_s\": 600, \"node_writes\": 1, \"node_gb\": 100, \"keep_days\": 30, \"part_price\": 5, \"worker_price\": 20, \"node_price\": 90, \"budget\": 135}\n",
+          "note": "readings trickle in, so a batch must stay tiny unless a checker looks first"
+        },
+        {
+          "input": "1\n{\"sensors\": 4000, \"every_s\": 10, \"part_rps\": 400, \"call_ms\": 300, \"row_ms\": 2, \"check_rps\": 50, \"sms_s\": 6, \"away_s\": 1200, \"catch_s\": 600, \"node_writes\": 4, \"node_gb\": 1000, \"keep_days\": 30, \"part_price\": 10, \"worker_price\": 50, \"node_price\": 60, \"budget\": 362}\n",
+          "note": "checkers are slow and dear in number: small batches and one node more win"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "slow"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "quick"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "disk"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "quick"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "slow"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "disk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the batch size and look at one worker. How many readings a second can it write, and how many workers does `catch_up` then ask for?",
+    "More workers than `catch_up` asks for never help: each batch fills more slowly, and the store and the queue need more.",
+    "There are two shapes: no checkers, or just enough of them. Work out both for every batch size and keep the cheapest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of the ranges)",
+      "space": "O(1)",
+      "summary": "Try every design that the budget can pay for and keep the first that holds. With real numbers the ranges hold more than 10^11 designs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(batch sizes)",
+      "space": "O(1)",
+      "summary": "For every batch size take the fewest workers that catch up. Then try both shapes, with no checkers if the alerts are quick enough and with the fewest checkers, count partitions and nodes, and keep the cheapest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Big batches make a store happy. What do they do to an alert?",
+    "back": "A reading waits until its batch is full, so the alert is late. Check the readings on a path of their own, or keep the batch small."
+  },
+  "related": [
+    "hld-audiobook-five-times-traffic",
+    "hld-petrol-pump-payment-gateway",
+    "hld-mess-booking-handover"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cold storage ke alerts das second me",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ sensors ≤ 100000`, `1 ≤ every_s ≤ 300`\n- `10 ≤ part_rps, check_rps ≤ 10000`, `1 ≤ call_ms ≤ 2000`, `1 ≤ row_ms ≤ 50`\n- `1 ≤ node_writes ≤ 1000`, `1 ≤ node_gb ≤ 10000`, `1 ≤ keep_days ≤ 1000`\n- `1 ≤ sms_s ≤ 10`, `1 ≤ away_s ≤ 7200`, `60 ≤ catch_s ≤ 7200`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Batch size tay karo aur ek worker ko dekho. Wo har second kitni readings likh sakta hai, aur tab `catch_up` kitne workers maangta hai?",
+        "`catch_up` jitne maangta hai usse zyada workers kabhi madad nahi karte: har batch dheere bharta hai, aur store aur queue zyada maangte hain.",
+        "Do shapes hain: koi checker nahi, ya bas utne jitne chahiye. Har batch size ke liye dono nikaalo aur sabse sasta rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wala har design aazmao aur pehla jo tike use rakho. Asli numbers par ranges me 10^11 se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har batch size ke liye catch up karne wale sabse kam workers lo. Phir dono shapes dekho, bina checkers ke agar alerts kaafi tez hain aur sabse kam checkers ke saath, partitions aur nodes gino, aur sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har second 200 readings aati hain. 1800 s ka dher aur 600 s ki nayi readings 600 s me niptane ke liye workers ko har second 800 likhni hain. 350 ka batch 1 second leta hai, isliye 3 workers 1050 likhte hain. Wo har second 3 batches bhejte hain, theek utne jitne ek node leta hai. Batch 5.25 s me bharta hai, isliye alert 5.25 + 1 + 3 = 9.25 s leta hai. Daam 15 + 90 + 50 = 155 hai, aur isse kam me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab SMS 5 s leta hai, isliye 350 ka batch 11.25 s baad chetavni deta hai. Chhote batches se alert samay par aa jaata, par tab har second 3 se zyada batches bante, aur doosre node se daam 205 ho jaata. Ek checker 30 ka hai, 6 s baad chetavni deta hai, aur bada batch rah sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bade batches store ko khush rakhte hain. Alert ka kya hota hai?",
+        "back": "Reading apna batch bharne tak rukti hai, isliye alert der se jaata hai. Readings ko alag raaste par check karo, ya batch chhota rakho."
+      }
+    }
+  }
+}

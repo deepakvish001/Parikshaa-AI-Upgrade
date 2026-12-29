@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-pages-for-readers-and-members",
+  "version": 1,
+  "title": "Public News and Member Pages on Shared Servers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common case of cacheable and personal pages sharing one fleet and its memory.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "The read path",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ public ≤ 50000`, `1 ≤ members ≤ 5000`\n- `512 ≤ ram_mb ≤ 65536`, `16 ≤ worker_mb ≤ 1024`\n- `1 ≤` rows of `hits` `≤ 8`, `mb` at most 65536, `percent` at most 99, both rising\n- `1 ≤ hit_ms ≤ 20`, `hit_ms < miss_ms ≤ 500`, `1 ≤ member_ms ≤ 500`\n- `0 ≤ member_queries ≤ 20`, `1 ≤ db_limit ≤ 100000`\n- `1 ≤ member_limit_ms ≤ 5000`, `1 ≤ server_price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "cases"
+    },
+    {
+      "name": "public",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "members",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "db_limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "member_limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-memory-for-workers.py"
+      },
+      "expect": "WA",
+      "why": "Fills the memory with workers because more hands must be faster; with no room for the cache, every article is made again and the database drowns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-hit-rate-first.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the memory for the highest hit rate and lives with the few workers that still fit, so it rents servers only to get more workers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-member-pages-from-the-cache.py"
+      },
+      "expect": "WA",
+      "why": "Counts the member pages as if they could be cached like articles, and misses the part of the work that no cache takes away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-members-hidden-by-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the servers are 70% busy and the average page is quick; the many fast articles hide the slow wait of the members."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"public\": 2000, \"members\": 200, \"ram_mb\": 4096, \"worker_mb\": 128, \"hits\": [[0, 0], [512, 60], [1024, 80], [2048, 86], [3072, 88]], \"hit_ms\": 5, \"miss_ms\": 80, \"member_ms\": 200, \"member_queries\": 5, \"db_limit\": 1400, \"member_limit_ms\": 400, \"server_price\": 60, \"budget\": 430}\n{\"public\": 2000, \"members\": 200, \"ram_mb\": 4096, \"worker_mb\": 128, \"hits\": [[0, 0], [512, 60], [1024, 80], [2048, 86], [3072, 88]], \"hit_ms\": 5, \"miss_ms\": 80, \"member_ms\": 200, \"member_queries\": 5, \"db_limit\": 1300, \"member_limit_ms\": 400, \"server_price\": 60, \"budget\": 550}\n",
+          "expected": "{\"servers\": 7, \"workers\": 23}\nmemory:ok workers:ok database:ok member_time:ok cost:ok\n{\"servers\": 9, \"workers\": 16}\nmemory:ok workers:ok database:ok member_time:ok cost:ok\n",
+          "explanation": "23 workers leave 1152 MB, so 80% are hits. The 400 misses and 200 member pages make 400 + 1000 = 1400 queries. The work is 8000 + 32000 + 40000 = 80000 ms for 161 workers: 49.7% busy, and a member page takes about 398 ms. In the second case the database takes only 1300, so 2048 MB must stay free. That leaves 16 workers, and 9 servers are needed."
+        },
+        {
+          "input": "1\n{\"public\": 2000, \"members\": 200, \"ram_mb\": 4096, \"worker_mb\": 128, \"hits\": [[0, 0], [512, 60], [1024, 80], [2048, 86], [3072, 88]], \"hit_ms\": 5, \"miss_ms\": 80, \"member_ms\": 200, \"member_queries\": 5, \"db_limit\": 1400, \"member_limit_ms\": 200, \"server_price\": 60, \"budget\": 12000}\n",
+          "expected": "null\nno design\n",
+          "explanation": "A member page takes 200 ms even when nobody else is there. With any work at all `busy` is above 0 and the time above 200, so no money can hold this limit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"public\": 1, \"members\": 1, \"ram_mb\": 512, \"worker_mb\": 512, \"hits\": [[0, 0]], \"hit_ms\": 1, \"miss_ms\": 2, \"member_ms\": 1, \"member_queries\": 0, \"db_limit\": 1, \"member_limit_ms\": 2, \"server_price\": 1, \"budget\": 1}\n",
+          "note": "one article and one member a second, no cache on offer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"public\": 100, \"members\": 10, \"ram_mb\": 1280, \"worker_mb\": 128, \"hits\": [[0, 0], [1024, 50]], \"hit_ms\": 2, \"miss_ms\": 10, \"member_ms\": 80, \"member_queries\": 5, \"db_limit\": 100, \"member_limit_ms\": 267, \"server_price\": 50, \"budget\": 50}\n",
+          "note": "exactly 70% busy, the last MB used, the database and the budget at their limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"public\": 1000, \"members\": 500, \"ram_mb\": 8192, \"worker_mb\": 128, \"hits\": [[0, 0], [1024, 80], [4096, 95]], \"hit_ms\": 4, \"miss_ms\": 60, \"member_ms\": 100, \"member_queries\": 4, \"db_limit\": 2000, \"member_limit_ms\": 400, \"server_price\": 50, \"budget\": 10000}\n",
+          "note": "the member pages alone are more than the database takes: no cache helps"
+        },
+        {
+          "input": "1\n{\"public\": 3000, \"members\": 100, \"ram_mb\": 8192, \"worker_mb\": 256, \"hits\": [[0, 0], [1024, 70], [4096, 92]], \"hit_ms\": 5, \"miss_ms\": 60, \"member_ms\": 200, \"member_queries\": 3, \"db_limit\": 2000, \"member_limit_ms\": 260, \"server_price\": 50, \"budget\": 700}\n",
+          "note": "the members' limit asks for much less than 70% busy"
+        },
+        {
+          "input": "1\n{\"public\": 5000, \"members\": 50, \"ram_mb\": 8192, \"worker_mb\": 512, \"hits\": [[0, 0], [2048, 85], [7168, 90]], \"hit_ms\": 4, \"miss_ms\": 50, \"member_ms\": 150, \"member_queries\": 3, \"db_limit\": 1000, \"member_limit_ms\": 600, \"server_price\": 80, \"budget\": 640}\n",
+          "note": "the best hit rate leaves room for 2 workers only"
+        },
+        {
+          "input": "1\n{\"public\": 1000, \"members\": 5, \"ram_mb\": 1024, \"worker_mb\": 1024, \"hits\": [[0, 0], [1024, 90]], \"hit_ms\": 2, \"miss_ms\": 30, \"member_ms\": 50, \"member_queries\": 1, \"db_limit\": 900, \"member_limit_ms\": 500, \"server_price\": 5, \"budget\": 1000}\n",
+          "note": "a cache row that needs all memory is out of reach: a worker always takes some"
+        },
+        {
+          "input": "1\n{\"public\": 4000, \"members\": 300, \"ram_mb\": 16384, \"worker_mb\": 64, \"hits\": [[0, 0], [8192, 90]], \"hit_ms\": 5, \"miss_ms\": 80, \"member_ms\": 100, \"member_queries\": 2, \"db_limit\": 1000, \"member_limit_ms\": 250, \"server_price\": 70, \"budget\": 210}\n",
+          "note": "more memory than 64 workers can take"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "members"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "database"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "members"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          30,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "large",
+          "members"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          30,
+          "large",
+          "database"
+        ],
+        [
+          10,
+          30,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the number of workers on a server. Then the free memory, the hits, the queries and the total work are all known.",
+    "More servers never help the database, but they always lower `busy`. So for a given number of workers, take the fewest servers that hold.",
+    "`member_time` is a second limit on `busy`: it must be at most `1 - member_ms / member_limit_ms`. Try all numbers of workers and keep the fewest servers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(servers · workers)",
+      "space": "O(1)",
+      "summary": "Try every number of servers that the budget allows with every number of workers, and return the first design that the simulator accepts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(workers · rows of hits)",
+      "space": "O(1)",
+      "summary": "For each number of workers, see whether the cache that is left saves the database. If so, one division by the highest `busy` allowed gives the fewest servers. Keep the best."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Public and personal pages share the servers. What does the cache not solve?",
+    "back": "The personal pages: they are never cached, so their work and their wait must be sized on their own."
+  },
+  "related": [
+    "hld-servers-and-a-cache",
+    "hld-cache-or-replicas",
+    "hld-bhajans-for-listeners-abroad"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi servers par khabrein aur member pages",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paancho zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ public ≤ 50000`, `1 ≤ members ≤ 5000`\n- `512 ≤ ram_mb ≤ 65536`, `16 ≤ worker_mb ≤ 1024`\n- `1 ≤` `hits` ki rows `≤ 8`, `mb` zyada se zyada 65536, `percent` zyada se zyada 99, dono badhte hue\n- `1 ≤ hit_ms ≤ 20`, `hit_ms < miss_ms ≤ 500`, `1 ≤ member_ms ≤ 500`\n- `0 ≤ member_queries ≤ 20`, `1 ≤ db_limit ≤ 100000`\n- `1 ≤ member_limit_ms ≤ 5000`, `1 ≤ server_price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paancho zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paancho zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ek server ke workers ki ginti tay maan lo. Phir khaali memory, hits, queries aur kul kaam sab pata hain.",
+        "Zyada servers database ki madad kabhi nahi karte, par `busy` hamesha ghatate hain. Isliye workers ki ek ginti ke liye sabse kam servers lo jo tik jaayein.",
+        "`member_time` `busy` par doosri limit hai: wo zyada se zyada `1 - member_ms / member_limit_ms` ho sakta hai. Workers ki har ginti aazmao aur sabse kam servers rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wali servers ki har ginti ko workers ki har ginti ke saath aazmao, aur pehla design lautao jise simulator maan le."
+        },
+        {
+          "name": "optimal",
+          "summary": "Workers ki har ginti ke liye dekho ki bacha hua cache database ko bachata hai ya nahi. Bachata hai to sabse oonche jaayaz `busy` se ek bhaag sabse kam servers deta hai. Sabse achha rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "23 workers ke baad 1152 MB khaali bachta hai, yaani 80% hits. 400 misses aur 200 member pages milakar 400 + 1000 = 1400 queries. Kaam 8000 + 32000 + 40000 = 80000 ms hai, 161 workers ke liye: 49.7% busy, aur member page lagbhag 398 ms me aata hai. Doosre case me database sirf 1300 leta hai, isliye 2048 MB khaali rehna chahiye. Tab 16 workers bachte hain aur 9 servers chahiye."
+            },
+            {
+              "explanation": "Member page tab bhi 200 ms leta hai jab koi aur na ho. Thoda bhi kaam ho to `busy` 0 se upar aur samay 200 se upar hota hai, isliye kitne bhi paise laga do, ye limit poori nahi ho sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Public aur personal pages ek hi servers par hain. Cache kya hal nahi karta?",
+        "back": "Personal pages: wo kabhi cache nahi hote, isliye unka kaam aur unka intezaar alag se ginna padta hai."
+      }
+    }
+  }
+}
