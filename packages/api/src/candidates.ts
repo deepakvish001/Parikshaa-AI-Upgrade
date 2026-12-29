@@ -300,13 +300,18 @@ export class Candidates {
     };
   }
 
+  /** Whether this is the code just mailed to them to confirm a step (S19). A right one is used up. */
+  async confirm(account: CandidateAccount, code: string): Promise<boolean> {
+    return /^\s*\d{6}\s*$/.test(code) && (await this.#check(account.email, "step_up", code));
+  }
+
   /**
    * Delete the account, once a fresh code mailed to it is entered (S19). Their
    * applications at every company go first, then the account: a company keeps
    * only the name and offer of someone it hired.
    */
   async deleteAccount(account: CandidateAccount, code: string): Promise<void> {
-    if (!/^\s*\d{6}\s*$/.test(code) || !(await this.#check(account.email, "step_up", code))) {
+    if (!(await this.confirm(account, code))) {
       throw new CandidateRefused("sign_in_failed", "That code is not right, or has expired. Ask for a new one");
     }
     await this.#erase(account, "Your Parikshaa account is deleted", "You asked to delete your Parikshaa account, and it is deleted.");

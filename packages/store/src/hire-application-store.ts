@@ -412,6 +412,8 @@ export class HireApplicationStore {
         [orgId, applicationId, candidateId, now],
       );
       if (rows[0] === undefined) return false;
+      // An offer goes with the application it was made on.
+      await tx.query(`UPDATE hire_offers SET status = 'withdrawn' WHERE org_id = $1 AND application_id = $2 AND status IN ('sent', 'accepted')`, [orgId, applicationId]);
       await this.#event(tx, orgId, applicationId, candidateId, "withdrawn", "candidate", rows[0].round_id, {}, now);
       await enqueue(tx, orgId, outbox, this.#newId);
       return true;

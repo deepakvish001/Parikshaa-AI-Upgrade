@@ -615,6 +615,18 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 - B29 (H4b, M2) In a final check each scorecard says whether this is who sat the test: yes, unsure or no. One "no" on the panel sets the
   application's integrity to `high`, so it goes on only with a typed reason. The photos side by side and the questions on the candidate's
   own code come with H5 and the screens.
+- B30 (H4c) Only a company Parikshaa has verified makes an offer: a false offer is how job seekers are robbed. An offer's words may not ask
+  the candidate for money. Pay is in no mail and in no audit entry; it is shown to those who decide on the application.
+- B31 (H4c, S13, S19) An offer has no link and no code of its own (§5 is replaced): it is read at `/my`, signed in, and answered once with a
+  fresh mailed code. It is not changed after it is sent: withdrawn, and another made; one withdrawn is gone from the candidate's page. It is
+  open to the end of its last day in India, and reads as over from then on. The letter is made from the offer each time, with the acceptance
+  and its time on it.
+- B32 (H4c, M2) Where a job has a final check, an offer waits until someone has said there who came. While an offer is out or accepted the
+  application is neither moved nor rejected (`offer_standing`); if the candidate withdraws, the offer goes too.
+- B33 (H4c, P13, P17) Accepting does not make someone hired: the company says so, and from the joining date on whether they joined. Not
+  joining frees the opening. The team hears at once of an answer, or of a question before joining, and the day after someone was to join. The
+  morning mail goes at nine, India time (until noon if the server was down), only when something waits, names no applicant, and each person
+  can turn theirs off. "Close and tell the rest" leaves those with an offer standing.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

@@ -142,6 +142,8 @@ export interface MyApplication {
   readonly aiInterview: { readonly closesAt: string; readonly minutes: number; readonly questions: number; readonly started: boolean } | null;
   /** The interview with people they are to choose a time for, or come to. The times are asked for on their own. */
   readonly interview: { readonly state: "choose" | "asked" | "scheduled"; readonly scheduledAt: string | null; readonly minutes: number } | null;
+  /** The offer they are to answer, or have accepted. What it says is asked for on its own. */
+  readonly offer: { readonly state: "open" | "accepted"; readonly expiresOn: string; readonly joiningDate: string | null } | null;
   readonly timeline: readonly { readonly at: string; readonly kind: string }[];
   /** What the company wrote to every applicant of the job (P14). */
   readonly noteToCandidates: string;
@@ -520,6 +522,16 @@ export class HireApplications {
     return { state: askedAt !== undefined ? "asked" : offer !== undefined ? "choose" : "scheduled", scheduledAt: scheduledAt ?? null, minutes: offer?.minutes ?? minutes ?? 45 };
   }
 
+  /** Open until its last day is over in India. An accepted one stays, hired or not, for the letter and for the joining date. */
+  #offer(org: Organisation, a: PortalApplication): MyApplication["offer"] {
+    const round = a.rounds.find((r) => r.id === a.roundId);
+    if (org.suspended !== null || round?.kind !== "offer" || (a.status !== "active" && a.status !== "hired")) return null;
+    const { expiresOn, joiningDate, answer } = round.detail as { readonly expiresOn?: string; readonly joiningDate?: string | null; readonly answer?: string };
+    if (expiresOn === undefined) return null;
+    if (answer === "accepted") return { state: "accepted", expiresOn, joiningDate: joiningDate ?? null };
+    return round.status === "invited" && applyByEnds(expiresOn) >= this.#now() ? { state: "open", expiresOn, joiningDate: null } : null;
+  }
+
   /**
    * The portal's view of one application. A company's rejection is not shown
    * for the day its mail waits (P14, §10 B12): until then the application
@@ -565,6 +577,7 @@ export class HireApplications {
       test: this.#test(org, a, ended || held),
       aiInterview: this.#aiInterview(org, a, ended || held),
       interview: this.#interview(org, a, ended || held),
+      offer: this.#offer(org, a),
       timeline: a.events.filter((_, i) => !unseen.has(i)).map((e) => ({ at: e.at, kind: e.kind })),
       noteToCandidates: a.job.noteToCandidates,
       messages: a.events.filter((e) => e.kind === "message").map((e) => ({ at: e.at, text: e.text ?? "" })),

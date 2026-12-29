@@ -33,6 +33,9 @@ const ROUND_KIND_NAMES: Readonly<Record<RoundKind, string>> = {
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** A day, as YYYY-MM-DD, in words. */
+const dayWords = (day: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", dateStyle: "long" }).format(new Date(`${day}T00:00:00Z`));
+
 export interface HireMessagesOptions {
   readonly applications: HireApplicationStore;
   readonly identity: IdentityStore;
@@ -251,6 +254,44 @@ export class HireMessages {
         subject = `Your interview is called off: ${job} at ${org.name}`;
         lines = [`Hello ${facts.name},`, "", `${org.name} has called off your interview for ${job} on ${ist(found.interview.scheduledAt)}. See where your application stands at ${portal}.`];
         calendar = { file: found.calendar, method: "CANCEL" };
+        break;
+      }
+      case "mail_offer":
+      case "mail_offer_closing": {
+        if (facts.status !== "active" || facts.round?.status !== "invited" || detail["offerId"] !== item.subject["offerId"]) return { skip: "The offer has been answered or withdrawn, or is over" };
+        const until = dayWords(String(detail["expiresOn"]));
+        if (Date.parse(`${String(detail["expiresOn"])}T23:59:59+05:30`) <= this.#now()) return { skip: "The offer's last day is over" };
+        const last = item.purpose === "mail_offer_closing";
+        subject = last ? `Your offer is open until ${until}: ${job} at ${org.name}` : `You have an offer: ${job} at ${org.name}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          last ? `You have not answered the offer from ${org.name} for ${job} yet. You can until the end of ${until}.` : `${org.name} has made you an offer for ${job}. Congratulations. You can answer until the end of ${until}.`,
+          `Read it, download the letter, and accept or decline at ${portal}. Sign in there with this email address; before you answer we mail you a code, so that nobody else can.`,
+        ];
+        break;
+      }
+      case "mail_offer_withdrawn":
+        if (facts.status !== "active") return { skip: "The application is not going any more" };
+        subject = `The offer is withdrawn: ${job} at ${org.name}`;
+        lines = [`Hello ${facts.name},`, "", `${org.name} has withdrawn its offer for ${job}. They may make you another: see where your application stands at ${portal}.`];
+        break;
+      case "mail_offer_accepted":
+        if (detail["answer"] !== "accepted" || detail["offerId"] !== item.subject["offerId"]) return { skip: "The offer does not stand" };
+        subject = `You accepted: ${job} at ${org.name}`;
+        lines = [
+          `Hello ${facts.name},`,
+          "",
+          `You have accepted the offer from ${org.name} for ${job}${typeof detail["joiningDate"] === "string" ? `, to join on ${dayWords(detail["joiningDate"])}` : ""}. They have been told.`,
+          `Your letter, with your acceptance on it, is at ${portal}.`,
+          "If this was not you, write to the company now, and sign out everywhere from your profile.",
+        ];
+        break;
+      case "mail_joining_soon": {
+        const joining = String(item.subject["joiningDate"]);
+        if ((facts.status !== "active" && facts.status !== "hired") || detail["answer"] !== "accepted" || detail["joiningDate"] !== joining) return { skip: "The offer does not stand" };
+        subject = `You join ${org.name} on ${dayWords(joining)}`;
+        lines = [`Hello ${facts.name},`, "", `You are to join ${org.name} as ${job} on ${dayWords(joining)}. Is that still so? Say yes, or that you want to talk about it, at ${portal}.`];
         break;
       }
       case "mail_message":

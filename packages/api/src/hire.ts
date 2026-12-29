@@ -272,6 +272,9 @@ export class HireService {
   }
 }
 
+/** Whether an offer's words ask the candidate for money (S18). What the company says it pays them is what an offer is for. */
+export const offerAsksForMoney = (text: string): boolean => ASKS_FOR_MONEY.test(text.replace(/\b(?:we|the company)\s+(?:(?:will|shall|also)\s+)*pay\b/gi, ""));
+
 /** Whether a job's own words, its rounds' titles among them, ask applicants for money (S18). */
 export const asksForMoney = (
   job: Pick<JobFields, "title" | "description" | "noteToCandidates"> & { readonly rounds?: readonly { readonly title: string }[] },

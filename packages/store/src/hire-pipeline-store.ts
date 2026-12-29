@@ -144,15 +144,15 @@ export interface ApplicationDetail {
   readonly events: readonly TimelineEvent[];
 }
 
-/** `stale`: it is no longer in the round the mover saw (`from`), so a retried move does not move it twice. */
-export type MoveOutcome = "moved" | "not_active" | "stale" | "same_round" | "last_round" | "integrity_high" | "not_found";
+/** `offer_standing`: an offer is out or accepted: it is withdrawn first. `stale`: it is no longer in the round the mover saw (`from`), so a retried move does not move it twice. */
+export type MoveOutcome = "moved" | "not_active" | "stale" | "same_round" | "last_round" | "integrity_high" | "offer_standing" | "not_found";
 /** `override`: it moved past a `high` integrity level on a person's reason. */
 export interface MoveResult {
   readonly id: string;
   readonly outcome: MoveOutcome;
   readonly override?: true;
 }
-export type RejectOutcome = "rejected" | "not_active" | "not_found";
+export type RejectOutcome = "rejected" | "not_active" | "offer_standing" | "not_found";
 export type RestoreOutcome = "restored" | "not_rejected" | "newer_application" | "not_found";
 
 /** A round of the job, as moving needs it. */
@@ -173,7 +173,7 @@ export const REJECTION_MAIL_DELAY_MS = DAY;
 /** Erased applications are gone from here, but for people the company took on: they stay by name (hire-privacy-store.ts). */
 const SEEN = "(a.erased_at IS NULL OR a.ref NOT LIKE 'erased:%')";
 /** Kinds whose detail holds sealed free text. */
-const SEALED_TEXT = new Set(["note", "message", "override", "interview_asked"]);
+const SEALED_TEXT = new Set(["note", "message", "override", "interview_asked", "joining_question", "did_not_join"]);
 
 export class HirePipelineStore {
   readonly #sql: SqlExecutor;
@@ -501,8 +501,9 @@ export class HirePipelineStore {
   /** The job's rounds in order, and the applications asked for, locked. */
   async #lock(tx: SqlExecutor, orgId: OrgId, jobId: string, ids: readonly string[]) {
     const rounds = await tx.query<RoundRow>(`SELECT id, position, config FROM hire_rounds WHERE org_id = $1 AND job_id = $2 ORDER BY position`, [orgId, jobId]);
-    const apps = await tx.query<{ id: string; candidate_id: string | null; status: ApplicationStatus; round_id: string | null; level: IntegrityLevel; verdict: string | null }>(
-      `SELECT a.id, a.candidate_id, a.status, a.round_id, coalesce(i.level, 'not_checked') AS level, i.verdict
+    const apps = await tx.query<{ id: string; candidate_id: string | null; status: ApplicationStatus; round_id: string | null; level: IntegrityLevel; verdict: string | null; offered: boolean }>(
+      `SELECT a.id, a.candidate_id, a.status, a.round_id, coalesce(i.level, 'not_checked') AS level, i.verdict,
+              EXISTS (SELECT 1 FROM hire_offers o WHERE o.org_id = a.org_id AND o.application_id = a.id AND o.status IN ('sent', 'accepted')) AS offered
          FROM hire_applications a LEFT JOIN hire_integrity i ON i.org_id = a.org_id AND i.application_id = a.id
         WHERE a.org_id = $1 AND a.job_id = $2 AND a.id = ANY($3) AND a.erased_at IS NULL
         ORDER BY a.id
@@ -553,6 +554,10 @@ export class HirePipelineStore {
         }
         if (a.status !== "active") {
           results.push({ id, outcome: "not_active" });
+          continue;
+        }
+        if (a.offered) {
+          results.push({ id, outcome: "offer_standing" });
           continue;
         }
         if (options.from !== undefined && a.round_id !== options.from) {
@@ -630,6 +635,10 @@ export class HirePipelineStore {
         const a = apps.get(id);
         if (a === undefined || a.status !== "active") {
           results.push({ id, outcome: a === undefined ? "not_found" : "not_active" });
+          continue;
+        }
+        if (a.offered) {
+          results.push({ id, outcome: "offer_standing" });
           continue;
         }
         await tx.query(

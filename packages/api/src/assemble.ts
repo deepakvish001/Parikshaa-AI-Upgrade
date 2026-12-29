@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -86,6 +86,8 @@ import { HirePrivacy } from "./hire-privacy.js";
 import { HireScreening } from "./hire-screen.js";
 import { HireTests } from "./hire-tests.js";
 import { HireInterviews } from "./hire-interviews.js";
+import { HireOffers } from "./hire-offers.js";
+import { HireStaffMail, STAFF_PURPOSE } from "./hire-staff-mail.js";
 import type { InterviewListener } from "./interviews.js";
 import type { AiInterviewListener } from "./ai-interview.js";
 import type { EventListener } from "./webhooks.js";
@@ -198,6 +200,10 @@ export function assemble(o: AssembleOptions): {
   hireTests: HireTests;
   /** Hire's interview rounds; `tick()` ends what nobody came to and tells the rounds that did not hear (H4b). */
   hireInterviews: HireInterviews;
+  /** `tick()` ends offers past their last day (H4c). */
+  hireOffers: HireOffers;
+  /** `tick()` queues the hiring team's morning mail (P13). */
+  hireStaffMail: HireStaffMail;
   /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
   contentUploads: ContentUploads;
   /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
@@ -458,6 +464,17 @@ export function assemble(o: AssembleOptions): {
   });
   interviewListeners.push(hireInterviews.onLive);
   aiInterviewListeners.push(hireInterviews.onAi);
+  const hireOfferStore = new HireOfferStore(o.sql, keys.records("hire"));
+  const hireOffers = new HireOffers({
+    store: hireOfferStore,
+    jobs: hireStore,
+    hire: hire,
+    pipeline: hirePipelineStore,
+    candidates,
+    identity,
+    recordAudit: (actor, action, target, detail) => service.recordAudit(actor, action, target, detail),
+  });
+  const hireStaffMail = new HireStaffMail({ store: hireOfferStore, identity, mailer: o.mailer ?? null, consoleUrl: `${o.publicUrl.replace(/\/$/, "")}/console/` });
   const proctorService = new ProctorService({ store, proctor: proctorStore, exams: service });
   proxy = new ProxyService({
     store: new ProxyStore(o.sql),
@@ -567,6 +584,7 @@ export function assemble(o: AssembleOptions): {
     hireScreening,
     hireTests,
     hireInterviews,
+    hireOffers: { offers: hireOffers, mornings: hireStaffMail },
     hsts: o.publicUrl.startsWith("https://"),
     identity,
     bank,
@@ -632,7 +650,7 @@ export function assemble(o: AssembleOptions): {
             : onboarding.mail(item),
       learner_email: (item) => (LearnerReset.owns(item) ? learnerReset.mail(item) : item.purpose === "reminder" ? prepEngage.reminderMail(item) : item.purpose === "plan_late" ? prepEngage.lateMail(item) : item.purpose === "learn_notice" ? learnLanes.notices.deliver(item) : practiceIdentity.verificationMail(item)),
       student: (item) => studentMessages.deliver(item), interview: (item) => (item.purpose.startsWith("ai_") ? aiInterviews.deliver(item) : interviews.deliver(item)),
-      hire: (item) => hireMessages.deliver(item) },
+      hire: (item) => (STAFF_PURPOSE.test(item.purpose) ? hireStaffMail.deliver(item) : hireMessages.deliver(item)) },
   });
 
   const sweepMedia = async () => {
@@ -641,5 +659,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, contentUploads, contests, learnLanes };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, hirePrivacy, hireScreening, hireTests, hireInterviews, hireOffers, hireStaffMail, contentUploads, contests, learnLanes };
 }

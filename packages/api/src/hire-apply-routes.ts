@@ -138,6 +138,10 @@ const myApplication = z.object({
     .object({ state: z.enum(["choose", "asked", "scheduled"]), scheduledAt: z.string().nullable(), minutes: z.number() })
     .nullable()
     .describe("The interview I am to choose a time for, or come to. More at GET /candidate/applications/{id}/interview."),
+  offer: z
+    .object({ state: z.enum(["open", "accepted"]), expiresOn: z.string(), joiningDate: z.string().nullable() })
+    .nullable()
+    .describe("The offer I am to answer, or have accepted. What it says is at GET /candidate/applications/{id}/offer."),
   timeline: z.array(z.object({ at: z.string(), kind: z.string() })).readonly(),
   noteToCandidates: z.string().describe("What the company wrote to every applicant of the job."),
   messages: z.array(z.object({ at: z.string(), text: z.string() })).readonly().describe("The company's messages about this application, oldest first. Reply to the mail they came with."),

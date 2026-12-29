@@ -19,6 +19,9 @@ import { registerHireTestRoutes } from "./hire-test-routes.js";
 import type { HireTests } from "./hire-tests.js";
 import { registerHireInterviewRoutes } from "./hire-interview-routes.js";
 import type { HireInterviews } from "./hire-interviews.js";
+import { registerHireOfferRoutes } from "./hire-offer-routes.js";
+import type { HireOffers } from "./hire-offers.js";
+import type { HireStaffMail } from "./hire-staff-mail.js";
 import { registerHireScreenRoutes } from "./hire-screen-routes.js";
 import { registerHirePipelineRoutes } from "./hire-pipeline-routes.js";
 import { registerCandidateRoutes } from "./candidate-routes.js";
@@ -337,6 +340,8 @@ export interface ServerOptions {
   readonly hireTests?: HireTests;
   /** Hire's interview rounds (H4b). Needs `hireApplications` and `candidates`. */
   readonly hireInterviews?: HireInterviews;
+  /** Offers and joining, and the hiring team's mails (H4c). Need `hireApplications` and `candidates`. */
+  readonly hireOffers?: { readonly offers: HireOffers; readonly mornings: HireStaffMail };
   /**
    * A proctored contest's services (contest-wiring.ts), given to every contest route; its session lock (§5.9) is asked
    * on every attempt request after the lab's check. Absent, or a service absent: its routes answer 501 not_built, and
@@ -1729,6 +1734,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
       if (options.hireTests !== undefined) registerHireTestRoutes(routes, { tests: options.hireTests, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
       if (options.hireInterviews !== undefined) registerHireInterviewRoutes(routes, { interviews: options.hireInterviews, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
+      if (options.hireOffers !== undefined) registerHireOfferRoutes(routes, { ...options.hireOffers, applications: options.hireApplications, candidates: options.candidates, bearer, staff });
     }
 
     // Proctored contests (docs/learn/CONTEST.md §5.2): the contract in place, each route answering 501 not_built until
