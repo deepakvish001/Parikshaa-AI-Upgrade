@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-quote-behind-the-answer",
+  "version": 1,
+  "title": "Right, but where does it say so?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "evals",
+      "retrieval"
+    ],
+    "patterns": [
+      "citation-check",
+      "whole-word-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of scoring an answer and its cited source apart.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `pages` and `questions`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ number of pages ≤ 6`, each with at most `1200` characters\n- `0 ≤ number of questions ≤ 20`, their ids are different\n- A quote has at most `200` characters; page is `null` or from `0` to `99`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 6,
+      "note": "of one resume"
+    },
+    {
+      "name": "questions",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "note": "in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no questions verdicts is empty and both numbers are 0.",
+    "case": "Capital and small letters are the same.",
+    "no_answer": "A page number that the resume does not have is a wrong page number, not an error."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pieces-of-words.py"
+      },
+      "expect": "WA",
+      "why": "Searches the quote as letters, so \"a team of 1\" is found inside \"a team of 12 people\" and a false line looks proved."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-page-number.py"
+      },
+      "expect": "WA",
+      "why": "Checks that the quote is somewhere and that the page numbers agree, so the referee's line passes as soon as the reply names the right page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-the-named-page-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the page that the reply names, so a true line with a wrong number is called made up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-breaks-stay.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to tidy the pages, so a quote that runs over the end of a line in the resume is called made up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [\"Site engineer. Led a team of 12 people.\", \"Referee: Anil Rao led a team of 40.\"], \"questions\": [{\"id\": 1, \"key\": {\"answer\": \"Yes\", \"pages\": [1]}, \"reply\": {\"answer\": \"yes\", \"quote\": \"Led a team of 12 people.\", \"page\": 1}}, {\"id\": 2, \"key\": {\"answer\": \"Yes\", \"pages\": [1]}, \"reply\": {\"answer\": \"yes\", \"quote\": \"Anil Rao led a team\", \"page\": 2}}, {\"id\": 3, \"key\": {\"answer\": \"12\", \"pages\": [1]}, \"reply\": {\"answer\": \"40\", \"quote\": \"led a team of 40.\", \"page\": 2}}]}\n",
+          "expected": "{\"answers_right\": 2, \"can_be_shown\": 1, \"verdicts\": {\"1\": \"good\", \"2\": \"wrong place\", \"3\": \"wrong answer\"}}\n",
+          "explanation": "Question 2 has the right answer, but its quote is the line about the referee, and that page is not in the key. In question 3 the answer itself is wrong, so the quote is not looked at."
+        },
+        {
+          "input": "1\n{\"pages\": [\"Built 3\\nbridges near Nashik\", \"Safety course in 2020, team of 12 people\"], \"questions\": [{\"id\": 5, \"key\": {\"answer\": \"yes\", \"pages\": [1]}, \"reply\": {\"answer\": \"Yes\", \"quote\": \"built 3 bridges\", \"page\": 2}}, {\"id\": 6, \"key\": {\"answer\": \"yes\", \"pages\": [2]}, \"reply\": {\"answer\": \"yes\", \"quote\": \"team of 1\", \"page\": 2}}, {\"id\": 7, \"key\": {\"answer\": \"yes\", \"pages\": [2]}, \"reply\": {\"answer\": \"yes\", \"quote\": \"Safety course\", \"page\": 2}}]}\n",
+          "expected": "{\"answers_right\": 3, \"can_be_shown\": 0, \"verdicts\": {\"5\": \"wrong page number\", \"6\": \"made up\", \"7\": \"no quote\"}}\n",
+          "explanation": "The first quote stands on page 1 over a line break, but the reply names page 2. \"team of 1\" is only a piece of \"team of 12\", so it stands nowhere. Two words are too short for a quote."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [\"\"], \"questions\": []}\n",
+          "note": "no questions"
+        },
+        {
+          "input": "1\n{\"pages\": [\"Knows concrete tests\"], \"questions\": [{\"id\": 1, \"key\": {\"answer\": \"yes\", \"pages\": [1]}, \"reply\": {\"answer\": \"yes\", \"quote\": \"knows concrete tests\", \"page\": 1}}]}\n",
+          "note": "one good reply"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [\"one two three\"], \"questions\": [{\"id\": 1, \"key\": {\"answer\": \"y\", \"pages\": [1]}, \"reply\": {\"answer\": \"y\", \"quote\": \" one \\u0020two\\nthree \", \"page\": 1}}, {\"id\": 2, \"key\": {\"answer\": \"y\", \"pages\": [1]}, \"reply\": {\"answer\": \"y\", \"quote\": \"one \\u0020 two \", \"page\": 1}}]}\n",
+          "note": "three words are enough, two are not, however many spaces"
+        },
+        {
+          "input": "1\n{\"pages\": [\"a b c\", \"a b c\"], \"questions\": [{\"id\": 1, \"key\": {\"answer\": \"y\", \"pages\": [1, 2]}, \"reply\": {\"answer\": \"y\", \"quote\": \"a b c\", \"page\": 0}}, {\"id\": 2, \"key\": {\"answer\": \"y\", \"pages\": [1, 2]}, \"reply\": {\"answer\": \"y\", \"quote\": \"a b c\", \"page\": 3}}, {\"id\": 3, \"key\": {\"answer\": \"y\", \"pages\": [1, 2]}, \"reply\": {\"answer\": \"y\", \"quote\": \"a b c\", \"page\": null}}]}\n",
+          "note": "page numbers 0, one past the end, and none"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": [\"led a team here\", \"led a team here\"], \"questions\": [{\"id\": 1, \"key\": {\"answer\": \"y\", \"pages\": [2]}, \"reply\": {\"answer\": \"y\", \"quote\": \"led a team\", \"page\": 1}}, {\"id\": 2, \"key\": {\"answer\": \"y\", \"pages\": [2]}, \"reply\": {\"answer\": \"y\", \"quote\": \"led a team\", \"page\": 2}}]}\n",
+          "note": "the line stands on two pages and only one of them is in the key"
+        },
+        {
+          "input": "1\n{\"pages\": [\"site engineer in Pune\", \"led a team of 9\"], \"questions\": [{\"id\": 3, \"key\": {\"answer\": \"y\", \"pages\": [1, 2]}, \"reply\": {\"answer\": \"y\", \"quote\": \"led a team\", \"page\": 1}}]}\n",
+          "note": "the named page is in the key, but the quote stands on another page of the key"
+        },
+        {
+          "input": "1\n{\"pages\": [\"misled a team of 9 men\"], \"questions\": [{\"id\": 4, \"key\": {\"answer\": \"y\", \"pages\": [1]}, \"reply\": {\"answer\": \"y\", \"quote\": \"led a team\", \"page\": 1}}]}\n",
+          "note": "a piece at the start of a word"
+        },
+        {
+          "input": "1\n{\"pages\": [\"Speaks Marathi, Hindi, Tamil.\"], \"questions\": [{\"id\": 5, \"key\": {\"answer\": \"y\", \"pages\": [1]}, \"reply\": {\"answer\": \"y\", \"quote\": \"Marathi, Hindi, Tamil\", \"page\": 1}}, {\"id\": 6, \"key\": {\"answer\": \"y\", \"pages\": [1]}, \"reply\": {\"answer\": \"y\", \"quote\": \"marathi, hindi, tamil.\", \"page\": 1}}]}\n",
+          "note": "signs belong to the words"
+        },
+        {
+          "input": "1\n{\"pages\": [\"Diplôme from\", \"Réunion college\"], \"questions\": [{\"id\": 7, \"key\": {\"answer\": \"no\", \"pages\": []}, \"reply\": {\"answer\": \"no\", \"quote\": \"Diplôme from Réunion\", \"page\": 1}}, {\"id\": 8, \"key\": {\"answer\": \"no\", \"pages\": []}, \"reply\": {\"answer\": \"no\", \"quote\": null, \"page\": null}}]}\n",
+          "note": "the fact stands nowhere in the resume, and a quote does not run over two pages"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "pieces"
+        ],
+        [
+          3,
+          40,
+          5,
+          "place"
+        ],
+        [
+          4,
+          40,
+          6,
+          "pieces"
+        ],
+        [
+          5,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          50,
+          6,
+          "place"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          20,
+          "full"
+        ],
+        [
+          12,
+          60,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          12,
+          "pieces"
+        ],
+        [
+          22,
+          100,
+          12,
+          "place"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find out first on which pages the quote stands. Verdicts 3 to 6 are only questions about that set of numbers.",
+    "For whole words, put one space before and one after both the page and the quote, and then use `in`.",
+    "With `where` as the set of pages that hold the quote and `true` as the pages of the key, look at `where & true`, and then whether the named page is in it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(questions · words)",
+      "space": "O(words)",
+      "summary": "Cut each page into words and slide the quote's list of words along it, one place at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(questions · page text)",
+      "space": "O(page text)",
+      "summary": "Tidy each page once, find the set of pages that hold the quote as whole words, and read the verdict off that set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An answer is right. What do you still check before the client sees it?",
+    "back": "That the quote stands in the document as whole words, that it stands where the fact really is, and that the page number leads there. A right answer with a wrong source is not fit to show."
+  },
+  "related": [
+    "fde-job-titles-marked-wrong",
+    "fde-salary-twelve-times-off",
+    "ml-answer-match-two-ways"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sahi hai, par likha kahan hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `pages` aur `questions`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ number of pages ≤ 6`, har ek mein zyada se zyada `1200` characters\n- `0 ≤ number of questions ≤ 20`, unki ids alag hain\n- Quote mein zyada se zyada `200` characters hain; page `null` hai ya `0` se `99` tak",
+      "statement_rules": {
+        "output_when_empty": "Koi question na ho to verdicts khaali hai aur dono numbers 0 hain.",
+        "case": "Bade aur chhote letters ek jaise hain.",
+        "no_answer": "Jo page number resume mein hai hi nahi, wo galat page number hai, error nahi."
+      },
+      "hints": [
+        "Pehle pata karo ki quote kin pages par likha hai. Verdict 3 se 6 bas us set of numbers ke baare mein sawaal hain.",
+        "Poore words ke liye page aur quote dono ke aage aur peeche ek space lagao, phir `in` use karo.",
+        "`where` wo pages hain jin par quote likha hai aur `true` key ke pages. `where & true` dekho, phir ki bataya hua page us mein hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har page ko words mein kaato aur quote ke words ki list ko us par ek ek jagah khiskaao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har page ko ek baar saaf karo, wo pages dhoondho jin par quote poore words mein likha hai, aur us set se verdict nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Question 2 ka answer sahi hai, par uska quote referee wali line hai, aur wo page key mein nahi hai. Question 3 mein answer hi galat hai, isliye quote nahi dekha jaata."
+            },
+            {
+              "explanation": "Pehla quote page 1 par line break ke upar se likha hai, par reply page 2 batata hai. \"team of 1\" sirf \"team of 12\" ka tukda hai, isliye kahin nahi likha. Do words quote ke liye bahut chhote hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Answer sahi hai. Client ke dekhne se pehle aur kya check karte ho?",
+        "back": "Ki quote document mein poore words mein likha hai, ki wo wahin hai jahan baat sach mein likhi hai, aur ki page number wahin le jaata hai. Sahi answer galat source ke saath dikhane layak nahi hai."
+      }
+    }
+  }
+}

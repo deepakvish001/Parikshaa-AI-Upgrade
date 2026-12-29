@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-hotel-staff-lists-compared",
+  "version": 1,
+  "title": "The same list in another order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "order-free-comparison",
+      "multiset"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of comparing extracted lists as sets, counted bags or ordered lists.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `kinds` and `resumes`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields in kinds ≤ 6`\n- `0 ≤ number of resumes ≤ 40, their ids are different`\n- `0 ≤ items in a list ≤ 30`\n- A record has `1` to `4` names; its values are texts or whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 9999
+    },
+    {
+      "name": "items",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "in one list"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no resumes every field gets an empty list."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-items-same-length.py"
+      },
+      "expect": "WA",
+      "why": "Compares a bag by its different items and its length, so two jobs at Sagar and one at Lotus equal one at Sagar and two at Lotus."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-the-names.py"
+      },
+      "expect": "WA",
+      "why": "Writes a record with its names as they come, so the same job written with \"from\" before \"at\" counts as another job."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-everything.py"
+      },
+      "expect": "WA",
+      "why": "Sorts all lists before comparing, so a person who wants Goa first and Delhi second is sent to Delhi."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-languages-too.py"
+      },
+      "expect": "WA",
+      "why": "Compares a set field with its counts, so a language that the resume names twice makes a right list wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"languages\": \"set\", \"jobs\": \"bag\", \"cities\": \"list\"}, \"resumes\": [{\"id\": 4, \"key\": {\"languages\": [\"Hindi\", \"Nepali\"], \"jobs\": [\"Hotel Sagar\", \"Lotus Inn\"], \"cities\": [\"Goa\", \"Delhi\"]}, \"read\": {\"languages\": [\"Nepali\", \"Hindi\"], \"jobs\": [\"Lotus Inn\", \"Hotel Sagar\"], \"cities\": [\"Goa\", \"Delhi\"]}}, {\"id\": 9, \"key\": {\"languages\": [\"English\"], \"jobs\": [\"Hill View\", \"Hill View\"], \"cities\": []}, \"read\": {\"languages\": [\"English\", \"Hindi\"], \"jobs\": [\"Hill View\"], \"cities\": null}}]}\n",
+          "expected": "{\"cities\": [], \"jobs\": [9], \"languages\": [9]}\n",
+          "explanation": "Resume 4 is right in all three fields: only the order of languages and jobs is another. For resume 9 the reader added Hindi and found one of the two jobs at Hill View. No cities and null are the same empty list."
+        },
+        {
+          "input": "2\n{\"kinds\": {\"cities\": \"list\", \"languages\": \"set\"}, \"resumes\": [{\"id\": 7, \"key\": {\"cities\": [\"Goa\", \"Delhi\"], \"languages\": [\"Tamil\", \"Tamil\"]}, \"read\": {\"cities\": [\"Delhi\", \"Goa\"], \"languages\": [\"Tamil\"]}}]}\n{\"kinds\": {\"jobs\": \"bag\"}, \"resumes\": [{\"id\": 8, \"key\": {\"jobs\": [{\"at\": \"Hotel Sagar\", \"from\": 2019}]}, \"read\": {\"jobs\": [{\"from\": 2019, \"at\": \"Hotel Sagar\"}]}}]}\n",
+          "expected": "{\"cities\": [7], \"languages\": []}\n{\"jobs\": []}\n",
+          "explanation": "The first wished city is another one, so cities are wrong. Tamil once or twice is the same set. In case 2 the record has the same names and values, only written in another order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"jobs\": \"bag\"}, \"resumes\": []}\n",
+          "note": "no resumes"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"languages\": \"set\"}, \"resumes\": [{\"id\": 1, \"key\": {\"languages\": [\"Hindi\"]}, \"read\": {\"languages\": [\"Hindi\"]}}]}\n",
+          "note": "one field, one item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"a\": \"set\", \"b\": \"bag\", \"c\": \"list\"}, \"resumes\": [{\"id\": 1, \"key\": {\"a\": [], \"b\": null}, \"read\": {\"b\": [], \"c\": null}}]}\n",
+          "note": "a field that is absent, null or empty is the same empty list"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"a\": \"set\", \"b\": \"bag\", \"c\": \"list\"}, \"resumes\": [{\"id\": 2, \"key\": {\"a\": [\"x\"]}, \"read\": {\"b\": [\"x\"], \"c\": [\"x\"]}}]}\n",
+          "note": "empty against one item"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"kinds\": {\"jobs\": \"bag\", \"seen\": \"set\"}, \"resumes\": [{\"id\": 3, \"key\": {\"jobs\": [\"Sagar\", \"Sagar\", \"Lotus\"], \"seen\": [\"Sagar\", \"Sagar\", \"Lotus\"]}, \"read\": {\"jobs\": [\"Sagar\", \"Lotus\", \"Lotus\"], \"seen\": [\"Sagar\", \"Lotus\", \"Lotus\"]}}]}\n",
+          "note": "the same places and the same length, but other counts"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"jobs\": \"bag\"}, \"resumes\": [{\"id\": 4, \"key\": {\"jobs\": [{\"at\": \"Lotus\", \"from\": 2019}]}, \"read\": {\"jobs\": [{\"at\": \"Lotus\", \"from\": \"2019\"}]}}]}\n",
+          "note": "a year as a number and as a text"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"courses\": \"set\", \"posts\": \"list\"}, \"resumes\": [{\"id\": 5, \"key\": {\"courses\": [{\"name\": \"Baking\", \"year\": 2020}, {\"name\": \"Bar\", \"year\": 2021}], \"posts\": [{\"p\": \"cook\", \"y\": 1}, {\"p\": \"chef\", \"y\": 2}]}, \"read\": {\"courses\": [{\"year\": 2021, \"name\": \"Bar\"}, {\"year\": 2020, \"name\": \"Baking\"}], \"posts\": [{\"y\": 1, \"p\": \"cook\"}, {\"y\": 2, \"p\": \"chef\"}]}}]}\n",
+          "note": "records in a set field and in a list field, names turned round"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"cities\": \"list\"}, \"resumes\": [{\"id\": 6, \"key\": {\"cities\": [\"Goa\"]}, \"read\": {\"cities\": [\"Goa\", \"Goa\"]}}]}\n",
+          "note": "a list field with one item too many at the end"
+        },
+        {
+          "input": "1\n{\"kinds\": {\"jobs\": \"bag\"}, \"resumes\": [{\"id\": 7, \"key\": {\"jobs\": [\"Hôtel Lac\", {\"at\": \"Hôtel Lac\", \"from\": 2018}]}, \"read\": {\"jobs\": [{\"from\": 2018, \"at\": \"Hôtel Lac\"}, \"Hôtel Lac\"]}}, {\"id\": 8, \"key\": {\"jobs\": [\"Hôtel Lac\"]}, \"read\": {\"jobs\": [\"Hotel Lac\"]}}]}\n",
+          "note": "texts and records in one list, with an accent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "twice"
+        ],
+        [
+          3,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          5,
+          "twice"
+        ],
+        [
+          5,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          40,
+          "full"
+        ],
+        [
+          12,
+          7,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "twice"
+        ],
+        [
+          22,
+          150,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the first thing that goes wrong when you call `set(...)` or `sorted(...)` on a list of dicts?",
+    "Turn every item into one text that is the same for equal items. `json.dumps(item, sort_keys=True)` does that for texts and records.",
+    "Then a set field needs `set`, a bag field needs `sorted` or a `Counter`, and a list field needs nothing more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k²) for a list of k items",
+      "space": "O(k)",
+      "summary": "Compare the items themselves: tick off each item of one list in a copy of the other, and see whether something is left on either side."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k) for a list of k items",
+      "space": "O(k)",
+      "summary": "Write each item as one text with sorted names, then compare as a set, as a sorted list, or as it stands."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the three ways to compare two extracted lists?",
+    "back": "As a set (order and count do not matter), as a bag (only the count matters), as a list (both matter). Ask the customer which one each field is."
+  },
+  "related": [
+    "fde-each-field-of-a-driver",
+    "fde-welders-and-their-skills",
+    "fde-job-titles-marked-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi list, doosre kram mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `kinds` aur `resumes`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields in kinds ≤ 6`\n- `0 ≤ number of resumes ≤ 40, their ids are different`\n- `0 ≤ items in a list ≤ 30`\n- Record mein `1` se `4` naam hain; uski values texts ya poore numbers hain",
+      "statement_rules": {
+        "output_when_empty": "Koi resume na ho to har field ko khaali list milti hai."
+      },
+      "hints": [
+        "Dicts ki list par `set(...)` ya `sorted(...)` chalao to sabse pehle kya gadbad hoti hai?",
+        "Har item ko ek text mein badlo jo ek jaise items ke liye ek ho. `json.dumps(item, sort_keys=True)` texts aur records dono ke liye ye karta hai.",
+        "Phir set wali field ko `set` chahiye, bag wali ko `sorted` ya `Counter`, aur list wali ko aur kuch nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Items ko seedha milao: ek list ke har item ko doosri list ki copy mein kaato, aur dekho kisi taraf kuch bachta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har item ko sorted naamon wala ek text banao, phir set ki tarah, sorted list ki tarah, ya jaisa hai waisa milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Resume 4 teeno fields mein sahi hai: sirf languages aur jobs ka kram alag hai. Resume 9 mein reader ne Hindi jod di aur Hill View ki do jobs mein se ek hi mili. Khaali cities aur null ek hi khaali list hain."
+            },
+            {
+              "explanation": "Pasand ki pehli city badal gayi, isliye cities galat hain. Tamil ek baar ho ya do baar, set wahi hai. Case 2 mein record ke naam aur values wahi hain, bas likhne ka kram alag hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do nikaali hui lists ko milane ke teen tareeke kaunse hain?",
+        "back": "Set ki tarah (kram aur ginti dono se fark nahi), bag ki tarah (sirf ginti se fark), list ki tarah (dono se fark). Customer se poochho ki har field kaunsi hai."
+      }
+    }
+  }
+}

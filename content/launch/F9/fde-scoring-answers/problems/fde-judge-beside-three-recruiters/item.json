@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-judge-beside-three-recruiters",
+  "version": 1,
+  "title": "The judge beside three recruiters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1780,
+  "tags": {
+    "topics": [
+      "evals",
+      "llm"
+    ],
+    "patterns": [
+      "pairwise-agreement",
+      "human-ceiling",
+      "majority-baseline"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of holding a model judge against the agreement between people.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `notes`, `margin` and `least`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of notes ≤ 200, 0 ≤ people on one note ≤ 6`\n- `0 ≤ margin ≤ 100, 1 ≤ least ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "notes",
+      "type": "int",
+      "min": 0,
+      "max": 200,
+      "note": "how many in one case"
+    },
+    {
+      "name": "margin",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent points"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no note to use, used, lenient and harsh are 0, the percents are None and the verdict is \"too few notes\".",
+    "ties": "When exactly half of the people say fail, the note is neither lenient nor harsh.",
+    "floating": "Exact values in the verdict; whole percents in the answer, a half goes up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-people-on-other-notes.py"
+      },
+      "expect": "WA",
+      "why": "Measures the people on all notes and the judge only on its own, so the two numbers come from different, perhaps easier, notes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-judge-against-the-majority.py"
+      },
+      "expect": "WA",
+      "why": "Compares the judge with the majority and the people with each other. The majority is steadier than one person, so the judge looks too good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-the-notes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average of the notes' own percents, so a note with two readers weighs as much as one with six."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Counts a note as lenient or harsh when half of the people disagree, although two against two is no judgement at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-rounded-percents.py"
+      },
+      "expect": "WA",
+      "why": "Decides with the rounded percents, so a judge that is 10.4 points below its people passes a margin of 10."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"margin\": 5, \"least\": 3, \"notes\": [{\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\", \"Chitra\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"Asha\": \"pass\", \"Binu\": \"fail\", \"Chitra\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"Asha\": \"fail\", \"Binu\": \"fail\", \"Chitra\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\", \"Chitra\": \"fail\"}, \"judge\": \"fail\"}]}\n",
+          "expected": "{\"harsh\": 1, \"judge\": 75, \"lenient\": 0, \"one_word\": 50, \"people\": 67, \"used\": 4, \"verdict\": \"can stand in\"}\n",
+          "explanation": "Among the people 3 + 1 + 3 + 1 = 8 of 12 pairs agree, which is 66.7. The judge agrees with 3 + 2 + 3 + 1 = 9 of 12 marks. Half of all marks are pass. So 75 is not too low here: the people are at 67 themselves."
+        },
+        {
+          "input": "2\n{\"margin\": 10, \"least\": 2, \"notes\": [{\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\", \"Chitra\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"Asha\": \"pass\", \"Binu\": \"fail\"}, \"judge\": \"pass\"}, {\"people\": {\"Asha\": \"fail\", \"Binu\": \"fail\"}, \"judge\": null}]}\n{\"margin\": 0, \"least\": 1, \"notes\": [{\"people\": {\"Asha\": \"fail\"}, \"judge\": \"pass\"}]}\n",
+          "expected": "{\"harsh\": 0, \"judge\": 86, \"lenient\": 0, \"one_word\": 86, \"people\": 80, \"used\": 3, \"verdict\": \"no better than one word\"}\n{\"harsh\": 0, \"judge\": null, \"lenient\": 0, \"one_word\": null, \"people\": null, \"used\": 0, \"verdict\": \"too few notes\"}\n",
+          "explanation": "The last note has no mark of the judge and is not used. The judge agrees with 6 of 7 marks, more than the people do, but it always says pass, and 6 of 7 marks are pass. In the third note it is one against one, so not lenient. In case 2 only one person read the note."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"margin\": 0, \"least\": 1, \"notes\": []}\n",
+          "note": "no notes"
+        },
+        {
+          "input": "1\n{\"margin\": 0, \"least\": 1, \"notes\": [{\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\"}, \"judge\": \"pass\"}]}\n",
+          "note": "one note, all of one mind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"margin\": 100, \"least\": 2, \"notes\": [{\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"Asha\": \"fail\", \"Binu\": \"fail\"}, \"judge\": \"fail\"}]}\n{\"margin\": 100, \"least\": 3, \"notes\": [{\"people\": {\"Asha\": \"pass\", \"Binu\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"Asha\": \"fail\", \"Binu\": \"fail\"}, \"judge\": \"fail\"}]}\n",
+          "note": "exactly least notes, and one fewer"
+        },
+        {
+          "input": "2\n{\"margin\": 25, \"least\": 1, \"notes\": [{\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\"}, \"judge\": \"pass\"}]}\n{\"margin\": 24, \"least\": 1, \"notes\": [{\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\"}, \"judge\": \"pass\"}]}\n",
+          "note": "the judge is exactly margin below the people, then one point more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"margin\": 50, \"least\": 1, \"notes\": [{\"people\": {\"A\": \"pass\", \"B\": \"pass\", \"C\": \"fail\", \"D\": \"fail\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\", \"C\": \"fail\", \"D\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"A\": \"fail\", \"B\": \"pass\", \"C\": \"fail\"}, \"judge\": \"pass\"}]}\n",
+          "note": "two against two is neither lenient nor harsh"
+        },
+        {
+          "input": "1\n{\"margin\": 0, \"least\": 1, \"notes\": [{\"people\": {\"A\": \"pass\", \"B\": \"fail\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": null}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": null}]}\n",
+          "note": "easy notes that the judge did not mark must not raise the people's number"
+        },
+        {
+          "input": "1\n{\"margin\": 5, \"least\": 1, \"notes\": [{\"people\": {\"A\": \"pass\", \"B\": \"pass\", \"C\": \"pass\", \"D\": \"fail\", \"E\": \"fail\", \"F\": \"fail\"}, \"judge\": \"fail\"}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\"}, \"judge\": \"fail\"}]}\n",
+          "note": "6 people on one note and 2 on the others"
+        },
+        {
+          "input": "1\n{\"margin\": 8, \"least\": 1, \"notes\": [{\"people\": {\"A\": \"pass\", \"B\": \"fail\", \"C\": \"pass\"}, \"judge\": \"pass\"}, {\"people\": {\"A\": \"pass\", \"B\": \"pass\"}, \"judge\": \"fail\"}, {\"people\": {\"A\": \"fail\", \"B\": \"fail\", \"C\": \"fail\"}, \"judge\": \"fail\"}]}\n",
+          "note": "rounded it is exactly the margin below, in truth a little more"
+        },
+        {
+          "input": "1\n{\"margin\": 0, \"least\": 1, \"notes\": [{\"people\": {}, \"judge\": \"pass\"}, {\"people\": {\"D’Souza\": \"pass\"}, \"judge\": \"fail\"}, {\"people\": {\"D’Souza\": \"fail\", \"Asha\": \"pass\"}, \"judge\": \"fail\"}]}\n",
+          "note": "nobody read some notes, one person read others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "gaps"
+        ],
+        [
+          3,
+          40,
+          6,
+          "edge"
+        ],
+        [
+          4,
+          50,
+          6,
+          "three"
+        ],
+        [
+          5,
+          60,
+          6,
+          "lazy"
+        ],
+        [
+          6,
+          60,
+          7,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          200,
+          "full"
+        ],
+        [
+          12,
+          25,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "gaps"
+        ],
+        [
+          22,
+          100,
+          40,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First make the list of notes that can be used, and forget all others. If you compared the people on other notes than the judge, the two numbers would not be comparable.",
+    "For one note with `p` times pass and `f` times fail, all you need follows from `p`, `f` and the judge's word. How many pairs of equal marks are there among the people?",
+    "Add up equal pairs and all pairs over the notes and divide once. Keep the three shares as fractions until the verdict is known."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(notes · people²)",
+      "space": "O(notes · people²)",
+      "summary": "Write out every pair as a row, person with person and judge with person, and count the rows whose two marks are equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(notes · people)",
+      "space": "O(1)",
+      "summary": "Count pass and fail on each note; the equal pairs, the judge's hits and the majority all follow from these two counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model judge agrees with your people in 75 percent of cases. When is that good enough?",
+    "back": "When the people agree with each other about as often on the same notes, when a judge that always says the same word would reach clearly less, and when enough notes were marked."
+  },
+  "related": [
+    "fde-marks-for-a-candidate-note",
+    "fde-fine-on-the-average",
+    "ml-agreement-beyond-luck",
+    "ml-judge-likes-the-first-seat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen recruiters ke saath ek judge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `notes`, `margin` aur `least`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of notes ≤ 200, 0 ≤ people on one note ≤ 6`\n- `0 ≤ margin ≤ 100, 1 ≤ least ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Koi kaam ka note na ho to used, lenient aur harsh 0 hain, percents None hain aur verdict \"too few notes\" hai.",
+        "ties": "Jab theek aadhe log fail kehte hain, to note na lenient hai na harsh.",
+        "floating": "Verdict mein exact values; jawab mein poore percent, aadha upar."
+      },
+      "hints": [
+        "Pehle kaam ke notes ki list banao aur baaki sab bhool jao. Agar logon ko judge se alag notes par milaoge, to dono numbers milane layak nahi rahenge.",
+        "Jis note par `p` baar pass aur `f` baar fail hai, wahan sab kuch `p`, `f` aur judge ke word se nikalta hai. Logon mein barabar marks ke kitne jode hain?",
+        "Barabar jode aur saare jode sab notes par jodo aur ek hi baar divide karo. Verdict pata chalne tak teeno hisse fractions mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jode ko ek row ki tarah likho, insaan ke saath insaan aur judge ke saath insaan, aur wo rows gino jinke dono marks barabar hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har note par pass aur fail gino; barabar jode, judge ke sahi milaan aur majority, sab inhi do ginti se nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Logon mein 3 + 1 + 3 + 1 = 8 jode 12 mein se sehmat hain, yaani 66.7. Judge 3 + 2 + 3 + 1 = 9 marks se sehmat hai, 12 mein se. Saare marks mein aadhe pass hain. Isliye yahan 75 kam nahi hai: log khud 67 par hain."
+            },
+            {
+              "explanation": "Aakhri note par judge ka mark nahi hai, isliye use nahi liya. Judge 7 mein se 6 marks se sehmat hai, logon se bhi zyada, par wo hamesha pass kehta hai, aur 7 mein se 6 marks pass hain. Teesre note par ek ke saamne ek hai, isliye lenient nahi. Case 2 mein note sirf ek insaan ne padha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model judge 75 percent cases mein tumhare logon se sehmat hai. Ye kab kaafi hai?",
+        "back": "Jab log unhi notes par aapas mein lagbhag utna hi sehmat hon, jab hamesha ek hi word bolne wala judge saaf kam paaye, aur jab kaafi notes par marks hon."
+      }
+    }
+  }
+}

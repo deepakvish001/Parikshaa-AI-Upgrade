@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-salary-twelve-times-off",
+  "version": 1,
+  "title": "A salary twelve times too high",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1430,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "numeric-tolerance",
+      "unit-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of scoring numbers with an absolute and a relative tolerance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `rules` and `rows`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 5, 0 ≤ number of rows ≤ 100`\n- `0 ≤ key, read ≤ 100000000`, whole numbers\n- `0 ≤ abs ≤ 100000, 0 ≤ pct ≤ 50`, whole numbers\n- The field of every row is in `rules`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "key",
+      "type": "int",
+      "min": 0,
+      "max": 100000000,
+      "note": "the true number"
+    },
+    {
+      "name": "read",
+      "type": "int",
+      "min": 0,
+      "max": 100000000,
+      "note": "or null"
+    },
+    {
+      "name": "abs",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "pct",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rows all five counts of every field are 0.",
+    "ties": "A distance exactly at the limit is close.",
+    "floating": "No decimals are needed; compare whole numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-percent-of-what-was-read.py"
+      },
+      "expect": "WA",
+      "why": "Takes the percent of the reader's number, so a reading that is too high gives itself more room."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-needs-both-limits.py"
+      },
+      "expect": "WA",
+      "why": "Asks for both limits at once, so one month too few in a short job is wrong although abs allows it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-twelve-times.py"
+      },
+      "expect": "WA",
+      "why": "Finds mixed-up units only when the number is exactly twelve times off, so a rounded yearly salary counts as high."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-too-high-by-twelve.py"
+      },
+      "expect": "WA",
+      "why": "Thinks of the yearly number that should be monthly and forgets the other way: 3 years written where 36 months were asked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": {\"experience\": {\"abs\": 2, \"pct\": 5}, \"salary\": {\"abs\": 0, \"pct\": 5}}, \"rows\": [{\"field\": \"experience\", \"key\": 36, \"read\": 35}, {\"field\": \"salary\", \"key\": 50000, \"read\": 600000}, {\"field\": \"salary\", \"key\": 40000, \"read\": 43000}, {\"field\": \"salary\", \"key\": 30000, \"read\": null}]}\n",
+          "expected": "{\"experience\": {\"high\": 0, \"low\": 0, \"missing\": 0, \"right\": 1, \"unit\": 0}, \"salary\": {\"high\": 1, \"low\": 0, \"missing\": 1, \"right\": 0, \"unit\": 1}}\n",
+          "explanation": "35 is one month away and two are allowed. 600000 is twelve times 50000, so it is a mixed-up unit. 43000 is 3000 too much and only 2000 is allowed. The last salary was not read."
+        },
+        {
+          "input": "1\n{\"rules\": {\"experience\": {\"abs\": 1, \"pct\": 10}, \"notice\": {\"abs\": 0, \"pct\": 0}}, \"rows\": [{\"field\": \"experience\", \"key\": 60, \"read\": 66}, {\"field\": \"experience\", \"key\": 38, \"read\": 3}, {\"field\": \"experience\", \"key\": 4, \"read\": 5}, {\"field\": \"notice\", \"key\": 30, \"read\": 15}]}\n",
+          "expected": "{\"experience\": {\"high\": 0, \"low\": 0, \"missing\": 0, \"right\": 2, \"unit\": 1}, \"notice\": {\"high\": 0, \"low\": 1, \"missing\": 0, \"right\": 0, \"unit\": 0}}\n",
+          "explanation": "66 is exactly 10 percent away from 60, so it is right. 3 times 12 is 36, close to 38: years were read. For 4 months abs allows one more. A notice of 15 days for 30 is simply too low."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": {\"salary\": {\"abs\": 0, \"pct\": 5}}, \"rows\": []}\n",
+          "note": "no rows"
+        },
+        {
+          "input": "1\n{\"rules\": {\"age\": {\"abs\": 1, \"pct\": 0}}, \"rows\": [{\"field\": \"age\", \"key\": 30, \"read\": null}]}\n",
+          "note": "one row, nothing read"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": {\"salary\": {\"abs\": 0, \"pct\": 5}}, \"rows\": [{\"field\": \"salary\", \"key\": 40000, \"read\": 42000}, {\"field\": \"salary\", \"key\": 40000, \"read\": 38000}, {\"field\": \"salary\", \"key\": 40000, \"read\": 42001}, {\"field\": \"salary\", \"key\": 40000, \"read\": 37999}]}\n",
+          "note": "exactly at the percent limit, above and below, and one past it"
+        },
+        {
+          "input": "1\n{\"rules\": {\"experience\": {\"abs\": 2, \"pct\": 0}}, \"rows\": [{\"field\": \"experience\", \"key\": 36, \"read\": 34}, {\"field\": \"experience\", \"key\": 36, \"read\": 38}, {\"field\": \"experience\", \"key\": 36, \"read\": 33}, {\"field\": \"experience\", \"key\": 36, \"read\": 39}]}\n",
+          "note": "exactly at the abs limit and one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"rules\": {\"experience\": {\"abs\": 1, \"pct\": 50}}, \"rows\": [{\"field\": \"experience\", \"key\": 0, \"read\": 0}, {\"field\": \"experience\", \"key\": 0, \"read\": 1}, {\"field\": \"experience\", \"key\": 0, \"read\": 2}]}\n",
+          "note": "a key of zero"
+        },
+        {
+          "input": "1\n{\"rules\": {\"experience\": {\"abs\": 5, \"pct\": 0}}, \"rows\": [{\"field\": \"experience\", \"key\": 5, \"read\": 0}, {\"field\": \"experience\", \"key\": 1, \"read\": 6}]}\n",
+          "note": "right wins where the unit would fit too"
+        },
+        {
+          "input": "1\n{\"rules\": {\"salary\": {\"abs\": 0, \"pct\": 5}}, \"rows\": [{\"field\": \"salary\", \"key\": 41500, \"read\": 500000}, {\"field\": \"salary\", \"key\": 500000, \"read\": 41500}]}\n",
+          "note": "a yearly salary that was rounded"
+        },
+        {
+          "input": "1\n{\"rules\": {\"salary\": {\"abs\": 0, \"pct\": 10}}, \"rows\": [{\"field\": \"salary\", \"key\": 100000, \"read\": 111000}, {\"field\": \"salary\", \"key\": 100000, \"read\": 90500}]}\n",
+          "note": "the percent of the reading would allow it, the percent of the key does not"
+        },
+        {
+          "input": "1\n{\"rules\": {\"salary\": {\"abs\": 0, \"pct\": 10}}, \"rows\": [{\"field\": \"salary\", \"key\": 20000, \"read\": 200000}, {\"field\": \"salary\", \"key\": 20000, \"read\": 2000}]}\n",
+          "note": "ten times too high is not a unit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "edge"
+        ],
+        [
+          3,
+          40,
+          6,
+          "wide"
+        ],
+        [
+          4,
+          40,
+          8,
+          "edge"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          6,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          100,
+          "full"
+        ],
+        [
+          12,
+          60,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          20,
+          "edge"
+        ],
+        [
+          22,
+          200,
+          20,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write `close(r, k)` as its own function first. You will call it three times with different numbers.",
+    "\"At most 5 percent of k away\" is a comparison without division: `abs(r - k) * 100 <= 5 * k`.",
+    "For `unit` ask `close(read * 12, key)` and `close(read, key * 12)`. Do it only after `right` was ruled out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rows)",
+      "space": "O(rows)",
+      "summary": "For each row work out the exact lowest and highest number that is still allowed, as fractions, and look between which limits the reading lies."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows)",
+      "space": "O(fields)",
+      "summary": "One function for \"close\" in whole numbers, used for the reading, for twelve times the reading and for twelve times the key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A number line with the true value of 36 months and the band of readings that are still right around it. A slider moves the reading; a second line further out shows the band of readings that are twelve times too big.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"read","kind":"slider","label":{"en":"What was read","hi-Latn":"Kya padha gaya"},"values":["2","3","5","30","33","35","36","39","40","55","380","400","432","470","490"],"start":5}],"marks":[{"type":"rects","boxes":[[32.4,0,39.6,1]],"tone":"good"},{"type":"segments","pairs":[[36,0,36,1]],"tone":"main"},{"type":"rects","boxes":[[2.7,0,3.3,1]],"tone":"second"},{"type":"rects","boxes":[[388.8,0,475.2,1]],"tone":"second"},{"type":"dots","points":[[2,0.5]],"tone":"bad","big":true},{"type":"dots","points":[[3,0.5]],"tone":"second","big":true},{"type":"dots","points":[[5,0.5]],"tone":"bad","big":true},{"type":"dots","points":[[30,0.5]],"tone":"bad","big":true},{"type":"dots","points":[[33,0.5]],"tone":"good","big":true},{"type":"dots","points":[[35,0.5]],"tone":"good","big":true},{"type":"dots","points":[[36,0.5]],"tone":"good","big":true},{"type":"dots","points":[[39,0.5]],"tone":"good","big":true},{"type":"dots","points":[[40,0.5]],"tone":"bad","big":true},{"type":"dots","points":[[55,0.5]],"tone":"bad","big":true},{"type":"dots","points":[[380,0.5]],"tone":"bad","big":true},{"type":"dots","points":[[400,0.5]],"tone":"second","big":true},{"type":"dots","points":[[432,0.5]],"tone":"second","big":true},{"type":"dots","points":[[470,0.5]],"tone":"second","big":true},{"type":"dots","points":[[490,0.5]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Read 2. It is in no band, and it is below 36: low.","hi-Latn":"Padha 2. Ye kisi patti mein nahi hai, aur 36 se neeche hai: low."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,4],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,4],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"2","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"low","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Read 3. Twelve times that is 36, close to 36: these are years, so unit.","hi-Latn":"Padha 3. Iska barah guna 36 hai, 36 ke close: ye saal hain, isliye unit."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,5],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,5],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"3","tone":"second"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"unit","tone":"second"}]}]},{"frames":[{"caption":{"en":"Read 5. It is in no band, and it is below 36: low.","hi-Latn":"Padha 5. Ye kisi patti mein nahi hai, aur 36 se neeche hai: low."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,6],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,6],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"5","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"low","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Read 30. It is in no band, and it is below 36: low.","hi-Latn":"Padha 30. Ye kisi patti mein nahi hai, aur 36 se neeche hai: low."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,7],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,7],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"30","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"low","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Read 33. It is 3 away from 36, and up to 3.6 is allowed: right.","hi-Latn":"Padha 33. 36 se 3 door hai, aur 3.6 tak allowed hai: right."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,8],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,8],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"33","tone":"good"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"right","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 35. It is 1 away from 36, and up to 3.6 is allowed: right.","hi-Latn":"Padha 35. 36 se 1 door hai, aur 3.6 tak allowed hai: right."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,9],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,9],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"35","tone":"good"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"right","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 36. It is 0 away from 36, and up to 3.6 is allowed: right.","hi-Latn":"Padha 36. 36 se 0 door hai, aur 3.6 tak allowed hai: right."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,10],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,10],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"36","tone":"good"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"right","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 39. It is 3 away from 36, and up to 3.6 is allowed: right.","hi-Latn":"Padha 39. 36 se 3 door hai, aur 3.6 tak allowed hai: right."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,11],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,11],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"39","tone":"good"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"right","tone":"good"}]}]},{"frames":[{"caption":{"en":"Read 40. It is in no band, and it is above 36: high.","hi-Latn":"Padha 40. Ye kisi patti mein nahi hai, aur 36 se upar hai: high."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,12],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,12],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"40","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"high","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Read 55. It is in no band, and it is above 36: high.","hi-Latn":"Padha 55. Ye kisi patti mein nahi hai, aur 36 se upar hai: high."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2,13],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,13],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"55","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"high","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Read 380. It is in no band, and it is above 36: high.","hi-Latn":"Padha 380. Ye kisi patti mein nahi hai, aur 36 se upar hai: high."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,14],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"380","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"high","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Read 400. Twelve times the key is 432, and the reading is close to that: unit.","hi-Latn":"Padha 400. Key ka barah guna 432 hai, aur reading uske close hai: unit."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,15],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"400","tone":"second"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"unit","tone":"second"}]}]},{"frames":[{"caption":{"en":"Read 432. Twelve times the key is 432, and the reading is close to that: unit.","hi-Latn":"Padha 432. Key ka barah guna 432 hai, aur reading uske close hai: unit."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,16],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"432","tone":"second"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"unit","tone":"second"}]}]},{"frames":[{"caption":{"en":"Read 470. Twelve times the key is 432, and the reading is close to that: unit.","hi-Latn":"Padha 470. Key ka barah guna 432 hai, aur reading uske close hai: unit."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,17],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"470","tone":"second"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"unit","tone":"second"}]}]},{"frames":[{"caption":{"en":"Read 490. It is in no band, and it is above 36: high.","hi-Latn":"Padha 490. Ye kisi patti mein nahi hai, aur 36 se upar hai: high."},"panels":[{"type":"plot","x":[0,60],"y":[0,1],"marks":[0,1,2],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"Near the key","hi-Latn":"Key ke paas"}},{"type":"plot","x":[0,500],"y":[0,1],"marks":[0,3,18],"xLabel":{"en":"months","hi-Latn":"mahine"},"hideNumbers":"y","title":{"en":"The same line, further out","hi-Latn":"Wahi line, door tak"}}],"readouts":[{"label":{"en":"key","hi-Latn":"key"},"value":"36"},{"label":{"en":"read","hi-Latn":"padha"},"value":"490","tone":"bad"},{"label":{"en":"verdict","hi-Latn":"faisla"},"value":"high","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why give a number both an absolute and a percent limit?",
+    "back": "Small numbers need the absolute one: 1 month of 4 is 25 percent. Big ones need the percent: 1000 rupees of 5 lakh is nothing. Close means that one of them allows it, and the percent is of the true value."
+  },
+  "related": [
+    "fde-each-field-of-a-driver",
+    "fde-job-titles-marked-wrong",
+    "fde-quote-behind-the-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barah guna zyada salary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `rules` aur `rows`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 5, 0 ≤ number of rows ≤ 100`\n- `0 ≤ key, read ≤ 100000000`, poore numbers\n- `0 ≤ abs ≤ 100000, 0 ≤ pct ≤ 50`, poore numbers\n- Har row ki field `rules` mein hai",
+      "statement_rules": {
+        "output_when_empty": "Koi row na ho to har field ki paancho ginti 0 hain.",
+        "ties": "Jo doori theek limit par ho wo close hai.",
+        "floating": "Decimals ki zaroorat nahi; poore numbers milao."
+      },
+      "hints": [
+        "Pehle `close(r, k)` ko alag function likho. Tum use alag numbers ke saath teen baar call karoge.",
+        "\"k ke zyada se zyada 5 percent door\" bina division ka comparison hai: `abs(r - k) * 100 <= 5 * k`.",
+        "`unit` ke liye `close(read * 12, key)` aur `close(read, key * 12)` poochho. Ye tabhi jab `right` nahi nikla."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye allowed sabse chhota aur sabse bada number fractions mein nikalo, aur dekho reading kin limits ke beech hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "\"Close\" ke liye poore numbers wala ek function, jo reading, barah guna reading aur barah guna key ke liye chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "35 ek mahina door hai aur do allowed hain. 600000 barah guna 50000 hai, yaani unit mil gaya. 43000 mein 3000 zyada hai aur sirf 2000 allowed hai. Aakhri salary padhi hi nahi gayi."
+            },
+            {
+              "explanation": "66 theek 10 percent door hai 60 se, isliye right. 3 ka 12 guna 36 hai, 38 ke close: saal padhe gaye. 4 mahine par abs ek aur allow karta hai. Notice 30 ki jagah 15 din, ye bas low hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek number line jis par 36 mahine ki sachchi value aur uske aas paas sahi readings ki patti hai. Slider reading ko hilata hai; bahar wali doosri line barah guna badi readings ki patti dikhati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Number ko absolute aur percent, dono limits kyun dete hain?",
+        "back": "Chhote numbers ko absolute chahiye: 4 mein se 1 mahina 25 percent hai. Bade numbers ko percent chahiye: 5 lakh mein 1000 rupaye kuch nahi. Close matlab ek bhi limit allow kare, aur percent sachchi value ka."
+      }
+    }
+  }
+}

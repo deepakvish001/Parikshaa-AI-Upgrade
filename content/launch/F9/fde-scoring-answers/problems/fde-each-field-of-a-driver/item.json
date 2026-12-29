@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-each-field-of-a-driver",
+  "version": 1,
+  "title": "Each field of a driver's resume",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "field-level-scoring",
+      "missing-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of scoring extracted fields one by one as right, wrong, missing or invented.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `fields`, the names, and `resumes`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 8, all different`\n- `0 ≤ number of resumes ≤ 60`\n- A value is a text (at most `40` characters), a whole number, `true`, `false` or `null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "fields",
+      "type": "string",
+      "note": "the names to score"
+    },
+    {
+      "name": "resumes",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "how many resumes in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no resumes every count is 0 and check_first is None.",
+    "ties": "The name that comes first in `fields`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Uses the truth of the value, so 0 accidents and \"no night shift\" count as an empty field."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-is-true.py"
+      },
+      "expect": "WA",
+      "why": "Compares with ==, and Python says that 1 == True, so a number read as yes or no counts as right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-where-it-gave-up.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the resumes where the reader gave up, so its worst failures are in no count at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-made-up-is-only-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the made-up values when it picks the field to check first, because it adds only wrong and missing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"licence\", \"city\"], \"resumes\": [{\"key\": {\"licence\": \"HMV\", \"city\": \"Pune\"}, \"read\": {\"licence\": \"HMV\", \"city\": \"Nashik\"}}, {\"key\": {\"licence\": \"LMV\", \"city\": \"Ujjain\"}, \"read\": {\"licence\": \"LMV\", \"city\": \"\"}}, {\"key\": {\"licence\": \"HMV\"}, \"read\": {\"licence\": null, \"city\": \"Pune\", \"name\": \"Ram\"}}]}\n",
+          "expected": "{\"check_first\": \"city\", \"fields\": {\"city\": {\"invented\": 1, \"missing\": 1, \"right\": 0, \"wrong\": 1}, \"licence\": {\"invented\": 0, \"missing\": 1, \"right\": 2, \"wrong\": 0}}}\n",
+          "explanation": "City is wrong once, left empty once, and made up for the third driver, whose resume names no city. That is 3 against 1 for licence. The name is not in fields, so nobody counts it."
+        },
+        {
+          "input": "2\n{\"fields\": [\"night_shift\", \"accidents\"], \"resumes\": [{\"key\": {\"accidents\": 0, \"night_shift\": false}, \"read\": {\"accidents\": 0, \"night_shift\": 0}}, {\"key\": {\"accidents\": 2, \"night_shift\": true}, \"read\": null}]}\n{\"fields\": [\"years\"], \"resumes\": [{\"key\": {\"years\": 7}, \"read\": {\"years\": 7}}, {\"key\": {}, \"read\": {\"years\": null}}]}\n",
+          "expected": "{\"check_first\": \"night_shift\", \"fields\": {\"accidents\": {\"invented\": 0, \"missing\": 1, \"right\": 1, \"wrong\": 0}, \"night_shift\": {\"invented\": 0, \"missing\": 1, \"right\": 0, \"wrong\": 1}}}\n{\"check_first\": null, \"fields\": {\"years\": {\"invented\": 0, \"missing\": 0, \"right\": 1, \"wrong\": 0}}}\n",
+          "explanation": "0 accidents is a value and was read rightly. JSON writes false and 0 in different ways, so night_shift is wrong. The reader gave up on the second resume: two fields are missing. In case 2 nothing is bad."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"city\"], \"resumes\": [{\"key\": {\"city\": \"Pune\"}, \"read\": {\"city\": \"Pune\"}}]}\n",
+          "note": "one field, right"
+        },
+        {
+          "input": "1\n{\"fields\": [\"city\", \"years\"], \"resumes\": []}\n",
+          "note": "no resumes at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"city\", \"badge\", \"years\"], \"resumes\": [{\"key\": {\"city\": \"\", \"badge\": null}, \"read\": {\"badge\": \"\", \"years\": null}}]}\n",
+          "note": "a field that is nothing on both sides in three ways"
+        },
+        {
+          "input": "1\n{\"fields\": [\"years\", \"city\"], \"resumes\": [{\"key\": {\"city\": \"Pune\", \"years\": 3}, \"read\": {\"city\": \"Agra\", \"years\": 4}}]}\n",
+          "note": "two fields with the same number of faults: the first in the list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"fields\": [\"accidents\"], \"resumes\": [{\"key\": {}, \"read\": {\"accidents\": 0}}, {\"key\": {\"accidents\": 0}, \"read\": {}}]}\n",
+          "note": "zero read where the resume says nothing"
+        },
+        {
+          "input": "1\n{\"fields\": [\"years\"], \"resumes\": [{\"key\": {\"years\": 5}, \"read\": {\"years\": \"5\"}}, {\"key\": {\"years\": \"5\"}, \"read\": {\"years\": \"5\"}}]}\n",
+          "note": "the same number as text"
+        },
+        {
+          "input": "1\n{\"fields\": [\"night_shift\"], \"resumes\": [{\"key\": {\"night_shift\": true}, \"read\": {\"night_shift\": 1}}, {\"key\": {\"night_shift\": true}, \"read\": {\"night_shift\": true}}]}\n",
+          "note": "one and true"
+        },
+        {
+          "input": "1\n{\"fields\": [\"city\", \"badge\"], \"resumes\": [{\"key\": {\"badge\": 7}, \"read\": null}, {\"key\": {\"badge\": 8, \"city\": \"\"}, \"read\": null}]}\n",
+          "note": "the reader gave up on every resume"
+        },
+        {
+          "input": "1\n{\"fields\": [\"city\", \"badge\"], \"resumes\": [{\"key\": {\"city\": \"Pune\"}, \"read\": {\"city\": \"Agra\", \"badge\": 11}}, {\"key\": {\"city\": \"Pune\"}, \"read\": {\"city\": \"Pune\", \"badge\": 12}}]}\n",
+          "note": "made-up values alone decide which field is checked first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "zero"
+        ],
+        [
+          3,
+          40,
+          5,
+          "types"
+        ],
+        [
+          4,
+          40,
+          5,
+          "gaveup"
+        ],
+        [
+          5,
+          60,
+          4,
+          "tie"
+        ],
+        [
+          6,
+          60,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          45,
+          60,
+          "full"
+        ],
+        [
+          12,
+          60,
+          60,
+          "types"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          12,
+          "zero"
+        ],
+        [
+          22,
+          150,
+          12,
+          "gaveup"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one resume and one field. Which two yes or no questions decide its place in the table?",
+    "Write a small function that says whether a value is nothing. `not value` is not that function: try it with `0`.",
+    "In Python `True == 1` is true. Compare the types too, or compare `json.dumps` of both values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r · f)",
+      "space": "O(r · f)",
+      "summary": "Write down one label for every resume and field first, in a long list, and count the labels afterwards for each field."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · f)",
+      "space": "O(f)",
+      "summary": "Ask two questions for each resume and field, does the key hold a value and does the reading, and add one to the right counter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Into which four counts do you split the score of one extracted field?",
+    "back": "Right, wrong, missing and invented. Zero and false are values; only an absent, null or empty field is nothing. Nothing on both sides is not counted."
+  },
+  "related": [
+    "fde-job-titles-marked-wrong",
+    "fde-hotel-staff-lists-compared",
+    "fde-welders-and-their-skills"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Driver ke resume ki har field",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `fields`, yaani naam, aur `resumes`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ number of fields ≤ 8, all different`\n- `0 ≤ number of resumes ≤ 60`\n- Value ek text hai (zyada se zyada `40` characters), poora number, `true`, `false` ya `null`",
+      "statement_rules": {
+        "output_when_empty": "Koi resume na ho to har ginti 0 hai aur check_first None hai.",
+        "ties": "Wo naam jo `fields` mein pehle aata hai."
+      },
+      "hints": [
+        "Ek resume aur ek field lo. Table mein uski jagah kaunse do haan ya na wale sawaal tay karte hain?",
+        "Ek chhota function likho jo bataye ki value kuch nahi hai ya hai. `not value` wo function nahi hai: `0` ke saath dekho.",
+        "Python mein `True == 1` sach hai. Types bhi milao, ya dono values ka `json.dumps` milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle har resume aur field ke liye ek label lambi list mein likho, phir har field ke labels gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har resume aur field ke liye do sawaal poochho, key mein value hai kya aur reading mein hai kya, aur sahi counter mein ek jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "City ek baar galat hai, ek baar khaali chhodi gayi, aur teesre driver ke liye banayi gayi, jiske resume mein city hai hi nahi. Ye 3 hai, licence mein 1. Name fields mein nahi hai, isliye use koi nahi ginta."
+            },
+            {
+              "explanation": "0 accidents ek value hai aur sahi padhi gayi. JSON false aur 0 ko alag likhta hai, isliye night_shift wrong hai. Doosre resume par reader ne haar maan li: do fields missing hain. Case 2 mein kuch kharab nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek nikaali hui field ke score ko kin chaar gintiyon mein baante ho?",
+        "back": "Right, wrong, missing aur invented. Zero aur false values hain; sirf gayab, null ya khaali field kuch nahi hai. Dono taraf kuch nahi ho to nahi ginte."
+      }
+    }
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-fine-on-the-average",
+  "version": 1,
+  "title": "Fine on the average, says the report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "evals"
+    ],
+    "patterns": [
+      "slice-metrics",
+      "reweighting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of scores per slice and a mean weighted by real traffic.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `results`, `real`, `least` and `gap`.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of results ≤ 300`\n- `0 ≤ number of kinds in real ≤ 10`, each with a number from `0` to `100000`\n- `1 ≤ least ≤ 50, 0 ≤ gap ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "results",
+      "type": "int",
+      "min": 0,
+      "max": 300,
+      "note": "how many in one case"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent points"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no results all and real_life are None, kinds is empty, and every kind of `real` is in too_few.",
+    "floating": "Exact values inside; whole percents in the answer, a half goes up."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-rounded-percents.py"
+      },
+      "expect": "WA",
+      "why": "Compares the rounded percents, so a kind that is 9.6 points below looks as if it were 10 below."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-result-means-nothing-right.py"
+      },
+      "expect": "WA",
+      "why": "Counts a kind without any result as if every one of its resumes were read wrongly, and so mixes \"unknown\" with \"bad\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-kinds-that-were-tested.py"
+      },
+      "expect": "WA",
+      "why": "Looks for thin kinds only among those in the test set, so the kind that nobody tested is never named."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-kind-weighs-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain average of the kinds, as if as many photos came as handwritten pages."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"least\": 2, \"gap\": 20, \"real\": {\"pdf\": 50, \"photo\": 150}, \"results\": [{\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"photo\", \"right\": true}, {\"kind\": \"photo\", \"right\": false}]}\n",
+          "expected": "{\"all\": 80, \"kinds\": {\"pdf\": 100, \"photo\": 50}, \"real_life\": 63, \"too_few\": [], \"weak\": [\"photo\"]}\n",
+          "explanation": "4 of 5 are right, but photos only 1 of 2, which is 30 points lower. Last month brought three times as many photos as PDF files: (50 · 100 + 150 · 50) / 200 is 62.5, so 63."
+        },
+        {
+          "input": "2\n{\"least\": 2, \"gap\": 10, \"real\": {\"fax\": 10, \"pdf\": 30}, \"results\": [{\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"pdf\", \"right\": false}, {\"kind\": \"word\", \"right\": false}]}\n{\"least\": 1, \"gap\": 0, \"real\": {\"photo\": 9}, \"results\": []}\n",
+          "expected": "{\"all\": 33, \"kinds\": {\"pdf\": 50, \"word\": 0}, \"real_life\": 50, \"too_few\": [\"fax\", \"word\"], \"weak\": []}\n{\"all\": null, \"kinds\": {}, \"real_life\": null, \"too_few\": [\"photo\"], \"weak\": []}\n",
+          "explanation": "Word files have one result, too few to call them weak, and nobody tested the fax at all. So real_life rests on the PDF files alone. In case 2 there is nothing to judge."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"least\": 1, \"gap\": 0, \"real\": {}, \"results\": []}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"least\": 1, \"gap\": 5, \"real\": {\"pdf\": 1}, \"results\": [{\"kind\": \"pdf\", \"right\": true}]}\n",
+          "note": "one right result"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"least\": 2, \"gap\": 25, \"real\": {\"pdf\": 1, \"scan\": 1}, \"results\": [{\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"scan\", \"right\": true}, {\"kind\": \"scan\", \"right\": false}]}\n",
+          "note": "exactly the gap below the whole: 75 and 50, gap 25"
+        },
+        {
+          "input": "1\n{\"least\": 3, \"gap\": 10, \"real\": {\"pdf\": 5, \"scan\": 5}, \"results\": [{\"kind\": \"pdf\", \"right\": false}, {\"kind\": \"pdf\", \"right\": false}, {\"kind\": \"pdf\", \"right\": false}, {\"kind\": \"scan\", \"right\": true}, {\"kind\": \"scan\", \"right\": true}]}\n",
+          "note": "exactly least results, and one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"least\": 5, \"gap\": 10, \"real\": {\"a\": 10, \"b\": 10}, \"results\": [{\"kind\": \"a\", \"right\": true}, {\"kind\": \"a\", \"right\": true}, {\"kind\": \"a\", \"right\": true}, {\"kind\": \"a\", \"right\": true}, {\"kind\": \"a\", \"right\": false}, {\"kind\": \"a\", \"right\": false}, {\"kind\": \"a\", \"right\": false}, {\"kind\": \"b\", \"right\": true}, {\"kind\": \"b\", \"right\": true}, {\"kind\": \"b\", \"right\": true}, {\"kind\": \"b\", \"right\": true}, {\"kind\": \"b\", \"right\": false}]}\n",
+          "note": "66.67 and 57.14 are 9.5 points apart, rounded they are 10"
+        },
+        {
+          "input": "1\n{\"least\": 1, \"gap\": 0, \"real\": {}, \"results\": [{\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"scan\", \"right\": true}, {\"kind\": \"word\", \"right\": false}]}\n",
+          "note": "gap 0: every kind that is not above the whole"
+        },
+        {
+          "input": "1\n{\"least\": 1, \"gap\": 10, \"real\": {\"pdf\": 0, \"photo\": 0}, \"results\": [{\"kind\": \"pdf\", \"right\": true}]}\n",
+          "note": "the numbers in real are all zero"
+        },
+        {
+          "input": "1\n{\"least\": 1, \"gap\": 10, \"real\": {\"photo\": 90, \"handwritten\": 10}, \"results\": [{\"kind\": \"pdf\", \"right\": true}, {\"kind\": \"pdf\", \"right\": true}]}\n",
+          "note": "only kinds that nobody tested came last month"
+        },
+        {
+          "input": "1\n{\"least\": 1, \"gap\": 30, \"real\": {\"photo\": 40}, \"results\": [{\"kind\": \"word\", \"right\": true}, {\"kind\": \"word\", \"right\": true}, {\"kind\": \"photo\", \"right\": false}, {\"kind\": \"photo\", \"right\": true}, {\"kind\": \"photo\", \"right\": true}]}\n",
+          "note": "a tested kind that never comes in real life"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "near"
+        ],
+        [
+          3,
+          40,
+          8,
+          "unseen"
+        ],
+        [
+          4,
+          40,
+          16,
+          "near"
+        ],
+        [
+          5,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          14,
+          "unseen"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          300,
+          "full"
+        ],
+        [
+          12,
+          40,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          40,
+          "near"
+        ],
+        [
+          22,
+          150,
+          40,
+          "unseen"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count two numbers for every kind first: how many results, and how many of them are right. Everything else follows from them.",
+    "A kind that came last month but is missing in the test set has zero results. Where will you meet it if you loop over `results` only?",
+    "`fractions.Fraction` keeps the shares exact. Then `weak` is `share <= whole - Fraction(gap, 100)`, and rounding happens once, when you write the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(kinds · results)",
+      "space": "O(kinds)",
+      "summary": "For each kind walk through all results again and compare the products of whole numbers, with no fraction at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(results + kinds)",
+      "space": "O(kinds)",
+      "summary": "Count results and right results for each kind in one pass, keep the shares as exact fractions, and weigh them by last month's numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The report says 90 percent. Which three questions do you ask?",
+    "back": "How is each kind of input doing? Which kinds have too few examples to say anything? And what is the mean when every kind is weighted as it comes in real life?"
+  },
+  "related": [
+    "fde-welders-and-their-skills",
+    "fde-each-field-of-a-driver",
+    "ml-three-ways-to-average-f1",
+    "ml-does-the-table-agree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Report kehti hai, average to theek hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `results`, `real`, `least` aur `gap`.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of results ≤ 300`\n- `0 ≤ number of kinds in real ≤ 10`, har ek ke saath `0` se `100000` tak ka number\n- `1 ≤ least ≤ 50, 0 ≤ gap ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Koi result na ho to all aur real_life None hain, kinds khaali hai, aur `real` ki har kind too_few mein hai.",
+        "floating": "Andar exact values; jawab mein poore percent, aadha upar."
+      },
+      "hints": [
+        "Pehle har kind ke liye do numbers gino: kitne results, aur un mein se kitne sahi. Baaki sab inhi se nikalta hai.",
+        "Jo kind pichhle mahine aayi par test set mein nahi hai, uske zero results hain. Sirf `results` par loop karoge to wo kahan milegi?",
+        "`fractions.Fraction` hisson ko exact rakhta hai. Tab `weak` hai `share <= whole - Fraction(gap, 100)`, aur rounding ek hi baar hoti hai, jawab likhte waqt."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kind ke liye saare results dobara dekho aur poore numbers ke products milao, bina kisi fraction ke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi baar mein har kind ke results aur sahi results gino, hisson ko exact fractions rakho, aur pichhle mahine ke numbers se weight do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 mein se 4 sahi hain, par photos 2 mein se 1, yaani 30 points kam. Pichhle mahine PDF files se teen guna photos aaye: (50 · 100 + 150 · 50) / 200 hai 62.5, yaani 63."
+            },
+            {
+              "explanation": "Word files ka ek hi result hai, unhe weak kehne ke liye bahut kam, aur fax ko kisi ne test hi nahi kiya. Isliye real_life sirf PDF files par tika hai. Case 2 mein jaanchne ko kuch nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Report 90 percent kehti hai. Tum kaunse teen sawaal poochhte ho?",
+        "back": "Har kind ka score kya hai? Kin kinds ke examples itne kam hain ki kuch keh nahi sakte? Aur jab har kind ka weight asli zindagi jaisa ho to mean kya hai?"
+      }
+    }
+  }
+}

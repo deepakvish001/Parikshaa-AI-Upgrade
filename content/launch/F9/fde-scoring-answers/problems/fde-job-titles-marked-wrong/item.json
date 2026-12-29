@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-job-titles-marked-wrong",
+  "version": 1,
+  "title": "Job titles marked wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "evals",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "exact-match",
+      "text-normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, client, numbers and tests; the common practice of exact match after a small, written-down cleaning.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f9",
+      "module": "Scoring the answers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `answers`, the list for one test run.",
+  "output_format": "For every case one line of JSON: the dict you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of answers ≤ 60, 0 ≤ accepted texts of one answer ≤ 4`\n- Every text has at most `60` characters; an accepted text is never empty after cleaning\n- The ids in one case are different whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 9999,
+      "note": "the resume's number"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no answers return right 0 and two empty lists.",
+    "case": "Capital and small letters are the same after cleaning."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-away-every-sign.py"
+      },
+      "expect": "WA",
+      "why": "Removes all signs and not only those at the end, so C++ trainer and C trainer become the same title."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-accepts-a-title-inside.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether the accepted title stands somewhere in what was read, so \"staff nurse trainee\" passes as \"staff nurse\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-ends-and-letters.py"
+      },
+      "expect": "WA",
+      "why": "Uses strip and lower only, so two spaces or a line break in the middle still make a right title wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nothing-read-is-always-wrong.py"
+      },
+      "expect": "WA",
+      "why": "Marks every empty reading as wrong, also where the resume names no job and nothing is the right answer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [{\"id\": 11, \"read\": \"STAFF NURSE.\", \"accepted\": [\"Staff Nurse\"]}, {\"id\": 12, \"read\": \"Lab Technician\", \"accepted\": [\"Lab Technician\", \"Lab Tech\"]}, {\"id\": 13, \"read\": \"Ward Boy\", \"accepted\": [\"Ward Assistant\"]}, {\"id\": 14, \"read\": null, \"accepted\": [\"Dialysis Technician\"]}]}\n",
+          "expected": "{\"rescued\": [11], \"right\": 2, \"wrong\": [13, 14]}\n",
+          "explanation": "11 is equal once it is in small letters without the last dot, so cleaning rescued it. 12 was equal already. 13 is another job, and for 14 nothing was read although the resume names a job."
+        },
+        {
+          "input": "2\n{\"answers\": [{\"id\": 21, \"read\": \"C trainer\", \"accepted\": [\"C++ trainer\"]}, {\"id\": 22, \"read\": null, \"accepted\": []}, {\"id\": 23, \"read\": \"Nurse\", \"accepted\": []}, {\"id\": 24, \"read\": \"Oﬃce\\n Assistant\", \"accepted\": [\"Office Assistant\"]}]}\n{\"answers\": []}\n",
+          "expected": "{\"rescued\": [24], \"right\": 2, \"wrong\": [21, 23]}\n{\"rescued\": [], \"right\": 0, \"wrong\": []}\n",
+          "explanation": "The signs in the middle of C++ stay, so 21 is wrong. 22 is right: there was no job to read. In 23 the reader made one up. In 24 the joined letters and the line break become ordinary."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [{\"id\": 1, \"read\": \"Nurse\", \"accepted\": [\"Nurse\"]}]}\n",
+          "note": "one answer, the same letter for letter"
+        },
+        {
+          "input": "1\n{\"answers\": [{\"id\": 1, \"read\": null, \"accepted\": []}]}\n",
+          "note": "nothing to read and nothing read"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [{\"id\": 5, \"read\": \" . \", \"accepted\": []}, {\"id\": 6, \"read\": \" . \", \"accepted\": [\"Nurse\"]}]}\n",
+          "note": "only signs and spaces were read: that is nothing"
+        },
+        {
+          "input": "1\n{\"answers\": [{\"id\": 7, \"read\": \"Nurse . , ;:\", \"accepted\": [\"nurse\"]}, {\"id\": 8, \"read\": \".Nurse\", \"accepted\": [\"nurse\"]}]}\n",
+          "note": "several signs with spaces between them at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"answers\": [{\"id\": 1, \"read\": \"Ward Sister\", \"accepted\": [\" \\u0020WARD\\tSister. \\u0020\"]}]}\n",
+          "note": "the accepted text is the untidy one"
+        },
+        {
+          "input": "1\n{\"answers\": [{\"id\": 2, \"read\": \"Nurse.\", \"accepted\": [\"nurse\", \"Nurse.\"]}, {\"id\": 3, \"read\": \"Nurse.\", \"accepted\": [\"nurse\", \"NURSE\"]}]}\n",
+          "note": "one accepted text is exactly the same, another only after cleaning"
+        },
+        {
+          "input": "1\n{\"answers\": [{\"id\": 4, \"read\": \"Staff Nurse Trainee\", \"accepted\": [\"Staff Nurse\"]}, {\"id\": 5, \"read\": \"Nurse\", \"accepted\": [\"Staff Nurse\"]}]}\n",
+          "note": "the accepted title stands inside a longer one"
+        },
+        {
+          "input": "1\n{\"answers\": [{\"id\": 6, \"read\": \"Oﬃce\\u00a0Assistant\", \"accepted\": [\"office assistant\"]}, {\"id\": 7, \"read\": \"AIDE-SOIGNÉE\", \"accepted\": [\"Aide-soignée\"]}, {\"id\": 8, \"read\": \"Aide-soignee\", \"accepted\": [\"Aide-soignée\"]}]}\n",
+          "note": "a hard space, joined letters and an accent"
+        },
+        {
+          "input": "1\n{\"answers\": [{\"id\": 9, \"read\": \"BSc Nursing Tutor\", \"accepted\": [\"B.Sc. Nursing Tutor\"]}, {\"id\": 10, \"read\": \"b.sc. nursing tutor\", \"accepted\": [\"B.Sc. Nursing Tutor\"]}]}\n",
+          "note": "dots inside a degree are not taken away"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "clean"
+        ],
+        [
+          3,
+          40,
+          6,
+          "near"
+        ],
+        [
+          4,
+          40,
+          6,
+          "blank"
+        ],
+        [
+          5,
+          60,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          8,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          60,
+          "full"
+        ],
+        [
+          12,
+          120,
+          60,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "near"
+        ],
+        [
+          22,
+          200,
+          30,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the cleaning as a small function of its own. Who has to go through it: the reader's text, Meera's texts, or both?",
+    "`\" \".join(text.split())` mends all inner spaces. For the end of the text look at `rstrip` with several characters.",
+    "Decide `None` and the empty `accepted` first. Then ask two separate questions: equal after cleaning? equal already before it?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total text)",
+      "space": "O(total text)",
+      "summary": "Walk over each text letter by letter and build the clean one, then look through the accepted texts one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total text)",
+      "space": "O(total text)",
+      "summary": "One cleaning function for both sides, then a plain comparison; a second comparison of the raw texts tells which answers the cleaning rescued."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you clean before an exact match, and what must you not touch?",
+    "back": "Capitals, spaces, odd PDF letters and signs at the end, the same way on both sides. Not the signs inside: they can be the difference between C and C++."
+  },
+  "related": [
+    "fde-each-field-of-a-driver",
+    "fde-hotel-staff-lists-compared",
+    "ml-answer-match-two-ways"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sahi job title par galat ka nishaan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `answers`, yaani ek test run ki list.",
+      "output_format": "Har case ke liye JSON ki ek line: wo dict jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of answers ≤ 60, 0 ≤ accepted texts of one answer ≤ 4`\n- Har text mein zyada se zyada `60` characters hain; accepted text cleaning ke baad kabhi khaali nahi hota\n- Ek case ki ids alag alag poore numbers hain",
+      "statement_rules": {
+        "output_when_empty": "Koi answer na ho to right 0 aur do khaali lists return karo.",
+        "case": "Cleaning ke baad bade aur chhote letters ek jaise hain."
+      },
+      "hints": [
+        "Cleaning ko apna ek chhota function banao. Us se kaun guzrega: reader ka text, Meera ke texts, ya dono?",
+        "`\" \".join(text.split())` andar ke saare spaces theek karta hai. Text ke ant ke liye kai characters wala `rstrip` dekho.",
+        "`None` aur khaali `accepted` pehle tay karo. Phir do alag sawaal poochho: cleaning ke baad barabar? us se pehle hi barabar?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text par letter by letter chalo aur saaf text banao, phir accepted texts ko ek ek karke dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono taraf ke liye ek hi cleaning function, phir seedha comparison; raw texts ka doosra comparison batata hai ki cleaning ne kaunse answers bachaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "11 chhote letters mein aur aakhri dot ke bina barabar hai, yaani cleaning ne use bachaya. 12 pehle se barabar tha. 13 doosri job hai, aur 14 mein kuch nahi padha gaya jabki resume mein job likhi hai."
+            },
+            {
+              "explanation": "C++ ke beech ke nishaan rehte hain, isliye 21 galat hai. 22 sahi hai: padhne ko koi job thi hi nahi. 23 mein reader ne job khud bana di. 24 mein jude hue letters aur line break aam ban jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exact match se pehle kya saaf karte ho, aur kise nahi chhoona hai?",
+        "back": "Bade letters, spaces, PDF ke ajeeb letters aur ant ke nishaan, dono taraf ek hi tareeke se. Andar ke nishaan nahi: C aur C++ ka fark wahi ho sakte hain."
+      }
+    }
+  }
+}
