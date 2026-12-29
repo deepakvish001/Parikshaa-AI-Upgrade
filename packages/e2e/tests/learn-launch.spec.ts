@@ -83,8 +83,12 @@ async function readWhole(page: Page, title: string) {
     text += await article.locator(".ll-body").innerText();
     if ((await next.count()) === 0) return { headings, languages, text };
     const shown = page.url();
-    await next.click();
-    await expect(page).not.toHaveURL(shown);
+    // A code box that gets its Run bar just then moves the foot between the press and the release, and no click comes of it:
+    // pressed again, only while the page is still on this part.
+    await expect(async () => {
+      if (page.url() === shown) await next.click();
+      await expect(page).not.toHaveURL(shown, { timeout: 1_000 });
+    }).toPass();
   }
 }
 
