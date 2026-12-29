@@ -1,4 +1,4 @@
-Choodiyon ki dukaan colours dikhati hai, jo saade texts hain, aur sets, jo objects hain. Dono ke liye ek hi picker hai. **`picker.ts` me `PickerOptions` aur `createPicker(box, options)` likho.** Baaki files fixed hain; `box` ek list hai jisme `role="listbox"` hai.
+**`picker.ts` me `PickerOptions` aur `createPicker(box, options)` likho**: ek generic picker jo saade texts (colours) aur objects (bangle sets) dono ke liye chale. Baaki files fixed hain; `box` ek list hai jisme `role="listbox"` hai.
 
 **Options**
 
@@ -12,7 +12,7 @@ Choodiyon ki dukaan colours dikhati hai, jo saade texts hain, aur sets, jo objec
 **Page**
 
 - Har item `box` me ek `role="option"` hai, jiska `aria-selected` `"true"` ya `"false"` hai. Sold out wale par `aria-disabled="true"` hai aur wo kabhi chuna nahi jaata.
-- Ek option par `tabindex="0"` hai: pehla jo sold out nahi, baad me wo jis par aakhri baar gaye ya jise chuna. Kisi aur par nahi.
+- Theek ek option par `tabindex="0"` hai: shuru me pehla jo sold out nahi, baad me wo jis par aakhri baar gaye ya jise chuna.
 - `ArrowDown`, `ArrowUp`, `Home` aur `End` focus ko le jaate hain, sold out walon ko chhodkar. Kinaron par wo wahin rehta hai. Sirf jaane se kuch chuna nahi jaata.
 - `Enter`, `Space` ya click chunta hai. Chune hue ko phir chunne par `onPick` nahi bulaya jaata.
 

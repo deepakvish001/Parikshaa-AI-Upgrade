@@ -1,8 +1,8 @@
-The form, the kitchen screen and the bill all show one tiffin order. One object holds it. **Write `createStore` in `store.ts`.** The other files are fixed.
+**Write `createStore` in `store.ts`**: a small typed store that holds one tiffin order, shared by the form, the kitchen screen and the bill. The other files are fixed.
 
 `createStore(start)` gives an object with three functions:
 
-- `read()` gives the state of now, at first the start value.
+- `read()` gives the current state, at first the start value.
 - `change(patch)` sets the fields in `patch` and keeps the others. If no field gets a different value, nobody is told. The `start` object never changes.
 - `listen(listener)`: `listener` is called with the new state after each change from now on. It gives back a function that stops it.
 

@@ -1,6 +1,6 @@
-Gopal ke lassi corner par teen sizes aur teen swaad milte hain. Page medium glass ke `₹0` maangta hai, aur koi error wajah nahi batata. **`sizes.ts` theek karo**; baaki files fixed hain.
+**`sizes.ts` theek karo: size aur taste ko literal union types do aur jo galtiyan dikhein unhe sudhaaro.** Page medium glass ke `₹0` maangta hai, bina kisi error ke.
 
-`Size` abhi `string` hai, isliye koi bhi shabd chalta hai, galat spelling wala bhi. Type kuch gine-chune shabdon me se ek bhi ho sakta hai. Khadi lakeer `|` ka matlab hai "ya":
+`Size` abhi `string` hai, isliye galat spelling bhi chalti hai. Literal union sirf gine-chune shabd leta hai; `|` matlab "ya":
 
 ```ts
 type Light = "red" | "amber" | "green";
@@ -23,6 +23,6 @@ type Light = "red" | "amber" | "green";
 
 **One size bigger** button `bigger` ko bulata hai: small se medium, medium se large, aur large wahi large rehta hai.
 
-`promise.ts` sirf compiler se poochhta hai ki tumhare types sahi hain ya nahi; uska kuch bhi page par nahi chalta. `any`, `as` ya `@ts-` comment `sizes.ts` me mat lagao.
+`promise.ts` sirf compiler se poochhta hai ki tumhare types sahi hain ya nahi. `sizes.ts` me `any`, `as` ya `@ts-` comment mat lagao.
 
 **Example.** Page medium salted lassi par khulta hai: `₹45` aur `On top: roasted cumin`.

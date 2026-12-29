@@ -1,4 +1,4 @@
-Shaadi ka page mehmaanon ko bus ya stop ke hisaab se group karta hai, aur ek desk token se mehmaan dhoondhta hai. **`groups.ts` me `groupBy` aur `indexBy` likho.** Baaki files fixed hain.
+**`groups.ts` me `groupBy` aur `indexBy` likho.** Ye mehmaanon ko bus ya stop se group karte hain, aur token se dhoondhte hain. Baaki files fixed hain.
 
 Dono `(items, keyOf)` lete hain, jahan `keyOf(item)` ek item ki key deta hai, aur dono ek `Map` dete hain, `items` ko waisa hi chhodkar:
 
@@ -8,4 +8,4 @@ Dono `(items, keyOf)` lete hain, jahan `keyOf(item)` ek item ki key deta hai, au
 
 **Types sahi baithne chahiye.** Map key ka aur item ka exact type rakhta hai. `rules.ts` me aisi lines hain jinhe rokna zaroori hai, jaise Green bus maangna, har ek `@ts-expect-error` ke neeche. Tumhare types kisi ko jaane dein, to wo comment khud error ban jaata hai, aur Submit fail hota hai. `groups.ts` me `any` ya `as` mat lagao.
 
-**Example.** Bride's side par pehla box `Blue bus` hai jisme Farida, Kavita aur Lata hain, phir `Maroon bus` jisme Joseph aur Imran hain. Harpreet ko abhi bus nahi mili, isliye wo kisi box me nahi hai. Token 14 do baar de diya gaya; desk kehta hai `Token 14: Joseph, Maroon bus`.
+**Example.** Bride's side par pehla box `Blue bus` hai jisme Farida, Kavita aur Lata hain, phir `Maroon bus` jisme Joseph aur Imran hain. Harpreet ko bus nahi mili, isliye wo kisi box me nahi hai. Token 14 do baar de diya gaya; desk kehta hai `Token 14: Joseph, Maroon bus`.
