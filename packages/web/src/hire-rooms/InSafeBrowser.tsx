@@ -20,7 +20,7 @@ export default function InSafeBrowser({ client, id, children }: { readonly clien
     setBusy(false);
   };
   return (
-    <Card icon="shield-check" title="This test opens in Safe Exam Browser">
+    <Card icon="safe" title="This test opens in Safe Exam Browser">
       <p className="hj-sub">It is a free program for Windows, Mac and iPad that shows the test and nothing else until you finish. Nothing starts before you begin the test inside it.</p>
       <ol className="hr-numbers">
         <li>

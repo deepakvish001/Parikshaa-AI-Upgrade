@@ -201,7 +201,7 @@ describe("once it is over", () => {
     open({ ai: vi.fn(async () => ({ ...after(asked(), "My answer"), status: "done" })) });
     expect(await screen.findByRole("heading", { name: "The interview is over" })).toBeVisible();
     expect(screen.getByText("1 answer sent.")).toBeVisible();
-    expect(sessionStorage.length).toBe(0);
+    await waitFor(() => expect(sessionStorage.length).toBe(0));
     expect(document.body.textContent).not.toMatch(JUDGED);
     expect(await axeProblems()).toEqual([]);
     expect(screen.getByRole("link", { name: "Track your application" })).toHaveAttribute("href", HOME);
