@@ -1,19 +1,23 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CalendarPlus, Plus, Video, X } from "lucide-react";
+import { CalendarClock, CalendarPlus, Plus, X } from "lucide-react";
 import type { Interview, InterviewScorecard, Recommendation } from "../api.ts";
 import type { PanelProps } from "./applicant-tabs.ts";
-import { MAX_NOTE } from "./decide-kit.tsx";
+import { Choose, MAX_NOTE, RECOMMENDED } from "./decide-kit.tsx";
 import { FinalCheckPanel } from "./final-check.tsx";
 import type { Application, InterviewHow, Round } from "./hire-api.ts";
 import { Ask, Box, Btn, Check, Field, Foot, hasProblem, IconBtn, None, Note, plural, Read, Tag, useAct, useHire, wordsOf, Area } from "./hire-kit.tsx";
-import { dateIn, fromField, toField, whenLong } from "./when.ts";
+import { Recordings } from "./recordings.tsx";
+import { dateIn, fromField, time, toField, whenLong } from "./when.ts";
 
 /**
  * Arranging an applicant's interview with people, holding it and scoring it (docs/HIRE-V2.md §10 P10, B25 to B29). For
  * the applicant's Live tab and for the Interviews page. In a final check the test's photos and the applicant's own code
  * stand beside the scorecard, which must say whether this is who sat the test.
  */
+
+/** The call itself, with what draws it: the console's own part of lane L6. */
+const LiveInterview = lazy(() => import("../components/LiveInterview.tsx"));
 
 const LIVE: readonly string[] = ["interview", "final_check"];
 /** What a round keeps of its interview (the store's `LiveDetail`), and of one held. */
@@ -24,7 +28,6 @@ interface LiveDetail {
   readonly minutes?: number;
   readonly noShow?: boolean;
 }
-export const RECOMMENDED: Readonly<Record<Recommendation, string>> = { strong_yes: "Strong yes", yes: "Yes", no: "No", strong_no: "Strong no" };
 const SAME = [
   ["yes", "Same person"],
   ["no", "Not the same"],
@@ -40,14 +43,19 @@ export function useInterviews() {
 }
 
 export function InterviewPanel({ application: a, rounds }: { application: Application; rounds: readonly Round[] }) {
-  const { can } = useHire();
+  const { can, client } = useHire();
   const interviews = useInterviews();
   const [asking, setAsking] = useState<"offer" | "book" | "off" | "noshow" | null>(null);
   const round = rounds.find((r) => r.id === a.roundId);
   const mine = (interviews.data ?? []).filter((i) => i.hireApplication === a.id);
   const held = mine.filter((i) => i.status === "done");
   if (round === undefined || !LIVE.includes(round.kind)) {
-    return held.length > 0 ? <Scorecards interviews={held} /> : <Box title="Live interview"><None>It is arranged here once they are in an interview round.</None></Box>;
+    return (
+      <div className="hr-stack hr-stack-l">
+        {held.length > 0 ? <Scorecards interviews={held} /> : <Box title="Live interview"><None>It is arranged here once they are in an interview round.</None></Box>}
+        <Recordings applicationId={a.id} />
+      </div>
+    );
   }
   const result = a.results.find((r) => r.roundId === round.id);
   const live = (result?.detail ?? {}) as LiveDetail;
@@ -97,13 +105,12 @@ export function InterviewPanel({ application: a, rounds }: { application: Applic
             <p className="hr-sub">{status === "abandoned" ? "It can be booked again, or their application stopped." : "Offer a few times and they pick one, or book a time you have agreed."}</p>
           ) : null}
           {booked !== null && room !== undefined ? (
-            <div className="hr-row hr-wrap">
-              <a className="hr-btn hr-btn-main" href={room.meetingUrl} target="_blank" rel="noreferrer">
-                <Video aria-hidden="true" />
-                Join the video call
-              </a>
-              <span className="hr-mut hr-sm">With {room.panel === undefined || room.panel.length === 0 ? room.interviewer : room.panel.map((p) => p.name).join(", ")}. Their code, as they type it, is under Interviews in the side menu.</span>
-            </div>
+            <>
+              <p className="hr-sub">With {room.panel === undefined || room.panel.length === 0 ? room.interviewer : room.panel.map((p) => p.name).join(", ")}.</p>
+              <Suspense fallback={<p className="hr-mut">Opening the room…</p>}>
+                <LiveInterview client={client} interview={room} />
+              </Suspense>
+            </>
           ) : null}
           {status === "done" ? <p className="hr-sub">Held. Move them on, or stop here.</p> : null}
           {may || !open ? null : <p className="hr-mut hr-sm">Arranging needs an account that decides on applicants and scores interviews. Ask an owner.</p>}
@@ -124,11 +131,31 @@ export function InterviewPanel({ application: a, rounds }: { application: Applic
       </Box>
       {interviews.error == null ? null : <Note tone="bad">{wordsOf(interviews.error)}</Note>}
       {round.kind === "final_check" && status !== "over" && may ? <FinalCheckPanel applicationId={a.id} /> : null}
+      {booked !== null && room !== undefined ? <TheirCode id={room.id} /> : null}
       {booked !== null && room !== undefined && can("attempt:review") ? <Score key={room.id} interview={room} /> : null}
       {held.length === 0 ? null : <Scorecards interviews={held} />}
+      <Recordings applicationId={a.id} />
       {asking === "offer" || asking === "book" ? <Arrange how={asking} a={a} round={round} booked={booked} onClose={() => setAsking(null)} /> : null}
       {asking === "off" || asking === "noshow" ? <Sure what={asking} a={a} booked={booked} onClose={() => setAsking(null)} /> : null}
     </div>
+  );
+}
+
+/** The problem and the candidate's code as they type it, once there is any of either. */
+function TheirCode({ id }: { id: string }) {
+  const { client } = useHire();
+  const query = useQuery({ queryKey: ["interview", id], queryFn: () => client.interview(id), refetchInterval: (q) => (q.state.data?.status === "scheduled" ? 3000 : false) });
+  const i = query.data;
+  if (i === undefined || (i.problem === "" && i.code === "")) return null;
+  return (
+    <Box title="Their code" sub={i.codeUpdatedAt === null ? "Shows here as they type it" : `Last typed ${time(i.codeUpdatedAt)}`} right={<Tag>{i.language}</Tag>}>
+      {i.problem === "" ? null : <p className="hr-pad hr-sub hd-said">{i.problem}</p>}
+      {i.code === "" ? <None>Nothing typed yet.</None> : (
+        <pre className="hd-pre" tabIndex={0} role="group" aria-label="Their code" aria-live="off">
+          {i.code}
+        </pre>
+      )}
+    </Box>
   );
 }
 
@@ -313,22 +340,6 @@ function Score({ interview: i }: { interview: Interview }) {
         </Foot>
       </Box>
     </form>
-  );
-}
-
-function Choose<T extends string | number>({ label, hint, options, value, onPick, says }: { label: string; hint?: string; options: readonly (readonly [T, string])[]; value: T | undefined; onPick: (value: T) => void; says?: (value: T) => string }) {
-  return (
-    <fieldset className="hd-choose">
-      <legend>{label}</legend>
-      <div className="hr-pills">
-        {options.map(([v, text]) => (
-          <button key={v} type="button" className="hr-pill" aria-pressed={value === v} aria-label={says === undefined ? undefined : `${label}: ${says(v)}`} onClick={() => onPick(v)}>
-            {text}
-          </button>
-        ))}
-      </div>
-      {hint === undefined ? null : <p className="hr-hint">{hint}</p>}
-    </fieldset>
   );
 }
 

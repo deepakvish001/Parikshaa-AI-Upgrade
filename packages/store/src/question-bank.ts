@@ -47,6 +47,9 @@ export interface BankFilter {
   readonly tag?: string;
   /** Matched against the question's stem, case-insensitively. */
   readonly search?: string;
+  readonly kind?: Question["kind"];
+  /** Only those taken from the Parikshaa Library, or only the others. */
+  readonly fromLibrary?: boolean;
   readonly includeArchived?: boolean;
 }
 
@@ -142,29 +145,36 @@ export class QuestionBank {
     });
   }
 
+  /** The first thousand. */
   async list(scope: Scope, filter: BankFilter = {}): Promise<readonly BankEntry[]> {
+    return (await this.page(scope, filter, { limit: PAGE, offset: 0 })).items;
+  }
+
+  /** One page of the questions that match, and how many match in all. */
+  async page(scope: Scope, filter: BankFilter, page: { readonly limit: number; readonly offset: number }): Promise<{ readonly items: readonly BankEntry[]; readonly total: number }> {
     return withScope(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<Row>(
-        `SELECT ${BANK_COLUMNS}
-           FROM bank_questions b
-          WHERE org_id = $1
+      const matching = `org_id = $1
             AND ($2::text IS NULL OR topic = $2)
             AND ($3::text IS NULL OR difficulty = $3)
             AND ($4::text IS NULL OR $4 = ANY (tags))
             AND ($5::text IS NULL OR position(lower($5) IN lower(question ->> 'stem')) > 0)
             AND ($6 OR archived_at IS NULL)
-          ORDER BY topic, updated_at DESC
-          LIMIT 1000`,
-        [
-          scope.orgId,
-          filter.topic ?? null,
-          filter.difficulty ?? null,
-          filter.tag ?? null,
-          filter.search ?? null,
-          filter.includeArchived ?? false,
-        ],
-      );
-      return rows.map(toBankEntry);
+            AND ($7::text IS NULL OR question ->> 'kind' = $7)
+            AND ($8::boolean IS NULL OR (source = 'library') = $8)`;
+      const params = [
+        scope.orgId,
+        filter.topic ?? null,
+        filter.difficulty ?? null,
+        filter.tag ?? null,
+        filter.search ?? null,
+        filter.includeArchived ?? false,
+        filter.kind ?? null,
+        filter.fromLibrary ?? null,
+      ];
+      // The id last: questions filed in one go share their moment, and a page must begin where the one before ended.
+      const rows = await tx.query<Row>(`SELECT ${BANK_COLUMNS} FROM bank_questions b WHERE ${matching} ORDER BY topic, updated_at DESC, id LIMIT $9 OFFSET $10`, [...params, page.limit, page.offset]);
+      const [count] = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM bank_questions WHERE ${matching}`, params);
+      return { items: rows.map(toBankEntry), total: Number(count?.n ?? 0) };
     });
   }
 

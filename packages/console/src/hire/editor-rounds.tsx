@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Plus, Settings2, WandSparkles, X } from "lucide-react";
+import { createPortal } from "../components/kit.tsx";
 import type { RoundKind } from "./hire-api.ts";
 import { addRound, HAS_MARKS, isFixed, moveRound, newRound, roundLine, WATCHING, watchingOf, WEIGHTS, weightOf, type DraftRound } from "./job-draft.ts";
 import { Num, Words } from "./editor-parts.tsx";
@@ -211,19 +212,25 @@ function TestOf({ examId, exams, error, onExam }: { examId: string; exams: reado
           </Btn>
         </div>
       ) : null}
-      {making ? (
-        <Suspense fallback={null}>
-          <JobTestDrawer
-            client={client}
-            onClose={() => setMaking(false)}
-            onCreated={(id) => {
-              setMaking(false);
-              onExam(id);
-              void cache.invalidateQueries({ queryKey: ["exams"] });
-            }}
-          />
-        </Suspense>
-      ) : null}
+      {making
+        ? createPortal(
+            // It has forms of its own, and a form cannot stand in the editor's: drawn at the document's end, its submit kept from ours.
+            <div onSubmit={(event) => event.stopPropagation()}>
+              <Suspense fallback={null}>
+                <JobTestDrawer
+                  client={client}
+                  onClose={() => setMaking(false)}
+                  onCreated={(id) => {
+                    setMaking(false);
+                    onExam(id);
+                    void cache.invalidateQueries({ queryKey: ["exams"] });
+                  }}
+                />
+              </Suspense>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

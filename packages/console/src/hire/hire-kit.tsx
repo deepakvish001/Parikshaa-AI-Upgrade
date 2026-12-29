@@ -27,6 +27,8 @@ export interface Hire {
   readonly client: ConsoleClient;
   readonly me: WhoAmI;
   readonly can: (permission: string) => boolean;
+  /** The role gives it, but not until the person has opened the link sent to their address: say that, not that they may not. */
+  readonly waits: (permission: string) => boolean;
   readonly route: HireRoute;
   /** Go to a place; `replace` for a tab or a filter, which Back should not step through. */
   readonly go: (to: HireRoute, options?: { readonly replace?: boolean }) => void;
@@ -489,6 +491,8 @@ export function Ask({ title, onClose, onSubmit, children, foot, wide = false }: 
           <form
             onSubmit={(event) => {
               event.preventDefault();
+              // A dialog asked for inside a form is drawn outside it, but React still hands its submit up to that form.
+              event.stopPropagation();
               onSubmit();
             }}
           >
@@ -512,7 +516,4 @@ export function LinkBox({ url, label, said }: { url: string; label: string; said
   );
 }
 
-/** Where the candidates' pages are: the same host as this console. */
-const site = () => (typeof window === "undefined" ? "" : window.location.origin);
-export const jobUrl = (company: string, code: string, tag?: string): string => `${site()}/jobs/${company}.${code}${tag === undefined ? "" : `?src=${encodeURIComponent(tag)}`}`;
-export const careersUrl = (company: string): string => `${site()}/careers/${company}`;
+export { careersUrl, jobUrl } from "./hire-links.ts";

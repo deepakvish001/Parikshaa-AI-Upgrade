@@ -161,6 +161,12 @@ export interface RoundResult extends RoundState {
   readonly decidedBy: string | null;
   readonly decidedAt: string | null;
 }
+/** Everyone in a kind of round: the rows, and the jobs they are of with their rounds of that kind. */
+export interface InRounds {
+  readonly total: number;
+  readonly jobs: readonly { readonly id: string; readonly title: string; readonly location: string; readonly rounds: readonly Round[] }[];
+  readonly rows: readonly (PipelineRow & { readonly jobId: string })[];
+}
 /** What an applicant's Learn account shows, while they share it with this application. Read as it stands; not kept. */
 export interface LearnRecord {
   readonly solved: { readonly total: number; readonly easy: number; readonly medium: number; readonly hard: number };
@@ -413,6 +419,11 @@ export class HireApi {
 
   async home(): Promise<readonly HomeJob[]> {
     return (await this.#get<{ jobs: readonly HomeJob[] }>("/home")).jobs;
+  }
+
+  /** Everyone standing in a round of these kinds, over every job. */
+  inRounds(...kinds: readonly RoundKind[]): Promise<InRounds> {
+    return this.#get(`/applications?${kinds.map((k) => `kind=${k}`).join("&")}`);
   }
 
   // --- jobs -------------------------------------------------------------------

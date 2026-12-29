@@ -661,6 +661,14 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
   ([L5](hire/lanes/L5.md), D1 to D13), live video, recording and Safe Exam Browser ([L6](hire/lanes/L6.md)), question drafts
   ([L7](hire/lanes/L7.md): a draft has a table of its own, in place of §7's `status`), the console ([L1](hire/lanes/L1.md),
   [L2](hire/lanes/L2.md)) and the candidate's pages ([L3](hire/lanes/L3.md), [L4](hire/lanes/L4.md)).
+- B45 (P15) A job's test is marked by itself fifteen minutes after it is handed in (until then it can be given back), when every answer is
+  marked by its own key or by its tests: nothing is read and nothing is spent. Where an answer needs a model, a person asks for the marking
+  (`detail.marking: "person"`), as before. The log says that Parikshaa marked it.
+- B46 `GET /hire/applications?kind=` is everyone who stands in a kind of round, over the jobs the reader sees: the interviews' and the offers' pages.
+- B47 (owner, 29 Dec 2026) A hiring manager takes interviews and gives marks, for applicants of the jobs they manage alone (F6). It is a right of
+  its own, checked job by job: never `attempt:review`, which opens every interview and attempt of the organisation.
+- B48 (owner, 29 Dec 2026) One public list of all companies' open jobs. Only verified companies' jobs that anyone can open now; a company can
+  keep a job off it; nothing in the list that the job's own page does not say.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

@@ -1,8 +1,9 @@
 import { createHmac } from "node:crypto";
-import { orgId as toOrgId, examId as toExamId, type AttemptId, type OrgId } from "@parikshaa/core";
+import { orgId as toOrgId, examId as toExamId, type AttemptId, type Exam, type OrgId } from "@parikshaa/core";
 import { staffScope, type CandidateAccount, type CandidateStore, type LedgerStore, type SafeBrowserEntry, type SafeBrowserStore } from "@parikshaa/store";
 import { type AttemptClaims, type AttemptTokens } from "./auth.js";
 import type { Briefing, InvitationService } from "./invitation-service.js";
+import { NOT_WITH_SAFE_BROWSER } from "./hire-proctoring.js";
 import { configKey, keyHash, sameHash, sebFile, sebSettings } from "./seb-config.js";
 import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
@@ -34,6 +35,11 @@ export const ENTRY_MS = 15 * 60_000;
 /** Openings are kept this long after they were made, for a question about one. */
 export const KEEP_MS = 90 * 86_400_000;
 const FRESH_MS = 10_000;
+/**
+ * For a running attempt, that its exam does not ask for SEB is known this long: it cannot begin to while someone sits
+ * it, and every request of every exam and contest comes through here (the contest's beat counts its reads).
+ */
+const FREE_MS = 5 * 60_000;
 
 /** SEB's own header: a hash of the request's address and the key. */
 export const SEB_HEADER = "x-safeexambrowser-configkeyhash";
@@ -88,6 +94,7 @@ export interface SafeBrowserOptions {
   readonly accounts: Pick<CandidateStore, "account">;
   /** A job's test, opened as its applicant opens it: every check of Hire's again. */
   readonly hire: () => {
+    briefing(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<Briefing>;
     invitationOf(account: CandidateAccount, orgId: OrgId, applicationId: string): Promise<string>;
     startSafely(account: CandidateAccount, orgId: OrgId, applicationId: string, page: OpenPage): Promise<{ readonly token: string; readonly attemptId: string; readonly resumed: boolean }>;
   };
@@ -99,7 +106,7 @@ export interface SafeBrowserOptions {
 }
 
 export interface OpenPage {
-  readonly consent?: { readonly noticeVersion: number } | undefined;
+  readonly consent?: { readonly noticeVersion: number; readonly noticeHash?: string | undefined } | undefined;
   readonly camera?: boolean | undefined;
   readonly ip: string;
   readonly userAgent: string;
@@ -134,9 +141,17 @@ export class SafeBrowserService {
     const exam = await this.#exam(actor.orgId, examId);
     if (isContestExam(exam)) return "A proctored contest opens in its own page, not in Safe Exam Browser";
     // SEB keeps the screen from being captured, by the page as by anyone.
+    const job = await this.#o.store.jobWatching(actor.orgId, examId, new Date(this.#now()));
+    if (job !== null) return `The job "${job}" watches this test at Strict or Maximum. ${NOT_WITH_SAFE_BROWSER}. Set that round to Secure first, and wait for tests already sent to be over`;
     if (exam.policy.proctoring?.screenShare === true) return "Turn off sharing the whole screen in this test's proctoring first: Safe Exam Browser does not let the screen be shared";
     const sitting = (await this.#o.exams.listAttempts(actor, toExamId(examId))).some((a) => a.state === "in_progress");
     return sitting ? "Someone is sitting this test now: turn it on once they have finished" : null;
+  }
+
+  /** Why an exam may not be saved as it now is, while it opens only in SEB; null: it may. */
+  async refuses(orgId: OrgId, exam: Exam): Promise<string | null> {
+    if (exam.policy.proctoring?.screenShare !== true || !(await this.#o.store.required(orgId, exam.id))) return null;
+    return "This test opens only in Safe Exam Browser, which does not let the screen be shared: leave whole-screen sharing off, or let the test open in any browser first";
   }
 
   async setting(actor: Actor, examId: string): Promise<SafeBrowserSetting> {
@@ -244,6 +259,8 @@ export class SafeBrowserService {
   /** What the way in opens: `null`, an attempt that has begun, with nothing to read before it. */
   async briefing(ticket: string, proof: SebProof): Promise<Briefing | null> {
     const { orgId, entry } = await this.#entry(ticket, proof);
+    // A job's test: with what its round asks, and the notice that says so.
+    if (entry.applicationId !== null) return this.#o.hire().briefing(await this.#applicant(entry), orgId, entry.applicationId);
     return entry.invitationId === null ? null : this.#o.invitations().briefing(this.#o.invitations().hireCode(orgId, entry.invitationId));
   }
 
@@ -256,14 +273,16 @@ export class SafeBrowserService {
     return opened;
   }
 
+  async #applicant(entry: SafeBrowserEntry): Promise<CandidateAccount> {
+    const account = entry.candidateId === null ? null : await this.#o.accounts.account(entry.candidateId);
+    if (account === null) throw new EntryGone();
+    return account;
+  }
+
   async #openAs(orgId: OrgId, entry: SafeBrowserEntry, page: OpenPage) {
-    if (entry.applicationId !== null && entry.candidateId !== null) {
-      const account = await this.#o.accounts.account(entry.candidateId);
-      if (account === null) throw new EntryGone();
-      return this.#o.hire().startSafely(account, orgId, entry.applicationId, page);
-    }
+    if (entry.applicationId !== null) return this.#o.hire().startSafely(await this.#applicant(entry), orgId, entry.applicationId, page);
     if (entry.invitationId !== null) {
-      return this.#o.invitations().redeem(this.#o.invitations().hireCode(orgId, entry.invitationId), page.consent, page.camera, page.ip, page.userAgent, { viaSafeBrowser: true });
+      return this.#o.invitations().redeem(this.#o.invitations().hireCode(orgId, entry.invitationId), page.consent === undefined ? undefined : { noticeVersion: page.consent.noticeVersion }, page.camera, page.ip, page.userAgent, { viaSafeBrowser: true });
     }
     const attemptId = entry.attemptId as AttemptId;
     const candidateId = await this.#o.exams.candidateOf(orgId, attemptId);
@@ -281,6 +300,8 @@ export class SafeBrowserService {
    * settings, while the attempt is open. Throws {@link SafeBrowserRequired}.
    */
   async check(claims: AttemptClaims, proof: SebProof): Promise<void> {
+    const kept = this.#required.get(`${claims.orgId}/${claims.examId}`);
+    if (kept?.required === false && this.#now() - kept.at < FREE_MS) return;
     if (!(await this.required(claims.orgId, claims.examId))) return;
     const key = `${claims.orgId}/${claims.attemptId}`;
     let sitting = this.#sittings.get(key);

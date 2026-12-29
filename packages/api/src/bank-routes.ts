@@ -60,6 +60,7 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
       schema: {
         tags: BANK,
         summary: "Browse the question bank",
+        description: "At most a thousand at a time; `offset` for more, up to `total`.",
         security: SECURED,
         querystring: S.bankQuery,
         response: { 200: S.bankListResponse, ...refusals },
@@ -69,17 +70,23 @@ export function registerBankRoutes(routes: Routes, deps: BankRouteDeps): void {
       const actor = await staff(request, reply, "exam:read_key");
       if (actor === null) return;
       const scope = staffScope(actor.orgId);
-      const { topic, difficulty, tag, q } = request.query;
-      const [questions, topics] = await Promise.all([
-        bank.list(scope, {
+      const { topic, difficulty, tag, q, kind, whose, limit, offset } = request.query;
+      const [found, topics] = await Promise.all([
+        bank.page(
+          scope,
+          {
           ...(topic === undefined ? {} : { topic }),
           ...(difficulty === undefined ? {} : { difficulty }),
           ...(tag === undefined ? {} : { tag }),
           ...(q === undefined ? {} : { search: q }),
-        }),
+          ...(kind === undefined ? {} : { kind }),
+          ...(whose === undefined ? {} : { fromLibrary: whose === "library" }),
+          },
+          { limit, offset },
+        ),
         bank.topics(scope),
       ]);
-      return reply.send({ questions, topics });
+      return reply.send({ questions: found.items, total: found.total, topics });
     },
   );
 

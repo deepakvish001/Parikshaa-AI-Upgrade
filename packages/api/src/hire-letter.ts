@@ -1,5 +1,6 @@
 import type { HireOffer } from "@parikshaa/store";
-import { A4, fit, Page, pdf, wrap, type Rgb } from "./pdf.js";
+import { A4, Page, pdf, type Rgb } from "./pdf.js";
+import { scripts } from "./pdf-scripts.js";
 
 /**
  * An offer as a letter (docs/HIRE-V2.md §10 S13; H4c). Made from the offer
@@ -17,7 +18,26 @@ const day = (value: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "UTC
 const moment = (value: string) => `${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long", timeStyle: "short" }).format(new Date(value))} IST`;
 export const lakh = (lpa: number) => `Rs ${lpa.toLocaleString("en-IN", { maximumFractionDigits: 2 })} lakh a year`;
 
-export function offerLetter(o: { readonly company: string; readonly candidate: string; readonly ref: string; readonly offer: Omit<HireOffer, "createdBy"> }): Uint8Array {
+/** What the letter prints as people wrote it. */
+export interface LetterWords {
+  readonly company: string;
+  readonly candidate: string;
+  readonly title: string;
+  readonly location: string;
+  readonly note: string;
+}
+
+/** The parts of a letter that hold a character it cannot print, and which: none is ever printed as "?". */
+export async function unprintableIn(words: LetterWords): Promise<readonly { readonly part: keyof LetterWords; readonly characters: string }[]> {
+  const print = await scripts();
+  return (Object.keys(words) as (keyof LetterWords)[]).flatMap((part) => {
+    const missing = print.unprintable(words[part]);
+    return missing.length === 0 ? [] : [{ part, characters: missing.slice(0, 5).join(" ") }];
+  });
+}
+
+export async function offerLetter(o: { readonly company: string; readonly candidate: string; readonly ref: string; readonly offer: Omit<HireOffer, "createdBy"> }): Promise<Uint8Array> {
+  const print = await scripts();
   const { offer } = o;
   const pages: Page[] = [];
   let page!: Page;
@@ -29,9 +49,9 @@ export function offerLetter(o: { readonly company: string; readonly candidate: s
   };
   const paragraph = (text: string, size = 11) => {
     for (const block of text.split(/\r?\n/)) {
-      for (const line of block.trim() === "" ? [""] : wrap(block, RIGHT - MARGIN, size)) {
+      for (const line of block.trim() === "" ? [""] : print.wrap(block, RIGHT - MARGIN, size)) {
         if (y > BOTTOM) turn();
-        page.text(MARGIN, y, line, { size });
+        print.draw(page, MARGIN, y, line, { size });
         y += size + 5;
       }
     }
@@ -40,13 +60,19 @@ export function offerLetter(o: { readonly company: string; readonly candidate: s
   const row = (label: string, value: string) => {
     if (y > BOTTOM) turn();
     page.text(MARGIN, y, label, { size: 10, color: INK });
-    page.text(MARGIN + 150, y, fit(value, RIGHT - MARGIN - 150, 11, true), { size: 11, bold: true });
-    y += 22;
+    for (const line of print.wrap(value, RIGHT - MARGIN - 150, 11, true)) {
+      print.draw(page, MARGIN + 150, y, line, { size: 11, bold: true });
+      y += 16;
+    }
+    y += 6;
   };
 
   turn();
-  page.text(MARGIN, y, fit(o.company, RIGHT - MARGIN, 18, true), { size: 18, bold: true });
-  y += 34;
+  for (const line of print.wrap(o.company, RIGHT - MARGIN, 18, true)) {
+    print.draw(page, MARGIN, y, line, { size: 18, bold: true });
+    y += 24;
+  }
+  y += 10;
   page.text(MARGIN, y, "Offer of employment", { size: 13, bold: true });
   page.text(RIGHT, y + 2, moment(offer.createdAt), { size: 9, color: INK, align: "right" });
   y += 20;

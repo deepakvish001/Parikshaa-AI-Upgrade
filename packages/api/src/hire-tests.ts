@@ -21,7 +21,7 @@ import { ContestError } from "./contest-errors.js";
 import type { SessionLock } from "./contest-lock.js";
 import { aiRuleOf, HireRefused, levelOf } from "./hire.js";
 import { NOTICES_WITH_PHOTOS } from "./hire-apply.js";
-import { levelPolicy, testNoticeOf } from "./hire-proctoring.js";
+import { inSafeBrowser, levelPolicy, NOT_WITH_SAFE_BROWSER, testNoticeOf } from "./hire-proctoring.js";
 import { MAX_BULK, MIN_REASON, type BulkOutcome } from "./hire-pipeline.js";
 import type { Briefing, InvitationService, RedeemOptions, RoundAsks } from "./invitation-service.js";
 import type { ResultsService } from "./results.js";
@@ -44,6 +44,10 @@ import type { EventListener } from "./webhooks.js";
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const DEFAULT_DAYS = 3;
+/** A test handed in is marked by itself after this long: until then it can be given back, if it was handed in by mistake. */
+const MARK_AFTER = 15 * 60_000;
+/** Marked in one round for one company; the rest in the next. */
+const MARK_AT_ONCE = 50;
 /** How long before the test closes its applicant hears of it again, if they have not begun (P6). */
 const CLOSING = [24 * HOUR, 3 * HOUR] as const;
 
@@ -62,6 +66,10 @@ export interface HireTestsOptions {
   readonly noticeFrom: (orgId: OrgId) => Promise<PrivacySettings | null>;
   /** One device at a time for a stricter test: the contest's lock, once it is built. */
   readonly lock: () => Pick<SessionLock, "claim"> | null;
+  /** Whether an exam opens only in Safe Exam Browser (safe-browser.ts). */
+  readonly safeBrowser: (orgId: OrgId, examId: string) => Promise<boolean>;
+  /** Marks a test whose answers need no reader (ExamService.gradeByKey). */
+  readonly gradeByKey: (orgId: OrgId, attemptId: AttemptId) => Promise<"graded" | "needs_person">;
   /** Told of each application whose test is over, or marked: its integrity is read again (H5a). */
   readonly settled?: (orgId: OrgId, applicationId: string) => Promise<void>;
   readonly now?: () => number;
@@ -90,6 +98,7 @@ function messages(applicationId: string, roundId: string, first: string, closesA
 export class HireTests {
   readonly #o: HireTestsOptions;
   readonly #now: () => number;
+  #ticking: Promise<{ readonly expired: number; readonly marked: number }> | null = null;
 
   constructor(o: HireTestsOptions) {
     this.#o = o;
@@ -199,6 +208,10 @@ export class HireTests {
   async #asks(orgId: OrgId, round: Round): Promise<RoundAsks> {
     const level = levelOf(round);
     if (level !== null && (await this.#o.noticeFrom(orgId)) === null) throw new HireRefused("unavailable", "Set your privacy notice first: a watched test tells each candidate who answers for their photos", ["privacy_notice_missing"]);
+    const asked = levelPolicy(level);
+    if (asked !== null && inSafeBrowser(asked) === null && (await this.#o.safeBrowser(orgId, HireTests.#exam(round)))) {
+      throw new HireRefused("conflict", `"${round.title}" cannot be sent as it is. ${NOT_WITH_SAFE_BROWSER}. Set how the round is watched to Secure, or let the test open in any browser.`, ["level_and_safe_browser"]);
+    }
     return { level, aiRule: aiRuleOf(round.config) };
   }
 
@@ -314,9 +327,12 @@ export class HireTests {
    * notice they applied under said so and they did not ask for people instead (B37); this notice then says it again.
    */
   async #terms(orgId: OrgId, test: OpenTest): Promise<Pick<RedeemOptions, "rules" | "notice">> {
-    const asked = levelPolicy(test.level);
+    let asked = levelPolicy(test.level);
     const aiRule = aiRuleNamed(test.aiRule);
     if (asked === null) return aiRule === null ? {} : { rules: { level: null, aiRule, aiPhotos: false } };
+    // Neither is sent, nor turned on, beside the other: this is for the two at the same moment.
+    if (await this.#o.safeBrowser(orgId, await this.#o.invitations.examOf(orgId, test.invitationId))) asked = inSafeBrowser(asked);
+    if (asked === null) throw new HireRefused("conflict", "This test cannot open as the company has set it up. Write to them: they can put it right in a minute, and give you more time.", ["level_and_safe_browser"]);
     const settings = await this.#o.noticeFrom(orgId);
     if (settings === null) throw new HireRefused("unavailable", "This company has no privacy notice yet: your test waits for it", ["privacy_notice_missing"]);
     const aiPhotos = asked.policy.identity && !test.aiOptOut && test.noticeVersion !== null && NOTICES_WITH_PHOTOS.has(test.noticeVersion);
@@ -406,11 +422,32 @@ export class HireTests {
     for (const id of applications) await this.#o.settled?.(orgId, id);
   }
 
-  /** Mark tests nobody opened in time. Run every few minutes. */
-  async tick(): Promise<number> {
+  /** Tests nobody opened in time are over, and those handed in are marked where no one need read them. Run every few minutes. */
+  tick(): Promise<{ readonly expired: number; readonly marked: number }> {
+    // Marking code can take longer than the time between two rounds.
+    return (this.#ticking ??= this.#tick().finally(() => (this.#ticking = null)));
+  }
+
+  async #tick(): Promise<{ readonly expired: number; readonly marked: number }> {
     let expired = 0;
-    for (const id of await this.#o.identity.organisationIds()) expired += await this.#o.store.expire(toOrgId(id), new Date(this.#now()));
-    return expired;
+    let marked = 0;
+    let failed: unknown = null;
+    for (const id of await this.#o.identity.organisationIds()) {
+      const orgId = toOrgId(id);
+      expired += await this.#o.store.expire(orgId, new Date(this.#now()));
+      for (const t of await this.#o.store.unmarked(orgId, new Date(this.#now() - MARK_AFTER), MARK_AT_ONCE)) {
+        try {
+          if ((await this.#o.gradeByKey(orgId, t.attemptId as AttemptId)) === "graded") marked++;
+          else await this.#o.store.marksWait(orgId, t.applicationId, t.roundId);
+        } catch (error) {
+          // Marked by someone meanwhile, or nothing left to mark. Anything else, as a runner that is away, is tried again in the next round.
+          if (error instanceof AttemptError) await this.#o.store.marksWait(orgId, t.applicationId, t.roundId);
+          else failed ??= error;
+        }
+      }
+    }
+    if (failed !== null) throw failed;
+    return { expired, marked };
   }
 
   /** The invitations and attempts of applications erased since (S3). One still being written is tried again later. */

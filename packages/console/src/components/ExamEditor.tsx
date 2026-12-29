@@ -46,6 +46,7 @@ const short = (stem: string) => (stem.trim() === "" ? "Untitled question" : stem
 const SETTINGS: readonly (readonly [string, string])[] = [
   ["set-timing", "Timing"],
   ["set-cutoff", "Qualifying mark"],
+  ["set-rest", "Resting questions"],
   ["set-tools", "Candidate tools"],
   ["set-coding", "Coding"],
   ["set-proctoring", "Proctoring"],
@@ -235,6 +236,32 @@ export function ExamEditor({ initial, saving, serverProblems, onSave, onCancel, 
                   setExam({ ...exam, policy: next === undefined ? rest : { ...rest, cutoff: next } });
                 }}
               />
+            </SettingsGroup>
+
+            <SettingsGroup id="set-rest" title="Resting questions" description="Another question of the same section takes the place of one that many people have seen.">
+              <label className="inline">
+                <input
+                  type="checkbox"
+                  checked={exam.policy.restAfter !== undefined}
+                  onChange={(e) => {
+                    const { restAfter: _, ...rest } = exam.policy;
+                    setExam({ ...exam, policy: e.target.checked ? { ...rest, restAfter: 60 } : rest });
+                  }}
+                />{" "}
+                Rest a question after{" "}
+                <input
+                  type="number"
+                  className="minutes-input"
+                  aria-label="How many people"
+                  min={1}
+                  max={100_000}
+                  disabled={exam.policy.restAfter === undefined}
+                  value={exam.policy.restAfter ?? 60}
+                  onChange={(e) => setPolicy({ restAfter: Number(e.target.value) })}
+                />{" "}
+                people have seen it
+              </label>
+              <p className="notice">It counts bank questions drawn in a section. One every candidate gets does not rest.</p>
             </SettingsGroup>
 
             <SettingsGroup id="set-tools" title="Candidate tools" description="What a candidate has beside the paper while they answer.">

@@ -211,6 +211,25 @@ describe("the job editor", () => {
     expect(calls.filter((c) => c.key.startsWith("POST /hire")).map((c) => c.key)).toEqual(["POST /hire/jobs", "POST /hire/jobs/job-new/publish"]);
   });
 
+  it("makes the round's test from a role without leaving the round", async () => {
+    const section = { id: "s1", title: "Coding", keywords: ["arrays"], kinds: ["code"], count: 1 };
+    const { calls } = openHiring("?hire=job-be&page=edit", {
+      ...BASE,
+      "GET /job-tests/roles": [{ id: "sde", family: "Software", title: "Software engineer", summary: "Builds", minutes: 60, cutoffPercent: 60, sections: [section] }],
+      "POST /job-tests/draft": { title: "Software engineer test", roleId: "sde", seniority: "fresher", source: "role", skills: [], sections: [{ ...section, wanted: 1, pick: 1, pool: [{ id: "q1", stem: "Reverse a list", kind: "code", topic: "arrays", difficulty: "easy", maxScore: 10 }] }], durationMinutes: 60, cutoffPercent: 60, notes: [] },
+      "POST /job-tests": { examId: "exam-new", questions: 1 },
+      "GET /exams": () => [{ id: "exam-1", title: "Backend test", questionCount: 4 }, ...(calls.some((c) => c.key === "POST /job-tests") ? [{ id: "exam-new", title: "Software engineer test", questionCount: 1 }] : [])],
+    });
+    await user.click(await screen.findByRole("button", { name: /Rounds/ }));
+    await user.click(screen.getByRole("button", { name: "Settings of Online test" }));
+    await user.click(screen.getByRole("button", { name: "Make a test for this job" }));
+    await user.click(await screen.findByRole("radio", { name: /Software engineer/ }));
+    await user.click(screen.getByRole("button", { name: "Draft the test" }));
+    await user.click(await screen.findByRole("button", { name: /^Make the test/ }));
+    await waitFor(() => expect(screen.getByLabelText("Test")).toHaveDisplayValue("Software engineer test"));
+    expect(screen.getByRole("heading", { name: "Rounds" })).toBeInTheDocument();
+  });
+
   it("will not publish a job with something missing, and says what", async () => {
     openHiring("?hire=new", BASE);
     await user.click(await screen.findByRole("button", { name: /Check and publish/ }));
@@ -242,6 +261,14 @@ describe("the job editor", () => {
   it("tells one who may not change a job, before they try", async () => {
     openHiring("?hire=job-be&page=edit", BASE, { permissions: ["hire:review", "hire:decide"] });
     expect(await screen.findByText(/Your role can read jobs, not change them/)).toBeInTheDocument();
+  });
+
+  it("asks a new owner to confirm their address, and does not blame their role", async () => {
+    const { unmount } = openHiring("?hire=new", BASE, { permissions: ["hire:review"], waitingOnEmail: ["hire:manage"] });
+    expect(await screen.findByText(/Confirm your email address first/)).toBeInTheDocument();
+    unmount();
+    openHiring("?hire=home", { ...BASE, "GET /interviews": [], "GET /hire/jobs": { jobs: [] } }, { permissions: ["hire:review"], waitingOnEmail: ["hire:manage"] });
+    expect(await screen.findByText("No jobs yet. Confirm your email address, then post the first one here.")).toBeInTheDocument();
   });
 });
 

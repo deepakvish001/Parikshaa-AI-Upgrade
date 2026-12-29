@@ -308,6 +308,12 @@ export interface ExamPolicy {
    */
   readonly cutoff?: ExamCutoff;
   /**
+   * Rest a question once this many people have been given it, in this exam or
+   * another: a section passes over it for those who start afterwards, while
+   * it has enough others. Absent: never. See `resolvePaper`.
+   */
+  readonly restAfter?: number;
+  /**
    * "contest": a proctored coding contest's exam (docs/learn/CONTEST.md §1.1), made and changed only from the console's
    * Contests section (exam_contests, migration 0091). Its code is run and submitted through the contest's own routes,
    * which judge its stored tests fairly, count durably and keep its board; the older candidate code routes refuse it,

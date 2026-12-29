@@ -214,6 +214,21 @@ describe("reading the pipeline", () => {
     expect(await refusal(service.home(staff["invigilator"]!))).toBe("forbidden:hire:review");
   });
 
+  it("lists everyone in a kind of round, over the jobs the reader sees", async () => {
+    const [asha, ravi] = [await apply("Asha"), await apply("Ravi", "job-2")];
+    await apply("Meera", "job-2");
+    for (const [job, id] of [["job-1", asha], ["job-2", ravi]] as const) await service.move(staff["owner"]!, job, { ids: [id], to: "next" });
+    const found = await service.inRounds(staff["viewer"]!, ["interview"]);
+    expect(found).toMatchObject({ total: 2, jobs: expect.arrayContaining([expect.objectContaining({ id: "job-1", title: "Backend engineer", rounds: [expect.objectContaining({ kind: "interview" })] })]) });
+    expect(found.rows.map((r) => [r.id, r.jobId, r.current?.status ?? null]).sort()).toEqual([[asha, "job-1", "pending"], [ravi, "job-2", "pending"]].sort());
+    expect((await service.inRounds(staff["viewer"]!, ["interview", "screen"])).total).toBe(3);
+    expect(await service.inRounds(staff["viewer"]!, ["offer"])).toEqual({ total: 0, jobs: [], rows: [] });
+    // F6, and another company's people.
+    expect((await service.inRounds(staff["hiring_manager"]!, ["interview"])).rows.map((r) => r.id)).toEqual([asha]);
+    expect((await service.inRounds(staff["otherOwner"]!, ["interview", "screen"])).total).toBe(0);
+    expect(await refusal(service.inRounds(staff["invigilator"]!, ["interview"]))).toBe("forbidden:hire:review");
+  });
+
   it("knows whose turn it is in each kind of round", () => {
     const all = (kind: Parameters<typeof askOf>[0]) => ([null, "pending", "invited", "in_progress", "done", "abandoned", "expired"] as const).map((status) => askOf(kind, status));
     const [test, talk] = ["send_test", "send_interview"];

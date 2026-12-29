@@ -201,7 +201,7 @@ function Room({ client, id, onBack }: { client: ConsoleClient; id: string; onBac
           </button>
         ) : null}
       </div>
-      {open && i.hireApplication ? (
+      {i.hireApplication ? (
         <Suspense>
           <LiveInterview client={client} interview={i} />
         </Suspense>
