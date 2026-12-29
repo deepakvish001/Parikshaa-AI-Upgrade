@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-stands-and-the-permit-register",
+  "version": 1,
+  "title": "Step 2: the stands and the permit register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "data-cleaning",
+      "matching"
+    ],
+    "patterns": [
+      "record-linkage",
+      "one-to-one-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own customer, records, rules and tests; joining two lists by a key and then by names is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "The final project, in steps",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `export`, the text of the sheet, and `master`, the master list.",
+  "output_format": "For every case one line of JSON: the dict you returned. The program sorts `unseen`; the order inside each list of `ask` counts.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ stands of a sheet ≤ 60`\n- `1 ≤ records of a master list ≤ 60`\n- `ids are different; a record always has a permit, such as \"CP-114\"`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stand that nothing comes near has an empty list in `ask`.",
+    "ties": "When a stand or a record fits more than one, none of them is paired in that pass."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-permit-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the permit number alone, so one mistyped digit joins two different stands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-side-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks that the stand fits one record, but not that nobody else fits it; the last one takes it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-with-taken-records.py"
+      },
+      "expect": "WA",
+      "why": "Offers Meenal records that already have their stand."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake gt.;CP-114;31/03/2027;24\\n8;old mkt;CP-114;30/06/2027;12\\n9;College canteen;CP-105;30/06/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-141\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-150\", \"allowed\": 25}]}\n",
+          "expected": "{\"ask\": {\"S-009\": [\"M3\"]}, \"pairs\": {\"S-007\": \"M1\", \"S-008\": \"M2\"}, \"unseen\": [\"M3\"]}\n",
+          "explanation": "Stands 7 and 8 both say `CP-114`, but only stand 7 shares a word with Lake Gate. Pass 2 finds Old Market for stand 8. Stand 9 fits nothing: `M3` shares the word college, so Meenal is asked."
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Fort Gate;;;24\\n2;opp. Fort Gate;-;;12\\n3;Tram Park;CP-202;30/06/2027;10\\n4;Rose Pk;CP-204;30/06/2027;10\", \"master\": [{\"id\": \"M1\", \"place\": \"Fort Gate\", \"permit\": \"CP-201\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Fort Gate\", \"permit\": \"CP-202\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Fort Road\", \"permit\": \"CP-203\", \"allowed\": 25}, {\"id\": \"M4\", \"place\": \"Rose Park\", \"permit\": \"CP-204\", \"allowed\": 15}]}\n",
+          "expected": "{\"ask\": {\"S-001\": [\"M1\", \"M2\", \"M3\"], \"S-002\": [\"M1\", \"M2\", \"M3\"], \"S-003\": [\"M2\"]}, \"pairs\": {\"S-004\": \"M4\"}, \"unseen\": [\"M1\", \"M2\", \"M3\"]}\n",
+          "explanation": "Only stand 4 is certain. Stands 1 and 2 each fit both Fort Gates, so nothing is paired; Fort Road shares one word only and comes third. Stand 3 has the permit of `M2` but no common word, so it is a question and not a pair. Its word park is only in `M4`, which is taken."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}]}\n",
+          "note": "one stand and its record"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Old Market;CP-115;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}]}\n",
+          "note": "one stand and a record that has nothing to do with it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Fort;;;4\\n2;Fort Museum;CP-105;1/1/2027;4\\n3;Gate of the Fort Museum;;;4\", \"master\": [{\"id\": \"M4\", \"place\": \"Fort Gate\", \"permit\": \"CP-104\", \"allowed\": 9}, {\"id\": \"M3\", \"place\": \"Fort Road\", \"permit\": \"CP-103\", \"allowed\": 9}, {\"id\": \"M2\", \"place\": \"Fort Park\", \"permit\": \"CP-102\", \"allowed\": 9}, {\"id\": \"M1\", \"place\": \"Fort Market\", \"permit\": \"CP-101\", \"allowed\": 9}, {\"id\": \"M5\", \"place\": \"Tram Stop\", \"permit\": \"CP-105\", \"allowed\": 9}]}\n",
+          "note": "exactly three choices, and a fourth that is cut"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-141\", \"allowed\": 20}]}\n",
+          "note": "no stand in the sheet at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Fort Gate;;;24\\n2;Fort gt;CP-202;1/1/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Fort Gate\", \"permit\": \"CP-201\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Fort Gate\", \"permit\": \"CP-202\", \"allowed\": 20}]}\n",
+          "note": "a pair of pass 1 makes the place certain in pass 2"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Fort Gate;CP-201;1/1/2027;24\\n2;Fort Gate;CP-201;1/1/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Fort Gate\", \"permit\": \"CP-201\", \"allowed\": 30}]}\n",
+          "note": "two stands with the same permit and the same place"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-201;1/1/2027;24\\n2;Road, Lake;CP-201;1/1/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-201\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Lake Road\", \"permit\": \"CP-201\", \"allowed\": 30}]}\n",
+          "note": "two stands that pass 1 could not decide meet again in pass 2"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Near;CP-203;1/1/2027;24\\n2;;CP-202;1/1/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"near the stand\", \"permit\": \"CP-201\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-202\", \"allowed\": 30}]}\n",
+          "note": "a place of little words only is no place"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;Lake Gate;CP-201;1/1/2027;many\\n2;Lake Gate;CP-222;1/1/2027;4\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-201\", \"allowed\": 30}]}\n",
+          "note": "the bad rows of the sheet take no part"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n1;\\\"GATE; LAKE\\\";CP-201;1/1/2027;4\\n2;Law Clg;CP-301;1/1/2027;4\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-301\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Law College\", \"permit\": \"CP-302\", \"allowed\": 30}]}\n",
+          "note": "the same place words, but the permit was renewed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "clean"
+        ],
+        [
+          2,
+          60,
+          6,
+          "typo"
+        ],
+        [
+          3,
+          60,
+          6,
+          "none"
+        ],
+        [
+          4,
+          60,
+          6,
+          "twins"
+        ],
+        [
+          5,
+          60,
+          6,
+          "lost"
+        ],
+        [
+          6,
+          80,
+          5,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          60,
+          "full"
+        ],
+        [
+          12,
+          20,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "twins"
+        ],
+        [
+          22,
+          200,
+          8,
+          "typo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1 two stands carry the same permit. What tells you which of them has the typing mistake?",
+    "Write the list of all (stand, record) that fit before you make any pair. Then count how often each stand and each record stands in that list.",
+    "Use the same code for both passes with a different test for \"fits\". Take the paired ones out only after a pass has found all its fits, and rank the leftover records with a sort key of three parts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s² · m)",
+      "space": "O(s + m)",
+      "summary": "For every stand look at all free records, and when exactly one fits, look at all other stands to see that nobody else wants it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · m)",
+      "space": "O(s · m)",
+      "summary": "List all fits of a pass, count both sides, and pair only what is counted once on both; rank what is left for the questions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may a program join two records without asking anybody?",
+    "back": "When a strong key agrees and a second fact supports it, and each side has exactly one partner. Everything else becomes a short list of choices for a person."
+  },
+  "related": [
+    "fde-sixty-stands-weekly-sheet",
+    "fde-board-that-people-edit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Step 2: stands aur permit register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `export`, sheet ka text, aur `master`, master list.",
+      "output_format": "Har case ke liye JSON ki ek line: jo dict tumne return kiya. Program `unseen` ko sort karta hai; `ask` ki har list ke andar ka kram maayne rakhta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ stands of a sheet ≤ 60`\n- `1 ≤ records of a master list ≤ 60`\n- `ids are different; a record always has a permit, such as \"CP-114\"`",
+      "statement_rules": {
+        "output_when_empty": "Jis stand ke kareeb kuch nahi, uski `ask` mein khaali list hai.",
+        "ties": "Jab stand ya record ek se zyada se fit ho, to us pass mein unmein se koi pair nahi banta."
+      },
+      "hints": [
+        "Sample 1 mein do stands ka permit same hai. Kis baat se pata chalta hai ki typing ki galti kiski hai?",
+        "Koi bhi pair banane se pehle un saare (stand, record) ki list likho jo fit hote hain. Phir gino ki har stand aur har record us list mein kitni baar hai.",
+        "Dono passes ke liye wahi code rakho, bas \"fit\" ka test alag ho. Pair ban chuke stands aur records ko tabhi hatao jab pass apne saare fit dhoondh chuka ho, aur bache records ko teen hisson ki sort key se lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stand ke liye saare free records dekho, aur jab theek ek fit ho, to baaki saare stands dekho ki use koi aur to nahi chahta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pass ke saare fit ki list banao, dono taraf gino, aur sirf wahi pair karo jo dono taraf ek hi baar aaya; bache hue ko sawaalon ke liye rank karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stand 7 aur 8 dono `CP-114` kehte hain, par Lake Gate se word sirf stand 7 ka milta hai. Pass 2 stand 8 ke liye Old Market dhoondhta hai. Stand 9 kisi se fit nahi hota: `M3` mein college word common hai, isliye Meenal se poochha jaata hai."
+            },
+            {
+              "explanation": "Sirf stand 4 pakka hai. Stand 1 aur 2 dono Fort Gate waale dono records se fit hote hain, isliye koi pair nahi; Fort Road ka ek hi word common hai, wo teesra aata hai. Stand 3 ke paas `M2` ka permit hai par koi common word nahi, isliye wo sawaal hai, pair nahi. Uska word park sirf `M4` mein hai, jo le liya gaya hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Program do records ko bina kisi se poochhe kab jod sakta hai?",
+        "back": "Jab ek strong key mile aur doosri baat bhi uska saath de, aur dono taraf theek ek hi partner ho. Baaki sab ek insaan ke liye chhoti si list ban jaata hai."
+      }
+    }
+  }
+}

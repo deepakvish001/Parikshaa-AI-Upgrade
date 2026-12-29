@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-only-the-rates-table-failed",
+  "version": 1,
+  "title": "Only the rates table failed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "apis",
+      "logs"
+    ],
+    "patterns": [
+      "partial-failure",
+      "dependencies",
+      "per-table-watermark"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tables, numbers and tests; the common practice of isolating the failure of one table in a sync.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `tables`, and `nights`. A night tells for every table what happens if it is copied: `{\"mark\": 41}`, `{\"mark\": null}`, `{\"error\": \"…\"}` or `{\"down\": true}`. The marks are empty before the first night.",
+  "output_format": "For every night one line of JSON: `report`, what you returned; `asked`, the calls of `copy` as `[name, since]`, in order; and `marks` after the night.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tables ≤ 12`\n- `1 ≤ nights ≤ 6`\n- `0 ≤ needs of a table ≤ 4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one table.",
+    "ties": "When several needed tables are not ok, the note names the first one in needs."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-only-for-a-failed-table.py"
+      },
+      "expect": "WA",
+      "why": "Looks only for the state failed, so a table that needs a waiting table is copied although its rows point to nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-nothing-as-the-mark.py"
+      },
+      "expect": "WA",
+      "why": "Saves None when nothing had changed, and the next night the table is asked from nowhere in place of its old mark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knocks-at-a-closed-door.py"
+      },
+      "expect": "WA",
+      "why": "Treats an unreachable storage like one bad table and goes on calling it for every table that is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-moves-for-a-failed-table.py"
+      },
+      "expect": "WA",
+      "why": "Writes a mark of 0 for a table before it is known to be good, so after an error a table without a mark looks as if it had been copied once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"owners\", \"needs\": []}, {\"name\": \"rates\", \"needs\": []}, {\"name\": \"offers\", \"needs\": [\"rates\"]}, {\"name\": \"lots\", \"needs\": [\"owners\"]}], \"nights\": [{\"owners\": {\"mark\": 40}, \"rates\": {\"mark\": 41}, \"offers\": {\"mark\": 44}, \"lots\": {\"mark\": 45}}, {\"owners\": {\"mark\": 52}, \"rates\": {\"error\": \"rate '12,50' is not a number\"}, \"offers\": {\"mark\": 58}, \"lots\": {\"mark\": 57}}]}\n",
+          "expected": "{\"asked\": [[\"owners\", 0], [\"rates\", 0], [\"offers\", 0], [\"lots\", 0]], \"marks\": {\"lots\": 45, \"offers\": 44, \"owners\": 40, \"rates\": 41}, \"report\": {\"night\": \"good\", \"tables\": [[\"owners\", \"ok\", \"\"], [\"rates\", \"ok\", \"\"], [\"offers\", \"ok\", \"\"], [\"lots\", \"ok\", \"\"]]}}\n{\"asked\": [[\"owners\", 40], [\"rates\", 41], [\"lots\", 45]], \"marks\": {\"lots\": 57, \"offers\": 44, \"owners\": 52, \"rates\": 41}, \"report\": {\"night\": \"partial\", \"tables\": [[\"owners\", \"ok\", \"\"], [\"rates\", \"failed\", \"rate '12,50' is not a number\"], [\"offers\", \"waiting\", \"rates\"], [\"lots\", \"ok\", \"\"]]}}\n",
+          "explanation": "On the second night rates fails and keeps its mark 41. Offers needs rates and waits. Lots needs only owners, so it is copied."
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"owners\", \"needs\": []}, {\"name\": \"lots\", \"needs\": [\"owners\"]}, {\"name\": \"slips\", \"needs\": [\"lots\"]}, {\"name\": \"crops\", \"needs\": []}], \"nights\": [{\"owners\": {\"error\": \"timed out\"}, \"lots\": {\"mark\": 6}, \"slips\": {\"mark\": 7}, \"crops\": {\"mark\": 8}}, {\"owners\": {\"mark\": 11}, \"lots\": {\"down\": true}, \"slips\": {\"mark\": 13}, \"crops\": {\"mark\": null}}, {\"owners\": {\"mark\": null}, \"lots\": {\"mark\": 21}, \"slips\": {\"mark\": 22}, \"crops\": {\"mark\": null}}]}\n",
+          "expected": "{\"asked\": [[\"owners\", 0], [\"crops\", 0]], \"marks\": {\"crops\": 8}, \"report\": {\"night\": \"partial\", \"tables\": [[\"owners\", \"failed\", \"timed out\"], [\"lots\", \"waiting\", \"owners\"], [\"slips\", \"waiting\", \"lots\"], [\"crops\", \"ok\", \"\"]]}}\n{\"asked\": [[\"owners\", 0], [\"lots\", 0]], \"marks\": {\"crops\": 8, \"owners\": 11}, \"report\": {\"night\": \"down\", \"tables\": [[\"owners\", \"ok\", \"\"], [\"lots\", \"failed\", \"source down\"], [\"slips\", \"not tried\", \"\"], [\"crops\", \"not tried\", \"\"]]}}\n{\"asked\": [[\"owners\", 11], [\"lots\", 0], [\"slips\", 0], [\"crops\", 8]], \"marks\": {\"crops\": 8, \"lots\": 21, \"owners\": 11, \"slips\": 22}, \"report\": {\"night\": \"good\", \"tables\": [[\"owners\", \"ok\", \"\"], [\"lots\", \"ok\", \"\"], [\"slips\", \"ok\", \"\"], [\"crops\", \"ok\", \"\"]]}}\n",
+          "explanation": "Night 1: slips waits because lots itself waits. Night 2: the source goes down at lots, so nothing after it is called. Night 3: nothing had changed in owners and crops, and their marks stay 11 and 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"owners\", \"needs\": []}], \"nights\": [{\"owners\": {\"mark\": null}}]}\n",
+          "note": "one table, nothing changed on the first night"
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"owners\", \"needs\": []}], \"nights\": [{\"owners\": {\"error\": \"timed out\"}}]}\n",
+          "note": "one table that fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}, {\"name\": \"b\", \"needs\": [\"a\"]}], \"nights\": [{\"a\": {\"down\": true}, \"b\": {\"mark\": 3}}, {\"a\": {\"mark\": 4}, \"b\": {\"down\": true}}]}\n",
+          "note": "the source goes down at the very first table, then at the last"
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}, {\"name\": \"b\", \"needs\": []}, {\"name\": \"c\", \"needs\": [\"a\"]}], \"nights\": [{\"a\": {\"error\": \"x\"}, \"b\": {\"error\": \"y\"}, \"c\": {\"mark\": 2}}]}\n",
+          "note": "all fail: failed, not partial"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}, {\"name\": \"b\", \"needs\": [\"a\"]}, {\"name\": \"c\", \"needs\": [\"b\"]}, {\"name\": \"d\", \"needs\": [\"c\"]}], \"nights\": [{\"a\": {\"error\": \"x\"}, \"b\": {\"mark\": 1}, \"c\": {\"mark\": 2}, \"d\": {\"mark\": 3}}]}\n",
+          "note": "the waiting goes down a chain of four"
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}, {\"name\": \"b\", \"needs\": []}, {\"name\": \"c\", \"needs\": [\"b\", \"a\"]}], \"nights\": [{\"a\": {\"error\": \"x\"}, \"b\": {\"error\": \"y\"}, \"c\": {\"mark\": 2}}]}\n",
+          "note": "two needed tables are not ok: the first in needs is named"
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}, {\"name\": \"b\", \"needs\": [\"a\"]}, {\"name\": \"c\", \"needs\": []}], \"nights\": [{\"a\": {\"error\": \"x\"}, \"b\": {\"down\": true}, \"c\": {\"mark\": 2}}]}\n",
+          "note": "a table whose copy would find the source down is waiting and is never called"
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}], \"nights\": [{\"a\": {\"mark\": 7}}, {\"a\": {\"error\": \"x\"}}, {\"a\": {\"mark\": null}}, {\"a\": {\"mark\": 9}}]}\n",
+          "note": "failed one night, asked again from the old mark the next"
+        },
+        {
+          "input": "1\n{\"tables\": [{\"name\": \"a\", \"needs\": []}, {\"name\": \"b\", \"needs\": []}, {\"name\": \"c\", \"needs\": [\"a\"]}], \"nights\": [{\"a\": {\"error\": \"x\"}, \"b\": {\"down\": true}, \"c\": {\"mark\": 2}}]}\n",
+          "note": "not tried stands above waiting once the source is down"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "chain"
+        ],
+        [
+          4,
+          40,
+          6,
+          "quiet"
+        ],
+        [
+          5,
+          40,
+          6,
+          "down"
+        ],
+        [
+          6,
+          40,
+          5,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          12,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          10,
+          "chain"
+        ],
+        [
+          22,
+          150,
+          10,
+          "quiet"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`lots` needs `owners`, and `slips` needs `lots`. If `owners` fails, what should happen to `slips`?",
+    "Keep the state of every table as you go. A table may start only when each table it needs has the state `\"ok\"`, not merely when none of them failed.",
+    "Two `except` branches around `copy`: one marks this table and goes on, the other also ends the calls for tonight. And look at the returned mark before you save it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * k) per night for k tables",
+      "space": "O(k)",
+      "summary": "Ask for every table by itself, by going back through its needs, whether it and all of them end well, and cut the night where the source goes down."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + d) per night for k tables and d needs",
+      "space": "O(k)",
+      "summary": "One pass in the given order that keeps each table's state: a table is copied only when everything it needs is ok, and a table's error ends only that table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One table of a nightly sync fails. What happens to the others?",
+    "back": "Tables that need it, directly or through another, wait. All others go on. Its own mark stays, so the next night asks again from the same place. Only when the whole source is gone does the night end."
+  },
+  "related": [
+    "fde-one-message-about-the-night",
+    "fde-lots-lost-after-portal-outage",
+    "web-old-jobs-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf rates ki table fail hui",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `tables`, aur `nights`. Ek raat har table ke liye batati hai ki copy karne par kya hoga: `{\"mark\": 41}`, `{\"mark\": null}`, `{\"error\": \"…\"}` ya `{\"down\": true}`. Pehli raat se pehle marks khaali hain.",
+      "output_format": "Har raat ke liye JSON ki ek line: `report`, jo tumne return kiya; `asked`, `copy` ki calls `[name, since]` ke roop mein, kram se; aur raat ke baad ke `marks`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ tables ≤ 12`\n- `1 ≤ nights ≤ 6`\n- `0 ≤ needs of a table ≤ 4`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek table hamesha hoti hai.",
+        "ties": "Jab zaroorat wali kai tables ok na hon, to note mein needs ka pehla naam aata hai."
+      },
+      "hints": [
+        "`lots` ko `owners` chahiye, aur `slips` ko `lots`. Agar `owners` fail ho, to `slips` ka kya hona chahiye?",
+        "Chalte chalte har table ki state rakho. Table tabhi shuru ho jab uski zaroorat wali har table ki state `\"ok\"` ho, sirf itna kaafi nahi ki koi fail nahi hui.",
+        "`copy` ke aas paas do `except`: ek is table ko mark karke aage badhta hai, doosra aaj raat ki calls bhi band karta hai. Aur lautaye hue mark ko save karne se pehle dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har table ke liye alag se, uske needs mein peeche jaate hue, poocho ki wo aur wo sab theek khatam hote hain ya nahi, aur raat ko wahan kaato jahan source band hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Diye hue kram mein ek hi chakkar, jo har table ki state rakhta hai: table tabhi copy hoti hai jab uski har zaroorat ok ho, aur table ka error sirf usi table ko rokta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri raat rates fail hoti hai aur uska mark 41 hi rehta hai. Offers ko rates chahiye, isliye wo ruki rehti hai. Lots ko sirf owners chahiye, isliye wo copy hoti hai."
+            },
+            {
+              "explanation": "Raat 1: slips isliye ruki hai kyunki lots khud ruki hui hai. Raat 2: source lots par band ho jaata hai, isliye uske baad kisi ko call nahi hota. Raat 3: owners aur crops mein kuch nahi badla, aur unke marks 11 aur 8 hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Raat ki sync mein ek table fail hui. Baaki ka kya hoga?",
+        "back": "Jin tables ko uski zaroorat hai, seedhe ya kisi aur ke zariye, wo rukti hain. Baaki sab chalti rehti hain. Uska apna mark wahi rehta hai, isliye agli raat wahin se phir maangti hai. Raat tabhi khatam hoti hai jab poora source hi gaayab ho."
+      }
+    }
+  }
+}

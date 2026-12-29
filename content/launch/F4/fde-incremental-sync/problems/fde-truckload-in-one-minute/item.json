@@ -1,0 +1,366 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-truckload-in-one-minute",
+  "version": 1,
+  "title": "A truckload in one minute",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "watermark",
+      "ties",
+      "seen-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common question of equal times at the edge of a watermark.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `runs`, a list. Each run is the list of changes that were written since the run before.",
+  "output_format": "For every case one line of JSON, a list with one item for each run: `sent`, the rows you sent as `[lot, changed_at, bags]`; and `state` after the run. The program sorts both lists.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ runs ≤ 8`\n- `0 ≤ changes in a run ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is nothing new, send an empty list; the state stays as it was."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-later-minutes.py"
+      },
+      "expect": "WA",
+      "why": "Takes only rows later than the saved minute, so lots written in the rest of that minute are lost for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-names-of-before.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the names of this run, so when a third run falls into the same minute the lots of the first are sent again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-the-lot-not-the-change.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out a lot because its number was sent before, although it has changed again in a later minute."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 40, \"changed_at\": \"2026-12-29 13:50\"}, {\"lot\": \"L2\", \"bags\": 25, \"changed_at\": \"2026-12-29 14:05\"}], [{\"lot\": \"L3\", \"bags\": 30, \"changed_at\": \"2026-12-29 14:07\"}], []]}\n",
+          "expected": "[{\"sent\": [[\"L1\", \"2026-12-29 13:50\", 40], [\"L2\", \"2026-12-29 14:05\", 25]], \"state\": {\"at\": \"2026-12-29 14:05\", \"sent\": [\"L2\"]}}, {\"sent\": [[\"L3\", \"2026-12-29 14:07\", 30]], \"state\": {\"at\": \"2026-12-29 14:07\", \"sent\": [\"L3\"]}}, {\"sent\": [], \"state\": {\"at\": \"2026-12-29 14:07\", \"sent\": [\"L3\"]}}]\n",
+          "explanation": "Run 1 ends in the minute 14:05, where only L2 stands. Run 2 gets L2 again from the source and leaves it out. Run 3 finds nothing new."
+        },
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 40, \"changed_at\": \"2026-12-29 14:05\"}], [{\"lot\": \"L2\", \"bags\": 25, \"changed_at\": \"2026-12-29 14:05\"}], [{\"lot\": \"L3\", \"bags\": 30, \"changed_at\": \"2026-12-29 14:05\"}, {\"lot\": \"L1\", \"bags\": 10, \"changed_at\": \"2026-12-29 14:06\"}]]}\n",
+          "expected": "[{\"sent\": [[\"L1\", \"2026-12-29 14:05\", 40]], \"state\": {\"at\": \"2026-12-29 14:05\", \"sent\": [\"L1\"]}}, {\"sent\": [[\"L2\", \"2026-12-29 14:05\", 25]], \"state\": {\"at\": \"2026-12-29 14:05\", \"sent\": [\"L1\", \"L2\"]}}, {\"sent\": [[\"L1\", \"2026-12-29 14:06\", 10], [\"L3\", \"2026-12-29 14:05\", 30]], \"state\": {\"at\": \"2026-12-29 14:06\", \"sent\": [\"L1\"]}}]\n",
+          "explanation": "All three runs meet the minute 14:05. In run 3 L3 is new in the old minute, and L1 has changed again at 14:06, so both are sent."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": [[]]}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:05\"}], []]}\n",
+          "note": "one lot, seen by two runs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:05\"}], [{\"lot\": \"L2\", \"bags\": 5, \"changed_at\": \"2026-12-29 14:05\"}], [], [{\"lot\": \"L3\", \"bags\": 6, \"changed_at\": \"2026-12-29 14:05\"}]]}\n",
+          "note": "four runs inside one minute"
+        },
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:59\"}, {\"lot\": \"L2\", \"bags\": 4, \"changed_at\": \"2026-12-29 15:00\"}], [{\"lot\": \"L3\", \"bags\": 5, \"changed_at\": \"2026-12-29 15:00\"}, {\"lot\": \"L4\", \"bags\": 5, \"changed_at\": \"2026-12-29 15:01\"}]]}\n",
+          "note": "the minute before and the minute after"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:05\"}], [{\"lot\": \"L1\", \"bags\": 0, \"changed_at\": \"2026-12-29 14:06\"}]]}\n",
+          "note": "a lot sent at the edge changes in the next minute"
+        },
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:05\"}, {\"lot\": \"L2\", \"bags\": 9, \"changed_at\": \"2026-12-29 14:05\"}], [{\"lot\": \"L3\", \"bags\": 7, \"changed_at\": \"2026-12-29 14:05\"}, {\"lot\": \"L2\", \"bags\": 8, \"changed_at\": \"2026-12-29 14:09\"}], []]}\n",
+          "note": "a lot of the edge minute moves on, and others stay in that minute"
+        },
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 23:59\"}], [{\"lot\": \"L2\", \"bags\": 4, \"changed_at\": \"2026-12-29 23:59\"}, {\"lot\": \"L3\", \"bags\": 4, \"changed_at\": \"2026-12-30 00:00\"}]]}\n",
+          "note": "over midnight"
+        },
+        {
+          "input": "1\n{\"runs\": [[{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:05\"}, {\"lot\": \"L1\", \"bags\": 3, \"changed_at\": \"2026-12-29 14:06\"}], [{\"lot\": \"L2\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:06\"}]]}\n",
+          "note": "a lot changes twice between two runs: only its last change exists"
+        },
+        {
+          "input": "1\n{\"runs\": [[], [], [{\"lot\": \"L1\", \"bags\": 4, \"changed_at\": \"2026-12-29 14:05\"}], [], []]}\n",
+          "note": "empty runs at the start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "crowd"
+        ],
+        [
+          4,
+          40,
+          6,
+          "again"
+        ],
+        [
+          5,
+          40,
+          5,
+          "night"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          30,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          12,
+          "crowd"
+        ],
+        [
+          22,
+          100,
+          8,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A run at 14:05:20 sees ten lots of 14:05. At 14:05:50 twenty more are written. What does \"later than 14:05\" bring in the next run?",
+    "Ask again from the minute you ended in, and leave out what you have sent from that minute already.",
+    "For the new `sent` there are two cases: the latest minute has moved on, or it is still the same one. In the second case the old names must stay."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c * r) per case for c changes and r runs",
+      "space": "O(c)",
+      "summary": "Remember every change that was ever sent, look at the whole table in each run, and work out the small state from that long list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per run for m rows received",
+      "space": "O(m)",
+      "summary": "Ask from the last minute itself, drop its lots that were sent before, and keep the names of only the latest minute."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many records can carry the time you stopped at. How do you go on from there?",
+    "back": "Ask from that time itself, not after it, and remember which records of exactly that time were sent. When the time moves on, the old names can go."
+  },
+  "related": [
+    "fde-lots-lost-after-portal-outage",
+    "web-old-jobs-page-by-page",
+    "sql-weather-logbook-last-known-reading"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek minute mein poora truck",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `runs`, ek list. Har run un changes ki list hai jo pichhli run ke baad likhe gaye.",
+      "output_format": "Har case ke liye JSON ki ek line, har run ke liye ek item wali list: `sent`, tumhari bheji rows `[lot, changed_at, bags]` ke roop mein; aur run ke baad ki `state`. Program dono lists ko sort karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ runs ≤ 8`\n- `0 ≤ changes in a run ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch naya na ho, to khaali list bhejo; state jaisi thi waisi hi rehti hai."
+      },
+      "hints": [
+        "14:05:20 ki run ko 14:05 ke das lots dikhte hain. 14:05:50 par bees aur likhe jaate hain. Agli run mein \"14:05 ke baad\" se kya milega?",
+        "Usi minute se dobara maango jisme khatam kiya tha, aur us minute ka jo bhej chuke ho wo chhod do.",
+        "Naye `sent` ke do case hain: sabse baad wala minute aage badh gaya, ya abhi wahi hai. Doosre case mein purane naam rehne chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aaj tak bheja gaya har change yaad rakho, har run mein poori table dekho, aur us lambi list se chhoti state nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri minute se hi maango, uske pehle bheje hue lots hata do, aur sirf sabse baad wale minute ke naam rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 1 minute 14:05 mein khatam hoti hai, jahan sirf L2 hai. Run 2 ko source se L2 phir milta hai aur wo use chhod deti hai. Run 3 ko kuch naya nahi milta."
+            },
+            {
+              "explanation": "Teeno runs ko minute 14:05 milta hai. Run 3 mein L3 purane minute mein naya hai, aur L1 14:06 par phir badla hai, isliye dono bheje jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jis time par tum ruke the wahi time kai records ka ho sakta hai. Aage kaise badhoge?",
+        "back": "Us time ke baad se nahi, usi time se maango, aur yaad rakho ki theek us time ke kaunse records bhej chuke ho. Time aage badhe to purane naam hata sakte ho."
+      }
+    }
+  }
+}

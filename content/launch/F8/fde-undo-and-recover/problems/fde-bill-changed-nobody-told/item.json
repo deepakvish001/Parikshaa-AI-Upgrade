@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-bill-changed-nobody-told",
+  "version": 1,
+  "title": "The bill changed, nobody was told",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1790,
+  "tags": {
+    "topics": [
+      "agents",
+      "apis"
+    ],
+    "patterns": [
+      "outbox",
+      "atomic-write",
+      "ordered-delivery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, changes and tests; the common practice of saving a decision and its message in one write and sending afterwards.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `bills`, the bill of each order at the start; `changes`; `stops`, the numbers of the calls after which the machine stops, where `write` and `send` are counted together from 1 through all runs; and `busy`: for the first run, the second run and so on, how many sends to a phone are refused before its line is free.",
+  "output_format": "The program calls `run` until no stop came and no line is busy any more, and then once again. For every case it prints one line of JSON: `bills` at the end, `sms`, the texts that reached each phone, in order, and `extra`, the number of writes and sends in the last, needless run.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of changes ≤ 30`\n- `-5000 ≤ add ≤ 5000, 0 ≤ bill at the start ≤ 100000`\n- `0 ≤ number of stops ≤ 20, 1 ≤ stop ≤ 200`\n- `0 ≤ number of runs with busy lines ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "changes",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "changes in one case"
+    },
+    {
+      "name": "add",
+      "type": "int",
+      "min": -5000,
+      "max": 5000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no changes the bills stay as they are, no SMS goes out and extra is 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bill-first-then-the-note.py"
+      },
+      "expect": "WA",
+      "why": "Saves the bill and the note about the SMS in two writes. A stop between them adds the late fee once more after the restart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-marked-before-it-went.py"
+      },
+      "expect": "WA",
+      "why": "Marks the SMS as sent before it is sent. A stop in between, and the customer never hears of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-made-when-sent.py"
+      },
+      "expect": "WA",
+      "why": "Writes the text at the moment of sending with the bill of that moment, which already holds later changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-one-overtakes.py"
+      },
+      "expect": "WA",
+      "why": "Goes on to the next SMS of the same phone after a busy line, and the customer reads the newer bill first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-key-for-a-new-try.py"
+      },
+      "expect": "WA",
+      "why": "Makes a new key in every run, so after a stop between the send and the mark the same SMS goes out twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"bills\": {\"R-88\": 1500}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-88\", \"add\": 300, \"what\": \"late fee\", \"phone\": \"ends 41\"}], \"stops\": [], \"busy\": []}\n{\"bills\": {\"R-90\": 700}, \"changes\": [], \"stops\": [], \"busy\": []}\n",
+          "expected": "{\"bills\": {\"R-88\": 1800}, \"extra\": 0, \"sms\": {\"ends 41\": [\"R-88: late fee 300, bill 1800\"]}}\n{\"bills\": {\"R-90\": 700}, \"extra\": 0, \"sms\": {}}\n",
+          "explanation": "Case 1: a quiet day. The fee is added, the SMS goes out, and the needless last run touches nothing. Case 2: there is nothing to do."
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-88\": 1500, \"R-90\": 900}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-88\", \"add\": 300, \"what\": \"late fee\", \"phone\": \"ends 41\"}, {\"id\": \"C-2\", \"order\": \"R-88\", \"add\": -500, \"what\": \"refund\", \"phone\": \"ends 41\"}, {\"id\": \"C-3\", \"order\": \"R-90\", \"add\": 800, \"what\": \"second van\", \"phone\": \"ends 77\"}], \"stops\": [1, 4], \"busy\": [{}, {\"ends 41\": 1}]}\n",
+          "expected": "{\"bills\": {\"R-88\": 1300, \"R-90\": 1700}, \"extra\": 0, \"sms\": {\"ends 41\": [\"R-88: late fee 300, bill 1800\", \"R-88: refund -500, bill 1300\"], \"ends 77\": [\"R-90: second van 800, bill 1700\"]}}\n",
+          "explanation": "The machine stops after calls 1 and 4, and in the second run the line of `ends 41` is busy at first. Still each change counts once, and the late fee is announced first, with 1800, although the bill is 1300 by then."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 0}, \"changes\": [], \"stops\": [1], \"busy\": [{\"ends 41\": 2}]}\n",
+          "note": "no changes, but a busy line"
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 0}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 0, \"what\": \"helper\", \"phone\": \"ends 41\"}], \"stops\": [], \"busy\": []}\n",
+          "note": "a change of nothing is still announced"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"ends 41\"}, {\"id\": \"C-2\", \"order\": \"R-1\", \"add\": 70, \"what\": \"helper\", \"phone\": \"ends 41\"}], \"stops\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], \"busy\": []}\n",
+          "note": "a stop after every one of the first calls"
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": -5000, \"what\": \"refund\", \"phone\": \"ends 41\"}], \"stops\": [2], \"busy\": []}\n",
+          "note": "the bill falls below zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"ends 41\"}], \"stops\": [1], \"busy\": []}\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"ends 41\"}], \"stops\": [2], \"busy\": []}\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"ends 41\"}], \"stops\": [3], \"busy\": []}\n",
+          "note": "a stop right after the first write"
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"ends 41\"}, {\"id\": \"C-2\", \"order\": \"R-1\", \"add\": 70, \"what\": \"helper\", \"phone\": \"ends 41\"}], \"stops\": [], \"busy\": [{\"ends 41\": 1}]}\n",
+          "note": "one line busy at first, two SMS waiting for it"
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 100, \"R-2\": 200}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"Zoë\"}, {\"id\": \"C-2\", \"order\": \"R-2\", \"add\": 70, \"what\": \"helper\", \"phone\": \"Zoë\"}, {\"id\": \"C-3\", \"order\": \"R-1\", \"add\": -50, \"what\": \"refund\", \"phone\": \"Zoë\"}], \"stops\": [4], \"busy\": [{\"Zoë\": 1}, {\"Zoë\": 2}]}\n",
+          "note": "two orders of one customer"
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 50, \"what\": \"late fee\", \"phone\": \"ends 41\"}, {\"id\": \"C-2\", \"order\": \"R-1\", \"add\": 70, \"what\": \"helper\", \"phone\": \"ends 77\"}], \"stops\": [2, 5], \"busy\": [{\"ends 41\": 3}]}\n",
+          "note": "one order, two phones"
+        },
+        {
+          "input": "1\n{\"bills\": {\"R-1\": 100}, \"changes\": [{\"id\": \"C-1\", \"order\": \"R-1\", \"add\": 300, \"what\": \"late fee\", \"phone\": \"ends 41\"}, {\"id\": \"C-2\", \"order\": \"R-1\", \"add\": 300, \"what\": \"late fee\", \"phone\": \"ends 41\"}], \"stops\": [3], \"busy\": []}\n",
+          "note": "the same change text twice is two changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          5,
+          "stops"
+        ],
+        [
+          4,
+          40,
+          5,
+          "busy"
+        ],
+        [
+          5,
+          40,
+          6,
+          "calm"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          30,
+          "stops"
+        ],
+        [
+          12,
+          100,
+          30,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          6,
+          "stops"
+        ],
+        [
+          22,
+          200,
+          6,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Imagine a stop after each single line of your code. What does the next call of `run` find in `store`, and what does it do then?",
+    "The new bill, the sign \"this change is done\" and the finished text of the SMS belong in one `write`. Before that write nothing has happened, after it everything is known.",
+    "Do it in two passes: first record all changes, then send the waiting texts in order and mark each as sent. Use the change's `id` as the key of the SMS, and keep a set of the phones that were busy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) per case",
+      "space": "O(c)",
+      "summary": "On paper the stops and busy lines leave no trace: add up each bill once in the order of the list, and give every phone its texts in that order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) per run",
+      "space": "O(c)",
+      "summary": "One write holds the new bill and the finished text of the change. A second pass sends the waiting texts in order, with the change's ID as key, and marks each one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent changes a record and must tell the customer. Why not save, then send?",
+    "back": "A stop in between loses the message or repeats the change. Save the change and the finished message in one write. Send from there, with a fixed key, and mark it as sent afterwards."
+  },
+  "related": [
+    "fde-two-vans-for-one-bed",
+    "fde-agent-stopped-mid-swap",
+    "fde-fourth-floor-became-ninth"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill badla, kisi ko bataya nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `bills`, shuru mein har order ka bill; `changes`; `stops`, un calls ke number jinke baad machine rukti hai, jahan `write` aur `send` saath mein 1 se saare runs mein gine jaate hain; aur `busy`: pehle run, doosre run aur aage ke liye, line free hone se pehle ek phone par kitne send mana hote hain.",
+      "output_format": "Program `run` ko tab tak call karta hai jab tak koi stop aata hai ya koi line busy hai, aur phir ek baar aur. Har case ke liye wo JSON ki ek line print karta hai: ant mein `bills`, `sms`, yaani har phone par pahunche texts kram se, aur `extra`, aakhri bekaar run mein writes aur sends ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of changes ≤ 30`\n- `-5000 ≤ add ≤ 5000, 0 ≤ bill at the start ≤ 100000`\n- `0 ≤ number of stops ≤ 20, 1 ≤ stop ≤ 200`\n- `0 ≤ number of runs with busy lines ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Koi change na ho to bills waise hi rehte hain, koi SMS nahi jaata aur extra 0 hai."
+      },
+      "hints": [
+        "Socho ki tumhare code ki har ek line ke baad machine ruk jaati hai. `run` ki agli call ko `store` mein kya milta hai, aur wo tab kya karti hai?",
+        "Naya bill, \"ye change ho gaya\" ka nishaan aur SMS ka taiyaar text ek hi `write` mein hone chahiye. Us write se pehle kuch nahi hua, uske baad sab pata hai.",
+        "Do chakkar lagao: pehle saare changes likho, phir ruke hue texts kram se bhejo aur har ek par sent ka nishaan lagao. Change ka `id` SMS ki key banao, aur busy phones ka ek set rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kaagaz par stops aur busy lines ka koi nishaan nahi bachta: har bill ko list ke kram mein ek baar jodo, aur har phone ko uske texts usi kram mein do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek write mein naya bill aur change ka taiyaar text. Doosra chakkar ruke hue texts ko kram se bhejta hai, change ke ID ko key banakar, aur har ek par nishaan lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: shaant din. Fee judti hai, SMS jaata hai, aur aakhri bekaar run kuch nahi chhuta. Case 2: karne ko kuch nahi hai."
+            },
+            {
+              "explanation": "Machine call 1 aur 4 ke baad rukti hai, aur doosre run mein `ends 41` ki line pehle busy hai. Phir bhi har change ek baar judta hai, aur late fee pehle batayi jaati hai, 1800 ke saath, jabki tab tak bill 1300 ho chuka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent record badalta hai aur customer ko batana hai. Save karke phir send kyun nahi?",
+        "back": "Beech mein ruk jaaye to message kho jaata hai ya change dobara hota hai. Change aur taiyaar message ek hi write mein save karo. Wahin se bhejo, ek pakki key ke saath, aur baad mein sent ka nishaan lagao."
+      }
+    }
+  }
+}

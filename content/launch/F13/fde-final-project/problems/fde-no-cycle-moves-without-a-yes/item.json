@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-no-cycle-moves-without-a-yes",
+  "version": 1,
+  "title": "Step 5: no cycle moves without a yes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "agents"
+    ],
+    "patterns": [
+      "human-approval",
+      "optimistic-locking",
+      "bounded-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own customer, agent, rules and tests; asking a person before a change and checking that nothing moved meanwhile is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "The final project, in steps",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `export` (the text of the sheet), `master`, `day` (your `today`), `moves` of the agent, and `verdicts`, one for each time Farid is asked: `yes`, and perhaps `meanwhile`, the changes that others make to cards while he thinks. After the last move the agent says `done`; after the last verdict Farid says no.",
+  "output_format": "For every case one line of JSON: what you returned, `log` (every question to Farid and every write, in order) and `cycles`, the cycles on each card at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stands ≤ 60`\n- `0 ≤ moves ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without moves the agent says done at once, and the results are empty.",
+    "no_answer": "When the 8th move is not `say`, the status is `stopped` and the text is `None`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-on-old-reading.py"
+      },
+      "expect": "WA",
+      "why": "Writes after the yes without reading again; its version is old, so one or both writes are refused while it reports ok."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-cycles.py"
+      },
+      "expect": "WA",
+      "why": "After the yes it compares only the number of cycles, so a stand that was closed meanwhile is not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-same-again.py"
+      },
+      "expect": "WA",
+      "why": "Does not remember a no, so the agent wears Farid down with the same move."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stale-counts-as-no.py"
+      },
+      "expect": "WA",
+      "why": "Remembers every move that was not written as refused, also a stale one that he had agreed to."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 9}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 6}, {\"do\": \"say\", \"text\": \"Moved 6 to stand 8.\"}], \"verdicts\": [{\"yes\": true}]}\n",
+          "expected": "{\"cycles\": {\"S-007\": 18, \"S-008\": 18}, \"log\": [{\"ask\": [[\"S-007\", 24, 18], [\"S-008\", 12, 18]], \"yes\": true}, {\"cycles\": 18, \"write\": \"S-007\"}, {\"cycles\": 18, \"write\": \"S-008\"}], \"results\": [{\"error\": \"limit\"}, {\"ok\": [[\"S-007\", 24, 18], [\"S-008\", 12, 18]]}], \"status\": \"done\", \"text\": \"Moved 6 to stand 8.\"}\n",
+          "explanation": "Stand 8 has 12 and may hold 20, so 9 more are over the limit; Farid is not asked. For 6 he sees 24 to 18 and 12 to 18 and says yes. Nothing changed meanwhile, so both cards are written."
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\\n9;Law College;CP-116;30/11/2026;5\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-116\", \"allowed\": 25}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-009\", \"cycles\": 2}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-009\", \"to\": \"S-008\", \"cycles\": 3}, {\"do\": \"move\", \"from\": \"S-009\", \"to\": \"S-008\", \"cycles\": 3}], \"verdicts\": [{\"yes\": false}, {\"yes\": true, \"meanwhile\": {\"S-008\": {\"open\": false}}}, {\"yes\": true}]}\n",
+          "expected": "{\"cycles\": {\"S-007\": 24, \"S-008\": 12, \"S-009\": 5}, \"log\": [{\"ask\": [[\"S-007\", 24, 20], [\"S-008\", 12, 16]], \"yes\": false}, {\"ask\": [[\"S-009\", 5, 2], [\"S-008\", 12, 15]], \"yes\": true}], \"results\": [{\"error\": \"not allowed\"}, {\"error\": \"refused\"}, {\"error\": \"refused\"}, {\"error\": \"stale\"}, {\"error\": \"not allowed\"}], \"status\": \"done\", \"text\": \"done\"}\n",
+          "explanation": "The permit of stand 9 ended the day before, so it gets no cycles. Farid says no to 4 from 7 to 8, and the same move is not shown to him again. Cycles may leave stand 9: he says yes, but somebody closed stand 8 while he was thinking, so nothing is written. The last move then fails at once, because stand 8 is closed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [], \"verdicts\": []}\n",
+          "note": "the agent has nothing to do"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"look\", \"stand\": \"S-008\"}, {\"do\": \"look\", \"stand\": \"S-003\"}, {\"do\": \"say\", \"text\": \"ok\"}], \"verdicts\": []}\n",
+          "note": "only a look, at a card and at none"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;8\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 9}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 8}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-008\", \"to\": \"S-007\", \"cycles\": 20}], \"verdicts\": [{\"yes\": true}, {\"yes\": true}]}\n",
+          "note": "all cycles leave, the other stand is exactly full, one more is too many"
+        },
+        {
+          "input": "3\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"say\", \"text\": \"in time\"}], \"verdicts\": []}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"look\", \"stand\": \"S-007\"}, {\"do\": \"say\", \"text\": \"too late\"}], \"verdicts\": []}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}], \"verdicts\": [{\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}]}\n",
+          "note": "the eighth move is say, or it comes one too late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;9\\n8;Old Market;CP-115;01/12/2026;2\\n9;Law College;CP-116;30/11/2026;2\\n10;Fort Road;;;2\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-116\", \"allowed\": 20}, {\"id\": \"M4\", \"place\": \"Fort Road\", \"permit\": \"CP-117\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-009\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-010\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-010\", \"to\": \"S-007\", \"cycles\": 1}], \"verdicts\": [{\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}]}\n",
+          "note": "the permit ends today, or yesterday, or there is none"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": \"4\"}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": null}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 0}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": -2}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 1.5}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-007\", \"cycles\": 1}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-003\", \"cycles\": 1}], \"verdicts\": [{\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}, {\"yes\": true}]}\n",
+          "note": "numbers as models write them"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"say\", \"text\": \"done now\"}], \"verdicts\": [{\"yes\": true, \"meanwhile\": {\"S-008\": {\"cycles\": 14}}}, {\"yes\": true}]}\n",
+          "note": "stale, then the same move is asked again and written"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\\n9;Law College;CP-116;30/11/2027;5\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-116\", \"allowed\": 25}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 3}], \"verdicts\": [{\"yes\": true, \"meanwhile\": {\"S-009\": {\"cycles\": 1}}}, {\"yes\": true, \"meanwhile\": {\"S-007\": {\"cycles\": 20}}}]}\n",
+          "note": "a change to a third stand, and a change that sets the same value again"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 3}, {\"do\": \"move\", \"from\": \"S-008\", \"to\": \"S-007\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}], \"verdicts\": [{\"yes\": false}, {\"yes\": true}, {\"yes\": false}, {\"yes\": true}]}\n",
+          "note": "a no for 4 is not a no for 3 or for the way back"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"renew\", \"stand\": \"S-007\"}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 2}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 2}, {\"do\": \"move\", \"from\": \"S-008\", \"to\": \"S-007\", \"cycles\": 2}], \"verdicts\": []}\n",
+          "note": "a tool that does not exist, and Farid has left"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}], \"verdicts\": [{\"yes\": false, \"meanwhile\": {\"S-007\": {\"cycles\": 3}}}, {\"yes\": true}]}\n",
+          "note": "the card changed and he says no"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-115;30/06/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-115\", \"allowed\": 20}], \"day\": \"2026-12-01\", \"moves\": [{\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 6}, {\"do\": \"move\", \"from\": \"S-007\", \"to\": \"S-008\", \"cycles\": 4}], \"verdicts\": [{\"yes\": false}, {\"yes\": true}, {\"yes\": true}]}\n",
+          "note": "a move that was refused is over the limit later: the limit comes first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          4,
+          "busy"
+        ],
+        [
+          3,
+          60,
+          3,
+          "again"
+        ],
+        [
+          4,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          "busy"
+        ],
+        [
+          6,
+          80,
+          2,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          40,
+          "full"
+        ],
+        [
+          12,
+          200,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "again"
+        ],
+        [
+          22,
+          200,
+          3,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Between the first reading and the writing there is a person. Which of your numbers can be old by then?",
+    "Give the move of cycles its own function that returns one result. Then every fault is an early return, and the loop outside only counts moves.",
+    "Keep the two cards that you read for the proposal. After the yes, read again and compare whole cards, with their versions. Note a refused move only when Farid said no, not when it was stale."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m²)",
+      "space": "O(m)",
+      "summary": "One long loop over the moves with a list of refused ones and a chain of checks, comparing versions after the yes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "A loop of at most 8 moves; a move of cycles is checked, shown, compared again after the yes, and only then written."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A time line with three rows: the agent, Farid and the board. A proposal is shown, somebody changes a card while Farid thinks, and only the second proposal ends in a write.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"rects","boxes":[[0,2.15,1.6,2.8]],"tone":"main","labels":["reads"]},{"type":"words","at":[18.6,2.45],"text":{"en":"agent","hi-Latn":"agent"},"tone":"mute"},{"type":"words","at":[18.6,1.45],"text":{"en":"Farid","hi-Latn":"Farid"},"tone":"mute"},{"type":"words","at":[18.6,0.45],"text":{"en":"cards","hi-Latn":"cards"},"tone":"mute"},{"type":"rects","boxes":[[1.6,1.15,6,1.8]],"tone":"second","labels":["thinks"]},{"type":"rects","boxes":[[3,0.15,4.6,0.8]],"tone":"bad","labels":["+3"]},{"type":"rects","boxes":[[6,1.15,7.4,1.8]],"tone":"good","labels":["yes"]},{"type":"rects","boxes":[[7.4,2.15,9,2.8]],"tone":"bad","labels":["stale"]},{"type":"rects","boxes":[[9,2.15,10.6,2.8]],"tone":"main","labels":["reads"]},{"type":"rects","boxes":[[10.6,1.15,13,1.8]],"tone":"second","labels":["thinks"]},{"type":"rects","boxes":[[13,1.15,14.2,1.8]],"tone":"good","labels":["yes"]},{"type":"rects","boxes":[[14.2,2.15,15.4,2.8]],"tone":"good","labels":["same"]},{"type":"rects","boxes":[[15.4,0.15,17,0.8]],"tone":"good","labels":["write"]}],"scenes":[{"frames":[{"caption":{"en":"The agent wants to move 5 cycles from S-02 to S-05. The code reads both cards: 9 and 4.","hi-Latn":"Agent S-02 se S-05 tak 5 cycles le jaana chahta hai. Code dono cards padhta hai: 9 aur 4."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"4","tone":"main"}]},{"caption":{"en":"Farid sees two lines: 9 to 4, and 4 to 9. He takes his time.","hi-Latn":"Farid do lines dekhta hai: 9 se 4, aur 4 se 9. Wo araam se sochta hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"4","tone":"main"}]},{"caption":{"en":"Meanwhile somebody brings 3 cycles to S-05 and corrects its card. It says 7 now.","hi-Latn":"Is beech koi S-05 par 3 cycles laata hai aur card theek karta hai. Ab wahan 7 hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"Farid says yes. But his yes was for 4 to 9, and that is no longer true.","hi-Latn":"Farid haan kehta hai. Par uski haan 4 se 9 ke liye thi, aur wo ab sach nahi hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"The code reads again and sees another S-05. Nothing is written, and the agent hears why.","hi-Latn":"Code dobara padhta hai aur S-05 alag milta hai. Kuch nahi likha jaata, aur agent ko wajah batayi jaati hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,7,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"The agent proposes 3 instead. The code reads fresh numbers: 9 and 7.","hi-Latn":"Ab agent 3 propose karta hai. Code taaze numbers padhta hai: 9 aur 7."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,7,8,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"Farid sees new lines: 9 to 6, and 7 to 10. Nobody touches the cards this time.","hi-Latn":"Farid nayi lines dekhta hai: 9 se 6, aur 7 se 10. Is baar cards ko koi nahi chhoota."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,7,8,9,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"Farid says yes again.","hi-Latn":"Farid phir haan kehta hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,7,8,9,10,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"Both cards are as they were when he saw them. So the yes still holds.","hi-Latn":"Dono cards waise hi hain jaise usne dekhe the. Isliye haan ab bhi maani jaati hai."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,7,8,9,10,11,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"9","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"7","tone":"main"}]},{"caption":{"en":"Now both cards are written with exactly the numbers that he saw.","hi-Latn":"Ab dono cards theek unhi numbers ke saath likhe jaate hain jo usne dekhe."},"panels":[{"type":"plot","x":[0,20],"y":[0,3],"marks":[0,4,5,6,7,8,9,10,11,12,1,2,3],"xLabel":{"en":"minutes","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":"S-02","value":"6","tone":"main"},{"label":{"en":"S-05, 10 allowed","hi-Latn":"S-05, 10 allowed"},"value":"10","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An agent wants to change something and a person approves. What must happen between the yes and the write?",
+    "back": "Read again what the proposal was built on. If anything there has changed, the yes was for another situation: write nothing and propose anew. Write exactly the lines that the person saw."
+  },
+  "related": [
+    "fde-questions-about-stand-seven",
+    "fde-board-that-people-edit",
+    "fde-questions-with-known-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Step 5: haan ke bina koi cycle nahi hilti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `export` (sheet ka text), `master`, `day` (tumhara `today`), agent ke `moves`, aur `verdicts`, har baar ke liye ek jab Farid se poochha jaata hai: `yes`, aur shayad `meanwhile`, yaani wo badlaav jo doosre log cards mein tab karte hain jab wo sochta hai. Aakhri move ke baad agent `done` kehta hai; aakhri verdict ke baad Farid na kehta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: jo tumne return kiya, `log` (Farid se har sawaal aur har write, kram se) aur `cycles`, ant mein har card par kitni cycles hain.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stands ≤ 60`\n- `0 ≤ moves ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Moves na hon to agent turant done kehta hai, aur results khaali hain.",
+        "no_answer": "8va move `say` na ho to status `stopped` hai aur text `None`."
+      },
+      "hints": [
+        "Pehle padhne aur likhne ke beech ek insaan hai. Tab tak tumhare kaunse numbers purane ho sakte hain?",
+        "Cycles ke move ko apna function do jo ek result lautaye. Tab har galti ek jaldi wala return hai, aur bahar ka loop sirf moves ginta hai.",
+        "Proposal ke liye padhe hue dono cards rakhe raho. Haan ke baad dobara padho aur poore cards milao, version ke saath. Refused move tabhi likho jab Farid ne na kaha ho, stale hone par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Moves par ek lamba loop, refused moves ki list aur checks ki ek kadi ke saath, haan ke baad versions milakar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zyada se zyada 8 moves ka loop; cycles ka move check hota hai, dikhaya jaata hai, haan ke baad dobara milaya jaata hai, aur tabhi likha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stand 8 par 12 hain aur 20 allowed hain, isliye 9 aur limit ke bahar hain; Farid se poochha nahi jaata. 6 ke liye wo 24 se 18 aur 12 se 18 dekhta hai aur haan kehta hai. Beech mein kuch nahi badla, isliye dono cards likhe jaate hain."
+            },
+            {
+              "explanation": "Stand 9 ka permit ek din pehle khatam ho gaya, isliye use cycles nahi milti. Farid 7 se 8 tak 4 ke move ko na kehta hai, aur wahi move use dobara nahi dikhaya jaata. Stand 9 se cycles ja sakti hain: wo haan kehta hai, par jab wo soch raha tha tab kisi ne stand 8 band kar diya, isliye kuch nahi likha jaata. Aakhri move turant ruk jaata hai, kyunki stand 8 band hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen rows wali time line: agent, Farid aur board. Ek proposal dikhaya jaata hai, Farid ke sochte waqt koi card badal deta hai, aur sirf doosra proposal write tak pahunchta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Agent kuch badalna chahta hai aur insaan approve karta hai. Haan aur write ke beech kya hona chahiye?",
+        "back": "Jis par proposal bana tha use dobara padho. Wahan kuch bhi badla ho to haan kisi aur haalat ke liye thi: kuch mat likho aur naya proposal do. Theek wahi lines likho jo insaan ne dekhi."
+      }
+    }
+  }
+}

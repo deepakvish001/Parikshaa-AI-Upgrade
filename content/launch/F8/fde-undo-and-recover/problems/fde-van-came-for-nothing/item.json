@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-van-came-for-nothing",
+  "version": 1,
+  "title": "The van that came for nothing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "agents",
+      "apis"
+    ],
+    "patterns": [
+      "compensation",
+      "stack-of-done-steps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, steps and tests; the common practice of taking finished steps back in reverse when a later one is refused.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `steps`, and `refuse`, the calls that the desk refuses, each with `tool`, `arg` and `why`. The program around your function plays the desk.",
+  "output_format": "For every case one line of JSON: `result`, the dict you returned, and `calls`, every call you made as `[tool, arg]`, in order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of steps ≤ 30`\n- `0 ≤ number of refused calls ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 30,
+      "note": "steps in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no steps nothing is called, and the result is done.",
+    "no_answer": "When nothing has to be taken back, only the result says that a step was refused."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-step-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the steps back in the order in which they were done, so the sofa is given away while the van for it is still booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-undo-per-tool.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the refs in a dict by tool name, so of a sofa and a table held with the same tool only one is released."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-the-rest-too.py"
+      },
+      "expect": "WA",
+      "why": "Notes the refusal but goes on with the steps behind it, and takes everything back only at the end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"steps\": [{\"tool\": \"read_order\", \"arg\": \"R-310\", \"undo\": null}, {\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_lift\"}], \"refuse\": [{\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"why\": \"the lift is taken\"}]}\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"bed B-2\", \"undo\": \"release_item\"}, {\"tool\": \"book_van\", \"arg\": \"Wed 16-18\", \"undo\": \"cancel_van\"}], \"refuse\": []}\n",
+          "expected": "{\"calls\": [[\"read_order\", \"R-310\"], [\"hold_item\", \"sofa S-4\"], [\"book_lift\", \"Tue 10-12\"], [\"release_item\", \"K-2\"]], \"result\": {\"done\": false, \"failed\": \"book_lift\", \"why\": \"the lift is taken\"}}\n{\"calls\": [[\"hold_item\", \"bed B-2\"], [\"book_van\", \"Wed 16-18\"]], \"result\": {\"done\": true, \"failed\": null, \"why\": null}}\n",
+          "explanation": "Case 1: the lift is refused. The hold got the ref `K-2`, so exactly that is released. Reading the order changed nothing. Case 2: both steps work and nothing is taken back."
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"hold_item\", \"arg\": \"table T-9\", \"undo\": \"release_item\"}, {\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_van\"}, {\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_lift\"}, {\"tool\": \"send_time\", \"arg\": \"Ravi\", \"undo\": \"send_sorry\"}], \"refuse\": [{\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"why\": \"the lift is taken\"}]}\n",
+          "expected": "{\"calls\": [[\"hold_item\", \"sofa S-4\"], [\"hold_item\", \"table T-9\"], [\"book_van\", \"Tue 10-12\"], [\"book_lift\", \"Tue 10-12\"], [\"cancel_van\", \"K-3\"], [\"release_item\", \"K-2\"], [\"release_item\", \"K-1\"]], \"result\": {\"done\": false, \"failed\": \"book_lift\", \"why\": \"the lift is taken\"}}\n",
+          "explanation": "The van goes first, then the table, then the sofa. Ravi is never sent a time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [], \"refuse\": []}\n",
+          "note": "no steps at all"
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_van\"}], \"refuse\": [{\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"why\": \"no van free\"}]}\n",
+          "note": "the only step is refused"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_van\"}, {\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_lift\"}], \"refuse\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"why\": \"not in stock\"}]}\n",
+          "note": "the first of many steps is refused"
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_van\"}, {\"tool\": \"send_time\", \"arg\": \"Ravi\", \"undo\": \"send_sorry\"}], \"refuse\": [{\"tool\": \"send_time\", \"arg\": \"Ravi\", \"why\": \"number is wrong\"}]}\n",
+          "note": "the last of many steps is refused"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"hold_item\", \"arg\": \"table T-9\", \"undo\": \"release_item\"}, {\"tool\": \"hold_item\", \"arg\": \"bed B-2\", \"undo\": \"release_item\"}], \"refuse\": [{\"tool\": \"hold_item\", \"arg\": \"bed B-2\", \"why\": \"not in stock\"}]}\n",
+          "note": "the same tool for three things"
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"read_order\", \"arg\": \"R-310\", \"undo\": null}, {\"tool\": \"check_stock\", \"arg\": \"sofa S-4\", \"undo\": null}, {\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_van\"}], \"refuse\": [{\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"why\": \"no van free\"}]}\n",
+          "note": "steps that only read, then a refusal"
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"read_order\", \"arg\": \"R-310\", \"undo\": null}], \"refuse\": [{\"tool\": \"read_order\", \"arg\": \"R-310\", \"why\": \"no such order\"}]}\n",
+          "note": "a reading step is refused"
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"sofa S-4\", \"undo\": \"release_item\"}, {\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_van\"}, {\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"undo\": \"cancel_lift\"}], \"refuse\": [{\"tool\": \"book_lift\", \"arg\": \"Tue 10-12\", \"why\": \"the lift is taken\"}, {\"tool\": \"book_van\", \"arg\": \"Tue 10-12\", \"why\": \"no van free\"}]}\n",
+          "note": "two calls would be refused, only the first is reached"
+        },
+        {
+          "input": "1\n{\"steps\": [{\"tool\": \"hold_item\", \"arg\": \"chair\", \"undo\": \"release_item\"}, {\"tool\": \"hold_item\", \"arg\": \"chair\", \"undo\": \"release_item\"}, {\"tool\": \"send_time\", \"arg\": \"Zoë\", \"undo\": \"send_sorry\"}], \"refuse\": [{\"tool\": \"send_time\", \"arg\": \"Zoë\", \"why\": \"number is wrong\"}]}\n",
+          "note": "the same thing held twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "same"
+        ],
+        [
+          4,
+          40,
+          6,
+          "reads"
+        ],
+        [
+          5,
+          40,
+          6,
+          "late"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          "same"
+        ],
+        [
+          22,
+          200,
+          10,
+          "reads"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you know about a finished step to take it back later? Keep that at the moment the answer arrives.",
+    "Keep a list of pairs: the undo tool and the `ref`. Add a pair only after an answer with `ok` true.",
+    "The same tool can appear twice, for a sofa and for a table, so a dict by tool name would lose one of them. Walk the list with `reversed`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) per case",
+      "space": "O(s)",
+      "summary": "Find on paper which step is refused first, then write the whole list of calls: the steps up to it, and the undos of the ones before it from the back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per case",
+      "space": "O(s)",
+      "summary": "Run the steps and note the undo and the ref of each one that worked. At the first refusal walk that list from its end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Step 4 of an agent's plan is refused. What do you do with steps 1 to 3?",
+    "back": "Take them back, the last one first, each with the ref that its own call returned. So write down the undo and the ref the moment a step works."
+  },
+  "related": [
+    "fde-what-did-it-do-last-night",
+    "fde-deposit-gone-chairs-still-there",
+    "fde-wardrobe-stuck-on-the-van"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Van bekaar mein aa gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `steps`, aur `refuse`, yaani wo calls jinhe desk mana karta hai, har ek `tool`, `arg` aur `why` ke saath. Function ke aas paas ka program desk ban jaata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `result`, tumhara return kiya hua dict, aur `calls`, tumhari har call `[tool, arg]` ki tarah, kram se.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of steps ≤ 30`\n- `0 ≤ number of refused calls ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Koi step na ho to koi call nahi hoti, aur result done hai.",
+        "no_answer": "Jab wapas lene ko kuch na ho, to sirf result batata hai ki step mana hua."
+      },
+      "hints": [
+        "Poore hue step ko baad mein wapas lene ke liye kya pata hona chahiye? Jawab aate hi use rakh lo.",
+        "Pairs ki list rakho: undo tool aur `ref`. Pair tabhi jodo jab jawab mein `ok` true ho.",
+        "Ek hi tool do baar aa sakta hai, sofa ke liye aur table ke liye, isliye tool ke naam wala dict ek ko kho dega. List par `reversed` se chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle kaagaz par dhoondho ki sabse pehle kaunsa step mana hota hai, phir calls ki poori list likho: wahan tak ke steps, aur usse pehle walon ke undo peeche se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Steps chalao aur har chale hue step ka undo aur ref note karo. Pehle inkaar par us list par ant se chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: lift mana ho gayi. Hold ko ref `K-2` mila tha, isliye theek wahi release hota hai. Order padhne se kuch nahi badla. Case 2: dono steps chal gaye aur kuch wapas nahi liya jaata."
+            },
+            {
+              "explanation": "Pehle van, phir table, phir sofa wapas. Ravi ko time bheja hi nahi jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ke plan ka step 4 mana ho gaya. Steps 1 se 3 ka kya karoge?",
+        "back": "Unhe wapas lo, aakhri sabse pehle, har ek ko us ref se jo usi ki call ne diya tha. Isliye step chalte hi uska undo aur ref likh lo."
+      }
+    }
+  }
+}

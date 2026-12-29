@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-fourth-floor-became-ninth",
+  "version": 1,
+  "title": "Fourth floor became ninth",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1470,
+  "tags": {
+    "topics": [
+      "agents",
+      "apis"
+    ],
+    "patterns": [
+      "optimistic-locking",
+      "compare-and-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, records and tests; the common practice of saving with a version number and comparing what a decision was based on.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `order`, `record` (what is in the system now), `seen`, `change`, and `edits`, the saves of other people. An edit has `after` and `set`: it comes right after your `get` number `after` and writes the fields of `set`.",
+  "output_format": "For every case one line of JSON: `answer`, the dict you returned; `gets`, how often you read; `saves`, the versions with which you tried to save; `fields`, the record at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ version ≤ 1000`\n- `0 ≤ number of edits ≤ 6, 1 ≤ after ≤ 5`\n- `0 ≤ fields in seen ≤ 8, 1 ≤ fields in change ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "version",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "edits",
+      "type": "int",
+      "min": 0,
+      "max": 6,
+      "note": "saves of other people"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty seen the decision depends on nothing, so rule 2 never applies.",
+    "no_answer": "After three refused saves the result is busy."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Compares the facts at the first look only and repeats the save with a new version, so a floor corrected in between is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-its-own-fields.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the fields it is going to write, so two helpers are saved although the floor behind that number has changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-facts-before-already.py"
+      },
+      "expect": "WA",
+      "why": "Compares the facts first, so its own save from before a restart looks like a change by somebody else."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"order\": \"R-90\", \"record\": {\"version\": 3, \"fields\": {\"floor\": 1, \"lift\": \"yes\", \"phone\": \"ends 41\"}}, \"seen\": {\"floor\": 1}, \"change\": {\"helpers\": 2}, \"edits\": [{\"after\": 1, \"set\": {\"phone\": \"ends 77\"}}]}\n",
+          "expected": "{\"answer\": {\"now\": {}, \"result\": \"saved\"}, \"fields\": {\"floor\": 1, \"helpers\": 2, \"lift\": \"yes\", \"phone\": \"ends 77\"}, \"gets\": 2, \"saves\": [3, 4]}\n",
+          "explanation": "Lata corrects the phone right after the first look. The save with version 3 is refused, the second look finds the floor unchanged, and version 4 is accepted."
+        },
+        {
+          "input": "2\n{\"order\": \"R-88\", \"record\": {\"version\": 8, \"fields\": {\"floor\": 9, \"lift\": \"no\", \"phone\": \"ends 41\"}}, \"seen\": {\"floor\": 4, \"lift\": \"no\"}, \"change\": {\"helpers\": 2}, \"edits\": []}\n{\"order\": \"R-12\", \"record\": {\"version\": 5, \"fields\": {\"slot\": \"Wed 16-18\", \"helpers\": 3}}, \"seen\": {\"slot\": \"Tue 10-12\", \"van\": null}, \"change\": {\"slot\": \"Wed 16-18\"}, \"edits\": []}\n",
+          "expected": "{\"answer\": {\"now\": {\"floor\": 9}, \"result\": \"look again\"}, \"fields\": {\"floor\": 9, \"lift\": \"no\", \"phone\": \"ends 41\"}, \"gets\": 1, \"saves\": []}\n{\"answer\": {\"now\": {}, \"result\": \"already\"}, \"fields\": {\"helpers\": 3, \"slot\": \"Wed 16-18\"}, \"gets\": 1, \"saves\": []}\n",
+          "explanation": "Case 1: the floor is not the one the agent saw, so nothing is saved. Case 2: the agent wanted to move the slot to Wednesday, and Wednesday is there: rule 1 comes first. Perhaps it was its own save before a restart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"order\": \"R-1\", \"record\": {\"version\": 1, \"fields\": {}}, \"seen\": {}, \"change\": {\"helpers\": 1}, \"edits\": []}\n",
+          "note": "nothing seen, nothing in the way"
+        },
+        {
+          "input": "1\n{\"order\": \"R-1\", \"record\": {\"version\": 2, \"fields\": {\"floor\": 9}}, \"seen\": {\"floor\": 4}, \"change\": {\"helpers\": 1}, \"edits\": []}\n",
+          "note": "the only fact has changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 1000, \"fields\": {\"floor\": 4}}, \"seen\": {\"floor\": 4}, \"change\": {\"helpers\": 2}, \"edits\": [{\"after\": 1, \"set\": {\"phone\": \"ends 41\"}}, {\"after\": 2, \"set\": {\"phone\": \"ends 77\"}}]}\n",
+          "note": "the third save is the one that works"
+        },
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 10, \"fields\": {\"floor\": 4}}, \"seen\": {\"floor\": 4}, \"change\": {\"helpers\": 2}, \"edits\": [{\"after\": 1, \"set\": {\"phone\": \"ends 41\"}}, {\"after\": 2, \"set\": {\"phone\": \"ends 77\"}}, {\"after\": 3, \"set\": {\"note\": \"ring twice\"}}]}\n",
+          "note": "three refused saves, then give up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 10, \"fields\": {\"floor\": 4}}, \"seen\": {\"floor\": 4}, \"change\": {\"helpers\": 2}, \"edits\": [{\"after\": 1, \"set\": {\"floor\": 9}}]}\n",
+          "note": "the fact changes between the first look and the save"
+        },
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 10, \"fields\": {\"floor\": 4}}, \"seen\": {\"floor\": 4, \"helpers\": null}, \"change\": {\"helpers\": 2}, \"edits\": [{\"after\": 1, \"set\": {\"helpers\": 2}}]}\n",
+          "note": "somebody else writes exactly this change in between"
+        },
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 10, \"fields\": {\"lift\": \"no\"}}, \"seen\": {\"lift\": null, \"floor\": 4}, \"change\": {\"helpers\": 2}, \"edits\": []}\n",
+          "note": "a field that was not there has appeared, and one has gone"
+        },
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 10, \"fields\": {\"helpers\": 2, \"slot\": \"Tue 10-12\"}}, \"seen\": {\"slot\": \"Tue 10-12\"}, \"change\": {\"helpers\": 2, \"slot\": \"Wed 16-18\"}, \"edits\": []}\n",
+          "note": "one of two fields is there already"
+        },
+        {
+          "input": "1\n{\"order\": \"R-7\", \"record\": {\"version\": 10, \"fields\": {\"floor\": 4}}, \"seen\": {\"floor\": 4}, \"change\": {\"helpers\": 2}, \"edits\": [{\"after\": 1, \"set\": {\"phone\": \"ends 41\"}}, {\"after\": 1, \"set\": {\"note\": \"Zoë at home\"}}]}\n",
+          "note": "two people save after the same look"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "race"
+        ],
+        [
+          4,
+          40,
+          4,
+          "moved"
+        ],
+        [
+          5,
+          40,
+          4,
+          "again"
+        ],
+        [
+          6,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          4,
+          "race"
+        ],
+        [
+          12,
+          200,
+          4,
+          "moved"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4,
+          "again"
+        ],
+        [
+          22,
+          200,
+          3,
+          "race"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The record has a new version. Which new versions matter to the agent's decision, and which do not?",
+    "Use `fields.get(name)`: it gives `None` for a field that is not there, just as `seen` writes it.",
+    "One loop of three turns: get, rule 1, rule 2, save with the version you have just read. All three rules look at the newest record in every turn."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f) per look",
+      "space": "O(f)",
+      "summary": "Build the record as it stands after each get in advance, and decide on paper at which look the story ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f) per look",
+      "space": "O(f)",
+      "summary": "At most three turns, each with a fresh record: is it there already, did a used fact change, and only then save with the version just read."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An agent read a record, thought for 30 seconds and wants to write. What must it compare?",
+    "back": "The fields it used for its decision, with the newest record: if one changed, think again. Then save with the version just read, so that nobody can slip in between the comparison and the save."
+  },
+  "related": [
+    "fde-two-agents-one-wardrobe",
+    "fde-two-vans-for-one-bed",
+    "fde-meena-takes-over"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chauthi manzil nauvi ban gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `order`, `record` (abhi system mein kya hai), `seen`, `change`, aur `edits`, yaani doosre logon ke save. Edit mein `after` aur `set` hain: wo tumhare `get` number `after` ke theek baad aata hai aur `set` ke fields likhta hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `answer`, tumhara return kiya hua dict; `gets`, kitni baar padha; `saves`, wo versions jinke saath save ki koshish ki; `fields`, ant mein record.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ version ≤ 1000`\n- `0 ≤ number of edits ≤ 6, 1 ≤ after ≤ 5`\n- `0 ≤ fields in seen ≤ 8, 1 ≤ fields in change ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "seen khaali ho to faisla kisi baat par tika nahi hai, isliye rule 2 kabhi nahi lagta.",
+        "no_answer": "Teen baar save mana hone ke baad result busy hai."
+      },
+      "hints": [
+        "Record ka naya version hai. Kaunse naye versions agent ke faisle ke liye maayne rakhte hain, aur kaunse nahi?",
+        "`fields.get(name)` istemaal karo: jo field nahi hai uske liye ye `None` deta hai, jaise `seen` mein likha hota hai.",
+        "Teen baar ka ek loop: get, rule 1, rule 2, abhi padhe hue version ke saath save. Har baar teeno rules sabse naya record dekhte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har get ke baad record kaisa hoga, ye pehle se bana lo, aur kaagaz par tay karo ki kis look par kahani khatam hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zyada se zyada teen baar, har baar taaza record ke saath: kya ye pehle se hai, kya koi istemaal ki hui baat badli, aur tabhi abhi padhe version ke saath save."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli baar dekhne ke theek baad Lata phone theek karti hai. Version 3 ka save mana hota hai, doosri baar dekhne par manzil wahi hai, aur version 4 maan liya jaata hai."
+            },
+            {
+              "explanation": "Case 1: manzil wo nahi hai jo agent ne dekhi thi, isliye kuch save nahi hota. Case 2: agent slot ko Wednesday karna chahta tha, aur wahan Wednesday hi hai: rule 1 pehle aata hai. Shayad ye restart se pehle ka uska apna save tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ne record padha, 30 second socha, aur ab likhna chahta hai. Use kya compare karna chahiye?",
+        "back": "Wo fields jinpar faisla tika tha, sabse naye record se: ek bhi badla ho to dobara socho. Phir abhi padhe version ke saath save karo, taaki compare aur save ke beech koi na ghus sake."
+      }
+    }
+  }
+}

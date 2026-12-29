@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-harvest-week-list-keeps-moving",
+  "version": 1,
+  "title": "In harvest week the list keeps moving",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "keyset-pagination",
+      "upper-bound",
+      "watermark"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of reading a moving list by position up to a fixed upper bound.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `limit`; `takes`, the milliseconds that one page takes; `changes` in order, each with `at` in milliseconds, `lot` and `bags`; and `runs`, the milliseconds at which the runs start. A change at 5400 has the `changed_at` 5.",
+  "output_format": "For every case one line of JSON: `runs`, for each run the rows you sent as `[changed_at, lot, bags]`, sorted by the program; and `portal`, the bags of each lot at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ takes ≤ 5000`\n- `0 ≤ changes ≤ 80`\n- `1 ≤ runs ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "milliseconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing has changed, send nothing and return a mark from which nothing is lost."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-after-every-change.py"
+      },
+      "expect": "WA",
+      "why": "Has no upper end, so it follows the lots that change while it reads and, in a busy week, does not come to an end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-second-that-is-not-over.py"
+      },
+      "expect": "WA",
+      "why": "Sends rows of the second in which the run starts, and a lot with a smaller number that changes later in that second is behind the mark for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-by-time-alone.py"
+      },
+      "expect": "WA",
+      "why": "Starts the next page after the last row's second, so when a page ends inside a second the other lots of that second are jumped over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixed-page-is-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first page that holds a later row and leaves its first rows unsent, although they belong to this run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-is-the-end-of-reading.py"
+      },
+      "expect": "WA",
+      "why": "Saves the clock from the end of the reading as the mark, and what changed during the reading is before it and never sent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 2, \"takes\": 300, \"changes\": [{\"at\": 1200, \"lot\": \"P1\", \"bags\": 40}, {\"at\": 2500, \"lot\": \"P3\", \"bags\": 15}, {\"at\": 3700, \"lot\": \"P2\", \"bags\": 60}, {\"at\": 9100, \"lot\": \"P1\", \"bags\": 10}], \"runs\": [5000, 20000]}\n",
+          "expected": "{\"portal\": {\"P1\": 10, \"P2\": 60, \"P3\": 15}, \"runs\": [[[1, \"P1\", 40], [2, \"P3\", 15], [3, \"P2\", 60]], [[9, \"P1\", 10]]]}\n",
+          "explanation": "The first page brings P1 and P3, the second only P2, because the list goes by time first. The second run finds only the new change of P1."
+        },
+        {
+          "input": "1\n{\"limit\": 2, \"takes\": 1000, \"changes\": [{\"at\": 1000, \"lot\": \"P1\", \"bags\": 40}, {\"at\": 2000, \"lot\": \"P2\", \"bags\": 15}, {\"at\": 3000, \"lot\": \"P3\", \"bags\": 60}, {\"at\": 5100, \"lot\": \"P5\", \"bags\": 7}, {\"at\": 5700, \"lot\": \"P1\", \"bags\": 30}, {\"at\": 5800, \"lot\": \"P3\", \"bags\": 55}, {\"at\": 5900, \"lot\": \"P4\", \"bags\": 8}], \"runs\": [5400, 9000]}\n",
+          "expected": "{\"portal\": {\"P1\": 30, \"P2\": 15, \"P3\": 55, \"P4\": 8, \"P5\": 7}, \"runs\": [[[1, \"P1\", 40], [2, \"P2\", 15]], [[5, \"P1\", 30], [5, \"P3\", 55], [5, \"P4\", 8], [5, \"P5\", 7]]]}\n",
+          "explanation": "The run starts in second 5. While the first page is read, P1 and P3 change and move to the end, so the second page holds only rows of second 5. They wait for the next run, which sends all four. With P5 as the mark, P1, P3 and P4 would be lost."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 1, \"takes\": 1, \"changes\": [], \"runs\": [0]}\n",
+          "note": "nothing has ever changed"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"takes\": 1, \"changes\": [{\"at\": 1000, \"lot\": \"P1\", \"bags\": 4}], \"runs\": [2000]}\n",
+          "note": "one change and one run"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 3, \"takes\": 1, \"changes\": [{\"at\": 4999, \"lot\": \"P2\", \"bags\": 4}, {\"at\": 5000, \"lot\": \"P1\", \"bags\": 5}], \"runs\": [4999, 5000, 5999, 6000]}\n",
+          "note": "the last millisecond of a second and the first of the next"
+        },
+        {
+          "input": "2\n{\"limit\": 2, \"takes\": 10, \"changes\": [{\"at\": 1000, \"lot\": \"P1\", \"bags\": 1}, {\"at\": 1001, \"lot\": \"P2\", \"bags\": 2}], \"runs\": [3000, 4000]}\n{\"limit\": 2, \"takes\": 10, \"changes\": [{\"at\": 1000, \"lot\": \"P4\", \"bags\": 1}, {\"at\": 1001, \"lot\": \"P3\", \"bags\": 2}, {\"at\": 1002, \"lot\": \"P2\", \"bags\": 3}, {\"at\": 1003, \"lot\": \"P1\", \"bags\": 4}], \"runs\": [3000, 4000]}\n",
+          "note": "exactly one full page, exactly two full pages"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"limit\": 3, \"takes\": 1, \"changes\": [{\"at\": 1000, \"lot\": \"P1\", \"bags\": 1}, {\"at\": 2000, \"lot\": \"P2\", \"bags\": 2}, {\"at\": 3100, \"lot\": \"P3\", \"bags\": 3}], \"runs\": [3200, 9000]}\n",
+          "note": "a page that is partly before the start and partly not"
+        },
+        {
+          "input": "1\n{\"limit\": 5, \"takes\": 1, \"changes\": [{\"at\": 3100, \"lot\": \"P9\", \"bags\": 1}, {\"at\": 3800, \"lot\": \"P1\", \"bags\": 2}], \"runs\": [3500, 9000]}\n",
+          "note": "a smaller lot number comes later in the second of the start"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"takes\": 1000, \"changes\": [{\"at\": 1000, \"lot\": \"P1\", \"bags\": 1}, {\"at\": 2000, \"lot\": \"P2\", \"bags\": 2}, {\"at\": 3000, \"lot\": \"P3\", \"bags\": 3}, {\"at\": 5500, \"lot\": \"P1\", \"bags\": 9}], \"runs\": [4000, 12000]}\n",
+          "note": "a lot that was read in the first page changes during the second"
+        },
+        {
+          "input": "1\n{\"limit\": 1, \"takes\": 1000, \"changes\": [{\"at\": 1000, \"lot\": \"P1\", \"bags\": 1}, {\"at\": 2500, \"lot\": \"P1\", \"bags\": 2}, {\"at\": 3500, \"lot\": \"P1\", \"bags\": 3}, {\"at\": 4500, \"lot\": \"P1\", \"bags\": 4}, {\"at\": 5500, \"lot\": \"P1\", \"bags\": 5}], \"runs\": [2000, 3000, 4000, 30000]}\n",
+          "note": "one lot changes all the time"
+        },
+        {
+          "input": "1\n{\"limit\": 5, \"takes\": 100, \"changes\": [{\"at\": 1000, \"lot\": \"P12\", \"bags\": 1}, {\"at\": 1010, \"lot\": \"P11\", \"bags\": 2}, {\"at\": 1020, \"lot\": \"P10\", \"bags\": 3}, {\"at\": 1030, \"lot\": \"P09\", \"bags\": 4}, {\"at\": 1040, \"lot\": \"P08\", \"bags\": 5}, {\"at\": 1050, \"lot\": \"P07\", \"bags\": 6}, {\"at\": 1060, \"lot\": \"P06\", \"bags\": 7}, {\"at\": 1070, \"lot\": \"P05\", \"bags\": 8}, {\"at\": 1080, \"lot\": \"P04\", \"bags\": 9}, {\"at\": 1090, \"lot\": \"P03\", \"bags\": 10}, {\"at\": 1100, \"lot\": \"P02\", \"bags\": 11}, {\"at\": 1110, \"lot\": \"P01\", \"bags\": 12}], \"runs\": [1500, 2000, 3000]}\n",
+          "note": "twelve lots in one second, small pages"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "calm"
+        ],
+        [
+          4,
+          40,
+          12,
+          "busy"
+        ],
+        [
+          5,
+          40,
+          10,
+          "second"
+        ],
+        [
+          6,
+          50,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          60,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          24,
+          "second"
+        ],
+        [
+          22,
+          100,
+          24,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the list for sample 2 on paper before each page. Which rows have moved, and which of them must this run leave alone?",
+    "The position of the last row you sent does not move when other rows do. It works as the next page's beginning and as the mark for the next run.",
+    "A page can be mixed: its first rows are before `start`, the rest not. Send the first part, and then you know that no further page is needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p * c log c) per case for p pages and c changes",
+      "space": "O(c)",
+      "summary": "Build the whole table again from the list of changes for the moment of each page, and take from it the first rows that are after the position and before the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per run for m rows received",
+      "space": "O(limit)",
+      "summary": "Fix the upper end with the clock before reading, walk by the position of the last row, and let that position be the mark."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A list of eight lots in the order of their last change, read in pages of two. Between the pages a lot changes and jumps to the end. One control reads by row count and skips lots; the other goes on after the last row it read.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"how","kind":"choice","label":{"en":"the next page begins","hi-Latn":"agla page shuru hota hai"},"values":[{"en":"count the rows","hi-Latn":"rows ginkar"},{"en":"after last row","hi-Latn":"last row ke baad"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The run starts at second 50. Eight lots wait, the one that changed first stands first. A page has 2 lots.","hi-Latn":"Run second 50 par shuru hoti hai. Aath lots hain, jo sabse pehle badla wo sabse aage. Ek page mein 2 lots hain."},"panels":[{"type":"cells","rows":[["P1","P2","P3","P4","P5","P6","P7","P8"],[11,14,17,20,24,26,31,35],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"0","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"0","tone":"third"}]},{"caption":{"en":"Page 1 brings P1 and P2.","hi-Latn":"Page 1 mein P1 aur P2 aate hain."},"panels":[{"type":"cells","rows":[["P1","P2","P3","P4","P5","P6","P7","P8"],[11,14,17,20,24,26,31,35],["now","now",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"2","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"0","tone":"third"}]},{"caption":{"en":"Before the next page P1 changes at second 51. It goes to the end, and the lots behind its old place move one to the left.","hi-Latn":"Agle page se pehle P1 second 51 par badalta hai. Wo ant mein jaata hai, aur uski purani jagah ke peeche wale lots ek baayein khisakte hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P6","P7","P8","P1"],[14,17,20,24,26,31,35,51],["read",null,null,null,null,null,null,"later"]],"tones":[["second",null,null,null,null,null,null,"third"],["second",null,null,null,null,null,null,"third"],["second",null,null,null,null,null,null,"third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"2","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"1","tone":"third"}]},{"caption":{"en":"Page 2 brings P4 and P5.","hi-Latn":"Page 2 mein P4 aur P5 aate hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P6","P7","P8","P1"],[14,17,20,24,26,31,35,51],["read","skipped","now","now",null,null,null,"later"]],"tones":[["second","bad","good","good",null,null,null,"third"],["second","bad","good","good",null,null,null,"third"],["second","bad","good","good",null,null,null,"third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"4","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"1","tone":"third"}]},{"caption":{"en":"Before the next page P6 changes at second 54. It goes to the end, and the lots behind its old place move one to the left.","hi-Latn":"Agle page se pehle P6 second 54 par badalta hai. Wo ant mein jaata hai, aur uski purani jagah ke peeche wale lots ek baayein khisakte hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P7","P8","P1","P6"],[14,17,20,24,31,35,51,54],["read","skipped","read","read",null,null,"later","later"]],"tones":[["second","bad","second","second",null,null,"third","third"],["second","bad","second","second",null,null,"third","third"],["second","bad","second","second",null,null,"third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"4","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"2","tone":"third"}]},{"caption":{"en":"Page 3 brings P7 and P8.","hi-Latn":"Page 3 mein P7 aur P8 aate hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P7","P8","P1","P6"],[14,17,20,24,31,35,51,54],["read","skipped","read","read","now","now","later","later"]],"tones":[["second","bad","second","second","good","good","third","third"],["second","bad","second","second","good","good","third","third"],["second","bad","second","second","good","good","third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"6","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"2","tone":"third"}]},{"caption":{"en":"Before the next page P2 changes at second 57. It goes to the end, and the lots behind its old place move one to the left.","hi-Latn":"Agle page se pehle P2 second 57 par badalta hai. Wo ant mein jaata hai, aur uski purani jagah ke peeche wale lots ek baayein khisakte hain."},"panels":[{"type":"cells","rows":[["P3","P4","P5","P7","P8","P1","P6","P2"],[17,20,24,31,35,51,54,57],["skipped","read","read","read","read","later","later","later"]],"tones":[["bad","second","second","second","second","third","third","third"],["bad","second","second","second","second","third","third","third"],["bad","second","second","second","second","third","third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"6","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"3","tone":"third"}]},{"caption":{"en":"Page 4 holds only changes from second 50 on. The run ends. Skipped lots of its own: 1.","hi-Latn":"Page 4 mein sirf second 50 ya baad ke changes hain. Run khatam. Uske apne chhoote hue lots: 1."},"panels":[{"type":"cells","rows":[["P3","P4","P5","P7","P8","P1","P6","P2"],[17,20,24,31,35,51,54,57],["skipped","read","read","read","read","later","later","later"]],"tones":[["bad","second","second","second","second","third","third","third"],["bad","second","second","second","second","third","third","third"],["bad","second","second","second","second","third","third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"6","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"3","tone":"third"}]}]},{"frames":[{"caption":{"en":"The run starts at second 50. Eight lots wait, the one that changed first stands first. A page has 2 lots.","hi-Latn":"Run second 50 par shuru hoti hai. Aath lots hain, jo sabse pehle badla wo sabse aage. Ek page mein 2 lots hain."},"panels":[{"type":"cells","rows":[["P1","P2","P3","P4","P5","P6","P7","P8"],[11,14,17,20,24,26,31,35],[null,null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"0","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"0","tone":"third"}]},{"caption":{"en":"Page 1 brings P1 and P2.","hi-Latn":"Page 1 mein P1 aur P2 aate hain."},"panels":[{"type":"cells","rows":[["P1","P2","P3","P4","P5","P6","P7","P8"],[11,14,17,20,24,26,31,35],["now","now",null,null,null,null,null,null]],"tones":[["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null],["good","good",null,null,null,null,null,null]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"2","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"0","tone":"third"}]},{"caption":{"en":"Before the next page P1 changes at second 51. It goes to the end, and the lots behind its old place move one to the left.","hi-Latn":"Agle page se pehle P1 second 51 par badalta hai. Wo ant mein jaata hai, aur uski purani jagah ke peeche wale lots ek baayein khisakte hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P6","P7","P8","P1"],[14,17,20,24,26,31,35,51],["read",null,null,null,null,null,null,"later"]],"tones":[["second",null,null,null,null,null,null,"third"],["second",null,null,null,null,null,null,"third"],["second",null,null,null,null,null,null,"third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"2","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"1","tone":"third"}]},{"caption":{"en":"Page 2 brings P3 and P4.","hi-Latn":"Page 2 mein P3 aur P4 aate hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P6","P7","P8","P1"],[14,17,20,24,26,31,35,51],["read","now","now",null,null,null,null,"later"]],"tones":[["second","good","good",null,null,null,null,"third"],["second","good","good",null,null,null,null,"third"],["second","good","good",null,null,null,null,"third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"4","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"1","tone":"third"}]},{"caption":{"en":"Before the next page P6 changes at second 54. It goes to the end, and the lots behind its old place move one to the left.","hi-Latn":"Agle page se pehle P6 second 54 par badalta hai. Wo ant mein jaata hai, aur uski purani jagah ke peeche wale lots ek baayein khisakte hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P7","P8","P1","P6"],[14,17,20,24,31,35,51,54],["read","read","read",null,null,null,"later","later"]],"tones":[["second","second","second",null,null,null,"third","third"],["second","second","second",null,null,null,"third","third"],["second","second","second",null,null,null,"third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"4","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"2","tone":"third"}]},{"caption":{"en":"Page 3 brings P5 and P7.","hi-Latn":"Page 3 mein P5 aur P7 aate hain."},"panels":[{"type":"cells","rows":[["P2","P3","P4","P5","P7","P8","P1","P6"],[14,17,20,24,31,35,51,54],["read","read","read","now","now",null,"later","later"]],"tones":[["second","second","second","good","good",null,"third","third"],["second","second","second","good","good",null,"third","third"],["second","second","second","good","good",null,"third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"6","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"2","tone":"third"}]},{"caption":{"en":"Before the next page P2 changes at second 57. It goes to the end, and the lots behind its old place move one to the left.","hi-Latn":"Agle page se pehle P2 second 57 par badalta hai. Wo ant mein jaata hai, aur uski purani jagah ke peeche wale lots ek baayein khisakte hain."},"panels":[{"type":"cells","rows":[["P3","P4","P5","P7","P8","P1","P6","P2"],[17,20,24,31,35,51,54,57],["read","read","read","read",null,"later","later","later"]],"tones":[["second","second","second","second",null,"third","third","third"],["second","second","second","second",null,"third","third","third"],["second","second","second","second",null,"third","third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"6","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"3","tone":"third"}]},{"caption":{"en":"Page 4 brings P8.","hi-Latn":"Page 4 mein P8 aate hain."},"panels":[{"type":"cells","rows":[["P3","P4","P5","P7","P8","P1","P6","P2"],[17,20,24,31,35,51,54,57],["read","read","read","read","now","later","later","later"]],"tones":[["second","second","second","second","good","third","third","third"],["second","second","second","second","good","third","third","third"],["second","second","second","second","good","third","third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"7","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"3","tone":"third"}]},{"caption":{"en":"Page 5 holds only changes from second 50 on. The run ends. Skipped lots of its own: 0.","hi-Latn":"Page 5 mein sirf second 50 ya baad ke changes hain. Run khatam. Uske apne chhoote hue lots: 0."},"panels":[{"type":"cells","rows":[["P3","P4","P5","P7","P8","P1","P6","P2"],[17,20,24,31,35,51,54,57],["read","read","read","read","read","later","later","later"]],"tones":[["second","second","second","second","second","third","third","third"],["second","second","second","second","second","third","third","third"],["second","second","second","second","second","third","third","third"]],"rowNames":["lot","changed","state"],"title":{"en":"The list in the storage now","hi-Latn":"Storage mein abhi ki list"}}],"readouts":[{"label":{"en":"lots read","hi-Latn":"padhe hue lots"},"value":"7","tone":"good"},{"label":{"en":"skipped","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"for the next run","hi-Latn":"agli run ke liye"},"value":"3","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You read a list page by page while its rows change and move to the end. What keeps the run right, and what makes it end?",
+    "back": "Go on from the position of the last row, never by counting rows. Read the source's clock before the first page and take only what is before it. The last position you sent is the next mark."
+  },
+  "related": [
+    "fde-truckload-in-one-minute",
+    "fde-form-open-while-they-weigh",
+    "web-stall-books-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fasal ke hafte mein list hilti rehti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `limit`; `takes`, ek page mein lagne wale milliseconds; `changes` kram se, har ek mein `at` milliseconds mein, `lot` aur `bags`; aur `runs`, wo milliseconds jab runs shuru hoti hain. 5400 par hue change ka `changed_at` 5 hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `runs`, har run ke liye tumhari bheji rows `[changed_at, lot, bags]` ke roop mein, program inhe sort karta hai; aur `portal`, ant mein har lot ke bags.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ limit ≤ 20`\n- `1 ≤ takes ≤ 5000`\n- `0 ≤ changes ≤ 80`\n- `1 ≤ runs ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch na badla ho, to kuch mat bhejo aur aisa mark lautao jisse kuch na khoye."
+      },
+      "hints": [
+        "Sample 2 ke liye har page se pehle list kaagaz par likho. Kaunsi rows hili hain, aur unme se kinhe is run ko chhod dena hai?",
+        "Jo aakhri row tumne bheji uski position nahi hilti, chahe baaki rows hilein. Wahi agle page ki shuruaat hai aur agli run ka mark bhi.",
+        "Page mila jula ho sakta hai: pehli rows `start` se pehle ki, baaki nahi. Pehla hissa bhejo, aur phir pata hai ki aur page nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har page ke pal ke liye changes ki list se poori table phir se banao, aur usme se wo pehli rows lo jo position ke baad aur start se pehle ki hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padhne se pehle ghadi se upar wala kinaara tay karo, aakhri row ki position se aage badho, aur usi position ko mark banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle page mein P1 aur P3 aate hain, doosre mein sirf P2, kyunki list pehle time ke kram mein hai. Doosri run ko sirf P1 ka naya change milta hai."
+            },
+            {
+              "explanation": "Run second 5 mein shuru hoti hai. Pehla page padhte waqt P1 aur P3 badalkar ant mein chale jaate hain, isliye doosre page mein sirf second 5 ki rows hain. Wo agli run ka intezaar karti hain, jo chaaron bhejti hai. Agar mark P5 hota, to P1, P3 aur P4 kho jaate."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath lots ki list, aakhri change ke kram mein, do do ke pages mein padhi jaati hai. Pages ke beech ek lot badalkar ant mein kood jaata hai. Ek tareeka rows ginkar padhta hai aur lots chhodta hai; doosra aakhri padhi row ke baad se badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tum list page by page padh rahe ho aur rows badalkar ant mein jaati rehti hain. Run sahi kaise rahe, aur khatam kaise ho?",
+        "back": "Aakhri row ki position se aage badho, rows ginkar kabhi nahi. Pehle page se pehle source ki ghadi padho aur sirf usse pehle ka lo. Jo aakhri position bheji wahi agla mark hai."
+      }
+    }
+  }
+}

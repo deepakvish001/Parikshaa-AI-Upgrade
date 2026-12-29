@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-what-did-it-do-last-night",
+  "version": 1,
+  "title": "What did it do last night?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1280,
+  "tags": {
+    "topics": [
+      "agents",
+      "logs"
+    ],
+    "patterns": [
+      "state-per-step",
+      "grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, log and tests; the common idea of reporting the state that is left and not the list of events.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case: the log as a JSON list.",
+  "output_format": "For every case one line of JSON: the dict that you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in a log ≤ 300`\n- `1 ≤ no ≤ 1000, each no belongs to one do`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "entries",
+      "type": "int",
+      "min": 0,
+      "max": 300,
+      "note": "lines in one log"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "All four lists are there and empty.",
+    "ties": "Two steps may have the same sentence. Both are written."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-undo-worked.py"
+      },
+      "expect": "WA",
+      "why": "Counts a step as put back as soon as an undo was tried, so a van that could not be cancelled disappears from the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-answer-is-a-no.py"
+      },
+      "expect": "WA",
+      "why": "Reads an undo without an answer as an undo that did nothing, and tells Meena that the step certainly still stands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-undo-settles-it.py"
+      },
+      "expect": "WA",
+      "why": "Takes a refused undo as proof that the step stands, although an earlier undo without an answer may have worked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"look\", \"say\": \"Order R-310 read\", \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 2, \"say\": \"Van booked for Ravi\", \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 3, \"say\": \"Lift booked for 5 pm\", \"result\": \"refused\", \"why\": \"office closed\"}, {\"kind\": \"undo\", \"of\": 2, \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 5, \"say\": \"Bed B-2 held\", \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 6, \"say\": \"Time sent to Asha\", \"result\": \"no answer\"}]\n",
+          "expected": "{\"check\": [\"Time sent to Asha\"], \"done\": [\"Bed B-2 held\"], \"put_back\": [\"Van booked for Ravi\"], \"refused\": [\"Lift booked for 5 pm (office closed)\"]}\n",
+          "explanation": "The van was booked and later cancelled, so it is no longer \"done\". Nobody knows whether Asha got her message: Meena should check."
+        },
+        {
+          "input": "2\n[{\"kind\": \"do\", \"no\": 1, \"say\": \"Sofa S-4 held\", \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 1, \"result\": \"refused\"}, {\"kind\": \"do\", \"no\": 4, \"say\": \"Van booked for Ravi\", \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 4, \"result\": \"no answer\"}, {\"kind\": \"undo\", \"of\": 4, \"result\": \"refused\"}]\n[]\n",
+          "expected": "{\"check\": [\"Van booked for Ravi\"], \"done\": [\"Sofa S-4 held\"], \"put_back\": [], \"refused\": []}\n{\"check\": [], \"done\": [], \"put_back\": [], \"refused\": []}\n",
+          "explanation": "The sofa is still held. For the van the first undo may have worked, and that may be just why the second was refused. So it stays open."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 1, \"say\": \"Bed B-2 held\", \"result\": \"ok\"}]\n",
+          "note": "one step that worked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"look\", \"say\": \"Order R-310 read\", \"result\": \"ok\"}, {\"kind\": \"look\", \"say\": \"Stock read\", \"result\": \"no answer\"}]\n",
+          "note": "only looks"
+        },
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 1000, \"say\": \"Bed B-2 held\", \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 1000, \"result\": \"ok\"}]\n",
+          "note": "done and undone at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 1, \"say\": \"Van booked for Ravi\", \"result\": \"no answer\"}, {\"kind\": \"undo\", \"of\": 1, \"result\": \"ok\"}]\n",
+          "note": "no answer to the step, but its undo worked"
+        },
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 1, \"say\": \"Van booked for Ravi\", \"result\": \"no answer\"}, {\"kind\": \"undo\", \"of\": 1, \"result\": \"refused\"}]\n",
+          "note": "no answer to the step, and its undo was refused"
+        },
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 1, \"say\": \"Van booked for Ravi\", \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 1, \"result\": \"refused\"}, {\"kind\": \"undo\", \"of\": 1, \"result\": \"no answer\"}, {\"kind\": \"undo\", \"of\": 1, \"result\": \"ok\"}]\n",
+          "note": "undone at the third try"
+        },
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 7, \"say\": \"Van booked for Ravi\", \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 7, \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 9, \"say\": \"Van booked for Ravi\", \"result\": \"ok\"}]\n",
+          "note": "the same sentence twice, one of them put back"
+        },
+        {
+          "input": "1\n[{\"kind\": \"do\", \"no\": 3, \"say\": \"Sofa S-4 held\", \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 4, \"say\": \"Time sent to Zoë\", \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 4, \"result\": \"ok\"}, {\"kind\": \"undo\", \"of\": 3, \"result\": \"ok\"}, {\"kind\": \"do\", \"no\": 8, \"say\": \"Lift booked for 5 pm\", \"result\": \"refused\", \"why\": \"office closed\"}]\n",
+          "note": "undos in another order than the steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          10,
+          "undo"
+        ],
+        [
+          4,
+          40,
+          10,
+          "open"
+        ],
+        [
+          5,
+          40,
+          20,
+          "undo"
+        ],
+        [
+          6,
+          60,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          300,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          300,
+          "undo"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          15,
+          "open"
+        ],
+        [
+          22,
+          200,
+          15,
+          "undo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not think in lines of the log. Think of one step and ask what Meena would find if she looked now.",
+    "Give each step a state when its `do` comes, and let a later `undo` change that state. Which results of an undo change nothing?",
+    "`ok` moves a step to `put_back`, `no answer` moves it to `check`, `refused` leaves it where it is. Fill the lists at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e²) per case",
+      "space": "O(e)",
+      "summary": "For every step collect the results of all its undos by reading the log once more, and decide from that set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e) per case",
+      "space": "O(e)",
+      "summary": "Keep one state for each step number, let each undo change it, and write every sentence into the list of its last state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you turn an agent's log into a report for a person?",
+    "back": "Keep one state for each step and let later entries change it. Report the state that is left: done, put back, refused, or not known. \"No answer\" is its own list, for a person to check."
+  },
+  "related": [
+    "fde-van-came-for-nothing",
+    "fde-meena-takes-over",
+    "fde-two-vans-for-one-bed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ko isne kya kiya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case hai: log, JSON list ki tarah.",
+      "output_format": "Har case ke liye JSON ki ek line: tumhara return kiya hua dict.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ entries in a log ≤ 300`\n- `1 ≤ no ≤ 1000, each no belongs to one do`",
+      "statement_rules": {
+        "output_when_empty": "Chaaron lists hoti hain, khaali.",
+        "ties": "Do steps ka vaakya ek jaisa ho sakta hai. Dono likhe jaate hain."
+      },
+      "hints": [
+        "Log ki lines mein mat socho. Ek step ko lo aur poocho ki Meena abhi dekhe to kya paayegi.",
+        "`do` aane par har step ko ek state do, aur baad ka `undo` us state ko badle. Undo ka kaunsa result kuch nahi badalta?",
+        "`ok` step ko `put_back` mein le jaata hai, `no answer` use `check` mein, `refused` use wahin rehne deta hai. Lists ant mein bharo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke liye log dobara padhkar uske saare undo ke results jama karo, aur us set se faisla karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step number ki ek state rakho, har undo use badle, aur har vaakya ko uski aakhri state wali list mein likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Van book hui aur baad mein cancel, isliye ab wo \"done\" nahi hai. Asha ko message mila ya nahi, kisi ko nahi pata: Meena ko dekhna chahiye."
+            },
+            {
+              "explanation": "Sofa abhi bhi hold par hai. Van ka pehla undo shayad chal gaya tha, aur ho sakta hai doosra isi wajah se mana hua. Isliye baat khuli rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Agent ke log ko insaan ke liye report mein kaise badloge?",
+        "back": "Har step ki ek state rakho aur baad ki entries use badlein. Jo state bachi wahi batao: done, put back, refused, ya pata nahi. \"No answer\" ki apni list hai, taaki koi insaan dekh le."
+      }
+    }
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-form-open-while-they-weigh",
+  "version": 1,
+  "title": "The form stays open while they weigh",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "overlap-window",
+      "deduplication",
+      "revision-numbers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of reading again a window before the watermark and removing what repeats.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `overlap`; `mark`, the mark before the first run; `portal`, the `rev` that the portal holds for each lot at the start; `entries` in the order in which they were saved, with one more field `saved_at` that only the program sees; and `runs`, the minutes of the runs.",
+  "output_format": "For every case one line of JSON, a list with one item for each run: `put`, the entries you put as `[lot, rev, bags]`, sorted by the program; and `mark`, what you returned.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ overlap ≤ 120`\n- `0 ≤ entries ≤ 60`\n- `1 ≤ runs ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "overlap",
+      "type": "int",
+      "min": 0,
+      "max": 120,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the window holds no entry, put nothing and return the mark as it is.",
+    "ties": "Two entries with the same lot and rev are the same entry; put it once at most."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-latest-form-wins.py"
+      },
+      "expect": "WA",
+      "why": "Chooses a lot's entry by opened_at, so when two forms were open together the older save beats the newer one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-known-lots-are-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Takes out every lot that the portal knows, and its later changes never arrive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "Takes the latest time of this window as the mark even when it is earlier than the old one, and the window creeps backwards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"overlap\": 30, \"mark\": 0, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 5, \"bags\": 80, \"saved_at\": 9}, {\"lot\": \"P3\", \"rev\": 1, \"opened_at\": 18, \"bags\": 40, \"saved_at\": 19}, {\"lot\": \"P2\", \"rev\": 1, \"opened_at\": 8, \"bags\": 30, \"saved_at\": 36}], \"runs\": [20, 40]}\n",
+          "expected": "[{\"mark\": 18, \"put\": [[\"P1\", 1, 80], [\"P3\", 1, 40]]}, {\"mark\": 18, \"put\": [[\"P2\", 1, 30]]}]\n",
+          "explanation": "The form of P2 was opened at 8 and saved at 36. The run at 40 reads from 18 - 30, finds all three entries, and puts only the one that the portal does not hold."
+        },
+        {
+          "input": "1\n{\"overlap\": 20, \"mark\": 50, \"portal\": {\"P1\": 1}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 33, \"bags\": 80, \"saved_at\": 40}, {\"lot\": \"P1\", \"rev\": 2, \"opened_at\": 48, \"bags\": 60, \"saved_at\": 52}, {\"lot\": \"P1\", \"rev\": 3, \"opened_at\": 44, \"bags\": 30, \"saved_at\": 60}, {\"lot\": \"P1\", \"rev\": 3, \"opened_at\": 44, \"bags\": 30, \"saved_at\": 60}], \"runs\": [55, 62, 70]}\n",
+          "expected": "[{\"mark\": 50, \"put\": [[\"P1\", 2, 60]]}, {\"mark\": 50, \"put\": [[\"P1\", 3, 30]]}, {\"mark\": 50, \"put\": []}]\n",
+          "explanation": "Revision 3 was opened at 44, before revision 2, but it was saved later and is the truth. It stands in the log twice and is put once. The mark stays 50, because nothing was opened after 50."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"overlap\": 10, \"mark\": 0, \"portal\": {}, \"entries\": [], \"runs\": [5]}\n",
+          "note": "an empty log"
+        },
+        {
+          "input": "1\n{\"overlap\": 0, \"mark\": 0, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 3, \"bags\": 5, \"saved_at\": 3}], \"runs\": [4, 5]}\n",
+          "note": "one entry, two runs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"overlap\": 30, \"mark\": 0, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 40, \"bags\": 5, \"saved_at\": 40}, {\"lot\": \"P2\", \"rev\": 1, \"opened_at\": 11, \"bags\": 6, \"saved_at\": 41}, {\"lot\": \"P3\", \"rev\": 1, \"opened_at\": 12, \"bags\": 7, \"saved_at\": 42}], \"runs\": [40, 41, 42]}\n",
+          "note": "a form that stayed open exactly as long as the overlap"
+        },
+        {
+          "input": "1\n{\"overlap\": 60, \"mark\": 10, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 0, \"bags\": 5, \"saved_at\": 12}], \"runs\": [12, 13]}\n",
+          "note": "the window begins before minute 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"overlap\": 25, \"mark\": 100, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 80, \"bags\": 5, \"saved_at\": 101}, {\"lot\": \"P2\", \"rev\": 1, \"opened_at\": 76, \"bags\": 6, \"saved_at\": 101}, {\"lot\": \"P3\", \"rev\": 1, \"opened_at\": 78, \"bags\": 6, \"saved_at\": 103}], \"runs\": [102, 104, 105]}\n",
+          "note": "the mark is later than all that comes"
+        },
+        {
+          "input": "1\n{\"overlap\": 20, \"mark\": 0, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 9, \"bags\": 80, \"saved_at\": 10}, {\"lot\": \"P1\", \"rev\": 2, \"opened_at\": 12, \"bags\": 70, \"saved_at\": 13}, {\"lot\": \"P1\", \"rev\": 3, \"opened_at\": 11, \"bags\": 0, \"saved_at\": 14}], \"runs\": [15, 16]}\n",
+          "note": "three saves of one lot between two runs"
+        },
+        {
+          "input": "1\n{\"overlap\": 20, \"mark\": 0, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 9, \"bags\": 80, \"saved_at\": 14}, {\"lot\": \"P1\", \"rev\": 2, \"opened_at\": 12, \"bags\": 70, \"saved_at\": 14}, {\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 9, \"bags\": 80, \"saved_at\": 14}], \"runs\": [14, 20]}\n",
+          "note": "the repeated copy arrives after a newer entry"
+        },
+        {
+          "input": "1\n{\"overlap\": 15, \"mark\": 0, \"portal\": {}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 9, \"bags\": 80, \"saved_at\": 10}, {\"lot\": \"P1\", \"rev\": 2, \"opened_at\": 9, \"bags\": 55, \"saved_at\": 20}], \"runs\": [22]}\n",
+          "note": "two forms of one lot opened in the same minute"
+        },
+        {
+          "input": "1\n{\"overlap\": 15, \"mark\": 20, \"portal\": {\"P1\": 1, \"P2\": 1}, \"entries\": [{\"lot\": \"P1\", \"rev\": 1, \"opened_at\": 9, \"bags\": 80, \"saved_at\": 10}, {\"lot\": \"P2\", \"rev\": 1, \"opened_at\": 19, \"bags\": 55, \"saved_at\": 20}], \"runs\": [20, 25]}\n",
+          "note": "the portal is up to date"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          10,
+          "two"
+        ],
+        [
+          3,
+          40,
+          10,
+          "zero"
+        ],
+        [
+          4,
+          40,
+          10,
+          "wide"
+        ],
+        [
+          5,
+          40,
+          10,
+          "back"
+        ],
+        [
+          6,
+          60,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          90,
+          55,
+          "mix"
+        ],
+        [
+          12,
+          90,
+          55,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "two"
+        ],
+        [
+          22,
+          150,
+          20,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With an overlap, nearly every run reads entries that it has sent before. Who can tell you which ones, without a notebook of your own?",
+    "First make the window small: one entry for each lot. By which field do you choose it, when two clerks were at work?",
+    "A dict from lot to its entry with the highest `rev`, then one call of `portal.revs` with all its keys, then a comparison for each lot."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e * e) per run",
+      "space": "O(e)",
+      "summary": "For each saved entry ask three plain questions: is it in the window, does the log hold a higher rev of its lot in the window, and is the portal behind it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per run for m entries in the window",
+      "space": "O(m)",
+      "summary": "Reduce the window to the highest rev of each lot, ask the portal once what it holds, and put only what is newer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Forms as bars from the minute they were opened to the minute they were saved. Run by run the shaded window moves right and picks up what was saved. A control changes the overlap, and with a short one some bars are missed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"overlap","kind":"slider","label":{"en":"overlap in minutes","hi-Latn":"overlap minutes mein"},"values":["0","6","12","31"],"start":2}],"marks":[{"type":"rects","boxes":[[4,8.7,7,9.3]],"tone":"main"},{"type":"words","at":[8,9],"text":{"en":"P1","hi-Latn":"P1"},"tone":"main"},{"type":"rects","boxes":[[3,7.7,34,8.3]],"tone":"main"},{"type":"words","at":[35,8],"text":{"en":"P2","hi-Latn":"P2"},"tone":"main"},{"type":"rects","boxes":[[14,6.7,18,7.3]],"tone":"main"},{"type":"words","at":[19,7],"text":{"en":"P3","hi-Latn":"P3"},"tone":"main"},{"type":"rects","boxes":[[22,5.7,27,6.3]],"tone":"main"},{"type":"words","at":[28,6],"text":{"en":"P4","hi-Latn":"P4"},"tone":"main"},{"type":"rects","boxes":[[31,4.7,49,5.3]],"tone":"main"},{"type":"words","at":[50,5],"text":{"en":"P5","hi-Latn":"P5"},"tone":"main"},{"type":"rects","boxes":[[36,3.7,39,4.3]],"tone":"main"},{"type":"words","at":[40,4],"text":{"en":"P6","hi-Latn":"P6"},"tone":"main"},{"type":"rects","boxes":[[45,2.7,47,3.3]],"tone":"main"},{"type":"words","at":[48,3],"text":{"en":"P7","hi-Latn":"P7"},"tone":"main"},{"type":"rects","boxes":[[41,1.7,58,2.3]],"tone":"main"},{"type":"words","at":[59,2],"text":{"en":"P8","hi-Latn":"P8"},"tone":"main"},{"type":"rects","boxes":[[55,0.7,57,1.3]],"tone":"main"},{"type":"words","at":[58,1],"text":{"en":"P9","hi-Latn":"P9"},"tone":"main"},{"type":"rects","boxes":[[0,0.3,20,9.7]],"tone":"mute"},{"type":"rects","boxes":[[4,8.7,7,9.3]],"tone":"good"},{"type":"words","at":[8,9],"text":{"en":"P1 new","hi-Latn":"P1 naya"},"tone":"good"},{"type":"rects","boxes":[[14,6.7,18,7.3]],"tone":"good"},{"type":"words","at":[19,7],"text":{"en":"P3 new","hi-Latn":"P3 naya"},"tone":"good"},{"type":"rects","boxes":[[14,0.3,40,9.7]],"tone":"mute"},{"type":"rects","boxes":[[4,8.7,7,9.3]],"tone":"second"},{"type":"words","at":[8,9],"text":{"en":"P1 sent","hi-Latn":"P1 gaya"},"tone":"second"},{"type":"rects","boxes":[[3,7.7,34,8.3]],"tone":"bad"},{"type":"words","at":[35,8],"text":{"en":"P2 missed","hi-Latn":"P2 chhoota"},"tone":"bad"},{"type":"rects","boxes":[[14,6.7,18,7.3]],"tone":"second"},{"type":"words","at":[19,7],"text":{"en":"P3 sent","hi-Latn":"P3 gaya"},"tone":"second"},{"type":"rects","boxes":[[22,5.7,27,6.3]],"tone":"good"},{"type":"words","at":[28,6],"text":{"en":"P4 new","hi-Latn":"P4 naya"},"tone":"good"},{"type":"rects","boxes":[[36,3.7,39,4.3]],"tone":"good"},{"type":"words","at":[40,4],"text":{"en":"P6 new","hi-Latn":"P6 naya"},"tone":"good"},{"type":"rects","boxes":[[36,0.3,60,9.7]],"tone":"mute"},{"type":"rects","boxes":[[22,5.7,27,6.3]],"tone":"second"},{"type":"words","at":[28,6],"text":{"en":"P4 sent","hi-Latn":"P4 gaya"},"tone":"second"},{"type":"rects","boxes":[[31,4.7,49,5.3]],"tone":"bad"},{"type":"words","at":[50,5],"text":{"en":"P5 missed","hi-Latn":"P5 chhoota"},"tone":"bad"},{"type":"rects","boxes":[[36,3.7,39,4.3]],"tone":"second"},{"type":"words","at":[40,4],"text":{"en":"P6 sent","hi-Latn":"P6 gaya"},"tone":"second"},{"type":"rects","boxes":[[45,2.7,47,3.3]],"tone":"good"},{"type":"words","at":[48,3],"text":{"en":"P7 new","hi-Latn":"P7 naya"},"tone":"good"},{"type":"rects","boxes":[[41,1.7,58,2.3]],"tone":"good"},{"type":"words","at":[59,2],"text":{"en":"P8 new","hi-Latn":"P8 naya"},"tone":"good"},{"type":"rects","boxes":[[55,0.7,57,1.3]],"tone":"good"},{"type":"words","at":[58,1],"text":{"en":"P9 new","hi-Latn":"P9 naya"},"tone":"good"},{"type":"rects","boxes":[[55,0.3,80,9.7]],"tone":"mute"},{"type":"rects","boxes":[[45,2.7,47,3.3]],"tone":"second"},{"type":"words","at":[48,3],"text":{"en":"P7 sent","hi-Latn":"P7 gaya"},"tone":"second"},{"type":"rects","boxes":[[41,1.7,58,2.3]],"tone":"second"},{"type":"words","at":[59,2],"text":{"en":"P8 sent","hi-Latn":"P8 gaya"},"tone":"second"},{"type":"rects","boxes":[[55,0.7,57,1.3]],"tone":"second"},{"type":"words","at":[58,1],"text":{"en":"P9 sent","hi-Latn":"P9 gaya"},"tone":"second"},{"type":"rects","boxes":[[8,0.3,40,9.7]],"tone":"mute"},{"type":"rects","boxes":[[30,0.3,60,9.7]],"tone":"mute"},{"type":"rects","boxes":[[31,4.7,49,5.3]],"tone":"good"},{"type":"words","at":[50,5],"text":{"en":"P5 new","hi-Latn":"P5 naya"},"tone":"good"},{"type":"rects","boxes":[[49,0.3,80,9.7]],"tone":"mute"},{"type":"rects","boxes":[[31,4.7,49,5.3]],"tone":"second"},{"type":"words","at":[50,5],"text":{"en":"P5 sent","hi-Latn":"P5 gaya"},"tone":"second"},{"type":"rects","boxes":[[2,0.3,40,9.7]],"tone":"mute"},{"type":"rects","boxes":[[3,7.7,34,8.3]],"tone":"good"},{"type":"words","at":[35,8],"text":{"en":"P2 new","hi-Latn":"P2 naya"},"tone":"good"},{"type":"rects","boxes":[[24,0.3,60,9.7]],"tone":"mute"},{"type":"rects","boxes":[[3,7.7,34,8.3]],"tone":"second"},{"type":"words","at":[35,8],"text":{"en":"P2 sent","hi-Latn":"P2 gaya"},"tone":"second"},{"type":"rects","boxes":[[43,0.3,80,9.7]],"tone":"mute"},{"type":"rects","boxes":[[0,0.3,40,9.7]],"tone":"mute"},{"type":"rects","boxes":[[5,0.3,60,9.7]],"tone":"mute"},{"type":"rects","boxes":[[24,0.3,80,9.7]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Nine forms: each bar goes from the minute it was opened to the minute it was saved. The log knows only saved ones.","hi-Latn":"Nau forms: har bar khulne ke minute se save hone ke minute tak hai. Log sirf save hue forms jaanta hai."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"0","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"0","tone":"main"}]},{"caption":{"en":"Run at minute 20: it reads forms opened from minute 0 on. New: P1, P3. Missed so far: 0.","hi-Latn":"Minute 20 ki run: minute 0 ya uske baad khule forms padhti hai. Naye: P1, P3. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[18,19,20,2,3,21,22,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"2","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"14","tone":"main"}]},{"caption":{"en":"Run at minute 40: it reads forms opened from minute 14 on. New: P4, P6. Missed so far: 1.","hi-Latn":"Minute 40 ki run: minute 14 ya uske baad khule forms padhti hai. Naye: P4, P6. Ab tak chhoote: 1."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[23,24,25,26,27,28,29,30,31,8,9,32,33,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"4","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"36","tone":"main"}]},{"caption":{"en":"Run at minute 60: it reads forms opened from minute 36 on. New: P7, P8, P9. Missed so far: 2.","hi-Latn":"Minute 60 ki run: minute 36 ya uske baad khule forms padhti hai. Naye: P7, P8, P9. Ab tak chhoote: 2."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[34,24,25,26,27,28,29,35,36,37,38,39,40,41,42,43,44,45,46],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"7","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"2","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]},{"caption":{"en":"Run at minute 80: it reads forms opened from minute 55 on. New: -. Missed so far: 2.","hi-Latn":"Minute 80 ki run: minute 55 ya uske baad khule forms padhti hai. Naye: -. Ab tak chhoote: 2."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[47,24,25,26,27,28,29,35,36,37,38,39,40,48,49,50,51,52,53],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"7","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"2","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nine forms: each bar goes from the minute it was opened to the minute it was saved. The log knows only saved ones.","hi-Latn":"Nau forms: har bar khulne ke minute se save hone ke minute tak hai. Log sirf save hue forms jaanta hai."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"0","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"0","tone":"main"}]},{"caption":{"en":"Run at minute 20: it reads forms opened from minute 0 on. New: P1, P3. Missed so far: 0.","hi-Latn":"Minute 20 ki run: minute 0 ya uske baad khule forms padhti hai. Naye: P1, P3. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[18,19,20,2,3,21,22,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"2","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"14","tone":"main"}]},{"caption":{"en":"Run at minute 40: it reads forms opened from minute 8 on. New: P4, P6. Missed so far: 1.","hi-Latn":"Minute 40 ki run: minute 8 ya uske baad khule forms padhti hai. Naye: P4, P6. Ab tak chhoote: 1."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[54,24,25,26,27,28,29,30,31,8,9,32,33,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"4","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"36","tone":"main"}]},{"caption":{"en":"Run at minute 60: it reads forms opened from minute 30 on. New: P5, P7, P8, P9. Missed so far: 1.","hi-Latn":"Minute 60 ki run: minute 30 ya uske baad khule forms padhti hai. Naye: P5, P7, P8, P9. Ab tak chhoote: 1."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[55,24,25,26,27,28,29,35,36,56,57,39,40,41,42,43,44,45,46],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"8","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]},{"caption":{"en":"Run at minute 80: it reads forms opened from minute 49 on. New: -. Missed so far: 1.","hi-Latn":"Minute 80 ki run: minute 49 ya uske baad khule forms padhti hai. Naye: -. Ab tak chhoote: 1."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[58,24,25,26,27,28,29,35,36,59,60,39,40,48,49,50,51,52,53],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"8","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"1","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nine forms: each bar goes from the minute it was opened to the minute it was saved. The log knows only saved ones.","hi-Latn":"Nau forms: har bar khulne ke minute se save hone ke minute tak hai. Log sirf save hue forms jaanta hai."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"0","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"0","tone":"main"}]},{"caption":{"en":"Run at minute 20: it reads forms opened from minute 0 on. New: P1, P3. Missed so far: 0.","hi-Latn":"Minute 20 ki run: minute 0 ya uske baad khule forms padhti hai. Naye: P1, P3. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[18,19,20,2,3,21,22,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"2","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"14","tone":"main"}]},{"caption":{"en":"Run at minute 40: it reads forms opened from minute 2 on. New: P2, P4, P6. Missed so far: 0.","hi-Latn":"Minute 40 ki run: minute 2 ya uske baad khule forms padhti hai. Naye: P2, P4, P6. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[61,24,25,62,63,28,29,30,31,8,9,32,33,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"5","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"36","tone":"main"}]},{"caption":{"en":"Run at minute 60: it reads forms opened from minute 24 on. New: P5, P7, P8, P9. Missed so far: 0.","hi-Latn":"Minute 60 ki run: minute 24 ya uske baad khule forms padhti hai. Naye: P5, P7, P8, P9. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[64,24,25,65,66,28,29,35,36,56,57,39,40,41,42,43,44,45,46],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"9","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]},{"caption":{"en":"Run at minute 80: it reads forms opened from minute 43 on. New: -. Missed so far: 0.","hi-Latn":"Minute 80 ki run: minute 43 ya uske baad khule forms padhti hai. Naye: -. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[67,24,25,65,66,28,29,35,36,59,60,39,40,48,49,50,51,52,53],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"9","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nine forms: each bar goes from the minute it was opened to the minute it was saved. The log knows only saved ones.","hi-Latn":"Nau forms: har bar khulne ke minute se save hone ke minute tak hai. Log sirf save hue forms jaanta hai."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"0","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"0","tone":"main"}]},{"caption":{"en":"Run at minute 20: it reads forms opened from minute 0 on. New: P1, P3. Missed so far: 0.","hi-Latn":"Minute 20 ki run: minute 0 ya uske baad khule forms padhti hai. Naye: P1, P3. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[18,19,20,2,3,21,22,6,7,8,9,10,11,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"2","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"14","tone":"main"}]},{"caption":{"en":"Run at minute 40: it reads forms opened from minute 0 on. New: P2, P4, P6. Missed so far: 0.","hi-Latn":"Minute 40 ki run: minute 0 ya uske baad khule forms padhti hai. Naye: P2, P4, P6. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[68,24,25,62,63,28,29,30,31,8,9,32,33,12,13,14,15,16,17],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"5","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"36","tone":"main"}]},{"caption":{"en":"Run at minute 60: it reads forms opened from minute 5 on. New: P5, P7, P8, P9. Missed so far: 0.","hi-Latn":"Minute 60 ki run: minute 5 ya uske baad khule forms padhti hai. Naye: P5, P7, P8, P9. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[69,24,25,65,66,28,29,35,36,56,57,39,40,41,42,43,44,45,46],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"9","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]},{"caption":{"en":"Run at minute 80: it reads forms opened from minute 24 on. New: -. Missed so far: 0.","hi-Latn":"Minute 80 ki run: minute 24 ya uske baad khule forms padhti hai. Naye: -. Ab tak chhoote: 0."},"panels":[{"type":"plot","x":[0,84],"y":[0,10],"marks":[70,24,25,65,66,28,29,35,36,59,60,39,40,48,49,50,51,52,53],"xLabel":{"en":"minute","hi-Latn":"minute"},"hideNumbers":"y"}],"readouts":[{"label":{"en":"sent","hi-Latn":"bheje"},"value":"9","tone":"good"},{"label":{"en":"missed","hi-Latn":"chhoote"},"value":"0","tone":"bad"},{"label":{"en":"mark after the run","hi-Latn":"run ke baad mark"},"value":"55","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Records can appear late, with a time before your mark. How does the sync still find them?",
+    "back": "Read again from the mark minus an overlap that is as long as the longest delay, keep the highest revision of each record, and send only what the other side does not hold yet."
+  },
+  "related": [
+    "fde-truckload-in-one-minute",
+    "fde-updated-in-the-future",
+    "ml-latest-price-known-by-then"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tolte waqt form khula rehta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `overlap`; `mark`, pehli run se pehle ka mark; `portal`, shuru mein har lot ke liye portal ke paas jo `rev` hai; `entries` us kram mein jisme save hui, ek aur field `saved_at` ke saath jo sirf program dekhta hai; aur `runs`, runs ke minutes.",
+      "output_format": "Har case ke liye JSON ki ek line, har run ke liye ek item wali list: `put`, tumhari put ki hui entries `[lot, rev, bags]` ke roop mein, program inhe sort karta hai; aur `mark`, jo tumne return kiya.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ overlap ≤ 120`\n- `0 ≤ entries ≤ 60`\n- `1 ≤ runs ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Window mein koi entry na ho, to kuch put mat karo aur mark waisa hi return karo.",
+        "ties": "Ek hi lot aur rev wali do entries ek hi entry hain; use zyada se zyada ek baar put karo."
+      },
+      "hints": [
+        "Overlap ke saath lagbhag har run wo entries padhti hai jo pehle bhej chuki hai. Apni notebook ke bina kaun bata sakta hai ki kaunsi?",
+        "Pehle window ko chhota karo: har lot ki ek entry. Jab do clerks kaam par the, to use kis field se chunoge?",
+        "Lot se uski sabse bade `rev` wali entry ki dict, phir uski saari keys ke saath `portal.revs` ki ek call, phir har lot ke liye ek comparison."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har save hui entry se teen seedhe sawaal poocho: kya wo window mein hai, kya window mein uske lot ka isse bada rev hai, aur kya portal isse peeche hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Window ko har lot ke sabse bade rev tak chhota karo, portal se ek baar poocho uske paas kya hai, aur sirf naya put karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "P2 ka form 8 par khula aur 36 par save hua. 40 wali run 18 - 30 se padhti hai, use teeno entries milti hain, aur wo sirf wahi put karti hai jo portal ke paas nahi hai."
+            },
+            {
+              "explanation": "Revision 3 ka form 44 par khula, revision 2 se pehle, par save baad mein hua, isliye wahi sach hai. Wo log mein do baar hai aur ek hi baar put hota hai. Mark 50 hi rehta hai, kyunki 50 ke baad koi form nahi khula."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Forms bars ki tarah, khulne ke minute se save hone ke minute tak. Har run mein rangeen window daayein khisakti hai aur save hui entries uthati hai. Ek control se overlap badalta hai, aur chhote overlap mein kuch bars chhoot jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Records der se aa sakte hain, tumhare mark se pehle ke time ke saath. Sync unhe phir bhi kaise paayegi?",
+        "back": "Mark minus overlap se dobara padho, jahan overlap sabse lambi deri jitna ho; har record ka sabse bada revision rakho, aur sirf wo bhejo jo doosri taraf ke paas abhi nahi hai."
+      }
+    }
+  }
+}

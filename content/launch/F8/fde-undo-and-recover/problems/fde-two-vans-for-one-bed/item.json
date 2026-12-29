@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-two-vans-for-one-bed",
+  "version": 1,
+  "title": "Two vans for one bed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "agents",
+      "apis"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "canonical-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, calls and tests; the common practice of recognising a repeated action by what it means and not by the call's number.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `cards`, `calls` (each with `request`, `id`, `tool`, `args`), and `refuse`: the numbers of the desk calls that are refused. The first call that reaches the desk has number 1.",
+  "output_format": "For every case one line of JSON: `answers`, what you returned for each call, and `desk`, the calls that reached the desk as `[tool, args]`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 40`\n- `1 ≤ same fields of a card ≤ 3`\n- `values are texts, whole numbers or null`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "calls",
+      "type": "int",
+      "min": 0,
+      "max": 40,
+      "note": "calls in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no calls both lists are empty.",
+    "no_answer": "A refused thing is not done, so the next call for it reaches the desk again."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-word-counts.py"
+      },
+      "expect": "WA",
+      "why": "Compares all the args, so a new note or a new slot makes a new thing and a second van is booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-no-is-kept-too.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a refusal as well, so the van that was not free in the morning can never be booked in this request."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-other-slot-gets-old-answer.py"
+      },
+      "expect": "WA",
+      "why": "Returns the old answer whatever the details are, so the model tells the customer Wednesday while the van comes on Tuesday."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-request.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the request out of the key, so a customer who orders a second visit next week gets the old one back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\", \"leg\"], \"free\": [\"note\"]}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-310\", \"leg\": \"delivery\", \"slot\": \"Tue 10-12\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_van\", \"args\": {\"slot\": \"Tue 10-12\", \"leg\": \"delivery\", \"order\": \"R-310\"}}, {\"request\": \"Q-1\", \"id\": \"c-3\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-310\", \"leg\": \"pickup\", \"slot\": \"Tue 10-12\"}}], \"refuse\": []}\n",
+          "expected": "{\"answers\": [{\"ok\": true, \"ref\": \"D-1\"}, {\"ok\": true, \"ref\": \"D-1\"}, {\"ok\": true, \"ref\": \"D-2\"}], \"desk\": [[\"book_van\", {\"leg\": \"delivery\", \"order\": \"R-310\", \"slot\": \"Tue 10-12\"}], [\"book_van\", {\"leg\": \"pickup\", \"order\": \"R-310\", \"slot\": \"Tue 10-12\"}]]}\n",
+          "explanation": "The second call has a new `id` and another order of the fields, but it is the first one again: no van, the same answer. The third is the pickup, which is another thing."
+        },
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\"], \"free\": [\"note\"]}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"slot\": \"Tue 10-12\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"slot\": \"Tue 10-12\", \"note\": \"call first\"}}, {\"request\": \"Q-1\", \"id\": \"c-3\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"slot\": \"Tue 10-12\", \"note\": \"please call before\"}}, {\"request\": \"Q-1\", \"id\": \"c-4\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"slot\": \"Wed 16-18\"}}, {\"request\": \"Q-2\", \"id\": \"c-5\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"slot\": \"Wed 16-18\"}}], \"refuse\": [1]}\n",
+          "expected": "{\"answers\": [{\"ok\": false, \"why\": \"not now\"}, {\"ok\": true, \"ref\": \"D-2\"}, {\"ok\": true, \"ref\": \"D-2\"}, {\"first\": {\"note\": \"call first\", \"order\": \"R-5\", \"slot\": \"Tue 10-12\"}, \"ok\": false, \"why\": \"done before\"}, {\"ok\": true, \"ref\": \"D-3\"}], \"desk\": [[\"book_van\", {\"order\": \"R-5\", \"slot\": \"Tue 10-12\"}], [\"book_van\", {\"note\": \"call first\", \"order\": \"R-5\", \"slot\": \"Tue 10-12\"}], [\"book_van\", {\"order\": \"R-5\", \"slot\": \"Wed 16-18\"}]]}\n",
+          "explanation": "The refused first call may be tried again. The third only has other words in the note. The fourth wants another slot for a van that is booked: the model hears which slot it has. `Q-2` is a new request."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {}, \"calls\": [], \"refuse\": []}\n",
+          "note": "no calls"
+        },
+        {
+          "input": "1\n{\"cards\": {\"hold_item\": {\"same\": [\"item\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"hold_item\", \"args\": {\"item\": \"bed B-2\"}}], \"refuse\": []}\n",
+          "note": "one call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"read_order\", \"args\": {\"order\": \"R-5\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"read_order\", \"args\": {\"order\": \"R-5\"}}], \"refuse\": [2]}\n",
+          "note": "a reading tool has no card and always runs"
+        },
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\"}}, {\"request\": \"Q-1\", \"id\": \"c-3\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\"}}, {\"request\": \"Q-1\", \"id\": \"c-4\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\"}}], \"refuse\": [1, 2]}\n",
+          "note": "refused again and again, then done once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\", \"leg\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"leg\": null, \"slot\": \"Tue\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"slot\": \"Tue\", \"helpers\": null}}], \"refuse\": []}\n",
+          "note": "a missing field and a null are the same"
+        },
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\"], \"free\": [\"note\"]}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"note\": \"gate 2\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\", \"helpers\": 2}}], \"refuse\": []}\n",
+          "note": "a detail that was not there before"
+        },
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\", \"leg\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-1\", \"leg\": \"2-3\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-1-2\", \"leg\": \"3\"}}, {\"request\": \"Q-1\", \"id\": \"c-3\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-1\", \"leg\": \"2|3\"}}, {\"request\": \"Q-1\", \"id\": \"c-4\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-1|2\", \"leg\": \"3\"}}, {\"request\": \"Q-1\", \"id\": \"c-5\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-1 2\", \"leg\": \"3\"}}, {\"request\": \"Q-1\", \"id\": \"c-6\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-1\", \"leg\": \"2 3\"}}], \"refuse\": []}\n",
+          "note": "values that look alike when they are glued together"
+        },
+        {
+          "input": "1\n{\"cards\": {\"book_van\": {\"same\": [\"order\"], \"free\": []}, \"book_lift\": {\"same\": [\"order\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\"}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"book_lift\", \"args\": {\"order\": \"R-5\"}}, {\"request\": \"Q-1\", \"id\": \"c-3\", \"tool\": \"book_van\", \"args\": {\"order\": \"R-5\"}}], \"refuse\": []}\n",
+          "note": "two tools with the same fields"
+        },
+        {
+          "input": "1\n{\"cards\": {\"hold_item\": {\"same\": [\"item\"], \"free\": []}}, \"calls\": [{\"request\": \"Q-1\", \"id\": \"c-1\", \"tool\": \"hold_item\", \"args\": {\"item\": \"bed\", \"days\": 2}}, {\"request\": \"Q-1\", \"id\": \"c-2\", \"tool\": \"hold_item\", \"args\": {\"item\": \"bed\", \"days\": 5}}, {\"request\": \"Q-1\", \"id\": \"c-3\", \"tool\": \"hold_item\", \"args\": {\"item\": \"bed\", \"days\": 5}}, {\"request\": \"Q-1\", \"id\": \"c-4\", \"tool\": \"hold_item\", \"args\": {\"item\": \"bed\", \"days\": 2}}], \"refuse\": []}\n",
+          "note": "after a clash the first details still count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "words"
+        ],
+        [
+          4,
+          40,
+          8,
+          "refused"
+        ],
+        [
+          5,
+          40,
+          8,
+          "glue"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          120,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          120,
+          40,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          20,
+          "refused"
+        ],
+        [
+          22,
+          150,
+          20,
+          "glue"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which parts of calls 2 and 3 in sample 2 are equal, and which are only written differently? Which part decides whether a second van comes?",
+    "Make one text out of the request, the tool and the `same` values, and use it as the key in `book`. JSON has only texts as keys.",
+    "`json.dumps([request, tool, ...])` gives such a text and keeps the parts apart. Under it store the answer and the args, and compare the details of old and new args yourself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c²) per case",
+      "space": "O(c)",
+      "summary": "Keep no key at all: for each call look through the list of all earlier calls that worked, and compare field by field."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a) per call",
+      "space": "O(c)",
+      "summary": "A text key made of request, tool and the same fields finds the earlier success at once. Then only the details are compared."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "After a restart the model writes the same step again, in other words. How does the program notice?",
+    "back": "By what the call means: the request, the tool and the fields that name the thing. Not by the call's ID and not by all args. Same details: give the old answer. Other details: say what was done."
+  },
+  "related": [
+    "fde-fourth-floor-became-ninth",
+    "fde-bill-changed-nobody-told",
+    "fde-agent-stopped-mid-swap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bed ke liye do van",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `cards`, `calls` (har ek mein `request`, `id`, `tool`, `args`), aur `refuse`: un desk calls ke number jo mana hoti hain. Desk tak pahunchne wali pehli call ka number 1 hai.",
+      "output_format": "Har case ke liye JSON ki ek line: `answers`, har call par tumhara return, aur `desk`, wo calls jo desk tak pahunchi, `[tool, args]` ki tarah.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ number of calls ≤ 40`\n- `1 ≤ same fields of a card ≤ 3`\n- `values are texts, whole numbers or null`",
+      "statement_rules": {
+        "output_when_empty": "Koi call na ho to dono lists khaali hain.",
+        "no_answer": "Mana hui cheez hui nahi hai, isliye uski agli call phir desk tak jaati hai."
+      },
+      "hints": [
+        "Sample 2 ki call 2 aur 3 mein kaunse hisse barabar hain, aur kaunse sirf alag likhe hain? Doosri van aayegi ya nahi, ye kis hisse se tay hota hai?",
+        "Request, tool aur `same` values se ek text banao, aur use `book` mein key banao. JSON mein keys sirf text hoti hain.",
+        "`json.dumps([request, tool, ...])` aisa text deta hai aur hisson ko alag rakhta hai. Uske neeche jawab aur args rakho, aur purane aur naye args ki details khud compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi key mat rakho: har call ke liye pehle chali hui saari calls ki list dekho, aur field dar field compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Request, tool aur same fields se bani text key purani success ko turant dhoondh leti hai. Phir sirf details compare hoti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri call ka `id` naya hai aur fields ka kram alag, par ye pehli hi call hai: nayi van nahi, wahi jawab. Teesri pickup hai, jo alag cheez hai."
+            },
+            {
+              "explanation": "Mana hui pehli call dobara try ho sakti hai. Teesri mein sirf note ke shabd alag hain. Chauthi book ho chuki van ke liye doosra slot chahti hai: model ko bataya jaata hai ki uska slot kya hai. `Q-2` nayi request hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Restart ke baad model wahi step doosre shabdon mein likhta hai. Program ko kaise pata chale?",
+        "back": "Call ke matlab se: request, tool aur wo fields jo cheez ka naam batate hain. Call ke ID se nahi, saare args se bhi nahi. Wahi details: purana jawab do. Doosri details: batao kya ho chuka hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-questions-about-stand-seven",
+  "version": 1,
+  "title": "Step 4: may stand 7 keep 40 cycles?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "llm",
+      "retrieval"
+    ],
+    "patterns": [
+      "retrieval",
+      "grounded-answers",
+      "output-checks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own customer, rules, replies and tests; answering only from given passages and checking the sources is common practice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f13",
+      "module": "The final project, in steps",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `export` (the text of the sheet), `master`, `rules`, and `questions`. Each question has `question` and `replies`, what the model says call by call; after the last reply it repeats that one.",
+  "output_format": "For every case one line of JSON: a list with one entry for each question: what you returned, and `calls`, the `id`s that you gave the model and the problem, for each call.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stands ≤ 60, 1 ≤ rules ≤ 8, 1 ≤ questions ≤ 10`\n- `1 ≤ replies of a question ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Nothing picked gives \"no source\" and no call of the model.",
+    "ties": "Passages that are equal in both points stay in the order of the list.",
+    "no_answer": "After two bad replies a person must answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-picked-passage.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a number that stands in any picked passage, although the named source does not have it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-words-only.py"
+      },
+      "expect": "WA",
+      "why": "Ranks by common words alone, so the card of the stand in question falls behind talkative rules."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-reply-unchecked.py"
+      },
+      "expect": "WA",
+      "why": "Sends the second reply out without checking it, because it was asked to do better."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-number-as-text.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the digits anywhere in the text, so 40 is found inside 1405."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"A permit is renewed 30 days before it ends. The fee is 1200 rupees.\"}, {\"id\": \"R2\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"questions\": [{\"question\": \"May stand 7 keep 40 cycles?\", \"replies\": [{\"text\": \"Yes, 40 are allowed.\", \"sources\": [\"S-007\"]}, {\"text\": \"No, 30 are allowed there.\", \"sources\": [\"S-007\"]}]}, {\"question\": \"Who won the match yesterday?\", \"replies\": [{\"text\": \"The home team.\", \"sources\": [\"R1\"]}]}]}\n",
+          "expected": "[{\"calls\": [[[\"S-007\"], null], [[\"S-007\"], \"number\"]], \"sources\": [\"S-007\"], \"status\": \"ok\", \"text\": \"No, 30 are allowed there.\"}, {\"calls\": [], \"sources\": [], \"status\": \"no source\", \"text\": null}]\n",
+          "explanation": "The first reply says 40, but the card of stand 7 has only 24 and 30 as its numbers of cycles: the problem is `number`, and the second reply is good. The second question shares no word with any passage, so there is no call at all."
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-120;31/03/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}], \"rules\": [{\"id\": \"R1\", \"text\": \"A permit is renewed 30 days before it ends. The fee is 1200 rupees.\"}, {\"id\": \"R2\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}, {\"id\": \"R3\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}, {\"id\": \"R4\", \"text\": \"A stand stays 3 metres away from a bus stop.\"}], \"questions\": [{\"question\": \"What is the fine when the permit paper is away at stand 8?\", \"replies\": [{\"text\": \"The fine is 500 rupees.\", \"sources\": [\"S-008\"]}, {\"text\": \"The fine is 500 rupees.\", \"sources\": [\"R3\", \"S-008\"]}]}, {\"question\": \"What is the fine for no lights?\", \"replies\": [{\"text\": \"250 rupees.\", \"sources\": [\"R9\"]}, {\"text\": \"\", \"sources\": [\"R2\"]}]}]}\n",
+          "expected": "[{\"calls\": [[[\"S-008\", \"R3\", \"R1\"], null], [[\"S-008\", \"R3\", \"R1\"], \"number\"]], \"sources\": [\"R3\", \"S-008\"], \"status\": \"ok\", \"text\": \"The fine is 500 rupees.\"}, {\"calls\": [[[\"R2\", \"R3\"], null], [[\"R2\", \"R3\"], \"source\"]], \"sources\": [\"R2\", \"R3\"], \"status\": \"ask a person\", \"text\": null}]\n",
+          "explanation": "Stand 8 is named, so its card comes first. Then comes `R3` with three common words. `R1`, `R2`, `R4` and the card of stand 7 share one each, and `R1` comes first in the list. The number 500 needs `R3` as a source. In the second question `R9` was never given and the second reply is empty, so a person must answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"A stand stays 3 metres away from a bus stop.\"}], \"questions\": [{\"question\": \"Is stand 7 open?\", \"replies\": [{\"text\": \"Yes, it is open.\", \"sources\": [\"S-007\"]}]}]}\n",
+          "note": "one card, one rule, a good reply"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"A stand stays 3 metres away from a bus stop.\"}], \"questions\": [{\"question\": \"What is it?\", \"replies\": [{\"text\": \"It is.\", \"sources\": [\"R1\"]}]}]}\n",
+          "note": "a question of little words only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}, {\"id\": \"R2\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}], \"questions\": [{\"question\": \"What is the fine at Lake Gate?\", \"replies\": [{\"text\": \"\", \"sources\": [\"R1\"]}]}]}\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-120;31/03/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}, {\"id\": \"R2\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}, {\"id\": \"R3\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}], \"questions\": [{\"question\": \"What is the fine for the permit?\", \"replies\": [{\"text\": \"500 rupees.\", \"sources\": [\"S-007\"]}, {\"text\": \"500 rupees.\", \"sources\": [\"S-008\"]}]}]}\n",
+          "note": "exactly three fit, and one more that is cut"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"questions\": [{\"question\": \"How much is the fine?\", \"replies\": [{\"text\": \"50 rupees.\", \"sources\": [\"R1\"]}, {\"text\": \"25 rupees.\", \"sources\": [\"R1\"]}, {\"text\": \"250 rupees.\", \"sources\": [\"R1\"]}]}]}\n",
+          "note": "the second reply is the last one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"questions\": [{\"question\": \"Is S-7 open?\", \"replies\": [{\"text\": \"Stand 7 is open till 31 March 2027, with 0024 cycles.\", \"sources\": [\"S-007\"]}]}]}\n",
+          "note": "a number with zeros in front is the same number"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"A permit is renewed 30 days before it ends. The fee is 1200 rupees.\"}], \"questions\": [{\"question\": \"What is the renewal fee of the permit?\", \"replies\": [{\"text\": \"The fee is 200 rupees.\", \"sources\": [\"R1\"]}, {\"text\": \"The fee is 12 rupees.\", \"sources\": [\"R1\"]}]}]}\n",
+          "note": "a number that is only a piece of another one"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}, {\"id\": \"R2\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}], \"questions\": [{\"question\": \"What is the fine for the paper of the permit?\", \"replies\": [{\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R2\"]}, {\"text\": \"The fine is 250 rupees.\", \"sources\": [\"R1\", \"R2\"]}]}]}\n",
+          "note": "the number stands in a picked passage that is not named as a source"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-120;31/03/2027;12\\n40;Law College;CP-131;31/03/2027;25\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}, {\"id\": \"M3\", \"place\": \"Law College\", \"permit\": \"CP-131\", \"allowed\": 25}], \"rules\": [{\"id\": \"R1\", \"text\": \"The permit paper must be valid and open to all.\"}, {\"id\": \"R2\", \"text\": \"A valid permit paper is open to all.\"}, {\"id\": \"R3\", \"text\": \"All must see a valid open permit paper.\"}, {\"id\": \"R4\", \"text\": \"A stand stays 3 metres away from a bus stop.\"}], \"questions\": [{\"question\": \"Is the permit paper of stand 40 valid and open?\", \"replies\": [{\"text\": \"It is valid.\", \"sources\": [\"S-040\"]}]}, {\"question\": \"Is the permit paper of stand 41 valid and open?\", \"replies\": [{\"text\": \"It is valid.\", \"sources\": [\"R3\"]}]}]}\n",
+          "note": "the stand in the question beats rules that share many words"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\\n8;Old Market;CP-120;31/03/2027;12\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}, {\"id\": \"M2\", \"place\": \"Old Market\", \"permit\": \"CP-120\", \"allowed\": 20}], \"rules\": [{\"id\": \"R1\", \"text\": \"A permit is renewed 30 days before it ends. The fee is 1200 rupees.\"}, {\"id\": \"R2\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}, {\"id\": \"R3\", \"text\": \"The permit paper hangs at the stand. The fine is 500 rupees.\"}, {\"id\": \"R4\", \"text\": \"A stand stays 3 metres away from a bus stop.\"}], \"questions\": [{\"question\": \"What does R4 say?\", \"replies\": [{\"text\": \"Keep away from a bus stop.\", \"sources\": [\"R4\"]}]}]}\n",
+          "note": "a rule asked for by its name, and a reply with no numbers"
+        },
+        {
+          "input": "1\n{\"export\": \"Stand;Place;Permit;Valid till;Cycles\\n7;Lake Gate;CP-114;31/03/2027;24\", \"master\": [{\"id\": \"M1\", \"place\": \"Lake Gate\", \"permit\": \"CP-114\", \"allowed\": 30}], \"rules\": [{\"id\": \"R1\", \"text\": \"A permit is renewed 30 days before it ends. The fee is 1200 rupees.\"}, {\"id\": \"R2\", \"text\": \"Lights must burn from 6 to 10 in the evening. The fine is 250 rupees.\"}], \"questions\": [{\"question\": \"When do lights burn?\", \"replies\": [{\"text\": \"From 6 to 10.\", \"sources\": []}]}, {\"question\": \"When do lights burn at stand 7?\", \"replies\": [{\"text\": \"\", \"sources\": [\"R2\"]}, {\"text\": \"From 6 to 10.\", \"sources\": [\"R2\", \"R3\"]}]}]}\n",
+          "note": "text without sources, sources without text, and a source that is only partly right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          "good"
+        ],
+        [
+          3,
+          40,
+          4,
+          "wild"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          6,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          30,
+          "full"
+        ],
+        [
+          12,
+          16,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          6,
+          "wild"
+        ],
+        [
+          22,
+          100,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A clerk asks about stand 7 and uses three words that stand in every rule. Which passage must not fall out of the first three?",
+    "Three small jobs: rank and cut, check one reply, and a loop that runs at most twice. Write the check as a function that returns the name of the problem or `None`.",
+    "For the numbers, make sets of whole numbers from the reply and from the joined texts of the reply's own sources, not of all picked passages. The first set must lie inside the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p · w)",
+      "space": "O(p)",
+      "summary": "Collect the named passages and then the others, points from high to low, and compare every number of the reply with every number of its sources."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p · w + p log p)",
+      "space": "O(p)",
+      "summary": "Sort by named, common words and place, cut at 3, and let one check decide after each of at most two calls."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A model names its sources. Which checks can plain code make before the answer goes out?",
+    "back": "There is at least one source, every source was really given to the model, and every number in the answer stands in the text of a source that it names. One more try with the reason, then a person."
+  },
+  "related": [
+    "fde-board-that-people-edit",
+    "fde-no-cycle-moves-without-a-yes",
+    "fde-questions-with-known-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Step 4: kya stand 7 par 40 cycles reh sakti hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `export` (sheet ka text), `master`, `rules`, aur `questions`. Har question mein `question` hai aur `replies`, yaani model call dar call kya kehta hai; aakhri reply ke baad wo usi ko dohraata hai.",
+      "output_format": "Har case ke liye JSON ki ek line: har question ke liye ek entry ki list: jo tumne return kiya, aur `calls`, yaani har call mein model ko di gayi `id`s aur problem.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stands ≤ 60, 1 ≤ rules ≤ 8, 1 ≤ questions ≤ 10`\n- `1 ≤ replies of a question ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Kuch na chuna jaaye to \"no source\", aur model ko koi call nahi.",
+        "ties": "Jo passages dono baaton mein barabar hain wo list ke kram mein rehte hain.",
+        "no_answer": "Do kharab replies ke baad insaan jawab dega."
+      },
+      "hints": [
+        "Ek clerk stand 7 ke baare mein poochhta hai aur aise teen words bolta hai jo har rule mein hain. Kaunsa passage pehle teen se bahar nahi jaana chahiye?",
+        "Teen chhote kaam hain: kram lagakar kaatna, ek reply check karna, aur zyada se zyada do baar chalne wala loop. Check ko aisa function banao jo problem ka naam ya `None` lautaye.",
+        "Numbers ke liye reply se aur reply ke apne sources ke jude hue texts se poore numbers ke set banao, saare chune hue passages se nahi. Pehla set doosre ke andar hona chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle naam wale passages jama karo phir baaki, points zyada se kam, aur reply ke har number ko uske sources ke har number se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam, common words aur jagah se sort karo, 3 par kaato, aur zyada se zyada do calls mein har ek ke baad ek hi check faisla kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli reply 40 kehti hai, par stand 7 ke card mein cycles ke numbers sirf 24 aur 30 hain: problem `number` hai, aur doosri reply theek hai. Doosre question ka koi word kisi passage se nahi milta, isliye koi call nahi hoti."
+            },
+            {
+              "explanation": "Stand 8 ka naam liya gaya hai, isliye uska card pehle aata hai. Phir teen common words wala `R3` aata hai. `R1`, `R2`, `R4` aur stand 7 ke card ka ek ek word milta hai, aur list mein `R1` pehle hai. Number 500 ke liye source `R3` chahiye. Doosre question mein `R9` diya hi nahi gaya tha aur doosri reply khaali hai, isliye insaan jawab dega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Model apne sources batata hai. Jawab bhejne se pehle seedha code kya kya check kar sakta hai?",
+        "back": "Kam se kam ek source hai, har source sach mein model ko diya gaya tha, aur jawab ka har number us source ke text mein hai jiska naam liya gaya. Wajah ke saath ek aur try, phir insaan."
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-wardrobe-stuck-on-the-van",
+  "version": 1,
+  "title": "The wardrobe is still on the van",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "agents",
+      "retries"
+    ],
+    "patterns": [
+      "compensation",
+      "reverse-dependency-order",
+      "bounded-retries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own furniture rental story, steps and tests; the common practice of compensating in reverse, retrying what is busy and leaving the rest to a person.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f8",
+      "module": "Undo and recover",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case: the list `done` as JSON. Each step also has `says`, the desk's answers to its undo in order; the last one is repeated. Your function does not get `says`.",
+  "output_format": "For every case one line of JSON: `result`, the dict you returned, and `calls`: the refs of your undo calls in order, with `\"wait\"` for each wait.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ steps ≤ 40`\n- `0 ≤ names in on ≤ 4`\n- `1 ≤ answers in says ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 0,
+      "max": 40,
+      "note": "finished steps in one case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no steps nothing is called and all three lists are empty.",
+    "no_answer": "Steps that cannot be taken back are listed in stuck or in kept."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-van-away.py"
+      },
+      "expect": "WA",
+      "why": "Goes on with everything below a failed undo and never looks at what rests on what, so the van goes from under the wardrobe."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-no.py"
+      },
+      "expect": "WA",
+      "why": "Ends all the work at the first undo that will never succeed, although other steps have nothing to do with it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-stuck-block.py"
+      },
+      "expect": "WA",
+      "why": "Lets only a given-up step block what is directly below it, and forgets that a kept step stands there as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gone-is-an-error.py"
+      },
+      "expect": "WA",
+      "why": "Treats \"gone\" like a refusal, so everything below a step that a person has already cancelled stays standing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-three-times-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Repeats a busy undo three times in the same second instead of doing the other work first, and gives up too early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"lift\", \"undo\": \"cancel_lift\", \"ref\": \"K-2\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"load\", \"undo\": \"unload\", \"ref\": \"K-3\", \"on\": [\"van\"], \"says\": [\"ok\"]}]\n",
+          "expected": "{\"calls\": [\"K-3\", \"K-2\", \"K-1\"], \"result\": {\"kept\": [], \"stuck\": [], \"undone\": [\"load\", \"lift\", \"van\"]}}\n",
+          "explanation": "Everything can be taken back in one round, the last step first."
+        },
+        {
+          "input": "2\n[{\"name\": \"helper\", \"undo\": \"drop_helper\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-2\", \"on\": [\"helper\"], \"says\": [\"ok\"]}, {\"name\": \"load\", \"undo\": \"unload\", \"ref\": \"K-3\", \"on\": [\"van\"], \"says\": [\"no\"]}, {\"name\": \"lift\", \"undo\": \"cancel_lift\", \"ref\": \"K-4\", \"on\": [], \"says\": [\"gone\"]}, {\"name\": \"bill\", \"undo\": \"close_bill\", \"ref\": \"K-5\", \"on\": [], \"says\": [\"ok\"]}]\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"busy\", \"ok\"]}, {\"name\": \"load\", \"undo\": \"unload\", \"ref\": \"K-2\", \"on\": [\"van\"], \"says\": [\"busy\", \"ok\"]}, {\"name\": \"lift\", \"undo\": \"cancel_lift\", \"ref\": \"K-3\", \"on\": [], \"says\": [\"ok\"]}]\n",
+          "expected": "{\"calls\": [\"K-5\", \"K-4\", \"K-3\"], \"result\": {\"kept\": [\"helper\", \"van\"], \"stuck\": [[\"load\", \"no\"]], \"undone\": [\"bill\", \"lift\"]}}\n{\"calls\": [\"K-3\", \"K-2\", \"wait\", \"K-2\", \"K-1\", \"wait\", \"K-1\"], \"result\": {\"kept\": [], \"stuck\": [], \"undone\": [\"lift\", \"load\", \"van\"]}}\n",
+          "explanation": "Case 1: the wardrobe stays on the van, so the van stays too, and so does the helper who belongs to it. Case 2: the van is not touched in the first round, because the loading still stands. In round 2 it becomes free and is busy itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[]\n",
+          "note": "nothing was done"
+        },
+        {
+          "input": "1\n[{\"name\": \"text\", \"undo\": null, \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}]\n",
+          "note": "one step that nobody can take back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"busy\", \"busy\", \"ok\"]}]\n",
+          "note": "the third try works"
+        },
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"busy\", \"busy\", \"busy\", \"ok\"]}]\n",
+          "note": "the third busy is the last"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"text\", \"undo\": null, \"ref\": \"K-2\", \"on\": [\"van\"], \"says\": [\"ok\"]}, {\"name\": \"lift\", \"undo\": \"cancel_lift\", \"ref\": \"K-3\", \"on\": [], \"says\": [\"ok\"]}]\n",
+          "note": "a step without an undo holds what is below it"
+        },
+        {
+          "input": "1\n[{\"name\": \"a\", \"undo\": \"x\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"b\", \"undo\": \"x\", \"ref\": \"K-2\", \"on\": [\"a\"], \"says\": [\"ok\"]}, {\"name\": \"c\", \"undo\": \"x\", \"ref\": \"K-3\", \"on\": [\"b\"], \"says\": [\"ok\"]}, {\"name\": \"d\", \"undo\": \"x\", \"ref\": \"K-4\", \"on\": [\"c\"], \"says\": [\"no\"]}]\n",
+          "note": "kept steps hold others, three deep"
+        },
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"busy\", \"busy\", \"ok\"]}, {\"name\": \"load\", \"undo\": \"unload\", \"ref\": \"K-2\", \"on\": [\"van\"], \"says\": [\"busy\", \"busy\", \"gone\"]}]\n",
+          "note": "each step has its own three tries, also when it starts late"
+        },
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"load\", \"undo\": \"unload\", \"ref\": \"K-2\", \"on\": [\"van\"], \"says\": [\"busy\", \"no\"]}, {\"name\": \"lift\", \"undo\": \"cancel_lift\", \"ref\": \"K-3\", \"on\": [], \"says\": [\"busy\", \"ok\"]}]\n",
+          "note": "busy, and then never"
+        },
+        {
+          "input": "1\n[{\"name\": \"van\", \"undo\": \"cancel_van\", \"ref\": \"K-1\", \"on\": [], \"says\": [\"ok\"]}, {\"name\": \"load-1\", \"undo\": \"unload\", \"ref\": \"K-2\", \"on\": [\"van\"], \"says\": [\"no\"]}, {\"name\": \"load-2\", \"undo\": \"unload\", \"ref\": \"K-3\", \"on\": [\"van\"], \"says\": [\"ok\"]}]\n",
+          "note": "two steps rest on one, and one of them stays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          "busy"
+        ],
+        [
+          4,
+          40,
+          6,
+          "tower"
+        ],
+        [
+          5,
+          40,
+          8,
+          "calm"
+        ],
+        [
+          6,
+          60,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          80,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          40,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          8,
+          "tower"
+        ],
+        [
+          22,
+          200,
+          8,
+          "busy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw sample 2 with arrows from each step to what it rests on. Which steps may you touch after the first `\"no\"`?",
+    "One set of standing steps and one dict of the steps given up, with the reason, are enough. A step is blocked if any standing step names it in `on`.",
+    "The later steps come first in a round, so a step that becomes free is reached in the same round. A new round is needed only for a `\"busy\"`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s²) per case",
+      "space": "O(s)",
+      "summary": "For every step work out in which rounds it will be called: it starts in the round in which the last step resting on it is gone. Then sort all these calls by round and place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s²) per round",
+      "space": "O(s)",
+      "summary": "Rounds from the last step to the first over the set of standing steps. A step is skipped while something standing rests on it, and only a busy one brings another round."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One undo in the middle fails. What happens to the others?",
+    "back": "Go on with those that have nothing to do with it. Leave everything it rests on, directly or through others. Try busy ones again in a later round, a few times. Then give a person the list."
+  },
+  "related": [
+    "fde-van-came-for-nothing",
+    "fde-deposit-gone-chairs-still-there",
+    "fde-meena-takes-over"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Almari ab bhi van par hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case hai: `done` list, JSON mein. Har step mein `says` bhi hai, yaani uske undo par desk ke jawab kram se; aakhri dohraaya jaata hai. Tumhare function ko `says` nahi milta.",
+      "output_format": "Har case ke liye JSON ki ek line: `result`, tumhara return kiya hua dict, aur `calls`: tumhari undo calls ke refs kram se, aur har wait ke liye `\"wait\"`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ steps ≤ 40`\n- `0 ≤ names in on ≤ 4`\n- `1 ≤ answers in says ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Koi step na ho to koi call nahi hoti aur teeno lists khaali hain.",
+        "no_answer": "Jo steps wapas nahi ho sakte wo stuck ya kept mein likhe jaate hain."
+      },
+      "hints": [
+        "Sample 2 ko arrows ke saath banao, har step se us tak jis par wo tika hai. Pehle `\"no\"` ke baad kaunse steps chhu sakte ho?",
+        "Khade steps ka ek set aur chhode gaye steps ka ek dict, wajah ke saath, kaafi hai. Step ruka hua hai agar koi khada step use apne `on` mein likhta hai.",
+        "Round mein baad ke steps pehle aate hain, isliye jo step khulta hai wo usi round mein mil jaata hai. Naya round sirf `\"busy\"` ke liye chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke liye nikalo ki wo kaunse rounds mein call hoga: wo us round mein shuru hota hai jisme us par tika aakhri step hat jaata hai. Phir in saari calls ko round aur jagah se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khade steps ke set par aakhri step se pehle tak rounds. Jab tak koi khada step us par tika hai, step chhoot jaata hai, aur sirf busy step se agla round aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sab kuch ek hi round mein wapas ho jaata hai, aakhri step pehle."
+            },
+            {
+              "explanation": "Case 1: almari van par rehti hai, isliye van bhi rehti hai, aur uske saath wala helper bhi. Case 2: pehle round mein van ko nahi chhua jaata, kyunki loading ab bhi khadi hai. Round 2 mein wo khulti hai aur khud busy hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Beech ka ek undo fail ho gaya. Baaki ka kya hoga?",
+        "back": "Jinka usse koi lena dena nahi, unke saath aage badho. Jis par wo tika hai use chhodo, seedha ho ya doosron ke zariye. Busy walon ko baad ke round mein kuch baar aur try karo. Phir list insaan ko do."
+      }
+    }
+  }
+}

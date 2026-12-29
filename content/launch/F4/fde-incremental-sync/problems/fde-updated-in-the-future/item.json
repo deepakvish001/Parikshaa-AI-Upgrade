@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-updated-in-the-future",
+  "version": 1,
+  "title": "Updated minus 7 minutes ago",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "source-clock",
+      "clock-drift",
+      "per-source-watermark"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of keeping marks in the source's own clock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `stores`, a dict from name to all changes of that store, oldest first, and `visits` in order, each with `store`, `served_at` and `our_now`. An answer holds the changes that the store has at its `served_at`.",
+  "output_format": "For every case one line of JSON: `visits`, a list that holds for each visit `asked`, the marks you asked with, and `rows`, what you returned; and `marks` at the end.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stores ≤ 4`\n- `1 ≤ visits ≤ 8`\n- `0 ≤ changes of a store ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no row comes, return an empty list and still move the store's mark to served_at.",
+    "floating": "Minutes are whole and rounded down."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-our-time.py"
+      },
+      "expect": "WA",
+      "why": "Saves the time of our clock as the mark, so a store whose clock is slow is asked only for changes after a time it has not reached yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-age-by-our-clock.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts a time of the store's clock from one of ours, and the portal shows ages that are minus seven minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mark-from-the-last-row.py"
+      },
+      "expect": "WA",
+      "why": "Moves the mark only to the newest row, so a quiet store keeps its old mark and sends its last lot again on every visit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-mark-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Asks a store with the latest mark of any store, which belongs to another clock and to another visit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 40, \"changed_at\": \"2026-12-29 13:50:10\"}, {\"lot\": \"A-2\", \"bags\": 25, \"changed_at\": \"2026-12-29 14:00:00\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:00:00\"}]}\n",
+          "expected": "{\"marks\": {\"Agra\": \"2026-12-29 14:00:00\"}, \"visits\": [{\"asked\": [null], \"rows\": [{\"age_min\": 9, \"bags\": 40, \"changed_at\": \"2026-12-29 13:50:10\", \"lot\": \"A-1\"}, {\"age_min\": 0, \"bags\": 25, \"changed_at\": \"2026-12-29 14:00:00\", \"lot\": \"A-2\"}]}]}\n",
+          "explanation": "The clock of Agra is right, so the times stay as they are. The first change is 9 minutes and 50 seconds old, which is 9 full minutes."
+        },
+        {
+          "input": "1\n{\"stores\": {\"Shimla\": [{\"lot\": \"S-1\", \"bags\": 40, \"changed_at\": \"2026-12-29 13:58:00\"}, {\"lot\": \"S-2\", \"bags\": 25, \"changed_at\": \"2026-12-29 14:03:00\"}], \"Kolar\": [{\"lot\": \"K-1\", \"bags\": 8, \"changed_at\": \"2026-12-29 14:06:00\"}]}, \"visits\": [{\"store\": \"Shimla\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:07:00\"}, {\"store\": \"Kolar\", \"served_at\": \"2026-12-29 14:15:00\", \"our_now\": \"2026-12-29 14:08:00\"}, {\"store\": \"Shimla\", \"served_at\": \"2026-12-29 14:10:00\", \"our_now\": \"2026-12-29 14:17:00\"}]}\n",
+          "expected": "{\"marks\": {\"Kolar\": \"2026-12-29 14:15:00\", \"Shimla\": \"2026-12-29 14:10:00\"}, \"visits\": [{\"asked\": [null], \"rows\": [{\"age_min\": 2, \"bags\": 40, \"changed_at\": \"2026-12-29 14:05:00\", \"lot\": \"S-1\"}]}, {\"asked\": [null], \"rows\": [{\"age_min\": 9, \"bags\": 8, \"changed_at\": \"2026-12-29 13:59:00\", \"lot\": \"K-1\"}]}, {\"asked\": [\"2026-12-29 14:00:00\"], \"rows\": [{\"age_min\": 7, \"bags\": 25, \"changed_at\": \"2026-12-29 14:10:00\", \"lot\": \"S-2\"}]}]}\n",
+          "explanation": "Shimla is 7 minutes slow and Kolar 7 minutes fast. With our 14:07:00 as the mark of Shimla, the lot S-2 of 14:03:00 would never have come."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stores\": {\"Agra\": []}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:00:05\"}]}\n",
+          "note": "a store without any change"
+        },
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:59:59\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 13:59:00\"}]}\n",
+          "note": "one change, one visit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:58:59\"}, {\"lot\": \"A-2\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:59:00\"}, {\"lot\": \"A-3\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:59:01\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:00:30\"}]}\n",
+          "note": "59 seconds, 60 seconds and 61 seconds old"
+        },
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 14:00:00\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:00:30\"}, {\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:20:00\", \"our_now\": \"2026-12-29 14:20:30\"}]}\n",
+          "note": "a change exactly at the mark comes twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"stores\": {\"Shimla\": [{\"lot\": \"S-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 23:57:00\"}]}, \"visits\": [{\"store\": \"Shimla\", \"served_at\": \"2026-12-29 23:58:00\", \"our_now\": \"2026-12-30 00:05:00\"}]}\n",
+          "note": "over midnight on our clock only"
+        },
+        {
+          "input": "1\n{\"stores\": {\"Shimla\": [{\"lot\": \"S-1\", \"bags\": 1, \"changed_at\": \"2025-01-01 00:10:00\"}]}, \"visits\": [{\"store\": \"Shimla\", \"served_at\": \"2025-01-01 01:00:00\", \"our_now\": \"2026-12-29 14:00:00\"}]}\n",
+          "note": "a clock that is more than a year behind"
+        },
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:00:00\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:01:00\"}, {\"store\": \"Agra\", \"served_at\": \"2026-12-29 15:00:00\", \"our_now\": \"2026-12-29 15:01:00\"}, {\"store\": \"Agra\", \"served_at\": \"2026-12-29 16:00:00\", \"our_now\": \"2026-12-29 16:01:00\"}]}\n",
+          "note": "two quiet visits still move the mark"
+        },
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:00:00\"}, {\"lot\": \"A-2\", \"bags\": 2, \"changed_at\": \"2026-12-29 14:30:00\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:01:00\"}, {\"store\": \"Agra\", \"served_at\": \"2026-12-29 15:00:00\", \"our_now\": \"2026-12-29 15:03:00\"}]}\n",
+          "note": "the clock is further off on the second visit"
+        },
+        {
+          "input": "1\n{\"stores\": {\"Agra\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": \"2026-12-29 13:00:00\"}], \"Agra 2\": [{\"lot\": \"B-1\", \"bags\": 2, \"changed_at\": \"2026-12-29 09:30:00\"}]}, \"visits\": [{\"store\": \"Agra\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:01:00\"}, {\"store\": \"Agra 2\", \"served_at\": \"2026-12-29 14:00:00\", \"our_now\": \"2026-12-29 14:02:00\"}]}\n",
+          "note": "two stores of one name's beginning, one never visited before"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "small"
+        ],
+        [
+          3,
+          40,
+          6,
+          "slow"
+        ],
+        [
+          4,
+          40,
+          6,
+          "days"
+        ],
+        [
+          5,
+          40,
+          6,
+          "one"
+        ],
+        [
+          6,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          90,
+          27,
+          "mix"
+        ],
+        [
+          12,
+          90,
+          27,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120,
+          12,
+          "slow"
+        ],
+        [
+          22,
+          120,
+          12,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw two clocks for one store: theirs shows 14:00, ours 14:07. A lot was changed at 13:50 of their clock. What was it on ours, and how old is it?",
+    "An age is the distance between two times of the **same** clock. A mark is only ever shown to one store, so in whose clock must it be?",
+    "`our_now` minus `served_at` is how far the store's clock is off. Add it to `changed_at`, and keep it out of the mark and the age."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(v * c) per case for v visits and c changes",
+      "space": "O(c)",
+      "summary": "Work from the age outwards with real dates: the change lies as far before our time as it lies before the store's time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per visit for m rows received",
+      "space": "O(m)",
+      "summary": "Keep the mark and the age in the store's clock, and use the difference of the two clocks only to write the time that the portal shows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In whose clock do you keep the mark of a sync?",
+    "back": "In the clock of the source that you will ask with it, one mark for each source, taken from its own answer. Our clock is used only to translate a time for the reader."
+  },
+  "related": [
+    "fde-lots-lost-after-portal-outage",
+    "fde-truckload-in-one-minute",
+    "ml-latest-price-known-by-then"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Minus 7 minute pehle update hua",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `stores`, naam se us store ke saare changes ki dict, sabse purana pehle, aur `visits` kram se, har ek mein `store`, `served_at` aur `our_now`. Jawab mein wahi changes hote hain jo store ke paas uske `served_at` par hain.",
+      "output_format": "Har case ke liye JSON ki ek line: `visits`, ek list jisme har visit ke liye `asked` hai, yaani jin marks se tumne maanga, aur `rows`, jo tumne return kiya; aur ant ke `marks`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ stores ≤ 4`\n- `1 ≤ visits ≤ 8`\n- `0 ≤ changes of a store ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi row na aaye, to khaali list return karo aur store ka mark phir bhi served_at kar do.",
+        "floating": "Minutes poore hain, neeche ki taraf round kiye hue."
+      },
+      "hints": [
+        "Ek store ki do ghadiyaan banao: unki 14:00 dikhati hai, hamari 14:07. Unki ghadi ke 13:50 par ek lot badla. Hamari ghadi par ye kab tha, aur kitna purana hai?",
+        "Age **ek hi** ghadi ke do times ke beech ki doori hai. Mark sirf usi store ko dikhaya jaata hai, to wo kiski ghadi ka hona chahiye?",
+        "`our_now` minus `served_at` batata hai ki store ki ghadi kitni hati hui hai. Ise `changed_at` mein jodo, aur mark aur age se door rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Asli dates ke saath age se bahar ki taraf chalo: change hamare time se utna hi pehle hai jitna store ke time se pehle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mark aur age ko store ki ghadi mein rakho, aur dono ghadiyon ka fark sirf wo time likhne mein lagao jo portal dikhata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Agra ki ghadi sahi hai, isliye times waise hi rehte hain. Pehla change 9 minute aur 50 second purana hai, yaani 9 poore minute."
+            },
+            {
+              "explanation": "Shimla 7 minute peeche hai aur Kolar 7 minute aage. Agar Shimla ka mark hamara 14:07:00 hota, to 14:03:00 wala lot S-2 kabhi nahi aata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sync ka mark kiski ghadi mein rakhte ho?",
+        "back": "Us source ki ghadi mein jisse tum us mark ke saath poochoge, har source ka apna mark, usi ke jawab se liya hua. Hamari ghadi sirf padhne wale ke liye time badalne mein kaam aati hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-new-store-loads-over-nights",
+  "version": 1,
+  "title": "A new store joins, a few pages a night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "full-load-then-changes",
+      "resumable-state",
+      "watermark"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, records, numbers and tests; the common practice of a resumable first load followed by changes from the moment it began.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `pages`; `limit`; `takes`, the milliseconds of one call; `changes` in order, each with `at` in milliseconds, `lot` and `bags` (`null` when the lot was emptied); and `nights`, the milliseconds at which the nights begin.",
+  "output_format": "For every case one line of JSON, a list with one item for each night: `lots`, the values of `after` you asked with; `changes`, the values of `since` you asked with; and `portal`, the bags of each lot on the portal after that night.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ pages ≤ 5`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ takes ≤ 5000`\n- `0 ≤ changes ≤ 80`\n- `1 ≤ nights ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "takes",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "milliseconds"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty store has one page without rows, and changes is asked in the same night.",
+    "no_answer": "When the pages of a night are used up and the last page was full, the first copy is not finished; go on the next night."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-when-the-copy-ends.py"
+      },
+      "expect": "WA",
+      "why": "Takes the time at the end of the first copy, so all that changed in the lots copied on earlier nights is never heard of."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-clock-every-night.py"
+      },
+      "expect": "WA",
+      "why": "Reads the clock again at the beginning of each night of the copy and forgets the days in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-emptied-lots-stay.py"
+      },
+      "expect": "WA",
+      "why": "Skips the rows that say gone, so lots that were copied and then sold stay on the portal for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-after-the-changes.py"
+      },
+      "expect": "WA",
+      "why": "Reads the clock after the changes call, and a change that was made while the call was running is never asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-page-at-the-end-of-the-night.py"
+      },
+      "expect": "WA",
+      "why": "Calls the copy finished when the pages of the night are used up, so the rest of the store never reaches the portal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": 3, \"limit\": 2, \"takes\": 100, \"changes\": [{\"at\": 1000, \"lot\": \"G1\", \"bags\": 40}, {\"at\": 1500, \"lot\": \"G2\", \"bags\": 25}, {\"at\": 2000, \"lot\": \"G3\", \"bags\": 60}, {\"at\": 30000, \"lot\": \"G2\", \"bags\": 5}, {\"at\": 90000, \"lot\": \"G4\", \"bags\": 12}], \"nights\": [10200, 70200, 130200]}\n",
+          "expected": "[{\"changes\": [10], \"lots\": [\"\", \"G2\"], \"portal\": {\"G1\": 40, \"G2\": 25, \"G3\": 60}}, {\"changes\": [10], \"lots\": [], \"portal\": {\"G1\": 40, \"G2\": 5, \"G3\": 60}}, {\"changes\": [70], \"lots\": [], \"portal\": {\"G1\": 40, \"G2\": 5, \"G3\": 60, \"G4\": 12}}]\n",
+          "explanation": "The second page has only 1 row, so the copy ends on night 1 and changes is asked from 10, the second in which the copy began. Night 2 asks from 10 again, because that is when night 1 asked for changes."
+        },
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 2, \"takes\": 2000, \"changes\": [{\"at\": 1000, \"lot\": \"G1\", \"bags\": 40}, {\"at\": 1500, \"lot\": \"G2\", \"bags\": 25}, {\"at\": 2000, \"lot\": \"G3\", \"bags\": 60}, {\"at\": 2500, \"lot\": \"G4\", \"bags\": 18}, {\"at\": 30000, \"lot\": \"G1\", \"bags\": null}, {\"at\": 90000, \"lot\": \"G3\", \"bags\": 7}, {\"at\": 133000, \"lot\": \"G2\", \"bags\": 9}], \"nights\": [10000, 70000, 130000, 190000]}\n",
+          "expected": "[{\"changes\": [], \"lots\": [\"\"], \"portal\": {\"G1\": 40, \"G2\": 25}}, {\"changes\": [], \"lots\": [\"G2\"], \"portal\": {\"G1\": 40, \"G2\": 25, \"G3\": 60, \"G4\": 18}}, {\"changes\": [10], \"lots\": [\"G4\"], \"portal\": {\"G2\": 25, \"G3\": 7, \"G4\": 18}}, {\"changes\": [132], \"lots\": [], \"portal\": {\"G2\": 9, \"G3\": 7, \"G4\": 18}}]\n",
+          "explanation": "The copy needs three nights, and the last page is empty. Then changes from 10 tells that G1 is gone and G3 has 7 bags. That call began at 132, and G2 changed at 133 while it was running, so night 4 asks from 132."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 1, \"takes\": 1, \"changes\": [], \"nights\": [0, 5000]}\n",
+          "note": "an empty store"
+        },
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 1, \"takes\": 1, \"changes\": [{\"at\": 0, \"lot\": \"G1\", \"bags\": 5}], \"nights\": [1000, 2000, 3000]}\n",
+          "note": "one lot, copied on the first night and finished on the second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": 2, \"limit\": 2, \"takes\": 10, \"changes\": [{\"at\": 1, \"lot\": \"G1\", \"bags\": 1}, {\"at\": 2, \"lot\": \"G2\", \"bags\": 2}, {\"at\": 3, \"lot\": \"G3\", \"bags\": 3}, {\"at\": 4, \"lot\": \"G4\", \"bags\": 4}], \"nights\": [5000, 65000, 125000]}\n",
+          "note": "the pages of the night are used up exactly at the end of the store"
+        },
+        {
+          "input": "1\n{\"pages\": 2, \"limit\": 2, \"takes\": 10, \"changes\": [{\"at\": 1, \"lot\": \"G1\", \"bags\": 1}, {\"at\": 2, \"lot\": \"G2\", \"bags\": 2}, {\"at\": 3, \"lot\": \"G3\", \"bags\": 3}], \"nights\": [5000, 65000]}\n",
+          "note": "the short page is the last page allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 1, \"takes\": 10, \"changes\": [{\"at\": 1, \"lot\": \"G1\", \"bags\": 1}, {\"at\": 2, \"lot\": \"G2\", \"bags\": 2}, {\"at\": 20000, \"lot\": \"G1\", \"bags\": null}, {\"at\": 90000, \"lot\": \"G1\", \"bags\": 77}], \"nights\": [5000, 65000, 125000, 185000]}\n",
+          "note": "a copied lot is emptied and comes back before the copy ends"
+        },
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 2, \"takes\": 10, \"changes\": [{\"at\": 1, \"lot\": \"G5\", \"bags\": 1}, {\"at\": 2, \"lot\": \"G6\", \"bags\": 2}, {\"at\": 3, \"lot\": \"G7\", \"bags\": 2}, {\"at\": 20000, \"lot\": \"G2\", \"bags\": 9}], \"nights\": [5000, 65000, 125000]}\n",
+          "note": "a new lot whose number is before the place that was reached"
+        },
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 1, \"takes\": 10, \"changes\": [{\"at\": 1, \"lot\": \"G1\", \"bags\": 1}, {\"at\": 2, \"lot\": \"G2\", \"bags\": 2}, {\"at\": 20000, \"lot\": \"G2\", \"bags\": null}], \"nights\": [5000, 65000, 125000]}\n",
+          "note": "a lot is gone before the copy reaches it"
+        },
+        {
+          "input": "1\n{\"pages\": 2, \"limit\": 5, \"takes\": 400, \"changes\": [{\"at\": 5000, \"lot\": \"G1\", \"bags\": 1}, {\"at\": 5700, \"lot\": \"G1\", \"bags\": 8}], \"nights\": [5500, 65000]}\n",
+          "note": "a change in the very second in which the copy begins"
+        },
+        {
+          "input": "1\n{\"pages\": 1, \"limit\": 2, \"takes\": 10, \"changes\": [{\"at\": 1, \"lot\": \"G1\", \"bags\": 1}, {\"at\": 2, \"lot\": \"G2\", \"bags\": 2}, {\"at\": 3, \"lot\": \"G3\", \"bags\": 3}, {\"at\": 20000, \"lot\": \"G2\", \"bags\": null}], \"nights\": [5000, 65000, 125000]}\n",
+          "note": "the last lot that was copied is gone the next night"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          12,
+          "short"
+        ],
+        [
+          4,
+          40,
+          12,
+          "slow"
+        ],
+        [
+          5,
+          40,
+          12,
+          "gone"
+        ],
+        [
+          6,
+          50,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          80,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          80,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          24,
+          "gone"
+        ],
+        [
+          22,
+          100,
+          24,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A lot is copied on night 1 and sold on day 2, and the copy ends on night 5. Which call will tell you, and from which time must it ask?",
+    "Write down the three things that the next night must know: how far the copy has come, when it began, and whether it is finished.",
+    "Read the clock **before** `changes`, keep the value, and put it into the state after the rows are stored."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * c) per case for k calls and c changes",
+      "space": "O(c)",
+      "summary": "Tell the whole story as one long program that simply pauses where a night ends, and look up each call's answer in the full list of changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per night for m rows received",
+      "space": "O(1) in the state",
+      "summary": "Keep in the state how far the copy has come and the time from which changes are still unknown. That time is set before the first page and moves only when changes were read."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A first copy takes many nights. From which time do you ask for changes when it is done?",
+    "back": "From the time just before the first page was read. All that changed while you copied is then told once more, and storing it again does no harm."
+  },
+  "related": [
+    "fde-harvest-week-list-keeps-moving",
+    "fde-lots-lost-after-portal-outage",
+    "web-old-jobs-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naya store judta hai, har raat kuch pages",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `pages`; `limit`; `takes`, ek call ke milliseconds; `changes` kram se, har ek mein `at` milliseconds mein, `lot` aur `bags` (lot khaali hua to `null`); aur `nights`, wo milliseconds jab raatein shuru hoti hain.",
+      "output_format": "Har case ke liye JSON ki ek line, har raat ke liye ek item wali list: `lots`, jin `after` values se tumne maanga; `changes`, jin `since` values se tumne maanga; aur `portal`, us raat ke baad portal par har lot ke bags.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ pages ≤ 5`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ takes ≤ 5000`\n- `0 ≤ changes ≤ 80`\n- `1 ≤ nights ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Khaali store ka ek hi page hai, bina rows ke, aur usi raat changes poocha jaata hai.",
+        "no_answer": "Jab raat ke pages khatam ho jaayein aur aakhri page poora bhara tha, to pehli copy abhi khatam nahi hui; agli raat aage badho."
+      },
+      "hints": [
+        "Ek lot raat 1 ko copy hua, din 2 ko bik gaya, aur copy raat 5 ko khatam hui. Kaunsi call tumhe batayegi, aur use kis time se poochna chahiye?",
+        "Wo teen baatein likho jo agli raat ko pata honi chahiye: copy kahan tak pahunchi, kab shuru hui, aur khatam hui ya nahi.",
+        "Ghadi `changes` se **pehle** padho, value rakho, aur rows store hone ke baad use state mein daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori kahani ko ek lambe program ki tarah chalao jo raat khatam hone par bas ruk jaata hai, aur har call ka jawab changes ki poori list se dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "State mein rakho ki copy kahan tak pahunchi aur kis time se changes abhi pata nahi. Wo time pehle page se pehle set hota hai aur sirf changes padhne par aage badhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre page mein sirf 1 row hai, isliye copy raat 1 ko khatam hoti hai aur changes 10 se poocha jaata hai, yaani us second se jab copy shuru hui. Raat 2 phir 10 se poochti hai, kyunki raat 1 ne changes tabhi poocha tha."
+            },
+            {
+              "explanation": "Copy mein teen raatein lagti hain, aur aakhri page khaali hai. Phir 10 se changes batata hai ki G1 nahi raha aur G3 mein 7 bags hain. Wo call 132 par shuru hui, aur uske chalte chalte 133 par G2 badla, isliye raat 4 132 se poochti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pehli copy mein kai raatein lagti hain. Khatam hone par changes kis time se poochoge?",
+        "back": "Pehla page padhne se theek pehle ke time se. Copy ke dauraan jo badla wo sab phir bataya jaata hai, aur use dobara store karne mein nuksaan nahi."
+      }
+    }
+  }
+}

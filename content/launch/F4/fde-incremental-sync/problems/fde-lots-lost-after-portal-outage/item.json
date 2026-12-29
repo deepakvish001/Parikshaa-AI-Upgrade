@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fde-lots-lost-after-portal-outage",
+  "version": 1,
+  "title": "Lots lost after the portal was down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "apis",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "watermark",
+      "commit-after-write",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, program, numbers and tests; the common practice of moving a watermark only after the write.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "fde-f4",
+      "module": "Only what changed",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each of the next `t` lines is one case as JSON: `size`; `changes`, oldest first, each with `lot`, `bags` and `changed_at`; and `runs`. A run has `now` (the source knows the changes up to this time) and `portal`, what happens at its first, second, … write: `\"ok\"`, `\"down\"`, or the number of changes it has room for. After the end of that list every write is `\"ok\"`.",
+  "output_format": "For every case one line of JSON, a list with one item for each run: `stored`, the `changed_at` of the changes that the portal stored in this run, in order; and `mark`, the time in the notebook after it.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 10`\n- `0 ≤ changes ≤ 40`\n- `1 ≤ runs ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing has changed, write nothing and leave the notebook as it is.",
+    "no_answer": "When the portal is down or full from the start, the notebook keeps its old time."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-the-whole-batch-went.py"
+      },
+      "expect": "WA",
+      "why": "Saves after the write, but always the time of the batch's last change, so what a full queue left out is never sent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-only-when-all-is-done.py"
+      },
+      "expect": "WA",
+      "why": "Saves once at the end of the run, so when the portal goes down at the third batch the first two are sent again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-stored-means-the-last-one.py"
+      },
+      "expect": "WA",
+      "why": "With 0 stored the index becomes -1, which in Python is the last change of the batch, and the whole batch is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-after-a-short-write.py"
+      },
+      "expect": "WA",
+      "why": "Sends the next batch although the portal left out the end of this one, and the mark jumps over the gap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"changes\": [{\"lot\": \"ON-1\", \"bags\": 40, \"changed_at\": 3}, {\"lot\": \"ON-2\", \"bags\": 25, \"changed_at\": 5}, {\"lot\": \"PO-7\", \"bags\": 90, \"changed_at\": 8}], \"runs\": [{\"now\": 9, \"portal\": [\"down\"]}, {\"now\": 9, \"portal\": []}]}\n",
+          "expected": "[{\"mark\": 0, \"stored\": []}, {\"mark\": 8, \"stored\": [3, 5, 8]}]\n",
+          "explanation": "In the first run the portal is down, so nothing is stored and the notebook must still say 0. The second run then sends all three changes in two batches."
+        },
+        {
+          "input": "1\n{\"size\": 3, \"changes\": [{\"lot\": \"ON-1\", \"bags\": 40, \"changed_at\": 3}, {\"lot\": \"ON-2\", \"bags\": 25, \"changed_at\": 5}, {\"lot\": \"PO-7\", \"bags\": 90, \"changed_at\": 8}, {\"lot\": \"ON-1\", \"bags\": 0, \"changed_at\": 11}], \"runs\": [{\"now\": 10, \"portal\": [2]}, {\"now\": 12, \"portal\": [\"ok\"]}]}\n",
+          "expected": "[{\"mark\": 5, \"stored\": [3, 5]}, {\"mark\": 11, \"stored\": [8, 11]}]\n",
+          "explanation": "The portal had room for 2 of the 3 changes, so the notebook says 5. The next run begins with the change of time 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 1, \"changes\": [], \"runs\": [{\"now\": 5, \"portal\": []}]}\n",
+          "note": "nothing has changed"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"changes\": [{\"lot\": \"PO-1\", \"bags\": 3, \"changed_at\": 1}], \"runs\": [{\"now\": 1, \"portal\": []}]}\n",
+          "note": "one change, one good run"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 2, \"changes\": [{\"lot\": \"PO-1\", \"bags\": 3, \"changed_at\": 1}, {\"lot\": \"PO-2\", \"bags\": 3, \"changed_at\": 2}, {\"lot\": \"PO-3\", \"bags\": 3, \"changed_at\": 3}, {\"lot\": \"PO-4\", \"bags\": 3, \"changed_at\": 4}], \"runs\": [{\"now\": 4, \"portal\": [\"ok\", \"down\"]}, {\"now\": 4, \"portal\": []}, {\"now\": 4, \"portal\": []}]}\n",
+          "note": "exactly two full batches, the second meets an outage"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"changes\": [{\"lot\": \"PO-1\", \"bags\": 3, \"changed_at\": 1}, {\"lot\": \"PO-2\", \"bags\": 3, \"changed_at\": 2}, {\"lot\": \"PO-3\", \"bags\": 3, \"changed_at\": 3}, {\"lot\": \"PO-4\", \"bags\": 3, \"changed_at\": 4}], \"runs\": [{\"now\": 4, \"portal\": [2, 1]}, {\"now\": 4, \"portal\": []}]}\n",
+          "note": "room for exactly one batch, then for one less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"size\": 3, \"changes\": [{\"lot\": \"PO-1\", \"bags\": 3, \"changed_at\": 4}, {\"lot\": \"PO-2\", \"bags\": 3, \"changed_at\": 6}], \"runs\": [{\"now\": 7, \"portal\": [0]}, {\"now\": 7, \"portal\": [0]}, {\"now\": 7, \"portal\": []}]}\n",
+          "note": "the queue is full from the start"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"changes\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": 1}, {\"lot\": \"A-2\", \"bags\": 1, \"changed_at\": 2}, {\"lot\": \"A-3\", \"bags\": 1, \"changed_at\": 3}, {\"lot\": \"A-4\", \"bags\": 1, \"changed_at\": 4}], \"runs\": [{\"now\": 9, \"portal\": [1, \"ok\"]}, {\"now\": 9, \"portal\": []}]}\n",
+          "note": "a short write, and a later batch would have been accepted"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"changes\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": 1}], \"runs\": [{\"now\": 1, \"portal\": [\"down\"]}, {\"now\": 2, \"portal\": [\"down\"]}, {\"now\": 3, \"portal\": [\"down\"]}]}\n",
+          "note": "down in every run"
+        },
+        {
+          "input": "1\n{\"size\": 1, \"changes\": [{\"lot\": \"A-1\", \"bags\": 9, \"changed_at\": 1}, {\"lot\": \"A-1\", \"bags\": 5, \"changed_at\": 2}, {\"lot\": \"A-1\", \"bags\": 0, \"changed_at\": 7}], \"runs\": [{\"now\": 2, \"portal\": [\"ok\", \"down\"]}, {\"now\": 8, \"portal\": []}]}\n",
+          "note": "one lot changes three times"
+        },
+        {
+          "input": "1\n{\"size\": 2, \"changes\": [{\"lot\": \"A-1\", \"bags\": 1, \"changed_at\": 1}, {\"lot\": \"A-2\", \"bags\": 1, \"changed_at\": 2}, {\"lot\": \"A-3\", \"bags\": 1, \"changed_at\": 3}], \"runs\": [{\"now\": 3, \"portal\": [2, 2]}, {\"now\": 3, \"portal\": []}]}\n",
+          "note": "more room than was sent is not a short write"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          8,
+          "full"
+        ],
+        [
+          4,
+          40,
+          8,
+          "down"
+        ],
+        [
+          5,
+          40,
+          8,
+          "zero"
+        ],
+        [
+          6,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          15,
+          "zero"
+        ],
+        [
+          22,
+          200,
+          20,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one batch and let the portal be down. What does the notebook say, and what will the next run ask for?",
+    "The time in the notebook is a promise: \"everything up to here is stored\". When does that become true?",
+    "Use the number that `write` returns to find the last change that is really stored. What if it is `0`?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * n) per case",
+      "space": "O(n)",
+      "summary": "Play the portal's side on paper: count how many changes from the front are stored so far, and read the notebook's time off that count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per run",
+      "space": "O(n)",
+      "summary": "Write the batch first, then save the time of the last change that the portal really stored, and stop when it stored fewer than it was sent."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may a sync move its mark forward?",
+    "back": "Only after the other side has said that the records are stored, and only up to the last one it really stored."
+  },
+  "related": [
+    "fde-one-message-about-the-night",
+    "web-prasad-order-once",
+    "web-old-jobs-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Portal band hone ke baad gaayab lots",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Agli `t` lines mein har ek case JSON mein hai: `size`; `changes`, sabse purana pehle, har ek mein `lot`, `bags` aur `changed_at`; aur `runs`. Run mein `now` hai (source is time tak ke changes jaanta hai) aur `portal`, yaani uski pehli, doosri, … write par kya hota hai: `\"ok\"`, `\"down\"`, ya kitne changes ki jagah hai. Us list ke baad har write `\"ok\"` hai.",
+      "output_format": "Har case ke liye JSON ki ek line, har run ke liye ek item wali list: `stored`, is run mein portal ne jo changes store kiye unka `changed_at`, kram se; aur `mark`, run ke baad notebook ka time.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ size ≤ 10`\n- `0 ≤ changes ≤ 40`\n- `1 ≤ runs ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch badla na ho, to kuch mat bhejo aur notebook ko waisa hi rehne do.",
+        "no_answer": "Jab portal shuru se band ya bhara ho, to notebook mein purana time hi rehta hai."
+      },
+      "hints": [
+        "Ek batch lo aur maan lo portal band hai. Notebook kya kehti hai, aur agli run kya maangegi?",
+        "Notebook ka time ek vaada hai: \"yahan tak sab store hai\". Ye kab sach hota hai?",
+        "`write` jo number lautata hai, usse wo aakhri change dhoondo jo sach mein store hua. Agar wo `0` ho to?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kaagaz par portal ki taraf se chalo: gino ki aage se ab tak kitne changes store hue, aur notebook ka time usi ginti se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle batch bhejo, phir us aakhri change ka time save karo jo portal ne sach mein store kiya, aur kam store hone par ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli run mein portal band hai, isliye kuch store nahi hua aur notebook mein ab bhi 0 hona chahiye. Doosri run phir teeno changes do batches mein bhejti hai."
+            },
+            {
+              "explanation": "Portal ke paas 3 mein se 2 changes ki jagah thi, isliye notebook mein 5 hai. Agli run time 8 wale change se shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sync apna mark aage kab badha sakti hai?",
+        "back": "Sirf tab jab doosri taraf ne keh diya ho ki records store ho gaye, aur sirf us aakhri record tak jo sach mein store hua."
+      }
+    }
+  }
+}
