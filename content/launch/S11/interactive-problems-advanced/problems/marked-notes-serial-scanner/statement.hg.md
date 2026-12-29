@@ -1,4 +1,4 @@
-Vault me serial number `1` se `n` tak ke note hain. Ek informant batata hai ki unme theek `k` note **marked** hain. Detective ka scanner ek saath poori range check kar sakta hai: `ask(l, r)` true deta hai agar `l` se `r` tak kam se kam ek note marked ho. Kitne ya kaun se, ye nahi batata.
+Notes ke serial number `1` se `n` hain, aur unme theek `k` note **marked** hain. `ask(l, r)` true deta hai agar `l` se `r` tak kam se kam ek note marked ho. Kitne ya kaun se, ye nahi batata.
 
 **Saare `k` marked notes ke serial number badhte order me lautao.**
 
