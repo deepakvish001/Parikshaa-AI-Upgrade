@@ -1,7 +1,9 @@
-Mandir tak ki sadak par stops `0` se `n` tak numbered hain. Tum stop `0` se shuru karte ho, aur mandir stop `n` par hai. Is sadak ke shared auto **sirf aage** jaate hain, aur har ride **theek `a` stops ya theek `b` stops** ki hoti hai.
+Stop `0` se theek stop `n` tak pahunchne ki sabse kam total fee batao.
 
-Jab bhi tum stop `i` par utarte ho, us stop ki fee `fee[i]` deni padti hai. Dono tarah ki ride kisi bhi kram me, jitni baar chaho le sakte ho, lekin stop `n` se aage kabhi nahi utar sakte.
+- Har ride **sirf aage** jaati hai aur **theek `a` stops ya theek `b` stops** ki hoti hai.
+- Stop `i` par utarne par `fee[i]` deni padti hai.
+- Dono rides kisi bhi kram me, jitni baar chaho. Stop `n` se aage kabhi nahi utar sakte.
 
-**Theek stop `n` par utarne ki sabse kam total fee batao.** Agar rides ki koi bhi series theek wahan khatam nahi hoti, to jawab `-1` hai.
+**Sabse kam total fee lautao. Koi series theek `n` par khatam na ho to `-1`.**
 
 Function `cheapestTrip(n, a, b, fee)` likho (Python aur C me: `cheapest_trip`) jo ye lautaye.

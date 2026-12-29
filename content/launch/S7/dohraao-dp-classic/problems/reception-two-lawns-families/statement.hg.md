@@ -1,7 +1,10 @@
-Ek shaadi ke reception me do lawn hain. Garden lawn me `A` kursiyan hain aur terrace lawn me `B` kursiyan. `n` families hain, aur family `i` me `s[i]` log hain.
+Poori families ko do lawns par aise bithao ki sabse zyada logon ko kursi mile.
 
-Family ko **ek hi lawn par saath** baithna hai: poori garden par, ya poori terrace par. Jis family ko jagah nahi milti wo ghar par khaati hai.
+- Garden lawn me `A` aur terrace lawn me `B` kursiyan hain.
+- `n` families hain, family `i` me `s[i]` log.
+- Family **ek hi lawn par saath** baithti hai, ya aati hi nahi.
+- Kai plans sabse zyada log bithayein to **sabse kam families** wala lo.
 
-**Zyada se zyada kitne log bitha sakte ho, batao.** Agar kai plans itne log bithate hain, to **sabse kam families** wala plan lo. Do numbers lautao: baithe log, phir baithi families.
+**Do numbers lautao: baithe log, phir baithi families.**
 
-Function `seatGuests(A, B, s)` likho (Python aur C me: `seat_guests`) jo ye do numbers lautaye.
+Function `seatGuests(A, B, s)` likho (Python aur C me: `seat_guests`) jo ye lautaye.

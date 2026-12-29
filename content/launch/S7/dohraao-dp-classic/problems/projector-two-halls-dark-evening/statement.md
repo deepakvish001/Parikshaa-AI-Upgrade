@@ -1,7 +1,10 @@
-A small cinema has two halls but only **one projector**. For `n` evenings the manager knows what each hall would earn with the projector: hall 1 would earn `x[i]` rupees on evening `i`, and hall 2 would earn `y[i]` rupees. Only the hall with the projector earns.
+Decide which hall has the only projector on each of `n` evenings, for the largest total earning.
 
-Before evening 1 he places the projector in either hall, for free. On a later evening he may **move** it to the other hall. Moving takes the whole evening, so **nothing is earned that evening**, and from the next evening the projector works in the new hall. He may move it **at most `k` times** in all.
+- On evening `i`, hall 1 earns `x[i]` rupees and hall 2 earns `y[i]` rupees with the projector. Only that hall earns.
+- Before evening 1 it is put in either hall, for free.
+- On a later evening it may be **moved** to the other hall. That takes the whole evening, so **nothing is earned**, and from the next evening it works there.
+- It may be moved **at most `k` times**.
 
-**Find the largest total earning.**
+**Return the largest total earning.**
 
 Write the function `mostEarned(k, x, y)` (in Python and C: `most_earned`) that returns this amount.

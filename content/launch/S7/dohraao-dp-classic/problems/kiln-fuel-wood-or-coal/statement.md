@@ -1,7 +1,9 @@
-Kallu runs a brick kiln that must burn every day for `n` days. Each day he burns either **wood** or **coal**. On day `i`, wood costs `w[i]` rupees and coal costs `c[i]` rupees.
+Choose a fuel for each of `n` days with the smallest total cost.
 
-Changing the fuel is work: if the fuel of a day differs from the fuel of the day before, he pays `S` rupees extra. There is no such charge on day 1. Coal also chokes the kiln's grate, so he **may burn coal at most 2 days in a row**. Wood has no limit.
+- Each day burn either **wood** or **coal**. On day `i`, wood costs `w[i]` rupees and coal costs `c[i]` rupees.
+- If a day's fuel differs from the day before, pay `S` rupees extra. There is no such charge on day 1.
+- Coal **may be burnt at most 2 days in a row**. Wood has no limit.
 
-**Find the smallest total cost of the `n` days.**
+**Return the smallest total cost.**
 
 Write the function `cheapestFire(S, w, c)` (in Python and C: `cheapest_fire`) that returns this cost.

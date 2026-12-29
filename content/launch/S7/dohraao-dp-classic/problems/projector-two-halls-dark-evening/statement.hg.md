@@ -1,7 +1,10 @@
-Ek chhote cinema me do hall hain par **projector ek hi** hai. `n` shaamon ke liye manager jaanta hai ki projector ke saath har hall kitna kamaata: shaam `i` ko hall 1 `x[i]` rupaye aur hall 2 `y[i]` rupaye. Sirf projector wala hall kamaata hai.
+Tay karo ki `n` shaamon me ekmatra projector kis hall me ho, total kamaai sabse zyada ho.
 
-Shaam 1 se pehle wo projector kisi bhi hall me muft rakh deta hai. Baad ki kisi shaam ko wo use doosre hall me **shift** kar sakta hai. Shift me poori shaam lagti hai, isliye **us shaam kuch nahi kamaata**, aur agli shaam se projector naye hall me chalta hai. Kul mila kar wo use **zyada se zyada `k` baar** shift kar sakta hai.
+- Shaam `i` ko projector ke saath hall 1 `x[i]` aur hall 2 `y[i]` rupaye kamata hai. Sirf wahi hall kamata hai.
+- Shaam 1 se pehle kisi bhi hall me muft rakh sakte ho.
+- Baad ki kisi shaam me doosre hall **shift** kar sakte ho. Poori shaam jaati hai, **kuch nahi kamaata**, agli shaam se wahan chalta hai.
+- **Zyada se zyada `k` baar** shift.
 
-**Sabse zyada total kamaai batao.**
+**Sabse zyada total kamaai lautao.**
 
 Function `mostEarned(k, x, y)` likho (Python aur C me: `most_earned`) jo ye rakam lautaye.
