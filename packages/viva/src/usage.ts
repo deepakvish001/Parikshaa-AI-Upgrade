@@ -16,7 +16,7 @@
  * tokens is exactly 5 micro-dollars per token.
  */
 
-export type ModelRoute = "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen";
+export type ModelRoute = "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen" | "drafts";
 
 export interface ModelUsage {
   readonly route: ModelRoute;

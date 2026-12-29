@@ -289,6 +289,10 @@ export const bankEntry = z.object({
   tags: z.array(z.string()).readonly(),
   updatedAt: z.string(),
   archived: z.boolean(),
+  source: z.enum(["manual", "import", "starter", "library", "ai"]).describe("Where it came from. ai: drafted by the model, and approved by a person."),
+  uses: z.number().int().describe("How many exams hold a copy of it."),
+  seen: z.number().int().describe("How many people were given it."),
+  lastUsedAt: z.string().nullable(),
 });
 
 export const bankQuery = z.object({
@@ -839,7 +843,7 @@ export const createApiKeyResponse = z.object({
 export const apiKeyParams = z.object({ keyId: z.string().min(1) });
 
 const routeUsage = z.object({
-  route: z.enum(["probe", "assess", "grade", "tutor", "author", "interview", "assist", "screen"]),
+  route: z.enum(["probe", "assess", "grade", "tutor", "author", "interview", "assist", "screen", "drafts"]),
   calls: z.number(),
   inputTokens: z.number(),
   outputTokens: z.number(),

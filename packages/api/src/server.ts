@@ -50,7 +50,7 @@ import { DEVICE_HEADER, attemptId, candidateId, examId, questionId, vivaId, type
 import { RunnerUnavailable } from "@parikshaa/runner";
 import { JudgeBusy } from "./judge-queue.js";
 import { TestsUnavailable } from "./test-sets.js";
-import { ExamFrozen, type FeedbackStore, type IdentityStore, type QuestionBank, type QuestionMedia } from "@parikshaa/store";
+import { ExamFrozen, type FeedbackStore, type IdentityStore, type LibraryStore, type QuestionBank, type QuestionMedia } from "@parikshaa/store";
 import { registerAccountRoutes } from "./account-routes.js";
 import type { Onboarding } from "./onboarding.js";
 import { registerOnboardingRoutes } from "./onboarding-routes.js";
@@ -128,6 +128,8 @@ import { registerProgressRoutes } from "./progress-routes.js";
 import type { PlacementService } from "./placement.js";
 import { registerPlacementRoutes } from "./placement-routes.js";
 import { JobTestService } from "./job-test.js";
+import type { QuestionDrafts } from "./question-drafts.js";
+import { registerQuestionDraftRoutes } from "./question-draft-routes.js";
 import type { SeatService } from "./seats.js";
 import { registerSeatRoutes } from "./seats-routes.js";
 import type { ShortlistService } from "./shortlists.js";
@@ -335,6 +337,10 @@ export interface ServerOptions {
   readonly operator?: OperatorService;
   /** The Parikshaa Library (G2). Absent: none of its routes. */
   readonly library?: LibraryService;
+  /** Where a test drafted for a job looks when the bank is short (F16). */
+  readonly libraryStore?: LibraryStore;
+  /** Questions drafted by the AI for the bank (H6). */
+  readonly questionDrafts?: QuestionDrafts;
   /** Candidates' own accounts for Hire (H1a): code sign-in, profile, export, delete. Absent: none of their routes. */
   readonly candidates?: Candidates;
   /** A company's jobs for Hire (H2a). Absent: none of their routes. */
@@ -1737,7 +1743,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     }
     if (options.marking !== undefined) registerMarkingRoutes(routes, { marking: options.marking, staff });
     if (options.placement !== undefined) registerPlacementRoutes(routes, { placement: options.placement, staff, throttle });
-    registerJobTestRoutes(routes, { jobs: new JobTestService({ bank: options.bank, exams: service }), staff });
+    registerJobTestRoutes(routes, { jobs: new JobTestService({ bank: options.bank, library: options.libraryStore, exams: service }), staff });
     if (options.seats !== undefined) registerSeatRoutes(routes, { seats: options.seats, throttle, staff });
     if (options.departments !== undefined) registerDepartmentRoutes(routes, { departments: options.departments, staff });
     if (options.examReviews !== undefined) registerExamReviewRoutes(routes, { reviews: options.examReviews, staff });
@@ -1765,6 +1771,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.operator !== undefined && options.hireOperator !== undefined && options.candidates !== undefined) {
       registerHireOperatorRoutes(routes, { hire: options.hireOperator, operator: options.operator, candidates: options.candidates, bearer, staff });
     }
+    if (options.questionDrafts !== undefined) registerQuestionDraftRoutes(routes, { drafts: options.questionDrafts, staff });
     if (options.library !== undefined) registerLibraryRoutes(routes, { library: options.library, staff });
     if (options.security !== undefined) registerSecurityRoutes(routes, { service, security: options.security, throttle, staff });
     if (options.onboarding !== undefined) registerOnboardingRoutes(routes, { onboarding: options.onboarding, staff, ...(options.signupLimit === undefined ? {} : { limit: options.signupLimit }) });

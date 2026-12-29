@@ -2,6 +2,7 @@ import nodemailer, { type SendMailOptions, type Transporter } from "nodemailer";
 import { examId, orgId as toOrgId, type Exam, type ProctoringPolicy } from "@parikshaa/core";
 import {
   CHECK_PURPOSES,
+  DRAFTS_PURPOSE,
   SCREEN_PURPOSE,
   staffScope,
   type IdentityStore,
@@ -286,7 +287,7 @@ export class DeliveryWorker {
 
   /** Send everything due. Returns how many items were handled. */
   async tick(batch = 25): Promise<number> {
-    const items = await this.#o.outbox.claimDue(new Date(this.#now()), batch, { except: [SCREEN_PURPOSE, ...CHECK_PURPOSES] });
+    const items = await this.#o.outbox.claimDue(new Date(this.#now()), batch, { except: [SCREEN_PURPOSE, DRAFTS_PURPOSE, ...CHECK_PURPOSES] });
     for (const item of items) await this.#handle(item);
     return items.length;
   }

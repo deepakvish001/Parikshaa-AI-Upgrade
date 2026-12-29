@@ -654,6 +654,9 @@ item there is ADOPTED unless listed under "Not adopted / changed" below. Builder
 - B42 (H7, F1, S11) Operators find a candidate only by the whole address and for a reason, written down without the address, and see counts:
   not names, nor where they applied. They can sign them out and erase them as their own button does. `OPERATOR_ALLOW_CIDRS` limits the
   operators' pages to networks; elsewhere they are 404.
+- B43 (P15, F6) The hiring home is one reading, `GET /hire/home`: per job, how many applications wait for the company and what for (read, send the test,
+  look at it, send or book the interview, decide on it, integrity signs, the team's review, the offer). It counts over every job the reader sees and
+  names nobody. Where it is the candidate's turn (a test sent, an offer out) nothing is counted.
 - Migration numbers moved on: H2b took 0072, so H4b's `no_show` and H5b's room signals take the next free numbers.
 
 ### After the owner's mock (29 Dec 2026, binding for the slices below)

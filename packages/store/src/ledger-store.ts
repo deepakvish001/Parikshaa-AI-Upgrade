@@ -1,5 +1,6 @@
 import {
   GENESIS_HASH,
+  allQuestions,
   canonicalize,
   entryHash,
   entryPreimage,
@@ -198,7 +199,34 @@ export class LedgerStore {
          ON CONFLICT (org_id, id) DO UPDATE SET title = EXCLUDED.title, definition = EXCLUDED.definition`,
         [scope.orgId, exam.id, exam.title, JSON.stringify(exam)],
       );
+      await this.#bankUses(tx, scope, exam);
     });
+  }
+
+  /** Which bank questions the exam holds a copy of, as it now stands: how often each is used (H6). */
+  async #bankUses(tx: SqlExecutor, scope: Scope, exam: Exam): Promise<void> {
+    const ids = allQuestions(exam).map((q) => q.id as string);
+    await tx.query(`DELETE FROM bank_question_uses WHERE org_id = $1 AND exam_id = $2 AND NOT (question_id = ANY ($3::text[]))`, [scope.orgId, exam.id, ids]);
+    await tx.query(
+      `INSERT INTO bank_question_uses (org_id, question_id, exam_id)
+       SELECT org_id, id, $2 FROM bank_questions WHERE org_id = $1 AND id = ANY ($3::text[])
+       ON CONFLICT DO NOTHING`,
+      [scope.orgId, exam.id, ids],
+    );
+  }
+
+  /** One more person was given these questions. Rows are locked in one order, so a hall that starts together cannot deadlock. */
+  async countSeen(scope: Scope, examId: ExamId, questionIds: readonly QuestionId[]): Promise<void> {
+    await this.#scoped(scope, (tx) =>
+      tx.query(
+        `WITH held AS (
+           SELECT org_id, question_id, exam_id FROM bank_question_uses
+            WHERE org_id = $1 AND exam_id = $2 AND question_id = ANY ($3::text[]) ORDER BY question_id FOR UPDATE)
+         UPDATE bank_question_uses u SET seen = u.seen + 1, last_seen_at = now()
+           FROM held WHERE u.org_id = held.org_id AND u.question_id = held.question_id AND u.exam_id = held.exam_id`,
+        [scope.orgId, examId, [...questionIds]],
+      ),
+    );
   }
 
   async loadExam(scope: Scope, id: ExamId): Promise<Exam | null> {
@@ -1320,7 +1348,7 @@ export interface AuditRecord {
 
 export interface UsageRecord {
   readonly attemptId: AttemptId | null;
-  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen";
+  readonly route: "probe" | "assess" | "grade" | "tutor" | "author" | "interview" | "assist" | "screen" | "drafts";
   readonly model: string;
   readonly speed: "standard" | "fast";
   readonly inputTokens: number;

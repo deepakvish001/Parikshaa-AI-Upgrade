@@ -36,7 +36,7 @@ export class Operators {
 
 export class OperatorRefused extends Error {
   constructor(
-    readonly code: "not_found" | "operator_needs_2fa" | "email_taken" | "invalid",
+    readonly code: "not_found" | "nobody" | "operator_needs_2fa" | "email_taken" | "invalid",
     message: string,
   ) {
     super(message);

@@ -143,10 +143,13 @@ describe("reading an application", () => {
     const token = (await call(null, "POST", "/candidate/verify", { email, code: six })).json().token as string;
     await call(token, "PUT", "/candidate/profile", { name: WHO.name, phone: "9811122233", details: { headline: "Payments, Go" } });
     const paragraphs = RESUME.split("\n").map((l) => `<w:p><w:r><w:t>${l.replace(/&/g, "&amp;")}</w:t></w:r></w:p>`).join("");
-    const docx = zipSync({
-      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-      "word/document.xml": strToU8(`<w:document><w:body>${paragraphs}</w:body></w:document>`),
-    });
+    const docx = zipSync(
+      {
+        "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+        "word/document.xml": strToU8(`<w:document><w:body>${paragraphs}</w:body></w:document>`),
+      },
+      { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+    );
     expect((await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") })).statusCode).toBe(200);
     const [{ public_id: company }] = (await asOwner(`SELECT public_id FROM organisations WHERE id = 'acme'`)) as [{ public_id: string }];
     const page = (await call(null, "GET", `/hire/public/jobs/${company}/${code}`)).json();

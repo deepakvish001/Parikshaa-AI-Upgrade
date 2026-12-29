@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Dialog, Drawer, TabPanel, Tabs, useToast } from "@parikshaa/brand/ui";
-import { Archive, ClipboardPlus, Download, FileSpreadsheet, FileText, Library, Pencil, Plus, Search, Tag, X } from "lucide-react";
+import { Archive, ClipboardPlus, Download, FileSpreadsheet, FileText, Library, Pencil, Plus, Search, Sparkles, Tag, X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { validateQuestion, type ExamProblem, type Question } from "@parikshaa/core/browser";
-import { base64Of, ConsoleError, type BankEntry, type BankFilter, type ConsoleClient, type Difficulty, type DocxImport } from "../api.ts";
+import { base64Of, ConsoleError, type BankEntry, type BankFilter, type ConsoleClient, type Difficulty, type DocxImport, type QuestionDraft } from "../api.ts";
 import { Banner, DropZone, EmptyState, PageActions, RowMenu, SkeletonRows } from "./kit.tsx";
 import { QuestionFields, blankQuestion } from "./QuestionFields.tsx";
 
@@ -13,6 +13,12 @@ import { QuestionFields, blankQuestion } from "./QuestionFields.tsx";
  * Questions are written once, filed by topic and difficulty, and copied into
  * exams. Editing one here changes no exam already built from it.
  */
+
+const Drafts = lazy(() => import("./QuestionDrafts.tsx").then((m) => ({ default: m.Drafts })));
+const DraftEditor = lazy(() => import("./QuestionDrafts.tsx").then((m) => ({ default: m.DraftEditor })));
+
+/** Seen by more people than this, a question is likely to be known soon. */
+const REST_AFTER = 55;
 
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard"];
 const DIFFICULTY_WORDS: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
@@ -43,18 +49,25 @@ function save(blob: Blob, name: string) {
   URL.revokeObjectURL(url);
 }
 
+/** Everyone's, written or approved here, or taken from the Parikshaa Library. */
+type Whose = "" | "yours" | "library";
+
 function Filters({
   filter,
   topics,
   onChange,
   kind,
   onKind,
+  whose,
+  onWhose,
 }: {
   filter: BankFilter;
   topics: readonly string[];
   onChange: (next: BankFilter) => void;
   kind?: Question["kind"] | "";
   onKind?: (next: Question["kind"] | "") => void;
+  whose?: Whose;
+  onWhose?: (next: Whose) => void;
 }) {
   return (
     <div className="filter-toolbar" role="group" aria-label="Filter questions">
@@ -99,6 +112,13 @@ function Filters({
           ))}
         </select>
       )}
+      {onWhose === undefined ? null : (
+        <select id="bank-whose" aria-label="Whose" value={whose ?? ""} onChange={(e) => onWhose(e.target.value as Whose)}>
+          <option value="">All</option>
+          <option value="yours">Yours</option>
+          <option value="library">From Parikshaa</option>
+        </select>
+      )}
     </div>
   );
 }
@@ -110,7 +130,10 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
   const toast = useToast();
   const [filter, setFilter] = useState<BankFilter>({});
   const [kind, setKind] = useState<Question["kind"] | "">("");
+  const [whose, setWhose] = useState<Whose>("");
   const [editing, setEditing] = useState<BankEntry | "new" | null>(null);
+  const [drafting, setDrafting] = useState(false);
+  const [changing, setChanging] = useState<QuestionDraft | null>(null);
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [bulk, setBulk] = useState<"topic" | "exam" | null>(null);
   const [importing, setImporting] = useState<"csv" | "docx">("csv");
@@ -145,7 +168,15 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
     );
   }
 
-  const shown = (bank.data?.questions ?? []).filter((e) => kind === "" || e.question.kind === kind);
+  if (changing !== null) {
+    return (
+      <Suspense fallback={<SkeletonRows columns={2} />}>
+        <DraftEditor client={client} draft={changing} topics={bank.data?.topics ?? []} onDone={() => setChanging(null)} />
+      </Suspense>
+    );
+  }
+
+  const shown = (bank.data?.questions ?? []).filter((e) => (kind === "" || e.question.kind === kind) && (whose === "" || (e.source === "library") === (whose === "library")));
   const picked = shown.filter((e) => chosen.has(e.id));
   const toggle = (id: string) => {
     const next = new Set(chosen);
@@ -169,6 +200,10 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
             <FileSpreadsheet aria-hidden="true" />
             Import
           </button>
+          <button type="button" className="secondary" onClick={() => setDrafting(true)}>
+            <Sparkles aria-hidden="true" />
+            Draft with AI
+          </button>
           <button type="button" onClick={() => setEditing("new")}>
             <Plus aria-hidden="true" />
             New question
@@ -176,9 +211,15 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
         </PageActions>
       ) : null}
 
+      {canWrite ? (
+        <Suspense fallback={null}>
+          <Drafts client={client} topics={bank.data?.topics ?? []} asking={drafting} onAsking={setDrafting} onEdit={setChanging} />
+        </Suspense>
+      ) : null}
+
       <section className="card" aria-label="Question bank">
         <div className="bar filter-bar">
-          <Filters filter={filter} topics={bank.data?.topics ?? []} onChange={setFilter} kind={kind} onKind={setKind} />
+          <Filters filter={filter} topics={bank.data?.topics ?? []} onChange={setFilter} kind={kind} onKind={setKind} whose={whose} onWhose={setWhose} />
         </div>
 
         {canWrite && picked.length > 0 ? (
@@ -205,7 +246,7 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
 
         {bank.data === undefined ? (
           bank.error === null ? (
-            <SkeletonRows columns={5} label="Loading questions…" />
+            <SkeletonRows columns={7} label="Loading questions…" />
           ) : (
             <Banner tone="danger" title="Could not load the bank." />
           )
@@ -239,6 +280,10 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
                   </th>
                   <th scope="col">Topic</th>
                   <th scope="col">Difficulty</th>
+                  <th scope="col" className="num">
+                    Seen by
+                  </th>
+                  <th scope="col">State</th>
                   <th scope="col">
                     <span className="visually-hidden">Actions</span>
                   </th>
@@ -260,6 +305,12 @@ export function BankPanel({ client, canWrite }: { client: ConsoleClient; canWrit
                     <td>{entry.topic || <span className="notice">—</span>}</td>
                     <td>
                       <DifficultyBadge difficulty={entry.difficulty} />
+                    </td>
+                    <td className="num" title={`In ${entry.uses} test${entry.uses === 1 ? "" : "s"}${entry.lastUsedAt === null ? "" : `, last used ${new Date(entry.lastUsedAt).toLocaleDateString()}`}`}>
+                      {entry.seen}
+                    </td>
+                    <td>
+                      <span className={`pill ${entry.seen > REST_AFTER ? "tone-warn" : "tone-ok"}`}>{entry.seen > REST_AFTER ? "Rest soon" : "Fresh"}</span>
                     </td>
                     <td className="row-end">
                       {canWrite ? (

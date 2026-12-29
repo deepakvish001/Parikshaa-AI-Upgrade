@@ -32,6 +32,10 @@ if (practiceSite !== null) {
 // Learn v2's shell in its place, only where the flag `learn_v2` is on (learn/flag.ts).
 const learnV2 = practiceSite !== null && learnV2On(window.location.search, import.meta.env.VITE_LEARN_V2, deviceStore());
 
+// Pages a code or a program opens (linked-pages.tsx): a contest's phone camera, an interview's, Safe Exam Browser's.
+const LinkedPage = lazy(() => import("./linked-pages.tsx"));
+const linked = /^\/(?:eye|seb|interview-phone)(?:\/|$)/.test(window.location.pathname);
+
 // Hire's pages for candidates (docs/HIRE-V2.md §2): /jobs/<company>.<code>, /careers/<company> and /my, loaded only there.
 const HireApp = lazy(() => import("./hire/HireApp.tsx"));
 const hirePage = /^\/(?:jobs|careers|my)(?:\/|$)/.test(window.location.pathname);
@@ -46,10 +50,6 @@ function Exam(props: ComponentProps<typeof App>) {
   );
 }
 
-// Pages a code or a program opens (linked-pages.tsx): a contest's phone camera, an interview's, Safe Exam Browser's.
-const LinkedPage = lazy(() => import("./linked-pages.tsx"));
-const linked = /^\/(?:eye|seb|interview-phone)(?:\/|$)/.test(window.location.pathname);
-
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
@@ -58,8 +58,16 @@ const draw = () =>
     <StrictMode>
       <Broken>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          {linked || hirePage ? (
-            <Suspense fallback={<p role="status">Loading…</p>}>{linked ? <LinkedPage App={App} InviteGate={InviteGate} /> : <ExamPage value={Exam}><HireApp /></ExamPage>}</Suspense>
+          {linked ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>
+              <LinkedPage App={App} InviteGate={InviteGate} />
+            </Suspense>
+          ) : hirePage ? (
+            <Suspense fallback={<p role="status">Loading…</p>}>
+              <ExamPage value={Exam}>
+                <HireApp />
+              </ExamPage>
+            </Suspense>
           ) : practiceSite === null ? (
             <App />
           ) : (
