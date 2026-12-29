@@ -779,6 +779,7 @@ export async function wire(
     }),
     hirePipeline: new HirePipeline({
       jobs: hireStore,
+      list: (actor) => hire.jobs(actor),
       pipeline: hirePipelineStore,
       screenings: hireScreeningStore,
       identity,

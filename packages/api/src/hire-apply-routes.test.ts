@@ -35,10 +35,13 @@ const call = (token: string | null, method: "GET" | "POST" | "PUT" | "DELETE", u
 
 const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const resume = Buffer.from(
-  zipSync({
-    "[Content_Types].xml": strToU8(`<Types><Override PartName="/word/document.xml" ContentType="${WORD}.main+xml"/></Types>`),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, Go and SQL</w:t></w:r></w:p></w:body></w:document>`),
-  }),
+  zipSync(
+    {
+      "[Content_Types].xml": strToU8(`<Types><Override PartName="/word/document.xml" ContentType="${WORD}.main+xml"/></Types>`),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, Go and SQL</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  ),
 ).toString("base64");
 
 /** A candidate signed in, with a name and a resume on file. */

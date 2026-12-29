@@ -65,10 +65,13 @@ async function candidate(email: string): Promise<string> {
   const code = /^(\d{6}) is/.exec(sent.filter((m) => m.to === email && /^\d{6} is/.test(m.subject)).at(-1)!.subject)![1]!;
   const token = (await call(null, "POST", "/candidate/verify", { email, code, keep: true })).json().token as string;
   await call(token, "PUT", "/candidate/profile", { name: "Asha Rao", phone, details: {} });
-  const docx = zipSync({
-    "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
-    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, asha@example.com. Built a ledger in Go. ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
-  });
+  const docx = zipSync(
+    {
+      "[Content_Types].xml": strToU8('<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>Asha Rao, asha@example.com. Built a ledger in Go. ${email.split("@")[0]}</w:t></w:r></w:p></w:body></w:document>`),
+    },
+    { mtime: new Date(2026, 0, 1) }, // The same words are the same file, whenever they are packed.
+  );
   await call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: Buffer.from(docx).toString("base64") });
   return token;
 }

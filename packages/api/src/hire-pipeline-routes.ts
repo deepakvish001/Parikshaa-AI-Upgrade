@@ -11,7 +11,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { REJECT_REASONS } from "@parikshaa/store";
 import { HireRefused } from "./hire.js";
-import { MAX_BULK, MAX_TEXT, type HirePipeline, type MoveInput, type RejectInput } from "./hire-pipeline.js";
+import { ASKS, MAX_BULK, MAX_TEXT, type HirePipeline, type MoveInput, type RejectInput } from "./hire-pipeline.js";
 import { hireRefusals, hireStatus, roundKind } from "./hire-routes.js";
 import type { Actor, Permission } from "./staff-auth.js";
 
@@ -76,6 +76,28 @@ const pipelineView = z.object({
     byStatus: z.record(z.string(), z.number().int()),
     pastSla: z.number().int(),
   }),
+});
+
+const hireHome = z.object({
+  jobs: z
+    .array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        waiting: z.number().int().describe("Applications that wait for the company."),
+        asks: z
+          .array(
+            z.object({
+              ask: z.enum(ASKS).describe("What they wait for. `signs`: cheating signs nobody has looked at; such an application may wait for something else too."),
+              n: z.number().int(),
+              roundId: z.string().nullable().describe("The round where most of them stand; null for `signs`."),
+            }),
+          )
+          .readonly(),
+      }),
+    )
+    .readonly()
+    .describe("Only jobs where something waits, those with the most first."),
 });
 
 const applicationView = z.object({
@@ -246,6 +268,23 @@ export function registerHirePipelineRoutes(
       return undefined;
     }
   }
+
+  routes.get(
+    "/hire/home",
+    {
+      schema: {
+        tags: HIRING,
+        summary: "What waits for the company, job by job",
+        description: "Counts alone, over every job the reader sees; a hiring manager's are the jobs they manage. Those whose turn it is themselves (a test sent, an offer out) are not waiting.",
+        security: SECURED,
+        response: { 200: hireHome, ...hireRefusals },
+      },
+    },
+    async (request, reply) => {
+      const home = await as(request, reply, "hire:review", (actor) => pipeline.home(actor));
+      if (home !== undefined) return reply.send(home);
+    },
+  );
 
   routes.get(
     "/hire/jobs/:jobId/applications",
