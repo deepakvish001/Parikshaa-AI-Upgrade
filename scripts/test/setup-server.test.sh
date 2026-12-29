@@ -75,8 +75,12 @@ fi
 # --- hiring's settings, handed over in a file by a deploy ----------------------
 check "hiring: nothing is set unless asked for" '[[ -z "$(get one HIRE_GRIEVANCE_EMAIL)" && -z "$(get one LIVEKIT_URL)" ]]'
 printf '%s\n' "HIRE_GRIEVANCE_NAME=Asha Rao" "HIRE_GRIEVANCE_EMAIL=asha@example.in" "HIRE_LEARN_SITE=demo" \
-  "LIVEKIT_URL=wss://demo.livekit.cloud" "LIVEKIT_API_KEY=key" "LIVEKIT_API_SECRET=se=cret" >"$work/given"
-setup split DOMAIN=api.staging.example.in SETTINGS_FILE="$work/given"
+  "LIVEKIT_URL=wss://demo.livekit.cloud" "LIVEKIT_API_KEY=key" "LIVEKIT_API_SECRET=se=cret" \
+  'SMTP_URL=smtps://asha%40example.in:p$ss@smtp.example.in:465' "EMAIL_FROM=Parikshaa <asha@example.in>" >"$work/given"
+# As a deploy runs it: email is in the settings file already, and not in the environment, which would win.
+setup split DOMAIN=api.staging.example.in SMTP_URL= EMAIL_FROM= SETTINGS_FILE="$work/given"
+check "email's settings, handed over the same way, take the place of those that were there" \
+  '[[ "$(get split SMTP_URL)" == "smtps://asha%40example.in:p\$ss@smtp.example.in:465" && "$(get split EMAIL_FROM)" == "Parikshaa <asha@example.in>" ]]'
 setup split DOMAIN=api.staging.example.in
 check "hiring: taken from the file, whole, and kept on the next run" \
   '[[ "$(get split HIRE_GRIEVANCE_NAME)" == "Asha Rao" && "$(get split HIRE_LEARN_SITE)" == demo && "$(get split LIVEKIT_API_SECRET)" == "se=cret" ]]'

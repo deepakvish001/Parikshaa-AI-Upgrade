@@ -1,0 +1,378 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-stage-light-macros",
+  "version": 1,
+  "title": "Stage Light Macros Undone Backwards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "undo-redo"
+    ],
+    "patterns": [
+      "command",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school stage, lamps, rules and tests; the common idea of one command that is made of many commands.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Command",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There is one board with the lamps `red`, `blue`, `gold`, `green`, and there are five empty macros, `m1` to `m5`. Each of the next `q` lines is one command, where `m` is a macro:\n\n- `set m lamp level`: add a new `SetLevel` to the macro\n- `say m word`: add a new `Say` to the macro\n- `put m other`: add the macro `other` to the macro `m`; its number is smaller than that of `m`\n- `run m`, `undo m`\n- `show`: the lamps\n- `diary`: what was said since the last `diary`",
+  "output_format": "For `show`: the four levels in the order `red blue gold green`, joined by spaces. For `diary`: the entries in order, joined by spaces, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ level ≤ 100`\n- `word` has 1 to 8 letters from `a` to `z`\n- One `run m` runs at most `2000` commands, inner macros and their commands counted.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Lamps nobody has set show 0; an empty diary prints -. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undoes-first-to-last.py"
+      },
+      "expect": "WA",
+      "why": "Undoes the commands in the order of running, so a lamp set twice ends at the level in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-old-level.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only one old level, which the second run of the same object overwrites."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undoes-todays-list.py"
+      },
+      "expect": "WA",
+      "why": "Undoes the list as it is now and not as it was in the run, so commands that never ran are undone too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nset m1 red 40\nset m1 gold 70\nrun m1\nshow\nundo m1\nshow\ndiary\n",
+          "expected": "40 0 70 0\n0 0 0 0\n-\n",
+          "explanation": "One run sets two lamps and one undo brings both back to 0. Nobody has said anything."
+        },
+        {
+          "input": "10\nset m1 red 40\nsay m1 curtain\nput m2 m1\nset m2 red 90\nsay m2 music\nrun m2\nshow\nundo m2\nshow\ndiary\n",
+          "expected": "90 0 0 0\n0 0 0 0\ncurtain music un-music un-curtain\n",
+          "explanation": "Macro m2 runs m1 first and then its own two commands. Undoing goes backwards: red goes from 90 to 40 and then to 0, and the words are taken back from the last to the first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrun m1\nundo m1\nshow\ndiary\n",
+          "note": "an empty macro runs and is undone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nset m1 blue 100\nrun m1\nundo m1\nundo m1\nundo m2\nshow\ndiary\n",
+          "note": "one undo more than there were runs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nset m1 red 10\nset m2 red 20\nrun m1\nrun m2\nrun m1\nundo m1\nshow\nundo m2\nundo m1\nshow\n",
+          "note": "the same macro run twice, undone twice"
+        },
+        {
+          "input": "7\nset m1 gold 30\nset m1 gold 60\nrun m1\nshow\nundo m1\nshow\ndiary\n",
+          "note": "one lamp set twice in one macro"
+        },
+        {
+          "input": "8\nsay m1 bell\nrun m1\nsay m1 clap\nset m1 red 5\nundo m1\ndiary\nundo m1\ndiary\n",
+          "note": "commands added after the run are not undone"
+        },
+        {
+          "input": "9\nset m1 red 7\nsay m1 bell\nput m2 m1\nset m2 red 50\nput m2 m1\nrun m2\nundo m2\nshow\ndiary\n",
+          "note": "the same inner macro twice in one macro"
+        },
+        {
+          "input": "9\nput m2 m1\nsay m1 music\nrun m2\ndiary\nsay m1 clap\nrun m2\nundo m2\nundo m2\ndiary\n",
+          "note": "what is added to an inner macro later runs too"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "deep"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "mix"
+        ],
+        [
+          12,
+          1000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "deep"
+        ],
+        [
+          22,
+          400,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a macro is itself a `Command`, does the outer macro need to know that it holds one?",
+    "One field for the old level is lost when the same object runs a second time. What keeps many old values, the newest on top?",
+    "In `Macro.run()` copy the list of commands, run the copy, and push the copy on a stack. `undo()` pops one copy and goes through it backwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a run of k commands",
+      "space": "O(k) for each run",
+      "summary": "Give the macro an if for each kind of command and undo by setting lamps back itself. It cannot undo what it does not know, such as the program's own command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a run or an undo of k commands",
+      "space": "O(k) for each run not undone",
+      "summary": "A macro is a command that holds commands. It remembers what each run ran and undoes that backwards; each command remembers its own old values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can ten commands be run and undone as if they were one?",
+    "back": "Make a macro that is itself a command and holds commands. `run` goes forwards and remembers what it ran; `undo` goes through that backwards, and each command restores its own old value."
+  },
+  "related": [
+    "lld-editor-undo-redo",
+    "lld-remote-any-button",
+    "lld-store-transaction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stage lights ke macro, ulte kram mein undo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Ek board hai jisme lamps `red`, `blue`, `gold`, `green` hain, aur paanch khaali macro hain, `m1` se `m5`. Agli `q` lines mein har ek mein ek command hai, jahan `m` ek macro hai:\n\n- `set m lamp level`: macro mein ek naya `SetLevel` jodo\n- `say m word`: macro mein ek naya `Say` jodo\n- `put m other`: macro `other` ko macro `m` mein jodo; uska number `m` ke number se chhota hai\n- `run m`, `undo m`\n- `show`: lamps\n- `diary`: pichhli `diary` ke baad kya kya bola gaya",
+      "output_format": "`show` ke liye: chaaron level `red blue gold green` ke kram mein, space se jude hue. `diary` ke liye: entries kram mein, space se judi hui, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ level ≤ 100`\n- `word` mein `a` se `z` tak ke 1 se 8 letters hain\n- Ek `run m` zyada se zyada `2000` commands chalata hai, andar ke macro aur unki commands ginkar.",
+      "statement_rules": {
+        "output_when_empty": "Jin lamps ko kisi ne set nahi kiya unka level 0 dikhta hai; khaali diary par - aata hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Agar macro khud ek `Command` hai, to kya bahar wale macro ko pata hona chahiye ki uske andar macro hai?",
+        "Purane level ke liye ek hi field ho to usi object ke doosre run par wo kho jaata hai. Kai purani values kya rakhta hai, jisme sabse nayi upar ho?",
+        "`Macro.run()` mein commands ki list copy karo, copy ko chalao, aur copy ko stack par rakho. `undo()` ek copy nikaalta hai aur usme ulta chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Macro mein har kism ki command ke liye if likho aur lamps ko wahi wapas set kare. Jo command wo nahi jaanta, jaise program ki apni, use undo nahi kar sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Macro ek command hai jo commands rakhti hai. Wo yaad rakhti hai ki har run ne kya chalaya aur use ulta undo karti hai; har command apni purani values khud yaad rakhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek run do lamps set karta hai aur ek undo dono ko 0 par wapas laata hai. Kisi ne kuch bola nahi."
+            },
+            {
+              "explanation": "Macro m2 pehle m1 ko chalata hai, phir apni do commands ko. Undo ulta chalta hai: red 90 se 40 aur phir 0 hota hai, aur words aakhri se pehle tak wapas liye jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Das commands ko ek command ki tarah kaise chalayein aur undo karein?",
+        "back": "Aisa macro banao jo khud command ho aur commands rakhe. `run` seedha chalta hai aur yaad rakhta hai kya chalaya; `undo` usme ulta chalta hai, aur har command apni purani value wapas laati hai."
+      }
+    }
+  }
+}

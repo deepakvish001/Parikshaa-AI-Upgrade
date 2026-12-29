@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-game-lobby-with-turns",
+  "version": 1,
+  "title": "Lobby for a Turn Based Game",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "games"
+    ],
+    "patterns": [
+      "mediator",
+      "encapsulation",
+      "state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own lobby rules, answers, robots and tests; the common idea of a lobby that seats players and passes the turn.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Mediator",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `lobby id seats target`: a new lobby\n- `guest name id`: a new `Player` for that lobby, not seated yet\n- `robot name id points`: a guest of the program; when it is told `turn`, it plays `points` at once\n- `sit name`, `ready name`, `leave name`\n- `play name points`, `news name`: only for guests made with `guest`\n- `table id`",
+  "output_format": "Nothing for `lobby`, `guest` and `robot`. `news` prints the news joined by spaces, `-` when there is none. `table` prints `name:score` for every seat, then `|` and the name whose turn it is, with `-` for nobody. The others print the answer. A robot prints `name plays points` when it plays, before the line of the command.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `2 ≤ seats ≤ 6, 1 ≤ target ≤ 100`\n- `1 ≤ points ≤ 100, for a robot 5 ≤ points ≤ 100`\n- `at most 20 lobbies and 100 guests, all ids and names different`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty lobby is printed as - | -, no news as -. At least one command prints something.",
+    "ties": "The first reason that fits, in the order written, is the answer."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-leaver-moves-the-turn.py"
+      },
+      "expect": "WA",
+      "why": "Passes the turn on whoever leaves, so a guest loses his turn because somebody else went home."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-before-it-writes.py"
+      },
+      "expect": "WA",
+      "why": "Tells the guest that it is his turn before the lobby knows it, so one who plays at once is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-only-after-ready.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a start only in `ready`, so the others wait for ever when the last one who was not ready leaves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plays-on-alone.py"
+      },
+      "expect": "WA",
+      "why": "Lets the game go on with a single guest instead of making him the winner."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stays-ready-after-the-game.py"
+      },
+      "expect": "WA",
+      "why": "Clears the scores after a win but not the readiness, so the next game starts without asking everybody."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nlobby den 3 10\nguest asha den\nguest ravi den\nsit asha\nsit ravi\nready ravi\nready asha\nplay ravi 4\nplay asha 6\ntable den\nplay ravi 10\nnews asha\n",
+          "expected": "sat\nsat\nready\nstarted\nnot-your-turn\nplayed\nasha:6 ravi:0 | ravi\nwon\njoined:ravi start turn won:ravi\n",
+          "explanation": "The game starts when the second guest is ready. The first seat, asha, has the turn although ravi was ready first. With 10 points ravi reaches the target."
+        },
+        {
+          "input": "16\nlobby den 3 12\nguest asha den\nrobot chip den 7\nguest ravi den\nsit asha\nsit chip\nsit ravi\nready asha\nready chip\nleave ravi\nplay asha 5\ntable den\nplay asha 5\nnews asha\nnews ravi\ntable den\n",
+          "expected": "sat\nsat\nsat\nready\nready\nleft\nchip plays 7\nplayed\nasha:5 chip:7 | asha\nchip plays 7\nplayed\njoined:chip joined:ravi left:ravi start turn turn won:chip\n-\nasha:0 chip:0 | -\n",
+          "explanation": "When ravi leaves, the other two are ready, so the game starts. chip plays inside `tell`, before asha's `play` has returned. Its second move brings 14 and wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nlobby den 2 1\ntable den\n",
+          "note": "a lobby with nobody in it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\nlobby den 2 5\nguest a den\nguest b den\nguest c den\nready a\nsit a\nsit a\nready a\nready a\ntable den\nsit b\nsit c\nsit a\ntable den\n",
+          "note": "full, seated twice, alone and ready"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "19\nlobby den 4 50\nguest a den\nguest b den\nguest c den\nguest d den\nsit a\nsit b\nsit c\nsit d\nready a\nready b\nready c\nready d\nplay a 1\nleave a\ntable den\nleave d\ntable den\nnews b\n",
+          "note": "someone before and someone after the one whose turn it is leave"
+        },
+        {
+          "input": "15\nlobby den 3 50\nguest a den\nguest b den\nguest c den\nsit a\nsit b\nsit c\nready a\nready b\nready c\nplay a 1\nplay b 2\nleave c\ntable den\nnews a\n",
+          "note": "the last seat has the turn and leaves: back to the first"
+        },
+        {
+          "input": "17\nlobby den 2 50\nguest a den\nguest b den\nsit a\nsit b\nready a\nready b\nplay a 9\nleave a\ntable den\nnews b\nsit a\nready a\nready a\nready b\ntable den\nnews a\n",
+          "note": "one is left and wins, and can sit in a new game"
+        },
+        {
+          "input": "14\nlobby den 2 5\nguest a den\nguest b den\nsit a\nsit b\nready a\nready b\nplay a 5\nready a\nplay a 5\ntable den\nready b\ntable den\nnews b\n",
+          "note": "after a win nobody is ready"
+        },
+        {
+          "input": "10\nlobby den 3 20\nrobot x den 5\nrobot y den 6\nrobot z den 7\nsit x\nsit y\nsit z\nready x\nready y\nready z\n",
+          "note": "robots only: the whole game runs inside one call"
+        },
+        {
+          "input": "15\nlobby den 3 30\nguest a den\nrobot x den 8\nguest b den\nsit a\nsit x\nsit b\nready a\nready x\nready b\nleave a\ntable den\nnews b\nsit a\nleave a\n",
+          "note": "a robot gets the turn because somebody leaves"
+        },
+        {
+          "input": "14\nlobby one 2 9\nlobby two 2 9\nguest a one\nguest b one\nguest c two\nsit a\nsit b\nsit c\nready a\nready c\nready b\nplay a 3\ntable one\ntable two\n",
+          "note": "two lobbies at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          50,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "robots"
+        ],
+        [
+          4,
+          120,
+          "robots"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "robots"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Should the lobby remember a seat number or a person for the turn? Think of somebody in front of him who leaves.",
+    "A game can start in two places, after `ready` and after `leave`; a win can also come in two. Write each of them once, as a private method.",
+    "A robot plays inside `tell(\"turn\")`. So change scores, seats and turn first, tell the common news next, and make `turn` the very last call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a command",
+      "space": "O(n²)",
+      "summary": "Each player holds the others, counts who is ready and hands the turn to the next himself. One who leaves must be cut out of every list, and the turn goes with him."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a command",
+      "space": "O(n)",
+      "summary": "Seats, readiness, scores and turn live in the lobby; players only ask and listen, and starting and winning are each written once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a turn based game a player may leave at any time. Where do seats, readiness and turn live, and how is the turn kept?",
+    "back": "All in the lobby. It keeps the person whose turn it is, not a seat number, and writes starting and winning once each, for every way that leads there."
+  },
+  "related": [
+    "lld-airfield-tower-one-runway",
+    "lld-chat-room-of-strangers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baari wale game ki lobby",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `lobby id seats target`: nayi lobby\n- `guest name id`: us lobby ke liye naya `Player`, abhi baitha nahi\n- `robot name id points`: program ka guest; `turn` sunte hi wo `points` khelta hai\n- `sit name`, `ready name`, `leave name`\n- `play name points`, `news name`: sirf `guest` se bane guests ke liye\n- `table id`",
+      "output_format": "`lobby`, `guest` aur `robot` ke liye kuch nahi. `news` khabrein space se jodkar chhapta hai, koi na ho to `-`. `table` har seat ka `name:score`, phir `|` aur jiski baari hai uska naam chhapta hai, koi na ho to `-`. Baaki jawab chhapte hain. Robot khelte waqt `name plays points` chhapta hai, us command ki line se pehle.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `2 ≤ seats ≤ 6, 1 ≤ target ≤ 100`\n- `1 ≤ points ≤ 100, for a robot 5 ≤ points ≤ 100`\n- `at most 20 lobbies and 100 guests, all ids and names different`",
+      "statement_rules": {
+        "output_when_empty": "Khaali lobby - | - chhapti hai, khabar na ho to -. Kam se kam ek command kuch chhapti hai.",
+        "ties": "Likhe hue kram mein jo pehla kaaran sahi baithe wahi jawab hai."
+      },
+      "hints": [
+        "Baari ke liye lobby seat ka number yaad rakhe ya insaan? Socho ki uske aage baitha koi nikal jaaye.",
+        "Game do jagah se shuru ho sakta hai, `ready` ke baad aur `leave` ke baad; jeet bhi do jagah se aa sakti hai. Dono ko ek ek baar likho, private method mein.",
+        "Robot `tell(\"turn\")` ke andar hi khelta hai. Isliye pehle score, seat aur baari badlo, phir sabki khabar do, aur `turn` sabse aakhri call ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har player baaki sabko rakhe, khud gine kaun ready hai aur khud agle ko baari de. Jo nikle use har list se hatana padta hai, aur baari uske saath hi chali jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Seats, ready, score aur baari lobby mein rehte hain; players sirf poochte aur sunte hain, aur shuru hona aur jeetna ek ek baar likhe hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre guest ke ready hote hi game shuru hota hai. Baari pehli seat, asha, ki hai, jabki ravi pehle ready hua tha. 10 points se ravi target tak pahunchta hai."
+            },
+            {
+              "explanation": "ravi ke nikalte hi baaki dono ready hain, isliye game shuru hota hai. chip `tell` ke andar hi khelta hai, asha ka `play` return hone se pehle. Uski doosri chaal 14 par pahunchti hai aur jeet jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Baari wale game mein player kabhi bhi nikal sakta hai. Seats, ready aur baari kahan rehte hain, aur baari kaise yaad rakhte hain?",
+        "back": "Sab lobby mein. Wo us insaan ko yaad rakhti hai jiski baari hai, seat ka number nahi, aur shuru hona aur jeetna ek ek baar likhti hai, wahan pahunchne ke har raaste ke liye."
+      }
+    }
+  }
+}

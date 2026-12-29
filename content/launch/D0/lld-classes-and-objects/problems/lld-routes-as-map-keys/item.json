@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-routes-as-map-keys",
+  "version": 1,
+  "title": "Equal Routes Find the Same Fare",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "classes-and-objects",
+      "value-objects"
+    ],
+    "patterns": [
+      "value-object",
+      "immutability",
+      "equality-and-hash"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village bus fares, rules, names and tests; the common idea of an immutable value object used as a key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Classes and objects",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. `id` is the program's name for a route:\n\n- `make id k s1 … sk`: a new route with `k` stops\n- `extend id from stop`: `id` becomes the answer of `withStop(stop)` on the route `from`\n- `back id from`: `id` becomes the answer of `reversed()` on the route `from`\n- `stops id`\n- `same id other`: are the two routes equal?\n- `fare id amount`: store the fare in a map with the route as the key; an equal route in the map gets the new amount\n- `ask id`: look the route up in that map\n- `fares`: how many entries the map has\n\nEach new `id` comes once, before it is used. Stops are made of `a-z`, `0-9`, `_` and `-`.",
+  "output_format": "One line for each of these commands:\n\n- `stops`: the stops with single spaces\n- `same`: `yes` or `no`\n- `ask`: the amount, or `none` when no equal route is in the map\n- `fares`: the number",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `1 ≤ amount ≤ 10000`\n- `1 ≤ stops of one route ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "stops in a new route"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A route has at least one stop. The map is empty at the start, so `fares` can print 0. At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list it was given, so every route changes when the program fills that list again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands out its own list, so the route is empty after the caller clears it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-glued-together.py"
+      },
+      "expect": "WA",
+      "why": "Compares the names joined without a gap, so two different routes with the same letters are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-is-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Compares the stops as a sorted collection, so a route is equal to its reverse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-extends-itself.py"
+      },
+      "expect": "WA",
+      "why": "Adds the stop to the old route as well, so a route that is already a key in the map moves away from its place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nmake r1 3 pul bazaar mela\nmake r2 3 pul bazaar mela\nsame r1 r2\nfare r1 40\nask r2\nfare r2 45\nfares\n",
+          "expected": "yes\n40\n1\n",
+          "explanation": "`r1` and `r2` are two objects with the same stops, so they are equal. The fare stored with `r1` is found with `r2`, and the second `fare` replaces it: one entry."
+        },
+        {
+          "input": "14\nmake r1 2 pul mela\nfare r1 20\nmake r2 1 pul\nextend r3 r2 mela\nask r3\nstops r2\nstops r2\nback r4 r1\nask r4\nsame r1 r4\nmake r5 1 pulmela\nask r5\nask r1\nfares\n",
+          "expected": "20\npul\npul\nnone\nno\nnone\n20\n1\n",
+          "explanation": "`r3` is made from `r2` and equals `r1`, so it finds 20, and `r2` still has one stop. The reverse `r4` and the single stop `pulmela` are other values. The program's reused list has not touched `r1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfares\n",
+          "note": "the map is empty"
+        },
+        {
+          "input": "2\nmake r 1 a\nsame r r\n",
+          "note": "a route is equal to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nmake r 1 a\nback s r\nsame r s\nmake t 3 a b a\nback u t\nsame t u\nfare t 1\nask u\n",
+          "note": "the reverse of a single stop, and of stops that read the same both ways"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmake r 2 ab c\nmake s 2 a bc\nsame r s\nfare r 5\nask s\nask r\n",
+          "note": "the same letters cut in other places"
+        },
+        {
+          "input": "6\nmake r 2 a b\nextend s r b\nsame r s\nsame s r\nstops r\nstops s\n",
+          "note": "a longer route is not equal to its beginning"
+        },
+        {
+          "input": "8\nmake r 2 a b\nfare r 7\nextend s r c\nback t r\nask r\nask s\nask t\nstops r\n",
+          "note": "a key stays findable after a new route is made from it"
+        },
+        {
+          "input": "5\nmake r 3 a b c\nback s r\nback t s\nsame r t\nstops s\n",
+          "note": "reversing twice comes back to an equal route"
+        },
+        {
+          "input": "9\nmake r 1 a\nmake s 1 a\nfare r 3\nfare s 4\nfare r 5\nask s\nmake t 1 b\nask t\nfares\n",
+          "note": "the last fare for an equal route counts"
+        },
+        {
+          "input": "5\nmake r 2 a b\nfare r 9\nstops r\nstops r\nask r\n",
+          "note": "lists that were handed out are cleared"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "glue"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "glue"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "glue"
+        ],
+        [
+          22,
+          2000,
+          "glue"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A map first asks for the hash and then for equality. What must both of them look at?",
+    "Copy the list in the constructor and never change it again. Then the hash of a route in the map can never move.",
+    "Compare stop by stop. If you build one text for the key, put something between the names that no name can hold, like a space."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f × s) for a look-up among f fares and s stops",
+      "space": "O(f × s)",
+      "summary": "Keep the fares in a list and compare the stops of every entry by hand. It is right but slow, and each new use has to repeat the comparison."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for a call on s stops",
+      "space": "O(s) for a route",
+      "summary": "The route keeps its own unchangeable copy, and equality and hash are both worked out from the stops, so a map finds it directly."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a class need so that two objects with the same content find each other in a map?",
+    "back": "Equality and a hash worked out from the same fields, and fields that never change: copy the list on the way in and on the way out."
+  },
+  "related": [
+    "lld-pocket-money-ledger",
+    "lld-tickets-numbered-per-counter",
+    "lld-batter-entry-live-rate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar routes ko ek hi kiraya mile",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. `id` program ka diya hua route ka naam hai:\n\n- `make id k s1 … sk`: `k` stops wala naya route\n- `extend id from stop`: `id` wo route hai jo `from` route par `withStop(stop)` return karta hai\n- `back id from`: `id` wo route hai jo `from` route par `reversed()` return karta hai\n- `stops id`\n- `same id other`: kya dono routes barabar hain?\n- `fare id amount`: kiraya ek map mein rakho jisme key route hai; map mein barabar route ho to use naya amount milta hai\n- `ask id`: us map mein route dhoondho\n- `fares`: map mein kitni entries hain\n\nHar naya `id` ek hi baar aata hai, istemal se pehle. Stops `a-z`, `0-9`, `_` aur `-` se bane hain.",
+      "output_format": "In commands ke liye ek ek line:\n\n- `stops`: stops, beech mein ek ek space\n- `same`: `yes` ya `no`\n- `ask`: amount, ya `none` jab map mein koi barabar route na ho\n- `fares`: number",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `1 ≤ amount ≤ 10000`\n- `1 ≤ stops of one route ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Route mein kam se kam ek stop hota hai. Map shuru mein khaali hai, isliye `fares` 0 print kar sakta hai. Kam se kam ek command kuch print karti hai."
+      },
+      "hints": [
+        "Map pehle hash poochta hai aur phir equality. Dono ko kya dekhna chahiye?",
+        "Constructor mein list ki copy lo aur use phir kabhi mat badlo. Tab map mein rakhe route ka hash kabhi nahi hilega.",
+        "Ek ek stop milao. Agar key ke liye ek text banate ho, to naamon ke beech aisi cheez rakho jo kisi naam mein nahi ho sakti, jaise space."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kiraye ek list mein rakho aur har entry ke stops haath se milao. Sahi hai par dheema, aur har nayi jagah wahi milaan phir likhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Route apni na badalne wali copy rakhta hai, aur equality aur hash dono stops se nikalte hain, isliye map use seedha dhoondh leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`r1` aur `r2` do objects hain jinke stops ek hain, isliye wo barabar hain. `r1` se rakha kiraya `r2` se milta hai, aur doosra `fare` use badal deta hai: ek hi entry."
+            },
+            {
+              "explanation": "`r3` `r2` se bana hai aur `r1` ke barabar hai, isliye use 20 milta hai, aur `r2` mein ab bhi ek stop hai. Ulta `r4` aur ek hi stop `pulmela` alag values hain. Program ki dobara istemal hui list ne `r1` ko nahi chhua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek jaise content wale do objects ek doosre ko map mein dhoondh lein, iske liye class ko kya chahiye?",
+        "back": "Equality aur hash jo ek hi fields se niklein, aur fields jo kabhi na badlein: list ki copy andar aate waqt bhi lo, bahar jaate waqt bhi do."
+      }
+    }
+  }
+}

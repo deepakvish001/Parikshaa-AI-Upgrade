@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-small-roles-behind-old-desk",
+  "version": 1,
+  "title": "New Small Roles behind an Old Desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns",
+      "oop"
+    ],
+    "patterns": [
+      "interface-segregation",
+      "adapter",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own storeroom, rules, numbers and tests; the common idea of keeping an old wide interface alive on top of new small ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Interface segregation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The first one is a `shelf`.\n\n- `shelf room least`: a new empty shelf with room for `room` pieces in all, a new desk on it and a new clerk with this `least`\n- the old desk: `stockof item`, `add item n`, `sell item n`, `exchange back out n`, `clear item`\n- the shelf itself, past the desk: `count item`, `receive item n`, `issue item n`\n- `refill item`: the clerk\n- `diary`: which moves did the desk and the clerk make since the last `diary` or `shelf`?",
+  "output_format": "`shelf` prints nothing. Every other command prints one line: the number returned, or `ok` for `true` and `no` for `false`. `diary` prints the moves that worked, in order, as `in:item:n` and `out:item:n`, or `-` when there are none.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `item: 1 to 12 characters of a-z, 0-9`\n- `1 ≤ room ≤ 100000, 1 ≤ least ≤ 1000`\n- `1 ≤ n ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "pieces in all"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "item",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An unknown item has 0 pieces and an empty diary prints a dash. At least one command prints a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at what the receiver returns, so the old desk reports goods that had no room."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-in-before-giving-out.py"
+      },
+      "expect": "WA",
+      "why": "Takes the returned pieces first, so a failed exchange leaves them on the shelf and a full shelf refuses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-second-books.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a count once it has been asked, so moves made past the desk are never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-zero-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Gives out 0 pieces when an empty item is cleared, a call that the small roles do not allow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nshelf 50 10\nreceive pen 8\nstockof pen\nadd cap 5\nsell pen 3\nexchange pen cap 2\nrefill pen\ndiary\n",
+          "expected": "ok\n8\n5\n5\nok\n3\nin:cap:5 out:pen:3 out:cap:2 in:pen:2 in:pen:3\n",
+          "explanation": "The 8 pens came in past the desk, and the old desk sees them. After the sale and the exchange there are 7 pens, so the clerk takes in 3 more. The diary holds only the moves of the desk and the clerk."
+        },
+        {
+          "input": "12\nshelf 10 6\nadd pen 9\nstockof pen\nissue pen 2\nstockof pen\nadd pen 4\nexchange cap pen 8\nclear cap\nrefill cap\nsell cap 1\ndiary\nclear pen\n",
+          "expected": "9\n9\nok\n7\n-1\nno\n0\n0\n-1\nin:pen:9\n7\n",
+          "explanation": "Two pens leave past the desk, and it notices. There is room for 3 more pieces, so adding 4 fails, and so does a refill of 6 caps. What fails, and the clearing of nothing, leaves no trace in the diary."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nshelf 1 1\nstockof a\n",
+          "note": "an unknown item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nshelf 5 5\nrefill a\nrefill a\nadd b 1\nexchange b a 5\nstockof b\nsell b 5\nsell b 1\ndiary\n",
+          "note": "a shelf that gets exactly full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nshelf 10 1\nadd a 4\nexchange a a 4\nexchange a a 5\nstockof a\ndiary\ndiary\n",
+          "note": "an exchange of an item with itself"
+        },
+        {
+          "input": "6\nshelf 20 1\nadd a 3\nexchange b a 4\nstockof b\nstockof a\ndiary\n",
+          "note": "a failed exchange keeps nothing"
+        },
+        {
+          "input": "7\nshelf 20 1\nclear a\ndiary\nadd a 7\nclear a\nclear a\ndiary\n",
+          "note": "clearing nothing and clearing twice"
+        },
+        {
+          "input": "8\nshelf 20 4\nadd a 5\nreceive a 5\nstockof a\nissue a 9\nstockof a\nrefill a\nsell a 4\n",
+          "note": "moves past the desk between two questions"
+        },
+        {
+          "input": "7\nshelf 20 4\nadd a 5\nshelf 3 2\nstockof a\ndiary\nrefill a\ndiary\n",
+          "note": "a new shelf shares nothing with the old one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "tight"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "tight"
+        ],
+        [
+          5,
+          120,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "tight"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The adapter keeps three fields and not a single number. Every answer comes from asking `counter` again.",
+    "Look at what the small roles return. When `receive` or `issue` says `false`, nothing has happened, and the old desk has its own word for that.",
+    "In `exchange` give out first and take in only when that worked. In `clear` and `refill` do nothing when the number would be 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(k) for k items",
+      "summary": "Leave the old desk with its own books and copy the changes over by hand. Two books of the same goods differ after the first forgotten copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(1) for the adapter and the clerk",
+      "summary": "The adapter speaks the old language and turns each call into calls of the small roles; the new clerk takes only the two roles it needs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Old programs call a wide interface, new ones should use small ones. How do both live on the same goods?",
+    "back": "Write one class that offers the old interface and does all its work with the small ones. It keeps no data. New users never see it."
+  },
+  "related": [
+    "lld-report-store-two-faces",
+    "lld-smart-home-small-roles",
+    "lld-office-machine-roles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani desk ke peeche naye chhote roles",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Pehli command `shelf` hoti hai.\n\n- `shelf room least`: nayi khaali shelf jisme kul `room` piece ki jagah hai, us par nayi desk aur is `least` wala naya clerk\n- purani desk: `stockof item`, `add item n`, `sell item n`, `exchange back out n`, `clear item`\n- shelf khud, desk ke bina: `count item`, `receive item n`, `issue item n`\n- `refill item`: clerk\n- `diary`: pichhle `diary` ya `shelf` ke baad desk aur clerk ne kaun si moves ki?",
+      "output_format": "`shelf` kuch nahi chhapta. Baaki har command ek line chhapti hai: jo number return hua, ya `true` ke liye `ok` aur `false` ke liye `no`. `diary` safal moves kram se chhapta hai, `in:item:n` aur `out:item:n` ki tarah, ya `-` jab koi na ho.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `item: 1 to 12 characters of a-z, 0-9`\n- `1 ≤ room ≤ 100000, 1 ≤ least ≤ 1000`\n- `1 ≤ n ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Anjaan item ke 0 piece hain aur khaali diary dash chhapti hai. Kam se kam ek command line chhapti hai."
+      },
+      "hints": [
+        "Adapter teen fields rakhta hai aur ek bhi number nahi. Har jawab `counter` se dobara poochkar aata hai.",
+        "Dekho ki chhote roles kya return karte hain. `receive` ya `issue` `false` bole to kuch hua hi nahi, aur purani desk ke paas uske liye apna jawab hai.",
+        "`exchange` mein pehle bahar do, aur andar tabhi lo jab wo chal gaya. `clear` aur `refill` mein kuch mat karo agar number 0 banta ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Purani desk ke paas uski apni bahi rehne do aur badlaav haath se copy karo. Ek hi saamaan ki do bahiyan pehli bhooli hui copy ke baad alag ho jaati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Adapter purani bhasha bolta hai aur har call ko chhote roles ki calls mein badalta hai; naya clerk sirf apne do roles leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "8 pen desk ke bina aaye the, aur purani desk ko wo dikhte hain. Sell aur exchange ke baad 7 pen hain, isliye clerk 3 aur andar leta hai. Diary mein sirf desk aur clerk ki moves hain."
+            },
+            {
+              "explanation": "Do pen desk ke bina jaate hain, aur use pata chal jaata hai. 3 aur piece ki jagah hai, isliye 4 jodna fail hota hai, aur 6 cap ka refill bhi. Jo fail hua, aur khaali item ka clear, diary mein koi nishaan nahi chhodta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Purane programs chauda interface call karte hain, naye chhote lenge. Dono ek hi saamaan par kaise chalein?",
+        "back": "Ek class likho jo purana interface deti hai aur saara kaam chhote interfaces se karti hai. Wo koi data nahi rakhti. Naye users use kabhi nahi dekhte."
+      }
+    }
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-settings-swapped-one-step",
+  "version": 1,
+  "title": "Shared Settings Swapped in One Step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "clean-code",
+      "immutability"
+    ],
+    "patterns": [
+      "immutable-object",
+      "compare-and-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own settings box, commands and tests; the common idea of publishing an immutable object through one reference.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Safe shared state",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. The box starts with `rate` = 5. Each of the next `q` lines is one command:\n\n- `set key value`: update that one key\n- `get key`: ask the settings of now\n- `hold`: keep the settings of now (at the start the first ones are kept)\n- `held key`: ask the kept settings\n- `spoil key`: try to put 999 into the map of `asMap()` of the settings of now\n- `race key k`: `k` threads at once, each adds 1 to the key (a key that is not there counts as 0)\n- `peek key value`: update the key; while the edit runs, a second thread reads it through `current()`",
+  "output_format": "One line for every command but `hold`. `set`: the version that `update` returned. `get` and `spoil`: the value of the key now. `held`: the version and the value. `race`: the value and the version after it. `peek`: `free`, what the reader saw and the value now; or `waits` when the reader had to wait.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `a key is made of a-z, 0-9, _ or -`\n- `0 ≤ value ≤ 100000`\n- `2 ≤ k ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 8,
+      "note": "threads"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints a line. A key that is not there answers -1."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-swaps-without-looking.java"
+      },
+      "expect": "WA",
+      "why": "Puts its new settings in place without looking whether somebody was faster, so updates made at the same time are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-readers-take-the-lock.java"
+      },
+      "expect": "WA",
+      "why": "Guards reading and updating with the same lock, so a reader waits for the whole edit."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-given-map.java"
+      },
+      "expect": "WA",
+      "why": "Stores the caller's map itself, so the settings change when the caller changes its map."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-map.java"
+      },
+      "expect": "WA",
+      "why": "Copies the map on the way in but gives its own map out, so any reader can change the settings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nget rate\nset tax 18\nheld tax\nhold\nheld rate\nget seats\n",
+          "expected": "5\n2\n1 -1\n2 5\n-1\n",
+          "explanation": "The first settings have version 1 and know nothing of tax. The update makes version 2, and rate is still in it. There is no key seats."
+        },
+        {
+          "input": "5\nrace rate 4\npeek rate 30\nset tax 7\nspoil tax\nheld rate\n",
+          "expected": "9 5\nfree 9 30\n7\n7\n1 5\n",
+          "explanation": "Four threads add 1 to 5 and make four versions. The reader comes while the edit runs and sees the old 9 at once. That was version 6, so set makes 7. The map of asMap changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nget rate\n",
+          "note": "one question to the first settings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrace rate 2\nrace fresh 8\nget rate\nget fresh\n",
+          "note": "the smallest and the largest race, on a key that is there and on one that is not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nset tax 3\nheld rate\nhold\nset tax 4\nget tax\nheld tax\nheld rate\n",
+          "note": "the given maps are changed after later updates"
+        },
+        {
+          "input": "4\nspoil rate\nspoil fresh\nget fresh\nget rate\n",
+          "note": "nobody can change the settings through asMap"
+        },
+        {
+          "input": "6\nset rate 9\nhold\nset rate 10\nrace rate 3\nheld rate\nget rate\n",
+          "note": "old settings stay as they were"
+        },
+        {
+          "input": "3\npeek fresh 0\npeek fresh 4\nget fresh\n",
+          "note": "a reader in the middle of the first update of a key"
+        },
+        {
+          "input": "6\nrace rate 8\nrace rate 8\nrace tax 8\nrace tax 8\nrace rate 8\nheld rate\n",
+          "note": "many races one after another"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          "race"
+        ],
+        [
+          4,
+          40,
+          "calm"
+        ],
+        [
+          5,
+          40,
+          "race"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          "mix"
+        ],
+        [
+          12,
+          300,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "race"
+        ],
+        [
+          22,
+          80,
+          "race"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a `Settings` object can never change, what is left that threads must agree on? One reference.",
+    "Copy the map in the constructor, so nobody else holds it. Then `current()` only reads a volatile or atomic reference.",
+    "In `update` remember which settings you gave to the edit. Put the new ones in place only if those are still the settings of now; otherwise ask again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for an update, O(1) for a read",
+      "space": "O(m)",
+      "summary": "One map behind one lock, for readers and writers alike. It is right, but every reader waits while a slow edit runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) for an update, O(1) for a read",
+      "space": "O(m)",
+      "summary": "An object that cannot change, and one atomic reference to it that is swapped only when nobody was faster."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many threads read a group of settings that must fit together, and a few replace it. How do readers never wait and never see a mix?",
+    "back": "Put the group in one immutable object and share one atomic reference to it. A writer builds a new object and swaps it in with compareAndSet; if somebody was faster, it builds again."
+  },
+  "related": [
+    "lld-counter-board-many-threads",
+    "lld-price-catalogue-many-readers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shared settings jo ek step mein badalti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Box `rate` = 5 se shuru hota hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `set key value`: us ek key ko update karo\n- `get key`: abhi ki settings se poocho\n- `hold`: abhi ki settings rakh lo (shuru mein pehli wali rakhi hoti hain)\n- `held key`: rakhi hui settings se poocho\n- `spoil key`: abhi ki settings ke `asMap()` ke map mein 999 daalne ki koshish karo\n- `race key k`: `k` threads ek saath, har ek key mein 1 jodta hai (jo key nahi hai wo 0 ginti hai)\n- `peek key value`: key ko update karo; edit chalte waqt doosra thread use `current()` se padhta hai",
+      "output_format": "`hold` ke alawa har command ke liye ek line. `set`: `update` ne jo version diya. `get` aur `spoil`: key ki abhi ki value. `held`: version aur value. `race`: uske baad ki value aur version. `peek`: `free`, reader ne kya dekha aur ab ki value; ya `waits` jab reader ko wait karna pada.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `a key is made of a-z, 0-9, _ or -`\n- `0 ≤ value ≤ 100000`\n- `2 ≤ k ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command line print karti hai. Jo key nahi hai uska jawab -1 hai."
+      },
+      "hints": [
+        "Agar `Settings` object kabhi badal hi nahi sakta, to threads ko kis baat par ek hona hai? Ek reference par.",
+        "Constructor mein map ki copy lo, taaki wo kisi aur ke haath mein na ho. Phir `current()` bas ek volatile ya atomic reference padhta hai.",
+        "`update` mein yaad rakho ki edit ko kaunsi settings di thi. Nayi tabhi rakho jab wahi ab bhi abhi ki settings hon; warna phir se poocho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lock ke peeche ek map, readers aur writers dono ke liye. Sahi hai, par slow edit chalte waqt har reader wait karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek object jo badal nahi sakta, aur uska ek atomic reference jo tabhi badla jaata hai jab koi pehle na pahuncha ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli settings ka version 1 hai aur unhe tax ka pata nahi. Update se version 2 banta hai, aur rate usme ab bhi hai. seats naam ki key nahi hai."
+            },
+            {
+              "explanation": "Chaar threads 5 mein 1 jodte hain aur chaar version bante hain. Reader edit chalte waqt aata hai aur turant purana 9 dekhta hai. Wo version 6 tha, isliye set 7 banata hai. asMap ke map se kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai threads settings ka ek group padhte hain jo aapas mein mel khana chahiye, aur kuch use badalte hain. Readers kabhi wait na karein aur mix na dekhein, kaise?",
+        "back": "Group ko ek immutable object mein rakho aur uska ek atomic reference share karo. Writer naya object banakar compareAndSet se rakhta hai; koi pehle pahunch gaya to phir se banata hai."
+      }
+    }
+  }
+}

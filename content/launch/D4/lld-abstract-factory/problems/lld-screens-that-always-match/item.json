@@ -1,0 +1,386 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-screens-that-always-match",
+  "version": 1,
+  "title": "Light and Dark Screens That Always Match",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "user-interface"
+    ],
+    "patterns": [
+      "abstract-factory",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own themes, drawing rules, program and tests; the common idea of one factory that makes a matching family of widgets.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Abstract factory",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `open light`, `open dark` or `open paper`: open a new empty screen and go to it. Screens are numbered 1, 2, 3, … The first command is always an `open`\n- `use k`: go back to screen `k`, which is already open\n- `button label`, `menu`, `item text`, `press label`, `show`: call the current screen\n- `made`: ask the program's `PaperTheme` how many buttons and menus it has made for all screens",
+  "output_format": "- `item` and `press`: `yes` for true, `no` for false\n- `show`: the texts joined by single spaces, `-` for an empty screen\n- `made`: two numbers, buttons and menus",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- labels and items: 1 to 8 characters of `a-z` and `0-9`\n- at most `60` button, menu and item commands on one screen",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "a screen that is open"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty screen shows -. At least one command prints something.",
+    "ties": "Of several buttons with one label, the first added is pressed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-theme.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class of the theme and creates the button itself, so a theme it does not know gets buttons of another family."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-menu-for-the-theme.py"
+      },
+      "expect": "WA",
+      "why": "The theme creates its menu once and hands the same object out again, so all menus share their items."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-widgets-shared-by-screens.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list of widgets on the class, so every screen shows the widgets of all the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nopen light\nbutton save\nmenu\nitem cut\nitem copy\nshow\npress save\nshow\n",
+          "expected": "yes\nyes\n[save] [cut|copy]\nyes\n[save*] [cut|copy]\n",
+          "explanation": "One light screen with a button and a menu. Both draw in the light style. The press switches the same button on, so the next show has a star."
+        },
+        {
+          "input": "14\nopen dark\nbutton ok\nmenu\nitem help\npress ok\nshow\nopen paper\nitem cut\nbutton ok\nmenu\nshow\nmade\nuse 1\nshow\n",
+          "expected": "yes\nyes\n##ok## #help#\nno\n(ok) ()\n1 1\n##ok## #help#\n",
+          "explanation": "The dark screen draws its own family. The paper screen has no menu at first, so `item` answers no. The program's theme was asked for one button and one menu. Screen 1 has not changed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen dark\nshow\n",
+          "note": "an empty screen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nopen light\nbutton a\npress a\nshow\npress a\nshow\nopen dark\nbutton a\npress a\nshow\npress a\nshow\n",
+          "note": "a press on and a press off again, in both themes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nopen light\nmenu\nitem a\nmenu\nshow\nitem b\nitem c\nshow\nmade\n",
+          "note": "two menus of one theme keep their own items, new items go to the last menu"
+        },
+        {
+          "input": "7\nopen dark\nbutton ok\nbutton ok\npress ok\nshow\npress no\nshow\n",
+          "note": "two buttons with one label: only the first is pressed"
+        },
+        {
+          "input": "11\nopen light\nbutton a\nmenu\nopen light\nmenu\nitem x\nshow\nuse 1\nitem y\nshow\nmade\n",
+          "note": "two screens at once on the same theme object"
+        },
+        {
+          "input": "11\nopen paper\nbutton a\nmenu\nbutton b\nshow\npress b\nshow\nshow\nmade\npress a\nshow\n",
+          "note": "the program's theme is asked once for each widget, however often the screen shows"
+        },
+        {
+          "input": "6\nopen dark\nitem a\nmenu\nshow\nitem b\nshow\n",
+          "note": "an item without a menu is refused and is not kept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "same"
+        ],
+        [
+          4,
+          80,
+          "paper"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "paper"
+        ],
+        [
+          22,
+          400,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The screen should not know the word light or dark. What is the only thing it needs from the theme?",
+    "Give each theme its own button class and its own menu class. The theme only creates them.",
+    "The screen keeps one list of widgets for `show()`, the last menu, and the first button for each label."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) for a show",
+      "space": "O(w)",
+      "summary": "The screen keeps the theme's name and has an if on it wherever it creates or draws a widget. A third theme means opening the screen again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) for a show, O(1) for the rest",
+      "space": "O(w)",
+      "summary": "One theme object creates every widget of a screen, so a screen cannot mix two families, and it knows only the three interfaces."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Buttons and menus of one screen must always be of one theme. Who creates them?",
+    "back": "One theme object with a method for each kind of widget. The screen gets the theme once, asks it for every widget, and never names a concrete class."
+  },
+  "related": [
+    "lld-festival-kits-by-region",
+    "lld-furniture-seller-swaps-family"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Light aur dark screens jo hamesha match karein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `open light`, `open dark` ya `open paper`: nayi khaali screen kholo aur us par jao. Screens ke number 1, 2, 3, … hain. Pehla command hamesha `open` hota hai\n- `use k`: screen `k` par wapas jao, jo pehle se khuli hai\n- `button label`, `menu`, `item text`, `press label`, `show`: abhi wali screen ko call karo\n- `made`: program ke `PaperTheme` se poocho ki usne saari screens ke liye kitne buttons aur menus banaye",
+      "output_format": "- `item` aur `press`: true ke liye `yes`, false ke liye `no`\n- `show`: texts ek space se jude hue, khaali screen ke liye `-`\n- `made`: do numbers, buttons aur menus",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- labels aur items: `a-z` aur `0-9` ke 1 se 8 characters\n- ek screen par button, menu aur item ke zyada se zyada `60` commands",
+      "statement_rules": {
+        "output_when_empty": "Khaali screen - dikhati hai. Kam se kam ek command kuch print karta hai.",
+        "ties": "Ek hi label ke kai buttons hon to pehle joda gaya dabta hai."
+      },
+      "hints": [
+        "Screen ko light ya dark shabd pata hi nahi hona chahiye. Use theme se bas kya chahiye?",
+        "Har theme ko apni button class aur apni menu class do. Theme sirf unhe banata hai.",
+        "Screen `show()` ke liye widgets ki ek list rakhti hai, aakhri menu, aur har label ka pehla button."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Screen theme ka naam rakhti hai aur widget banate ya draw karte waqt har jagah uspar if lagati hai. Teesra theme aaya to screen phir kholni padegi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek theme object screen ka har widget banata hai, isliye screen do families mix nahi kar sakti, aur wo sirf teen interfaces jaanti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek light screen jisme ek button aur ek menu hai. Dono light style mein draw hote hain. Press usi button ko on karta hai, isliye agle show mein star hai."
+            },
+            {
+              "explanation": "Dark screen apni family draw karti hai. Paper screen par shuru mein menu nahi hai, isliye `item` ka jawab no hai. Program ke theme se ek button aur ek menu maanga gaya. Screen 1 nahi badli."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek screen ke buttons aur menus hamesha ek hi theme ke hone chahiye. Unhe kaun banata hai?",
+        "back": "Ek theme object jiske paas har kism ke widget ke liye ek method hai. Screen ko theme ek baar milta hai, wo har widget usi se maangti hai, aur kisi asli class ka naam nahi leti."
+      }
+    }
+  }
+}

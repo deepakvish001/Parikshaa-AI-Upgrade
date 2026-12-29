@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-parcel-constructor-checks",
+  "version": 1,
+  "title": "Parcels Checked from the Parent Down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "inheritance"
+    ],
+    "patterns": [
+      "inheritance",
+      "constructor-chaining"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own parcel counter, limits, charges and tests; the common idea that a parent's constructor runs before the child's.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Inheritance",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `plain weight`, `fragile weight layers`, `cold weight hours`, `gift weight layers ribbon`: make a parcel; `gift` is the program's own, its `ribbon` must be from `1` to `9`, and it costs `10` more than a fragile parcel\n- `given`: ask the desk how many numbers it has given so far\n\nThere is one desk, and its first number is `1`.",
+  "output_format": "One line for every command: `number charge` of the new parcel, `refused word` for a refused one, or the count for `given`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ weight, layers, hours, ribbon ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "kilograms, 1 to 30 are allowed"
+    },
+    {
+      "name": "layers",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "hours",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line, so the output is never empty."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-child-checks-first.py"
+      },
+      "expect": "WA",
+      "why": "Checks the hours before the parent has run, so the wrong word is given and no number is used up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parent-not-called.py"
+      },
+      "expect": "WA",
+      "why": "The child fills the parent's fields by itself and never calls its constructor, so the weight is not checked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-number-before-the-check.py"
+      },
+      "expect": "WA",
+      "why": "Takes the number before the weight is checked, so a parcel refused for its weight uses one up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nplain 3\nfragile 2 4\nfragile 2 1\ncold 1 10\nplain 31\n",
+          "expected": "1 120\n2 140\nrefused layers\n4 90\nrefused weight\n",
+          "explanation": "The third parcel passes the parent's check and takes number 3. Then its one layer is refused, so the cold parcel gets 4."
+        },
+        {
+          "input": "7\ncold 0 99\ngiven\nfragile 40 0\ngift 5 2 0\ngiven\ngift 5 2 9\ngift 5 1 0\n",
+          "expected": "refused weight\n0\nrefused weight\nrefused ribbon\n1\n2 240\nrefused layers\n",
+          "explanation": "With two wrong values the parent's word comes first, and no number is used. The gift with a wrong ribbon has passed two checks and used number 1. The good gift costs 200 + 30 + 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nplain 1\n",
+          "note": "one parcel of one kilogram"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nplain 30\nplain 31\nplain 0\nfragile 30 2\nfragile 30 1\ncold 30 48\ncold 30 49\ncold 1 0\ngiven\n",
+          "note": "the ends of every limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nfragile 0 0\ncold 31 49\ngift 31 1 0\ngiven\n",
+          "note": "both values wrong in every child"
+        },
+        {
+          "input": "4\nplain 5\nplain 50\nplain 5\ngiven\n",
+          "note": "a weight refused between two good parcels takes no number"
+        },
+        {
+          "input": "4\nfragile 31 5\ncold 0 5\ngift 0 5 5\nplain 1\n",
+          "note": "a child with a wrong weight and a good second value"
+        },
+        {
+          "input": "5\ncold 5 0\nfragile 5 1\ngift 5 5 10\ngiven\nplain 5\n",
+          "note": "numbers used up by the children's checks"
+        },
+        {
+          "input": "1\ngiven\n",
+          "note": "only the desk is asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "bad"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "bad"
+        ],
+        [
+          22,
+          400,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must be true before a number is taken from the desk? Put that check at the very top of `Parcel`.",
+    "The child's constructor starts by calling the parent's. If that throws, the child's own check is never reached.",
+    "For the charge, ask the parent for its charge and add the layers or the hours."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a parcel",
+      "space": "O(1) for a parcel",
+      "summary": "Every class checks the weight and takes a number by itself. The same check then stands in three constructors, and their order soon differs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a parcel",
+      "space": "O(1) for a parcel",
+      "summary": "The parent's constructor checks and takes the number; the child calls it first and then checks only its own value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A parent and its child both check their values in the constructor. Whose check runs first, and why?",
+    "back": "The parent's. The child calls the parent's constructor first, so the child's own lines work on an object whose parent part is already right."
+  },
+  "related": [
+    "lld-pay-slip-from-parent",
+    "lld-train-coach-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel jinki jaanch parent se shuru hoti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `plain weight`, `fragile weight layers`, `cold weight hours`, `gift weight layers ribbon`: parcel banao; `gift` program ka apna hai, uska `ribbon` `1` se `9` tak hona chahiye, aur wo fragile parcel se `10` zyada ka hai\n- `given`: desk se poocho ki ab tak kitne number diye\n\nDesk ek hi hai, aur uska pehla number `1` hai.",
+      "output_format": "Har command ke liye ek line: naye parcel ka `number charge`, refuse hue ke liye `refused word`, ya `given` ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ weight, layers, hours, ribbon ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karti hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Desk se number lene se pehle kya sach hona chahiye? Wo jaanch `Parcel` mein sabse upar rakho.",
+        "Child ka constructor parent wale ko call karke shuru hota hai. Wahan throw hua to child ki jaanch tak baat pahunchti hi nahi.",
+        "Charge ke liye parent se uska charge maango aur layers ya hours jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class weight khud jaanchti hai aur number khud leti hai. Wahi jaanch teen constructors mein hoti hai, aur unka kram jaldi hi alag ho jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Parent ka constructor jaanchta hai aur number leta hai; child pehle use call karta hai, phir sirf apni value jaanchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra parcel parent ki jaanch paas karke number 3 le leta hai. Phir uski ek layer refuse hoti hai, isliye cold parcel ko 4 milta hai."
+            },
+            {
+              "explanation": "Do values galat hon to parent ka shabd pehle aata hai, aur koi number nahi lagta. Galat ribbon wala gift do jaanch paas kar chuka tha aur number 1 le chuka tha. Sahi gift 200 + 30 + 10 ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parent aur child dono constructor mein values jaanchte hain. Kiski jaanch pehle chalti hai, aur kyun?",
+        "back": "Parent ki. Child pehle parent ka constructor call karta hai, isliye child ki lines aise object par chalti hain jiska parent wala hissa sahi ban chuka hai."
+      }
+    }
+  }
+}

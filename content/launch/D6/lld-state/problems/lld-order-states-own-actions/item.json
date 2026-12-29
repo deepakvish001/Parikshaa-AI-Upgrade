@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-order-states-own-actions",
+  "version": 1,
+  "title": "Order States with Their Own Actions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "state-pattern"
+    ],
+    "patterns": [
+      "state",
+      "open-closed",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own order states, actions, messages, check state and tests; the common idea of an order whose state objects say what is allowed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "State pattern",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `order name amount`: a new order in `PlacedState`; an older one of this name is replaced\n- `draft name amount`: a new order in the program's own state `draft`, whose only action `submit` leads to `PlacedState`\n- `check name`: the program moves the order to its own state `check`, which allows `approve` and `note`; `approve` moves back to the state object that was there before\n- `act name action`: call `act`\n- `actions name`, `history name`: ask for the list",
+  "output_format": "One line for every `act`: the message. One line for every `actions` and `history`: the list joined by spaces, or `-` if it is empty.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 1000000`\n- `1 ≤ length of name, action ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as `-`. At least one command prints something, and an order is always made before it is used."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-in-the-order.py"
+      },
+      "expect": "WA",
+      "why": "The order keeps its own table from state names to actions, so a state it does not know allows nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the list it keeps, so whoever empties it empties the history of the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-count-for-all-parcels.py"
+      },
+      "expect": "WA",
+      "why": "The missed visits are counted on the class, so all parcels share one count."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\norder o1 450\nactions o1\nact o1 ship\nact o1 pay\nact o1 ship\nact o1 miss\nact o1 deliver\nact o1 return\nactions o1\nhistory o1\n",
+          "expected": "cancel pay\ncannot ship while placed\npaid 450\non the way\nnobody home, try 1\ndelivered\nreturned, 450 paid back\n-\nplaced paid shipped delivered returned\n",
+          "explanation": "Shipping before paying is refused with the name of the state. A returned order allows nothing more, so its list of actions is empty."
+        },
+        {
+          "input": "15\ndraft o2 80\nact o2 pay\nact o2 submit\nact o2 pay\nact o2 ship\nact o2 miss\nact o2 miss\ncheck o2\nact o2 miss\nact o2 note\nhistory o2\nact o2 approve\nact o2 miss\nhistory o2\nactions o2\n",
+          "expected": "cannot pay while draft\nsent in\npaid 80\non the way\nnobody home, try 1\nnobody home, try 2\ncannot miss while check\nnote 1\ndraft placed paid shipped check\napproved\nsent back, 80 paid back\ndraft placed paid shipped check shipped cancelled\n-\n",
+          "explanation": "The program's own states `draft` and `check` work like yours. After the check the same shipped object is back, so the next miss is the third."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\norder a 1\nhistory a\n",
+          "note": "the history begins with the start"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\norder a 7\nact a pay\nact a ship\nact a miss\nact a miss\nact a miss\nact a miss\nactions a\nhistory a\n",
+          "note": "the third miss sends it back, the fourth is refused"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\norder a 30\norder b 40\nact a cancel\nact b pay\nact b cancel\nact a cancel\nact b pay\nhistory a\nhistory b\n",
+          "note": "both ways to cancel, with and without money"
+        },
+        {
+          "input": "9\norder a 5\nactions a\nactions a\nhistory a\nact a pay\nhistory a\nhistory a\nactions a\nact a ship\n",
+          "note": "the lists are emptied and asked again"
+        },
+        {
+          "input": "12\norder a 5\norder b 6\nact a pay\nact b pay\nact a ship\nact b ship\nact a miss\nact b miss\nact a miss\nact b miss\nact b deliver\nact a miss\n",
+          "note": "two parcels count their misses apart"
+        },
+        {
+          "input": "7\ndraft a 9\nactions a\nactions a\nact a submit\ncheck a\nactions a\nact a approve\n",
+          "note": "the program's list of actions is not emptied either"
+        },
+        {
+          "input": "10\norder a 9\nact a cancel\ncheck a\ncheck a\nact a note\nact a approve\nact a note\nact a approve\nact a approve\nhistory a\n",
+          "note": "a check on top of a check, on a finished order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "check"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "check"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "few"
+        ],
+        [
+          22,
+          400,
+          "check"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The order can find out whether an action is allowed without knowing any state: it asks for the list.",
+    "`cancelled` and `returned` differ only in the name. One class with a name is enough for both.",
+    "The number of missed visits belongs to one parcel on its way. Keep it in the shipped state object, and hand out copies of your lists."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for an action",
+      "space": "O(h) for a history of h states",
+      "summary": "A table inside the order maps each state name to its actions, and one long if chooses the message. A state from outside is not in the table."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for an action",
+      "space": "O(h) for a history of h states",
+      "summary": "Each state object lists its actions and performs them; the order checks the list, passes the action on and writes the history."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can an order refuse a wrong action without knowing a single state?",
+    "back": "It asks the present state for its list of actions. The state performs the action and writes the message; the order only checks, passes on and keeps the history."
+  },
+  "related": [
+    "lld-cash-machine-visit-steps",
+    "lld-lift-door-timer-events"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Order ke states aur unke apne actions",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `order name amount`: `PlacedState` mein naya order; is naam ka purana order hat jaata hai\n- `draft name amount`: program ke apne state `draft` mein naya order, jiska akela action `submit` `PlacedState` mein le jaata hai\n- `check name`: program order ko apne state `check` mein le jaata hai, jo `approve` aur `note` allow karta hai; `approve` pehle wale state object par wapas le jaata hai\n- `act name action`: `act` call karo\n- `actions name`, `history name`: list maango",
+      "output_format": "Har `act` ke liye ek line: message. Har `actions` aur `history` ke liye ek line: list spaces se judi, ya khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 1000000`\n- `1 ≤ length of name, action ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list `-` ke roop mein print hoti hai. Kam se kam ek command kuch print karta hai, aur order hamesha istemal se pehle banta hai."
+      },
+      "hints": [
+        "Order bina kisi state ko jaane pata kar sakta hai ki action allowed hai ya nahi: wo list maangta hai.",
+        "`cancelled` aur `returned` mein sirf naam ka farak hai. Naam wali ek class dono ke liye kaafi hai.",
+        "Kitni baar koi ghar par nahi mila, ye raaste ke ek parcel ki baat hai. Use shipped state object mein rakho, aur apni lists ki copy do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order ke andar ek table har state ke naam ko uske actions se jodti hai, aur ek lamba if message chunta hai. Bahar ka state table mein nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har state object apne actions batata aur karta hai; order list dekhta hai, action aage bhejta hai aur history likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pay se pehle ship karna state ke naam ke saath mana hota hai. Returned order kuch aur allow nahi karta, isliye uski actions list khaali hai."
+            },
+            {
+              "explanation": "Program ke apne states `draft` aur `check` tumhare states ki tarah chalte hain. Check ke baad wahi shipped object wapas aata hai, isliye agla miss teesra hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Order ek bhi state ko jaane bina galat action kaise mana kar sakta hai?",
+        "back": "Wo abhi ke state se uske actions ki list maangta hai. State action karta hai aur message likhta hai; order sirf dekhta hai, aage bhejta hai aur history rakhta hai."
+      }
+    }
+  }
+}

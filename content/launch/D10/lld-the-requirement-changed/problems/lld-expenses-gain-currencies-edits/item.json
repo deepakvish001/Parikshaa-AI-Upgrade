@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-expenses-gain-currencies-edits",
+  "version": 1,
+  "title": "Expense Book Gains Currencies and Edits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1730,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "derived-state",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own trip expense book, rules, numbers and tests; the common interview step of adding currencies and corrections to an expense splitter that already works.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; the first one is a `book`. `n` is the number of names that follow it.\n\n- `book kind n name...`: a new book with a new, empty table. With `plain` the book gets your table, with `fee` the program's own rates, which add 1 rupee to every known foreign rate of your table\n- `rate currency day rate`: calls `setRate`\n- `add id day payer amount currency n name...`, `edit id day amount n name...`, `remove id`\n- `balances day`, `history id`",
+  "output_format": "`yes` or `no` for every `add`, `edit` and `remove`. For `balances` and `history` the numbers joined by spaces, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ day ≤ 365`\n- `1 ≤ amount ≤ 10000, 1 ≤ rate ≤ 200`\n- `1 ≤ n ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 365
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "rupees for one unit"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A history with no amounts is printed as `-`. Payer and sharers are always people of the book, and no sharer is named twice."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-fixed-when-first-seen.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first rate it saw for an expense, so a rate corrected later, or a new day, is never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rate-of-the-question.py"
+      },
+      "expect": "WA",
+      "why": "Uses the rate of the day that is asked about, not the rate of the expense's own day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the caller's own list of sharers, so the left over rupees move when the caller reverses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removed-is-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Deletes a removed expense, so its history is lost and its id can be used again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nbook plain 3 asha ben chitra\nrate usd 1 80\nadd lunch 2 asha 90 inr 3 asha ben chitra\nadd cab 3 ben 5 usd 2 ben chitra\nbalances 2\nbalances 3\nedit cab 3 4 1 chitra\nbalances 3\nhistory cab\n",
+          "expected": "yes\nyes\n60 -30 -30\n60 170 -230\nyes\n60 290 -350\n5 4\n",
+          "explanation": "Up to day 2 only the lunch counts, 30 each. The cab costs 5 × 80 = 400, 200 each for Ben and Chitra. After the edit it costs 320, and all of it is Chitra's share."
+        },
+        {
+          "input": "12\nbook fee 2 asha ben\nadd tea 1 asha 3 eur 2 asha ben\nrate eur 4 89\nadd tea 4 asha 3 eur 2 asha ben\nbalances 9\nrate eur 4 98\nbalances 9\nedit tea 3 3 1 ben\nremove tea\nbalances 9\nadd tea 4 ben 10 inr 1 asha\nhistory tea\n",
+          "expected": "no\nyes\n135 -135\n148 -148\nno\nyes\n0 0\nno\n3 0\n",
+          "explanation": "On day 1 no rate is known. From day 4 on the program's rates answer 89 + 1, so the tea costs 270. The corrected rate makes it 297: Asha's share is 149 and Ben's 148. Day 3 has no rate, so the edit is refused. The id of the removed tea stays used."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbook plain 1 asha\nbalances 1\nhistory tea\n",
+          "note": "a book with no expenses"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nbook plain 2 asha ben\nrate usd 5 10\nadd a 4 asha 1 usd 1 ben\nadd b 5 asha 1 usd 1 ben\nbalances 4\nbalances 5\nedit b 4 2 1 ben\nbalances 365\n",
+          "note": "the day of the expense, the day before it, and the first day of a rate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nbook plain 3 asha ben chitra\nadd a 1 asha 11 inr 3 chitra ben asha\nbalances 1\nedit a 1 10 3 ben chitra asha\nbalances 1\nhistory a\n",
+          "note": "the left over rupees go to the first sharers, also after an edit"
+        },
+        {
+          "input": "9\nbook plain 2 asha ben\nrate usd 1 10\nrate usd 6 50\nadd a 7 asha 2 usd 1 ben\nbalances 9\nedit a 5 2 1 ben\nbalances 9\nbalances 5\nbalances 4\n",
+          "note": "an edit moves the expense to a day with another rate"
+        },
+        {
+          "input": "8\nbook plain 2 ben asha\nrate usd 2 30\nadd a 3 asha 1 usd 1 ben\nrate usd 2 40\nbalances 8\nrate usd 4 90\nbalances 8\nrate usd 3 45\n",
+          "note": "the rate of a day is replaced, and a later one does not count"
+        },
+        {
+          "input": "9\nbook fee 2 asha ben\nadd a 1 asha 9 inr 2 asha ben\nremove a\nremove a\nedit a 1 5 1 ben\nhistory a\nadd a 2 asha 9 inr 2 asha ben\nbalances 3\nremove b\n",
+          "note": "nothing can be done with a removed expense"
+        },
+        {
+          "input": "8\nbook fee 2 asha ben\nrate eur 3 9\nadd a 3 ben 7 eur 2 asha ben\nedit a 2 100 1 asha\nhistory a\nbalances 2\nbalances 3\nedit b 3 1 1 asha\n",
+          "note": "a refused edit leaves everything as it was"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "rates"
+        ],
+        [
+          4,
+          80,
+          "rates"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "large"
+        ],
+        [
+          12,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "rates"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The old code changes the balances as soon as an expense comes. What would you have to take back when that expense, or its rate, changes?",
+    "Keep the facts: one object for each expense with its day, amounts and sharers. A balance is an answer worked out from them.",
+    "In `balances(day)` start from zeros, go over the expenses that count, ask `rates` for the expense's own day, and split."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a balance, but every edit needs its opposite",
+      "space": "O(e)",
+      "summary": "Keep the running balances and, for each edit, first subtract the old split and then add the new one. A corrected rate and a question about an old day have no simple opposite."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e · (n + r)) for `balances`",
+      "space": "O(e · n)",
+      "summary": "The book keeps expenses, the rates object keeps rates, and balances are worked out from both when somebody asks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Old expenses and old rates may now be corrected. What should the book keep, and what should it work out?",
+    "back": "Keep the facts: expenses with their own day, and rates with theirs. Work balances out from them when asked, so a correction needs no opposite step."
+  },
+  "related": [
+    "lld-library-gains-ebooks",
+    "lld-canteen-gains-combos"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Expense book mein currencies aur purane kharche badalna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; pehli command `book` hoti hai. `n` uske baad aane wale naamon ki ginti hai.\n\n- `book kind n name...`: nayi, khaali table ke saath nayi book. `plain` ho to book ko tumhari table milti hai, `fee` ho to program ke apne rates, jo tumhari table ke har pata videshi rate mein 1 rupaya jodte hain\n- `rate currency day rate`: `setRate` call karta hai\n- `add id day payer amount currency n name...`, `edit id day amount n name...`, `remove id`\n- `balances day`, `history id`",
+      "output_format": "Har `add`, `edit` aur `remove` ke liye `yes` ya `no`. `balances` aur `history` ke liye numbers, beech mein space, aur `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ day ≤ 365`\n- `1 ≤ amount ≤ 10000, 1 ≤ rate ≤ 200`\n- `1 ≤ n ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Khaali history `-` print hoti hai. Payer aur sharers hamesha book ke log hote hain, aur koi sharer do baar nahi aata."
+      },
+      "hints": [
+        "Purana code kharcha aate hi balances badal deta hai. Jab wo kharcha, ya uska rate, badle to kya kya wapas lena padega?",
+        "Facts rakho: har kharche ka ek object jisme din, amounts aur sharers hon. Balance unse nikala hua jawab hai.",
+        "`balances(day)` mein zero se shuru karo, jo kharche ginte hain unpar jao, `rates` se kharche ke apne din ka rate poocho, aur baanto."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chalte balances rakho aur har edit par pehle purana batwara ghatao, phir naya jodo. Sudhare rate aur purane din ke sawaal ka koi aasaan ulta nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Book kharche rakhti hai, rates ka object rates, aur balances dono se tab nikalte hain jab koi pooche."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 2 tak sirf lunch ginta hai, 30 har ek ka. Cab 5 × 80 = 400 ki hai, Ben aur Chitra dono ke 200. Edit ke baad wo 320 ki hai, aur poora hissa Chitra ka hai."
+            },
+            {
+              "explanation": "Din 1 ka koi rate pata nahi. Din 4 se program ke rates 89 + 1 batate hain, to chai 270 ki hai. Sudhara hua rate use 297 bana deta hai: Asha ka hissa 149 aur Ben ka 148. Din 3 ka rate nahi hai, isliye edit refuse hota hai. Hatayi gayi chai ki id istemal hui hi maani jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ab purane kharche aur purane rates sudhar sakte hain. Book kya rakhe, aur kya nikale?",
+        "back": "Facts rakho: kharche apne din ke saath, rates apne din ke saath. Balances poochhne par unse nikalo, taaki sudhaar ke liye koi ulta kadam na chahiye."
+      }
+    }
+  }
+}

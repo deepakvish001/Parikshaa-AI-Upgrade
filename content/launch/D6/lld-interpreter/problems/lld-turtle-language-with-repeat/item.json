@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-turtle-language-with-repeat",
+  "version": 1,
+  "title": "A Turtle Language with Repeat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "recursion"
+    ],
+    "patterns": [
+      "interpreter",
+      "composite"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small language, commands, numbers and tests; the common idea of a program kept as a tree of steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Interpreter",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `read s text`: read the text and keep the step under the name `s` (one reader reads them all)\n- `hop s n`: the program's own step: forward `n`, right, forward `n`, left\n- `wrap s times t`: keep `Repeat(times, t)` under `s`, where `t` is a step kept before\n- `go s`: the walking turtle runs the step `s`\n- `home`: take a new walking turtle, at `0 0`, looking north (one is there at the beginning)\n- `log s`: a new writing turtle runs the step `s`\n\nA name may be used again; what was built with the old step keeps it.",
+  "output_format": "One line for every `go`: the turtle's `x y` and `N`, `E`, `S` or `W`, where it stands and looks afterwards (north is up, `y` grows). One line for every `log`: the calls in order, `f3` for `forward(3)`, `l` and `r`, with spaces between, or `-` if there were none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ n, times ≤ 20`\n- `a text has at most 60 words, a step's name is 1 to 10 letters a-z`\n- `one run of a step makes at most 500 calls and rounds of repeat together`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A step that calls nothing gives `-` in a `log`, and leaves the walking turtle where it is. At least one `go` or `log` is there."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-down-in-the-step.py"
+      },
+      "expect": "WA",
+      "why": "Counts its own number down while it runs, so the second run of the same step does nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-step.py"
+      },
+      "expect": "WA",
+      "why": "Repeats only the kinds of steps it knows, so the program's own step is left out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-in-the-reader.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the steps of the text in one list inside the reader, so reading a new text changes the steps given before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nread square repeat 4 { forward 3 right }\nlog square\nread hook forward 2 left forward 1\ngo hook\n",
+          "expected": "f3 r f3 r f3 r f3 r\n-1 2 W\n",
+          "explanation": "The writing turtle gets the two calls of `square` four times. The walking turtle goes 2 up, turns to the west and goes 1, to `-1 2`."
+        },
+        {
+          "input": "8\nread row repeat 2 { forward 1 repeat 2 { left } }\nlog row\nlog row\nhop h 2\nwrap many 3 h\ngo many\nread row right\nlog row\n",
+          "expected": "f1 l l f1 l l\nf1 l l f1 l l\n6 6 N\nr\n",
+          "explanation": "The inner `repeat` runs twice in each round of the outer one, and a second run is the same. Three hops of the program move the turtle 6 to the right and 6 up."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nread a left\ngo a\n",
+          "note": "one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nread a repeat 0 { forward 5 }\nlog a\ngo a\nread b repeat 20 { }\nlog b\nread c forward 0\nlog c\ngo c\n",
+          "note": "zero rounds, an empty bracket, and forward 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nread a repeat 2 { repeat 2 { repeat 2 { left } forward 1 } right } forward 9\nlog a\nlog a\n",
+          "note": "three levels, with words after each bracket"
+        },
+        {
+          "input": "3\nread a repeat 1 { repeat 2 { forward 1 } } repeat 2 { right }\nlog a\ngo a\n",
+          "note": "two brackets close together, two repeats side by side"
+        },
+        {
+          "input": "6\nread a forward 1\nread b forward 2 left\nlog a\ngo a\nlog b\nlog a\n",
+          "note": "the first text is run after a second one was read"
+        },
+        {
+          "input": "5\nhop h 1\nwrap w 2 h\nwrap v 2 w\nlog v\ngo w\n",
+          "note": "the program's own step, wrapped twice"
+        },
+        {
+          "input": "7\nread a forward 4\nwrap b 2 a\nread a right\nlog b\nlog a\nhome\ngo b\n",
+          "note": "a wrapped step keeps the old body when the name is used again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make a small class for each kind of step. `forward 3` remembers only the 3, never the turtle.",
+    "What stands between two brackets is a list of steps, and that list can be a step itself. Then `Repeat` needs only one body.",
+    "Read the words one after the other with one shared position. At `repeat`, call the same reading method again for the inside; it returns when it meets its `}`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(calls) for a run",
+      "space": "O(calls)",
+      "summary": "Write out every repeat while reading, as one long list of moves. It is right for texts, but a list of moves has no place for the program's own step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(calls) for a run",
+      "space": "O(length of the text)",
+      "summary": "Read the text into a tree of steps. A repeat keeps its number and one body and counts afresh in each run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A `repeat 3` object is run twice, but the second run does nothing. What went wrong in its class?",
+    "back": "It counted its own field down. The object is a part of the program text: it keeps the number, and each run counts with a variable of its own."
+  },
+  "related": [
+    "lld-discount-condition-rules",
+    "lld-photo-search-filters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Repeat wali turtle language",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `read s text`: text padho aur step ko `s` naam se rakho (ek hi reader sab padhta hai)\n- `hop s n`: program ka apna step: forward `n`, right, forward `n`, left\n- `wrap s times t`: `Repeat(times, t)` ko `s` naam se rakho, jahan `t` pehle rakha hua step hai\n- `go s`: chalne wala turtle step `s` chalata hai\n- `home`: naya chalne wala turtle lo, `0 0` par, north ki taraf (shuru mein ek hota hai)\n- `log s`: ek naya likhne wala turtle step `s` chalata hai\n\nEk naam dobara use ho sakta hai; jo purane step se bana tha, wo use hi rakhta hai.",
+      "output_format": "Har `go` ke liye ek line: turtle ka `x y` aur `N`, `E`, `S` ya `W`, yaani baad mein wo kahan khada hai aur kidhar dekhta hai (north upar hai, `y` badhta hai). Har `log` ke liye ek line: calls kram se, `forward(3)` ke liye `f3`, aur `l` aur `r`, beech mein space, ya `-` agar koi call nahi hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ n, times ≤ 20`\n- `a text has at most 60 words, a step's name is 1 to 10 letters a-z`\n- `one run of a step makes at most 500 calls and rounds of repeat together`",
+      "statement_rules": {
+        "output_when_empty": "Jo step kuch call nahi karta uske `log` mein `-` aata hai, aur chalne wala turtle wahin rehta hai. Kam se kam ek `go` ya `log` hota hai."
+      },
+      "hints": [
+        "Har tarah ke step ki ek chhoti class banao. `forward 3` ko sirf 3 yaad rehta hai, turtle kabhi nahi.",
+        "Do brackets ke beech steps ki ek list hoti hai, aur wo list khud bhi ek step ho sakti hai. Phir `Repeat` ko sirf ek body chahiye.",
+        "Words ek ke baad ek padho, sabki ek hi position ho. `repeat` par andar ke liye wahi padhne wala method phir se call karo; apna `}` milte hi wo return karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Padhte waqt hi har repeat ko khol do, moves ki ek lambi list bana kar. Text ke liye sahi hai, par moves ki list mein program ke apne step ki jagah nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text ko steps ke tree mein padho. Repeat apna number aur ek body rakhta hai, aur har run mein nayi ginti karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Likhne wale turtle ko `square` ke do calls chaar baar milte hain. Chalne wala turtle 2 upar jaata hai, west ki taraf mudta hai aur 1 chalta hai, `-1 2` tak."
+            },
+            {
+              "explanation": "Andar wala `repeat` bahar wale ke har round mein do baar chalta hai, aur doosra run bilkul wahi hai. Program ke teen hop turtle ko 6 right aur 6 upar le jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek `repeat 3` object do baar chalaya, par doosre run mein kuch nahi hua. Uski class mein kya galat tha?",
+        "back": "Usne apni hi field ghata di. Object program ke text ka hissa hai: wo number rakhta hai, aur har run apne variable se ginta hai."
+      }
+    }
+  }
+}

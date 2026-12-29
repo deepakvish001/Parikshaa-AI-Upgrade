@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-results-any-way",
+  "version": 1,
+  "title": "Exam Results Sent in Any Way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "solid",
+      "clean-code",
+      "oop"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school, texts, rules and tests; the common idea of taking the sending out of a class that holds data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Single responsibility",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `mark name subject value`\n- `average name`\n- `way office kind limit`: attach a new way to the office `day` or `night`; it delivers `limit` texts and then refuses\n- `send office name`\n\nThe program makes a student the first time a name is seen.",
+  "output_format": "For `average` the number. For `send` one line `kind: text` from each way that delivers, then `sent k` with the number your office returned.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 100`\n- `0 ≤ limit ≤ 2000`\n- `0 ≤ ways ≤ 10` in one office",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "a mark"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 2000,
+      "note": "texts a way delivers"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An office without ways prints only \"sent 0\". A student without marks has average 0 and fails. At least one question is asked.",
+    "ties": "Ways are used in the order in which they were attached."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-a-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the loop at the first way that refuses, so the ways behind it never get the text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-ways.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the ways in the class and not in the object, so both offices send through the same list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-way-of-each-kind.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one place for each kind of way, so a second way of the same kind pushes the first one out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-kept-from-before.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the text made for a student at the first sending, so marks changed later are not seen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nmark asha maths 80\nmark asha hindi 65\nway day sms 5\nway day mail 5\nsend day asha\naverage asha\n",
+          "expected": "sms: asha 72 pass\nmail: asha 72 pass\nsent 2\n72\n",
+          "explanation": "The average of 80 and 65 is 72 after rounding down, and no mark is under 35. Both ways deliver the same text."
+        },
+        {
+          "input": "8\nway night sms 1\nway night board 9\nmark ravi maths 30\nsend night ravi\nmark ravi maths 50\nsend night ravi\nsend day ravi\naverage meena\n",
+          "expected": "sms: ravi 30 fail\nboard: ravi 30 fail\nsent 2\nboard: ravi 50 pass\nsent 1\nsent 0\n0\n",
+          "explanation": "The SMS way delivers one text and then refuses, but the board still gets the second one. The new maths mark replaced the old one. The day office has no ways, and Meena has no marks."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsend day asha\n",
+          "note": "no ways and no marks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nway day sms 3\nmark asha maths 35\nsend day asha\nmark asha hindi 34\nsend day asha\nmark asha hindi 35\nsend day asha\naverage asha\n",
+          "note": "marks of exactly 35 and one under it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nway day sms 0\nway day mail 2\nmark ravi art 90\nsend day ravi\nsend day ravi\n",
+          "note": "a way that always refuses stands first"
+        },
+        {
+          "input": "5\nway day sms 1\nway day sms 2\nmark ravi art 40\nsend day ravi\nsend day ravi\n",
+          "note": "two ways of the same kind"
+        },
+        {
+          "input": "5\nway day sms 3\nway night mail 3\nmark john maths 60\nsend night john\nsend day john\n",
+          "note": "the offices do not share ways"
+        },
+        {
+          "input": "5\nmark meena maths 100\nmark meena hindi 100\nmark meena art 10\nway night board 1\nsend night meena\n",
+          "note": "a high average with one failed subject"
+        },
+        {
+          "input": "3\nway day board 1\nsend day john\naverage john\n",
+          "note": "a student without marks fails"
+        },
+        {
+          "input": "5\nmark asha art 51\nsend day asha\nway day mail 1\nsend day asha\nsend day asha\n",
+          "note": "a way attached after the first sending"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "edge"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "large"
+        ],
+        [
+          22,
+          300,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who changes when the school buys a new way to send? It should not be the class that holds marks.",
+    "The office keeps a list of ways. It asks the student for name, average and passed, and builds the text once.",
+    "Walk through the whole list and count the `true` answers. Do not leave the loop at a `false`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s + w) for a send, s subjects and w ways",
+      "space": "O(s + w)",
+      "summary": "One method for each way inside `Student`. Every new way opens the class that holds the marks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + w) for a send, s subjects and w ways",
+      "space": "O(s + w)",
+      "summary": "The student answers questions about marks; the office makes the text and hands it to each way in its list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A student record also sends the results. A new way to send appears. What moves where?",
+    "back": "The record keeps marks and answers questions. An office makes the text and gives it to each way in its list, through one method. A new way changes neither class."
+  },
+  "related": [
+    "lld-invoice-print-and-store",
+    "lld-member-signup-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam ke result kisi bhi raaste se bhejo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `mark name subject value`\n- `average name`\n- `way office kind limit`: office `day` ya `night` mein naya raasta jodo; wo `limit` text pahunchata hai, phir mana karta hai\n- `send office name`\n\nNaam pehli baar dikhte hi program student bana leta hai.",
+      "output_format": "`average` ke liye number. `send` ke liye har pahunchane wale raaste ki ek line `kind: text`, phir `sent k`, us number ke saath jo tumhare office ne diya.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 100`\n- `0 ≤ limit ≤ 2000`\n- `0 ≤ ways ≤ 10`, ek office mein",
+      "statement_rules": {
+        "output_when_empty": "Bina raaste ka office sirf \"sent 0\" print karta hai. Bina marks ke student ka average 0 hai aur wo fail hai. Kam se kam ek sawaal poochha jaata hai.",
+        "ties": "Raaste usi kram mein chalte hain jisme jode gaye."
+      },
+      "hints": [
+        "School bhejne ka naya raasta le to kaunsi class badalni chahiye? Marks rakhne wali to nahi.",
+        "Office raaston ki list rakhta hai. Wo student se naam, average aur passed poochta hai, aur text ek baar banata hai.",
+        "Poori list par chalo aur `true` jawab gino. `false` par loop mat chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`Student` ke andar har raaste ka ek method. Har naye raaste par wahi class khulti hai jisme marks hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Student marks ke sawaalon ke jawab deta hai; office text banata hai aur apni list ke har raaste ko deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "80 aur 65 ka average neeche round karke 72 hai, aur koi mark 35 se kam nahi. Dono raaste wahi text pahunchate hain."
+            },
+            {
+              "explanation": "SMS wala raasta ek text pahunchata hai aur phir mana karta hai, par board ko doosra text bhi milta hai. Maths ka naya mark purane ki jagah aa gaya. Day office ke paas koi raasta nahi, aur Meena ke marks nahi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Student record result bhi bhejta hai. Bhejne ka naya raasta aata hai. Kya kahan jaayega?",
+        "back": "Record marks rakhta hai aur sawaalon ke jawab deta hai. Office text banata hai aur ek method se apni list ke har raaste ko deta hai. Naya raasta kisi class ko nahi badalta."
+      }
+    }
+  }
+}

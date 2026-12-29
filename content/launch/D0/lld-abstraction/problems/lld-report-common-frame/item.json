@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-report-common-frame",
+  "version": 1,
+  "title": "Reports That Share One Frame",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "abstraction"
+    ],
+    "patterns": [
+      "abstraction",
+      "template-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school canteen and class reports, rules and tests; the common idea of an abstract class whose fixed frame asks for a body.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Abstraction",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `sale item amount`: a sale for the one sales report\n- `class name ...`: the program makes a list of 1 to 8 different names and a new `AbsentReport` from it (at the beginning there is one of an empty list)\n- `present name`: somebody has come\n- `join name`: the program adds a name to its own list, after the report was made\n- `print kind`: `render()` of `sales`, `absent` or `visits`; `visits` is the program's own report, its body is one line that says how often `body()` was called",
+  "output_format": "For every `print` the lines that `render()` returned, one on each line.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 10000`\n- names and items: `1` to `12` characters from `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A report with an empty body prints its title, nothing to report, and 0 lines. At least one report is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list it was given, so names that the caller adds later turn up in the report."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-for-the-body-twice.py"
+      },
+      "expect": "WA",
+      "why": "Calls body once for the lines and again for the count, so a body that costs or changes something is made twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-body.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the body of the first render, so what is noted later never reaches the report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nsale chai 20\nsale samosa 15\nsale chai 10\nprint sales\nclass asha ravi meera\npresent ravi\nprint absent\n",
+          "expected": "== sales ==\n1. chai 30\n2. samosa 15\n-- 2 lines --\n== absent ==\n1. asha\n2. meera\n-- 2 lines --\n",
+          "explanation": "Both reports have the same frame. The two sales of `chai` make one line, and `ravi` has come, so two names are left."
+        },
+        {
+          "input": "8\nclass asha\njoin ravi\nprint absent\npresent asha\nprint absent\nprint visits\nprint visits\nprint sales\n",
+          "expected": "== absent ==\n1. asha\n-- 1 lines --\n== absent ==\nnothing to report\n-- 0 lines --\n== visits ==\n1. asked 1\n-- 1 lines --\n== visits ==\n1. asked 2\n-- 1 lines --\n== sales ==\nnothing to report\n-- 0 lines --\n",
+          "explanation": "`ravi` joined only the program's list, not the report. The program's own report shows that each `render()` called `body()` once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nprint absent\n",
+          "note": "the first absent report has an empty list"
+        },
+        {
+          "input": "2\nsale chai 1\nprint sales\n",
+          "note": "one sale"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nclass a b c d e f g h\npresent a\npresent b\npresent c\npresent d\npresent e\npresent f\npresent g\nprint absent\n",
+          "note": "eight names, and all but the last have come"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nclass asha ravi\npresent dev\npresent asha\npresent asha\nprint absent\nprint absent\n",
+          "note": "somebody unknown, and somebody twice"
+        },
+        {
+          "input": "5\nsale idli 5\nprint sales\nsale chai 7\nsale idli 5\nprint sales\n",
+          "note": "printing between the sales"
+        },
+        {
+          "input": "3\njoin asha\nprint absent\nprint sales\n",
+          "note": "a name joins the first list, which was empty"
+        },
+        {
+          "input": "4\npresent asha\nclass asha ravi\nprint absent\nprint visits\n",
+          "note": "somebody comes before the class is made"
+        },
+        {
+          "input": "4\nprint visits\nprint visits\nprint absent\nprint visits\n",
+          "note": "the program's report three times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which lines are the same for every report? They belong in `Report.render()`, and nowhere else.",
+    "In `render()` keep the answer of `body()` in a variable, and use it both for the lines and for the count.",
+    "`AbsentReport` needs a copy of the list of names. Note who has come in a set, and build the body only when it is asked for."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a report",
+      "space": "O(n)",
+      "summary": "Write the whole report in each class, frame and all. Two copies of the frame soon differ, and the program's own report gets no frame at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a report",
+      "space": "O(n)",
+      "summary": "The frame lives once in the abstract parent and asks the child for a title and a body."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every report needs the same title line, numbers and last line. Where does that code live?",
+    "back": "Once, in `render()` of the abstract parent. It asks for `title()` and `body()`, and each child writes only those two."
+  },
+  "related": [
+    "lld-floor-tile-estimate",
+    "lld-exporter-with-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi frame wali kai reports",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `sale item amount`: ek hi sales report ke liye ek bikri\n- `class name ...`: program 1 se 8 alag naamon ki list banata hai aur usse naya `AbsentReport` (shuru mein khaali list wala ek hota hai)\n- `present name`: koi aa gaya\n- `join name`: program apni list mein ek naam jodta hai, report banne ke baad\n- `print kind`: `sales`, `absent` ya `visits` ka `render()`; `visits` program ki apni report hai, uski body ek line hai jo batati hai ki `body()` kitni baar call hua",
+      "output_format": "Har `print` ke liye `render()` se mili lines, har ek apni line par.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 10000`\n- naam aur item: `1` se `12` characters, `a-z`, `0-9`, `_` aur `-` mein se",
+      "statement_rules": {
+        "output_when_empty": "Khaali body wali report apna title, nothing to report aur 0 lines chhaapti hai. Kam se kam ek report chhapti hai."
+      },
+      "hints": [
+        "Kaunsi lines har report mein ek jaisi hain? Unki jagah `Report.render()` hai, aur kahin nahi.",
+        "`render()` mein `body()` ka jawab ek variable mein rakho, aur use lines aur ginti dono ke liye istemal karo.",
+        "`AbsentReport` ko naamon ki list ki copy chahiye. Jo aa gaya use set mein likho, aur body tabhi banao jab maangi jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har class mein poori report likho, frame ke saath. Frame ki do copies jaldi alag ho jaati hain, aur program ki apni report ko frame milta hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Frame ek baar abstract parent mein rehta hai aur bachche se title aur body maangta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono reports ka frame ek jaisa hai. `chai` ki do bikri ek line banti hain, aur `ravi` aa gaya, to do naam bachte hain."
+            },
+            {
+              "explanation": "`ravi` sirf program ki list mein juda, report mein nahi. Program ki apni report dikhati hai ki har `render()` ne `body()` ek baar call kiya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har report ko wahi title line, number aur aakhri line chahiye. Wo code kahan rehta hai?",
+        "back": "Ek baar, abstract parent ke `render()` mein. Wo `title()` aur `body()` maangta hai, aur har bachcha sirf ye do likhta hai."
+      }
+    }
+  }
+}

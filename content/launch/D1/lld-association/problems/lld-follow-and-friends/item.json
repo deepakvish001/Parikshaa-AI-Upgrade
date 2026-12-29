@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-follow-and-friends",
+  "version": 1,
+  "title": "Followers, Friends and Blocks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "association"
+    ],
+    "patterns": [
+      "association",
+      "self-association",
+      "derived-data"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own college app, rules, names and tests; the common idea of one way links between objects of the same class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Association",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A name that is new makes a new `Person`.\n\n- `follow a b`, `unfollow a b`, `block a b`, `unblock a b`: `a` does it to `b`\n- `following a`, `followers a`, `friends a`, `suggestions a`: ask `a` for a list",
+  "output_format": "One line for every command: `yes` for true, `no` for false, and for a list the names with single spaces, or `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length of a name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single dash.",
+    "ties": "Suggestions with the same number of friends behind them go by name in alphabetical order."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-the-friends.py"
+      },
+      "expect": "WA",
+      "why": "Writes friends into a list of their own when the second follow is made, and never takes them out again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-seen-from-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the own blocks, so a blocked person can simply follow again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-ends-one-direction.py"
+      },
+      "expect": "WA",
+      "why": "Ends the follow of the one who blocks, but the blocked person goes on following."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nfollow anu bala\nfriends anu\nfollow bala anu\nfriends anu\nfriends bala\nfollow bala chitra\nsuggestions anu\n",
+          "expected": "yes\n-\nyes\nbala\nanu\nyes\nchitra\n",
+          "explanation": "One follow makes no friends. After `bala` follows back they are friends from both sides. `bala` also follows `chitra`, whom `anu` does not follow yet."
+        },
+        {
+          "input": "9\nfollow anu bala\nfollow bala anu\nblock anu bala\nfollowing bala\nfriends anu\nfollow bala anu\nunblock bala anu\nunblock anu bala\nfollow bala anu\n",
+          "expected": "yes\nyes\nyes\n-\n-\nno\nno\nyes\nyes\n",
+          "explanation": "The block of `anu` ends both follows, and `bala` cannot follow her. Only `anu` can take the block back. After that `bala` may follow again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsuggestions anu\n",
+          "note": "somebody nobody knows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nfollow anu anu\nblock anu anu\nfriends anu\nunfollow anu anu\n",
+          "note": "nobody follows or blocks himself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nfollow anu bala\nfollow bala anu\nunfollow bala anu\nfriends anu\nfriends bala\nfollowing anu\n",
+          "note": "a friendship ends with one unfollow"
+        },
+        {
+          "input": "7\nblock anu bala\nblock bala anu\nunblock anu bala\nfollow anu bala\nunblock bala anu\nfollow anu bala\nfollowers bala\n",
+          "note": "two blocks, both must go"
+        },
+        {
+          "input": "12\nfollow anu bala\nfollow bala anu\nfollow anu chitra\nfollow chitra anu\nfollow bala zoya\nfollow bala dev\nfollow chitra zoya\nfollow chitra ela\nsuggestions anu\nfollow anu dev\nsuggestions anu\nsuggestions bala\n",
+          "note": "more friends behind a name count more, ties go by name"
+        },
+        {
+          "input": "9\nfollow anu bala\nfollow bala anu\nfollow bala dev\nfollow bala ela\nblock dev anu\nsuggestions anu\nblock anu ela\nsuggestions anu\nfollowing bala\n",
+          "note": "a block hides a suggestion, whoever made it"
+        },
+        {
+          "input": "8\nfollow anu bala\nfollow anu chitra\nfollow chitra anu\nfollow bala anu\nfriends anu\nfollowers anu\nblock chitra bala\nfriends anu\n",
+          "note": "friends go by the order of following, not of friendship"
+        },
+        {
+          "input": "5\nfollow anu bala\nfollow bala chitra\nsuggestions anu\nfollow bala anu\nsuggestions anu\n",
+          "note": "only friends count, not everybody who is followed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "dense"
+        ],
+        [
+          4,
+          120,
+          "dense"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          "dense"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the four lists must really be stored? Look for those that can be worked out from the others.",
+    "A follow is one link with two ends: it is in `following` of one person and in `followers` of the other. Friendship is two such links, so it needs no list.",
+    "`block` can call `unfollow` in both directions. For `suggestions`, go from the friends to the people they follow, count, and then sort."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a change",
+      "space": "O(k)",
+      "summary": "Store a third list of friends and mend it in `follow`, `unfollow` and `block`. Three methods in two objects must now agree, and one is easily missed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) for a change, O(f·k) for suggestions, f friends and lists of k",
+      "space": "O(k)",
+      "summary": "Store only the one way follows and the own blocks; friends and suggestions are worked out when somebody asks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two people who follow each other are friends. Do you store a list of friends?",
+    "back": "No. Store the one way follows and work friends out when asked. What can be derived cannot disagree with its source."
+  },
+  "related": [
+    "lld-students-and-courses",
+    "lld-railway-line-changes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Followers, friends aur blocks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Naya naam aaye to naya `Person` banta hai.\n\n- `follow a b`, `unfollow a b`, `block a b`, `unblock a b`: `a` ye `b` ke saath karta hai\n- `following a`, `followers a`, `friends a`, `suggestions a`: `a` se list maangte hain",
+      "output_format": "Har command ke liye ek line: true par `yes`, false par `no`, aur list ke liye naam ek ek space ke saath, ya khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length of a name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ek dash ke roop mein chhapti hai.",
+        "ties": "Jin suggestions ke peeche barabar friends hain wo naam ke alphabetical kram mein aate hain."
+      },
+      "hints": [
+        "Chaar lists mein se kaun si sach mein store karni padti hain? Unhe dhoondho jo baaki se nikal sakti hain.",
+        "Follow do siron wala ek link hai: ek insaan ke `following` mein aur doosre ke `followers` mein. Dosti aise do link hain, isliye uski list ki zaroorat nahi.",
+        "`block` dono taraf `unfollow` call kar sakta hai. `suggestions` ke liye friends se un logon tak jao jinhe wo follow karte hain, gino, aur phir sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Friends ki teesri list store karo aur `follow`, `unfollow` aur `block` mein use sudharo. Ab do objects ke teen methods ko ek baat par rehna hai, aur ek aasani se chhoot jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf ek taraf ke follows aur apne blocks store karo; friends aur suggestions tab nikalo jab koi poochhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek follow se dosti nahi hoti. `bala` wapas follow karta hai to dono taraf se friends hain. `bala` `chitra` ko bhi follow karta hai, jise `anu` abhi follow nahi karti."
+            },
+            {
+              "explanation": "`anu` ka block dono follows khatam karta hai, aur `bala` use follow nahi kar sakta. Block sirf `anu` hata sakti hai. Uske baad `bala` phir follow kar sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo do log ek doosre ko follow karte hain wo friends hain. Kya friends ki list store karoge?",
+        "back": "Nahi. Ek taraf ke follows store karo aur friends poochhne par nikalo. Jo cheez nikali jaati hai wo apne source se alag nahi ho sakti."
+      }
+    }
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-document-numbers-after-move",
+  "version": 1,
+  "title": "Section Numbers That Follow a Move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "composition"
+    ],
+    "patterns": [
+      "composition",
+      "tree-of-objects",
+      "computed-value"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbering rules, commands and tests; the common idea of a document as a tree of parts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Composition",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command for the open document. The document `main` is open at the beginning.\n\n- `open d`: go on with document `d`; it is empty when it is opened for the first time\n- `section name under`, `para name under`: add a part\n- `move name under place`, `remove name`, `number name`, `outline`",
+  "output_format": "One line for every command except `open`:\n\n- `section`, `para`, `move`, `remove`: `yes` or `no`\n- `number`: the number, or `none` when the text is empty\n- `outline`: the texts separated by spaces, or `-` for an empty document",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ place ≤ 300`\n- Names have 1 to 20 characters and start with a letter.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "place",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The outline of an empty document is `-`. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-the-number.py"
+      },
+      "expect": "WA",
+      "why": "Every part stores its number as text and only the moved part gets a new one, so neighbours and inner parts keep old numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-place-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Counts the place while the part still stands in the list, so a move down inside one section lands one place too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-only-the-removed-name.py"
+      },
+      "expect": "WA",
+      "why": "Forgets only the removed section, so the parts that went with it still have numbers and their names stay in use."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-out-before-checking.py"
+      },
+      "expect": "WA",
+      "why": "Takes the part out before the place is checked and puts it at the end of its old list when the call is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nsection intro -\nsection plan -\npara why plan\nsection cost plan\nsection team -\noutline\nmove team plan 2\nnumber team\nnumber why\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\n1:intro 2:plan 2p1:why 2.1:cost 3:team\nyes\n2.2\n2p1\n",
+          "explanation": "The paragraph comes before the inner section and has its own counting. `team` was `3` and becomes the second section inside `plan`."
+        },
+        {
+          "input": "13\nsection a -\nsection b -\nsection c -\nsection x a\npara p x\nmove a - 3\noutline\nmove a x 1\nmove b - 4\nremove a\nnumber p\nsection p c\noutline\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\n1:b 2:c 3:a 3.1:x 3.1p1:p\nno\nno\nyes\nnone\nyes\n1:b 2:c 2.1:p\n",
+          "explanation": "`a` goes from place 1 to 3, and the numbers of `b`, `c`, `x` and `p` all follow. `a` cannot go into `x`, which lies inside it, and there are only places 1 to 3 for `b`. With `a` go `x` and `p`, so the name `p` is free."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\noutline\nnumber intro\n",
+          "note": "an empty document"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nsection a -\nsection b -\nsection c b\nmove a - 2\nmove a - 3\nmove a b 2\nmove a b 3\nmove b - 1\noutline\n",
+          "note": "the last allowed place, inside one list and in another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nsection a -\npara p -\npara p a\nmove p - 1\nnumber p\nsection q p\nmove p a 1\n",
+          "note": "a paragraph never stands at the top"
+        },
+        {
+          "input": "8\nsection a -\nsection b a\nsection c b\nmove a a 1\nmove a c 1\nmove c - 1\nmove a c 1\noutline\n",
+          "note": "a section cannot go into itself or deeper into itself"
+        },
+        {
+          "input": "7\nsection a -\nsection b -\nsection c -\nmove a - 4\nmove a b 2\noutline\nnumber a\n",
+          "note": "a refused move changes nothing"
+        },
+        {
+          "input": "11\nsection a -\nsection b -\npara p1 a\npara p2 a\npara p3 a\nmove p1 a 3\noutline\nmove p2 b 1\noutline\nmove p2 b 2\nnumber p1\n",
+          "note": "paragraphs change their place and their section"
+        },
+        {
+          "input": "9\nsection a -\nsection b -\nopen note\nnumber a\nsection b -\nnumber b\nopen main\nnumber b\nremove b\n",
+          "note": "two documents with the same names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "small"
+        ],
+        [
+          2,
+          50,
+          "small"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          150,
+          "small"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "small"
+        ],
+        [
+          22,
+          300,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One move changes the numbers of the part, of its old neighbours, of its new neighbours and of all that lies inside them. Do you want to write all those numbers again?",
+    "A part can work its number out: the number of the section it is in, and its own place in that section's list.",
+    "Check everything about a `move` before you take the part out. To see if `under` lies inside the moved section, climb from `under` to the top."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a change",
+      "space": "O(n)",
+      "summary": "Store the number as text in every part and write all numbers again after each change. One forgotten place leaves old numbers behind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a question",
+      "space": "O(n)",
+      "summary": "A part knows only the section it is in; its number is worked out from there each time it is asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A section is moved and a hundred numbers change. Where should those numbers be stored?",
+    "back": "Nowhere. A part knows its parent and finds its place in the parent's list, so the number is worked out when it is asked and cannot be old."
+  },
+  "related": [
+    "lld-copied-order-own-lines",
+    "lld-computer-parts-that-fit",
+    "lld-timeline-split-clip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Section number jo move ke saath badalte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek khule document ke liye ek command hai. Shuru mein document `main` khula hai.\n\n- `open d`: ab document `d` par kaam karo; pehli baar khulne par wo khaali hota hai\n- `section name under`, `para name under`: part jodo\n- `move name under place`, `remove name`, `number name`, `outline`",
+      "output_format": "`open` ko chhodkar har command ke liye ek line:\n\n- `section`, `para`, `move`, `remove`: `yes` ya `no`\n- `number`: number, ya `none` jab text khaali hai\n- `outline`: texts, beech mein space, ya khaali document ke liye `-`",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ place ≤ 300`\n- Naam mein 1 se 20 characters hain aur wo letter se shuru hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Khaali document ka outline `-` hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Ek move se us part ka, uske purane padosiyon ka, naye padosiyon ka aur un sabke andar ki cheezon ka number badalta hai. Kya tum wo saare number dobara likhna chahte ho?",
+        "Part apna number khud nikaal sakta hai: jis section mein hai uska number, aur us section ki list mein apni jagah.",
+        "Part nikaalne se pehle `move` ki saari jaanch kar lo. `under` move hone wale section ke andar hai ya nahi, ye dekhne ke liye `under` se upar tak chadho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har part mein number text ki tarah rakho aur har badlav ke baad saare number phir se likho. Ek jagah bhooli to purane number reh jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Part sirf ye jaanta hai ki wo kis section mein hai; number har baar poochne par wahin se nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paragraph andar ke section se pehle aata hai aur uski ginti alag hai. `team` `3` tha aur `plan` ke andar doosra section ban jaata hai."
+            },
+            {
+              "explanation": "`a` jagah 1 se 3 par jaata hai, aur `b`, `c`, `x` aur `p` ke number saath badalte hain. `a`, `x` mein nahi ja sakta kyunki wo uske andar hai, aur `b` ke liye sirf jagah 1 se 3 hain. `a` ke saath `x` aur `p` bhi jaate hain, isliye naam `p` khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek section move hua aur sau number badal gaye. Wo number kahan rakhne chahiye?",
+        "back": "Kahin nahi. Part apne parent ko jaanta hai aur uski list mein apni jagah dekhta hai, isliye number poochne par nikalta hai aur purana ho hi nahi sakta."
+      }
+    }
+  }
+}

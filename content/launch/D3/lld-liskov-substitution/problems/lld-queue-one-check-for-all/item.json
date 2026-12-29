@@ -1,0 +1,405 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-queue-one-check-for-all",
+  "version": 1,
+  "title": "One Check for Every Print Queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "liskov-substitution"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "contract-test"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own print room, queues, words and tests; the common idea of running the same contract test on every child class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Liskov substitution",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A `PlainQueue` is open at the beginning:\n\n- `new kind limit`: open another queue, empty; `kind` is `plain`, `bounded` or `norepeat`\n- `offer job`, `take`, `size`: use the open queue\n- `check kind limit job job ...`: make a fresh queue of this kind and give it to `QueueCheck` with the jobs. Here `kind` may also be one of the program's own: `silent`, `liar`, `keeper`, `stack`, `sticky`\n\nA kind without a limit does not use the number.",
+  "output_format": "One line for each command but `new`: `in` or `refused` for `offer`, the job or `-` for `take`, the number for `size`, the word for `check`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100`\n- 1 to 50 jobs in one check",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "job",
+      "type": "string",
+      "min": 1,
+      "max": 20,
+      "note": "the name of a job"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`take` on an empty queue prints `-`. A check always has at least one job, and at least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expects-every-job.py"
+      },
+      "expect": "WA",
+      "why": "The check counts every offered job as accepted, so an honest queue that says false is called broken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-last-job.py"
+      },
+      "expect": "WA",
+      "why": "The check never looks at the empty queue, so one that gives the last job again and again passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushes-out-the-oldest.py"
+      },
+      "expect": "WA",
+      "why": "A full bounded queue throws its oldest job away to make room, although it said true for that job."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-forgets-a-name.py"
+      },
+      "expect": "WA",
+      "why": "The name is still remembered after the job came out, so the queue refuses a job that does not wait."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nnew bounded 2\noffer bill\noffer map\nsize\ntake\ncheck stack 5 bill map\ncheck plain 5 bill map\n",
+          "expected": "in\nin\n2\nbill\norder\nok\n",
+          "explanation": "The bounded queue has room for both jobs. The program's stack gives map first although bill waited longer. The plain queue keeps every promise."
+        },
+        {
+          "input": "9\nnew bounded 1\noffer exam\noffer poster\ntake\ncheck bounded 1 a b c\ncheck silent 1 a b c\ncheck liar 1 a b c\ncheck keeper 1 a b c\ncheck sticky 1 a b c\n",
+          "expected": "in\nrefused\nexam\nok\nsize\norder\nsize\nempty\n",
+          "explanation": "Saying false is allowed, so the bounded queue is ok. silent says true and drops, liar also counts the dropped job, keeper says false and keeps the job, sticky never lets the last job go."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntake\n",
+          "note": "nothing waits"
+        },
+        {
+          "input": "2\ncheck plain 1 a\ncheck sticky 1 a\n",
+          "note": "one job is enough for a check"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nnew bounded 2\noffer a\noffer b\noffer c\ntake\noffer c\nsize\n",
+          "note": "exactly at the limit, one over it, and room again"
+        },
+        {
+          "input": "3\ncheck silent 3 a b c\ncheck liar 3 a b c\ncheck keeper 3 a b c\n",
+          "note": "lying queues that never reach their limit are honest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nnew norepeat 1\noffer a\noffer a\nsize\ntake\noffer a\ntake\n",
+          "note": "a repeated name is refused while it waits and welcome afterwards"
+        },
+        {
+          "input": "2\ncheck norepeat 1 a a b a\ncheck plain 1 a a b a\n",
+          "note": "a refused repeat is no fault"
+        },
+        {
+          "input": "2\ncheck stack 1 a a a\ncheck stack 1 a a b\n",
+          "note": "a stack of equal names cannot be told from a queue"
+        },
+        {
+          "input": "3\ncheck liar 2 a b c\ncheck silent 2 a b c\ncheck keeper 2 a b c\n",
+          "note": "only the last job is dropped"
+        },
+        {
+          "input": "6\nnew norepeat 1\ntake\noffer a\ntake\ntake\nsize\n",
+          "note": "taking from an empty queue again and again"
+        },
+        {
+          "input": "6\nnew norepeat 1\noffer a\nnew norepeat 1\noffer a\nsize\ncheck norepeat 1 a a\n",
+          "note": "a new queue remembers nothing of the old one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "check"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          100,
+          "check"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "check"
+        ],
+        [
+          22,
+          1000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A full queue has two honest ways out of `offer`: take the job, or say false. Which one did the old code use?",
+    "The check must not expect that every job is accepted. Keep a list of those for which `offer` said true.",
+    "`NoRepeatQueue` must know which names wait. Remember a name when it goes in and forget it when it comes out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(j) for a check",
+      "space": "O(j)",
+      "summary": "Write one test for each kind of queue with its own expectations. A test that knows a queue drops jobs calls the dropping right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(j) for a check",
+      "space": "O(j)",
+      "summary": "One check written only against the promise of JobQueue; each queue says false when it does not take a job, so all pass the same check."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A full queue drops a new job. What makes that right for one child class and wrong for another?",
+    "back": "What it says. False is part of the promise, so refusing openly is fine. Saying true and dropping the job breaks it, and one check for all children finds it."
+  },
+  "related": [
+    "lld-three-delivery-partners",
+    "lld-sealed-copy-live-view"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har print queue ke liye ek hi check",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Shuru mein ek `PlainQueue` khuli hoti hai:\n\n- `new kind limit`: doosri khaali queue kholo; `kind` `plain`, `bounded` ya `norepeat` hai\n- `offer job`, `take`, `size`: khuli queue istemal karo\n- `check kind limit job job ...`: is kind ki nayi queue banao aur jobs ke saath `QueueCheck` ko do. Yahan `kind` program ki apni bhi ho sakti hai: `silent`, `liar`, `keeper`, `stack`, `sticky`\n\nJis kind mein limit nahi hoti wo is number ko istemal nahi karti.",
+      "output_format": "`new` ko chhod kar har command ke liye ek line: `offer` ke liye `in` ya `refused`, `take` ke liye job ya `-`, `size` ke liye number, `check` ke liye shabd.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100`\n- ek check mein 1 se 50 jobs",
+      "statement_rules": {
+        "output_when_empty": "Khaali queue par `take` `-` print karta hai. Check mein hamesha kam se kam ek job hota hai, aur kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Bhari hui queue ke paas `offer` mein do imaandaar raaste hain: job lo, ya false kaho. Purane code ne kaun sa liya?",
+        "Check ye na maan le ki har job accept hoga. Un jobs ki list rakho jinke liye `offer` ne true kaha.",
+        "`NoRepeatQueue` ko pata hona chahiye ki kaun se naam ruke hain. Naam andar jaaye to yaad rakho, bahar aaye to bhool jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kind ki queue ke liye alag test likho, apni apni ummeed ke saath. Jo test jaanta hai ki queue jobs giraati hai wo girane ko sahi keh deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek check jo sirf JobQueue ke vaade par likha hai; har queue job na lene par false kehti hai, isliye sab wahi check paas karti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bounded queue mein dono jobs ki jagah hai. Program ka stack pehle map deta hai jabki bill zyada der se ruka tha. Plain queue har vaada nibhati hai."
+            },
+            {
+              "explanation": "False kehna allowed hai, isliye bounded queue ok hai. silent true kehta hai aur gira deta hai, liar gire hue job ko gin bhi leta hai, keeper false keh kar job rakh leta hai, sticky aakhri job ko jaane nahi deta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bhari hui queue naya job gira deti hai. Ek child class ke liye ye sahi aur doosri ke liye galat kyun hai?",
+        "back": "Wo kya kehti hai, us se. False vaade ka hissa hai, isliye khul kar mana karna theek hai. True keh kar job girana vaada todta hai, aur sab children ka ek hi check use pakad leta hai."
+      }
+    }
+  }
+}

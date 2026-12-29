@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-pocket-money-ledger",
+  "version": 1,
+  "title": "Pocket Money Ledger with a History",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "classes-and-objects",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "defensive-copy",
+      "object-identity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own children's savings notebook, rules, numbers and tests; the common ideas of a running history and of object identity.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Classes and objects",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `id` is the program's name for a ledger:\n\n- `open id owner`: a new ledger; each `id` comes once, before it is used\n- `earn id amount note`, `spend id amount note`\n- `send id other amount`: both words are ids, and may be the same\n- `balance id`, `history id`\n- `label id word`: stick a label on the ledger; a new one replaces the old one\n- `read id`: read the label",
+  "output_format": "One line for each of these commands:\n\n- `spend`, `send`: `ok` for `true`, `refused` for `false`\n- `balance`: the number\n- `history`: the lines joined by `, `, or `-` when there are none\n- `read`: the label, or `-` when there is none",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ amount ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new ledger has balance 0 and an empty history, printed as \"-\". At least one command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Hands out the list it keeps, so a caller who clears it wipes the notebook."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-owner-same-ledger.py"
+      },
+      "expect": "WA",
+      "why": "Compares the owners in place of the objects, so a child cannot move money between two notebooks of his own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-by-owner.py"
+      },
+      "expect": "WA",
+      "why": "Defines equality by owner, so two notebooks of one child share one label in the map."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-list-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Makes the list once in the class body, so every ledger writes into the same history."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nopen b1 asha\nearn b1 50 gift\nspend b1 80 kite\nspend b1 20 sweets\nbalance b1\nhistory b1\n",
+          "expected": "refused\nok\n30\n+50 gift 50, -20 sweets 30\n",
+          "explanation": "80 is more than 50, so nothing happens and no line is written. The 20 rupees go out, and each line ends with the balance after it."
+        },
+        {
+          "input": "11\nopen b1 asha\nopen b2 asha\nearn b1 50 gift\nlabel b1 daily\nsend b1 b2 30\nsend b1 b1 5\nhistory b1\nhistory b1\nhistory b2\nread b1\nread b2\n",
+          "expected": "ok\nrefused\n+50 gift 50, -30 to_asha 20\n+50 gift 50, -30 to_asha 20\n+30 from_asha 30\ndaily\n-\n",
+          "explanation": "Asha owns two notebooks, so 30 can move between them, but not from `b1` to itself. Clearing the first list changes nothing in the second answer. Only `b1` has a label."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nopen a x\nhistory a\n",
+          "note": "a new ledger"
+        },
+        {
+          "input": "2\nopen a x\nread a\n",
+          "note": "no label yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen a x\nearn a 10000 gift\nspend a 10000 kite\nspend a 1 bus\nbalance a\nhistory a\n",
+          "note": "spending exactly the balance, then one rupee more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen a x\nearn a 5 gift\nhistory a\nearn a 6 gift\nhistory a\nhistory a\n",
+          "note": "asking twice for the history, with a line in between"
+        },
+        {
+          "input": "7\nopen a x\nopen b y\nearn a 5 gift\nsend a b 6\nhistory a\nhistory b\nbalance b\n",
+          "note": "a refused sending leaves both ledgers alone"
+        },
+        {
+          "input": "5\nopen a x\nearn a 9 gift\nsend a a 9\nbalance a\nhistory a\n",
+          "note": "a ledger cannot send to itself, even with enough money"
+        },
+        {
+          "input": "6\nopen a x\nopen b x\nlabel a red\nlabel b blue\nread a\nread b\n",
+          "note": "labels of two empty ledgers of one owner"
+        },
+        {
+          "input": "6\nopen a x\nlabel a red\nearn a 5 gift\nread a\nlabel a blue\nread a\n",
+          "note": "a label stays when the ledger changes"
+        },
+        {
+          "input": "9\nopen a x\nopen b y\nearn a 7 gift\nsend a b 7\nsend b a 7\nhistory a\nhistory b\nbalance a\nbalance b\n",
+          "note": "money goes round and comes back"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "one"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "one"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "one"
+        ],
+        [
+          22,
+          1000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the ledger remember? The owner, the balance and its lines. Write each line at the moment the money moves.",
+    "What happens to your own list when `history()` hands out that list itself and the caller clears it?",
+    "In `sendTo` compare the two objects, not their owners: `is` in Python, `==` in Java, `===` in JavaScript, the addresses in C++."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a change, O(h) for a history of h lines",
+      "space": "O(h)",
+      "summary": "Give the caller the real list and let the program change balance and lines itself. Any caller can then empty the notebook without a word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a change, O(h) for a history of h lines",
+      "space": "O(h)",
+      "summary": "One private method writes a line and moves the balance together; history hands out a copy, and self is compared by identity."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "`history()` returns the ledger's list and the caller clears it. How does the ledger stay whole?",
+    "back": "It returns a copy. The list it keeps never leaves the object, so only its own methods can change it."
+  },
+  "related": [
+    "lld-batter-entry-live-rate",
+    "lld-library-book-two-copies",
+    "lld-routes-as-map-keys",
+    "lld-tickets-numbered-per-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pocket money ki khaata bahi, history ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `id` program ka diya hua ledger ka naam hai:\n\n- `open id owner`: naya ledger; har `id` ek hi baar aata hai, istemal se pehle\n- `earn id amount note`, `spend id amount note`\n- `send id other amount`: dono shabd ids hain, aur ek bhi ho sakte hain\n- `balance id`, `history id`\n- `label id word`: ledger par label lagao; naya label purane ki jagah leta hai\n- `read id`: label padho",
+      "output_format": "In commands ke liye ek ek line:\n\n- `spend`, `send`: `true` par `ok`, `false` par `refused`\n- `balance`: number\n- `history`: lines `, ` se judi hui, ya `-` jab koi line na ho\n- `read`: label, ya `-` jab koi label na ho",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ amount ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Naye ledger ka balance 0 aur history khaali hoti hai, jo \"-\" print hoti hai. Kam se kam ek command kuch print karti hai."
+      },
+      "hints": [
+        "Ledger ko kya yaad rakhna hai? Owner, balance aur apni lines. Har line usi waqt likho jab paisa hile.",
+        "Agar `history()` tumhari apni list hi de de aur caller use khaali kar de, to kya hoga?",
+        "`sendTo` mein do objects ko milao, unke owner ko nahi: Python mein `is`, Java mein `==`, JavaScript mein `===`, C++ mein address."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Caller ko asli list de do aur program ko balance aur lines khud badalne do. Phir koi bhi caller chupchaap notebook khaali kar sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek private method line aur balance saath badalta hai; history copy deta hai, aur khud ko identity se pehchaana jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "80, 50 se zyada hai, isliye kuch nahi hota aur koi line nahi likhi jaati. 20 rupaye bahar jaate hain, aur har line ke ant mein uske baad ka balance hai."
+            },
+            {
+              "explanation": "Asha ki do notebooks hain, isliye unke beech 30 ja sakte hain, par `b1` se khud usi mein nahi. Pehli list khaali karne se doosre jawab mein kuch nahi badalta. Label sirf `b1` par hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`history()` ledger ki list deta hai aur caller use khaali kar deta hai. Ledger kaise bacha rahe?",
+        "back": "Wo copy deta hai. Apni wali list object se bahar kabhi nahi jaati, isliye use sirf uske apne methods badal sakte hain."
+      }
+    }
+  }
+}

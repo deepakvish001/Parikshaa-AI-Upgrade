@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-plugin-registry-of-makers",
+  "version": 1,
+  "title": "Plug-in Registry Where Classes Bring a Maker",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "factory"
+    ],
+    "patterns": [
+      "factory-method",
+      "registry",
+      "open-closed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own number machine, plug-ins, rules and tests; the common idea of a table from names to functions that make objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Factory method",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `install total`, `install limit`: call `install` of that class\n- `own name`: register the program's maker under `name`; its plug-in returns `number` times `setting`\n- `remove name`: call `unregister`\n- `make item name setting`: call `create` and keep the plug-in as `item`. When nothing comes back, `item` stays what it was\n- `send item number`: call `handle` of that plug-in\n- `names`: ask the registry. The program then adds a word to the list it got\n- `calls`: how often the program's own makers were called",
+  "output_format": "One line for every command: `yes` or `no` for `install`, `own` and `remove`; `made` or `refused` for `make`; the number for `send`, or `none` when there is no such item; the names joined by spaces for `names`, or `-` when there are none; the number for `calls`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ setting ≤ 1000, 0 ≤ number ≤ 1000`\n- `name` and `item`: 1 to 12 characters from `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "setting",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line. The names of an empty registry are printed as \"-\"."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-object.py"
+      },
+      "expect": "WA",
+      "why": "Makes the plug-in once for each name and gives the same one again, so two items share one sum and one setting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-one-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a second maker with the same name take the place of the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a sorted list of names and returns that very list, so the caller's change gets into the registry."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\ninstall total\ninstall limit\nown double\nnames\nmake a total 10\nsend a 5\nsend a 5\nmake b double 2\nsend b 7\n",
+          "expected": "yes\nyes\nyes\ndouble limit total\nmade\n15\n20\nmade\n14\n",
+          "explanation": "Three makers are registered and named in alphabetical order. Item `a` is a sum that starts at 10. Item `b` comes from the program's maker and returns 7 times 2."
+        },
+        {
+          "input": "14\nown total\ninstall total\nmake a total 3\nsend a 4\ncalls\nremove total\ninstall total\nmake b total 3\nmake c total 3\nsend b 4\nsend c 1\nsend a 4\nnames\nnames\n",
+          "expected": "yes\nno\nmade\n12\n1\nyes\nyes\nmade\nmade\n7\n4\n12\ntotal\ntotal\n",
+          "explanation": "The name `total` is taken, so `install` changes nothing and `a` is the program's plug-in. After `remove` the name is free. `b` and `c` have their own sums, and `a` still works. The program changed the list it got, and the registry does not notice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nnames\n",
+          "note": "an empty registry"
+        },
+        {
+          "input": "4\nmake a total 5\nsend a 1\nremove total\ncalls\n",
+          "note": "nothing registered, nothing made"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ninstall limit\nmake a limit 1000\nsend a 1000\nmake b limit 1\nsend b 0\nsend b 2\n",
+          "note": "numbers at and around the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nown zoom\nown beta\ncalls\nmake a none 1\ncalls\nmake a zoom 2\ncalls\n",
+          "note": "registering does not call the maker, an unknown name neither"
+        },
+        {
+          "input": "8\nown zoom\nown beta\nmake a zoom 2\nmake b beta 3\nsend a 10\nsend b 10\ncalls\nnames\n",
+          "note": "the same maker under two names"
+        },
+        {
+          "input": "6\ninstall total\nmake a total 1\nsend a 1\nremove total\nmake a total 50\nsend a 1\n",
+          "note": "a refused make leaves the item as it was"
+        },
+        {
+          "input": "7\nmake a constructor 1\nremove tostring\nown constructor\nown constructor\nmake a constructor 4\nsend a 4\nnames\n",
+          "note": "words that every object knows in some languages"
+        },
+        {
+          "input": "7\ninstall total\nmake a total 5\nmake b total 5\nsend a 10\nsend b 1\nsend a 1\nsend b 1\n",
+          "note": "two makes with the same setting are two objects"
+        },
+        {
+          "input": "7\nown b\nnames\nown a\nnames\nremove changed\nmake x changed 1\nnames\n",
+          "note": "the caller's change of the list"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "clash"
+        ],
+        [
+          3,
+          50,
+          "bare"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          120,
+          "clash"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "clash"
+        ],
+        [
+          22,
+          400,
+          "bare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the registry store so that it can make a new object later, again and again? Not an object.",
+    "Keep a map from name to maker. `create` looks the maker up and calls it; `register` only stores it.",
+    "`install` is one line: hand the registry a function that calls the constructor. The list for `names()` is made anew from the map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a create",
+      "space": "O(1)",
+      "summary": "One create with an if for each known plug-in. The program's plug-in, whose name is chosen while the program runs, can never be made."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a create, O(n log n) for names",
+      "space": "O(n)",
+      "summary": "The registry is a table from names to makers. Each class brings the maker for itself, and create calls the one it finds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a registry make objects of classes that it has never heard of?",
+    "back": "It stores makers, not objects and not class names. Each class hands in a function that builds it, and create calls that function each time."
+  },
+  "related": [
+    "lld-ticket-factory-by-name",
+    "lld-importer-picks-file-parser"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plug-in registry jahan class apna maker laaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `install total`, `install limit`: us class ka `install` call karo\n- `own name`: program ka maker `name` se register karo; uska plug-in `number` guna `setting` return karta hai\n- `remove name`: `unregister` call karo\n- `make item name setting`: `create` call karo aur plug-in ko `item` naam se rakho. Kuch na mile to `item` jaisa tha waisa rehta hai\n- `send item number`: us plug-in ka `handle` call karo\n- `names`: registry se poocho. Program phir mili hui list mein ek word jodta hai\n- `calls`: program ke apne makers kitni baar call hue",
+      "output_format": "Har command ke liye ek line: `install`, `own` aur `remove` ke liye `yes` ya `no`; `make` ke liye `made` ya `refused`; `send` ke liye number, ya `none` jab aisa item na ho; `names` ke liye naam space se jude hue, ya `-` jab koi na ho; `calls` ke liye number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ setting ≤ 1000, 0 ≤ number ≤ 1000`\n- `name` aur `item`: `a-z`, `0-9`, `_` aur `-` mein se 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karti hai. Khaali registry ke naam \"-\" print hote hain."
+      },
+      "hints": [
+        "Registry kya rakhe ki baad mein, baar baar, naya object bana sake? Object to nahi.",
+        "Naam se maker ka map rakho. `create` maker dhoondhkar use call karta hai; `register` use sirf rakhta hai.",
+        "`install` ek line ka hai: registry ko ek function do jo constructor call kare. `names()` ki list har baar map se nayi banti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek create jisme har jaane hue plug-in ka if ho. Program ka plug-in, jiska naam chalte waqt chuna jaata hai, kabhi nahi ban sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Registry naam se maker ki ek table hai. Har class apna maker khud laati hai, aur create jo mile use call karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen makers register hue aur alphabetical kram mein dikhte hain. Item `a` ek sum hai jo 10 se shuru hota hai. Item `b` program ke maker se aata hai aur 7 guna 2 deta hai."
+            },
+            {
+              "explanation": "`total` naam liya hua hai, isliye `install` kuch nahi badalta aur `a` program ka plug-in hai. `remove` ke baad naam khaali hai. `b` aur `c` ke apne apne sum hain, aur `a` ab bhi chalta hai. Program ne mili hui list badli, par registry par asar nahi hua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Registry un classes ke object kaise banaye jinke baare mein usne kabhi suna nahi?",
+        "back": "Wo makers rakhti hai, na object, na class ke naam. Har class ek function deti hai jo use banata hai, aur create har baar usi function ko call karta hai."
+      }
+    }
+  }
+}

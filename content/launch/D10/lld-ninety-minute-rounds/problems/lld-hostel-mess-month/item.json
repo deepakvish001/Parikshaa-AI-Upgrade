@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-hostel-mess-month",
+  "version": 1,
+  "title": "Hostel Mess: Menus, Leaves, Bills, Votes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code"
+    ],
+    "patterns": [
+      "machine-coding",
+      "facts-not-totals"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel, rules, numbers and tests; the common machine-coding idea of a shared kitchen with a monthly bill.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `mess days least`: start a new mess; always the first command\n- `dish name price`, `price name price`\n- `join student full 0`, `join student less percent`, `join student cap rupees`: join with one of the program's plans\n- `menu day dish`, `vote student day dish`, `close day`\n- `leave student from to`, `back student`\n- `night`: calls `endDay`\n- `sheet student`, `bill student`",
+  "output_format": "One line for every command except `mess`: what the method returned, with `yes` for true and `no` for false. A sheet is printed on one line with spaces, `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ days ≤ 60, 1 ≤ least ≤ 10`\n- `1 ≤ price ≤ 500, 1 ≤ rupees ≤ 500`\n- `1 ≤ percent ≤ 100`\n- `0 ≤ day, from, to ≤ 70`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "shortest leave that is free"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty sheet is printed as -. At least one command prints a line.",
+    "ties": "On equal votes the dish that was added first wins."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-read-late.py"
+      },
+      "expect": "WA",
+      "why": "Reads the price from the dish when the bill is asked, so a new price changes days that are already over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-early-return-stays-free.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the leave but never looks at its new length, so two free days pass as a leave."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-votes-of-the-absent.py"
+      },
+      "expect": "WA",
+      "why": "Counts every vote that was cast, also of students who took leave for that day later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plan-kind-guessed.py"
+      },
+      "expect": "WA",
+      "why": "Asks the plan for the cost of 100 rupees once and treats every plan as a percentage of the price."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\nmess 10 3\ndish dosa 40\ndish poha 30\njoin asha full 0\njoin ravi less 25\nmenu 1 dosa\nvote asha 2 poha\nleave ravi 2 4\nclose 2\nnight\nnight\nsheet asha\nbill ravi\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nok\npoha\n2\n1\n1:dosa:40 2:poha:30\n30\n",
+          "explanation": "Both eat dosa on day 1. The vote makes poha the dish of day 2, when Ravi is on leave, so one plate is served. Ravi pays 40 less 25 %, which is 30."
+        },
+        {
+          "input": "10\nmess 10 3\ndish dosa 40\njoin ravi full 0\nmenu 1 dosa\nleave ravi 1 5\nnight\nprice dosa 60\nbill ravi\nback ravi\nsheet ravi\n",
+          "expected": "yes\nyes\nyes\nok\n0\nyes\n0\nyes\n1:dosa:40\n",
+          "explanation": "Ravi comes back on day 2. Only one day of his leave is left, under the least of 3, so it is cancelled. Day 1 is billed at 40, the price it had then."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmess 1 1\nnight\n",
+          "note": "nobody, no menu, one night"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "17\nmess 9 2\ndish idli 30\njoin asha full 0\njoin ravi full 0\nmenu 1 idli\nmenu 2 idli\nmenu 3 idli\nleave asha 1 5\nleave ravi 2 5\nnight\nnight\nback asha\nback ravi\nnight\nbill asha\nbill ravi\nsheet ravi\n",
+          "note": "coming back after exactly the least days keeps them free, one day less does not"
+        },
+        {
+          "input": "10\nmess 2 1\ndish idli 30\njoin asha full 0\nleave asha 2 3\nleave asha 2 2\nnight\nnight\nnight\nmenu 2 idli\nback asha\n",
+          "note": "the last day, and calls after the month"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "15\nmess 9 2\ndish rajma 90\ndish idli 30\njoin asha full 0\njoin ravi full 0\njoin john full 0\nvote asha 1 idli\nvote ravi 1 rajma\nclose 1\nvote asha 2 idli\nvote ravi 2 idli\nvote john 2 rajma\nleave asha 2 3\nleave ravi 2 3\nclose 2\n",
+          "note": "a tie goes to the dish added first, and the vote of one on leave is not counted"
+        },
+        {
+          "input": "10\nmess 9 2\ndish idli 30\njoin asha less 50\nmenu 1 idli\nclose 1\nvote asha 1 idli\nclose 1\nclose 1\nnight\nbill asha\n",
+          "note": "votes are gone after closing, and an empty vote leaves the menu"
+        },
+        {
+          "input": "9\nmess 9 1\ndish idli 30\njoin asha cap 20\nmenu 1 idli\nleave asha 1 3\nback asha\nback asha\nnight\nsheet asha\n",
+          "note": "coming back on the first day of the leave: it is as if it had never been"
+        },
+        {
+          "input": "9\nmess 9 3\njoin asha full 0\nleave ravi 9 1\nleave asha 4 3\nleave asha 0 5\nleave asha 7 10\nleave asha 2 3\nleave asha 2 5\nleave asha 5 8\n",
+          "note": "every refusal of a leave, in its order"
+        },
+        {
+          "input": "14\nmess 9 2\ndish idli 30\njoin asha full 0\nmenu 1 idli\nmenu 2 idli\nnight\nprice idli 50\njoin ravi cap 45\nnight\nsheet asha\nsheet asha\nsheet ravi\nbill ravi\nbill john\n",
+          "note": "a price after the day is over, and one who joins late"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "votes"
+        ],
+        [
+          4,
+          100,
+          "votes"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "long"
+        ],
+        [
+          12,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "votes"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A cancelled leave changes days that are already over. Which facts must you still have to bill them?",
+    "Keep what happened: for each ended day its dish and price, for each student the first day and the leaves. Keep no running total.",
+    "Write one question on a student, \"do you eat on this day?\". Plates, votes, sheet and bill can all ask it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a night",
+      "space": "O(s)",
+      "summary": "A running total for each student, raised every night. When a leave is cancelled later, the total has lost which days and prices were skipped."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d · l) for a sheet",
+      "space": "O(d + s)",
+      "summary": "Store the ended days and the leaves as facts, and work out plates, sheets and bills from them when asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A leave is cancelled after its days are over, and those days must be billed. What should the class have stored?",
+    "back": "Facts, not totals: each ended day with its dish and price, and each student's leaves. The bill is worked out from them when somebody asks."
+  },
+  "related": [
+    "lld-warehouse-pick-and-return",
+    "lld-station-platform-manager"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel mess: menu, chhutti, bill aur vote",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `mess days least`: naya mess shuru karo; hamesha pehli command\n- `dish name price`, `price name price`\n- `join student full 0`, `join student less percent`, `join student cap rupees`: program ke kisi plan ke saath judo\n- `menu day dish`, `vote student day dish`, `close day`\n- `leave student from to`, `back student`\n- `night`: `endDay` call karta hai\n- `sheet student`, `bill student`",
+      "output_format": "`mess` ke siva har command ke liye ek line: method ne jo return kiya, true ke liye `yes` aur false ke liye `no`. Sheet ek line mein spaces ke saath chhapti hai, khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `1 ≤ days ≤ 60, 1 ≤ least ≤ 10`\n- `1 ≤ price ≤ 500, 1 ≤ rupees ≤ 500`\n- `1 ≤ percent ≤ 100`\n- `0 ≤ day, from, to ≤ 70`",
+      "statement_rules": {
+        "output_when_empty": "Khaali sheet - chhapti hai. Kam se kam ek command ek line chhapti hai.",
+        "ties": "Barabar vote par wo dish jeetti hai jo pehle judi thi."
+      },
+      "hints": [
+        "Cancel hui chhutti beete hue dinon ko badal deti hai. Unka bill banane ke liye kaun si baatein tumhare paas honi chahiye?",
+        "Jo hua wo rakho: har khatm din ki dish aur daam, har student ka pehla din aur chhuttiyan. Chalta hua total mat rakho.",
+        "Student par ek sawaal likho, \"is din khaate ho?\". Plates, vote, sheet aur bill sab wahi pooch sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har student ka chalta total, jo har raat badhta hai. Baad mein chhutti cancel ho to total ko yaad nahi ki kaun se din aur daam chhoote the."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khatm din aur chhuttiyan facts ki tarah rakho, aur plates, sheet aur bill poochhne par unhi se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 par dono dosa khaate hain. Vote se din 2 par poha banta hai, jab Ravi chhutti par hai, isliye ek plate lagti hai. Ravi 40 se 25 % kam, yaani 30 deta hai."
+            },
+            {
+              "explanation": "Ravi din 2 par laut aata hai. Uski chhutti ka sirf ek din bacha, jo 3 se kam hai, isliye wo cancel hoti hai. Din 1 ka bill 40 par banta hai, jo tab ka daam tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chhutti beetne ke baad cancel hoti hai aur un dinon ka bill banna hai. Class ko kya rakhna chahiye tha?",
+        "back": "Facts, total nahi: har khatm din apni dish aur daam ke saath, aur har student ki chhuttiyan. Bill poochhne par inhi se nikalta hai."
+      }
+    }
+  }
+}

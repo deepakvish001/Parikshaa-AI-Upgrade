@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-celsius-from-fahrenheit-probe",
+  "version": 1,
+  "title": "Fahrenheit Probe as a Celsius Thermometer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "adapter"
+    ],
+    "patterns": [
+      "adapter",
+      "interface"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cold room, numbers and tests; the common idea of wrapping a device that speaks another unit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Adapter",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `probe f`: a new old probe that shows `f` °F, inside a new `ProbeAdapter`; it is now the current thermometer\n- `meter c`: a new `CelsiusMeter` that shows `c` °C; it is now the current thermometer\n- `show v`: the current device now shows `v`, in its own unit\n- `read`: ask the current thermometer\n- `watch limit`: a new `HeatAlarm` on the current thermometer; it keeps this thermometer even if another one comes later\n- `check`: ask the last alarm\n- `asked`: how often the current device was asked since it was made",
+  "output_format": "One line for every `read` (a number), `check` (`yes` or `no`) and `asked` (a number).",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `32 ≤ f ≤ 212, 0 ≤ c ≤ 100, 0 ≤ limit ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 32,
+      "max": 212,
+      "note": "degrees Fahrenheit"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "degrees Celsius"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "degrees Celsius"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one question is asked. The first command makes a thermometer, and check comes only after a watch."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Asks the probe once in the constructor and keeps that number, so later changes are never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alarm-knows-the-probe.py"
+      },
+      "expect": "WA",
+      "why": "The alarm works only with a ProbeAdapter, so the program's own thermometer never sets it off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-first.py"
+      },
+      "expect": "WA",
+      "why": "Rounds before the multiplication, so most temperatures come out too low."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nprobe 212\nread\nwatch 99\ncheck\nread\n",
+          "expected": "100\nyes\n100\n",
+          "explanation": "212 °F is (212 - 32) * 5 / 9 = 100 °C. The alarm has the limit 99, and 100 is more."
+        },
+        {
+          "input": "11\nprobe 100\nwatch 37\ncheck\nshow 101\ncheck\nread\nasked\nmeter 40\nwatch 39\ncheck\nasked\n",
+          "expected": "no\nyes\n38\n3\nyes\n1\n",
+          "explanation": "100 °F is 37.7, rounded down 37, which is not more than 37. At 101 °F it is 38. The probe was asked three times in all. The program's own meter works with the same alarm class."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nprobe 32\nread\n",
+          "note": "the coldest value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmeter 50\nwatch 50\ncheck\nshow 51\ncheck\nasked\n",
+          "note": "exactly the limit, and one degree above it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nprobe 90\nwatch 10\nwatch 20\nasked\n",
+          "note": "creating objects asks nothing"
+        },
+        {
+          "input": "7\nprobe 33\nread\nshow 34\nread\nshow 49\nread\nasked\n",
+          "note": "rounding down close to a whole degree"
+        },
+        {
+          "input": "6\nprobe 200\nwatch 50\nmeter 10\ncheck\nread\nasked\n",
+          "note": "the alarm keeps its thermometer when a new one comes"
+        },
+        {
+          "input": "5\nprobe 40\nwatch 30\nshow 120\ncheck\nasked\n",
+          "note": "a change after the alarm was made"
+        },
+        {
+          "input": "7\nprobe 60\nread\nread\nprobe 70\nasked\nread\nasked\n",
+          "note": "two probes one after the other count on their own"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "probe"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "wide"
+        ],
+        [
+          4,
+          80,
+          "probe"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "probe"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `ProbeAdapter` have to remember? The probe itself, not a temperature.",
+    "Do the change of unit inside `read()`, each time it is called.",
+    "`HeatAlarm` needs only one line: compare `read()` with the limit. It never hears the word Fahrenheit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a question",
+      "space": "O(1)",
+      "summary": "Let the alarm know about the probe and do the change of unit itself. Every other class that needs a temperature must then repeat it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a question",
+      "space": "O(1)",
+      "summary": "A small class holds the probe, speaks Celsius outside and Fahrenheit inside; the alarm sees only a Thermometer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An alarm wants Celsius through one method. The only device speaks Fahrenheit and cannot be changed. What do you write?",
+    "back": "An adapter: a small class with the wanted method that holds the old device, asks it at each call and changes the unit."
+  },
+  "related": [
+    "lld-old-gateway-clean-payments",
+    "lld-two-vendors-one-notifier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fahrenheit probe ko Celsius thermometer banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `probe f`: naya purana probe jo `f` °F dikhata hai, ek naye `ProbeAdapter` ke andar; ab wahi current thermometer hai\n- `meter c`: naya `CelsiusMeter` jo `c` °C dikhata hai; ab wahi current thermometer hai\n- `show v`: current device ab `v` dikhata hai, apni unit mein\n- `read`: current thermometer se poocho\n- `watch limit`: current thermometer par naya `HeatAlarm`; baad mein doosra thermometer aaye tab bhi wo isi ko rakhta hai\n- `check`: aakhri alarm se poocho\n- `asked`: current device se banne ke baad se kitni baar poochha gaya",
+      "output_format": "Har `read` (number), `check` (`yes` ya `no`) aur `asked` (number) ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `32 ≤ f ≤ 212, 0 ≤ c ≤ 100, 0 ≤ limit ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal poochha jaata hai. Pehla command thermometer banata hai, aur check hamesha kisi watch ke baad aata hai."
+      },
+      "hints": [
+        "`ProbeAdapter` ko kya yaad rakhna hai? Khud probe ko, temperature ko nahi.",
+        "Unit ka badlaav `read()` ke andar karo, har baar jab wo call ho.",
+        "`HeatAlarm` ko ek hi line chahiye: `read()` ko limit se milao. Fahrenheit shabd wo kabhi sunta hi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Alarm ko hi probe ka pata ho aur wo khud unit badle. Phir temperature chahne wali har doosri class ko wahi dobara likhna padega."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chhoti class probe ko rakhti hai, bahar Celsius aur andar Fahrenheit bolti hai; alarm ko sirf Thermometer dikhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "212 °F matlab (212 - 32) * 5 / 9 = 100 °C. Alarm ki limit 99 hai, aur 100 us se zyada hai."
+            },
+            {
+              "explanation": "100 °F 37.7 hai, neeche round karke 37, jo 37 se zyada nahi. 101 °F par 38 hai. Probe se kul teen baar poochha gaya. Program ka apna meter usi alarm class ke saath chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Alarm ko ek method se Celsius chahiye. Device sirf Fahrenheit bolta hai aur badla nahi ja sakta. Tum kya likhoge?",
+        "back": "Ek adapter: chhoti class jisme chaha hua method hai, jo purane device ko rakhti hai, har call par us se poochti hai aur unit badalti hai."
+      }
+    }
+  }
+}

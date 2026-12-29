@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-auction-automatic-bids",
+  "version": 1,
+  "title": "Small Auction with Automatic Bids",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "auction"
+    ],
+    "patterns": [
+      "observer",
+      "strategy",
+      "dependency-injection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own auction house, rules, numbers and tests; the common idea of bidding with a limit that is used step by step.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Money and splitting",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `extra`. The clock starts at `0`. Each of the next `q` lines is one command:\n\n- `time t`: the clock shows `t` from now on\n- `open item start reserve minutes flat x`: the step is always `x`\n- `open item start reserve minutes percent x`: the step is `x` % of the price, rounded down, but at least `1`\n- `bid item name amount`, `auto item name limit`, `stop item name`\n- `next item`, `price item`, `leader item`, `ends item`\n- `close`: `closeEnded()`",
+  "output_format": "One line for every command except `time`: what the method returned, `ok` for `true` and `no` for `false`. The program's watcher prints a line for each call it gets, before that: `outbid item name price`, `sold item name price` or `unsold item`.",
+  "constraints": "- `1 ≤ q ≤ 600, 0 ≤ extra ≤ 100`\n- `1 ≤ start, reserve, amount, limit ≤ 10000`\n- `1 ≤ minutes ≤ 1000, 0 ≤ t ≤ 100000`\n- `1 ≤ x ≤ 100`\n- `names and items have 1 to 12 letters a-z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "minutes"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "closeEnded() returns 0 when no auction has ended. At least one command prints something.",
+    "ties": "Among automatic bidders the one who came into the line first bids first. Auctions with the same end are closed in the order of opening."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answers-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Lets one automatic bidder answer and stops, although another one can still go higher."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-for-ever.py"
+      },
+      "expect": "WA",
+      "why": "Asks the rule for the step once, when the auction opens, so a step that grows with the price is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-on-every-change.py"
+      },
+      "expect": "WA",
+      "why": "Compares the bidder with the old leader, not the leader after all answers, so people who still lead are told they were outbid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-never-moves.py"
+      },
+      "expect": "WA",
+      "why": "Treats the end as fixed, so a bid in the last minutes gives nobody time to answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-in-order-of-opening.py"
+      },
+      "expect": "WA",
+      "why": "Walks over the auctions as they were opened and forgets that another one may have ended earlier."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 5\nopen pot 80 100 30 flat 10\nbid pot bina 100\nnext pot\nauto pot anil 150\nbid pot chand 115\nprice pot\nleader pot\ntime 30\nbid pot chand 200\nclose\n",
+          "expected": "ok\nok\n110\noutbid pot bina 110\nok\nlow\n110\nanil\nclosed\nsold pot anil 110\n1\n",
+          "explanation": "bina leads with 100, so 110 is needed. The house bids 110 for anil, not his limit 150, and tells bina. chand's 115 is under 120. At minute 30 the auction is over, and 110 reaches the reserve of 100."
+        },
+        {
+          "input": "14 5\nopen lamp 100 500 20 percent 10\nopen vase 40 40 12 flat 5\nauto lamp anil 140\nauto lamp bina 150\nprice lamp\nleader lamp\ntime 10\nbid vase chand 40\nends vase\nbid lamp chand 145\ntime 15\nclose\ntime 20\nclose\n",
+          "expected": "ok\nok\nok\noutbid lamp anil 133\nok\n133\nbina\nok\n15\nlow\nsold vase chand 40\n1\nunsold lamp\n1\n",
+          "explanation": "The step is 10 % of the price, rounded down. anil opens the lamp at 100; then bina bids 110, anil 121 and bina 133. Now 146 is needed, more than anil's 140, and chand's 145 is too low. On the vase only 2 minutes were left, so its end moves to 15. The lamp stays below its reserve."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 0\nclose\nnext pot\nprice pot\nleader pot\nends pot\nstop pot anil\nbid pot anil 5\n",
+          "note": "nothing is open"
+        },
+        {
+          "input": "6 0\nopen pot 5 1 3 flat 1\nnext pot\nprice pot\nleader pot\ntime 3\nclose\n",
+          "note": "an auction without any bid"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 0\nopen pot 50 60 10 flat 10\nbid pot anil 49\nbid pot anil 50\nbid pot bina 59\ntime 9\nbid pot bina 60\nends pot\ntime 10\nbid pot anil 70\nauto pot anil 70\nclose\nclose\n",
+          "note": "exactly the next price, one less, and the last minute before the end"
+        },
+        {
+          "input": "8 5\nopen pot 50 60 10 flat 10\ntime 5\nbid pot anil 50\nends pot\ntime 6\nbid pot bina 60\nends pot\nclose\n",
+          "note": "exactly extra minutes left moves nothing, one less does"
+        },
+        {
+          "input": "5 0\nopen pot 50 61 10 flat 10\nbid pot anil 60\ntime 10\nclose\nopen pot 50 61 10 flat 10\n",
+          "note": "one rupee under the reserve"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 0\nopen pot 10 1 10 flat 10\nauto pot anil 95\nauto pot bina 60\nprice pot\nleader pot\nbid pot chand 80\nprice pot\nleader pot\nnext pot\n",
+          "note": "two limits go up against each other; the leader before is still the leader"
+        },
+        {
+          "input": "9 0\nopen pot 10 1 10 flat 10\nbid pot anil 20\nbid pot anil 30\nauto pot anil 25\nauto pot anil 30\nprice pot\nbid pot bina 35\nbid pot bina 30\nleader pot\n",
+          "note": "the leader sets a limit without raising his own price"
+        },
+        {
+          "input": "12 0\nopen pot 10 1 10 flat 10\nauto pot anil 90\nstop pot anil\nstop pot anil\nleader pot\nbid pot bina 20\nauto pot chand 40\nauto pot anil 90\nbid pot bina 60\nauto pot chand 90\nprice pot\nleader pot\n",
+          "note": "stop: he still leads but answers no more, and comes back at the end of the line"
+        },
+        {
+          "input": "9 0\nopen pot 10 1 30 flat 10\nopen jar 10 1 20 flat 10\nopen cup 10 1 30 flat 10\nopen mug 10 1 20 flat 10\nbid cup anil 10\nbid jar bina 15\ntime 40\nclose\nclose\n",
+          "note": "ended earlier is closed earlier, equal ends in the order of opening"
+        },
+        {
+          "input": "11 10\nopen pot 10 1 20 flat 10\nopen jar 10 1 25 flat 10\ntime 18\nauto pot anil 40\nends pot\nauto pot anil 60\nends pot\ntime 28\nbid pot bina 30\nbid jar bina 30\nclose\n",
+          "note": "a late bid moves the end past another auction"
+        },
+        {
+          "input": "9 0\nopen pot 9 1 20 percent 25\nbid pot anil 9\nnext pot\nbid pot bina 11\nauto pot anil 60\nprice pot\nauto pot bina 60\nprice pot\nleader pot\n",
+          "note": "a step that is rounded down to at least 1, and grows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "late"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "late"
+        ],
+        [
+          5,
+          160,
+          "mix"
+        ],
+        [
+          6,
+          200,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          600,
+          "large"
+        ],
+        [
+          12,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          600,
+          "late"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What belongs to one auction only, and what to the house? The clock, the watcher and `extra` are not things of one auction.",
+    "Write one small method that finds the first person in the line who can and must answer. Repeat it until it finds nobody.",
+    "Remember the leader before you change anything. Compare him with the leader when all answers are given, and only then call the watcher."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b) for a call, b bidders in the line for each raise",
+      "space": "O(n)",
+      "summary": "One class with a map for each fact: prices, leaders, limits, ends. The rules of bidding, time and messages are mixed in every method."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · b) for a call with r raises and b bidders in the line",
+      "space": "O(n)",
+      "summary": "An auction knows only bids and limits; the house adds the time, the messages and the closing around it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Bids have rules of their own, and so do time and messages. Where does each belong in an auction system?",
+    "back": "The auction knows price, leader and limits. The house holds clock and watcher, calls the auction, compares the leader before and after, and then tells people and moves the end."
+  },
+  "related": [
+    "lld-settle-group-few-payments",
+    "lld-food-order-refund-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti auction, automatic bids ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `extra` hain. Clock `0` se shuru hoti hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `time t`: clock ab se `t` dikhati hai\n- `open item start reserve minutes flat x`: step hamesha `x` hai\n- `open item start reserve minutes percent x`: step price ka `x` % hai, neeche round karke, par kam se kam `1`\n- `bid item name amount`, `auto item name limit`, `stop item name`\n- `next item`, `price item`, `leader item`, `ends item`\n- `close`: `closeEnded()`",
+      "output_format": "`time` ko chhod kar har command ke liye ek line: method ne jo return kiya, `true` ke liye `ok` aur `false` ke liye `no`. Program ka watcher usse pehle har call ke liye ek line chhaapta hai: `outbid item name price`, `sold item name price` ya `unsold item`.",
+      "constraints": "- `1 ≤ q ≤ 600, 0 ≤ extra ≤ 100`\n- `1 ≤ start, reserve, amount, limit ≤ 10000`\n- `1 ≤ minutes ≤ 1000, 0 ≤ t ≤ 100000`\n- `1 ≤ x ≤ 100`\n- `names and items have 1 to 12 letters a-z`",
+      "statement_rules": {
+        "output_when_empty": "Koi auction khatam na hui ho to closeEnded() 0 deta hai. Kam se kam ek command kuch chhapti hai.",
+        "ties": "Automatic bidders mein jo line mein pehle aaya wo pehle bid karta hai. Ek hi end wali auctions khulne ke order mein band hoti hain."
+      },
+      "hints": [
+        "Kya sirf ek auction ka hai, aur kya house ka? Clock, watcher aur `extra` ek auction ki cheezein nahi hain.",
+        "Ek chhota method likho jo line mein pehla insaan dhoondhe jo jawab de sakta hai aur jise dena hai. Use tab tak dohrao jab tak koi na mile.",
+        "Kuch badalne se pehle leader ko yaad rakho. Saare jawab ho jaane ke baad use naye leader se milao, aur tabhi watcher ko call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme har baat ka alag map ho: prices, leaders, limits, ends. Bidding, time aur messages ke rules har method mein mile hue hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Auction sirf bids aur limits jaanti hai; house uske aas paas time, messages aur band karna jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "bina 100 ke saath leader hai, isliye 110 chahiye. House anil ke liye 110 bid karta hai, uski limit 150 nahi, aur bina ko batata hai. chand ka 115 120 se kam hai. Minute 30 par auction khatam hai, aur 110 reserve 100 tak pahunchta hai."
+            },
+            {
+              "explanation": "Step price ka 10 % hai, neeche round karke. anil lamp ko 100 par kholta hai; phir bina 110, anil 121 aur bina 133 bid karti hai. Ab 146 chahiye, anil ki 140 se zyada, aur chand ka 145 kam hai. Vase par sirf 2 minute bache the, isliye uska end 15 ho jaata hai. Lamp apne reserve se neeche rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bids ke apne rules hain, aur time aur messages ke bhi. Auction system mein kaun kahan rahega?",
+        "back": "Auction price, leader aur limits jaanti hai. House ke paas clock aur watcher hain, wo auction ko call karta hai, pehle aur baad ka leader milata hai, phir logon ko batata aur end badalta hai."
+      }
+    }
+  }
+}

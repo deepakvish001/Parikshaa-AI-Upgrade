@@ -1,0 +1,74 @@
+class PageServer:
+    """Holds the items and writes down which pages it was asked for."""
+
+    def __init__(self, page_size, items):
+        self.page_size, self.items, self.asked = page_size, items, []
+
+    def fetch(self, number):
+        self.asked.append(number)
+        return self.items[(number - 1) * self.page_size:number * self.page_size]
+
+
+class PageReader:
+    def __init__(self, server):
+        self._server = server
+
+    def page_size(self):
+        return self._server.page_size
+
+    def page_count(self):
+        return (len(self._server.items) + self.page_size() - 1) // self.page_size()
+
+    def load_page(self, number):
+        return self._server.fetch(number)
+
+
+class Rows:
+    def size(self):
+        raise NotImplementedError
+
+    def get(self, index):
+        raise NotImplementedError
+
+    def take(self, start, count):
+        raise NotImplementedError
+
+
+class PagedRows(PageReader, Rows):
+    def __init__(self, server):
+        super().__init__(server)  # TODO
+
+    def size(self):
+        return 0
+
+    def get(self, index):
+        return ""
+
+    def take(self, start, count):
+        return []
+
+
+# ---- The program around your classes. ----
+def main():
+    servers, rows = {}, {}
+    for _ in range(int(input())):
+        name, who, *a = input().split()
+        if name == "open":
+            servers[who] = PageServer(int(a[0]), a[2:])
+            rows[who] = PagedRows(servers[who])
+        elif name == "size":
+            print(rows[who].size())
+        elif name == "get":
+            print(rows[who].get(int(a[0])))
+        elif name == "take":
+            got = rows[who].take(int(a[0]), int(a[1]))
+            print(" ".join(got) or "-")
+            got.clear()
+        elif name == "page":
+            print(" ".join(rows[who].load_page(int(a[0]))))
+        else:
+            print(" ".join(map(str, servers[who].asked)) or "-")
+            servers[who].asked = []
+
+
+main()

@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-task-board-with-search",
+  "version": 1,
+  "title": "Task Board with Limits and Search",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "design-patterns",
+      "search"
+    ],
+    "patterns": [
+      "specification",
+      "composite",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board, rules, numbers and tests; the common idea of tasks that move through columns with a limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command to the one board:\n\n- `column name limit`, `limit name limit`\n- `add id column k w1 ... wk`: the title is the `k` words with single spaces\n- `move id column`, `tasks column`, `history id`\n- `word f word`, `in f column`, `longer f n`, `both f g h`: make a filter and keep it under the name `f`; `g` and `h` are names of kept filters. `longer` is the program's own: a title of more than `n` words\n- `search f`: search with the filter kept under `f`",
+  "output_format": "One line for every command except the four that make a filter: `yes` or `no` for true or false, a list joined by spaces, `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 1000, 1 ≤ k ≤ 8, 0 ≤ n ≤ 8`\n- names, ids and words: 1 to 12 characters of `a-z`, `0-9`, `_`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "words of a title"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single dash. At least one command prints a line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-out-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Returns the very list the task keeps its past in, so the caller's writing changes the task's history and its column."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knows-three-filters.py"
+      },
+      "expect": "WA",
+      "why": "The board looks at the kind of the filter and has no answer for one that somebody else wrote."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-out-before-it-checks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the task out of its old column and only then sees that the new one is full, so a refused move loses the task."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\ncolumn todo 3\ncolumn doing 1\nadd t1 todo 2 fix gate\nadd t2 todo 3 paint the hall\nadd t3 todo 2 fix lamp\nmove t3 doing\nword a fix\nin b todo\nboth c a b\nsearch a\nsearch c\nhistory t3\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nyes\nt1 t3\nt1\ntodo doing\n",
+          "explanation": "`t1` and `t3` have the word `fix`, but only `t1` is still in `todo`."
+        },
+        {
+          "input": "12\ncolumn todo 3\ncolumn doing 1\nadd t1 todo 2 fix gate\nadd t2 todo 3 paint the hall\nlonger a 2\nmove t1 doing\nmove t2 doing\ntasks todo\nsearch a\nhistory t1\nhistory t1\ntasks doing\n",
+          "expected": "yes\nyes\nyes\nyes\nyes\nno\nt2\nt2\ntodo doing\ntodo doing\nt1\n",
+          "explanation": "`doing` holds one task at most, so `t2` stays in `todo`. The program's filter finds the title of more than two words. The history is the same when asked twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntasks todo\nhistory t1\nlonger a 0\nsearch a\nmove t1 todo\n",
+          "note": "nothing on the board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\ncolumn todo 2\ncolumn done 9\nadd t1 todo 1 a\nadd t2 todo 1 b\nadd t3 todo 1 c\nmove t1 done\nadd t3 todo 1 c\nmove t1 todo\ntasks todo\n",
+          "note": "exactly full, one more, and room again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\ncolumn todo 3\ncolumn done 3\nadd a todo 1 x\nadd b todo 1 x\nadd c todo 1 x\nlimit todo 2\nmove a done\nmove a todo\ntasks todo\nlimit attic 2\n",
+          "note": "a limit below what the column holds"
+        },
+        {
+          "input": "7\ncolumn todo 5\nadd a todo 2 fixed gate\nadd b todo 2 the fix\nadd c todo 1 fix\nword w fix\nsearch w\nhistory a\n",
+          "note": "a whole word, not a part of one"
+        },
+        {
+          "input": "10\ncolumn todo 5\ncolumn done 5\nadd a todo 1 x\nadd b todo 1 y\nmove a done\nmove a todo\ntasks todo\nhistory a\nlonger f 0\nsearch f\n",
+          "note": "there and back again: the end of the column, a longer history, the old search order"
+        },
+        {
+          "input": "10\ncolumn todo 1\ncolumn done 1\nadd a todo 1 x\nadd b done 1 y\nmove a done\nmove a attic\nmove a todo\ntasks todo\nadd a done 1 z\nhistory a\n",
+          "note": "refused adds and moves leave nothing behind"
+        },
+        {
+          "input": "12\ncolumn todo 5\ncolumn done 5\nadd a todo 3 fix the gate\nadd b todo 2 fix lamp\nadd c done 3 fix the hall\nword w fix\nlonger l 2\nin t todo\nboth p w l\nboth r p t\nsearch p\nsearch r\n",
+          "note": "filters inside filters, with the program's own inside"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "own"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          250,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "own"
+        ],
+        [
+          22,
+          1500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A search has to work with a filter that somebody else wrote. What is the only thing `search` may do with it?",
+    "The history already ends with the present column. Do you need to store the column a second time?",
+    "Check everything before you take the task out of its old column. And give out copies: a list from the board is only a picture of it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a call",
+      "space": "O(n)",
+      "summary": "A board with one search method for each question: by word, by column, by both. Every new wish needs one more method, and the program's own filter cannot be used at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a search or a move, O(1) for the rest",
+      "space": "O(n)",
+      "summary": "One search asks each task through the filter's single method; a task keeps its own past, a column its own limit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A board must answer searches that nobody has thought of yet. What does its search method take?",
+    "back": "An object with one question, does this task match. Small filters are joined by another filter, and the board has a single search."
+  },
+  "related": [
+    "lld-hospital-queue-desk",
+    "lld-food-delivery-dispatcher"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Limit aur search wala task board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek board ke liye ek command hai:\n\n- `column name limit`, `limit name limit`\n- `add id column k w1 ... wk`: title `k` words hain, beech mein ek space\n- `move id column`, `tasks column`, `history id`\n- `word f word`, `in f column`, `longer f n`, `both f g h`: filter banao aur `f` naam se rakho; `g` aur `h` rakhe hue filters ke naam hain. `longer` program ka apna hai: `n` se zyada words wala title\n- `search f`: `f` naam se rakhe filter se search karo",
+      "output_format": "Filter banane wale chaar commands ko chhodkar har command ke liye ek line: true ya false ke liye `yes` ya `no`, list spaces se judi hui, khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 1000, 1 ≤ k ≤ 8, 0 ≤ n ≤ 8`\n- naam, ids aur words: `a-z`, `0-9`, `_` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ki jagah ek dash print hota hai. Kam se kam ek command line print karta hai."
+      },
+      "hints": [
+        "Search ko kisi aur ke likhe filter ke saath bhi chalna hai. `search` uske saath sirf kya kar sakta hai?",
+        "History ka ant hamesha abhi wala column hai. Kya column ko doosri baar store karna zaroori hai?",
+        "Task ko purane column se nikaalne se pehle sab check karo. Aur copy do: board se mili list sirf uski ek tasveer hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek board jisme har sawaal ka apna search method ho: word se, column se, dono se. Har nayi zaroorat ek aur method maangti hai, aur program ka apna filter chal hi nahi sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi search har task ko filter ke ek method se poochti hai; task apna itihaas rakhta hai, column apni limit."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`t1` aur `t3` mein word `fix` hai, par sirf `t1` abhi `todo` mein hai."
+            },
+            {
+              "explanation": "`doing` mein zyada se zyada ek task aata hai, isliye `t2` `todo` mein rehta hai. Program ka filter do se zyada words wala title dhoondhta hai. Do baar poochhne par history wahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Board ko aisi searches ka bhi jawab dena hai jo abhi kisi ne sochi nahi. Uska search method kya leta hai?",
+        "back": "Ek object jisme ek hi sawaal hai: kya ye task match karta hai. Chhote filters ko ek aur filter jodta hai, aur board mein ek hi search hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-plugin-slot-never-empty",
+  "version": 1,
+  "title": "A Plug-in Slot That Is Never Empty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "plug-ins"
+    ],
+    "patterns": [
+      "null-object"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop till, rules, numbers and tests; the common idea of an object that stands for nothing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Event bus and plug-ins",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There is one slot. The next `q` lines hold one command each:\n\n- `till`: open the next till on the slot; the tills are numbered `1`, `2`, `3` and so on\n- `off name n`: put a plug-in that takes `n` rupees off, down to `0` at the least\n- `half name n`: put one that asks for half the price, rounded down, and takes itself out of the slot in its `n`-th sale\n- `clear`: put `null`\n- `take`: take the plug-in out\n- `who`: ask for the name of the current plug-in\n- `sell t amount`: sell at till `t`, which is open\n- `takings t`: ask till `t`",
+  "output_format": "- `off`, `half`, `clear`, `take`: the name of the plug-in that was returned.\n- `who`: the name.\n- `sell`: the program's plug-ins print `name paid` when they are told; then comes a line with the number returned.\n- `takings`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 100000`\n- `1 ≤ n ≤ 1000`\n- `names: 1 to 12 of a-z, 0-9, _ and -, a letter first, never none`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no plug-in the name is none and the full price is paid. At least one line is printed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-take-leaves-nothing.py"
+      },
+      "expect": "RE",
+      "why": "Leaves the slot with None after a take, so the next sale calls a method on nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plugin-of-the-opening-day.py"
+      },
+      "expect": "WA",
+      "why": "Reads the slot when the till is opened, so a plug-in that comes later is never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-the-slot-twice.py"
+      },
+      "expect": "WA",
+      "why": "Asks the slot again for the telling, so a plug-in that took itself out is not told."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nothing-costs-nothing.py"
+      },
+      "expect": "WA",
+      "why": "The empty plug-in answers 0 instead of the full price, so a sale without a plug-in is free."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\noff rakhi 20\ntill\nsell 1 100\nsell 1 15\nwho\ntakings 1\n",
+          "expected": "none\nrakhi 80\n80\nrakhi 0\n0\nrakhi\n80\n",
+          "explanation": "Before Rakhi's discount the slot held `none`. The first customer pays 80, the second one nothing, and both sales are told to the plug-in."
+        },
+        {
+          "input": "10\ntill\ntill\nsell 1 50\nhalf student 2\nsell 1 50\nsell 2 31\nwho\nsell 2 31\ntakings 2\ntake\n",
+          "expected": "50\nnone\nstudent 25\n25\nstudent 15\n15\nnone\n31\n46\nnone\n",
+          "explanation": "With no plug-in the price is 50. The student plug-in leaves the slot in its second sale and is still told about it. After that the full 31 is paid again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nwho\n",
+          "note": "the name in a new slot"
+        },
+        {
+          "input": "3\ntill\nsell 1 100000\ntakings 1\n",
+          "note": "a sale without a plug-in"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ntill\noff member 10\nsell 1 10\nsell 1 11\nsell 1 9\ntakings 1\n",
+          "note": "a discount of exactly the price, one less and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ntill\ntake\ntake\nsell 1 7\nwho\n",
+          "note": "taken from an empty slot, twice, then a sale"
+        },
+        {
+          "input": "6\ntill\nclear\noff member 5\nclear\nsell 1 9\nclear\n",
+          "note": "null into an empty slot and into a full one"
+        },
+        {
+          "input": "7\ntill\nsell 1 40\noff member 5\nsell 1 40\noff rakhi 30\nsell 1 40\ntakings 1\n",
+          "note": "the plug-in comes after the till, then changes"
+        },
+        {
+          "input": "5\ntill\nhalf student 1\nsell 1 1\nsell 1 1\ntakings 1\n",
+          "note": "gone in its first sale, half of 1 is 0"
+        },
+        {
+          "input": "8\ntill\ntill\noff member 1\nsell 1 10\nsell 2 20\ntakings 1\ntakings 2\ntake\n",
+          "note": "two tills, one slot, takings apart"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "half"
+        ],
+        [
+          4,
+          60,
+          "half"
+        ],
+        [
+          5,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "half"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What should a sale do when no plug-in is there? Write that down as a plug-in of its own.",
+    "Only the slot needs to know about `null`. Whatever comes in or is taken out, make sure that something real stays behind.",
+    "In `sell` ask the slot once, at the start, and keep the answer in a variable until the sale is over."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(1)",
+      "summary": "Leave the slot null when nothing is in it and write an if before every use: in the name, in the price, in the telling."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(tills)",
+      "summary": "A plug-in that does nothing sits in the empty slot, so the till calls it like any other and has no special case."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A slot may have no plug-in. How does the till avoid an if before every call?",
+    "back": "The empty slot holds an object with the same interface that does nothing: it changes no price and ignores what it is told. The till calls it like any other."
+  },
+  "related": [
+    "lld-plugin-host-with-needs",
+    "lld-bus-parent-hears-children",
+    "lld-bus-priority-stop-fail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plug-in ka slot jo kabhi khaali nahi hota",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Slot ek hi hai. Agli `q` lines mein ek-ek command hai:\n\n- `till`: slot par agla till kholo; tills ke number `1`, `2`, `3` aur aage hain\n- `off name n`: aisa plug-in lagao jo `n` rupaye kam karta hai, `0` se neeche nahi\n- `half name n`: aisa jo aadha daam maangta hai, neeche round karke, aur apni `n`-vi bikri mein khud ko slot se nikaal leta hai\n- `clear`: `null` lagao\n- `take`: plug-in nikaalo\n- `who`: abhi ke plug-in ka naam poocho\n- `sell t amount`: till `t` par becho, jo khula hai\n- `takings t`: till `t` se poocho",
+      "output_format": "- `off`, `half`, `clear`, `take`: jo plug-in return hua uska naam.\n- `who`: naam.\n- `sell`: program ke plug-in bikri ki khabar milne par `name paid` print karte hain; phir ek line mein return hua number.\n- `takings`: number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ amount ≤ 100000`\n- `1 ≤ n ≤ 1000`\n- `names: 1 to 12 of a-z, 0-9, _ and -, a letter first, never none`",
+      "statement_rules": {
+        "output_when_empty": "Bina plug-in ke naam none hai aur poora daam diya jaata hai. Kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Jab koi plug-in na ho tab bikri mein kya hona chahiye? Usi ko ek plug-in ke roop mein likho.",
+        "`null` ke baare mein sirf slot ko pata hona chahiye. Kuch bhi aaye ya nikle, dhyan rakho ki andar kuch asli bacha rahe.",
+        "`sell` mein slot se ek baar poocho, shuru mein, aur jawab ko bikri khatam hone tak variable mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slot mein kuch na ho to use null rehne do aur har istemal se pehle if likho: naam mein, daam mein, batane mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khaali slot mein aisa plug-in baithta hai jo kuch nahi karta, isliye till use baaki ki tarah call karta hai, koi alag case nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rakhi ke discount se pehle slot mein `none` tha. Pehla customer 80 deta hai, doosra kuch nahi, aur dono bikri plug-in ko batayi jaati hain."
+            },
+            {
+              "explanation": "Bina plug-in ke daam 50 hai. Student plug-in apni doosri bikri mein slot chhod deta hai, phir bhi use bataya jaata hai. Uske baad phir poore 31 diye jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Slot mein plug-in na bhi ho sakta hai. Till har call se pehle ke if se kaise bachta hai?",
+        "back": "Khaali slot mein usi interface wala ek object hota hai jo kuch nahi karta: daam nahi badalta aur batayi baat ko chhod deta hai. Till use baaki ki tarah call karta hai."
+      }
+    }
+  }
+}

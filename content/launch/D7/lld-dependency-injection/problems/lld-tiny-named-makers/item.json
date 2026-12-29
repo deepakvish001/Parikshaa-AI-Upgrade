@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-tiny-named-makers",
+  "version": 1,
+  "title": "Tiny Container of Named Makers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "dependency-injection"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "container",
+      "lazy-creation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own workshop boxes, commands and tests; the common idea of a small container that makes an object by its name.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Dependency injection",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `box` is `left` or `right`:\n\n- `put box name k need1 … needk`: put a maker that asks for its `k` needs in this order and then makes the part\n- `both name k need1 … needk`: put one and the same maker into `left`, then into `right`\n- `get box name`, `has box name`, `names box`",
+  "output_format": "- `put`: `new` for true, `replaced` for false; `both` prints two such lines\n- `get`: the part as `name#number`, with its needs in brackets, such as `lamp#3(switch#1,wire#2)`; or the message of the exception\n- `has`: `yes` or `no`; `names`: the names joined by spaces, `-` when there are none",
+  "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 3`\n- At most 8 different names appear in a test.\n- The needs of a part are all different, and each comes later in the alphabet than the part's own name. So nothing ever needs itself.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints something."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-at-put.py"
+      },
+      "expect": "WA",
+      "why": "Runs the maker inside put when it can, so parts are made before anybody asks and the same one is given out again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-part.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first part made for a name and returns it again, although every get must make a new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-containers.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the makers on the class, so a maker put into one box is found in the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nput left lamp 2 wire switch\nput left wire 0\nput left switch 0\nhas left switch\nget left lamp\nnames left\n",
+          "expected": "new\nnew\nnew\nyes\nlamp#3(wire#1,switch#2)\nlamp switch wire\n",
+          "explanation": "The maker of the lamp is put in before the makers of its needs. Nothing is made until the lamp is asked for: then the wire is made first, the switch second and the lamp third."
+        },
+        {
+          "input": "7\nboth fan 1 motor\nget left fan\nput right motor 0\nget right fan\nget right fan\nput right motor 0\nnames left\n",
+          "expected": "new\nnew\nunknown motor\nnew\nfan#2(motor#1)\nfan#4(motor#3)\nreplaced\nfan\n",
+          "explanation": "Both boxes hold the same maker of the fan. Asked in the left box it finds no motor there, in the right box it does. Two asks make two fans, each with a motor of its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnames left\nhas right nut\n",
+          "note": "an empty box"
+        },
+        {
+          "input": "2\nput left nut 0\nget left nut\n",
+          "note": "one part without needs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nput left cart 3 frame nut wheel\nput left frame 1 nut\nput left nut 0\nput left wheel 0\nget left cart\n",
+          "note": "three needs, and one of them needs another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput left cart 1 frame\nput left frame 0\nget left cart\nput left frame 1 nut\nput left nut 0\nget left cart\nget left frame\n",
+          "note": "a new maker is used by the parts that need it"
+        },
+        {
+          "input": "5\nput left cart 2 nut frame\nput left nut 0\nput left frame 1 wheel\nget left cart\nget left nut\n",
+          "note": "an unknown name deep inside"
+        },
+        {
+          "input": "5\nput right gear 0\nhas right gear\nhas left gear\nget left gear\nget right gear\n",
+          "note": "has does not make and does not mix the boxes"
+        },
+        {
+          "input": "4\nput left wheel 0\nput left gear 0\nput left wheel 0\nnames left\n",
+          "note": "replacing does not make the name come twice"
+        },
+        {
+          "input": "4\nput left wheel 0\nnames left\nnames left\nhas left wheel\n",
+          "note": "the list given out is changed by the program"
+        },
+        {
+          "input": "6\nboth cart 1 wheel\nput left wheel 0\nput right wheel 1 zip\nput right zip 0\nget left cart\nget right cart\n",
+          "note": "one maker in two boxes with different needs behind it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          150,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          1500,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "few"
+        ],
+        [
+          22,
+          400,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the container have to store for a name: the part, or the way to make it?",
+    "A maker may need parts whose makers are put in later. So nothing can run inside `put`.",
+    "`get` looks the maker up, throws if there is none, and otherwise calls it with the container itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) for a get",
+      "space": "O(n)",
+      "summary": "One big function with a branch for each name. It works for the parts of today and must be opened for each new one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) for a get that makes m parts",
+      "space": "O(n)",
+      "summary": "A map from the name to its maker; asking runs the maker and hands it the container."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A container must make parts by name. What does it store, and when does it make something?",
+    "back": "It stores the makers, not the parts. A maker runs only inside get, and it is handed the container, so it can ask for its own needs."
+  },
+  "related": [
+    "lld-shop-desks-wired",
+    "lld-three-lifetimes",
+    "lld-fare-wiring-replaced"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naam wale makers ka chhota container",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `box` `left` ya `right` hai:\n\n- `put box name k need1 … needk`: aisa maker daalo jo apni `k` zarooratein isi kram mein maangta hai aur phir part banata hai\n- `both name k need1 … needk`: ek hi maker pehle `left` mein, phir `right` mein daalo\n- `get box name`, `has box name`, `names box`",
+      "output_format": "- `put`: true par `new`, false par `replaced`; `both` aisi do lines print karta hai\n- `get`: part `name#number` ki tarah, zarooratein bracket mein, jaise `lamp#3(switch#1,wire#2)`; ya exception ka message\n- `has`: `yes` ya `no`; `names`: naam space se jude hue, koi nahi hai to `-`",
+      "constraints": "- `1 ≤ q ≤ 2000, 0 ≤ k ≤ 3`\n- Ek test mein zyada se zyada 8 alag naam aate hain.\n- Ek part ki zarooratein sab alag hain, aur har ek alphabet mein part ke apne naam ke baad aati hai. Isliye kisi ko apni hi zaroorat nahi padti.",
+      "statement_rules": {
+        "output_when_empty": "Har command kuch print karti hai."
+      },
+      "hints": [
+        "Container ko naam ke saath kya rakhna hai: part, ya use banane ka tareeka?",
+        "Maker ko aise parts chahiye ho sakte hain jinke makers baad mein aate hain. Isliye `put` ke andar kuch nahi chal sakta.",
+        "`get` maker dhoondhta hai, na mile to exception deta hai, warna use container khud de kar chalata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek bada function jisme har naam ki apni branch ho. Aaj ke parts par chalta hai, aur har naye part ke liye kholna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam se maker tak ka map; maangne par maker chalta hai aur use container milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lamp ka maker uski zarooraton ke makers se pehle daala gaya. Lamp maangne tak kuch nahi banta: tab pehle wire banta hai, phir switch, aur teesra lamp."
+            },
+            {
+              "explanation": "Dono box mein fan ka ek hi maker hai. Left box mein maangne par wahan motor nahi milti, right mein mil jaati hai. Do baar maangne par do fan bante hain, har ek ki apni motor."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Container ko naam se parts banane hain. Wo kya rakhta hai, aur kab kuch banata hai?",
+        "back": "Wo makers rakhta hai, parts nahi. Maker sirf get ke andar chalta hai, aur use container milta hai, taaki wo apni zarooratein maang sake."
+      }
+    }
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-station-platform-manager",
+  "version": 1,
+  "title": "Railway Platforms: Conflicts, Delays, Announcements",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "clean-code"
+    ],
+    "patterns": [
+      "machine-coding",
+      "observer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own station, rules, times and tests; the common machine-coding idea of giving a shared place to visitors with times.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `station gap`: a new station; always the first command\n- `platform name coaches`\n- `speaker name`: adds a listener that prints `name: train text`\n- `screen name`: adds a listener that asks `platformOf(train)` while it hears, and prints `name: train at answer`\n- `plan train coaches arrival departure`, `delay train minutes`, `cancel train`\n- `where train`: calls `platformOf`\n- `board platform`, `conflicts platform arrival departure`",
+  "output_format": "One line for every command except `station`, `speaker` and `screen`: what the method returned, with `yes` for true and `no` for false; a list with spaces, `-` when it is empty. The lines of the listeners come before it, because they hear before the method returns.",
+  "constraints": "- `1 ≤ q ≤ 400`\n- `0 ≤ gap ≤ 60, 1 ≤ coaches ≤ 30`\n- `0 ≤ arrival < departure ≤ 5000`\n- `1 ≤ minutes ≤ 500`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 60,
+      "note": "minutes"
+    },
+    {
+      "name": "coaches",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "arrival",
+      "type": "int",
+      "min": 0,
+      "max": 5000,
+      "note": "minutes"
+    },
+    {
+      "name": "departure",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "minutes"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as -. At least one command prints a line.",
+    "ties": "Two trains on one platform never have the same arrival. Platforms are tried in the order of adding."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-speaks-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Tells the listeners about a delay before the train is moved, so a screen that asks back shows the old platform."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-train-loses-its-place.py"
+      },
+      "expect": "WA",
+      "why": "Treats a late train like a new one, so it moves to an earlier platform though its own is still free."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-on-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the gap after the train that is there, but not before it, so a short stay is squeezed in too close."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delay-frees-nobody.py"
+      },
+      "expect": "WA",
+      "why": "Tries the waiting line only after a cancel or a new platform and forgets that a delay frees time as well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nstation 5\nplatform p1 12\nplatform p2 20\nspeaker hall\nplan mail 10 100 110\nplan local 8 112 120\nplan goods 18 100 118\ncancel local\nboard p2\nwhere goods\n",
+          "expected": "yes\nyes\nhall: mail platform p1\np1\nhall: local platform p2\np2\nhall: goods waits\nwait\nhall: local cancelled\nhall: goods platform p2\nyes\ngoods:100-118\np2\n",
+          "explanation": "`local` comes 2 minutes after `mail` leaves, under the gap of 5, so it goes to `p2`. The long `goods` fits only `p2` and waits until `local` is cancelled."
+        },
+        {
+          "input": "11\nstation 5\nplatform p1 12\nplatform p2 12\nplan mail 10 100 110\nplan local 10 104 114\nplan slow 10 108 118\nscreen gate\ndelay mail 3\ndelay local 20\nconflicts p2 120 130\nboard p2\n",
+          "expected": "yes\nyes\np1\np2\nwait\ngate: mail at p1\np1\ngate: local at p2\ngate: slow at p2\np2\nslow local\nslow:108-118 local:124-134\n",
+          "explanation": "`mail` keeps `p1` though it is late. When `local` moves to 124, `p2` is free long enough for `slow`, and the gate hears of both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nstation 0\nplan mail 10 5 6\nboard p1\n",
+          "note": "no platform and no listener"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nstation 4\nplatform p1 10\nplan b 10 50 60\nplan c 10 64 70\nplan a 10 40 46\nplan d 10 74 75\nconflicts p1 37 47\nconflicts p1 79 80\n",
+          "note": "exactly the gap before and after, and one minute less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\nstation 2\nspeaker hall\nscreen gate\nplatform p1 12\nplatform p2 12\nplan a 10 10 20\nplan b 10 25 35\nplan c 10 40 50\ndelay a 10\ndelay b 20\ndelay c 1\nboard p1\nboard p2\n",
+          "note": "a late train meets the next one: it moves, and later it waits"
+        },
+        {
+          "input": "9\nstation 1\nscreen gate\nplatform p1 9\nplatform p2 9\nplan a 9 10 20\nplan b 9 10 20\ncancel a\ndelay b 5\nboard p2\n",
+          "note": "the train keeps its platform though an earlier one is free"
+        },
+        {
+          "input": "11\nstation 0\nspeaker hall\nplatform p1 12\nplan a 10 10 20\nplan b 10 15 25\nplan c 10 12 22\nplan d 10 18 28\ndelay b 1\ncancel a\ncancel c\nwhere d\n",
+          "note": "the line keeps its order, and a delayed waiting train goes to its end"
+        },
+        {
+          "input": "11\nstation 3\nspeaker hall\nspeaker yard\nplan long 24 5 9\nplan small 8 6 8\nplan next 8 12 15\nplatform p1 12\nplatform p1 30\nplatform p2 30\nboard p1\nboard p2\n",
+          "note": "a new platform takes the waiting trains, short ones too"
+        },
+        {
+          "input": "12\nstation 0\nscreen gate\nplatform p1 12\nplan a 10 1 5\nplan a 10 7 9\ncancel a\ncancel a\ndelay a 4\nwhere a\nplan a 10 7 9\nconflicts p9 1 9\nboard p1\n",
+          "note": "cancelled names can be used again; unknown names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          50,
+          "mix"
+        ],
+        [
+          2,
+          70,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "late"
+        ],
+        [
+          4,
+          100,
+          "late"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          400,
+          "large"
+        ],
+        [
+          12,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "late"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`plan`, `delay` and the waiting line all put one train on one platform. Can one private method do it for all three?",
+    "Let the train know its times and its platform. The trains on a platform are then a question, not a second list to keep right.",
+    "Collect the texts of a call in a list. When every train is settled, take the list and tell the listeners."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w · p · t) for a call",
+      "space": "O(p + t)",
+      "summary": "Each method finds platforms and speaks on its own, in the middle of its work. The rules stand there three times, and a listener that asks back hears an old answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w · p · t) for a call",
+      "space": "O(p + t)",
+      "summary": "One method seats a train, one goes through the waiting line, and one speaks the collected texts after all changes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A listener asks the station a question while it hears the news. How do you make sure the answer is right?",
+    "back": "Change first, speak last. Collect the texts of a call in a list, settle every train, and only then tell the listeners, one text after the other."
+  },
+  "related": [
+    "lld-hostel-mess-month",
+    "lld-warehouse-pick-and-return"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Railway platform: takraav, deri aur announcement",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `station gap`: naya station; hamesha pehli command\n- `platform name coaches`\n- `speaker name`: listener jodta hai jo `name: train text` print karta hai\n- `screen name`: listener jodta hai jo sunte waqt `platformOf(train)` poochta hai aur `name: train at answer` print karta hai\n- `plan train coaches arrival departure`, `delay train minutes`, `cancel train`\n- `where train`: `platformOf` call karta hai\n- `board platform`, `conflicts platform arrival departure`",
+      "output_format": "`station`, `speaker` aur `screen` ke siva har command ke liye ek line: method ne jo return kiya, true ke liye `yes` aur false ke liye `no`; list spaces ke saath, khaali ho to `-`. Listeners ki lines usse pehle aati hain, kyunki wo method ke return hone se pehle sunte hain.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `0 ≤ gap ≤ 60, 1 ≤ coaches ≤ 30`\n- `0 ≤ arrival < departure ≤ 5000`\n- `1 ≤ minutes ≤ 500`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list - chhapti hai. Kam se kam ek command ek line chhapti hai.",
+        "ties": "Ek platform par do trains ka arrival kabhi barabar nahi hota. Platforms judne ke kram mein try hote hain."
+      },
+      "hints": [
+        "`plan`, `delay` aur waiting line, teeno ek train ko ek platform par rakhte hain. Kya ek private method teeno ka kaam kar sakta hai?",
+        "Train apne time aur platform khud jaane. Phir platform par kaun hai ye ek sawaal hai, sambhalne ke liye doosri list nahi.",
+        "Ek call ke texts list mein jama karo. Jab har train tay ho jaaye, tab list lekar listeners ko batao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har method khud platform dhoondhta hai aur kaam ke beech mein hi bolta hai. Niyam teen jagah likhe hote hain, aur palat kar poochne wale listener ko purana jawab milta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek method train ko platform deta hai, ek waiting line par chalta hai, aur ek saare badlaav ke baad jama texts bolta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`local`, `mail` ke jaane ke 2 minute baad aati hai, jo 5 ke gap se kam hai, isliye `p2` par jaati hai. Lambi `goods` sirf `p2` par aati hai aur `local` ke cancel hone tak rukti hai."
+            },
+            {
+              "explanation": "`mail` late hokar bhi `p1` rakhti hai. Jab `local` 124 par khisakti hai, `p2` `slow` ke liye kaafi der khaali hota hai, aur gate dono sunta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Listener khabar sunte waqt hi station se sawaal poochta hai. Jawab sahi ho, ye kaise pakka karoge?",
+        "back": "Pehle badlo, ant mein bolo. Call ke texts list mein jama karo, har train tay karo, aur tabhi listeners ko batao, ek ke baad ek text."
+      }
+    }
+  }
+}

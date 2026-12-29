@@ -1,0 +1,361 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-app-config",
+  "version": 1,
+  "title": "One Config Object for the Whole App",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "shared-state"
+    ],
+    "patterns": [
+      "singleton"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office, rules, names and tests; the common idea of a class that has a single object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d4",
+      "module": "Singleton",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. A desk that appears for the first time asks for the config first.\n\n- `set desk key value`\n- `get desk key`\n- `count desk`\n- `same desk1 desk2`: do both desks hold the same object?",
+  "output_format": "One line for every `get` and `count`: what was returned. One line for every `same`: `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `desk, key, value: 1 to 12 characters of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A config without settings has count 0. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hands-out-a-copy.py"
+      },
+      "expect": "WA",
+      "why": "Gives each desk a copy of the settings of that moment, so later changes stay at the desk that made them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-many-objects-one-map.py"
+      },
+      "expect": "WA",
+      "why": "Shares the map of settings but makes a new object at every ask, so there is not one config object."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nset office theme dark\nget gate theme\nget gate lang\nset gate lang hindi\ncount gate\n",
+          "expected": "dark\nnone\n2\n",
+          "explanation": "The office sets the theme. The gate asks for the config only now and gets the same object, so it sees `dark`. Nobody has set `lang` at first. After the gate sets it, the config has two keys."
+        },
+        {
+          "input": "6\ncount lab\ncount office\nset office size 7\nget lab size\nsame lab office\nset lab size 9\n",
+          "expected": "0\n0\n7\nyes\n",
+          "explanation": "Both desks asked while the config was empty. The office sets a size later, and the lab, which holds the same object, sees 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncount office\n",
+          "note": "one question to a new config"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nset office theme dark\nset office theme light\ncount office\nget office theme\ncount gate\n",
+          "note": "one key set twice counts once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nset office theme dark\nget gate theme\nset office theme light\nget gate theme\nsame office gate\n",
+          "note": "a change after the second desk asked"
+        },
+        {
+          "input": "1\nsame gate gate\n",
+          "note": "a desk compared with itself"
+        },
+        {
+          "input": "6\nset office a 1\nset gate b 2\ncount lab\nget lab a\nget office b\nsame lab gate\n",
+          "note": "a third desk that asks late must not clear anything"
+        },
+        {
+          "input": "3\nset office lang none\nget gate lang\ncount gate\n",
+          "note": "the value is the word none"
+        },
+        {
+          "input": "4\nset lab lab lab\nget gate lab\nget gate gate\ncount lab\n",
+          "note": "the same words as key, value and desk"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          25,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "quiet"
+        ],
+        [
+          4,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "quiet"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "quiet"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Something must remember the one object between two calls. A local variable cannot, and no object exists yet to hold it.",
+    "Keep the object in a static field of the class. Before the first call this field is empty.",
+    "In the static method, make the object only when the field is empty, and return the field in every case. The settings are a normal field of the object."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a command",
+      "space": "O(k) for each desk",
+      "summary": "Every desk makes a config of its own, and every change must be carried to all of them by hand. One forgotten desk shows old settings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a command",
+      "space": "O(k)",
+      "summary": "The class keeps its one object in a static field, makes it at the first call and hands out the same object ever after."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a class make sure that everybody who asks gets the same object?",
+    "back": "It keeps the object in a static field of its own, makes it only when the field is empty, and has a private constructor so that nobody else makes one."
+  },
+  "related": [
+    "lld-shared-token-counter",
+    "lld-lazy-rate-book-reset"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore app ke liye ek hi config object",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Jo desk pehli baar aata hai wo pehle config maangta hai.\n\n- `set desk key value`\n- `get desk key`\n- `count desk`\n- `same desk1 desk2`: kya dono desk ke paas same object hai?",
+      "output_format": "Har `get` aur `count` ke liye ek line: jo return hua. Har `same` ke liye ek line: `yes` ya `no`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `desk, key, value: 1 to 12 characters of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Bina setting wale config ka count 0 hota hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Do calls ke beech us ek object ko kisi ko yaad rakhna hai. Local variable nahi rakh sakta, aur abhi koi object hai hi nahi.",
+        "Object ko class ke static field mein rakho. Pehli call se pehle ye field khaali hai.",
+        "Static method mein object tabhi banao jab field khaali ho, aur har haal mein field hi return karo. Settings object ka aam field hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har desk apna config banata hai, aur har badlaav haath se sab tak le jaana padta hai. Ek desk chhoot gaya to wo purani settings dikhata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Class apna ek object static field mein rakhti hai, pehli call par banati hai aur uske baad hamesha wahi object deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Office theme set karta hai. Gate config ab maangta hai aur use wahi object milta hai, isliye `dark` dikhta hai. `lang` pehle kisi ne set nahi kiya. Gate ke set karne ke baad config mein do keys hain."
+            },
+            {
+              "explanation": "Dono desk ne tab maanga jab config khaali tha. Office baad mein size set karta hai, aur lab ko, jiske paas wahi object hai, 7 dikhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class ye kaise pakka karti hai ki jo bhi maange use wahi object mile?",
+        "back": "Wo object ko apne static field mein rakhti hai, field khaali ho tabhi banati hai, aur constructor private hota hai taaki koi aur na bana sake."
+      }
+    }
+  }
+}

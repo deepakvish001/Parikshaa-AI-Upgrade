@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-lift-step-by-step",
+  "version": 1,
+  "title": "One Lift, One Step at a Time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "machine-coding",
+      "oop",
+      "design-patterns",
+      "lift"
+    ],
+    "patterns": [
+      "state",
+      "observer",
+      "encapsulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own lift, rules, panels and tests; the common idea of a lift that finishes one direction before it turns.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Machines and lifts",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The first is always `new`.\n\n- `new top start`: make a lift and use it; lifts are numbered 1, 2, … in this order\n- `use k`: use lift `k` from now on\n- `press floor`, `call floor direction`\n- `board name`: add a panel that prints its name and the floor\n- `robot from to`: add a panel that presses `to` whenever the doors open at `from`\n- `step`: one step\n- `go k`: `k` steps\n- `where`, `waiting`: ask the lift",
+  "output_format": "- `press`, `call`: `yes` for true, `no` for false.\n- `step`: the word returned and the floor, as in `up 3`.\n- `go` and `where`: the floor and the direction.\n- `waiting`: the floors with single spaces, `-` if there are none.\n- A board prints its name and the floor at every stop, before the line of the `step` or `go` that made it.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ top ≤ 60, 0 ≤ start ≤ top`\n- `0 ≤ floor, from, to ≤ 99`\n- `1 ≤ k ≤ 60` for `go`; `use` names a lift that exists\n- at most `4` panels for one lift",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "min": 0,
+      "max": 99,
+      "note": "may be a floor that does not exist"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no requests `waiting` prints `-` and `step` prints `idle` and the floor. At least one command prints something.",
+    "ties": "Two requested floors equally near to a lift with nothing ahead: it goes up."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-direction.py"
+      },
+      "expect": "WA",
+      "why": "Treats a call as only a floor, so a lift on its way up also takes in the people who want to go down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-every-step.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the nearest floor again at every step, so the lift turns round with requests still ahead of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-before-removing.py"
+      },
+      "expect": "WA",
+      "why": "Tells the panels before the requests are removed, so a button pressed by a panel for this floor is wiped out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-requests.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the requests in a default argument, which all lifts share, so one lift serves the other one's floors."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nnew 9 0\nboard hall\npress 3\ncall 5 up\npress 12\ngo 3\nstep\nwaiting\ngo 3\nwhere\nstep\n",
+          "expected": "yes\nyes\nno\n3 up\nhall 3\nopen 3\n5\nhall 5\n5 up\n5 up\nidle 5\n",
+          "explanation": "There is no floor 12. Three steps bring the lift to 3, the fourth opens the doors. Two moves and an `open` serve floor 5. The direction is still `up` until a step finds nothing to do."
+        },
+        {
+          "input": "18\nnew 9 4\nrobot 7 7\ncall 5 down\npress 7\ncall 3 up\nstep\nstep\nwaiting\nstep\nstep\nwaiting\nnew 9 0\nwaiting\nuse 1\nstep\nwhere\ngo 3\nwaiting\n",
+          "expected": "yes\nyes\nyes\nup 5\nup 6\n3 5 7\nup 7\nopen 7\n3 5 7\n-\nopen 7\n7 up\n7 up\n3 5 7\n",
+          "explanation": "5 and 3 are equally near, so the lift goes up. It passes 5, where somebody wants to go down, because 7 is ahead. The robot presses 7 again at each stop there, so the lift keeps opening. The second lift has no requests."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew 1 0\nstep\n",
+          "note": "a lift with nothing to do"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nnew 5 2\ncall 5 up\ncall 0 down\npress 6\ncall 6 down\nwaiting\npress 5\npress 0\nwaiting\n",
+          "note": "calls that make no sense on the last floors, floors that do not exist"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nnew 6 3\ncall 3 down\ncall 3 up\npress 3\nstep\nwhere\nwaiting\nstep\n",
+          "note": "a request on the floor where the lift stands: the doors open, the direction stays none"
+        },
+        {
+          "input": "14\nnew 8 2\nboard hall\ncall 4 down\npress 6\ncall 4 up\nstep\nstep\nstep\nwaiting\ngo 3\npress 1\ngo 3\nwaiting\nwhere\n",
+          "note": "passing a call the other way and taking it on the way back"
+        },
+        {
+          "input": "9\nnew 8 4\npress 5\ncall 6 down\ncall 6 up\ngo 2\nstep\nstep\nwaiting\nstep\n",
+          "note": "the turning floor serves both directions at once"
+        },
+        {
+          "input": "11\nnew 9 4\npress 6\npress 2\nstep\npress 9\npress 4\ngo 4\nwhere\nstep\ngo 9\nwhere\n",
+          "note": "equally near: up; direction kept with something ahead although behind is nearer"
+        },
+        {
+          "input": "8\nnew 5 0\npress 2\npress 2\nwaiting\nwaiting\ngo 3\nwaiting\nstep\n",
+          "note": "the same request twice, and the emptied list"
+        },
+        {
+          "input": "11\nnew 7 1\nboard second\nrobot 3 6\nboard first\npress 3\ngo 2\nstep\nwaiting\ngo 4\nwaiting\nstep\n",
+          "note": "panels hear in the order of adding, and a robot sends the lift on"
+        },
+        {
+          "input": "14\nnew 9 0\nboard one\npress 4\nnew 9 9\nboard two\npress 7\nwaiting\nuse 1\nwaiting\ngo 5\nuse 2\ngo 3\nwhere\nwaiting\n",
+          "note": "two lifts keep their own requests, direction and panels"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "robot"
+        ],
+        [
+          4,
+          100,
+          "two"
+        ],
+        [
+          5,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "robot"
+        ],
+        [
+          22,
+          500,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you remember about a floor, so that passing it on the way up leaves the `down` call open?",
+    "Keep, for each floor, the set of open requests: inside, up, down. Then \"ahead\" is one comparison with the highest or the lowest floor in that map.",
+    "In `step()` work out `ahead` once. It decides which kinds may be served here. Take them out first, tell the panels last."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a step",
+      "space": "O(r)",
+      "summary": "Keep one plain list of floors and go to the nearest each time. It forgets which way people want to go, and the lift swings between two near floors while a far one waits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a step",
+      "space": "O(r)",
+      "summary": "A map from floor to its open kinds of request; one question, is anything ahead, decides both what to serve and whether to turn."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A lift is going up and passes a floor where somebody wants to go down. What must the class remember, and what decides?",
+    "back": "The kind of each request, not only the floor. One question decides: is anything ahead? If yes, serve only this direction; if no, serve all and turn."
+  },
+  "related": [
+    "lld-lift-bank-dispatcher",
+    "lld-cash-note-dispenser"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lift, ek baar mein ek kadam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Pehli hamesha `new` hai.\n\n- `new top start`: lift banao aur use istemal karo; lifts ke number isi kram mein 1, 2, … hain\n- `use k`: ab se lift `k` istemal karo\n- `press floor`, `call floor direction`\n- `board name`: ek panel jodo jo apna naam aur floor print karta hai\n- `robot from to`: ek panel jodo jo `from` par darwaza khulte hi `to` dabata hai\n- `step`: ek step\n- `go k`: `k` steps\n- `where`, `waiting`: lift se poocho",
+      "output_format": "- `press`, `call`: true par `yes`, false par `no`.\n- `step`: jo word return hua aur floor, jaise `up 3`.\n- `go` aur `where`: floor aur direction.\n- `waiting`: floors ek space ke saath, koi na ho to `-`.\n- Board har stop par apna naam aur floor print karta hai, us `step` ya `go` ki line se pehle jisse stop hua.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ top ≤ 60, 0 ≤ start ≤ top`\n- `0 ≤ floor, from, to ≤ 99`\n- `go` ke liye `1 ≤ k ≤ 60`; `use` mein wahi lift hoti hai jo bani hui hai\n- ek lift par zyada se zyada `4` panels",
+      "statement_rules": {
+        "output_when_empty": "Koi request na ho to `waiting` `-` print karta hai aur `step` `idle` aur floor. Kam se kam ek command kuch print karti hai.",
+        "ties": "Aage kuch na ho aur do requested floors barabar paas hon: lift upar jaati hai."
+      },
+      "hints": [
+        "Floor ke baare mein kya yaad rakhna hai, taaki upar jaate waqt wahan se nikalne par `down` call khuli rahe?",
+        "Har floor ke liye khuli requests ka set rakho: andar, up, down. Phir \"aage\" us map ke sabse upar ya sabse neeche wale floor se ek tulna hai.",
+        "`step()` mein `ahead` ek baar nikalo. Wahi tay karta hai ki yahan kaun si requests poori ho sakti hain. Pehle unhe hatao, panels ko sabse baad mein batao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Floors ki ek saadi list rakho aur har baar sabse paas wale par jao. Wo bhool jaati hai ki log kis taraf jaana chahte hain, aur lift do paas ke floors ke beech jhoolti hai jabki door wala wait karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Floor se uski khuli requests ka map; ek sawaal, aage kuch hai ya nahi, tay karta hai ki kya poora karna hai aur mudna hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Floor 12 hai hi nahi. Teen steps mein lift 3 par aati hai, chautha darwaza kholta hai. Do move aur ek `open` floor 5 ko poora karte hain. Direction tab tak `up` rehti hai jab tak kisi step ko karne ko kuch na mile."
+            },
+            {
+              "explanation": "5 aur 3 barabar paas hain, isliye lift upar jaati hai. 5 par koi neeche jaana chahta hai, par 7 aage hai, isliye lift nikal jaati hai. Robot har stop par 7 phir daba deta hai, isliye lift wahin khulti rehti hai. Doosri lift par koi request nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lift upar jaa rahi hai aur aise floor se guzarti hai jahan koi neeche jaana chahta hai. Class ko kya yaad rakhna hai, aur faisla kaise hota hai?",
+        "back": "Har request ki kism, sirf floor nahi. Ek sawaal faisla karta hai: aage kuch hai? Haan to sirf is direction ki request poori karo; nahi to sab poori karo aur mudo."
+      }
+    }
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-file-tree-safe-moves",
+  "version": 1,
+  "title": "File Tree with Safe Moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "composite"
+    ],
+    "patterns": [
+      "composite",
+      "invariant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, names and tests; the common idea of files and folders in one tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Composite",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, then come `q` commands. An `id` is the program's own label for a node; two nodes may have the same name.\n\n- `file id name kb`, `folder id name`, `log id name kb`: make a node outside any folder\n- `move id folder`: call `moveTo` of the first with the second\n- `size id`, `path id`: ask a node\n- `names folder`: take the list, empty it, and ask the folder for its names again\n- `grow id kb`: a log file grows",
+  "output_format": "One line for every `move`, `size`, `path` and `names`: what was returned. The names are joined by spaces, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ kb ≤ 100000`\n- `ids and names: 1 to 10 of a-z, 0-9, _ and -`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "kb",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty folder has size 0 and its names print as `-`. At least one line is printed.",
+    "ties": "Names keep the order in which the nodes came into the folder."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-one-step-up.py"
+      },
+      "expect": "FAIL",
+      "why": "Compares only with the target folder itself, so a folder can go into its own grandchild and the tree turns into a ring."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-before-it-asks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the node out of its old folder before the checks, so a refused move loses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-a-running-sum.py"
+      },
+      "expect": "WA",
+      "why": "Adds the size when a node comes in, so a log that grows inside the folder is not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lends-its-own-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a list of names and returns that very list, so the caller can empty it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nfolder d1 home\nfolder d2 docs\nfile f1 notes 30\nmove d2 d1\nmove f1 d2\npath f1\nsize d1\nmove f1 d1\nsize d2\n",
+          "expected": "ok\nok\nhome/docs/notes\n30\nok\n0\n",
+          "explanation": "The file lies in `docs`, which lies in `home`. After the last move it is directly in `home`, so `docs` is empty."
+        },
+        {
+          "input": "13\nfolder a docs\nfolder b old\nlog c app 5\nfile d app 7\nmove b a\nmove c b\nmove a b\ngrow c 10\nsize a\nmove d b\nmove d a\nnames a\npath c\n",
+          "expected": "ok\nok\nloop\n15\ntaken\nok\nold app\ndocs/old/app\n",
+          "explanation": "`docs` cannot go into `old`, which is inside it. The log grew after the move and still counts. `old` already has an `app`, `docs` does not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nfolder a x\nnames a\nsize a\npath a\n",
+          "note": "an empty folder"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nfolder a x\nmove a a\npath a\nnames a\n",
+          "note": "a folder into itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nfolder a one\nfolder b two\nfolder c three\nmove b a\nmove c b\nmove a c\npath c\nnames c\nnames a\nsize a\n",
+          "note": "a loop three levels down changes nothing"
+        },
+        {
+          "input": "8\nfolder a x\nfile b p 1\nfile c q 2\nmove b a\nmove c a\nmove b a\nnames a\nsize a\n",
+          "note": "moving to where it already is keeps its place"
+        },
+        {
+          "input": "9\nfolder a x\nfolder b y\nfile c p 1\nfile d p 2\nmove c a\nmove d b\nmove c b\npath c\nsize a\n",
+          "note": "a refused move leaves the node in its old folder"
+        },
+        {
+          "input": "7\nfolder a x\nfolder b y\nfolder c x\nmove b a\nmove c b\nmove a b\nnames b\n",
+          "note": "loop is looked at before the name"
+        },
+        {
+          "input": "10\nfolder a x\nfolder b y\nfolder c z\nlog d w 4\nmove d b\nmove b a\nmove b c\ngrow d 6\nsize c\nsize a\n",
+          "note": "a moved folder takes everything along, and the log in it still grows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          "deep"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "large"
+        ],
+        [
+          12,
+          300,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things must always agree: the folder's list and the folder that the node knows. Which one method changes both?",
+    "To see a loop, walk up from the target folder and look for the node itself.",
+    "Ask all three questions first. Touch the lists only when nothing can go wrong any more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a move",
+      "space": "O(n)",
+      "summary": "Give each folder an `add` and a `remove` and let the caller use both. A refused move is then half done, and nobody checks for a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d + w) for a move",
+      "space": "O(n)",
+      "summary": "The node owns the move: it checks loop, same place and name first, and only then changes both ends of the link."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A folder is moved into another folder. In which order does the code work?",
+    "back": "First all the questions: walk up from the target to look for a loop, then same place, then the name. Only then change both ends of the link, the old and new folder's lists and the node's own folder."
+  },
+  "related": [
+    "lld-weight-box-of-boxes",
+    "lld-one-raise-teams-people"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "File tree jisme move surakshit ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, phir `q` commands. `id` node ke liye program ka apna label hai; do nodes ka naam ek ho sakta hai.\n\n- `file id name kb`, `folder id name`, `log id name kb`: bina folder ka ek node banao\n- `move id folder`: pehle wale ka `moveTo` doosre ke saath call karo\n- `size id`, `path id`: node se poocho\n- `names folder`: list lo, use khaali karo, aur folder se naam phir se poocho\n- `grow id kb`: log file badhti hai",
+      "output_format": "Har `move`, `size`, `path` aur `names` ke liye ek line: jo return hua. Naam space se jude hote hain, ek bhi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ kb ≤ 100000`\n- `ids and names: 1 to 10 of a-z, 0-9, _ and -`",
+      "statement_rules": {
+        "output_when_empty": "Khaali folder ka size 0 hai aur uske naam `-` print hote hain. Kam se kam ek line print hoti hai.",
+        "ties": "Naam usi kram mein rehte hain jisme nodes folder mein aaye."
+      },
+      "hints": [
+        "Do baatein hamesha mel khaani chahiye: folder ki list aur wo folder jo node jaanta hai. Kaun sa ek method dono badalta hai?",
+        "Loop dekhne ke liye target folder se upar chalo aur khud node ko dhoondho.",
+        "Pehle teeno sawaal poochho. Lists ko tabhi chhuo jab kuch galat ho hi na sake."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har folder ko `add` aur `remove` do aur caller dono chalaaye. Phir mana hua move aadha ho chuka hota hai, aur loop koi nahi dekhta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Move node ka kaam hai: wo pehle loop, wahi jagah aur naam dekhta hai, aur tabhi link ke dono sire badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "File `docs` mein hai, jo `home` mein hai. Aakhri move ke baad wo seedha `home` mein hai, isliye `docs` khaali hai."
+            },
+            {
+              "explanation": "`docs` apne andar wale `old` mein nahi ja sakta. Log move ke baad badhi aur phir bhi gini gayi. `old` mein `app` pehle se hai, `docs` mein nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek folder doosre folder mein move ho raha hai. Code kis kram mein kaam kare?",
+        "back": "Pehle saare sawaal: target se upar chalkar loop dekho, phir wahi jagah, phir naam. Uske baad hi link ke dono sire badlo, purane aur naye folder ki list aur node ka apna folder."
+      }
+    }
+  }
+}

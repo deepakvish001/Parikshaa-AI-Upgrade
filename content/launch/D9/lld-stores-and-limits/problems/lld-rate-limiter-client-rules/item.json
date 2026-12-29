@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-rate-limiter-client-rules",
+  "version": 1,
+  "title": "Rate Limiter with a Rule per Client",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "machine-coding",
+      "rate-limiting"
+    ],
+    "patterns": [
+      "strategy",
+      "factory-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own contract, numbers and tests; the fixed window, the sliding log and the token bucket are ideas everybody uses.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Stores and limits",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. There are two limiters, `a` and `b`, both with the default rule `FixedWindow(2, 10)`; `a` is in use at the beginning. Each of the next `q` lines is one command:\n\n- `fixed name limit length`, `sliding name limit length`, `bucket name size every`, `pause name gap`: make a rule object and keep it under `name`, for both limiters. `pause` is the program's own: at least `gap` seconds between two requests let in\n- `use a`, `use b`: the commands after it go to this limiter\n- `set client name`: `setRule` with the rule kept under `name`, which has been made before\n- `clear client`, `ask client now`, `denied client`: call `clearRule`, `allow`, `denied`",
+  "output_format": "One line for every `ask` and `clear`: `yes` for true, `no` for false. One line for every `denied`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit, size ≤ 1000`\n- `1 ≤ length, every, gap ≤ 1000000`\n- `0 ≤ now ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "seconds"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "seconds, never smaller than before"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one ask, clear or denied is in every input, so there is always a line to print."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-meter-for-the-default.py"
+      },
+      "expect": "WA",
+      "why": "Makes one meter for the default rule, so all clients without a rule of their own share one limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-refused-requests.py"
+      },
+      "expect": "WA",
+      "why": "Writes refused requests into the log too, so a client that keeps asking is never let in again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-part-of-the-wait.py"
+      },
+      "expect": "WA",
+      "why": "Measures the refill from the last request, so every request throws away the time already waited for the next token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rule-keeps-the-meter.py"
+      },
+      "expect": "WA",
+      "why": "The bucket rule makes one meter and hands it to everybody, so clients under the same rule object empty one bucket."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-class.py"
+      },
+      "expect": "WA",
+      "why": "Accepts only the three rules it knows, so a client with the program's own rule stays on the default."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nsliding calm 2 10\nset ravi calm\nask ravi 8\nask ravi 9\nask ravi 12\nask mina 12\nask ravi 22\ndenied ravi\n",
+          "expected": "yes\nyes\nno\nyes\nyes\n1\n",
+          "explanation": "At 12 two requests of ravi, from 8 and 9, are younger than 10 seconds, so the third is refused. mina follows the default rule. At 22 both are too old, and ravi is let in again."
+        },
+        {
+          "input": "15\nbucket jar 2 5\nset asha jar\nset omar jar\nask asha 4\nask asha 4\nask asha 5\nask asha 6\nask omar 6\npause slow 3\nset omar slow\nask omar 6\nask omar 8\nuse b\nask omar 8\ndenied omar\n",
+          "expected": "yes\nyes\nyes\nno\nyes\nyes\nno\nyes\n0\n",
+          "explanation": "asha empties her bucket at 4, a token comes back at 5, and there is none at 6. omar has the same rule object but a bucket of his own. Under the new rule he must wait until 9. Limiter `b` knows nothing of all this."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ndenied ravi\n",
+          "note": "one question about a client nobody knows"
+        },
+        {
+          "input": "2\nclear ravi\nask ravi 0\n",
+          "note": "clearing a rule that was never set, and the first request of all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nask ravi 9\nask ravi 9\nask ravi 9\nask ravi 10\nask ravi 10\nask ravi 19\n",
+          "note": "the last second of a window and the first of the next"
+        },
+        {
+          "input": "6\nsliding s 1 10\nset ravi s\nask ravi 3\nask ravi 12\nask ravi 13\nask ravi 22\n",
+          "note": "a sliding request stops counting exactly length seconds later"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nfixed f 1 100\nset ravi f\nask ravi 1\nask ravi 2\nset ravi f\nask ravi 3\n",
+          "note": "setting the same rule object again starts fresh"
+        },
+        {
+          "input": "9\nask ravi 1\nask ravi 1\nask ravi 1\npause p 50\nset ravi p\nclear ravi\nask ravi 1\nclear ravi\ndenied ravi\n",
+          "note": "back to the default rule: fresh, and the refused requests are remembered"
+        },
+        {
+          "input": "5\nask ravi 1\nask ravi 1\nask mina 1\nask mina 1\nask ravi 1\n",
+          "note": "two clients on the default rule do not share it"
+        },
+        {
+          "input": "7\nbucket t 2 1\nset ravi t\nask ravi 100\nask ravi 100\nask ravi 100\nask ravi 500\ndenied ravi\n",
+          "note": "a bucket never holds more than its size"
+        },
+        {
+          "input": "7\nbucket t 1 10\nset ravi t\nask ravi 5\nask ravi 9\nask ravi 10\nask ravi 19\nask ravi 20\n",
+          "note": "part of the wait for a token is not lost"
+        },
+        {
+          "input": "7\nfixed f 1 100\nset ravi f\nfixed f 3 100\nask ravi 1\nask ravi 1\nset mina f\nask mina 1\n",
+          "note": "a rule replaced under its name does not change clients who hold the old one"
+        },
+        {
+          "input": "8\nask ravi 0\nask ravi 0\nask ravi 0\nuse b\nask ravi 0\ndenied ravi\nuse a\ndenied ravi\n",
+          "note": "the same client in both limiters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "fixed"
+        ],
+        [
+          3,
+          60,
+          "sliding"
+        ],
+        [
+          4,
+          60,
+          "bucket"
+        ],
+        [
+          5,
+          80,
+          "own"
+        ],
+        [
+          6,
+          80,
+          "two"
+        ],
+        [
+          7,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "sliding"
+        ],
+        [
+          22,
+          500,
+          "bucket"
+        ],
+        [
+          23,
+          500,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What belongs to a rule, and what belongs to one client under that rule? The numbers of the rule never change; the counting does.",
+    "Let `newMeter()` make a new object each time. The limiter keeps one meter for each client and never looks inside.",
+    "Throw the client's meter away in `setRule` and `clearRule`. In `allow` make one when it is missing, from the client's own rule or the default one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) for a request, k requests kept",
+      "space": "O(k) for each client",
+      "summary": "One limiter class with an if for each kind of rule and maps for windows, logs and tokens. Every new kind opens the class again, and the program's own rule has no branch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a request on average",
+      "space": "O(limit) for each client",
+      "summary": "A rule holds its numbers and makes meters; a meter holds one client's counting; the limiter only matches clients with meters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many clients follow the same limiting rule. Where do the rule's numbers live, and where does the counting live?",
+    "back": "The numbers live in the rule, which never changes. The rule makes a new meter for each client, and the meter counts. The limiter only finds the client's meter."
+  },
+  "related": [
+    "lld-message-queue-groups",
+    "lld-task-scheduler-repeats"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har client ke apne niyam wala rate limiter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Do limiters hain, `a` aur `b`, dono ka default niyam `FixedWindow(2, 10)` hai; shuru mein `a` chal raha hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `fixed name limit length`, `sliding name limit length`, `bucket name size every`, `pause name gap`: rule object banao aur `name` se rakho, dono limiters ke liye. `pause` program ka apna hai: andar gayi do requests ke beech kam se kam `gap` seconds\n- `use a`, `use b`: iske baad ke commands is limiter ko jaate hain\n- `set client name`: `name` se rakhe niyam ke saath `setRule`, wo niyam pehle ban chuka hota hai\n- `clear client`, `ask client now`, `denied client`: `clearRule`, `allow`, `denied` ko call karo",
+      "output_format": "Har `ask` aur `clear` ke liye ek line: true par `yes`, false par `no`. Har `denied` ke liye ek line: number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit, size ≤ 1000`\n- `1 ≤ length, every, gap ≤ 1000000`\n- `0 ≤ now ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Har input mein kam se kam ek ask, clear ya denied hota hai, isliye hamesha ek line chhapti hai."
+      },
+      "hints": [
+        "Niyam ka apna kya hai, aur us niyam par chalne wale ek client ka kya? Niyam ke numbers nahi badalte, ginti badalti hai.",
+        "`newMeter()` har baar naya object banaye. Limiter har client ka ek meter rakhe aur uske andar kabhi na dekhe.",
+        "`setRule` aur `clearRule` mein client ka meter phenk do. `allow` mein meter na ho to banao, client ke apne niyam se ya default se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek limiter class jisme har kism ke niyam ka if ho aur windows, logs, tokens ke alag maps. Har nayi kism par class phir kholni padti hai, aur program ke apne niyam ki koi branch nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rule apne numbers rakhta hai aur meter banata hai; meter ek client ki ginti rakhta hai; limiter sirf client ko meter se jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "12 par ravi ki do requests, 8 aur 9 wali, 10 seconds se nayi hain, isliye teesri mana hoti hai. mina default niyam par hai. 22 par dono purani ho gayin, aur ravi phir andar jaata hai."
+            },
+            {
+              "explanation": "asha 4 par apna bucket khaali karti hai, 5 par ek token wapas aata hai, 6 par koi nahi. omar ka rule object wahi hai par bucket apna. Naye niyam par use 9 tak rukna hai. Limiter `b` ko ye sab kuch pata nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai clients ek hi limit wale niyam par chalte hain. Niyam ke numbers kahan rahenge, aur ginti kahan?",
+        "back": "Numbers rule mein rehte hain, jo kabhi nahi badalta. Rule har client ke liye naya meter banata hai, aur meter ginta hai. Limiter sirf client ka meter dhoondhta hai."
+      }
+    }
+  }
+}

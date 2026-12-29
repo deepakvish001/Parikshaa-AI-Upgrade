@@ -86,15 +86,14 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 ## 5. Abhi chal raha (adhoora kaam)
 
 **29 Dec 2026, sabse pehle ye padho:** Hire ka code poora ban gaya: company, candidate aur super admin, job post se joining tak. Saat lanes
-([hire/lanes/README.md](hire/lanes/README.md), har lane ka haal `hire/lanes/L1.md` se `L7.md`) `claude/hire-base` par judi hain. Wo teen PR me
-`main` par jaata hai:
+([hire/lanes/README.md](hire/lanes/README.md), har lane ka haal `hire/lanes/L1.md` se `L7.md`) `claude/hire-base` par judi hain. Teeno PR
+`main` par hain aur staging par chal rahi hain:
 
 1. [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222): backend. Merge ho gaya, staging par hai.
 2. [#225](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/225): teeno taraf ke screens, strict test, video room. 29 Dec ko merge hui, staging par hai.
    Officer aur LiveKit ki settings bhi lag gayi, job pages chalu.
-3. [#230](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/230), branch `claude/hire-base`: company settings, careers pata, company ko likhna, company ka
-   sawaal, AI interview ke marks insaan ki haan se, pahunch aur mitaane ke tests. Khuli hai; merge owner ki haan par, jab CI hari ho aur `main` par
-   koi Content import, Staging ya Deploy na chal raha ho.
+3. [#230](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/230): company settings, careers pata, company ko likhna, company ka sawaal, AI interview ke marks
+   insaan ki haan se, pahunch aur mitaane ke tests. 29 Dec ko merge hui, staging par hai (`7c52447f80`). Migrations 0164 tak.
 
 **Uske baad jo bacha hai wo code nahi, jaanch hai:** staging par ek poori bharti asli mail, asli AI aur asli LiveKit ke saath; asli phone; asli Safe Exam
 Browser; ~30 resume par AI ka naap; owner ka 144 sawaal padhna. Owner ke hisse [PREP-TRACKER.md](PREP-TRACKER.md) ke "Ruka hua kaam" me. Production
@@ -454,7 +453,8 @@ for r in $(snaps); do echo "== $r"; git show "$r":.claude/live/state.md; done   
 
 ## 10. Log (naya upar)
 
-- 29 Dec 2026 (session 6): saari lanes `claude/hire-base` par judi, SECURITY.md aur SPEC.md me candidate aur operator ke account; poori jaanch lanes me banti. PR #225 owner ke CodeQL jawab aur khaali `main` ke intezaar me.
+- 29 Dec 2026 (session 6): #225 aur #230 merge, staging par; officer aur LiveKit ki settings lagi, `/jobs` khula. Agla: owner ek poori bharti staging par chala kar dekhe (email code, company verify, job, test, interview, offer).
+- 29 Dec 2026 (session 6): saari lanes `claude/hire-base` par judi, SECURITY.md aur SPEC.md me candidate aur operator ke account; poori jaanch lanes me banti. CodeQL ke bache 17 alert owner ne galat alarm maan kar #225 ki haan di.
 - 29 Dec 2026 (session 6): owner: "sabki haa hai, complete karo end to end, multiple session aur lanes me". Saat lanes khuli (L1–L7), sab `claude/hire-base` par judi. `/hire/home`, application ke har round me `attemptId`, interview ka sawaal room khulne tak server ke paas.
 - 29 Dec 2026 (session 6, `session_01MiRzQ99yWQ479zZLV4F8bQ`): owner ne mock final kiya, backend shuru. Branch `deepakvish001/dreamy-hawking-mp87m2`, PR [#222](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/222). H2d kadam 2–6, H3, H4, H5 aur H7 (backend) bane. Agla: H8a.
 - 29 Dec 2026: owner ne Hire dobara shuru kiya, pehle design. Mock v1 bana ([hire/mock-v1](hire/mock-v1/README.md), tracker 191), v7 roop me. Mock HIRE-V2 se yahan alag hai, owner ki haan par HIRE-V2 me jodna: rounds me **AI interview** aur **final check** alag, ek login Learn aur Jobs ka (aaj `candidate_accounts` alag hai), har round aur sawaal par AI ka niyam, live interview ka video apne andar (LiveKit) third eye ke saath, desktop secure app (pehle Safe Exam Browser). Code nahi badla; agla code H2d kadam 2.

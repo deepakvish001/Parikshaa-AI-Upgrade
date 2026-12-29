@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-cab-trips-and-fees",
+  "version": 1,
+  "title": "Cab Trips from Request to Fare",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "design-patterns",
+      "state"
+    ],
+    "patterns": [
+      "state-machine",
+      "strategy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cab service, fees, rules and tests; the common idea of a trip that moves through states.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d9",
+      "module": "Booking and seats",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; `now` is in seconds and never goes back:\n\n- `near`: open a new service whose score is the distance (one is open at the beginning); `fair k`: the same with the score `distance + k * trips`\n- `use i`: go back to the `i`-th service opened, counted from 1\n- `cab name x y`, `request rider x y now`\n- `arrive trip`, `start trip`, `finish trip x y`\n- `cancel trip now`, `giveup trip now`\n- `show trip`, `owes rider`",
+  "output_format": "One line for every command except `near`, `fair` and `use`: `yes` or `no` for true or false, otherwise the number or the text returned.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ x, y ≤ 1000`\n- `0 ≤ now ≤ 1000000`\n- `1 ≤ k ≤ 100, 1 ≤ trip ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seconds"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "trip",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command prints something.",
+    "ties": "Of two cabs with the same score, the one added first gets the trip."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clock-runs-from-the-request.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the time of the request when another cab takes over, so the rider pays for the first driver's delay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-cab-gets-it-back.py"
+      },
+      "expect": "WA",
+      "why": "Forgets which cabs gave the trip up, so it goes straight back to the driver who did not want it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-idea-of-the-best-cab.py"
+      },
+      "expect": "WA",
+      "why": "Builds the nearest cab into the service and never asks the rule it was given."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fees-shared-by-all-services.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the fees in one place for the whole class, so a rider owes one service what another one charged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fees-are-never-settled.py"
+      },
+      "expect": "WA",
+      "why": "Reads the fees into the fare but does not clear them, so the next trip charges them again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\ncab c1 0 0\ncab c2 5 5\nrequest mina 4 4 0\nshow 1\narrive 1\nstart 1\ncancel 1 500\nfinish 1 10 4\nshow 1\nowes mina\n",
+          "expected": "yes\nyes\n1\ncoming c2\nyes\nyes\n-1\n112\nfinished c2\n0\n",
+          "explanation": "`c2` is at distance 2 and `c1` at 8, so `c2` gets the trip. During the ride it can no longer be cancelled. The way is 6 long, so the fare is 40 + 72 = 112."
+        },
+        {
+          "input": "15\nfair 10\ncab c1 0 0\ncab c2 3 0\nrequest ravi 1 0 100\ngiveup 1 200\nshow 1\ncancel 1 320\nrequest ravi 2 0 330\narrive 2\ncancel 2 340\nrequest ravi 2 0 350\narrive 3\nstart 3\nfinish 3 2 5\nowes ravi\n",
+          "expected": "yes\nyes\n1\nyes\ncoming c2\n0\n2\nyes\n50\n3\nyes\nyes\n150\n0\n",
+          "explanation": "`c1` gives trip 1 up and `c2` takes it at 200. Cancelling at 320 is 120 seconds later and still free. Trip 2 is cancelled with the cab waiting, for 50. Trip 3 costs 40 + 60, and the 50 come on top."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nrequest mina 0 0 0\nshow 1\narrive 1\ncancel 1 5\nowes mina\n",
+          "note": "no cab, no trip, an unknown rider"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ncab c1 0 0\nrequest mina 3 3 1000\ncancel 1 1120\nrequest mina 3 3 2000\ncancel 2 2121\nowes mina\nshow 2\n",
+          "note": "exactly 120 seconds and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\ncab zed 0 2\ncab abe 2 0\nrequest mina 1 1 0\nshow 1\ncab abe 5 5\n",
+          "note": "the same score: the cab added first"
+        },
+        {
+          "input": "8\ncab c1 0 0\ncab c2 1 1\nrequest mina 0 0 0\nrequest mina 1 1 1\nrequest ravi 1 1 2\nrequest tara 1 1 3\ngiveup 1 4\nshow 1\n",
+          "note": "a second request by the same rider, and one with no cab left"
+        },
+        {
+          "input": "9\ncab c1 0 0\ncab c2 9 9\nrequest mina 0 0 0\ngiveup 1 1000\ncancel 1 1100\nrequest mina 0 0 1200\ngiveup 2 1300\ngiveup 2 1400\nshow 2\n",
+          "note": "the clock begins again with the new cab, and a second giving up ends the trip"
+        },
+        {
+          "input": "9\ncab c1 0 0\ncab c2 9 0\nrequest mina 8 0 0\narrive 1\ncancel 1 10\nrequest ravi 0 0 20\nshow 2\nrequest mina 9 0 30\nshow 3\n",
+          "note": "a cab that arrived stands at the pickup point, also after a cancel"
+        },
+        {
+          "input": "12\ncab c1 0 0\nrequest mina 1 0 0\nstart 1\nfinish 1 2 0\narrive 1\narrive 1\nstart 1\ngiveup 1 5\nfinish 1 2 0\nfinish 1 2 0\ncancel 1 9\ngiveup 1 9\n",
+          "note": "every command in every wrong state"
+        },
+        {
+          "input": "14\ncab c1 0 0\nrequest mina 1 0 0\narrive 1\ncancel 1 5\nfair 7\nowes mina\nshow 1\ncab c1 4 4\nrequest mina 4 4 10\nuse 1\nowes mina\nshow 1\nuse 2\nshow 1\n",
+          "note": "two services do not know of each other"
+        },
+        {
+          "input": "11\nfair 5\ncab c1 0 0\ncab c2 3 0\nrequest mina 0 0 0\narrive 1\nstart 1\nfinish 1 0 0\nrequest mina 0 0 10\nshow 2\nrequest ravi 0 0 11\nshow 3\n",
+          "note": "the fair rule sends the cab with fewer trips"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          60,
+          "mix"
+        ],
+        [
+          2,
+          80,
+          "giveup"
+        ],
+        [
+          3,
+          80,
+          "fees"
+        ],
+        [
+          4,
+          120,
+          "fair"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "giveup"
+        ],
+        [
+          22,
+          900,
+          "fair"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the states of a trip and, for each command, the states in which it is allowed. Everything else is refused in one place.",
+    "Finding a cab happens twice, at the request and after a driver gives up. Let the trip remember who gave it up and when it got its present cab.",
+    "Fees belong to the rider, not to the trip: keep one sum for each rider in the service, add to it when he cancels and empty it when he pays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a match, with c cabs",
+      "space": "O(c + t)",
+      "summary": "One class with five booleans for each trip (arrived, started, finished and so on) and an if in every method. It runs, but some mixture of them always lets a wrong command through."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) for a match, O(1) for the rest, with c cabs",
+      "space": "O(c + t)",
+      "summary": "A trip has one state and its own memory, a cab knows its place, a rule scores a cab, and one method gives a cab to a trip."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A trip can be coming, waiting, riding, finished or cancelled. Where do you decide which command is allowed?",
+    "back": "In one place that looks up the trip together with the states the command allows. One state field, no set of booleans; what the state needs (since when, who gave up) lives in the trip."
+  },
+  "related": [
+    "lld-hotel-rooms-by-night",
+    "lld-train-quotas-and-waiting"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cab trip, request se kiraye tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; `now` seconds mein hai aur kabhi peeche nahi jaata:\n\n- `near`: nayi service kholo jiska score distance hai (shuru mein ek khuli hoti hai); `fair k`: wahi, par score `distance + k * trips`\n- `use i`: `i`-vi kholi hui service par wapas jao, ginti 1 se\n- `cab name x y`, `request rider x y now`\n- `arrive trip`, `start trip`, `finish trip x y`\n- `cancel trip now`, `giveup trip now`\n- `show trip`, `owes rider`",
+      "output_format": "`near`, `fair` aur `use` ke alawa har command ke liye ek line: true ya false ke liye `yes` ya `no`, warna jo number ya text return hua.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ x, y ≤ 1000`\n- `0 ≤ now ≤ 1000000`\n- `1 ≤ k ≤ 100, 1 ≤ trip ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command kuch chhapta hai.",
+        "ties": "Do cabs ka score barabar ho to jo pehle add hui use trip milti hai."
+      },
+      "hints": [
+        "Trip ki states likho aur har command ke liye wo states jinme wo chalta hai. Baaki sab ek hi jagah mana karo.",
+        "Cab dhoondhna do baar hota hai, request par aur driver ke chhodne ke baad. Trip yaad rakhe kisne chhoda aur abhi wali cab kab mili.",
+        "Fees rider ki hain, trip ki nahi: service mein har rider ka ek jod rakho, cancel par badhao aur payment par khaali karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme har trip ke paanch boolean hain (arrived, started, finished aadi) aur har method mein if. Chalta hai, par koi na koi mel galat command ko nikal jaane deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trip ki ek state aur apni yaad hai, cab apni jagah jaanti hai, rule cab ko score deta hai, aur ek hi method trip ko cab deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`c2` 2 door hai aur `c1` 8, isliye trip `c2` ko milti hai. Ride ke dauraan cancel nahi ho sakta. Raasta 6 lamba hai, isliye kiraya 40 + 72 = 112 hai."
+            },
+            {
+              "explanation": "`c1` trip 1 chhod deti hai aur `c2` use 200 par leti hai. 320 par cancel karna 120 second baad hai aur abhi muft hai. Trip 2 tab cancel hoti hai jab cab khadi hai, 50 lagte hain. Trip 3 ka 40 + 60 hai, aur 50 upar se."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Trip coming, waiting, riding, finished ya cancelled ho sakti hai. Kaunsa command chalega, ye kahan tay karoge?",
+        "back": "Ek hi jagah, jo trip ko un states ke saath dhoondhti hai jinme command chalta hai. Ek state field, booleans ka dher nahi; state ko jo chahiye (kab se, kisne chhoda) wo trip mein rehta hai."
+      }
+    }
+  }
+}

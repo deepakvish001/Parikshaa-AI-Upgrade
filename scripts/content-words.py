@@ -148,7 +148,7 @@ SPOKEN = re.compile(r"\b(hai|hain|ka|ki|ke|ko|me|se|jo|aur|ek|karo|do|tak|likho|
 
 
 def limit(it):
-    return {"easy": 120, "medium": 160, "hard": 200}.get(it.j.get("difficulty"), 160) + (60 if it.chapter.startswith(("web-", "ml-", "fde-")) else 0)
+    return {"easy": 120, "medium": 160, "hard": 200}.get(it.j.get("difficulty"), 160) + (60 if it.chapter.startswith(("web-", "ml-", "fde-", "lld-")) else 0)
 
 
 def check(it, base, a, titles):

@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-railway-line-changes",
+  "version": 1,
+  "title": "Railway Lines and the Fewest Changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "association",
+      "graphs"
+    ],
+    "patterns": [
+      "association",
+      "object-graph",
+      "strategy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own city railway, rules, names and tests; the common idea of walking from object to object through their links.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d1",
+      "module": "Association",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. All work happens on the open map, at first the map `main`. A line or station name that is new on that map makes a new object there.\n\n- `map m`: opens the map `m`, and makes it if it is new\n- `add line station`, `remove line station`: calls on the line\n- `stations line`, `lines station`: ask for the links\n- `ban line`, `allow line`: the ticket of this map is no longer valid on the line, or is valid again. At first it is valid on all lines.\n- `route start end`, `reach start changes`: ask the planner, with the ticket of this map",
+  "output_format": "One line for every command except `map`, `ban` and `allow`: `yes` for true, `no` for false, and for a list the names with single spaces, or `-` when it is empty.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ changes ≤ 100`\n- `1 ≤ length of a name ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "changes",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed as a single dash. At least one command prints something.",
+    "ties": "Of the trips with the fewest changes, compare the names of the first lines, then of the second lines, and so on; the smaller name wins.",
+    "no_answer": "When no trip exists, the route is an empty list."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-station-keeps-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Takes the station off the line, but the station still says that the line stops there, so trips start on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ticket-asked-once.py"
+      },
+      "expect": "WA",
+      "why": "Asks the ticket only for the first line, so later lines of the trip may be ones it is not valid on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-old-trips.py"
+      },
+      "expect": "WA",
+      "why": "Keeps found trips by the names of the stations, so it answers for another map or for lines that have changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-age.py"
+      },
+      "expect": "WA",
+      "why": "Takes the lines in the order in which they came to the station, so among equal trips it gives the oldest and not the smallest name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nadd red agra\nadd red delhi\nadd blue delhi\nadd blue goa\nroute agra goa\nreach agra 0\nreach agra 1\nlines delhi\n",
+          "expected": "yes\nyes\nyes\nyes\nred blue\ndelhi\ndelhi goa\nred blue\n",
+          "explanation": "`red` goes from `agra` to `delhi`, and `blue` on to `goa`: one change. Without a change only `delhi` can be reached."
+        },
+        {
+          "input": "14\nadd red agra\nadd red goa\nadd gold agra\nadd gold goa\nroute agra goa\nban gold\nroute agra goa\nremove red agra\nroute agra goa\nlines agra\nmap north\nroute agra goa\nmap main\nstations red\n",
+          "expected": "yes\nyes\nyes\nyes\ngold\nred\nyes\n-\ngold\n-\ngoa\n",
+          "explanation": "Both lines go straight, and `gold` is the smaller name. Banned, it leaves `red`. When `red` no longer stops at `agra`, there is no trip. The map `north` has an `agra` of its own, without lines."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nroute agra goa\n",
+          "note": "two stations and no line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nadd red agra\nadd red delhi\nadd blue delhi\nadd blue goa\nadd pink goa\nadd pink hampi\nreach agra 1\nreach agra 2\nroute agra hampi\n",
+          "note": "the changes just enough, and one too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd red agra\nadd red goa\nroute agra agra\nreach agra 5\nadd red agra\n",
+          "note": "from a station to itself, also when lines stop there"
+        },
+        {
+          "input": "10\nadd slow agra\nadd slow bhuj\nadd slow delhi\nadd slow goa\nadd blue agra\nadd blue fort\nadd aqua fort\nadd aqua goa\nroute agra goa\nroute bhuj fort\n",
+          "note": "a long line without a change beats a short way with one"
+        },
+        {
+          "input": "9\nadd red agra\nadd red delhi\nadd pink delhi\nadd pink goa\nadd gold delhi\nadd gold goa\nroute agra goa\nlines delhi\nstations gold\n",
+          "note": "the tie is decided on the second line, not on the age of a line"
+        },
+        {
+          "input": "11\nadd red agra\nadd red bhuj\nadd blue bhuj\nadd blue delhi\nadd gold delhi\nadd gold goa\nban blue\nroute agra goa\nreach agra 3\nallow blue\nroute agra goa\n",
+          "note": "the ticket is not valid on the line in the middle"
+        },
+        {
+          "input": "12\nadd red agra\nadd red goa\nmap north\nadd blue agra\nadd blue goa\nroute agra goa\nmap main\nroute agra goa\nremove red goa\nroute agra goa\nmap north\nroute agra goa\n",
+          "note": "the same names on two maps"
+        },
+        {
+          "input": "9\nadd aqua agra\nadd aqua bhuj\nadd red agra\nadd red delhi\nadd blue delhi\nadd blue goa\nroute agra goa\nreach goa 1\nroute goa bhuj\n",
+          "note": "a first line with a smaller name that leads nowhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "thin"
+        ],
+        [
+          3,
+          70,
+          "maps"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          150,
+          "thin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "maps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "maps"
+        ],
+        [
+          22,
+          400,
+          "thin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You count changes of line, not stations passed. So what should one step of the search be: a station or a line?",
+    "Take all valid lines at the start, by name. Then, for each line in the order in which it was found, take the new lines that meet it, again by name. Note for each line which line it was reached from.",
+    "The first line found that stops at `end` closes the best trip; walk back from it. `reach` uses the same search and keeps the lines with few enough changes. Keep nothing in the planner between two calls."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "grows with the number of all trips",
+      "space": "O(L)",
+      "summary": "Try every order of lines without repeating one and keep the best trip. It is right, but the number of trips explodes with a few lines more."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S·L + L log L) for a question, S stops on all lines, L lines",
+      "space": "O(L)",
+      "summary": "A search in widening circles over the lines, taken by name, that reads the links of the objects at the moment of the question."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A planner needs the railway map to find a trip. Must it hold lists of all stations and lines?",
+    "back": "No. It gets the start object and walks: station to its lines, line to its stations. The links are the map, and they are always up to date."
+  },
+  "related": [
+    "lld-follow-and-friends",
+    "lld-students-and-courses",
+    "lld-player-team-contract"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Railway lines aur sabse kam change",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Saara kaam khule map par hota hai, shuru mein map `main` par. Us map par line ya station ka naya naam aaye to wahan naya object banta hai.\n\n- `map m`: map `m` kholta hai, aur naya ho to banata hai\n- `add line station`, `remove line station`: line par calls\n- `stations line`, `lines station`: links maangte hain\n- `ban line`, `allow line`: is map ka ticket us line par ab valid nahi, ya phir se valid hai. Shuru mein wo har line par valid hai.\n- `route start end`, `reach start changes`: planner se poochhte hain, is map ke ticket ke saath",
+      "output_format": "`map`, `ban` aur `allow` ko chhodkar har command ke liye ek line: true par `yes`, false par `no`, aur list ke liye naam ek ek space ke saath, ya khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ changes ≤ 100`\n- `1 ≤ length of a name ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list ek dash ke roop mein chhapti hai. Kam se kam ek command kuch chhapta hai.",
+        "ties": "Sabse kam change wale safaron mein pehli lines ke naam milao, phir doosri lines ke, aur aage bhi; chhota naam jeetta hai.",
+        "no_answer": "Koi safar na ho to route khaali list hai."
+      },
+      "hints": [
+        "Ginti line badalne ki hai, stations ki nahi. To search ka ek kadam kya hona chahiye: station ya line?",
+        "Start ki saari valid lines naam ke kram mein lo. Phir har line ke liye, jis kram mein wo mili, usse milne wali nayi lines lo, phir naam ke kram mein. Har line ke saath likho ki wo kis line se mili.",
+        "Jo pehli mili line `end` par rukti hai wahi sabse achha safar poora karti hai; usse peeche chalo. `reach` wahi search istemal karta hai aur kam change wali lines rakhta hai. Do calls ke beech planner mein kuch mat rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ka har kram bina dohraye try karo aur sabse achha safar rakho. Sahi hai, par thodi si lines badhte hi safaron ki ginti bahut ho jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines par gheron mein phailti search, naam ke kram mein, jo sawaal ke waqt objects ke links padhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`red` `agra` se `delhi` jaati hai, aur `blue` aage `goa`: ek change. Bina change ke sirf `delhi` pahunch sakte hain."
+            },
+            {
+              "explanation": "Dono lines seedhi jaati hain, aur `gold` naam chhota hai. Ban hone par `red` bachti hai. Jab `red` `agra` par nahi rukti, koi safar nahi hai. Map `north` ka apna `agra` hai, bina lines ke."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Planner ko safar dhoondhne ke liye railway map chahiye. Kya use saare stations aur lines ki list rakhni hogi?",
+        "back": "Nahi. Use start object milta hai aur wo chalta hai: station se uski lines, line se uske stations. Links hi map hain, aur hamesha taaza hain."
+      }
+    }
+  }
+}

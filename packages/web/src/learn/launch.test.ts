@@ -156,14 +156,14 @@ describe("the screens it offers", () => {
     expect([...LEARN_SCREEN_IDS].sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
   });
 
-  it("has ML, Web and FDE Problems after DSA's, and a problem's workspace and editorial under the page its problem is on", () => {
-    expect(LEARN_SCREENS.map((s) => s.id).slice(2, 6)).toEqual(["practice", "ml", "web", "fde"]);
-    expect(["practice", "ml", "web", "fde"].map((id) => screenOfRoute(id)?.title[0])).toEqual(["DSA Problems", "ML Problems", "Web Problems", "FDE Problems"]);
+  it("has ML, Web, FDE and LLD Problems after DSA's, and a problem's workspace and editorial under the page its problem is on", () => {
+    expect(LEARN_SCREENS.map((s) => s.id).slice(2, 7)).toEqual(["practice", "ml", "web", "fde", "lld"]);
+    expect(["practice", "ml", "web", "fde", "lld"].map((id) => screenOfRoute(id)?.title[0])).toEqual(["DSA Problems", "ML Problems", "Web Problems", "FDE Problems", "LLD Problems"]);
     const under = (slug: string) => [`problems/${slug}`, `problems/${slug}/editorial`].map((route) => screenOfRoute(route)?.under);
-    expect([under("two-sum"), under("ml-dot-product"), under("web-login-form"), under("fde-courier")]).toEqual([["practice", "practice"], ["ml", "ml"], ["web", "web"], ["fde", "fde"]]);
+    expect([under("two-sum"), under("ml-dot-product"), under("web-login-form"), under("fde-courier"), under("lld-parking-lot")]).toEqual([["practice", "practice"], ["ml", "ml"], ["web", "web"], ["fde", "fde"], ["lld", "lld"]]);
     // Off until staff turn them on: their addresses go home, and nothing offers them.
-    expect([launchRoute("ml"), launchRoute("web"), launchRoute("fde")]).toEqual([LAUNCH_HOME, LAUNCH_HOME, LAUNCH_HOME]);
-    expect(navScreens(DEFAULT_LEARN_CONFIG).some((s) => s.id === "ml" || s.id === "web" || s.id === "fde")).toBe(false);
+    expect([launchRoute("ml"), launchRoute("web"), launchRoute("fde"), launchRoute("lld")]).toEqual([LAUNCH_HOME, LAUNCH_HOME, LAUNCH_HOME, LAUNCH_HOME]);
+    expect(navScreens(DEFAULT_LEARN_CONFIG).some((s) => s.id === "ml" || s.id === "web" || s.id === "fde" || s.id === "lld")).toBe(false);
   });
 
   it("a course's page has an address of its own, under Courses", () => {

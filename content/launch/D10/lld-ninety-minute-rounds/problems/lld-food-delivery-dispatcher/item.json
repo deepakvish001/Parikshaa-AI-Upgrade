@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-food-delivery-dispatcher",
+  "version": 1,
+  "title": "Food Delivery Dispatcher",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "machine-coding",
+      "design-patterns",
+      "dispatch"
+    ],
+    "patterns": [
+      "strategy",
+      "observer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own riders, rules, numbers and tests; the common idea of giving each order to one free rider.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "90-minute rounds",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. The dispatcher starts with the rule `Nearest`.\n\n- `rider name x y`, `order id fromX fromY toX toY`, `delivered id`, `cancel id`, `rest name`, `back name`, `status id`: call the dispatcher\n- `nearest`, `fewest`, `mixed p`: set a rule; prints nothing. `mixed` is the program's own: `steps + p * done`\n- `log`: what the log was told since the last `log`",
+  "output_format": "One line for every command that does not set a rule: `yes` or `no` for true or false, the text returned, and for `log` the entries `order>rider` joined by spaces, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x, y, fromX, fromY, toX, toY ≤ 1000`\n- `0 ≤ p ≤ 1000`\n- names and ids: 1 to 12 characters of `a-z`, `0-9`, `_`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "weight of one done order"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty log is printed as a single dash. At least one command prints a line.",
+    "ties": "Of free riders with the same cost, the one added first gets the order."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-which-rule.py"
+      },
+      "expect": "WA",
+      "why": "The dispatcher works the cost out itself by the kind of rule, so a rule from outside is treated as the nearest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rider-never-moves.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a delivery ends at the home, so later distances are measured from an old place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-resting-rider-gets-the-next.py"
+      },
+      "expect": "WA",
+      "why": "The way out of a delivery takes the next waiting order without asking whether the rider rests."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancelled-order-still-waits.py"
+      },
+      "expect": "WA",
+      "why": "Only marks a waiting order as cancelled and leaves it in the queue, so a rider is sent for it later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nrider asha 0 0\nrider ravi 5 5\norder o1 4 4 9 9\norder o2 1 1 2 2\norder o3 5 5 6 6\ndelivered o1\nstatus o3\nstatus o1\ndelivered o1\nlog\n",
+          "expected": "yes\nyes\non:ravi\non:asha\nwaiting\nyes\non:ravi\ndone\nno\no1>ravi o2>asha o3>ravi\n",
+          "explanation": "Ravi is 2 steps from the first restaurant, Asha 8. The third order waits until Ravi has delivered, and then it is his at once."
+        },
+        {
+          "input": "12\nrider asha 0 0\nrider ravi 0 4\norder o1 0 0 0 9\ndelivered o1\norder o2 0 8 3 3\nmixed 5\ncancel o2\norder o3 0 8 3 3\nrest asha\norder o4 1 1 2 2\nback asha\nstatus o4\n",
+          "expected": "yes\nyes\non:asha\nyes\non:asha\nyes\non:ravi\nyes\nwaiting\nyes\non:asha\n",
+          "explanation": "After the first delivery Asha stands at (0, 9), so she is near `o2`. The program's rule adds 5 for her done order: 1 + 5 against 4 for Ravi, and `o3` goes to him. `o4` waits until Asha is back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nstatus o1\ndelivered o1\ncancel o1\nrest asha\nlog\n",
+          "note": "nobody works, nothing is known"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\norder o1 0 0 1 1\norder o2 0 0 1 1\nrider asha 1000 1000\nstatus o1\nstatus o2\ndelivered o1\nstatus o2\norder o1 0 0 1 1\nlog\n",
+          "note": "one rider, two orders in the queue, the older one first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nrider ravi 0 2\nrider asha 2 0\norder o1 0 0 5 5\nfewest\norder o2 0 0 5 5\norder o3 0 0 5 5\nlog\n",
+          "note": "the same cost: the rider added first"
+        },
+        {
+          "input": "10\nrider asha 0 0\norder o1 0 0 3 3\nrest asha\nrest asha\norder o2 3 3 4 4\ndelivered o1\nstatus o2\nback asha\nstatus o2\nback asha\n",
+          "note": "a rider who rests while he has an order"
+        },
+        {
+          "input": "8\norder o1 0 0 1 1\norder o2 0 0 1 1\ncancel o1\ncancel o1\nrider asha 0 0\nstatus o1\nstatus o2\nlog\n",
+          "note": "a waiting order is cancelled and nobody is sent for it"
+        },
+        {
+          "input": "9\nrider asha 0 0\nrider ravi 6 0\norder o1 1 0 9 9\ncancel o1\ndelivered o1\nmixed 100\norder o2 1 0 9 9\nstatus o1\nlog\n",
+          "note": "a cancelled order: the rider is where he was and nothing counts as done"
+        },
+        {
+          "input": "9\nrider asha 0 0\norder o1 0 0 5 5\norder o2 900 900 1 1\norder o3 5 5 6 6\ndelivered o1\nstatus o2\nstatus o3\ncancel o2\nstatus o3\n",
+          "note": "a freed rider takes the oldest order although another is nearer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "own"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "fewest"
+        ],
+        [
+          5,
+          250,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "own"
+        ],
+        [
+          22,
+          1500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In how many calls can a rider become free? Write what happens then in one place only.",
+    "The dispatcher knows places and counts, the rule knows how to weigh them. What passes between the two is one number.",
+    "Give orders and riders their own classes. A rider is free when he has no order and does not rest; ask him, and do not keep a second list of free riders."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for an order",
+      "space": "O(r + n)",
+      "summary": "One class with maps for places, counts, states and waiting orders, and an if on the rule's name. It works for two rules, and each of the four ways to become free has its own copy of the same lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for an order",
+      "space": "O(r + n)",
+      "summary": "Riders and orders keep their own state, the rule gives one number, and one private method serves every rider who becomes free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A rider can become free in four ways, and each time the oldest waiting order must go to him. How do you write that?",
+    "back": "Once. Every way ends in the same private method, which asks the rider if he is free. The choice between riders is a rule object that gives one number."
+  },
+  "related": [
+    "lld-hospital-queue-desk",
+    "lld-order-book-for-one-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Food delivery ka dispatcher",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai. Dispatcher rule `Nearest` se shuru hota hai.\n\n- `rider name x y`, `order id fromX fromY toX toY`, `delivered id`, `cancel id`, `rest name`, `back name`, `status id`: dispatcher ko call karo\n- `nearest`, `fewest`, `mixed p`: rule badlo; kuch print nahi hota. `mixed` program ka apna hai: `steps + p * done`\n- `log`: pichhle `log` ke baad log ko kya bataya gaya",
+      "output_format": "Rule badalne wale commands ko chhodkar har command ke liye ek line: true ya false ke liye `yes` ya `no`, return hua text, aur `log` ke liye `order>rider` entries spaces se judi hui, koi na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x, y, fromX, fromY, toX, toY ≤ 1000`\n- `0 ≤ p ≤ 1000`\n- naam aur ids: `a-z`, `0-9`, `_` ke 1 se 12 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali log ki jagah ek dash print hota hai. Kam se kam ek command line print karta hai.",
+        "ties": "Barabar cost wale free riders mein pehle joda gaya rider order paata hai."
+      },
+      "hints": [
+        "Rider kitni calls mein free ho sakta hai? Tab jo hota hai use sirf ek jagah likho.",
+        "Dispatcher jagah aur ginti jaanta hai, rule jaanta hai ki unhe kaise tolna hai. Dono ke beech sirf ek number jaata hai.",
+        "Order aur rider ko apni class do. Rider free hai jab uske paas order nahi aur wo rest par nahi; usi se poocho, free riders ki doosri list mat rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek class jisme jagah, ginti, state aur waiting orders ke maps hon, aur rule ke naam par if. Do rules tak chalta hai, aur free hone ke chaaron raaston mein wahi lines dobara likhi hoti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rider aur order apni state khud rakhte hain, rule ek number deta hai, aur ek private method har free hone wale rider ko sambhalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi pehle restaurant se 2 steps door hai, Asha 8. Teesra order tab tak wait karta hai jab tak Ravi deliver nahi karta, phir turant uska ho jaata hai."
+            },
+            {
+              "explanation": "Pehli delivery ke baad Asha (0, 9) par hai, isliye `o2` ke paas hai. Program ka rule uske done order ke 5 jodta hai: 1 + 5, Ravi ke 4 ke saamne, aur `o3` Ravi ko jaata hai. `o4` tab tak wait karta hai jab tak Asha back nahi aati."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Rider chaar tareekon se free ho sakta hai, aur har baar sabse purana waiting order use milna chahiye. Ise kaise likhoge?",
+        "back": "Ek hi baar. Har raasta usi private method par khatam hota hai, jo rider se poochta hai ki wo free hai ya nahi. Riders mein chunaav ek rule object karta hai jo ek number deta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-pipeline-errors-passed-on",
+  "version": 1,
+  "title": "Pipeline of Stages That Passes Errors On",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "pipeline"
+    ],
+    "patterns": [
+      "pipes-and-filters",
+      "producer-consumer",
+      "clean-shutdown"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own stages, commands and tests; the common idea of a chain of threads joined by bounded queues.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Queues and pools",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s`, `room` and `q`. The next `s` lines are the stages:\n\n- `add k`, `times k`: return `x + k` or `x · k`\n- `limit k`: returns `x`, but raises `ValueError` with the text `over` and `k` when `x > k`\n- `crash k`: returns `x`, but breaks down with the text `crash` and `k` when `x` is divisible by `k`\n\nThen follow `q` commands: `run x x …` gives these numbers to `run`, maybe none; `stream n` gives the numbers `1, 2, …, n`.",
+  "output_format": "Two lines for each command. The first of `run`: the results, a value or `!` and the text of the error, `-` if there are none; or `broken` and the text of the breakdown. The first of `stream`: `good a spoilt b far no`, the numbers of both kinds of pairs, or `broken` with its text and `far no`; `far yes` means that you read more than `(s + 2) · (room + 2)` items ahead of the last stage or after a breakdown. The second line is always `left n`: how many threads still run.",
+  "constraints": "- `1 ≤ s ≤ 5, 1 ≤ room ≤ 4, 1 ≤ q ≤ 60`\n- `1 ≤ k ≤ 1000`, for `times` `k ≤ 5`\n- `0 ≤ x ≤ 1000`, at most 40 numbers in a `run`\n- `1 ≤ n ≤ 1000`, at most 5 times `stream`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A run without items prints `-` and then `left 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-everything-first.py"
+      },
+      "expect": "WA",
+      "why": "Turns items into a list before the first stage starts, so a long source is read to its end at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-stage-goes-home.py"
+      },
+      "expect": "WA",
+      "why": "The broken stage ends at once and nobody empties its queue, so the threads in front of it sleep on a full queue for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-error-is-only-spoilt.py"
+      },
+      "expect": "WA",
+      "why": "Treats a breakdown like a spoilt item, so the pipeline goes on and the caller never hears of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flag-kept-in-the-object.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the stop flag in the pipeline, so after one breakdown every later run stops reading at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spoilt-items-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Drops a spoilt item where it fails, so the results no longer stand in the places of the items."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1 2\nadd 1\nlimit 10\nrun 4 12 9\nrun\n",
+          "expected": "5 !over10 10\nleft 0\n-\nleft 0\n",
+          "explanation": "12 becomes 13, which is over 10: that item is spoilt and keeps its place. Without items the result is empty. No thread is left."
+        },
+        {
+          "input": "2 1 4\ntimes 2\ncrash 10\nrun 3 5 7 8 9 11 12\nrun 1 2\nstream 100\nstream 4\n",
+          "expected": "broken crash10\nleft 0\n2 4\nleft 0\nbroken crash10 far no\nleft 0\ngood 4 spoilt 0 far no\nleft 0\n",
+          "explanation": "5 becomes 10 and breaks the second stage, so the first run raises. The same pipeline works again. In the stream item 5 breaks down as well, and reading stops soon after it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nadd 5\nrun 0\n",
+          "note": "one stage, one item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 3\nlimit 20\nrun 20 21\nrun 21\nstream 21\n",
+          "note": "exactly at the limit and one above it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\ncrash 7\nadd 1\nadd 1\nrun 7 1 2 3 4 5 6 8 9 10 11 12 13 15 16\nrun 1 2 3\n",
+          "note": "the very first item breaks the first stage, many are waiting behind it"
+        },
+        {
+          "input": "3 1 2\ncrash 5\nlimit 100\ncrash 3\nrun 3 5 1 2 4\nrun 5 3\n",
+          "note": "item 1 breaks down late, item 2 breaks down early: item 1 counts"
+        },
+        {
+          "input": "3 2 1\nlimit 10\ncrash 11\ntimes 3\nrun 11 4 22 5\n",
+          "note": "an item is spoilt in the first stage and must not reach the others"
+        },
+        {
+          "input": "2 1 2\nlimit 1\nadd 1\nrun 5 6 7 8 9 10 11 12\nstream 60\n",
+          "note": "every item is spoilt"
+        },
+        {
+          "input": "2 4 2\nadd 1\ncrash 9\nrun 1 2 3 4 5 6 8\nrun 1 2 3 4 5 6 7\n",
+          "note": "the last item breaks down"
+        },
+        {
+          "input": "4 2 2\nadd 1\nadd 1\nadd 1\ncrash 50\nstream 1000\nstream 46\n",
+          "note": "a long source with a breakdown near its beginning"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          2,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          1,
+          15,
+          "crash"
+        ],
+        [
+          4,
+          1,
+          1,
+          12,
+          "calm"
+        ],
+        [
+          5,
+          5,
+          3,
+          15,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          4,
+          60,
+          "long"
+        ],
+        [
+          12,
+          4,
+          1,
+          60,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          1,
+          30,
+          "long"
+        ],
+        [
+          22,
+          5,
+          1,
+          40,
+          "crash"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Join the stages by queues of size `room`. What has to travel through them besides good values, so that the end learns everything in the right order?",
+    "After a breakdown the stages in front may be asleep on a full queue. Who has to keep taking until the end mark comes?",
+    "Send pairs of a kind and a value: good, spoilt, broken, and one end mark. A broken stage sets a flag for the reader of `items`, passes the breakdown on, and throws away all that follows. The first breakdown to arrive at the end is that of the earliest item. Make queues, flag and threads new in every `run`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "the time of all stages added up for each item",
+      "space": "O(n) for n items",
+      "summary": "One loop takes each item through all stages before it reads the next one. It is right, but only one stage works at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "about n times the slowest stage",
+      "space": "O(s · room) items on the way",
+      "summary": "Everything travels in the same queues: values, spoilt items, a breakdown and the end mark. A broken stage keeps emptying its queue, so nobody stays asleep."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A stage of a pipeline breaks down. Why must it go on reading its queue?",
+    "back": "The threads in front of it may be asleep on a full queue. It throws away what comes until the end mark, so that all of them can finish and be joined."
+  },
+  "related": [
+    "lld-kitchen-queue-clean-close",
+    "lld-worker-pool-keeps-order",
+    "lld-delayed-jobs-given-clock"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stages ki pipeline jo errors aage bheje",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s`, `room` aur `q` hain. Agli `s` lines stages hain:\n\n- `add k`, `times k`: `x + k` ya `x · k` return karti hain\n- `limit k`: `x` return karti hai, par `x > k` ho to `over` aur `k` text wali `ValueError` deti hai\n- `crash k`: `x` return karti hai, par `x` `k` se divide ho to `crash` aur `k` text ke saath breakdown karti hai\n\nPhir `q` commands hain: `run x x …` ye numbers `run` ko deta hai, shayad ek bhi nahi; `stream n` numbers `1, 2, …, n` deta hai.",
+      "output_format": "Har command ke liye do lines. `run` ki pehli: results, value ya `!` aur error ka text, koi na ho to `-`; ya `broken` aur breakdown ka text. `stream` ki pehli: `good a spoilt b far no`, dono tarah ke pairs ki ginti, ya `broken` apne text ke saath aur `far no`; `far yes` ka matlab hai ki tumne aakhri stage se ya breakdown ke baad `(s + 2) · (room + 2)` se zyada items aage padhe. Doosri line hamesha `left n` hai: kitne thread ab bhi chal rahe hain.",
+      "constraints": "- `1 ≤ s ≤ 5, 1 ≤ room ≤ 4, 1 ≤ q ≤ 60`\n- `1 ≤ k ≤ 1000`, `times` ke liye `k ≤ 5`\n- `0 ≤ x ≤ 1000`, ek `run` mein zyada se zyada 40 numbers\n- `1 ≤ n ≤ 1000`, zyada se zyada 5 baar `stream`",
+      "statement_rules": {
+        "output_when_empty": "Bina items wala run `-` print karta hai aur phir `left 0`."
+      },
+      "hints": [
+        "Stages ko `room` size ki queues se jodo. Achhe values ke alaawa unme aur kya bhejna hoga, taaki ant ko sab kuch sahi kram mein pata chale?",
+        "Breakdown ke baad aage ki stages bhari hui queue par soyi ho sakti hain. End mark aane tak kise lete rehna hoga?",
+        "Kind aur value ke pair bhejo: good, spoilt, broken, aur ek end mark. Tooti hui stage `items` padhne wale ke liye flag set karti hai, breakdown aage bhejti hai, aur uske baad sab phenk deti hai. Ant tak pehle pahunchne wala breakdown sabse pehle item ka hai. Queues, flag aur threads har `run` mein naye banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek loop har item ko saari stages se guzaarta hai, tab agla padhta hai. Sahi hai, par ek waqt mein ek hi stage kaam karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sab kuch unhi queues se jaata hai: values, kharab items, breakdown aur end mark. Tooti hui stage apni queue khaali karti rehti hai, isliye koi soya nahi rehta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "12 se 13 banta hai, jo 10 se upar hai: wo item kharab hai aur apni jagah par rehta hai. Bina items ke result khaali hai. Koi thread nahi bachta."
+            },
+            {
+              "explanation": "5 se 10 banta hai aur doosri stage toot jaati hai, isliye pehla run exception deta hai. Wahi pipeline phir kaam karti hai. Stream mein bhi item 5 par breakdown hai, aur padhna uske thodi der baad ruk jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pipeline ki ek stage toot gayi. Use apni queue padhte kyun rehna chahiye?",
+        "back": "Uske aage ke threads bhari hui queue par soye ho sakte hain. End mark tak jo aaye wo phenk deti hai, taaki sab khatam ho sakein aur join ho sakein."
+      }
+    }
+  }
+}

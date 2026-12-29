@@ -156,6 +156,22 @@ const FDE_STAGES: readonly Look[] = [
 ];
 export const fdeStageLook = (id: string): Look => FDE_STAGES[Number(id.slice(1))] ?? look("bag", "orange");
 
+/** The stages of LLD Problems in order, D0 to D10: objects, how classes relate, clean design, SOLID, the patterns, threads, whole systems, the interview. */
+const LLD_STAGES: readonly Look[] = [
+  look("window", "blue"),
+  look("graph", "teal"),
+  look("tuning", "green"),
+  look("patterns", "gold"),
+  look("first", "orange"),
+  look("tree", "violet"),
+  look("loop", "pink"),
+  look("gear", "slate"),
+  look("threads", "red"),
+  look("design", "navy"),
+  look("target", "sky"),
+];
+export const lldStageLook = (id: string): Look => LLD_STAGES[Number(id.slice(1))] ?? look("design", "navy");
+
 /** The colour the staff gave a card (console, Catalog), for one of their own. */
 const BY_TONE: Readonly<Record<CoverTone, Tone>> = { pen: "blue", teal: "teal", coin: "gold", ai: "violet" };
 

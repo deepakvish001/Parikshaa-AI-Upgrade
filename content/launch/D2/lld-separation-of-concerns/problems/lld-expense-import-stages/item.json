@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-expense-import-stages",
+  "version": 1,
+  "title": "Expense Import in Clear Stages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "separation-of-concerns"
+    ],
+    "patterns": [
+      "separation-of-concerns",
+      "single-responsibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel mess expenses, rules, words and tests; the common idea of an import with separate stages.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Separation of concerns",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `row words...`: adds the words after `row` to the file as one row\n- `most n`: from now on the check is `LimitCheck(n)`; at the start `n` is 1000\n- `ban c`: from now on the check is the program's own: it says `banned` for the category `c` and allows all else\n- `room n`: a new empty store that takes `n` expenses and refuses the rest; at the start `n` is 100\n- `run`: imports the file with your `LineReport`\n- `sum`: imports the file with the program's own report\n\nAfter `run` and `sum` the file is empty again. The store keeps its expenses.",
+  "output_format": "For `run`: all `lines()`, one a line, then the `summary()`. For `sum` one line: the number that `run` returned, the rupees of the saved rows, and the number of failed rows.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- A row has `1` to `6` words of the characters `a-z`, `0-9` and `-`\n- Numbers have at most `6` digits and no leading zeros\n- `1 ≤ most ≤ 100000, 0 ≤ room ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 0,
+      "max": 999999,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty file run prints only the summary with four zeros, and sum prints 0 0 0."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parser-knows-the-limits.py"
+      },
+      "expect": "WA",
+      "why": "The parser refuses a day over 31 itself, so a broken rule is reported as unreadable text."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rule-left-in-the-importer.py"
+      },
+      "expect": "WA",
+      "why": "The importer still holds the rule about days, so it refuses rows that the program's own check allows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-does-not-hear-the-store.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at what the store answers, so a refused expense is reported as saved."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nrow 3 tea 40\nrow x tea 10\nrow 7 tea\nrow 5 bus 90\nrun\nsum\n",
+          "expected": "2 parse number\n3 parse columns\nsaved 2 parse 2 check 0 save 0\n0 0 0\n",
+          "explanation": "Row 2 has no day that is a number and row 3 has only two words. Row 4 is still saved. After the run the file is empty."
+        },
+        {
+          "input": "13\nmost 500\nroom 1\nrow 40 bus 50\nrow 4 rent 900\nrow 5 bus 50\nrow 6 tea 20\nrun\nroom 5\nban tea\nrow 6 tea 20\nrow 45 bus 60\nrow 1 bus\nsum\n",
+          "expected": "1 check day\n2 check amount\n4 save refused\nsaved 1 parse 0 check 2 save 1\n1 60 2\n",
+          "explanation": "The store has room for one expense, so row 4 is refused by the store. The program's own check has no rule about days, so day 45 is saved, with 60 rupees."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrun\nsum\n",
+          "note": "an empty file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nmost 100\nrow 1 tea 1\nrow 31 tea 100\nrow 0 tea 50\nrow 32 tea 50\nrow 9 tea 0\nrow 9 tea 101\nrow 32 tea 0\nrun\n",
+          "note": "days and amounts at the limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrow x tea y\nrow x tea\nrow 5 tea 5 5\nrow 5\nrow -5 tea 10\nrun\n",
+          "note": "both numbers wrong and a missing word at once"
+        },
+        {
+          "input": "4\nrow 99 tea 10\nrow 999999 tea 999999\nrow 5 7 10\nrun\n",
+          "note": "a day far outside is a number, not bad text"
+        },
+        {
+          "input": "5\nroom 0\nrow 5 tea 10\nrow 6 tea 0\nrun\nsum\n",
+          "note": "a store without any room"
+        },
+        {
+          "input": "8\nroom 2\nrow 1 tea 10\nsum\nrow 2 tea 20\nrow 3 tea 30\nsum\nrow 4 tea 40\nrun\n",
+          "note": "the store is full in the second run"
+        },
+        {
+          "input": "6\nban tea\nrow 50 bus 5000\nrow 0 bus 0\nrow 5 tea 5\nrow 70 milk ten\nrun\n",
+          "note": "the program's check allows every day and amount"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "ban"
+        ],
+        [
+          4,
+          80,
+          "room"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "ban"
+        ],
+        [
+          22,
+          400,
+          "room"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down which words belong to which stage. `number` is about text, `day` is about rules, `refused` is about the store.",
+    "Let the importer hold the four parts and only decide who is asked next.",
+    "In the loop: parse, and on an error call `failed` and go on with the next row. Do the same after the check and after the save. What is left is `saved`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) for a file",
+      "space": "O(n)",
+      "summary": "One loop with every check inside and one catch around it. All mistakes look the same, and a new rule or store means editing the loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for a file",
+      "space": "O(n)",
+      "summary": "Each stage has its own class and its own words. The importer only passes a row on and tells the report where it stopped."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An import loop parses, checks and saves, and says \"bad row\" for everything. How do you get honest errors?",
+    "back": "Give each stage its own class and its own words. The importer asks them in order and tells the report which stage stopped the row."
+  },
+  "related": [
+    "lld-profile-rules-outside-service",
+    "lld-quiz-in-two-languages",
+    "lld-booking-with-new-storage"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharche ka import saaf stages mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `row words...`: `row` ke baad ke words file mein ek row bankar judte hain\n- `most n`: ab se check `LimitCheck(n)` hai; shuru mein `n` 1000 hai\n- `ban c`: ab se check program ka apna hai: category `c` par `banned` kehta hai aur baaki sab chalne deta hai\n- `room n`: naya khaali store jo `n` kharche leta hai aur baaki mana karta hai; shuru mein `n` 100 hai\n- `run`: file ko tumhare `LineReport` ke saath import karta hai\n- `sum`: file ko program ki apni report ke saath import karta hai\n\n`run` aur `sum` ke baad file phir khaali hoti hai. Store apne kharche rakhta hai.",
+      "output_format": "`run` ke liye: saari `lines()`, har ek alag line mein, phir `summary()`. `sum` ke liye ek line: `run` ne jo number return kiya, saved rows ke rupaye, aur fail hui rows ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Ek row mein `1` se `6` words, characters `a-z`, `0-9` aur `-`\n- Numbers mein zyada se zyada `6` digits, aage zero nahi\n- `1 ≤ most ≤ 100000, 0 ≤ room ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali file par run sirf summary print karta hai jisme chaar zero hain, aur sum 0 0 0 print karta hai."
+      },
+      "hints": [
+        "Likho kaun sa word kis stage ka hai. `number` text ki baat hai, `day` niyam ki, `refused` store ki.",
+        "Importer ke paas chaaron hisse hon aur wo sirf tay kare ki agla sawaal kisse hai.",
+        "Loop mein: parse karo, error ho to `failed` call karo aur agli row par jao. Check ke baad aur save ke baad bhi yahi karo. Jo bacha wo `saved` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek loop jisme saare checks andar hon aur bahar ek catch. Saari galtiyan ek jaisi dikhti hain, aur naye niyam ya store ke liye loop badalna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stage ki apni class aur apne words hain. Importer row ko aage badhata hai aur report ko batata hai ki wo kahan ruki."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 2 mein day number nahi hai aur row 3 mein sirf do words hain. Row 4 phir bhi save hoti hai. Run ke baad file khaali hai."
+            },
+            {
+              "explanation": "Store mein ek kharche ki jagah hai, isliye row 4 ko store mana karta hai. Program ke apne check mein day ka koi niyam nahi, isliye day 45 save hota hai, 60 rupaye ke saath."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Import ka loop parse, check aur save karta hai, aur har baat par \"bad row\" kehta hai. Sahi errors kaise milenge?",
+        "back": "Har stage ko apni class aur apne words do. Importer unse kram mein poochta hai aur report ko batata hai ki row kis stage par ruki."
+      }
+    }
+  }
+}

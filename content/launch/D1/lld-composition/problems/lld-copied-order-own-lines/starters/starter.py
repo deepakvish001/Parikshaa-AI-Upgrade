@@ -1,0 +1,46 @@
+class Line:
+    def __init__(self, item, price, quantity):
+        self.item, self.price, self.quantity = item, price, quantity
+
+
+class Order:
+    def add_item(self, item, price, quantity):
+        pass  # TODO
+
+    def set_quantity(self, item, quantity):
+        return False
+
+    def total(self):
+        return 0
+
+    def lines(self):
+        return []
+
+    def copy(self):
+        return Order()
+
+
+# ---- The program around your classes. ----
+def main():
+    orders = {}
+    for _ in range(int(input())):
+        name, o, *a = input().split()
+        order = orders.setdefault(o, Order())
+        if name == "add":
+            order.add_item(a[0], int(a[1]), int(a[2]))
+        elif name == "set":
+            print("yes" if order.set_quantity(a[0], int(a[1])) else "no")
+        elif name == "total":
+            print(order.total())
+        elif name == "show":
+            print(" ".join(f"{x.item}:{x.price}:{x.quantity}" for x in order.lines()) or "-")
+        elif name == "scribble":
+            lines = order.lines()
+            for x in lines:
+                x.quantity = 0
+            lines.clear()
+        else:
+            orders[a[0]] = order.copy()
+
+
+main()

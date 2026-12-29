@@ -399,7 +399,9 @@ describe("deploy-api.yml: the machine is told its commit", () => {
 
   /** Hiring's settings, as GitHub gives them to the step: empty where the environment has no such secret. */
   const SECRETS = ["HIRE_GRIEVANCE_NAME", "HIRE_GRIEVANCE_EMAIL", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "LIVE_RECORDING_S3_ENDPOINT", "LIVE_RECORDING_S3_REGION", "LIVE_RECORDING_S3_BUCKET", "LIVE_RECORDING_S3_ACCESS_KEY", "LIVE_RECORDING_S3_SECRET"];
-  const NONE = Object.fromEntries([...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
+  /** Email and the model, handed over the same way, email in a shape that is looked at first. */
+  const MAIL = ["SMTP_URL", "EMAIL_FROM", "ANTHROPIC_API_KEY"];
+  const NONE = Object.fromEntries([...MAIL, ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
 
   /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */
   const told = (env: Record<string, string>): readonly [number | null, string] => {
@@ -438,6 +440,20 @@ describe("deploy-api.yml: the machine is told its commit", () => {
     expect(given.line).not.toMatch(/value=|HIRE_|LIVE/);
     // A second line would be read as a setting of its own.
     expect(told({ LIVEKIT_API_KEY: "key\nROBOTS=" })).toEqual([1, "::error::LIVEKIT_API_KEY has a line break in it."]);
+  });
+
+  it("hands email's settings and the model's key over the same way, and refuses a mail address it could not send by, without saying it", () => {
+    for (const name of MAIL) expect(update?.env?.[name], name).toBe(`\${{ secrets.${name} }}`);
+    const good = { SMTP_URL: "smtps://asha%40example.in:app-pass$word@smtp.example.in:465", EMAIL_FROM: "Parikshaa <asha@example.in>", ANTHROPIC_API_KEY: "sk-test" };
+    const given = sent(good);
+    expect(given.status, given.last).toBe(0);
+    expect(given.input).toBe(`t\nSMTP_URL=${good.SMTP_URL}\nEMAIL_FROM=${good.EMAIL_FROM}\nANTHROPIC_API_KEY=${good.ANTHROPIC_API_KEY}\n`);
+    expect(given.line).not.toMatch(/smtp|asha|sk-test/);
+    // An @ left as it is in the user's name, and an address alone, are read as they are meant.
+    for (const env of [{ SMTP_URL: "smtps://asha@example.in:pass@smtp.example.in:465" }, { SMTP_URL: "smtp://u:p@smtp.example.in:587" }, { EMAIL_FROM: "asha@example.in" }]) expect(sent(env).status, JSON.stringify(env)).toBe(0);
+    for (const SMTP_URL of ["smtp.example.in", "smtps://smtp.example.in:465", "smtps://u:abcd efgh@smtp.example.in:465", "https://u:p@example.in", "smtps://u:it's@smtp.example.in:465", "smtps://u:p@smtp.example.in:465\nROBOTS="])
+      expect(told({ SMTP_URL }), SMTP_URL).toEqual([1, "::error::SMTP_URL must be smtps://USER:PASSWORD@host:465, with no space in it."]);
+    for (const EMAIL_FROM of ["Parikshaa", "Asha's <a@example.in>", "a@example.in\nROBOTS="]) expect(told({ EMAIL_FROM }), EMAIL_FROM).toEqual([1, "::error::EMAIL_FROM must be an address, such as Parikshaa <name@example.in>."]);
   });
 });
 
@@ -753,6 +769,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "web-page-off": "learn-family-page-cli.js --site 'demo' --family web --off",
     "fde-page-on": "learn-family-page-cli.js --site 'demo' --family fde --on",
     "fde-page-off": "learn-family-page-cli.js --site 'demo' --family fde --off",
+    "lld-page-on": "learn-family-page-cli.js --site 'demo' --family lld --on",
+    "lld-page-off": "learn-family-page-cli.js --site 'demo' --family lld --off",
     "profile-page-on": "learn-profile-page-cli.js --site 'demo' --on",
     "profile-page-off": "learn-profile-page-cli.js --site 'demo' --off",
     "contest-checks-on": "contest-checks-cli.js --site 'demo' --on",

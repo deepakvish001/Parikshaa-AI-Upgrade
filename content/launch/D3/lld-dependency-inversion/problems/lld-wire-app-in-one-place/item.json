@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-wire-app-in-one-place",
+  "version": 1,
+  "title": "Wire a Small App in One Place",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns",
+      "graphs"
+    ],
+    "patterns": [
+      "dependency-injection",
+      "composition-root",
+      "depth-first-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small app, rules, numbers and tests; the common idea of one place that makes all objects from a list of their needs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Dependency inversion",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `in w`: from now on use the `Wiring` with the name `w`, a new one at its first use; at the beginning it is `main`\n- `add name k n1 ... nk`: add a part with `k` needs\n- `scribble name need`: the program adds `need` to its own list, the one it last handed in for `name`\n- `get name`, `close`: call `get` or `closeAll`",
+  "output_format": "- For `add` `yes` or `no`.\n- For `get` the program's makers write one line for each part made: `made app#3 with db#1 log#2`, with `-` when it has no needs. The number counts all parts made so far in the program. Then comes `got app#3`, or `refused` and the text of the exception.\n- For `close` one line `closed app#3` for each part closed.",
+  "constraints": "- `1 ≤ q ≤ 500, 0 ≤ k ≤ 5`\n- every name: `1` to `10` characters from `a-z`, `0-9`, `_` and `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A close with no part made writes nothing. At least one add or get is asked.",
+    "ties": "Of several troubles, the first one met on the walk is reported."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-callers-list.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the list it was handed, so what the program writes into it later becomes a need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-makes-while-checking.py"
+      },
+      "expect": "WA",
+      "why": "Makes each part as soon as its own needs look right, so a trouble found later leaves a half made app."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-the-first-first.py"
+      },
+      "expect": "WA",
+      "why": "Closes in the order of making, so a database is closed while the app on top still uses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seen-twice-means-circle.py"
+      },
+      "expect": "WA",
+      "why": "Calls every name that it meets a second time a circle, though two parts may well need the same one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd app 2 db log\nadd log 0\nadd db 1 file\nadd file 0\nget app\nget log\n",
+          "expected": "yes\nyes\nyes\nyes\nmade file#1 with -\nmade db#2 with file#1\nmade log#3 with -\nmade app#4 with db#2 log#3\ngot app#4\ngot log#3\n",
+          "explanation": "The app needs db first, and db needs file, so file is made first of all. The log exists already when it is asked for, so it is the same number 3."
+        },
+        {
+          "input": "11\nadd mail 0\nadd bill 2 mail app\nget bill\nadd app 1 bill\nget bill\nadd app 0\nin test\nadd app 0\nget app\nclose\nget app\n",
+          "expected": "yes\nyes\nrefused missing app\nyes\nrefused circle bill app bill\nno\nyes\nmade app#1 with -\ngot app#1\nclosed app#1\nmade app#2 with -\ngot app#2\n",
+          "explanation": "The mail part is fine, but nothing is made, because app is missing and later closes a circle. The wiring `test` has an app of its own. After the close a new one is made."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nget app\n",
+          "note": "a name nobody added"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd app 1 app\nget app\nadd bill 2 log log\nadd log 0\nget bill\n",
+          "note": "a part that needs itself, and one need given twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd app 2 db mail\nadd db 1 log\nadd mail 1 log\nadd log 0\nget app\nclose\n",
+          "note": "two parts need the same one: no circle, made once"
+        },
+        {
+          "input": "6\nadd app 1 db\nadd db 1 log\nadd log 1 db\nget app\nget log\nget db\n",
+          "note": "the asked name leads into a circle but is not part of it"
+        },
+        {
+          "input": "6\nadd db 0\nadd app 1 db\nscribble app log\nscribble db app\nget app\nclose\n",
+          "note": "the program writes into its list after the add"
+        },
+        {
+          "input": "8\nadd app 3 db log mail\nadd db 0\nadd log 0\nget app\nclose\nadd mail 0\nget mail\nget app\n",
+          "note": "a refused get leaves nothing behind, the next one starts from number 1"
+        },
+        {
+          "input": "11\nadd db 0\nget db\nin two\nadd db 1 log\nadd log 0\nget db\nadd db 0\nclose\nget db\nin main\nget db\n",
+          "note": "close in one wiring does not touch the other, a second add is refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "wild"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          500,
+          "mix"
+        ],
+        [
+          12,
+          500,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "ladder"
+        ],
+        [
+          22,
+          400,
+          "wild"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How can `get` make nothing when the trouble sits at the very end of the walk? Look before you make.",
+    "Split `get` in two walks over the same needs: one only checks, the other makes. The second cannot fail any more.",
+    "The check carries the path from the asked name to here and a set of names known to be fine. A name on the path is a circle, a name in the set is done."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + e) for a get",
+      "space": "O(n + e)",
+      "summary": "Make the parts in the order they were added. It is right as long as a person keeps that order right, and it makes parts nobody asked for."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d + e) for a get, d the depth of the needs",
+      "space": "O(n + e)",
+      "summary": "One class holds the recipes and the parts made; it checks the whole walk first, then makes each part after its needs and remembers it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every class asks for its parts in the constructor. Who makes the parts, and in what order?",
+    "back": "One place at the edge of the app. It knows what each part needs, checks for gaps and circles, makes needs first, and closes in the opposite order."
+  },
+  "related": [
+    "lld-search-box-two-engines",
+    "lld-attendance-store-handed-in",
+    "lld-billing-without-gateway-codes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti app ko ek hi jagah jodo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `in w`: ab se `w` naam wali `Wiring` istemal karo, pehli baar mein nayi banti hai; shuru mein `main` hoti hai\n- `add name k n1 ... nk`: `k` needs wala part jodo\n- `scribble name need`: program apni us list mein `need` jodta hai jo usne `name` ke liye aakhri baar di thi\n- `get name`, `close`: `get` ya `closeAll` call karo",
+      "output_format": "- `add` par `yes` ya `no`.\n- `get` par program ke makers har bane part ki ek line likhte hain: `made app#3 with db#1 log#2`, needs na hon to `-`. Number program mein ab tak bane saare parts ginta hai. Phir `got app#3` aata hai, ya `refused` aur exception ka text.\n- `close` par har band hue part ki ek line `closed app#3`.",
+      "constraints": "- `1 ≤ q ≤ 500, 0 ≤ k ≤ 5`\n- har naam: `1` se `10` characters, `a-z`, `0-9`, `_` aur `-` mein se",
+      "statement_rules": {
+        "output_when_empty": "Koi part bana na ho to close kuch nahi likhta. Kam se kam ek add ya get hota hai.",
+        "ties": "Kai gadbad hon to chaal mein jo pehle mile wahi batayi jaati hai."
+      },
+      "hints": [
+        "Gadbad chaal ke bilkul ant mein ho to `get` kuch bhi na banaye, ye kaise hoga? Banane se pehle dekho.",
+        "`get` ko unhi needs par do chaal mein baanto: ek sirf check karti hai, doosri banati hai. Doosri ab fail nahi ho sakti.",
+        "Check apne saath maange hue naam se yahan tak ka raasta rakhta hai, aur theek naamon ka ek set. Raaste par mila naam circle hai, set mein mila naam ho chuka."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Parts ko jodne ke kram mein banao. Jab tak insaan kram sahi rakhe tab tak theek hai, aur aise parts bhi bante hain jo kisi ne maange nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek class recipes aur bane hue parts rakhti hai; pehle poori chaal check karti hai, phir har part ko uski needs ke baad banati hai aur yaad rakhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "App ko pehle db chahiye, aur db ko file, isliye sabse pehle file banti hai. Log maangte waqt pehle se bana hai, isliye wahi number 3 hai."
+            },
+            {
+              "explanation": "Mail part theek hai, par kuch nahi banta, kyunki app missing hai aur baad mein circle bana deta hai. `test` wiring ka apna app hai. Close ke baad naya banta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har class constructor mein apne parts maangti hai. Parts kaun banata hai, aur kis kram mein?",
+        "back": "App ke kinaare par ek hi jagah. Use pata hai har part ko kya chahiye, wo kami aur circle dekhti hai, needs pehle banati hai, aur ulte kram mein band karti hai."
+      }
+    }
+  }
+}

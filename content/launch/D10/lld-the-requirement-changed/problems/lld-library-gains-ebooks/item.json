@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-library-gains-ebooks",
+  "version": 1,
+  "title": "Library Gains E-Books That End by Themselves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "machine-coding",
+      "changing-requirements"
+    ],
+    "patterns": [
+      "polymorphism",
+      "open-closed",
+      "factory-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own town library, lending rules, numbers and tests; the common interview step of adding digital items to a lending system written for paper books.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d10",
+      "module": "The requirement changed",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; the first one is a `library`.\n\n- `library limit`: a new library without items\n- `paper title copies`, `ebook title seats total`: add your items\n- `game title`: adds the program's own item, a single box, due after 3 days, open until given back, with a fine of 10 when it is late at all\n- `lend member title day`, `back member title day`, `loans member day`",
+  "output_format": "`yes` or `no` for each added item, the word for `lend`, the number for `back`, and for `loans` the texts joined by spaces, `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ copies, seats, total ≤ 100`\n- `1 ≤ day ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "copies",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A member without open loans, also one the library has never seen, has the list `-`."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ended-loans-still-count.py"
+      },
+      "expect": "WA",
+      "why": "The library drops a loan only when it is given back, so an e-book that has ended still counts for its reader."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seat-waits-for-a-return.py"
+      },
+      "expect": "WA",
+      "why": "The e-book frees a seat only when somebody gives it back, so readers whose loan has ended keep their seats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lends-before-it-checks.py"
+      },
+      "expect": "WA",
+      "why": "Takes the item before it looks at the member's limit, so a refused member uses up a copy and one of the total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-library-knows-the-fine.py"
+      },
+      "expect": "WA",
+      "why": "Works out every fine with the paper rule in the library, so other kinds of items are charged wrongly."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nlibrary 2\npaper gita 1\nebook atlas 1 5\nlend asha gita 1\nlend asha atlas 2\nlend ben atlas 3\nloans asha 4\nback asha atlas 5\nlend ben atlas 5\nback asha gita 18\n",
+          "expected": "yes\nyes\nok\nok\nnone\ngita:15 atlas:9\n0\nok\n6\n",
+          "explanation": "The only seat of the atlas is Asha's until she gives it back on day 5. The paper book was due on day 15, so on day 18 the fine is 3 × 2."
+        },
+        {
+          "input": "14\nlibrary 1\nebook atlas 1 2\ngame ludo\nlend asha atlas 1\nlend asha ludo 8\nback asha atlas 9\nlend asha ludo 9\nlend asha atlas 13\nlend ben atlas 13\nback asha ludo 14\nlend asha atlas 14\nback ben atlas 15\nlend dev atlas 15\nloans ben 15\n",
+          "expected": "yes\nyes\nok\nlimit\n-1\nok\nlimit\nok\n10\nnone\n0\nnone\n-\n",
+          "explanation": "On day 8 the atlas is still open, on day 9 it has ended by itself, so there is nothing to give back and Asha may take the game. The atlas is lent to Ben: that is its second and last loan, so nobody gets it on day 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nlibrary 1\nlend asha gita 1\nback asha gita 1\nloans asha 1\n",
+          "note": "a library with no items"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nlibrary 3\npaper gita 1\nebook atlas 1 9\nlend asha gita 1\nlend asha atlas 1\nloans asha 8\nloans asha 9\nlend asha atlas 15\nlend asha atlas 16\nback asha gita 16\n",
+          "note": "the due day itself and the day after, for paper and for an e-book"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nlibrary 1\npaper gita 2\npaper veda 2\nlend asha gita 1\nlend asha gita 1\nlend asha veda 1\nlend asha veda 20\nlend asha gita 20\nback asha gita 20\nlend asha veda 20\nloans asha 20\n",
+          "note": "limit comes before late, has before limit"
+        },
+        {
+          "input": "10\nlibrary 1\nebook atlas 2 2\npaper gita 1\nlend asha gita 1\nlend asha atlas 1\nlend asha atlas 1\nlend asha atlas 1\nlend ben atlas 1\nlend dev atlas 1\nlend esha atlas 9\n",
+          "note": "refused loans use nothing up"
+        },
+        {
+          "input": "8\nlibrary 1\nebook atlas 1 3\nlend asha atlas 1\nlend asha atlas 8\nlend asha atlas 9\nlend ben atlas 16\nlend ben atlas 17\nloans ben 17\n",
+          "note": "an ended e-book frees its seat with no return, and can be lent again to the same reader"
+        },
+        {
+          "input": "9\nlibrary 3\ngame ludo\ngame carrom\nlend asha ludo 1\nlend asha carrom 4\nback asha carrom 5\nlend asha carrom 5\nback asha ludo 90\nlend asha carrom 90\n",
+          "note": "a late game stops the next loan, and costs 10 however late"
+        },
+        {
+          "input": "9\nlibrary 2\nebook atlas 1 1\npaper atlas 5\nlend asha atlas 1\nlend ben atlas 1\nlibrary 2\nloans asha 1\nebook atlas 1 1\nlend ben atlas 1\n",
+          "note": "a title is there only once, whatever its kind; two libraries know nothing of each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "ebook"
+        ],
+        [
+          4,
+          80,
+          "late"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "ebook"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "ebook"
+        ],
+        [
+          22,
+          400,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down what the library asks about a paper loan today: is it still open, when is it due, what is the fine. Who could answer that for an e-book?",
+    "Let `PaperBook` and `Ebook` each make their own kind of loan. The library keeps member, title and loan, and asks.",
+    "An e-book sends no message when it ends. So always ask `isOpen(day)` with the day of the question, in the library and when an item counts its open loans."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l) for a call",
+      "space": "O(l)",
+      "summary": "Add an `if` for e-books in `lend`, `giveBack` and `loans`. That is three places to remember for each new kind, and the program's game fits in none of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(l) for a call, with l open loans",
+      "space": "O(l)",
+      "summary": "Each item makes its own loans, each loan knows when it is open and what it costs, and the library keeps only its rules for members."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Paper loans end when given back, e-book loans end by themselves. How does one library handle both?",
+    "back": "Each item makes its own kind of loan, and the loan answers whether it is open on a day and what it costs. The library asks and never looks at the kind."
+  },
+  "related": [
+    "lld-expenses-gain-currencies-edits",
+    "lld-board-gains-camel-and-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library mein apne aap khatam hone wali e-books judti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; pehli command `library` hoti hai.\n\n- `library limit`: nayi library, bina items ke\n- `paper title copies`, `ebook title seats total`: tumhare items jodte hain\n- `game title`: program ka apna item jodta hai, sirf ek dabba, 3 din baad due, wapas hone tak open, aur zara bhi late ho to fine 10\n- `lend member title day`, `back member title day`, `loans member day`",
+      "output_format": "Har jode gaye item ke liye `yes` ya `no`, `lend` ke liye uska word, `back` ke liye number, aur `loans` ke liye texts beech mein space ke saath, `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 10`\n- `1 ≤ copies, seats, total ≤ 100`\n- `1 ≤ day ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Jis member ke open loans nahi, ya jise library ne kabhi dekha nahi, uski list `-` hai."
+      },
+      "hints": [
+        "Likho ki library aaj paper loan ke baare mein kya poochti hai: kya open hai, kab due hai, fine kitna. E-book ke liye iska jawab kaun de sakta hai?",
+        "`PaperBook` aur `Ebook` dono ko apni tarah ka loan banane do. Library member, title aur loan rakhti hai, aur poochti hai.",
+        "E-book khatam hote waqt koi khabar nahi bhejti. Isliye hamesha sawaal ke din ke saath `isOpen(day)` poocho, library mein bhi aur jab item apne open loans ginta hai tab bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`lend`, `giveBack` aur `loans` mein e-books ke liye `if` jodo. Har nayi kism ke liye teen jagah yaad rakhni padti hain, aur program ka game kisi mein nahi baithta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har item apne loans banata hai, har loan jaanta hai ki wo kab open hai aur kitna fine hai, aur library sirf members ke niyam rakhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Atlas ki ek hi seat day 5 tak Asha ke paas hai, jab wo use wapas karti hai. Paper book day 15 ko due thi, isliye day 18 par fine 3 × 2 hai."
+            },
+            {
+              "explanation": "Day 8 ko atlas ab bhi open hai, day 9 ko wo apne aap khatam ho chuka hai, isliye wapas karne ko kuch nahi aur Asha game le sakti hai. Atlas Ben ko milta hai: ye uska doosra aur aakhri loan hai, isliye day 15 ko kisi ko nahi milta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Paper loans wapas karne par khatam hote hain, e-book loans apne aap. Ek library dono ko kaise sambhale?",
+        "back": "Har item apni tarah ka loan banata hai, aur loan batata hai ki kis din open hai aur kitna fine hai. Library poochti hai, kism kabhi nahi dekhti."
+      }
+    }
+  }
+}

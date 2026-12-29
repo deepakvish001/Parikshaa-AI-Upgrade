@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-trim-mask-count-source",
+  "version": 1,
+  "title": "Trim, Mask and Count a Source",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "decorator"
+    ],
+    "patterns": [
+      "decorator",
+      "composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shelf of texts, rules, numbers and tests; the common idea of adding duties to a data source by wrapping it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Decorator",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `put key text`: the shelf keeps `text` under `key` and forgets the old one\n- `new`: the stack is again the bare shelf (as at the beginning); the texts stay\n- `trim limit`, `mask keep`, `count`, `flip`: wrap the stack in a new `Trimmed`, `Masked`, `Counted` or `Flipped`\n- `read key`: read the outermost wrapper of the stack\n- `counts`: ask every `Counted` of the stack\n- `fetches`: how often the shelf was read since the program began",
+  "output_format": "- `read`: the text, or `-` when it is empty.\n- `counts`: one word `reads:letters` for each `Counted`, the innermost first, joined by spaces; `-` when there is none.\n- `fetches`: the number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 30, 0 ≤ keep ≤ 30`\n- 1 to 10 characters a-z in a key, 1 to 30 characters a-z, 0-9, _ or - in a text\n- 0 to 20 wrappers in a stack",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text is printed as `-`. At least one question is asked."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-count-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the numbers on the class, so all counters of the program share one pair of numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-inner-twice.py"
+      },
+      "expect": "WA",
+      "why": "Reads the inner source once to look at the length and once more for the text, so everything inside counts double."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-first-answer.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the masked text of a key, so a text that changes on the shelf is never seen again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nput phone 9876543210\ntrim 8\nmask 4\ncount\nread phone\nread home\ncounts\n",
+          "expected": "****5432\n-\n2:8\n",
+          "explanation": "The shelf gives ten digits, `Trimmed` leaves 98765432 and `Masked` hides the first four. There is nothing under `home`, but it was a read: two reads, 8 characters."
+        },
+        {
+          "input": "11\nput pin ab12345\ncount\nmask 3\ntrim 5\nread pin\ncount\nread pin\ncounts\nfetches\nflip\nread pin\n",
+          "expected": "****3\n****3\n2:14 1:5\n2\n3****\n",
+          "explanation": "Masked first, then trimmed: `****345` becomes `****3`. The inner counter saw two texts of 7 characters, the outer one a single text of 5. Each read asked the shelf once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nread pan\n",
+          "note": "the bare shelf with nothing on it"
+        },
+        {
+          "input": "1\ncounts\n",
+          "note": "no counter in the stack"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nput pan abcd\ntrim 4\nmask 4\nread pan\nmask 3\nread pan\ntrim 3\nread pan\n",
+          "note": "exactly the limit and exactly the kept characters"
+        },
+        {
+          "input": "4\nput pan a-1_z\nmask 0\nread pan\nfetches\n",
+          "note": "nothing is kept, everything is hidden"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput code abcdef\nmask 2\ncount\nread code\nput code xy9\nread code\ncounts\n",
+          "note": "the text changes between two reads"
+        },
+        {
+          "input": "6\nput code abcdef\ncount\ntrim 9\ntrim 2\nread code\ncounts\n",
+          "note": "a counter under a trim is read once for one read"
+        },
+        {
+          "input": "8\nput home green-gate\ncount\nread home\nmask 2\ncount\nread home\nread pan\ncounts\n",
+          "note": "two counters of different age"
+        },
+        {
+          "input": "7\nput pan abc\ncount\nread pan\nnew\ncount\ncounts\nfetches\n",
+          "note": "a new stack starts with new numbers"
+        },
+        {
+          "input": "6\nput phone 12345678\nmask 6\nflip\nmask 5\nread phone\nfetches\n",
+          "note": "masking twice, with the text turned around between"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "count"
+        ],
+        [
+          4,
+          80,
+          "deep"
+        ],
+        [
+          5,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "count"
+        ],
+        [
+          22,
+          500,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every class here has the same shape: it holds one `Source` and is one.",
+    "Call `inner.read(key)` once, keep the answer in a local variable, and work on that variable.",
+    "For `Masked`, first find how many characters to hide: the length less `keep`, but not below 0. This also handles `keep` equal to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w) for a read, w steps",
+      "space": "O(w)",
+      "summary": "One source class with switches for trimming, masking and counting. Each new mix or order needs one more branch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) for a read, w wrappers",
+      "space": "O(1) for a wrapper",
+      "summary": "One small class for one duty. Each reads its inner source once and works on the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A wrapper needs the inner answer in two places. What must it do?",
+    "back": "Call the inner object once and keep the answer in a local variable. A second call may cost time, count twice, or bring another answer."
+  },
+  "related": [
+    "lld-dosa-toppings-wrapped",
+    "lld-log-steps-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Source ko trim, mask aur count karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `put key text`: shelf `key` ke neeche `text` rakhti hai aur purana bhool jaati hai\n- `new`: stack phir sirf shelf hai (jaise shuru mein); texts rehte hain\n- `trim limit`, `mask keep`, `count`, `flip`: stack ko naye `Trimmed`, `Masked`, `Counted` ya `Flipped` mein lapeto\n- `read key`: stack ke sabse bahar wale wrapper ko read karo\n- `counts`: stack ke har `Counted` se poocho\n- `fetches`: program shuru hone se ab tak shelf kitni baar read hui",
+      "output_format": "- `read`: text, ya `-` jab wo khaali ho.\n- `counts`: har `Counted` ke liye ek word `reads:letters`, sabse andar wala pehle, beech mein space; `-` jab ek bhi na ho.\n- `fetches`: number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 30, 0 ≤ keep ≤ 30`\n- key mein 1 se 10 akshar a-z, text mein 1 se 30 characters a-z, 0-9, _ ya -\n- ek stack mein 0 se 20 wrappers",
+      "statement_rules": {
+        "output_when_empty": "Khaali text `-` chhapta hai. Kam se kam ek sawaal poochha jaata hai."
+      },
+      "hints": [
+        "Yahan har class ki shakal ek hi hai: uske andar ek `Source` hai aur wo khud bhi wahi hai.",
+        "`inner.read(key)` ek baar call karo, jawab local variable mein rakho, aur usi variable par kaam karo.",
+        "`Masked` ke liye pehle nikalo kitne characters chhupane hain: length minus `keep`, par 0 se neeche nahi. Isse `keep` 0 wala case bhi ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi source class jisme trimming, masking aur counting ke switch hon. Har naye mel ya kram ke liye ek aur branch chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek kaam ke liye ek chhoti class. Har ek apne inner source ko ek baar read karti hai aur jawab par kaam karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shelf das digits deti hai, `Trimmed` 98765432 chhodta hai aur `Masked` pehle chaar chhupata hai. `home` ke neeche kuch nahi, par wo bhi read tha: do reads, 8 characters."
+            },
+            {
+              "explanation": "Pehle mask, phir trim: `****345` se `****3` bana. Andar wale counter ne 7 characters ke do text dekhe, bahar wale ne 5 ka ek. Har read ne shelf se ek baar poochha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Wrapper ko andar ka jawab do jagah chahiye. Use kya karna chahiye?",
+        "back": "Inner object ko ek baar call karo aur jawab local variable mein rakho. Doosri call time le sakti hai, do baar gini ja sakti hai, ya doosra jawab la sakti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-one-money-format",
+  "version": 1,
+  "title": "Four Price Labels, One Money Format",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "clean-code",
+      "oop",
+      "dry"
+    ],
+    "patterns": [
+      "single-responsibility",
+      "dry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop labels, formats, numbers and tests; the common idea of one class that turns money into text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Do not repeat yourself (DRY)",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `use rupee` or `use whole`: make new labels with `RupeeFormat` or with the program's `WholeRupees` (at the beginning `rupee` is in use)\n- `shelf paise`, `pack paise pieces`, `each paise pieces`, `sale paise percent`: ask for a label",
+  "output_format": "One line for every label asked for: its text.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ paise ≤ 1000000`\n- `1 ≤ pieces ≤ 1000`\n- `0 ≤ percent ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "paise",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the price in paise"
+    },
+    {
+      "name": "pieces",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one label is asked for. An amount of zero is written Rs 0.00.",
+    "ties": "An exact half of a paisa is rounded up by RupeeFormat."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shelf-writes-its-own-text.py"
+      },
+      "expect": "WA",
+      "why": "The shelf label still builds its own text, so another format changes three labels and not the fourth."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounded-before-the-format.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the sale price down before handing it over, so the format never sees the exact amount."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nshelf 2505\npack 1250 4\neach 1000 3\nsale 2000 10\n",
+          "expected": "Rs 25.05\nRs 50.00\nRs 3.33\nRs 18.00\n",
+          "explanation": "All four labels have the same form. One third of 1000 paise is 333 and a third, and the nearest whole paisa is 333."
+        },
+        {
+          "input": "6\neach 25 2\nuse whole\nshelf 2505\nsale 201 50\nuse rupee\nsale 201 50\n",
+          "expected": "Rs 0.13\n26/-\n2/-\nRs 1.01\n",
+          "explanation": "Half of 25 paise is 12.5 and goes up to 13. The program's format rounds up to a full rupee, also on the shelf label. Half of 201 is 100.5, so `RupeeFormat` writes 101 paise."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshelf 1\n",
+          "note": "one paisa"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\neach 149 100\neach 150 100\neach 151 100\nsale 1 50\nsale 1 51\nsale 1 49\n",
+          "note": "just under, exactly on and just over a half"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nsale 999 100\nsale 999 0\nuse whole\nsale 999 100\nsale 999 0\nsale 1 100\n",
+          "note": "everything taken off, and nothing taken off"
+        },
+        {
+          "input": "5\nuse whole\nshelf 100\npack 101 1\neach 100 3\nsale 200 50\n",
+          "note": "the program's format on all four labels"
+        },
+        {
+          "input": "3\nuse whole\nsale 101 1\neach 201 2\n",
+          "note": "an exact amount a little above a full rupee: rounding first would lose it"
+        },
+        {
+          "input": "4\nshelf 5\nshelf 105\npack 101 5\neach 1009 1\n",
+          "note": "paise below ten keep two digits"
+        },
+        {
+          "input": "3\neach 1999 20\nsale 1999 5\neach 399 2\n",
+          "note": "rounding carries into the next rupee"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "half"
+        ],
+        [
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          "half"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "half"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which lines of `Labels` are about the shop's sums, and which are about how money looks? Only the first kind should stay.",
+    "Every label is some amount divided by some number. For `shelf` that number is 1. What is it for `sale`?",
+    "To round `a / b` to the nearest whole number with halves up, use whole-number division: `(2a + b) / (2b)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a label",
+      "space": "O(1)",
+      "summary": "Repair the rounding and the text in each of the four methods. The labels agree, but another format cannot be used and a fifth label needs a fifth copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a label",
+      "space": "O(1)",
+      "summary": "One class knows how money is rounded and written; the labels only say which exact amount they mean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Four methods write a price as text, and each rounds a little differently. What do you change?",
+    "back": "Give rounding and text to one format class. The four methods hand it the exact amount and never build the text themselves."
+  },
+  "related": [
+    "lld-sign-up-one-check",
+    "lld-discount-rule-one-home"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaar price label, ek money format",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `use rupee` ya `use whole`: `RupeeFormat` ya program ke `WholeRupees` ke saath naye labels banao (shuru mein `rupee` chalta hai)\n- `shelf paise`, `pack paise pieces`, `each paise pieces`, `sale paise percent`: label maango",
+      "output_format": "Har maange gaye label ke liye ek line: uska text.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ paise ≤ 1000000`\n- `1 ≤ pieces ≤ 1000`\n- `0 ≤ percent ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek label maanga jaata hai. Zero amount Rs 0.00 likha jaata hai.",
+        "ties": "Theek aadha paisa RupeeFormat mein upar round hota hai."
+      },
+      "hints": [
+        "`Labels` ki kaun si lines dukaan ke hisaab ki hain, aur kaun si is baare mein ki paisa kaisa dikhe? Sirf pehli tarah ki lines rehni chahiye.",
+        "Har label koi amount hai jo kisi number se divide hua hai. `shelf` ke liye wo number 1 hai. `sale` ke liye kya hai?",
+        "`a / b` ko sabse paas ke poore number tak round karne ke liye, aadha upar, poore number wala division lo: `(2a + b) / (2b)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaro methods mein rounding aur text alag alag theek karo. Label mil jaate hain, par doosra format nahi lag sakta aur paanchve label ko paanchvi copy chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek class jaanti hai ki paisa kaise round hota aur likha jaata hai; labels sirf batate hain ki exact amount kaun sa hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaro label ek hi roop ke hain. 1000 paise ka ek tihaai 333 aur ek tihaai paisa hai, aur sabse paas ka poora paisa 333 hai."
+            },
+            {
+              "explanation": "25 paise ka aadha 12.5 hai aur upar 13 ho jaata hai. Program ka format poore rupaye tak upar jaata hai, shelf label par bhi. 201 ka aadha 100.5 hai, isliye `RupeeFormat` 101 paise likhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chaar methods daam ko text mein likhte hain, aur har ek thoda alag round karta hai. Kya badloge?",
+        "back": "Rounding aur text ek format class ko do. Chaaro methods use exact amount dete hain aur text khud kabhi nahi banate."
+      }
+    }
+  }
+}

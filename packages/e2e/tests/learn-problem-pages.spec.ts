@@ -7,8 +7,8 @@ import { ok } from "./learn-planner-seed.js";
 import { turnOnTwoStep } from "./support.js";
 
 /**
- * DSA, ML, Web and FDE Problems (packages/web/src/learn/LearnProblems.tsx, family-path.tsx) on the real API and database: each
- * page lists its own problems alone, ML and FDE Problems by their stages and chapters; a problem opens in its page's order; and a
+ * DSA, ML, Web, FDE and LLD Problems (packages/web/src/learn/LearnProblems.tsx, family-path.tsx) on the real API and database: each
+ * page lists its own problems alone, ML, FDE and LLD Problems by their stages and chapters; a problem opens in its page's order; and a
  * site whose settings have the new screens off has no link to them and no page. In both themes, at a laptop's and a
  * phone's width.
  */
@@ -38,6 +38,10 @@ async function seedPages(request: APIRequestContext, site: string, on: readonly 
   const patience = [await problem("fde-courier-waits", "The courier says wait", "medium", ["apis", "retries"])];
   await track("fde-f0", "What an FDE does", [{ title: "The job, day by day", items: [caseOne] }]);
   await track("fde-f3", "Joining APIs", [{ title: "Retries that do no harm", items: patience }]);
+  const arrow = await ok(request, "post", "/bank", { question: { kind: "mcq", stem: "A bill cannot live without its order. Which arrow joins the two in the class diagram?", maxScore: 1, rubric: [], options: ["Composition", "Association", "Dependency", "Inheritance"], correctIndex: 0 }, difficulty: "easy", tags: ["class-diagrams"] }, staff);
+  const choice = { problemId: (await ok(request, "post", "/practice-admin/problems", { bankQuestionId: arrow["id"], title: "Which arrow is it", slug: "lld-which-arrow" }, staff))["id"] as string };
+  await track("lld-d0", "OOP foundations", [{ title: "Classes and objects", items: [await problem("lld-tiffin-box", "A tiffin box that counts", "easy", ["classes"])] }]);
+  await track("lld-d10", "The interview, end to end", [{ title: "Requirements and class diagrams", items: [choice] }]);
   await track("ml-m4", "Data and measuring", [{ title: "Cleaning data", items: cleaning }]);
   await ok(request, "put", "/practice-admin/learn-config", { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (on.includes(s.id) ? { ...s, state: "on" } : s)) } }, staff);
 }
@@ -45,7 +49,7 @@ async function seedPages(request: APIRequestContext, site: string, on: readonly 
 test.beforeAll(async ({ request, browserName }) => {
   SITE = `e2e-pages-${browserName}`;
   OFF = `e2e-pages-off-${browserName}`;
-  await seedPages(request, SITE, ["practice", "ml", "web", "fde"]);
+  await seedPages(request, SITE, ["practice", "ml", "web", "fde", "lld"]);
   await seedPages(request, OFF, ["practice"]);
 });
 
@@ -130,6 +134,17 @@ for (const [width, height, theme] of [
     if (width <= 860) await page.getByRole("tab", { name: "Answer", exact: true }).click();
     await expect(page.getByText("Who reads the report, and what do they decide with it?").filter({ visible: true }).first()).toBeVisible();
     await sound(page, "an FDE case");
+
+    // LLD Problems: 11 stages, its class problems and its choice questions in one order.
+    await page.goto(`/practice/${SITE}/lld?learn_v2=1`);
+    await expect(page.getByRole("heading", { level: 1, name: "LLD Problems" })).toBeVisible();
+    await expect(path.getByRole("button", { name: /^D\d+ / })).toHaveCount(11);
+    await expect(table.getByRole("link")).toHaveText(["Number 1. A tiffin box that counts", "Number 2. Which arrow is it"]);
+    await sound(page, "LLD Problems");
+    await page.getByRole("link", { name: "Start: #1 A tiffin box that counts" }).click();
+    await expect(page).toHaveURL(/\/problems\/lld-tiffin-box\?order=lld$/);
+    if (width <= 860) await page.getByRole("tab", { name: "Problem", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Next problem" }).filter({ visible: true }).first()).toHaveAttribute("href", /\/problems\/lld-which-arrow\?order=lld$/);
   });
 }
 
@@ -140,11 +155,12 @@ test("screens that are off have no link and no page", async ({ page }) => {
   await expect(page.getByRole("link", { name: "ML Problems" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Web Problems" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "FDE Problems" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "LLD Problems" })).toHaveCount(0);
   // Its own list has no ML problem either.
   await expect(page.getByRole("table").getByRole("link")).toHaveText(["Count to ten", "The shortest lane"]);
-  for (const screen of ["ml", "web", "fde"]) {
+  for (const screen of ["ml", "web", "fde", "lld"]) {
     await page.goto(`/practice/${OFF}/${screen}?learn_v2=1`);
     await expect(page).not.toHaveURL(new RegExp(`/${OFF}/${screen}(\\?|$)`));
-    await expect(page.getByRole("heading", { level: 1, name: /ML Problems|Web Problems|FDE Problems/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: /ML Problems|Web Problems|FDE Problems|LLD Problems/ })).toHaveCount(0);
   }
 });

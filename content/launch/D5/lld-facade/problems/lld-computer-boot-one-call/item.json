@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-computer-boot-one-call",
+  "version": 1,
+  "title": "Computer Boot Behind One Call",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "facade"
+    ],
+    "patterns": [
+      "facade",
+      "stop-at-first-failure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own computer lab, rules, numbers and tests; the common idea of a boot that hides the parts of a computer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d5",
+      "module": "Facade",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The first is a `pc`.\n\n- `pc name need`: make a new computer and go to it; an older one of the same name is gone. Power and CPU work, 512 MB are good, both sectors are empty.\n- `use name`: go to a computer made before\n- `power 0`, `power 1`, `cpu 0`, `cpu 1`: from now on this part fails (0) or works (1)\n- `memory mb`: from now on so many MB are good\n- `disk sector system`: store a system there; `wipe sector`: empty it\n- `boot`, `shutdown`: call the computer you are at",
+  "output_format": "For every `boot` and `shutdown`: the lines the parts write (`name power on`, `name power off`, `name memory check`, `name disk read sector`, `name cpu run system mb`, `name cpu halt`). Then the word of `boot()`, or for `shutdown` the word `off` when true was returned and `refused` when false. A part writes its line also when it fails.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ need ≤ 4096, 0 ≤ mb ≤ 4096`\n- `sector is 0 or 1`\n- `name, system: 1 to 10 characters of a-z and 0-9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 4096
+    },
+    {
+      "name": "mb",
+      "type": "int",
+      "min": 0,
+      "max": 4096
+    },
+    {
+      "name": "sector",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one boot or shutdown is called, and each prints a word, so the output is never empty."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-everybody-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads the disk before it looks at the answer of the memory, so a part after the failure is called."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-power-on.py"
+      },
+      "expect": "WA",
+      "why": "Returns the word of the failure and forgets that the power is on already."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-the-system.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the system found at the first boot, so a disk changed later is not read again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\npc lab1 256\ndisk 1 mint\nboot\nboot\nshutdown\nshutdown\n",
+          "expected": "lab1 power on\nlab1 memory check\nlab1 disk read 0\nlab1 disk read 1\nlab1 cpu run mint 512\nready\nalready\nlab1 cpu halt\nlab1 power off\noff\nrefused\n",
+          "explanation": "Sector 0 is empty, so the spare is read and gives mint. The second boot calls no part. After the shutdown nothing is left to shut down."
+        },
+        {
+          "input": "8\npc lab1 600\ndisk 0 mint\nboot\nmemory 600\ncpu 0\nboot\npower 0\nboot\n",
+          "expected": "lab1 power on\nlab1 memory check\nlab1 power off\nno-memory\nlab1 power on\nlab1 memory check\nlab1 disk read 0\nlab1 cpu run mint 600\nlab1 power off\nno-run\nlab1 power on\nno-power\n",
+          "explanation": "512 is less than 600, so the disk is not read and the power goes off. With 600 MB the boot comes as far as the CPU. A power that never came on is not switched off."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\npc a 1\nboot\n",
+          "note": "an empty disk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\npc a 512\ndisk 0 x\nboot\nshutdown\nmemory 511\nboot\nshutdown\n",
+          "note": "exactly the MB needed, then one less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npc a 1\ndisk 0 x\ndisk 1 y\nboot\n",
+          "note": "the main sector is used, the spare is not read"
+        },
+        {
+          "input": "8\npc a 1\ndisk 0 x\nboot\nshutdown\ndisk 0 y\nboot\nshutdown\nboot\n",
+          "note": "the system changes between two boots"
+        },
+        {
+          "input": "10\npc a 1\ndisk 0 x\nboot\npower 0\ncpu 0\nwipe 0\nboot\nshutdown\nboot\nshutdown\n",
+          "note": "parts break while the computer runs"
+        },
+        {
+          "input": "9\npc a 1\ndisk 1 x\npc b 1\nboot\nuse a\nboot\nuse b\nboot\nshutdown\n",
+          "note": "two computers, one runs and one fails"
+        },
+        {
+          "input": "7\npc a 1\ndisk 0 x\ncpu 0\nboot\ncpu 1\nboot\nboot\n",
+          "note": "a failure is not remembered after the repair"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          "one"
+        ],
+        [
+          2,
+          50,
+          "mix"
+        ],
+        [
+          3,
+          80,
+          "one"
+        ],
+        [
+          4,
+          120,
+          "mix"
+        ],
+        [
+          5,
+          250,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "mix"
+        ],
+        [
+          12,
+          2000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "one"
+        ],
+        [
+          22,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the caller of `boot()` need to know about sectors and MB? Only one word at the end.",
+    "Ask one part, look at its answer, and leave at once if it is bad. Do not collect all answers first.",
+    "Three failures need the power off again. Put the steps after the power into a private method that returns a word, and switch off in one place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a boot",
+      "space": "O(1)",
+      "summary": "Call all four parts, keep their answers, and then look for the first bad one. Parts after the failure are called though they must not be."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a boot",
+      "space": "O(1)",
+      "summary": "One class asks part after part and leaves at the first bad answer; one single place switches the power off again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "`boot()` works through four parts. How should it handle a failure in the middle?",
+    "back": "Ask one part at a time and leave at the first bad answer, so that no later part is called. Clean up in one place, and tell the caller one word."
+  },
+  "related": [
+    "lld-home-theatre-evening",
+    "lld-exam-day-desk",
+    "lld-travel-desk-undo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek call ke peeche computer ka boot",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Pehli command `pc` hoti hai.\n\n- `pc name need`: naya computer banao aur us par jao; isi naam ka purana hat jaata hai. Power aur CPU chalte hain, 512 MB theek hain, dono sector khaali hain.\n- `use name`: pehle bane computer par jao\n- `power 0`, `power 1`, `cpu 0`, `cpu 1`: ab se ye part fail hota hai (0) ya chalta hai (1)\n- `memory mb`: ab se itne MB theek hain\n- `disk sector system`: wahan system rakho; `wipe sector`: use khaali karo\n- `boot`, `shutdown`: jis computer par ho use call karo",
+      "output_format": "Har `boot` aur `shutdown` ke liye: wo lines jo parts likhte hain (`name power on`, `name power off`, `name memory check`, `name disk read sector`, `name cpu run system mb`, `name cpu halt`). Phir `boot()` ka shabd, ya `shutdown` ke liye true return hone par `off` aur false par `refused`. Part fail hone par bhi apni line likhta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ need ≤ 4096, 0 ≤ mb ≤ 4096`\n- `sector is 0 or 1`\n- `name, system: 1 to 10 characters of a-z and 0-9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek boot ya shutdown call hota hai aur har ek ek shabd print karta hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "`boot()` call karne wale ko sectors aur MB ke baare mein kya jaanna hai? Aakhir mein sirf ek shabd.",
+        "Ek part se poocho, jawab dekho, aur kharab ho to turant nikal jao. Pehle saare jawab ikatthe mat karo.",
+        "Teen failures mein power wapas band karni hai. Power ke baad ke kadam ek private method mein rakho jo shabd return kare, aur band ek hi jagah karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chaaron parts ko call karo, jawab rakho, phir pehla kharab dhoondho. Failure ke baad wale parts ko bhi call chali jaati hai, jo nahi jaani chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek class ek ke baad ek part se poochti hai aur pehle kharab jawab par nikal jaati hai; power wapas band ek hi jagah hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sector 0 khaali hai, isliye spare padha jaata hai aur mint milta hai. Doosra boot kisi part ko call nahi karta. Shutdown ke baad band karne ko kuch nahi bachta."
+            },
+            {
+              "explanation": "512, 600 se kam hai, isliye disk nahi padhi jaati aur power band hoti hai. 600 MB ke saath boot CPU tak pahunchta hai. Jo power aayi hi nahi use band nahi karte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`boot()` chaar parts se guzarta hai. Beech mein failure ko kaise sambhale?",
+        "back": "Ek baar mein ek part se poocho aur pehle kharab jawab par nikal jao, taaki aage ke part ko call na jaaye. Safai ek jagah karo, aur caller ko ek shabd do."
+      }
+    }
+  }
+}

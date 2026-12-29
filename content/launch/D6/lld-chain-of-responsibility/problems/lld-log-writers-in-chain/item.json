@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-log-writers-in-chain",
+  "version": 1,
+  "title": "Log Lines Through a Chain of Writers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "logging"
+    ],
+    "patterns": [
+      "chain-of-responsibility",
+      "template-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own log rules, area names, commands and tests; the common idea of passing a log line along a chain of handlers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Chain of responsibility",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `area name own level page go`, or `stop` in place of `go`: a new `AreaLogger` for the area `own`; `stop` means `last` is true\n- `every name n page`: a new handler of the program's own; it never stops a line\n- `chain a b ...`: 2 to 6 handlers, linked in one expression; each was made later than the one before it\n- `level name level`: `setLevel` on an `AreaLogger`\n- `log name level area text`: give a line to this handler; `text` is the rest of the row\n- `page name`: show what the page got since it was last shown, and empty it",
+  "output_format": "For every `log` the number returned. For every `page` its lines in the order they came, joined by ` | `, or `-` when there are none.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ level ≤ 4`\n- `2 ≤ n ≤ 9`\n- at most 50 handlers, all names different\n- `text` has 1 to 30 characters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 9
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 30,
+      "note": "words of a-z and 0-9 with single spaces"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A page without new lines prints `-`. A page is empty until a handler writes to it. At least one line is logged or one page is shown."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-accepts-again.py"
+      },
+      "expect": "WA",
+      "why": "Calls accepts a second time to see whether to stop, so a handler that counts its lines counts too far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-every-line.py"
+      },
+      "expect": "WA",
+      "why": "Stops at a last handler even when that handler did not accept the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-links-return-self.py"
+      },
+      "expect": "WA",
+      "why": "Returns the handler itself from set_next, so a chain of three loses the one in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-area-by-letters.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the first letters of the area, so the logger for pay also takes payroll."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\narea card pay 3 mail go\narea rest all 1 file go\nchain card rest\nlog card 4 pay-card no reply\nlog card 2 pay slow\npage mail\npage file\n",
+          "expected": "2\n1\npay-card: no reply\npay-card: no reply | pay: slow\n",
+          "explanation": "The error in `pay-card` is accepted by both handlers. The info line is below the level of `card`, but it still goes on to `rest`."
+        },
+        {
+          "input": "11\narea pay pay 1 mail stop\nevery odd 2 wall\narea rest all 2 file go\nchain pay odd rest\nlog pay 3 pay-card late\nlog pay 3 payroll late\nlog pay 1 bus ok\nlog pay 2 mess lost\npage mail\npage wall\npage file\n",
+          "expected": "1\n1\n1\n1\npay-card: late\nno 2 bus\npayroll: late | mess: lost\n",
+          "explanation": "`pay` takes the first line and stops it. The three others pass `pay`, so `odd` sees three lines and accepts the second one, from `bus`. `rest` takes the lines of level 2 or more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\narea a all 2 file go\nlog a 1 bus ok\npage file\n",
+          "note": "one handler, one line below its level"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\narea a bus 3 file go\nlog a 3 bus ok\nlog a 2 bus slow\nlevel a 2\nlog a 2 bus slow\nlog a 1 bus ok\npage file\n",
+          "note": "exactly the level, one below, and a level that changes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\narea a pay 1 file go\nlog a 4 payroll late\nlog a 4 pay late\nlog a 4 pay-card late\nlog a 4 mess late\npage file\n",
+          "note": "an area that only begins with the same letters"
+        },
+        {
+          "input": "6\narea a pay 1 mail stop\narea b all 1 file go\nchain a b\nlog a 4 bus late\nlog a 4 pay late\npage file\n",
+          "note": "a last handler that does not accept lets the line go on"
+        },
+        {
+          "input": "8\nevery a 2 wall\narea b all 1 file go\nchain a b\nlog a 1 bus ok\nlog a 1 bus ok\nlog a 1 bus ok\nlog a 1 bus ok\npage wall\n",
+          "note": "a counting handler must be asked once a line"
+        },
+        {
+          "input": "9\narea a bus 1 p1 go\narea b bus 1 p2 go\narea c bus 1 p3 go\narea d bus 1 p4 go\nchain a b c d\nlog a 2 bus late\npage p2\npage p3\npage p4\n",
+          "note": "four handlers in one expression"
+        },
+        {
+          "input": "11\narea a all 1 file go\narea b all 1 mail go\narea c all 1 wall go\nchain a b\nlog a 1 bus ok\nchain a c\nlog a 1 bus slow\npage mail\npage wall\npage file\npage file\n",
+          "note": "the next one is replaced, and the page is emptied when shown"
+        },
+        {
+          "input": "7\narea a all 1 file stop\narea b all 1 mail go\nchain a b\nlog b 1 bus ok\nlog a 1 bus ok\npage file\npage mail\n",
+          "note": "a line may enter in the middle of the chain"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          "count"
+        ],
+        [
+          3,
+          50,
+          "stop"
+        ],
+        [
+          4,
+          80,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "count"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "count"
+        ],
+        [
+          22,
+          400,
+          "stop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which steps are the same for every handler, and which differ? The same steps belong in `LogHandler`, once.",
+    "Keep the answer of `accepts` in a variable. You need it twice, for writing and for stopping.",
+    "In `log`: ask `accepts`, write if true, return 1 at once if it also `stops()`. Otherwise add what `next.log(...)` returns, or 0 when there is no next."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h) for a line that passes h handlers",
+      "space": "O(h)",
+      "summary": "Every handler class carries its own copy of the code that writes, stops and passes on. One forgotten call in one class cuts the chain."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h) for a line that passes h handlers",
+      "space": "O(h)",
+      "summary": "The base class walks the chain once for all; subclasses only say what they accept and how they write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Every link of a chain must write, stop or pass on in the same way. Where does that code live?",
+    "back": "In the base class, once. Subclasses only answer two questions: do I accept this, and how do I write it. Then no subclass can forget to pass on."
+  },
+  "related": [
+    "lld-expense-goes-up",
+    "lld-request-filters-pipeline",
+    "lld-support-desk-router"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log lines jo writers ki chain se guzarti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `area name own level page go`, ya `go` ki jagah `stop`: area `own` ke liye naya `AreaLogger`; `stop` matlab `last` true hai\n- `every name n page`: program ka apna naya handler; wo line ko kabhi nahi rokta\n- `chain a b ...`: 2 se 6 handlers, ek hi expression mein jode hue; har ek apne se pehle wale ke baad bana hai\n- `level name level`: `AreaLogger` par `setLevel`\n- `log name level area text`: is handler ko line do; `text` row ka baaki hissa hai\n- `page name`: pichhli baar dikhane ke baad page ko jo mila wo dikhao, aur use khaali karo",
+      "output_format": "Har `log` ke liye return hua number. Har `page` ke liye uski lines aane ke kram mein, ` | ` se judi hui, ya `-` jab koi na ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ level ≤ 4`\n- `2 ≤ n ≤ 9`\n- 50 handlers tak, sab naam alag\n- `text` mein 1 se 30 characters",
+      "statement_rules": {
+        "output_when_empty": "Jis page par nayi line nahi hai uske liye `-` chhapta hai. Page tab tak khaali hai jab tak koi handler us par na likhe. Kam se kam ek line log hoti hai ya ek page dikhaya jaata hai."
+      },
+      "hints": [
+        "Kaun se kadam har handler ke liye ek jaise hain aur kaun se alag? Ek jaise kadam `LogHandler` mein ek hi baar aane chahiye.",
+        "`accepts` ka jawab ek variable mein rakho. Wo do baar chahiye, likhne ke liye aur rokne ke liye.",
+        "`log` mein: `accepts` poocho, true ho to likho, aur `stops()` bhi true ho to turant 1 return karo. Warna `next.log(...)` ka jawab jodo, ya next na ho to 0."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har handler class likhne, rokne aur aage badhane ka code khud dobara rakhti hai. Ek class mein ek call bhooli to chain wahin toot jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Base class sabke liye chain par chalti hai; subclasses sirf batati hain ki kya lena hai aur kaise likhna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`pay-card` ka error dono handlers accept karte hain. Info wali line `card` ke level se neeche hai, par wo phir bhi `rest` tak jaati hai."
+            },
+            {
+              "explanation": "`pay` pehli line leta hai aur rok deta hai. Baaki teen `pay` se aage jaati hain, isliye `odd` teen lines dekhta hai aur doosri, `bus` wali, accept karta hai. `rest` level 2 ya zyada wali lines leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chain ki har kadi ko ek hi tarah se likhna, rokna ya aage badhana hai. Wo code kahan rehta hai?",
+        "back": "Base class mein, ek hi baar. Subclasses sirf do sawaalon ka jawab deti hain: kya main ise leta hoon, aur kaise likhta hoon. Phir koi subclass aage badhana bhool nahi sakti."
+      }
+    }
+  }
+}

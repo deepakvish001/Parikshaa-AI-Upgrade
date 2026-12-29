@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-shipping-charges-by-zone",
+  "version": 1,
+  "title": "Shipping Charges for Any Zone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "solid",
+      "design-patterns"
+    ],
+    "patterns": [
+      "open-closed",
+      "strategy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own courier desk, zones, prices and tests; the common idea of a rule object for each zone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d3",
+      "module": "Open/closed",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `new`: start a new desk (one is open at the beginning)\n- `city name flat`, `state name first step`: add one of your zones\n- `hill name rate`: add the program's own zone: `rate` rupees for every 1000 grams or a part of them, plus the rain extra\n- `rain extra`: from now on every hill zone costs `extra` rupees more (it is `0` at the beginning; `new` does not change it)\n- `charge name grams`, `cheapest grams`: ask the desk",
+  "output_format": "One line for every command except `new` and `rain`: `yes` or `no` for an added or refused zone, the price for `charge`, the name for `cheapest`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ grams ≤ 100000`\n- `1 ≤ flat, first, step, rate ≤ 1000, 0 ≤ extra ≤ 1000`\n- `name: 1 to 10 letters a-z, never none`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "grams",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "flat",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "rupees"
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "rupees"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without zones charge gives -1 and cheapest gives none. At least one line is printed.",
+    "ties": "Two zones with the same price: the one added earlier wins.",
+    "no_answer": "An unknown zone name gives -1."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-only-its-own-zones.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the class in the comparison, so the program's zone can never be the cheapest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-old-prices.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the price of a zone and a weight after the first question, so the rain is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-zone-replaces-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Puts a zone with a taken name in the place of the old one and only then says no."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\ncity town 40\nstate coast 60 25\ncharge town 800\ncharge coast 1200\ncheapest 800\ncharge moon 100\n",
+          "expected": "yes\nyes\n40\n110\ntown\n-1\n",
+          "explanation": "1200 grams are the first 500 and two more parts of 500, so 60 + 2 × 25 = 110. There is no zone `moon`."
+        },
+        {
+          "input": "9\nhill valley 30\ncity town 50\ncheapest 900\nrain 25\ncharge valley 900\ncheapest 900\ncity valley 5\ncharge valley 900\ncheapest 6000\n",
+          "expected": "yes\nyes\nvalley\n55\ntown\nno\n55\ntown\n",
+          "explanation": "The program's hill zone is cheapest at 30, until the rain adds 25. The second `valley` is refused and the first one stays. For 6000 grams the city costs 100, the hill 30 × 6 + 25 = 205."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncheapest 100\ncharge town 100\n",
+          "note": "a desk without zones"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nstate coast 60 25\ncharge coast 1\ncharge coast 500\ncharge coast 501\ncharge coast 1000\ncharge coast 1001\ncharge coast 100000\n",
+          "note": "where a state zone's next part begins"
+        },
+        {
+          "input": "4\ncity town 1000\ncharge town 5000\ncharge town 5001\ncheapest 5001\n",
+          "note": "the limit of a city zone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhill valley 50\ncity town 50\nstate coast 50 10\ncheapest 400\ncheapest 5001\n",
+          "note": "a tie: the zone added earlier wins"
+        },
+        {
+          "input": "7\nhill valley 20\ncharge valley 1500\nrain 100\ncharge valley 1500\nrain 0\ncharge valley 1500\ncheapest 1\n",
+          "note": "the rain comes and goes between two equal questions"
+        },
+        {
+          "input": "8\ncity town 10\nhill town 1\nstate town 1 1\ncharge town 5000\nhill north 9\ncity north 1\ncharge north 1001\ncheapest 100\n",
+          "note": "a refused zone changes nothing, whatever its class"
+        },
+        {
+          "input": "7\nhill valley 10\nrain 7\nnew\ncheapest 10\nhill valley 10\ncharge valley 10\ncharge town 10\n",
+          "note": "a new desk has no zones, and the rain goes on"
+        },
+        {
+          "input": "6\nhill valley 30\nhill north 20\nhill island 20\ncheapest 2000\nrain 5\ncheapest 2000\n",
+          "note": "only the program's zones"
+        },
+        {
+          "input": "4\ncharge city 100\ncharge state 100\nhill city 3\ncheapest 100\n",
+          "note": "the two old names are nothing special"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "hill"
+        ],
+        [
+          3,
+          60,
+          "edge"
+        ],
+        [
+          4,
+          80,
+          "edge"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "hill"
+        ],
+        [
+          22,
+          500,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where do the numbers 40, 60 and 25 of the starter belong? Each belongs to one zone, not to the desk.",
+    "For the further 500 grams of a state zone, count how many steps are begun after the first 500: round up.",
+    "Keep the zones in the order of adding. `cheapest` asks each zone for its price now and changes its mind only for a lower one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(z) for a question",
+      "space": "O(z)",
+      "summary": "An if for each zone name inside both methods. A new zone means two changes in the desk, and the program's own zone has no price at all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a price, O(z) for the cheapest",
+      "space": "O(z)",
+      "summary": "Each zone works out its own price; the desk finds zones by name and compares the prices they answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A desk has an if for each delivery zone, in every method. Where should a zone's price rule live?",
+    "back": "In a class of that zone, behind one method. The desk finds zones by name and compares their answers, so a new zone is only a new class."
+  },
+  "related": [
+    "lld-grading-open-to-new-grades",
+    "lld-tax-rules-that-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi zone ka shipping charge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `new`: naya desk shuru karo (shuru mein ek khula hota hai)\n- `city name flat`, `state name first step`: apna ek zone jodo\n- `hill name rate`: program ka apna zone jodo: har 1000 gram ya uske hisse ke `rate` rupaye, aur upar se baarish ka extra\n- `rain extra`: ab se har hill zone `extra` rupaye mehnga hai (shuru mein `0` hai; `new` ise nahi badalta)\n- `charge name grams`, `cheapest grams`: desk se poocho",
+      "output_format": "`new` aur `rain` ko chhodkar har command ke liye ek line: zone juda to `yes`, mana hua to `no`; `charge` ke liye daam, `cheapest` ke liye naam.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ grams ≤ 100000`\n- `1 ≤ flat, first, step, rate ≤ 1000, 0 ≤ extra ≤ 1000`\n- `name: 1 to 10 letters a-z, never none`",
+      "statement_rules": {
+        "output_when_empty": "Bina zone ke charge -1 aur cheapest none deta hai. Kam se kam ek line print hoti hai.",
+        "ties": "Do zone ka daam same ho to pehle juda zone jeetta hai.",
+        "no_answer": "Anjaan zone naam par -1."
+      },
+      "hints": [
+        "Starter ke number 40, 60 aur 25 kiske hain? Har ek kisi ek zone ka hai, desk ka nahi.",
+        "State zone mein pehle 500 gram ke baad kitne 500 ke hisse shuru hue, ye gino: upar round karo.",
+        "Zones ko judne ke order mein rakho. `cheapest` har zone se abhi ka daam poochta hai aur sirf usse kam milne par badalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono methods mein har zone naam ka apna if. Naya zone matlab desk mein do badlaav, aur program ke apne zone ka koi daam hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har zone apna daam khud nikalta hai; desk naam se zone dhoondta hai aur unke bataye daam milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1200 gram mein pehle 500 hain aur 500 ke do hisse aur, isliye 60 + 2 × 25 = 110. `moon` naam ka zone nahi hai."
+            },
+            {
+              "explanation": "Program ka hill zone 30 par sabse sasta hai, jab tak baarish 25 nahi jodti. Doosra `valley` mana hota hai aur pehla rehta hai. 6000 gram ke liye city ka daam 100 hai, hill ka 30 × 6 + 25 = 205."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Desk ke har method mein har delivery zone ka apna if hai. Zone ke daam ka niyam kahan rehna chahiye?",
+        "back": "Us zone ki apni class mein, ek method ke peeche. Desk naam se zone dhoondta hai aur unke jawab milata hai, isliye naya zone matlab sirf nayi class."
+      }
+    }
+  }
+}

@@ -53,6 +53,7 @@ export const LEARN_SCREEN_IDS = [
   "ml",
   "web",
   "fde",
+  "lld",
   "study-plans",
   "sheet",
   "sql",
@@ -550,7 +551,7 @@ export function learnConfigProblems(input: unknown): readonly string[] {
  * does not list (one added to Learn after it was saved) comes after the ones it lists, as the default has it; a
  * screen it names that Learn no longer has is dropped. "Study plans" was one page with Practice until it had its own: a
  * setting saved before it has it after Practice, on, soon or off as Practice is. "ML Problems" and "Web Problems" came
- * after Problems too (28 Dec 2026), and "FDE Problems" after them (29 Dec): a setting saved before has them after it, off until staff turn each on; the leaderboard, a tab of Achievements
+ * after Problems too (28 Dec 2026), and "FDE Problems" and "LLD Problems" after them (29 Dec): a setting saved before has them after it, off until staff turn each on; the leaderboard, a tab of Achievements
  * until it had its own, after Contests as Achievements is (it shows while its feature is on too, `leaderboardShows`). Never throws: null, a string, an older shape all give a setting.
  */
 export function normalizeLearnConfig(input: unknown): LearnConfig {
@@ -575,7 +576,7 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
     screens.splice(practice + 1, 0, { ...screens[practice]!, id: "study-plans" });
   }
   // Off: the page waits for its problems, and staff say when it opens.
-  for (const [id, after] of [["ml", "practice"], ["web", "ml"], ["fde", "web"]] as const) {
+  for (const [id, after] of [["ml", "practice"], ["web", "ml"], ["fde", "web"], ["lld", "fde"]] as const) {
     if (seen.has(id)) continue;
     const place = screens.findIndex((s) => s.id === after);
     if (place === -1) continue;

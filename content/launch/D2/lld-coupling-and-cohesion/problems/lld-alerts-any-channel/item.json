@@ -1,0 +1,395 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-alerts-any-channel",
+  "version": 1,
+  "title": "Alert Router for Any Channel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "solid",
+      "coupling"
+    ],
+    "patterns": [
+      "low-coupling",
+      "polymorphism",
+      "dependency-inversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own water works, channels, numbers and tests; the common idea of a router that knows its channels only by an interface.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d2",
+      "module": "Coupling and cohesion",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `sms name phone most`, `mail name address tag`, `pager name number least`: attach a new channel under `name`\n- `digest name to size`: attach the program's own channel; it keeps the alerts and takes only every `size`-th one, when it posts how many it has seen\n- `drop name`: detach\n- `alert level text`: send; the text is the rest of the line",
+  "output_format": "`ok` or `taken` for an attach, `ok` or `unknown` for `drop`. For an alert, one line `to: \"text\"` for every post, as it happens, then `took` and the names returned, or `took -`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ most ≤ 100, 1 ≤ level, least ≤ 9, 1 ≤ size ≤ 20`\n- names, addresses and words are made of `a-z`, `0-9`, `_` and `-`\n- a text has 1 to 80 characters, words with single spaces",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "characters"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A router without channels returns an empty list, printed as `took -`. Every command prints at least one line."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-router-knows-the-kinds.py"
+      },
+      "expect": "WA",
+      "why": "Asks each channel for its class before sending, so the program's own kind never gets an alert."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-limit-for-all-phones.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the length of an SMS in the class, so the phone made last sets the limit of every phone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-a-refusal.py"
+      },
+      "expect": "WA",
+      "why": "Ends the round at the first channel that does not take the alert, so the channels after it miss it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nsms ravi 98100 9\nmail desk desk_box ops\npager night 500 3\nalert 4 water pump stopped\n",
+          "expected": "ok\nok\nok\n98100: \"water pum\"\ndesk_box: \"[ops] water pump stopped\"\n500: \"L4 water pump stopped\"\ntook ravi desk night\n",
+          "explanation": "Every channel shapes the text in its own way: nine characters, a tag in front, the level in front. All three took it."
+        },
+        {
+          "input": "10\npager night 500 6\nsms ravi 98100 4\ndigest log board 2\nsms meena 98200 20\nalert 5 gate open\nsms ravi 98300 9\ndrop night\ndrop night\nalert 9 gate shut\nalert 1 ok\n",
+          "expected": "ok\nok\nok\nok\n98100: \"gate\"\n98200: \"gate open\"\ntook ravi meena\ntaken\nok\nunknown\n98100: \"gate\"\nboard: \"2 alerts\"\n98200: \"gate shut\"\ntook ravi log meena\n98100: \"ok\"\n98200: \"ok\"\ntook ravi meena\n",
+          "explanation": "The pager refuses level 5, and the channels after it still get the alert. The two phones keep their own lengths. The program's digest takes every second alert."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nalert 1 hello\n",
+          "note": "no channel at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\npager night 500 6\nsms ravi 98100 5\nalert 6 valve\nalert 5 valve\nalert 5 valves\nalert 6 pump\n",
+          "note": "the level exactly at the least, and one under it; a text exactly as long as allowed"
+        },
+        {
+          "input": "3\nsms ravi 98100 6\nalert 2 valve open\nalert 2 v\n",
+          "note": "a cut that ends in a space"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nsms ravi 98100 5\nmail desk desk_box ops\ndrop ravi\nalert 3 tank low\npager ravi 500 2\nalert 3 tank low\nalert 1 tank low\n",
+          "note": "dropped and attached again: the name goes to the end"
+        },
+        {
+          "input": "4\nsms ravi 98100 5\ndigest ravi board 1\nsms ravi 98200 50\nalert 3 tank leaking\n",
+          "note": "a taken name keeps the old channel"
+        },
+        {
+          "input": "4\nsms ravi 98100 3\nsms meena 98100 7\nalert 3 motor hot\nalert 4 motor hot\n",
+          "note": "two phones with the same number and different lengths"
+        },
+        {
+          "input": "5\ndigest log board 1\ndigest slow diary 3\nalert 3 motor hot\nalert 3 motor hot\nalert 3 motor hot\n",
+          "note": "only the program's channels"
+        },
+        {
+          "input": "5\npager night 500 9\nmail desk desk_box ops\nsms ravi 98100 7\nalert 8 motor hot\nalert 9 motor hot\n",
+          "note": "a refusing pager first, all others behind it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "few"
+        ],
+        [
+          2,
+          40,
+          "few"
+        ],
+        [
+          3,
+          60,
+          "many"
+        ],
+        [
+          4,
+          80,
+          "own"
+        ],
+        [
+          5,
+          150,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "List what `OldRouter` knows about a phone. Who should know it instead?",
+    "Every channel can hold its own wire, address and setting. What is left for the router to know is `deliver`.",
+    "The router needs names in the order of attaching and a channel for each. Collect the names whose `deliver` said `true`; never look at the kind."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for an alert",
+      "space": "O(c)",
+      "summary": "Give the router one list of settings for each kind and one loop for each. A second phone fits, but every new kind means new fields and a new loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) for an alert to c channels",
+      "space": "O(c)",
+      "summary": "Each channel carries its own settings behind `deliver`; the router keeps names and channels and only passes the alert on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A router holds the settings of all its channels. What is wrong with that, and what is the way out?",
+    "back": "Every new channel and every second one of a kind opens the router again. Let each channel carry its own settings behind one method; the router keeps a list and passes the alert on."
+  },
+  "related": [
+    "lld-terminal-many-banks",
+    "lld-hostel-helpers-sorted"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi channel ke liye alert router",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `sms name phone most`, `mail name address tag`, `pager name number least`: `name` se ek naya channel jodo\n- `digest name to size`: program ka apna channel jodo; wo alerts rakhta hai aur sirf har `size`-va leta hai, tab post karta hai ki kitne dekhe\n- `drop name`: hatao\n- `alert level text`: bhejo; text line ka baaki hissa hai",
+      "output_format": "Jodne par `ok` ya `taken`, `drop` par `ok` ya `unknown`. Alert par har post ki ek line `to: \"text\"`, jaise jaise wo hota hai, phir `took` aur return hue naam, ya `took -`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ most ≤ 100, 1 ≤ level, least ≤ 9, 1 ≤ size ≤ 20`\n- naam, address aur shabd `a-z`, `0-9`, `_` aur `-` se bante hain\n- text mein 1 se 80 characters hain, shabdon ke beech ek space",
+      "statement_rules": {
+        "output_when_empty": "Bina channel ka router khaali list return karta hai, jo `took -` chhapti hai. Har command kam se kam ek line chhapta hai."
+      },
+      "hints": [
+        "Likho ki `OldRouter` phone ke baare mein kya kya jaanta hai. Ye asal mein kise pata hona chahiye?",
+        "Har channel apna wire, address aur setting khud rakh sakta hai. Router ko jaanne ke liye bas `deliver` bachta hai.",
+        "Router ko jodne ke kram mein naam chahiye aur har naam ka channel. Jin ka `deliver` `true` bole unke naam jama karo; kism kabhi mat dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Router ko har kism ki settings ki ek list aur ek loop do. Doosra phone aa jaata hai, par har nayi kism matlab naye fields aur naya loop."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har channel apni settings `deliver` ke peeche khud rakhta hai; router naam aur channels rakhta hai aur alert bas aage deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har channel text ko apne tareeke se dhaalta hai: nau characters, aage tag, aage level. Teeno ne le liya."
+            },
+            {
+              "explanation": "Pager level 5 nahi leta, par uske baad ke channels ko alert phir bhi milta hai. Dono phones ki apni lambai rehti hai. Program ka digest har doosra alert leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Router apne saare channels ki settings rakhta hai. Isme kya galat hai, aur raasta kya hai?",
+        "back": "Har naya channel aur ek kism ka har doosra channel router ko phir khulwata hai. Har channel apni settings ek method ke peeche khud rakhe; router list rakhta hai aur alert aage deta hai."
+      }
+    }
+  }
+}

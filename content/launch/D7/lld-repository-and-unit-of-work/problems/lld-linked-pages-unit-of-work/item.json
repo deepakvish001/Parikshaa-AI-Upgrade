@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-linked-pages-unit-of-work",
+  "version": 1,
+  "title": "Unit of Work for Linked Pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "unit-of-work"
+    ],
+    "patterns": [
+      "unit-of-work",
+      "topological-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school handbook story, rules, order and tests; the common idea of a unit of work that writes all changes once at commit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d7",
+      "module": "Repository and unit of work",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. There are two units on one database; unit 1 is in use at the beginning.\n\n- `page id parent title`: the program makes a page object and registers nothing; ids are different, and `parent` is `-` or the id of a page made before\n- `title id word`: the program changes the title of a page and registers nothing\n- `use k`: from now on use unit `k` (1 or 2)\n- `new id`, `change id`, `remove id`: register the page\n- `rollback`, `commit`\n- `written`: ask the database how many writes it got so far",
+  "output_format": "- `new`, `change`, `remove`: `yes` for true, `no` for false.\n- `commit`: the number returned, then the writes that the database got since the last `commit` line, in order: `+id:title` for an insert, `~id:title` for an update, `-id` for a removal.\n- `written`: the number.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- at most `300` pages\n- `id`, `title`: 1 to 12 of `a-z`, `0-9`, `_` and `-`; an id is never only `-`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A commit with nothing waiting writes nothing and prints 0. At least one line is printed.",
+    "ties": "Pages that no link puts in order keep the order in which they became new, changed or removed."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inserts-as-registered.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new pages in the order of registering, so a child can come before its parent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-parents-first.py"
+      },
+      "expect": "WA",
+      "why": "Removes the pages in the order of registering, so a parent goes while its children still point to it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-page-written-twice.py"
+      },
+      "expect": "WA",
+      "why": "Lets a page wait as new and as changed at once, so it is inserted and then updated."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-the-page-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a copy of the page made when it is registered, so a later title is not written."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-start-empty.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the pages waiting after the commit, so the next commit writes them again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\npage home - welcome\npage rules home mess\npage old home notice\nnew home\nnew rules\nchange old\ncommit\nwritten\n",
+          "expected": "yes\nyes\nyes\n3 +home:welcome +rules:mess ~old:notice\n3\n",
+          "explanation": "Three pages wait: two are new, one is changed. The commit writes the inserts first, home before rules because rules hangs under it, and then the update."
+        },
+        {
+          "input": "12\npage a - one\npage b a two\npage c b three\nnew c\nnew b\nchange b\ntitle b rules\ncommit\nremove b\nremove c\nchange c\ncommit\n",
+          "expected": "yes\nyes\nyes\n2 +b:rules +c:three\nyes\nyes\nno\n2 -c -b\n",
+          "explanation": "c was registered first, but its parent b is new too, so b is written before it, once and with its latest title. When both are removed, c goes first because it hangs under b. A removed page cannot be changed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ncommit\nrollback\nwritten\n",
+          "note": "nothing is waiting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\npage a - one\nnew a\nnew a\nchange a\nremove a\ncommit\nremove a\nremove a\nnew a\nchange a\ncommit\ncommit\n",
+          "note": "one page through every state"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\npage a - one\npage b a two\nnew b\nnew a\nremove a\ncommit\nnew a\nchange b\ncommit\n",
+          "note": "a new page that is removed is never written, and may come again"
+        },
+        {
+          "input": "7\npage a - one\npage b - two\nchange a\nchange b\nchange a\nremove a\ncommit\n",
+          "note": "a changed page that is removed is only removed"
+        },
+        {
+          "input": "7\npage a - one\npage b - two\nchange a\nnew b\ntitle a three\ntitle b four\ncommit\n",
+          "note": "the title of the moment of the commit"
+        },
+        {
+          "input": "8\npage a - one\npage b - two\nnew a\nremove b\nrollback\nwritten\ncommit\nnew b\n",
+          "note": "a rollback writes nothing and empties the unit"
+        },
+        {
+          "input": "12\npage a - one\npage b a two\nnew b\nuse 2\nnew a\nnew b\ncommit\nuse 1\nnew b\ncommit\ncommit\nwritten\n",
+          "note": "two units wait for different things"
+        },
+        {
+          "input": "12\npage a - one\npage b a two\npage c b three\npage d a four\npage e d five\nremove a\nremove c\nremove d\nremove e\ncommit\nremove b\ncommit\n",
+          "note": "removals in three levels, with a page between that stays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "small"
+        ],
+        [
+          2,
+          60,
+          "small"
+        ],
+        [
+          3,
+          80,
+          "mix"
+        ],
+        [
+          4,
+          120,
+          "small"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1000,
+          "large"
+        ],
+        [
+          12,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "chain"
+        ],
+        [
+          22,
+          600,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A page has one state in the unit. Which two calls in a row lead to a single write, and which to none?",
+    "Keep three collections that remember the order of adding, and make sure that a page is never in two of them.",
+    "Write one small method that inserts a page after it has called itself for a new parent. For removals the call goes the other way, to the pages below."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(1)",
+      "summary": "Write every change to the database at once. A page changed five times costs five writes, a child can come before its parent, and nothing can be taken back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) to register, O(n + r²) to commit, r removals",
+      "space": "O(n)",
+      "summary": "Registering only notes the state of a page; commit alone knows the order: parents first when adding, children first when removing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a unit of work do for a program that changes many linked records?",
+    "back": "It notes what is new, changed and removed, and writes each record once at commit: parents before children when adding, children before parents when removing."
+  },
+  "related": [
+    "lld-player-identity-map",
+    "lld-stock-version-checks",
+    "lld-one-contract-two-stores"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jude hue pages ke liye unit of work",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Ek database par do units hain; shuru mein unit 1 chalti hai.\n\n- `page id parent title`: program page object banata hai aur kuch register nahi karta; ids alag alag hain, aur `parent` `-` hai ya pehle bane kisi page ki id\n- `title id word`: program page ka title badalta hai aur kuch register nahi karta\n- `use k`: ab se unit `k` (1 ya 2) chalao\n- `new id`, `change id`, `remove id`: page ko register karo\n- `rollback`, `commit`\n- `written`: database se poocho ki ab tak kitne writes aaye",
+      "output_format": "- `new`, `change`, `remove`: true ke liye `yes`, false ke liye `no`.\n- `commit`: return hua number, phir wo writes jo pichhli `commit` line ke baad database ko mile, kram mein: insert ke liye `+id:title`, update ke liye `~id:title`, remove ke liye `-id`.\n- `written`: ginti.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- zyada se zyada `300` pages\n- `id`, `title`: 1 se 12 akshar, `a-z`, `0-9`, `_` aur `-` mein se; id kabhi sirf `-` nahi hoti",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch intezaar mein na ho to commit kuch nahi likhta aur 0 chhapta hai. Kam se kam ek line chhapti hai.",
+        "ties": "Jin pages ka kram koi link tay nahi karta, wo usi kram mein rehte hain jisme wo new, changed ya removed bane."
+      },
+      "hints": [
+        "Unit mein page ki ek hi haalat hoti hai. Kaunse do calls milkar ek write bante hain, aur kaunse ek bhi nahi?",
+        "Teen collections rakho jo jodne ka kram yaad rakhein, aur dhyan do ki page kabhi do mein na ho.",
+        "Ek chhota method likho jo pehle new parent ke liye khud ko call kare, phir page insert kare. Remove mein call ulti taraf jaati hai, neeche ke pages ki taraf."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlaav turant database mein likh do. Paanch baar badla page paanch writes leta hai, child parent se pehle aa sakta hai, aur kuch wapas nahi liya ja sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Register karna bas page ki haalat note karta hai; kram sirf commit jaanta hai: jodte waqt parent pehle, hatate waqt children pehle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen pages intezaar mein hain: do new, ek changed. Commit pehle insert likhta hai, home rules se pehle kyunki rules uske neeche hai, aur phir update."
+            },
+            {
+              "explanation": "c pehle register hua, par uska parent b bhi new hai, isliye b usse pehle likha jaata hai, ek baar aur apne naye title ke saath. Dono hatate waqt c pehle jaata hai kyunki wo b ke neeche hai. Removed page badla nahi ja sakta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo program bahut saare jude hue records badalta hai, uske liye unit of work kya karti hai?",
+        "back": "Wo note karti hai kya new, changed aur removed hai, aur commit par har record ek baar likhti hai: jodte waqt parent pehle, hatate waqt children pehle."
+      }
+    }
+  }
+}

@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-ride-fare-rules-and-cap",
+  "version": 1,
+  "title": "Ride Fares Chosen by Rules, with a Cap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "oop",
+      "design-patterns",
+      "ride-fares"
+    ],
+    "patterns": [
+      "strategy",
+      "decorator",
+      "specification"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own auto stand, fares, rules and tests; the common idea of choosing a price rule by conditions and wrapping one price rule in another.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d6",
+      "module": "Strategy",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command. The program keeps fares on a shelf, each under a name `f`; `g` is a fare that is on the shelf already.\n\n- `fare f km base perKm`, `fare f minute perMinute least`\n- `fare f surge g percent`, `fare f cap g most`\n- `fare f round g step`: the program's own; the price of `g`, rounded up to a multiple of `step`\n- `desk g`: open a new `FareDesk` with this usual fare\n- `rule name g hours start end`, `rule name g longer km`, `rule name g area a`: add a rule; `area` is the program's own condition\n- `drop name`, `cap name most`\n- `ride km minutes hour area`: charge a ride\n\nA fare put on the shelf under an old name does not change what was built with the old one.",
+  "output_format": "One line for every `drop` (`dropped` or `unknown`), `cap` (`capped` or `unknown`) and `ride` (the text returned).",
+  "constraints": "- `3 ≤ q ≤ 2000`\n- `0 ≤ base, perKm, perMinute, least, km, minutes ≤ 1000`\n- `1 ≤ percent ≤ 300, 1 ≤ most ≤ 100000, 2 ≤ step ≤ 1000`\n- `0 ≤ hour, start, end ≤ 23`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 2000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "hour",
+      "type": "int",
+      "min": 0,
+      "max": 23
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "note": "1 to 12 characters of a-z, 0-9, _ and -, never \"usual\""
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without rules every ride costs the usual fare. A desk is opened before the first rule, drop, cap or ride. At most 5 fares are wrapped around one another on the shelf. At least one line is printed.",
+    "ties": "When several rules match, the first in the order counts."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-caps-the-shared-fare.py"
+      },
+      "expect": "WA",
+      "why": "Writes the cap into the fare object itself, so every other rule with the same fare is capped too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-cap-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes an old cap off before it puts the new one on, so a second and higher cap makes the rides dearer again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-matching-rule.py"
+      },
+      "expect": "WA",
+      "why": "Asks all the rules that match and takes the lowest price, though the first one in the order counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-rule-goes-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Removes the old rule and adds the new one at the end, so a rule that is replaced loses its place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hours-end-at-midnight.py"
+      },
+      "expect": "WA",
+      "why": "Tests start <= hour < end only, so hours that go over midnight never match."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nfare day km 20 10\nfare late surge day 50\ndesk day\nrule evening late hours 18 23\nride 5 20 12 park\nride 5 20 18 park\ncap evening 100\nride 5 20 22 park\nride 5 20 23 park\n",
+          "expected": "usual 70\nevening 105\ncapped\nevening 100\nusual 70\n",
+          "explanation": "The usual fare is 20 + 5 * 10 = 70. In the evening 50 % comes on top, 105, until the cap of 100 holds. Hour 23 is no longer in the rule."
+        },
+        {
+          "input": "12\nfare base km 30 12\ndesk base\nrule night base hours 22 5\nrule far base longer 10\ncap far 150\nride 20 40 9 lake\nride 20 40 23 lake\nfare tidy round base 50\nrule far tidy longer 10\nride 20 40 9 lake\ndrop night\nride 11 40 2 lake\n",
+          "expected": "capped\nfar 150\nnight 270\nfar 300\ndropped\nfar 200\n",
+          "explanation": "`night` and `far` use the same fare, but only `far` has the cap. The new `far` starts without a cap and rounds 270 up to 300. After `night` is dropped, 162 is rounded up to 200."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nfare a minute 3 25\ndesk a\nride 5 8 0 park\n",
+          "note": "no rules at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nfare a km 10 1\nfare b minute 2 7\ndesk a\nrule night b hours 22 5\nrule far b longer 10\nride 10 3 21 park\nride 10 4 22 park\nride 10 3 0 park\nride 10 9 4 park\nride 10 9 5 park\nride 11 9 5 park\n",
+          "note": "the edges of the hours over midnight, and of the distance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\nfare a km 10 10\ndesk a\nrule x a area park\nrule y a area lake\ncap x 40\nride 9 9 9 park\nride 9 9 9 lake\nride 9 9 9 fort\ncap z 40\n",
+          "note": "one fare in two rules and as the usual fare, one rule is capped"
+        },
+        {
+          "input": "9\nfare a km 10 10\ndesk a\nrule x a area park\ncap x 40\ncap x 90\nride 9 9 9 park\nrule x a area park\nride 9 9 9 park\nride 9 9 9 lake\n",
+          "note": "a second, higher cap does not lift the first one; a new rule has no cap"
+        },
+        {
+          "input": "9\nfare a km 1 1\nfare b km 50 1\ndesk a\nrule x a area park\nrule y a longer 3\nride 5 5 5 park\nrule x b longer 4\nride 5 5 5 park\nride 4 5 5 park\n",
+          "note": "a rule that is replaced keeps its place"
+        },
+        {
+          "input": "10\nfare a km 0 10\nfare c cap a 60\nfare s surge c 50\nfare t surge a 50\nfare u cap t 60\ndesk s\nrule x u hours 23 1\nride 9 9 23 park\nride 9 9 1 park\nride 3 9 0 park\n",
+          "note": "a surge on a capped fare is not a cap on a surge"
+        },
+        {
+          "input": "9\nfare a km 5 5\nfare b surge a 33\ndesk b\nfare a minute 9 9\nrule x a longer 7\nride 7 7 7 fort\nride 8 7 7 fort\ndrop x\ndrop x\n",
+          "note": "an old name on the shelf does not change what was built with it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          "own"
+        ],
+        [
+          4,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "mix"
+        ],
+        [
+          6,
+          200,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "own"
+        ],
+        [
+          22,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rule answers two questions: does it fit this ride, and what does the ride cost? Two small interfaces, two kinds of objects.",
+    "`Surge` and `Capped` are fares that hold a fare. They ask it for its price and change only the answer.",
+    "For `capRule` you need no number in the rule. Put a new `Capped` around the fare that this rule has now, and leave the old object as it is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r) for a ride",
+      "space": "O(r)",
+      "summary": "One long charge method with the hours, the kinds of fare, the surge and the cap as nested ifs. Each new mixture needs a new branch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r) for a ride",
+      "space": "O(r)",
+      "summary": "Conditions choose, fares count, and a cap is a fare around a fare, so the desk only walks through its rules."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One fare object serves two rules, and only one of them gets a price cap. Where do you put the cap?",
+    "back": "In a new `Capped` fare around the shared one, held only by that rule. The shared object is not touched."
+  },
+  "related": [
+    "lld-best-plan-with-reason",
+    "lld-merit-list-tie-breakers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Niyam se chune hue ride fares, cap ke saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai. Program fares ko ek shelf par rakhta hai, har ek ka naam `f`; `g` wo fare hai jo shelf par pehle se hai.\n\n- `fare f km base perKm`, `fare f minute perMinute least`\n- `fare f surge g percent`, `fare f cap g most`\n- `fare f round g step`: program ka apna; `g` ka daam, `step` ke multiple tak upar round karke\n- `desk g`: is usual fare ke saath naya `FareDesk` kholo\n- `rule name g hours start end`, `rule name g longer km`, `rule name g area a`: rule jodo; `area` program ki apni condition hai\n- `drop name`, `cap name most`\n- `ride km minutes hour area`: ride ka daam lo\n\nPurane naam se shelf par rakha naya fare us cheez ko nahi badalta jo purane se bani thi.",
+      "output_format": "Har `drop` (`dropped` ya `unknown`), `cap` (`capped` ya `unknown`) aur `ride` (jo text return hua) ke liye ek line.",
+      "constraints": "- `3 ≤ q ≤ 2000`\n- `0 ≤ base, perKm, perMinute, least, km, minutes ≤ 1000`\n- `1 ≤ percent ≤ 300, 1 ≤ most ≤ 100000, 2 ≤ step ≤ 1000`\n- `0 ≤ hour, start, end ≤ 23`",
+      "statement_rules": {
+        "output_when_empty": "Bina rules ke har ride usual fare ki hai. Desk pehle rule, drop, cap ya ride se pehle khulta hai. Shelf par zyada se zyada 5 fares ek doosre ke around hote hain. Kam se kam ek line print hoti hai.",
+        "ties": "Kai rules match karein to kram mein pehla gina jaata hai."
+      },
+      "hints": [
+        "Rule do sawaalon ka jawab deta hai: kya wo is ride par lagta hai, aur ride kitne ki hai? Do chhote interface, do tarah ke objects.",
+        "`Surge` aur `Capped` aise fares hain jo ek fare rakhte hain. Wo usse daam poochte hain aur sirf jawab badalte hain.",
+        "`capRule` ke liye rule mein koi number nahi chahiye. Is rule ke abhi wale fare ke around naya `Capped` lagao, aur purane object ko waisa hi chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek lamba charge method jisme hours, fare ki kism, surge aur cap if ke andar if ki tarah hon. Har nayi milawat ke liye nayi branch chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Conditions chunti hain, fares ginte hain, aur cap ek fare ke around doosra fare hai, isliye desk sirf apne rules par chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Usual fare 20 + 5 * 10 = 70 hai. Evening mein uske upar 50 % lagta hai, 105, jab tak 100 ka cap nahi lagta. Hour 23 rule mein nahi hai."
+            },
+            {
+              "explanation": "`night` aur `far` ek hi fare istemal karte hain, par cap sirf `far` par hai. Naya `far` bina cap ke shuru hota hai aur 270 ko 300 tak upar round karta hai. `night` hatne ke baad 162, 200 tak upar round hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek fare object do rules mein hai, aur price cap sirf ek ko milta hai. Cap kahan rakhoge?",
+        "back": "Ek naye `Capped` fare mein jo saajhe fare ke around ho aur sirf usi rule ke paas ho. Saajha object waisa hi rehta hai."
+      }
+    }
+  }
+}

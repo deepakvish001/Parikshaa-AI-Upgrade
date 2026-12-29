@@ -1,0 +1,389 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-use-once-voucher",
+  "version": 1,
+  "title": "Gift Voucher That Works Only Once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "oop",
+      "clean-code",
+      "encapsulation"
+    ],
+    "patterns": [
+      "encapsulation",
+      "information-hiding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop vouchers, rules, numbers and tests; the common idea of an object that checks a secret and never tells it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d0",
+      "module": "Encapsulation",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command:\n\n- `make name code worth`: make a voucher and keep it under that name; an old one of that name is thrown away\n- `redeem name attempt`, `state name`, `label name`: call the method\n- `same name1 name2`: call `sameCode` on the first voucher with the second; both names may be the same\n\nA voucher is always made before it is used.",
+  "output_format": "One line for every command except `make`: what the method returned, with `yes` or `no` for `same`.",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ worth ≤ 100000`\n- A code or an attempt has 4 to 12 characters from `a` to `z` and `0` to `9`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "worth",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "rupees"
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "min": 4,
+      "max": 12,
+      "note": "letters and digits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command is not `make`, so there is always a line to print."
+  },
+  "languages": [
+    "java",
+    "python",
+    "cpp",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-shared-by-all.py"
+      },
+      "expect": "WA",
+      "why": "Counts the wrong tries on the class, so tries on one voucher block another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-the-labels.py"
+      },
+      "expect": "WA",
+      "why": "Compares what the screens show, so two codes of one length with the same ending count as the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-used-turns-blocked.py"
+      },
+      "expect": "WA",
+      "why": "Asks only whether the voucher was used after the code matched, so wrong tries on a used voucher still count and block it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nmake red mango42 500\nlabel red\nredeem red mango24\nstate red\nredeem red mango42\nredeem red mango42\nstate red\n",
+          "expected": "*****42\n0\nfresh\n500\n0\nused\n",
+          "explanation": "One wrong code changes only the count. The right code pays 500 once; the second time the same code pays 0."
+        },
+        {
+          "input": "10\nmake red tiger99 100\nmake blue ember99 200\nsame red blue\nredeem red lion\nredeem red tiger9\nredeem red tiger\nstate red\nredeem red tiger99\nredeem blue ember99\nlabel blue\n",
+          "expected": "no\n0\n0\n0\nblocked\n0\n200\n*****99\n",
+          "explanation": "The labels look alike, but the codes differ. The third wrong code blocks red for good, and the right code comes too late. Blue is not touched by that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmake a abcd 1\nstate a\n",
+          "note": "a fresh voucher"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nmake a abcd 7\nredeem a abce\nredeem a bbcd\nstate a\nredeem a abcd\nstate a\nlabel a\n",
+          "note": "two wrong tries, then the right code"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nmake a abcd 7\nredeem a abcd\nredeem a xxxx\nredeem a xxxx\nredeem a xxxx\nstate a\nredeem a abcd\nstate a\n",
+          "note": "wrong tries after use are not counted"
+        },
+        {
+          "input": "8\nmake a pass77 10\nmake b pass77 20\nsame a b\nredeem a pass77\nstate b\nsame b a\nredeem b pass77\nstate b\n",
+          "note": "the same code in two vouchers: using one leaves the other fresh"
+        },
+        {
+          "input": "8\nmake a abcd 10\nmake b wxyz 20\nredeem a nope\nredeem b nope\nredeem a nope\nstate a\nstate b\nredeem a abcd\n",
+          "note": "wrong tries spread over two vouchers"
+        },
+        {
+          "input": "6\nmake a xxxx11 1\nmake b xxxxx11 1\nsame a a\nsame a b\nlabel b\nlabel a\n",
+          "note": "a voucher compared with itself, and codes of other lengths"
+        },
+        {
+          "input": "9\nmake a abcd 10\nredeem a nope\nredeem a nope\nmake a abcd 30\nredeem a nope\nstate a\nredeem a abcd\nredeem a abcd\nstate a\n",
+          "note": "made again under the same name: fresh, with no wrong tries"
+        },
+        {
+          "input": "6\nmake a secret0042 9\nredeem a secret00\nredeem a 0042\nredeem a secret00420\nstate a\nlabel a\n",
+          "note": "an attempt that is only a part of the code, or the label's end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "two"
+        ],
+        [
+          2,
+          50,
+          "two"
+        ],
+        [
+          3,
+          60,
+          "mix"
+        ],
+        [
+          4,
+          90,
+          "mix"
+        ],
+        [
+          5,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "large"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "two"
+        ],
+        [
+          22,
+          1500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000,
+      "python": 3000,
+      "cpp": 1000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A voucher has a code, a worth, a state and a count. In which state may anything change at all?",
+    "Let `redeem` begin with the state: if it is not `fresh`, return `0` at once and touch nothing.",
+    "Two objects of one class can see each other's hidden fields. So `sameCode` can compare the codes without a method that returns one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c) for a call, c the length of a code",
+      "space": "O(c) for a voucher",
+      "summary": "Give the voucher a method that returns the code and let the shop compare. Then every screen and log can show the secret."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c) for a call, c the length of a code",
+      "space": "O(c) for a voucher",
+      "summary": "The voucher answers questions about its code and moves through its own states; the code itself never leaves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two vouchers must be compared by their secret codes, but no method may return a code. How?",
+    "back": "Ask one voucher about the other: `sameCode(other)`. Objects of one class can read each other's hidden fields, so the secret stays inside the class."
+  },
+  "related": [
+    "lld-savings-account-floor",
+    "lld-class-register-copy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gift voucher jo sirf ek baar chalta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai:\n\n- `make name code worth`: voucher banao aur us naam se rakho; us naam ka purana hat jaata hai\n- `redeem name attempt`, `state name`, `label name`: wo method call karo\n- `same name1 name2`: pehle voucher par `sameCode` call karo, doosre ke saath; dono naam ek bhi ho sakte hain\n\nVoucher istemal se pehle hamesha banaya jaata hai.",
+      "output_format": "`make` ko chhodkar har command ke liye ek line: method ne jo lautaya, aur `same` ke liye `yes` ya `no`.",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `1 ≤ worth ≤ 100000`\n- Code ya attempt mein `a` se `z` aur `0` se `9` tak ke 4 se 12 akshar hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command `make` nahi hota, isliye ek line hamesha chhapti hai."
+      },
+      "hints": [
+        "Voucher ke paas code, worth, state aur ginti hai. Kaun si state mein kuch bhi badal sakta hai?",
+        "`redeem` ko state se shuru karo: `fresh` na ho to turant `0` lautao aur kuch mat chhuo.",
+        "Ek hi class ke do objects ek doosre ke chhupe fields dekh sakte hain. Isliye `sameCode` codes ko mila sakta hai, bina kisi aise method ke jo code lautaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Voucher ko code lautane wala method do aur dukaan khud milaye. Tab har screen aur log secret dikha sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Voucher apne code ke baare mein sawaalon ke jawab deta hai aur apni states khud badalta hai; code khud kabhi bahar nahi jaata."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek galat code sirf ginti badalta hai. Sahi code ek baar 500 deta hai; doosri baar wahi code 0 deta hai."
+            },
+            {
+              "explanation": "Labels ek jaise dikhte hain, par codes alag hain. Teesra galat code red ko hamesha ke liye block karta hai, aur sahi code der se aata hai. Blue par iska asar nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do vouchers ko unke secret codes se milana hai, par koi method code nahi lauta sakta. Kaise?",
+        "back": "Ek voucher se doosre ke baare mein poocho: `sameCode(other)`. Ek class ke objects ek doosre ke chhupe fields padh sakte hain, isliye secret class ke andar rehta hai."
+      }
+    }
+  }
+}

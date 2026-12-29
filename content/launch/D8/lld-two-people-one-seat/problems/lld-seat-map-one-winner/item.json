@@ -1,0 +1,350 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-seat-map-one-winner",
+  "version": 1,
+  "title": "Seat Map Where One Booking Wins",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "oop",
+      "concurrency",
+      "thread-safety"
+    ],
+    "patterns": [
+      "mutex",
+      "check-then-act"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hall, desk, commands and tests; the common idea of keeping a check and its write under one lock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Two people, one seat",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n\n- `hall h seats...`: make the hall `h` with these seats (a hall of the same name is replaced)\n- `book h seat person`, `cancel h seat person`, `owner h seat`, `free h`: call the method\n- `block person`: from now on the desk does not allow this person\n- `asked`: how often the desk was asked by `book` commands\n- `rush h seat n`: `n` new guests book this seat at the same time, each in a thread of its own\n\nThe person `last` is the winner of the latest rush that had one.",
+  "output_format": "`yes` or `no` for `book` and `cancel`; the name or `-` for `owner`; the seats joined by spaces or `-` for `free`; a number for `asked`. For `rush`: `won w owner o`, how many guests heard `true` and who has the seat now. A guest's name is printed as `guest`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 to 12 seats in a hall, 2 ≤ n ≤ 6`\n- `at most 10 rush commands`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 6,
+      "note": "threads in one rush"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`free` prints `-` when no seat is free. At least one command prints something."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-locks-each-step.cpp"
+      },
+      "expect": "WA",
+      "why": "Locks the look and locks the write, but lets go in between, so several guests see the same free seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-map-for-all-halls.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the owners in one static map, so a seat booked in one hall is taken in the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-anyone-cancels.cpp"
+      },
+      "expect": "WA",
+      "why": "Frees the seat without looking whose it is, so a stranger can give away your seat."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nhall h1 a1 a2\nbook h1 a1 meera\nbook h1 a1 ravi\nowner h1 a1\nfree h1\nbook h1 a9 ravi\n",
+          "expected": "yes\nno\nmeera\na2\nno\n",
+          "explanation": "`a1` goes to meera, so ravi is refused and only `a2` is free. The hall has no seat `a9`."
+        },
+        {
+          "input": "7\nhall h1 a1 a2\nrush h1 a1 4\nrush h1 a1 3\ncancel h1 a1 ravi\ncancel h1 a1 last\nbook h1 a1 tara\nowner h1 a1\n",
+          "expected": "won 1 owner guest\nwon 0 owner guest\nno\nyes\nyes\ntara\n",
+          "explanation": "Four guests go for the free seat and one wins. The second rush finds it taken. Ravi cannot cancel a guest's seat, the winner can, and then tara gets it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nhall h1 a1\nrush h1 a1 2\n",
+          "note": "one seat and one rush of two"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nhall h1 a1 a2 a3 a4 a5 a6 a7 a8 a9 b1\nrush h1 a1 6\nrush h1 a2 6\nrush h1 a3 6\nrush h1 a4 6\nrush h1 a5 6\nrush h1 a6 6\nrush h1 a7 6\nrush h1 a8 6\nrush h1 a9 6\nrush h1 b1 6\n",
+          "note": "the largest rush, ten times on fresh seats"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nhall h1 a1 a2\nbook h1 a1 meera\nhall h2 a1 a2\nowner h1 a1\nbook h2 a1 ravi\nowner h1 a1\nfree h2\n",
+          "note": "two halls with the same seat names"
+        },
+        {
+          "input": "8\nhall h1 a1\nblock ravi\nbook h1 a1 ravi\nasked\nbook h1 a1 meera\nbook h1 a1 tara\nbook h1 a9 tara\nasked\n",
+          "note": "the desk is not asked for a taken or an unknown seat"
+        },
+        {
+          "input": "6\nhall h1 a1\nbook h1 a1 meera\ncancel h1 a1 ravi\nowner h1 a1\ncancel h1 a1 meera\ncancel h1 a1 meera\n",
+          "note": "only the owner cancels"
+        },
+        {
+          "input": "6\nhall h1 a1\nrush h1 a1 5\ncancel h1 a1 last\nfree h1\nrush h1 a1 5\nfree h1\n",
+          "note": "a seat is won again after a cancel"
+        },
+        {
+          "input": "6\nhall h1 c3 a1 b2\nfree h1\nrush h1 z9 3\ncancel h1 z9 meera\nowner h1 z9\nfree h1\n",
+          "note": "the order of the constructor, and an unknown seat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          "twin"
+        ],
+        [
+          3,
+          60,
+          "rush"
+        ],
+        [
+          4,
+          60,
+          "twin"
+        ],
+        [
+          5,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "rush"
+        ],
+        [
+          22,
+          300,
+          "twin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two threads can both see a free seat before either of them writes. Which steps of `book` belong together?",
+    "Put one `mutex` in each `SeatMap`. Looking at the seat and writing the name must happen under the same lock, held without a break.",
+    "Take a `lock_guard` in the first line of every public method. A public method must then not call another one that locks too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(log s) for a booking",
+      "space": "O(s)",
+      "summary": "Look, ask and write with no lock. It is right for one thread, but in a rush several guests see the same free seat."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log s) for a booking, O(s log s) for freeSeats",
+      "space": "O(s)",
+      "summary": "The map owns its data and one mutex; every method holds the lock from its look to its write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two threads both see that a seat is free. How do you make sure that only one gets it?",
+    "back": "Keep the look and the write under one lock without letting go in between. The class that owns the seats also owns the mutex."
+  },
+  "related": [
+    "lld-ticket-stock-never-oversold",
+    "lld-seat-holds-run-out",
+    "lld-group-booking-all-or-none"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seat map jisme ek hi booking jeete",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek command hai:\n\n- `hall h seats...`: in seats ke saath hall `h` banao (usi naam ka purana hall hat jaata hai)\n- `book h seat person`, `cancel h seat person`, `owner h seat`, `free h`: method call karo\n- `block person`: ab se desk is insaan ko allow nahi karta\n- `asked`: `book` commands ne desk se kitni baar poocha\n- `rush h seat n`: `n` naye guest ye seat ek saath book karte hain, har ek apne thread mein\n\n`last` naam ka insaan us aakhri rush ka winner hai jisme koi jeeta tha.",
+      "output_format": "`book` aur `cancel` ke liye `yes` ya `no`; `owner` ke liye naam ya `-`; `free` ke liye space se judi seats ya `-`; `asked` ke liye number. `rush` ke liye `won w owner o`: kitne guests ko `true` mila aur seat ab kiske paas hai. Guest ka naam `guest` chhapta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 to 12 seats in a hall, 2 ≤ n ≤ 6`\n- `at most 10 rush commands`",
+      "statement_rules": {
+        "output_when_empty": "Koi seat khaali na ho to `free` `-` chhapta hai. Kam se kam ek command kuch chhapta hai."
+      },
+      "hints": [
+        "Do threads dono khaali seat dekh sakte hain, isse pehle ki koi likhe. `book` ke kaunse steps saath rehne chahiye?",
+        "Har `SeatMap` mein ek `mutex` rakho. Seat dekhna aur naam likhna ek hi lock ke andar ho, beech mein chhode bina.",
+        "Har public method ki pehli line mein `lock_guard` lo. Phir ek public method doosre lock lene wale method ko call na kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina lock ke dekho, poocho aur likho. Ek thread mein sahi hai, par rush mein kai guests wahi khaali seat dekhte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map apna data aur ek mutex khud rakhta hai; har method dekhne se likhne tak lock pakde rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a1` meera ko mil gayi, isliye ravi ko mana hota hai aur sirf `a2` khaali hai. Hall mein `a9` naam ki seat nahi hai."
+            },
+            {
+              "explanation": "Chaar guests khaali seat ke liye jaate hain aur ek jeetta hai. Doosre rush ko seat bhari milti hai. Ravi guest ki seat cancel nahi kar sakta, winner kar sakta hai, aur phir seat tara ko milti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do threads dono dekhte hain ki seat khaali hai. Kaise pakka karoge ki sirf ek ko mile?",
+        "back": "Dekhna aur likhna ek hi lock mein rakho, beech mein chhode bina. Jis class ke paas seats hain, mutex bhi usi ka hai."
+      }
+    }
+  }
+}

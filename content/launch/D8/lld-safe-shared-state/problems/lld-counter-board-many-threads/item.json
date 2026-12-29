@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lld-counter-board-many-threads",
+  "version": 1,
+  "title": "Counter Board Changed by Many Threads",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "clean-code",
+      "shared-state"
+    ],
+    "patterns": [
+      "lock-per-object",
+      "compound-action"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own board, rules, numbers and tests; the common idea of keeping a read, a decision and a write under one lock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "lld-d8",
+      "module": "Safe shared state",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of commands. Each of the next `q` lines is one command; the first is always `board`:\n\n- `board name name ...`: start a new board with these counters\n- `value name`, `take name`\n- `add name amount limit`: change with a rule that adds `amount`, and refuses when the sum is above `limit`\n- `race name k limit`: `k` threads at once, each adds 1 up to `limit`\n- `cross name amount`: a thread adds `amount`; while its rule runs, a second thread calls `take`\n- `pair name name`: two threads at once add 1, each to its own counter",
+  "output_format": "One line for every command but `board`. `value`, `take`, `add`: the number returned. `race`: how many threads were not refused, how often the rule was asked, the value now. `cross`: what `change` returned, what `take` returned, the value now. `pair`: `together` when both rules ran at the same time, else `in turn`.",
+  "constraints": "- `2 ≤ q ≤ 300`\n- `1 to 6 different names on a board, each of a-z, 0-9, _ or -`\n- `1 ≤ amount, limit ≤ 100000`\n- `2 ≤ k ≤ 8; race, cross and pair name counters of the board`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 300
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 8,
+      "note": "threads"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one command after board is given, so there is always a line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-two-locked-steps.java"
+      },
+      "expect": "WA",
+      "why": "Locks the read and the write one after the other and asks the rule between them, so threads that read the same value overwrite each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-locks-the-callers-name.java"
+      },
+      "expect": "WA",
+      "why": "Locks on the name it was given; an equal name in another String object is another lock."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-lock-for-the-board.java"
+      },
+      "expect": "WA",
+      "why": "Uses one lock for all the counters, so a slow rule on one counter holds up the change of another."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-take-in-two-steps.java"
+      },
+      "expect": "WA",
+      "why": "Reads in take without the lock, so it returns the value from before a change that is still running."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nboard tea milk\nadd tea 5 10\nadd tea 6 10\nvalue tea\nvalue ghee\ntake tea\nvalue tea\nvalue milk\n",
+          "expected": "5\n-1\n5\n-1\n5\n0\n0\n",
+          "explanation": "5 + 6 would pass the limit 10, so the rule refuses and tea stays at 5. There is no counter ghee. take gives the 5 and leaves 0."
+        },
+        {
+          "input": "5\nboard tea milk\nrace tea 4 3\ncross tea 2\npair tea milk\nvalue tea\n",
+          "expected": "3 4 3\n5 5 0\ntogether\n1\n",
+          "explanation": "Four threads want to add 1 up to 3: three may, and each rule is asked once. In cross the change comes first, so take waits and gets 3 + 2. Changes of tea and milk run at the same time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nboard a\nvalue a\n",
+          "note": "one counter, asked before any change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nboard a\nadd a 7 7\nadd a 1 7\nrace a 2 7\nrace a 8 8\nvalue a\n",
+          "note": "exactly the limit, one more, and a race with no room left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nboard a b\nrace a 8 100000\nvalue b\n",
+          "note": "a race on a fresh counter with room for all"
+        },
+        {
+          "input": "5\nboard a b\nadd a 9 100\ncross a 1\ncross a 4\nvalue a\n",
+          "note": "a take in the middle of a change, twice"
+        },
+        {
+          "input": "4\nboard a q\npair a q\npair q a\nvalue q\n",
+          "note": "two counters at once, in both orders"
+        },
+        {
+          "input": "5\nboard a b\nadd a 3 9\nboard a\nvalue a\nvalue b\n",
+          "note": "a new board starts at 0"
+        },
+        {
+          "input": "5\nboard a\nadd b 1 5\ntake b\nvalue b\nvalue a\n",
+          "note": "names that are not on the board"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          "race"
+        ],
+        [
+          4,
+          40,
+          "calm"
+        ],
+        [
+          5,
+          40,
+          "race"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          "mix"
+        ],
+        [
+          12,
+          300,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "race"
+        ],
+        [
+          22,
+          80,
+          "race"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`change` is a read, a question and a write. What happens when a second thread reads between them?",
+    "Hold one lock over all three. Which object can be the lock so that another counter's change does not wait?",
+    "Make a small private class with the value, one object for each counter, and lock on that object in `value`, `change` and `take`. The map itself never changes after the constructor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) for a call",
+      "space": "O(n)",
+      "summary": "One lock for the whole board. Every counter is right, but a slow rule on one counter stops all the others."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for a call",
+      "space": "O(n)",
+      "summary": "Each counter is an object that is also its own lock; a whole read, decide and write happens inside it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Many threads change many named counters with slow rules. What do you lock, and for how long?",
+    "back": "Lock the counter itself, from before the read until after the write, with the decision inside. Not the whole board, not the caller's string, and not each step on its own."
+  },
+  "related": [
+    "lld-settings-swapped-one-step",
+    "lld-registry-makes-each-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter board jise kai threads badalte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, commands ki ginti. Agli `q` lines mein har ek mein ek command hai; pehli hamesha `board` hai:\n\n- `board name name ...`: in counters ke saath naya board shuru karo\n- `value name`, `take name`\n- `add name amount limit`: aise rule se change jo `amount` jodta hai, aur total `limit` se upar jaaye to mana karta hai\n- `race name k limit`: `k` threads ek saath, har ek 1 jodta hai, `limit` tak\n- `cross name amount`: ek thread `amount` jodta hai; uska rule chalte waqt doosra thread `take` call karta hai\n- `pair name name`: do threads ek saath 1 jodte hain, har ek apne counter mein",
+      "output_format": "`board` ke alawa har command ke liye ek line. `value`, `take`, `add`: jo number return hua. `race`: kitne threads ko mana nahi hua, rule se kitni baar poocha gaya, ab ki value. `cross`: `change` ne kya diya, `take` ne kya diya, ab ki value. `pair`: dono rules ek hi waqt chale to `together`, warna `in turn`.",
+      "constraints": "- `2 ≤ q ≤ 300`\n- `1 to 6 different names on a board, each of a-z, 0-9, _ or -`\n- `1 ≤ amount, limit ≤ 100000`\n- `2 ≤ k ≤ 8; race, cross and pair name counters of the board`",
+      "statement_rules": {
+        "output_when_empty": "board ke baad kam se kam ek command hoti hai, isliye ek line hamesha hoti hai."
+      },
+      "hints": [
+        "`change` mein ek read, ek sawaal aur ek write hai. Inke beech doosra thread padh le to kya hoga?",
+        "Teeno par ek hi lock pakde raho. Kaunsa object lock bane taaki doosre counter ka change wait na kare?",
+        "Value wali ek chhoti private class banao, har counter ka ek object, aur `value`, `change` aur `take` mein usi object par lock lo. Map constructor ke baad kabhi nahi badalta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore board ka ek lock. Har counter sahi rehta hai, par ek counter ka slow rule baaki sabko rok deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har counter ek object hai jo apna lock bhi hai; poora read, faisla aur write uske andar hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 + 6 limit 10 se upar hai, isliye rule mana karta hai aur tea 5 par rehta hai. ghee naam ka counter nahi hai. take 5 deta hai aur 0 chhodta hai."
+            },
+            {
+              "explanation": "Chaar threads 3 tak 1 jodna chahte hain: teen ko milta hai, aur har rule se ek baar poocha jaata hai. cross mein change pehle hai, isliye take wait karke 3 + 2 paata hai. tea aur milk ke change ek hi waqt chalte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai threads slow rules se kai counters badalte hain. Lock kis par lo, aur kitni der?",
+        "back": "Counter par hi lock lo, read se pehle se write ke baad tak, faisla bhi andar. Na poore board par, na caller ki string par, na har step par alag se."
+      }
+    }
+  }
+}
