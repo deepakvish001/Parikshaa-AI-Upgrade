@@ -1,7 +1,7 @@
-Ek shehar me `n` junctions aur `m` **one-way** roads hain. Road `j` junction `u` se junction `v` jaati hai aur `w` minute leti hai. Uska type `t`, toll road ke liye `1` aur free road ke liye `0` hai.
+Ek shehar me `n` junctions aur `m` **one-way** roads hain. Road `j`, `u` se `v` tak `w` minute me jaati hai; uska type `t`, toll ke liye `1` aur free ke liye `0` hai. **Junction `1` se junction `n` tak kam se kam minute batao, ya `-1` agar koi allowed trip nahi.**
 
-Ek cab junction `1` se junction `n` jaati hai. Company ka niyam hai: **do toll roads ek ke turant baad ek nahi chalani**. Driver ke paas **ek pass** hai jo use **poore trip me sirf ek jagah** ye niyam todne deta hai, ya bilkul nahi. Yaani trip me zyada se zyada ek jagah aisi ho sakti hai jahan toll road ke turant baad toll road ho. Lagataar teen toll roads me aisi do jagah hain. Junctions aur roads dobara bhi chali ja sakti hain.
-
-**Trip ke kam se kam minute batao.** Agar koi allowed trip nahi hai, to jawab `-1` hai.
+- **Do toll roads ek ke turant baad ek nahi chalani.**
+- Tumhare paas **ek pass** hai jo **poore trip me sirf ek jagah** ye niyam todta hai, ya bilkul nahi. Yaani zyada se zyada ek jagah toll ke turant baad toll ho sakta hai. Lagataar teen toll roads me aisi do jagah hain.
+- Junctions aur roads dobara chal sakte ho.
 
 Function `quickestTrip(n, roads)` likho (Python aur C me: `quickest_trip`) jo ye lautaye.
