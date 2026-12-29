@@ -7,7 +7,7 @@
   - `leave(listener)` `true` deta hai, ya `false` agar wo andar nahi hai.
   - `size()` batata hai kitne andar hain.
   - `say(message)` message listeners ko batata hai, har ek ko ek baar, join karne ke kram mein. Ye ek **round** hai.
-- `OnceListener(channel, inner)` ek doosre listener ke upar ka listener hai. Message sunte hi ye `channel` se leave karta hai aur message `inner` ko deta hai, yaani `OnceListener` jitni baar join hua, `inner` har baar ek message sunta hai.
+- `OnceListener(channel, inner)` ek doosre listener ke upar ka listener hai. Message sunte hi ye `channel` se leave karta hai aur message `inner` ko deta hai, yaani `OnceListener` ke har join par `inner` zyada se zyada ek message sunta hai.
 
 Listener `hear` ke andar se channel ko call kar sakta hai. Tab ye niyam hain:
 

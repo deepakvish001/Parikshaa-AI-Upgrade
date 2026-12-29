@@ -7,7 +7,7 @@ The interface `Listener` is given. It has one method, `hear(message)`.
   - `leave(listener)` returns `true`, or `false` if it is not in.
   - `size()` returns how many are in.
   - `say(message)` tells the message to the listeners, each once, in the order of joining. This is one **round**.
-- `OnceListener(channel, inner)` is a listener around another one. When it hears a message, it leaves `channel` and passes the message on to `inner`, so `inner` hears one message for each time the `OnceListener` joined.
+- `OnceListener(channel, inner)` is a listener around another one. When it hears a message, it leaves `channel` and passes the message on to `inner`, so `inner` hears at most one message for each time the `OnceListener` joined.
 
 A listener may call the channel from inside `hear`. Then these rules hold:
 

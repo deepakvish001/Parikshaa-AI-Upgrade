@@ -5,7 +5,7 @@ Purana function starter mein tumhare hisse mein hai. Wo `asha 70 80 60` jaisi ro
 - `MarkSheet(name, marks)`: ek student aur marks ki list. Isme hain
   - `name()`,
   - `total()`: marks ka jod,
-  - `percent()`: total bata marks ki ginti, neeche round karke,
+  - `percent()`: total ko marks ki ginti se divide karke, neeche round karke,
   - `passed()`: true jab **har** mark `33` ya zyada ho.
 - `SheetReader()` jisme `read(row)` hai: text ki row ko `MarkSheet` banata hai.
 - `LongPrinter()` aur `ShortPrinter()`: dono diye hue interface `SheetPrinter` par chalte hain. Uska ek method `show(sheet)` ek line return karta hai.

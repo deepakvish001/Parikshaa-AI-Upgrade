@@ -10,7 +10,7 @@ Tumhare editor mein purana console hai. Wo driver ka wallet kholta hai, card nik
 Ye likho:
 
 - `CardDriver(card, cash)`: aisa driver jiske card par `card` rupaye aur note mein `cash` rupaye hain.
-  - `pay(amount)` card mein kaafi ho to poori rakam card se leta hai. Warna cash kaafi ho to poori rakam cash se. Warna false return karta hai. **Ek fee dono mein kabhi nahi batti.**
+  - `pay(amount)` card mein kaafi ho to poori rakam card se leta hai. Warna cash kaafi ho to poori rakam cash se. Warna false return karta hai. **Ek fee kabhi dono mein baanti nahi jaati.**
   - `left()` card aur cash milakar return karta hai.
 - `Console()`: shuru mein kuch jama nahi hota.
   - `collect(driver, amount)` driver se fee dilwata hai, **`pay` ki theek ek call** se, aur fee mili to true, warna false return karta hai.
